@@ -3584,7 +3584,7 @@ if(DOXYGEN_FOUND)
   # declarations hold nothing to document.
   list(APPEND DOXYGEN_EXCLUDE_PATTERNS "*/WindowsQuietReader_win.cpp")
 
-  set(DOXYGEN_USE_MDFILE_AS_MAINPAGE "${PROJECT_SOURCE_DIR}/README.md")
+  set(DOXYGEN_USE_MDFILE_AS_MAINPAGE "${PROJECT_SOURCE_DIR}/src/ApiReference.md")
 
   # Doxygen's C++ parser does not know Qt's own macros; left unexpanded,
   # Q_DECLARE_LOGGING_CATEGORY(name) at file scope (see Log.h) derails its
