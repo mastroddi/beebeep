@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- BeeBEEP's own icon, the header's Back: as tall as Material's "more" dots (16.6 of 24), its stroke as heavy as Material Symbols at weight 500; recolored at runtime. -->
+  <path d="M15.4 4.8l-7.2 7.2 7.2 7.2"/>
+</svg>

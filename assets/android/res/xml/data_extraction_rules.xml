@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nothing of BeeBEEP leaves the phone through Android's own backup, neither
+     to the cloud nor to a new phone: the profile is an identity with its keys,
+     and a copy would make a second device that answers as the same person.
+     Referenced by android:dataExtractionRules in AndroidManifest.xml, which
+     Android 12+ reads instead of android:allowBackup for these two; up to
+     Android 11 android:allowBackup="false" alone stops both. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="." />
+        <exclude domain="device_root" path="." />
+        <exclude domain="external" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="." />
+        <exclude domain="device_root" path="." />
+        <exclude domain="external" path="." />
+    </device-transfer>
+</data-extraction-rules>

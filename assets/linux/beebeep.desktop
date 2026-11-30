@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=BeeBEEP
+GenericName=Secure Messenger
+GenericName[it]=Messaggistica sicura
+Comment=Chat and share files on your network, with no server
+Comment[it]=Chatta e condividi file nella tua rete, senza server
+Exec=beebeep
+Icon=beebeep
+Terminal=false
+Categories=Network;InstantMessaging;Chat;
+Keywords=chat;messenger;lan;office;p2p;
+Keywords[it]=chat;messaggi;lan;ufficio;p2p;
+StartupWMClass=beebeep
+SingleMainWindow=true

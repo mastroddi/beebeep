@@ -1,0 +1,13108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="en">
+<context>
+    <name>AddCircleScreen</name>
+    <message>
+        <location filename="../src/qml/screens/AddCircleScreen.qml" line="69"/>
+        <source>Add a circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AddCircleScreen.qml" line="97"/>
+        <source>On this network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/AddCircleScreen.qml" line="111"/>
+        <source>%n person(s)</source>
+        <translation>
+            <numerusform>%n person</numerusform>
+            <numerusform>%n people</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AddCircleScreen.qml" line="123"/>
+        <source>No other circle heard on this network yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AddCircleScreen.qml" line="130"/>
+        <source>New circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AddCircleScreen.qml" line="136"/>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AddCircleScreen.qml" line="157"/>
+        <source>Add</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AddGroupMemberScreen</name>
+    <message>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="137"/>
+        <source>Invite</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="155"/>
+        <source>You are no longer an admin of this group: ask one of its admins to invite people.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="172"/>
+        <source>Message with the invitation (optional)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="193"/>
+        <source>All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="193"/>
+        <source>Contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="224"/>
+        <source>Already a member</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="225"/>
+        <source>Invited: waiting for an answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="226"/>
+        <source>Not visible to you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="227"/>
+        <source>Becomes your contact</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="253"/>
+        <source>No contacts yet: they&apos;ll appear here once discovered on the network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="228"/>
+        <source>Online</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="228"/>
+        <source>Not responding</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AdministratorMark</name>
+    <message>
+        <location filename="../src/qml/components/AdministratorMark.qml" line="44"/>
+        <source>Set by your administrator.</source>
+        <extracomment>A row of Settings that beebeep.rc sets: shown on a hover or a tap on the row, and read by a screen reader.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AlbumGrid</name>
+    <message>
+        <location filename="../src/qml/components/AlbumGrid.qml" line="89"/>
+        <source>Album, %1</source>
+        <extracomment>%1 is a phrase like &apos;6 photos and 1 video&apos;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AlbumGrid.qml" line="122"/>
+        <source>Show all %1</source>
+        <extracomment>An album&apos;s last tile, read by a screen reader: &quot;Show all 6 photos and 1 video&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AlbumGrid.qml" line="124"/>
+        <source>Video %1</source>
+        <extracomment>One video of an album, read by a screen reader; %1 is its file name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AlbumGrid.qml" line="126"/>
+        <source>Picture: %1</source>
+        <extracomment>One photo of an album, read by a screen reader; %1 is its file name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AlbumScreen</name>
+    <message>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="102"/>
+        <source>You</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="149"/>
+        <source>Video %1</source>
+        <extracomment>One video of an album, read by a screen reader; %1 is its file name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="151"/>
+        <source>Picture: %1</source>
+        <extracomment>One photo of an album, read by a screen reader; %1 is its file name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AllTipsScreen</name>
+    <message>
+        <location filename="../src/qml/screens/AllTipsScreen.qml" line="57"/>
+        <source>Tips</source>
+        <extracomment>The page listing every tip, from Settings &gt; Appearance.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/AllTipsScreen.qml" line="78"/>
+        <source>%n tip(s): scroll down to see them all.</source>
+        <translation>
+            <numerusform>%n tip: scroll down to read it all.</numerusform>
+            <numerusform>%n tips: scroll down to see them all.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/AllTipsScreen.qml" line="79"/>
+        <source>%n tip(s)</source>
+        <translation>
+            <numerusform>%n tip</numerusform>
+            <numerusform>%n tips</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>AndroidNotificationShade</name>
+    <message>
+        <location filename="../src/ui/AndroidNotificationShade_android.cpp" line="98"/>
+        <source>Private chats</source>
+        <comment>a notification channel in Android&apos;s settings</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AndroidNotificationShade_android.cpp" line="99"/>
+        <source>Groups</source>
+        <comment>a notification channel in Android&apos;s settings</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AndroidNotificationShade_android.cpp" line="100"/>
+        <source>Other</source>
+        <comment>a notification channel in Android&apos;s settings: reactions, plugins</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AndroidNotificationShade_android.cpp" line="101"/>
+        <source>Incoming calls</source>
+        <comment>a notification channel in Android&apos;s settings</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AndroidNotificationShade_android.cpp" line="102"/>
+        <source>You</source>
+        <comment>the local user in a chat&apos;s notification</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AndroidNotificationShade_android.cpp" line="103"/>
+        <source>New messages</source>
+        <comment>a notification on a locked screen that hides its content</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AndroidNotificationShade_android.cpp" line="104"/>
+        <source>Mark as read</source>
+        <comment>a chat notification&apos;s button</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AndroidNotifier</name>
+    <message numerus="yes">
+        <location filename="../src/ui/AndroidNotifier.cpp" line="148"/>
+        <source>%n message(s)</source>
+        <comment>the summary of a phone&apos;s chat notifications, from two chats on</comment>
+        <translation>
+            <numerusform>%n message</numerusform>
+            <numerusform>%n messages</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>AppActions</name>
+    <message>
+        <location filename="../src/ui/AppActions.cpp" line="34"/>
+        <source>Show</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppActions.cpp" line="35"/>
+        <source>Settings...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppActions.cpp" line="36"/>
+        <source>About %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppActions.cpp" line="38"/>
+        <source>Tip of the day</source>
+        <extracomment>The &quot;?&quot; menu&apos;s entry (&quot;Help&quot; on macOS): shows the next tip on the Chats list now, tips on or off.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppActions.cpp" line="39"/>
+        <source>Import from BeeBEEP 5.x...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppActions.cpp" line="41"/>
+        <source>Back up...</source>
+        <extracomment>The File menu&apos;s and Settings &gt; Data&apos;s entry: opens the backup&apos;s dialog.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppActions.cpp" line="43"/>
+        <source>Restore from a backup file...</source>
+        <extracomment>The File menu&apos;s and Settings &gt; Data&apos;s entry: picks a backup file to restore.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppActions.cpp" line="44"/>
+        <source>File transfers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppActions.cpp" line="45"/>
+        <source>Open resource folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppActions.cpp" line="46"/>
+        <source>Open data folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppActions.cpp" line="47"/>
+        <source>Find...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppActions.cpp" line="48"/>
+        <source>Preset messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppActions.cpp" line="49"/>
+        <source>Hide %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppActions.cpp" line="51"/>
+        <source>Close Window</source>
+        <extracomment>The macOS menu bar&apos;s File entry, as every Mac application names it: closes the window, BeeBEEP stays.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppActions.cpp" line="52"/>
+        <source>Quit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AppController</name>
+    <message numerus="yes">
+        <location filename="../src/ui/AppController.cpp" line="156"/>
+        <source>%n contact(s) not seen for %1 days were removed</source>
+        <extracomment>%1 is the number of days, always a large number.</extracomment>
+        <translation>
+            <numerusform>%n contact not seen for %1 days was removed</numerusform>
+            <numerusform>%n contacts not seen for %1 days were removed</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="366"/>
+        <source>BeeBEEP may not use Bluetooth: allow it in Settings, Apps, BeeBEEP, Permissions, Location</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language. Android 9 to 11, where Bluetooth search needs the location permission.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="369"/>
+        <source>BeeBEEP may not use Bluetooth: allow it in Settings, Apps, BeeBEEP, Permissions, Nearby devices</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="372"/>
+        <source>BeeBEEP may not use Bluetooth: allow it in Settings, BeeBEEP, Bluetooth</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="375"/>
+        <source>BeeBEEP may not use Bluetooth: allow it in System Settings, Privacy &amp; Security, Bluetooth</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="378"/>
+        <source>BeeBEEP may not use Bluetooth: allow it in the system&apos;s settings</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="395"/>
+        <source>Bluetooth is off: turn it on and search again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="397"/>
+        <source>This device has no Bluetooth BeeBEEP can search with</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="399"/>
+        <source>This device searches with Bluetooth only while Location is on: turn it on and search again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="403"/>
+        <source>Bluetooth did not start: search again, or turn Bluetooth off and on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="440"/>
+        <location filename="../src/ui/AppController.cpp" line="457"/>
+        <source>Bluetooth not allowed: nearby users cannot be found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="387"/>
+        <source>Bluetooth is not used: the encryption library failed while applying the network password. Restart BeeBEEP.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="389"/>
+        <source>Bluetooth is not used yet: there is not enough free memory to apply the network password.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="391"/>
+        <source>Bluetooth is not used: BeeBEEP could not read the network password from the keyring.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="393"/>
+        <source>Bluetooth is not used: the network password is not stored on this device.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="444"/>
+        <source>Bluetooth is not used: the encryption library failed while applying the network password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="446"/>
+        <source>Bluetooth is not used yet: there is not enough free memory to apply the network password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="448"/>
+        <source>Bluetooth is not used: BeeBEEP could not read the network password from the keyring</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="450"/>
+        <source>Bluetooth is not used: the network password is not stored on this device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="452"/>
+        <source>Bluetooth is off: nearby users cannot be found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="455"/>
+        <source>Location is off: nearby users cannot be found over Bluetooth</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="459"/>
+        <source>Bluetooth did not start: nearby users cannot be found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="762"/>
+        <source>The name can&apos;t be empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="764"/>
+        <source>The name must start with a letter or a digit.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/AppController.cpp" line="766"/>
+        <source>The name can be at most %n characters long.</source>
+        <translation>
+            <numerusform>The name can be at most %n character long.</numerusform>
+            <numerusform>The name can be at most %n characters long.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="768"/>
+        <source>The name is too long: use fewer emoji or special characters.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="1197"/>
+        <source>Received files cannot be saved in the computer&apos;s startup folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AppMenuBar</name>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="73"/>
+        <source>%1 with…</source>
+        <extracomment>The menu bar&apos;s Apps menu: invite people to a game; %1 is the game (&quot;BeeChess&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="114"/>
+        <source>&amp;File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="132"/>
+        <source>&amp;Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="142"/>
+        <source>&amp;Apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="169"/>
+        <source>Help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="169"/>
+        <source>?</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AppPluginRow</name>
+    <message>
+        <location filename="../src/qml/components/AppPluginRow.qml" line="222"/>
+        <source>Start</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppPluginRow.qml" line="224"/>
+        <source>Start %1</source>
+        <extracomment>The Apps tab&apos;s button that plays a game alone; %1 is the game (&quot;Bee2048&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppPluginRow.qml" line="234"/>
+        <source>Start with…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppPluginRow.qml" line="236"/>
+        <source>Start %1 with…</source>
+        <extracomment>The Apps tab&apos;s button that invites people to a game; %1 is the game (&quot;BeeChess&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AppsScreen</name>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="151"/>
+        <source>Waiting for the invitations to be answered</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="152"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="387"/>
+        <source>In progress</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="153"/>
+        <source>Paused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="163"/>
+        <source>waiting</source>
+        <extracomment>The state of an invited person, shown in brackets after their name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="165"/>
+        <source>accepted</source>
+        <extracomment>The state of an invited person, shown in brackets after their name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="167"/>
+        <source>declined</source>
+        <extracomment>The state of an invited person, shown in brackets after their name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="169"/>
+        <source>busy</source>
+        <extracomment>The state of an invited person, shown in brackets after their name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="171"/>
+        <source>not available</source>
+        <extracomment>The state of an invited person, shown in brackets after their name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="173"/>
+        <source>expired</source>
+        <extracomment>The state of an invited person, shown in brackets after their name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="181"/>
+        <source>%1 · %2</source>
+        <comment>plugin name · mode name</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="186"/>
+        <source>%1 with %2</source>
+        <extracomment>A game or a tool in progress and who else takes part: %1 the game (&quot;BeeChess&quot;), %2 the names (&quot;Giulia, Luca&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="207"/>
+        <source>Apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="262"/>
+        <source>A file ending in .beebundle, checked before it is installed in BeeBEEP.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="275"/>
+        <source>Install a Mini App</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="323"/>
+        <source>Installing the Mini App…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="370"/>
+        <source>Catalogue</source>
+        <extracomment>The list of Mini Apps and packs that BeeBEEP&apos;s site offers to install.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="372"/>
+        <source>Turned off by your administrator.</source>
+        <extracomment>What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="373"/>
+        <source>Emoji and sticker packs to install</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="374"/>
+        <source>Mini Apps, emoji and sticker packs to install</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="471"/>
+        <source>Start now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="481"/>
+        <source>Open</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="491"/>
+        <source>Resume</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="502"/>
+        <source>End</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="523"/>
+        <source>Tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="529"/>
+        <source>File transfers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/AppsScreen.qml" line="530"/>
+        <source>%n in progress</source>
+        <translation>
+            <numerusform>%n in progress</numerusform>
+            <numerusform>%n in progress</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="550"/>
+        <source>Preset messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/AppsScreen.qml" line="551"/>
+        <source>%n preset message(s)</source>
+        <translation>
+            <numerusform>%n preset message</numerusform>
+            <numerusform>%n preset messages</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="564"/>
+        <source>Import from BeeBEEP 5.x</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="594"/>
+        <source>Mini Apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="605"/>
+        <source>No Mini Apps installed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="636"/>
+        <source>Turned off</source>
+        <extracomment>The Apps tab: the section of the Mini Apps the person turned off.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="714"/>
+        <source>Info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="738"/>
+        <source>Choose a Mini App</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="739"/>
+        <source>BeeBEEP Mini Apps (*.beebundle)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="355"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="763"/>
+        <source>Not installed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="109"/>
+        <source>Mini Apps, emoji, stickers and styles to install</source>
+        <extracomment>The Catalogue row&apos;s second line: what the catalogue offers.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="111"/>
+        <source>Emoji, stickers and styles to install</source>
+        <extracomment>The same on iOS, while the catalogue lists no Mini Apps there.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="565"/>
+        <source>Contacts, groups, profile and saved chats from an old installation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/AppsScreen.qml" line="667"/>
+        <source>%n plugin(s) could not be loaded</source>
+        <translation>
+            <numerusform>%n plugin could not be loaded</numerusform>
+            <numerusform>%n plugins could not be loaded</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="717"/>
+        <source>Start</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="719"/>
+        <source>Start with…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="774"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="777"/>
+        <source>End session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="778"/>
+        <source>End the session for everybody</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="788"/>
+        <source>End this session for everybody?</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ArchiveCard</name>
+    <message>
+        <location filename="../src/qml/components/ArchiveCard.qml" line="49"/>
+        <source>Earlier messages from BeeBEEP 5.x</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ArchiveListScreen</name>
+    <message>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="68"/>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="87"/>
+        <source>Archive</source>
+        <extracomment>A title: the noun, the list of archived chats.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="69"/>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="142"/>
+        <source>From BeeBEEP 5.x, read only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="101"/>
+        <source>Chats</source>
+        <extracomment>A title or section name: the noun.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="277"/>
+        <source>No archived chats.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ArchiveText</name>
+    <message>
+        <location filename="../src/qml/components/ArchiveText.js" line="40"/>
+        <source>%1 to %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/ArchiveText.js" line="45"/>
+        <source>%n message(s)</source>
+        <translation>
+            <numerusform>%n message</numerusform>
+            <numerusform>%n messages</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ArchiveViewerScreen</name>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="66"/>
+        <source>%1 is no longer there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="73"/>
+        <source>The recording of this voice message is no longer there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="120"/>
+        <source>From BeeBEEP 5.x, read only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="131"/>
+        <source>Close search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="133"/>
+        <source>Search</source>
+        <extracomment>The verb: a button, or the hint of a search field.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="178"/>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="179"/>
+        <source>Search in this chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="192"/>
+        <source>%n match(es)</source>
+        <translation>
+            <numerusform>%n match</numerusform>
+            <numerusform>%n matches</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="192"/>
+        <source>No match</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="201"/>
+        <source>Previous match</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="209"/>
+        <source>Next match</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="232"/>
+        <source>Archive</source>
+        <extracomment>A title: the noun, the list of archived chats.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="274"/>
+        <source>Loading</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="285"/>
+        <source>This archive could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="146"/>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="309"/>
+        <source>Export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="158"/>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="348"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="306"/>
+        <source>Export to a file?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="310"/>
+        <source>Export the archive to a file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="320"/>
+        <source>The exported file is not encrypted: anyone who can open it can read these messages.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="328"/>
+        <source>Web page (*.html)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="333"/>
+        <source>Exported.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="335"/>
+        <source>The file could not be written.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="345"/>
+        <source>Delete this archive?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="349"/>
+        <source>Delete the archive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ArchiveViewerScreen.qml" line="363"/>
+        <source>Its messages will be gone from this device. Importing BeeBEEP 5.x again brings them back while its files are still there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AssociateChatDialog</name>
+    <message>
+        <location filename="../src/qml/components/AssociateChatDialog.qml" line="46"/>
+        <source>Associate this chat with %1?</source>
+        <extracomment>A dialog&apos;s title: %1 the contact whose chat this chat&apos;s messages would join.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AssociateChatDialog.qml" line="50"/>
+        <source>Associate</source>
+        <extracomment>Confirms: this chat&apos;s messages join the chat with that contact.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AssociateChatDialog.qml" line="59"/>
+        <source>Its messages join your chat with %1. %2 stays in your contacts, with an empty chat.</source>
+        <extracomment>%1 the contact whose chat the messages join, %2 the contact of this chat, who stays.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AttachmentGoneDialog</name>
+    <message>
+        <location filename="../src/qml/components/AttachmentGoneDialog.qml" line="53"/>
+        <source>The file is no longer available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AttachmentGoneDialog.qml" line="59"/>
+        <source>Show the folder the file was in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AttachmentGoneDialog.qml" line="75"/>
+        <source>&quot;%1&quot; is no longer where it was:</source>
+        <extracomment>%1 the file&apos;s name; the path where it was follows on its own line.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AttachmentGoneDialog.qml" line="76"/>
+        <source>&quot;%1&quot; is no longer on this device.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AttachmentGoneDialog.qml" line="58"/>
+        <source>Show folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AttachmentGoneDialog.qml" line="54"/>
+        <location filename="../src/qml/components/RestoreBackupFlow.qml" line="95"/>
+        <location filename="../src/qml/Main.qml" line="322"/>
+        <location filename="../src/qml/Main.qml" line="350"/>
+        <source>OK</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AudioDeviceScreen</name>
+    <message>
+        <location filename="../src/qml/screens/AudioDeviceScreen.qml" line="83"/>
+        <source>Microphone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AudioDeviceScreen.qml" line="83"/>
+        <source>Speaker</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AudioDeviceScreen.qml" line="118"/>
+        <source>Speak to see the level</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AudioDeviceScreen.qml" line="132"/>
+        <source>Microphone level, %1 percent</source>
+        <extracomment>Read by a screen reader on the microphone&apos;s level bar; %1 is a whole number from 0 to 100, in steps of 10.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AudioDeviceScreen.qml" line="161"/>
+        <source>System default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AudioDeviceScreen.qml" line="162"/>
+        <source>Whichever the system uses, and switches along with it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AudioDeviceScreen.qml" line="173"/>
+        <source>%1 (not connected)</source>
+        <extracomment>A microphone or speaker chosen before and unplugged now; %1 is its name, as the system gave it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AudioDeviceScreen.qml" line="198"/>
+        <source>Play a test sound</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AutoDownloadScreen</name>
+    <message>
+        <location filename="../src/qml/screens/AutoDownloadScreen.qml" line="52"/>
+        <source>Download automatically</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AutoDownloadScreen.qml" line="81"/>
+        <source>Files from your contacts start downloading right away up to this size; bigger ones wait for you. Files from people who aren&apos;t your contacts always wait. Voice messages always download.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AutoDownloadScreen.qml" line="94"/>
+        <source>Any size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AutoDownloadScreen.qml" line="94"/>
+        <source>Up to %1 MB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AutoDownloadScreen.qml" line="107"/>
+        <source>Custom size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AutoDownloadScreen.qml" line="155"/>
+        <source>MB</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AvatarCropScreen</name>
+    <message>
+        <location filename="../src/qml/components/AvatarCropScreen.qml" line="125"/>
+        <source>Move and scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AvatarCropScreen.qml" line="157"/>
+        <source>Zoom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AvatarCropScreen.qml" line="158"/>
+        <source>Drag or use the arrow keys to move the photo; pinch, scroll or use plus and minus to zoom.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AvatarCropScreen.qml" line="294"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AvatarCropScreen.qml" line="305"/>
+        <source>Use</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AvatarPhotoChooser</name>
+    <message>
+        <location filename="../src/qml/components/AvatarPhotoChooser.qml" line="117"/>
+        <source>Choose an avatar image</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AvatarPhotoChooser.qml" line="118"/>
+        <source>Images (*.png *.jpg *.jpeg *.bmp *.gif)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AvatarPicker</name>
+    <message>
+        <location filename="../src/qml/components/AvatarPicker.qml" line="183"/>
+        <source>Color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AvatarPicker.qml" line="205"/>
+        <source>Color %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AvatarPicker.qml" line="247"/>
+        <source>Tap the picture to change its color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AvatarPicker.qml" line="247"/>
+        <source>Click the picture to change its color</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BackupController</name>
+    <message>
+        <location filename="../src/ui/BackupController.cpp" line="109"/>
+        <location filename="../src/ui/BackupController.cpp" line="178"/>
+        <source>The backup could not be saved in %1: choose another folder.</source>
+        <extracomment>%1 is a folder, as the system writes it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/BackupController.cpp" line="128"/>
+        <location filename="../src/ui/BackupController.cpp" line="181"/>
+        <source>The backup could not be made because of an unexpected error. Try again later; if it happens again, report the problem.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/BackupController.cpp" line="167"/>
+        <source>The backup is saved in %1.</source>
+        <extracomment>%1 is the backup file&apos;s full path, as the system writes it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/BackupController.cpp" line="174"/>
+        <source>There is not enough free space: %1 are needed.</source>
+        <extracomment>%1 is an amount of disk space, such as &quot;3.2 GB&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BackupDialog</name>
+    <message>
+        <location filename="../src/qml/components/BackupDialog.qml" line="58"/>
+        <location filename="../src/qml/components/BackupDialog.qml" line="79"/>
+        <source>Back up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BackupDialog.qml" line="95"/>
+        <source>BeeBEEP has no server: your messages live only on your devices. The only way not to lose them is a backup.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BackupDialog.qml" line="110"/>
+        <source>Save in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BackupDialog.qml" line="134"/>
+        <source>Change...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BackupDialog.qml" line="145"/>
+        <location filename="../src/qml/components/BackupDialog.qml" line="146"/>
+        <source>Password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BackupDialog.qml" line="165"/>
+        <source>Without a password, anyone who has this file can read your messages and use your identity.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BackupDialog.qml" line="166"/>
+        <source>Keep this password safe: without it the file cannot be opened, and nobody can recover it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BackupDialog.qml" line="175"/>
+        <source>This backup will save your preferences, users and messages, without voice messages and picture previews.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BackupRestoreController</name>
+    <message>
+        <location filename="../src/ui/BackupRestoreController.cpp" line="45"/>
+        <source>This file is damaged or is not a BeeBEEP backup.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/BackupRestoreController.cpp" line="47"/>
+        <source>This backup was made by a newer version of BeeBEEP. Install the latest version to restore it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/BackupRestoreController.cpp" line="49"/>
+        <source>The password is not right.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/BackupRestoreController.cpp" line="52"/>
+        <source>There is not enough free space: %1 are needed.</source>
+        <extracomment>%1 is an amount of disk space, such as &quot;3.2 GB&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/BackupRestoreController.cpp" line="55"/>
+        <source>The backup could not be restored because of an unexpected error. Your data is as it was.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BackupRestoreScreen</name>
+    <message>
+        <location filename="../src/qml/components/RestoreBackupFlow.qml" line="71"/>
+        <location filename="../src/qml/components/RestoreBackupFlow.qml" line="94"/>
+        <location filename="../src/qml/components/RestoreBackupFlow.qml" line="114"/>
+        <location filename="../src/qml/Main.qml" line="348"/>
+        <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="121"/>
+        <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="180"/>
+        <source>Restore from a backup file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RestoreBackupFlow.qml" line="117"/>
+        <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="226"/>
+        <source>Restore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RestoreBackupFlow.qml" line="136"/>
+        <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="133"/>
+        <source>Your current data is set aside, not deleted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="146"/>
+        <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="147"/>
+        <source>Password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="214"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BackupSheet</name>
+    <message>
+        <location filename="../src/qml/components/BackupSheet.qml" line="72"/>
+        <source>Backup saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BackupSheet.qml" line="72"/>
+        <location filename="../src/qml/components/BackupSheet.qml" line="118"/>
+        <source>Backing up...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BackupSheet.qml" line="106"/>
+        <source>Copying your data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BackupSheet.qml" line="106"/>
+        <source>Writing the file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BackupSheet.qml" line="150"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BackupSheet.qml" line="158"/>
+        <source>Open folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BackupSheet.qml" line="166"/>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BatteryExemptionDialog</name>
+    <message>
+        <location filename="../src/qml/components/BatteryExemptionDialog.qml" line="45"/>
+        <source>Not now</source>
+        <extracomment>The button that leaves the battery question for later.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BatteryExemptionDialog.qml" line="46"/>
+        <source>Not now: keep the battery optimization</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BatteryExemptionDialog.qml" line="50"/>
+        <source>Allow</source>
+        <extracomment>The button that opens Android&apos;s own question to run outside the battery optimization.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BatteryExemptionDialog.qml" line="51"/>
+        <source>Allow notifications with the screen locked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BatteryExemptionDialog.qml" line="70"/>
+        <source>Do you want BeeBEEP to notify you even when the screen is locked?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BatteryExemptionDialog.qml" line="79"/>
+        <source>This uses a little more battery: you can turn it off at any time in Settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BatteryExemptionDialog.qml" line="90"/>
+        <source>Android will ask you to confirm.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BeepDistanceScreen</name>
+    <message>
+        <location filename="../src/qml/screens/BeepDistanceScreen.qml" line="52"/>
+        <source>How far your BEEPs travel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepDistanceScreen.qml" line="53"/>
+        <source>Over Bluetooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepDistanceScreen.qml" line="82"/>
+        <source>Over Bluetooth, a BEEP is passed on from device to device. The further it goes, the more people read it, and the more of everyone&apos;s airtime it takes. Your device passes on others&apos; BEEPs as far as you choose here. A call for help always travels as far as it can.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepDistanceScreen.qml" line="92"/>
+        <source>Near</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepDistanceScreen.qml" line="93"/>
+        <source>Passed on once: the people around you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepDistanceScreen.qml" line="94"/>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepDistanceScreen.qml" line="95"/>
+        <source>Passed on three times.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepDistanceScreen.qml" line="96"/>
+        <source>Far</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepDistanceScreen.qml" line="97"/>
+        <source>Passed on five times: further, and more airtime.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BlockedBusinessesScreen</name>
+    <message>
+        <location filename="../src/qml/screens/BlockedBusinessesScreen.qml" line="50"/>
+        <source>Blocked businesses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BlockedBusinessesScreen.qml" line="80"/>
+        <source>Their announcements over Bluetooth are not shown in BEEP. Block a business from the menu of one of its announcements.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BlockedBusinessesScreen.qml" line="81"/>
+        <source>No blocked businesses. Block a business from the menu of one of its announcements in BEEP.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BlockedBusinessesScreen.qml" line="106"/>
+        <source>Unblock</source>
+        <extracomment>A button that lets a business&apos;s announcements over Bluetooth show again.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BlockedBusinessesScreen.qml" line="107"/>
+        <source>Unblock %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BluetoothRecognitionScreen</name>
+    <message>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="53"/>
+        <source>Who can recognize me</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="54"/>
+        <source>Over Bluetooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="83"/>
+        <source>While BeeBEEP is open, the people you choose can tell you are near, with no connection and no Wi-Fi. Anyone else only sees that a BeeBEEP device is around, never who.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="93"/>
+        <source>Only my contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="94"/>
+        <source>People who count as your contacts where you meet them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="95"/>
+        <source>My contacts and group members</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="96"/>
+        <source>Also the people who share a group with you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="97"/>
+        <source>Nobody</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="98"/>
+        <source>Your contacts nearby reach you over Bluetooth only through a search.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CallPlugin</name>
+    <message>
+        <location filename="../src/plugins/call/CallPlugin.cpp" line="39"/>
+        <source>Call</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallPlugin.cpp" line="47"/>
+        <source>Voice call</source>
+        <extracomment>The call&apos;s name: the call screen&apos;s title, its notification (&quot;Voice call in progress&quot;), the ring.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CallSessionScreen</name>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="68"/>
+        <source>Unknown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="159"/>
+        <source>Call ended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="162"/>
+        <source>%1 put the call on hold</source>
+        <extracomment>%1 is the other person&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="164"/>
+        <source>You put the call on hold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="166"/>
+        <source>The microphone stopped: now the system&apos;s default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="168"/>
+        <source>The speaker stopped: now the system&apos;s default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="171"/>
+        <source>%1&apos;s microphone is off</source>
+        <extracomment>%1 is the other person&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="173"/>
+        <source>Over the chat connection: the voice may lag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="176"/>
+        <source>Reconnecting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="212"/>
+        <source>Voice call with %1</source>
+        <extracomment>The call&apos;s screen for a screen reader: %1 is the other person&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="233"/>
+        <source>Microphone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="233"/>
+        <source>Speaker</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="238"/>
+        <source>System default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="248"/>
+        <source>%1 (not connected)</source>
+        <extracomment>A microphone or speaker chosen before and unplugged now; %1 is its name, as the system gave it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="294"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="342"/>
+        <source>Audio devices</source>
+        <extracomment>The call window&apos;s button that opens the choice of microphone and speaker.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="306"/>
+        <source>Weak connection: hold to talk</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="307"/>
+        <source>Connection back: talk freely</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="402"/>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="471"/>
+        <source>Connecting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="522"/>
+        <source>Good connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="523"/>
+        <source>Fair connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="524"/>
+        <source>Poor connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="604"/>
+        <source>Walkie-talkie mode</source>
+        <extracomment>The call window&apos;s switch: one person talks at a time, holding a button, as a walkie-talkie.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="640"/>
+        <source>Talking…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="642"/>
+        <source>%1 is talking</source>
+        <extracomment>%1 is the other person&apos;s name: the button cannot be pressed until they let go.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="643"/>
+        <source>Hold to talk</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="744"/>
+        <source>Mute</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="760"/>
+        <source>Hold</source>
+        <extracomment>Puts the call on hold: neither side hears the other until it is taken back.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="774"/>
+        <source>Hang up</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CancelTransferDialog</name>
+    <message>
+        <location filename="../src/qml/components/CancelTransferDialog.qml" line="47"/>
+        <location filename="../src/qml/components/CancelTransferDialog.qml" line="53"/>
+        <source>Cancel transfer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/CancelTransferDialog.qml" line="49"/>
+        <source>Continue</source>
+        <extracomment>The button that keeps a file transfer going, beside &quot;Cancel transfer&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/CancelTransferDialog.qml" line="50"/>
+        <source>Continue the transfer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/CancelTransferDialog.qml" line="54"/>
+        <source>Cancel the transfer of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/CancelTransferDialog.qml" line="64"/>
+        <source>Cancel the transfer of %1? It cannot be resumed: the file has to be sent again.</source>
+        <extracomment>Asked before a file transfer is cancelled: %1 is the file&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CatalogueInstaller</name>
+    <message>
+        <location filename="../src/core/CatalogueInstaller.cpp" line="66"/>
+        <location filename="../src/core/CatalogueInstaller.cpp" line="98"/>
+        <source>Another download is in progress: try again once it is done.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CatalogueInstaller.cpp" line="106"/>
+        <location filename="../src/core/CatalogueInstaller.cpp" line="114"/>
+        <source>%1 could not be downloaded: try again later.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CatalogueScreen</name>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="39"/>
+        <source>Catalogue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="48"/>
+        <source>Styles</source>
+        <extracomment>The third section&apos;s header: colors, corners and chat backgrounds to install.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="50"/>
+        <source>Turn on</source>
+        <extracomment>An installed style&apos;s button: uses this style now. As in Settings &gt; Appearance &gt; Style.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="52"/>
+        <source>Turn on %1</source>
+        <extracomment>The name a screen reader says for Turn on: %1 the style&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="54"/>
+        <source>On</source>
+        <extracomment>The state of the style turned on, with no button.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="87"/>
+        <source>Reading the catalogue…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="90"/>
+        <source>The catalogue could not be read: this is the copy of %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="91"/>
+        <source>The catalogue could not be read. Check the Internet connection, then try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="95"/>
+        <source>The catalogue received could not be trusted and was not used: this is the copy of %1.</source>
+        <extracomment>&quot;Could not be trusted&quot;: not signed by BeeBEEP, or older than the one already read.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="97"/>
+        <source>The catalogue received could not be trusted and was not used.</source>
+        <extracomment>&quot;Could not be trusted&quot;: not signed by BeeBEEP, or older than the one already read.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="100"/>
+        <source>Turned off by your administrator.</source>
+        <extracomment>What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="102"/>
+        <source>Last read: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="112"/>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="125"/>
+        <source>Mini Apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="153"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="192"/>
+        <source>Nothing to install here yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="165"/>
+        <source>Emoji and stickers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="212"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="294"/>
+        <source>Installed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="212"/>
+        <source>Update available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="212"/>
+        <source>Not installed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="219"/>
+        <source>%1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="260"/>
+        <source>Version %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="261"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="263"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="265"/>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="261"/>
+        <source>%1 MB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="263"/>
+        <source>Licence: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="265"/>
+        <source>By %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="276"/>
+        <source>Update</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="278"/>
+        <source>Install</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="281"/>
+        <source>Update %1 to version %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="282"/>
+        <source>Install %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="309"/>
+        <source>Installing…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="309"/>
+        <source>Downloading… %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="311"/>
+        <source>%1: downloading, %2%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="318"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="319"/>
+        <source>Cancel the download of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChatArchiveEntryModel</name>
+    <message>
+        <location filename="../src/ui/ChatArchiveEntryModel.cpp" line="300"/>
+        <source>Exported from BeeBEEP. This file is not encrypted: anyone who can open it can read it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChatListDelegate</name>
+    <message numerus="yes">
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="82"/>
+        <source>%n reachable people</source>
+        <translation>
+            <numerusform>%n reachable person</numerusform>
+            <numerusform>%n reachable people</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="86"/>
+        <source>You were mentioned.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="87"/>
+        <source>%n message(s) waiting to be sent.</source>
+        <translation>
+            <numerusform>%n message waiting to be sent.</numerusform>
+            <numerusform>%n messages waiting to be sent.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="88"/>
+        <source>Not delivered.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="302"/>
+        <source>Draft:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChatListModel</name>
+    <message>
+        <location filename="../src/ui/ChatListModel.cpp" line="255"/>
+        <source>You are no longer an admin of this group: ask one of its admins to invite %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatListModel.cpp" line="258"/>
+        <source>The message is too long: at most %1 characters.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatListModel.cpp" line="261"/>
+        <source>Could not invite %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatListModel.cpp" line="477"/>
+        <source>%1: %2</source>
+        <comment>sender name, then their message preview</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatListModel.cpp" line="528"/>
+        <source>You reacted with %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatListModel.cpp" line="534"/>
+        <source>%1 reacted with %2</source>
+        <comment>reactor name, then their emoji</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatListModel.cpp" line="536"/>
+        <source>Reacted with %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChatMessageListModel</name>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="919"/>
+        <source>Deleted message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1293"/>
+        <source>all</source>
+        <comment>the mention of everyone in a group</comment>
+        <extracomment>What an Italian types after &quot;@&quot; to find the mention of the whole group (&quot;tutti&quot;): only matched while typing; the message always says &quot;@all&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1583"/>
+        <source>Final results</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1600"/>
+        <source>Did not vote</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3014"/>
+        <source>%n photo(s)</source>
+        <extracomment>How many photos an album holds: &quot;7 photos&quot;.</extracomment>
+        <translation>
+            <numerusform>%n photo</numerusform>
+            <numerusform>%n photos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3016"/>
+        <source>%n video(s)</source>
+        <extracomment>How many videos an album holds: &quot;5 videos&quot;.</extracomment>
+        <translation>
+            <numerusform>%n video</numerusform>
+            <numerusform>%n videos</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3019"/>
+        <source>%1 and %2</source>
+        <extracomment>An album with both kinds: &quot;6 photos and 1 video&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3567"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3583"/>
+        <source>You</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3878"/>
+        <source>Ringing...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3880"/>
+        <source>Connecting...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3882"/>
+        <source>In progress</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3885"/>
+        <source>Interrupted</source>
+        <extracomment>A call badge: a call cut short when BeeBEEP stopped.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3887"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3900"/>
+        <source>Ended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3889"/>
+        <source>Declined</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3889"/>
+        <source>You declined</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3891"/>
+        <source>Busy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3894"/>
+        <source>%1 does not have %2</source>
+        <extracomment>A call badge: %1 is who was called, %2 the plugin they lack.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3894"/>
+        <source>Could not be answered here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3896"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3898"/>
+        <source>Missed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3898"/>
+        <source>No answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChatMessagePreview</name>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="52"/>
+        <source>Sent a file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="42"/>
+        <source>Voice message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="73"/>
+        <source>Invitation to %1</source>
+        <comment>%1 is the group&apos;s name</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="87"/>
+        <source>%1 added you to %2</source>
+        <comment>%1 is the person who invited, %2 the group&apos;s name</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="88"/>
+        <source>%1 added you to a group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="90"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="124"/>
+        <source>You accepted the invitation to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="91"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="125"/>
+        <source>You accepted the invitation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="92"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="126"/>
+        <source>%1 accepted the invitation to %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="93"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="127"/>
+        <source>%1 accepted the invitation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="96"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="130"/>
+        <source>You declined the invitation to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="97"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="131"/>
+        <source>You declined the invitation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="98"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="132"/>
+        <source>%1 declined the invitation to %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="99"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="133"/>
+        <source>%1 declined the invitation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="101"/>
+        <source>The invitation to %1 is no longer valid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="102"/>
+        <source>The invitation is no longer valid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="112"/>
+        <source>Invitation to %1</source>
+        <comment>%1 is the plugin&apos;s name</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="113"/>
+        <source>Invitation to %1 (%2)</source>
+        <comment>%1 is the plugin&apos;s name, %2 the mode&apos;s</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="142"/>
+        <source>You do not have %1: the invitation could not be accepted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="143"/>
+        <source>You do not have that plugin: the invitation could not be accepted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="144"/>
+        <source>%1 does not have %2: the invitation could not be accepted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="145"/>
+        <source>%1 does not have that plugin: the invitation could not be accepted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="172"/>
+        <source>Unknown</source>
+        <comment>the sender of a message whose user is gone</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="185"/>
+        <source>You deleted this message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="186"/>
+        <source>This message was deleted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="194"/>
+        <source>Interrupted</source>
+        <comment>a call cut short when BeeBEEP stopped</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="198"/>
+        <source>In progress</source>
+        <comment>a call that runs now</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="202"/>
+        <source>Ended</source>
+        <comment>a call that is over</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="195"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="204"/>
+        <source>Ended %1</source>
+        <extracomment>A call that is over; %1 its length (&quot;4m,12s&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="219"/>
+        <source>Code: %1</source>
+        <extracomment>A code message in a preview, a notification or a quote; %1 its first line.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="221"/>
+        <source>Code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="269"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="310"/>
+        <source>%1 to %2</source>
+        <comment>a ring this side sent: the mode, then whom</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="270"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="309"/>
+        <source>%1 from %2</source>
+        <comment>a ring this side received: the mode, then who</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="165"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="273"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="311"/>
+        <source>%1 · %2</source>
+        <comment>a call, then where it stands</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="44"/>
+        <source>Voice message (%1)</source>
+        <comment>%1 is the note&apos;s length: 4s, 4m,32s</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="136"/>
+        <source>You are already in a session: the invitation to %1 was answered busy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="137"/>
+        <source>You are already in a session: the invitation was answered busy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="138"/>
+        <source>%1 is already in a session: the invitation to %2 was answered busy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="139"/>
+        <source>%1 is already in a session: the invitation was answered busy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="155"/>
+        <source>Not reachable</source>
+        <comment>a missed attempt this side made</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="157"/>
+        <source>Missed: you were busy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="159"/>
+        <source>Missed: you were away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="160"/>
+        <source>Missed</source>
+        <comment>a missed attempt</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="277"/>
+        <source>Do you want to continue the session in progress?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="313"/>
+        <source>You answered: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="314"/>
+        <source>%1 answered: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="317"/>
+        <source>You declined: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="318"/>
+        <source>%1 declined: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="320"/>
+        <source>You were busy: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="321"/>
+        <source>%1 is busy: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChatRowMenu</name>
+    <message>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="49"/>
+        <source>Archive chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="51"/>
+        <source>Unarchive chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="52"/>
+        <source>Unmute notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="53"/>
+        <source>Mute notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChatsScreen</name>
+    <message>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="105"/>
+        <source>Chats</source>
+        <extracomment>A title or section name: the noun.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="125"/>
+        <source>File transfers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="118"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="300"/>
+        <source>Search</source>
+        <extracomment>The verb: a button, or the hint of a search field.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="143"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="144"/>
+        <source>All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="143"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="144"/>
+        <source>Unread</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="143"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="144"/>
+        <source>Groups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="143"/>
+        <source>Waiting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="169"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="237"/>
+        <source>Archive</source>
+        <extracomment>A title: the noun, the list of archived chats.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="171"/>
+        <source>%n unread message(s)</source>
+        <translation>
+            <numerusform>%n unread message</numerusform>
+            <numerusform>%n unread messages</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="248"/>
+        <source>From BeeBEEP 5.x, read only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="249"/>
+        <source>%n archived chat(s)</source>
+        <translation>
+            <numerusform>%n archived chat</numerusform>
+            <numerusform>%n archived chats</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="251"/>
+        <source>%n archived chat(s) and BeeBEEP 5.x</source>
+        <extracomment>A count line: the archived chats plus the imported 5.x history.</extracomment>
+        <translation>
+            <numerusform>%n archived chat and BeeBEEP 5.x</numerusform>
+            <numerusform>%n archived chats and BeeBEEP 5.x</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="131"/>
+        <source>New group</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChoiceRow</name>
+    <message>
+        <location filename="../src/qml/components/ChoiceRow.qml" line="166"/>
+        <source>(default)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CircleSectionHeader</name>
+    <message numerus="yes">
+        <location filename="../src/qml/components/CircleSectionHeader.qml" line="51"/>
+        <source>%1, %n person(s)</source>
+        <translation>
+            <numerusform>%1, %n person</numerusform>
+            <numerusform>%1, %n people</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>CirclesController</name>
+    <message>
+        <location filename="../src/ui/CirclesController.cpp" line="135"/>
+        <source>Write a name for the circle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/CirclesController.cpp" line="138"/>
+        <source>Too long: a circle&apos;s name has at most %n character(s).</source>
+        <translation>
+            <numerusform>Too long: a circle&apos;s name has at most %n character.</numerusform>
+            <numerusform>Too long: a circle&apos;s name has at most %n characters.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CirclesController.cpp" line="140"/>
+        <source>&quot;%1&quot; cannot be part of a circle&apos;s name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CirclesController.cpp" line="142"/>
+        <source>A circle&apos;s name needs at least one letter or digit.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CirclesController.cpp" line="144"/>
+        <source>You are already in this circle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CirclesController.cpp" line="146"/>
+        <source>No room for another circle: remove one first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CirclesController.cpp" line="149"/>
+        <source>Set by your administrator.</source>
+        <extracomment>The subject is the circles, set by the administrator: plural.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ClockScreen</name>
+    <message>
+        <location filename="../src/qml/screens/ClockScreen.qml" line="86"/>
+        <source>Your device&apos;s clock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ClockScreen.qml" line="118"/>
+        <source>Your device&apos;s clock says %1, before this %3 was made (%2): it is wrong.</source>
+        <extracomment>%1 is the time the device&apos;s clock shows, %2 a date, %3 the name of the app.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ClockScreen.qml" line="121"/>
+        <source>Your device&apos;s clock says %1, but %3 last ran on %2: either the clock is behind now, or it was ahead then.</source>
+        <extracomment>%1 is the time the device&apos;s clock shows, %2 a date, %3 the name of the app.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ClockScreen.qml" line="130"/>
+        <source>%1 keeps its own time from what it knows, so your messages stay in order. Set the right time here, or correct your device&apos;s clock: %1 never changes it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ClockScreen.qml" line="136"/>
+        <source>Set the time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ClockScreen.qml" line="142"/>
+        <location filename="../src/qml/screens/ClockScreen.qml" line="205"/>
+        <source>Date and time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ClockScreen.qml" line="159"/>
+        <source>That is before this %1 was made: choose a later time.</source>
+        <extracomment>%1 is the name of the app.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ClockScreen.qml" line="169"/>
+        <source>If your device&apos;s clock is right now, what %1 stored was written while it was ahead: %1 takes your device&apos;s time and stops asking.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ClockScreen.qml" line="196"/>
+        <source>Use this time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ClockScreen.qml" line="186"/>
+        <source>The clock is right</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CodeBlock</name>
+    <message>
+        <location filename="../src/qml/components/CodeBlock.qml" line="63"/>
+        <source>Copied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/CodeBlock.qml" line="69"/>
+        <source>Code in %1, %n line(s)</source>
+        <translation>
+            <numerusform>Code in %1, %n line</numerusform>
+            <numerusform>Code in %1, %n lines</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/CodeBlock.qml" line="70"/>
+        <source>Code, %n line(s)</source>
+        <translation>
+            <numerusform>Code, %n line</numerusform>
+            <numerusform>Code, %n lines</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/CodeBlock.qml" line="90"/>
+        <source>Code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/CodeBlock.qml" line="104"/>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/CodeBlock.qml" line="115"/>
+        <source>Open</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/CodeBlock.qml" line="173"/>
+        <source>%n more line(s): Open to read them all</source>
+        <translation>
+            <numerusform>%n more line: Open to read it all</numerusform>
+            <numerusform>%n more lines: Open to read them all</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>CodeComposeScreen</name>
+    <message>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="129"/>
+        <source>Code cannot be sent in this chat.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="130"/>
+        <source>The code could not be sent as a file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="131"/>
+        <source>Too long to send as a file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="132"/>
+        <source>The code could not be sent.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="144"/>
+        <source>Edit code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="144"/>
+        <source>Send code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="170"/>
+        <source>Language (optional)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="171"/>
+        <source>For example Python, C++, bash</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="206"/>
+        <source>Paste the code here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="208"/>
+        <source>Code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="251"/>
+        <source>Too long for a message: %1 of %2 characters. Send it as a file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="253"/>
+        <source>%n line(s), %1 characters: long code is easier to read as a file.</source>
+        <translation>
+            <numerusform>%n line, %1 characters: long code is easier to read as a file.</numerusform>
+            <numerusform>%n lines, %1 characters: long code is easier to read as a file.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="254"/>
+        <source>%n line(s), %1 characters</source>
+        <translation>
+            <numerusform>%n line, %1 characters</numerusform>
+            <numerusform>%n lines, %1 characters</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="283"/>
+        <source>Send as a file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="293"/>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="293"/>
+        <source>Send</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CodeViewerScreen</name>
+    <message>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="78"/>
+        <source>Code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="88"/>
+        <source>Search</source>
+        <extracomment>The verb: a button, or the hint of a search field.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="102"/>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="106"/>
+        <source>Copied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="113"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="113"/>
+        <source>Save as...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="140"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="142"/>
+        <source>Search in the code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="157"/>
+        <source>Type at least %1 characters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="158"/>
+        <source>%n match(es)</source>
+        <translation>
+            <numerusform>%n match</numerusform>
+            <numerusform>%n matches</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="158"/>
+        <source>Not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="244"/>
+        <source>Line %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="296"/>
+        <source>Wrap lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="303"/>
+        <source>Smaller</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="311"/>
+        <source>Larger</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="88"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="325"/>
+        <source>Saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="88"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="327"/>
+        <source>The file could not be written.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ColorSelectorScreen</name>
+    <message>
+        <location filename="../src/qml/screens/ColorSelectorScreen.qml" line="57"/>
+        <source>Choose a color</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ComposerActionsMenu</name>
+    <message>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="60"/>
+        <source>Photos and videos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="61"/>
+        <source>Send a file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="62"/>
+        <source>Poll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="63"/>
+        <source>Send code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="64"/>
+        <source>Screenshot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="65"/>
+        <source>Preset messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="98"/>
+        <source>Add</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ConfirmDialog</name>
+    <message>
+        <location filename="../src/qml/components/ConfirmDialog.qml" line="72"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ConsoleController</name>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="96"/>
+        <source>Development mode: any program on this computer may do anything, with no password.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="99"/>
+        <source>Started from the command line. No password: any program of yours on this computer may act as you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="100"/>
+        <source>Started from the command line. No password: any program of yours on this computer may look at your chats and contacts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="103"/>
+        <source>Started from the command line, with passwords, at most: %1.</source>
+        <extracomment>%1 is the name of the strongest right a program can have (&apos;Look only&apos; or &apos;Act as you&apos;); the sentence is a fragment.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="103"/>
+        <source>Look only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="103"/>
+        <source>Act as you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="104"/>
+        <source>Started from the command line, with passwords.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="120"/>
+        <source>Files: only with the administrator&apos;s password.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="122"/>
+        <source>It cannot name files on this computer.</source>
+        <extracomment>&apos;It&apos; is the program connected through the console.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="124"/>
+        <source>Files: only inside %1, anywhere with the administrator&apos;s password.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="125"/>
+        <source>Files: only inside %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="172"/>
+        <source>A program is controlling BeeBEEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="172"/>
+        <source>A program is watching BeeBEEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="251"/>
+        <source>%1: not a full path.</source>
+        <extracomment>The Console page, under &quot;Folder for files&quot;: %1 is a folder&apos;s path, refused because it is not a full one.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="254"/>
+        <source>%1: this folder does not exist.</source>
+        <extracomment>The Console page, under &quot;Folder for files&quot;: %1 is a folder&apos;s path.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="257"/>
+        <source>%1: this is not a folder.</source>
+        <extracomment>The Console page, under &quot;Folder for files&quot;: %1 is the path of something that is not a folder.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="260"/>
+        <source>%1: BeeBEEP cannot read this folder.</source>
+        <extracomment>The Console page, under &quot;Folder for files&quot;: %1 is a folder&apos;s path.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="263"/>
+        <source>%1: it holds BeeBEEP&apos;s data, and a program could send your database and your keys. Choose another folder.</source>
+        <extracomment>The Console page, under &quot;Folder for files&quot;: %1 is a folder that is, or contains, BeeBEEP&apos;s data folder.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ConsoleController.cpp" line="266"/>
+        <source>%1: it holds a secret file of BeeBEEP&apos;s, and a program could send it. Choose another folder.</source>
+        <extracomment>The Console page, under &quot;Folder for files&quot;: %1 is a folder that contains a file of BeeBEEP&apos;s secrets.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ConsoleSettingsScreen</name>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="112"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="166"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="175"/>
+        <source>Console</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="141"/>
+        <source>Let a program on this computer control BeeBEEP.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="278"/>
+        <source>What a program may do</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="286"/>
+        <source>Look only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="287"/>
+        <source>It can read your chats and your contacts, and change nothing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="295"/>
+        <source>Act as you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="168"/>
+        <source>On</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="170"/>
+        <source>Off</source>
+        <extracomment>The state of the console: the subject is the console.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="197"/>
+        <source>The console could not start: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="208"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="233"/>
+        <source>Address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="232"/>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="247"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="257"/>
+        <source>Password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="270"/>
+        <source>%n program(s) connected</source>
+        <translation>
+            <numerusform>%n program connected</numerusform>
+            <numerusform>%n programs connected</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="95"/>
+        <source>Copied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="296"/>
+        <source>It can also write and do what you do in BeeBEEP, but it cannot quit it, take it offline or change its security.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="319"/>
+        <source>Folder for files</source>
+        <extracomment>The Console page: the one folder a connected program may use files from.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="322"/>
+        <source>No folder: a program cannot name files on this computer.</source>
+        <extracomment>The Console page, under &quot;Folder for files&quot;, when none is in force.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="332"/>
+        <source>Stop using this folder</source>
+        <extracomment>The Console page: forgets the chosen folder and deletes nothing, so it does not say &quot;Remove&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="362"/>
+        <source>Set on the command line.</source>
+        <extracomment>The Console page, before the folder&apos;s caption, when --console-file-root decides the folder. Feminine: the folder.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="365"/>
+        <source>With &quot;Act as you&quot;, a program may use the files in this folder, and no others.</source>
+        <extracomment>The Console page, under &quot;Folder for files&quot;. &quot;Act as you&quot; is the name of the choice just above it. Names the setting &apos;Act as you&apos;: use exactly that setting&apos;s translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="380"/>
+        <source>Switch the console off to change this.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="393"/>
+        <source>Off at every start. Each time it is switched on, the address and the password are new.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="403"/>
+        <source>Choose the folder for files</source>
+        <extracomment>The title of the folder picker of the Console page&apos;s &quot;Folder for files&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ContactDelegate</name>
+    <message>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="75"/>
+        <source>Contact</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="279"/>
+        <source>Blocked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="299"/>
+        <source>Not responding</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="80"/>
+        <source>Online</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="75"/>
+        <source>Contact paused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="80"/>
+        <source>Online via Bluetooth</source>
+        <extracomment>A user&apos;s status when they are online and only Bluetooth connects you, no Wi-Fi or network.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="83"/>
+        <source>Online through %1</source>
+        <extracomment>A user&apos;s status when only another BeeBEEP passes our messages on: %1 is the name of whoever runs that BeeBEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="86"/>
+        <source>Nearby over Bluetooth</source>
+        <extracomment>A contact&apos;s status when their phone or computer is heard one Bluetooth hop away, with no connection: a hint that they are near, not that they are online.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="303"/>
+        <source>Online · contact paused: security key changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="304"/>
+        <source>Online · contact paused on this network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="355"/>
+        <source>Last seen: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="370"/>
+        <source>View details</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ContactDetailScreen</name>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="251"/>
+        <source>Online</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="259"/>
+        <source>Offline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="258"/>
+        <source>Last seen: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="92"/>
+        <source>Paused: security key changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="94"/>
+        <source>Became a contact on %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="94"/>
+        <source>a private network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="96"/>
+        <source>You made %1 a contact</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="98"/>
+        <source>You removed %1 from your contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="99"/>
+        <source>Not a contact</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="106"/>
+        <source>Declined: you turned off file transfers</source>
+        <extracomment>The subject is the files this person sends.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="109"/>
+        <source>Wait for you</source>
+        <extracomment>The subject is the files this person sends.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="112"/>
+        <source>Download by themselves</source>
+        <extracomment>The subject is the files this person sends.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="114"/>
+        <source>Download by themselves up to %1 MB</source>
+        <extracomment>The subject is the files this person sends.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="251"/>
+        <source>Not responding</source>
+        <extracomment>A user&apos;s status when they are online and only Bluetooth connects you, no Wi-Fi or network.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="251"/>
+        <source>Online via Bluetooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="253"/>
+        <source>Online through %1</source>
+        <extracomment>A user&apos;s status when only another BeeBEEP passes our messages on: %1 is the name of whoever runs that BeeBEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="256"/>
+        <source>Nearby over Bluetooth</source>
+        <extracomment>A contact&apos;s status when their phone or computer is heard one Bluetooth hop away, with no connection: a hint that they are near, not that they are online.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="277"/>
+        <source>You aren&apos;t meeting %1 on a private network, so here %1 counts as not a contact: no profile details, and files wait for you. Everything comes back on a private network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="285"/>
+        <source>%1&apos;s security key changed while you weren&apos;t on a private network, so this contact is paused. If %1 reinstalled BeeBEEP, confirm it here, or it resumes by itself the next time you meet on a private network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="292"/>
+        <source>It&apos;s really %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="303"/>
+        <source>You blocked %1: BeeBEEP refuses every connection from %1 until you unblock.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="341"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
+        <source>Contact</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="361"/>
+        <source>With %1, for now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="363"/>
+        <source>With %1, on this network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="364"/>
+        <source>With %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="372"/>
+        <source>Circles in common</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="373"/>
+        <source>None: you do not see each other</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="376"/>
+        <source>Sees your profile details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="377"/>
+        <source>Files from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="382"/>
+        <source>Can pass messages through you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="390"/>
+        <source>Identity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="392"/>
+        <source>Verified in person</source>
+        <extracomment>The subject is the person&apos;s identity.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="395"/>
+        <source>Introduced by %1</source>
+        <extracomment>The subject is the person&apos;s identity.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="397"/>
+        <source>a group admin</source>
+        <extracomment>A value that follows &apos;Introduced by&apos;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="399"/>
+        <source>Not verified yet</source>
+        <extracomment>The subject is the person&apos;s identity.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="411"/>
+        <source>First name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="412"/>
+        <source>Last name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="413"/>
+        <source>Birth date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="414"/>
+        <source>Email</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="415"/>
+        <source>Phone number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="417"/>
+        <source>Location</source>
+        <extracomment>A profile field: the place where the person is, not the phone&apos;s Location setting.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="434"/>
+        <source>Joins &quot;%1&quot;</source>
+        <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="441"/>
+        <source>Accepts file transfers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="448"/>
+        <source>Accepts voice messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="463"/>
+        <source>%1 on %2</source>
+        <extracomment>%1 is a BeeBEEP version, %2 an operating system: &quot;6.0.0 on Android&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="484"/>
+        <source>Link to an existing contact…</source>
+        <extracomment>On the profile of someone met now: say they are a contact you already have, on a new device or after a reinstall.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="498"/>
+        <source>Associate this chat with a contact…</source>
+        <extracomment>On a contact&apos;s chat information: move this chat&apos;s messages into the chat with another contact.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="521"/>
+        <source>Delete conversation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="530"/>
+        <source>Unblock %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="530"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="620"/>
+        <source>Block %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="559"/>
+        <source>Link to which contact?</source>
+        <extracomment>A dialog&apos;s title over a list of contacts: which one the person met now is.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="561"/>
+        <source>Associate with which contact?</source>
+        <extracomment>A dialog&apos;s title over a list of contacts: whose chat this chat&apos;s messages join.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="616"/>
+        <source>%1 - %2</source>
+        <extracomment>A dialog&apos;s title: a person&apos;s name - what is about to be done (&quot;Alessandra - Block&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="616"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="619"/>
+        <source>Block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="631"/>
+        <source>Block %1? You won&apos;t receive anything from %1, and %1 won&apos;t see you online. You can unblock %1 here at any time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="406"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="418"/>
+        <source>Info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="276"/>
+        <source>BeeBEEP 5.x can&apos;t prove who %1 is, so outside a private network anyone could use this name: here %1 counts as not a contact. No profile details, and files wait for you. On a private network, or once %1 updates BeeBEEP, everything comes back.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="428"/>
+        <source>Preferences</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="376"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="383"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="435"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="442"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="449"/>
+        <source>Yes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="376"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="383"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="435"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="442"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="449"/>
+        <source>No</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ContactsScreen</name>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="181"/>
+        <source>Users</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="136"/>
+        <source>Send message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="137"/>
+        <source>View details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="193"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="378"/>
+        <source>Search</source>
+        <extracomment>The verb: a button, or the hint of a search field.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="201"/>
+        <source>Search for users nearby</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="203"/>
+        <source>A search is running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="204"/>
+        <source>Every way to search is off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="213"/>
+        <source>Sort</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="235"/>
+        <source>Online first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="242"/>
+        <source>By name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="258"/>
+        <source>Group people by circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="268"/>
+        <source>Find or add users</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="278"/>
+        <source>All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="278"/>
+        <source>Contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="278"/>
+        <source>Online</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="278"/>
+        <source>Favorites</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="278"/>
+        <source>Blocked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="324"/>
+        <source>Looking for BeeBEEP nearby... %n online</source>
+        <translation>
+            <numerusform>Looking for BeeBEEP nearby... %n online</numerusform>
+            <numerusform>Looking for BeeBEEP nearby... %n online</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="344"/>
+        <source>Nobody online. %n reachable.</source>
+        <extracomment>The Users list&apos;s notice when nobody is online but some contacts are heard nearby over Bluetooth: a message to them can still go.</extracomment>
+        <translation>
+            <numerusform>Nobody online. %n reachable.</numerusform>
+            <numerusform>Nobody online. %n reachable.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="345"/>
+        <source>Nobody on your list is online right now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="435"/>
+        <source>Nobody to show here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="446"/>
+        <source>No contact starts with &quot;%1&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ContextMenu</name>
+    <message>
+        <location filename="../src/qml/components/ContextMenu.qml" line="182"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ConversationScreen</name>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="756"/>
+        <source>%n reachable people</source>
+        <translation>
+            <numerusform>%n reachable person</numerusform>
+            <numerusform>%n reachable people</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="763"/>
+        <source>%n member(s)</source>
+        <translation>
+            <numerusform>%n member</numerusform>
+            <numerusform>%n members</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="778"/>
+        <source>Online</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="778"/>
+        <source>Not responding</source>
+        <extracomment>A user&apos;s status when they are online and only Bluetooth connects you, no Wi-Fi or network.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="791"/>
+        <source>Last seen: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1263"/>
+        <source>%n message(s) waiting: your network is down.</source>
+        <translation>
+            <numerusform>%n message waiting: your network is down.</numerusform>
+            <numerusform>%n messages waiting: your network is down.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1269"/>
+        <source>%n message(s) waiting: %1 is not visible to you (no circle in common).</source>
+        <translation>
+            <numerusform>%n message waiting: %1 is not visible to you (no circle in common).</numerusform>
+            <numerusform>%n messages waiting: %1 is not visible to you (no circle in common).</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1270"/>
+        <source>%n message(s) waiting for %1: not visible to you (no circle in common).</source>
+        <translation>
+            <numerusform>%n message waiting for %1: not visible to you (no circle in common).</numerusform>
+            <numerusform>%n messages waiting for %1: not visible to you (no circle in common).</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1274"/>
+        <source>%n message(s) waiting: %1 is offline since %2.</source>
+        <translation>
+            <numerusform>%n message waiting: %1 is offline since %2.</numerusform>
+            <numerusform>%n messages waiting: %1 is offline since %2.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1275"/>
+        <source>%n message(s) waiting: %1 is offline.</source>
+        <translation>
+            <numerusform>%n message waiting: %1 is offline.</numerusform>
+            <numerusform>%n messages waiting: %1 is offline.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1277"/>
+        <source>%n message(s) waiting for %1: offline.</source>
+        <translation>
+            <numerusform>%n message waiting for %1: offline.</numerusform>
+            <numerusform>%n messages waiting for %1: offline.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1440"/>
+        <source>%1 is recording audio…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1442"/>
+        <source>%1 and %2 are recording audio…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1444"/>
+        <source>%n people are recording audio…</source>
+        <translation>
+            <numerusform>%n person is recording audio…</numerusform>
+            <numerusform>%n people are recording audio…</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1451"/>
+        <source>%1 is typing…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1454"/>
+        <source>%1 and %2 are typing…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1456"/>
+        <source>%n people are typing…</source>
+        <translation>
+            <numerusform>%n person is typing…</numerusform>
+            <numerusform>%n people are typing…</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2008"/>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2230"/>
+        <source>Unmute notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2230"/>
+        <source>Mute notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="150"/>
+        <source>Unarchive chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="150"/>
+        <source>Archive chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="702"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2363"/>
+        <source>Notifications off</source>
+        <extracomment>The header&apos;s line under the chat&apos;s name while its notifications are muted.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="704"/>
+        <source>%1 · %2</source>
+        <extracomment>The header&apos;s line: the status (&quot;Online&quot;, &quot;4 members&quot;), then &quot;Notifications off&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="778"/>
+        <source>Online via Bluetooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="782"/>
+        <source>Online through %1</source>
+        <extracomment>A user&apos;s status when only another BeeBEEP passes our messages on: %1 is the name of whoever runs that BeeBEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="788"/>
+        <source>Nearby over Bluetooth</source>
+        <extracomment>A contact&apos;s status when their phone or computer is heard one Bluetooth hop away, with no connection: a hint that they are near, not that they are online.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1193"/>
+        <source>This message is no longer available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1266"/>
+        <source>Waiting for you to confirm %1&apos;s new security key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1675"/>
+        <source>Too long for a BEEP: it was not sent.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1782"/>
+        <source>Searching...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1782"/>
+        <source>No match</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1785"/>
+        <source>%1 of %2...</source>
+        <extracomment>The current match&apos;s place among those found so far, while the chat&apos;s history is still being read: &quot;2 of 14...&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1787"/>
+        <source>%1 of %2</source>
+        <extracomment>The current match&apos;s place among all of them, the chat&apos;s whole history read: &quot;2 of 37&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1851"/>
+        <source>Not changed for %1: a 5.x client cannot edit or delete a message.</source>
+        <extracomment>%1 names the 5.x users the edit or the deletion did not reach.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2008"/>
+        <source>Back, %n unread</source>
+        <extracomment>The chat&apos;s Back with the messages waiting in the other chats beside it; %n is how many.</extracomment>
+        <translation>
+            <numerusform>Back, %n unread</numerusform>
+            <numerusform>Back, %n unread</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2215"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2347"/>
+        <source>Search</source>
+        <extracomment>The verb: a button, or the hint of a search field.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2274"/>
+        <source>Chat options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2363"/>
+        <source>Notifications on</source>
+        <extracomment>The &quot;Chat options&quot; entry while this chat&apos;s notifications are on; a tap turns them off.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2366"/>
+        <source>Notifications</source>
+        <extracomment>The spoken name of the &quot;Chat options&quot; entry that turns this chat&apos;s notifications on and off.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2433"/>
+        <source>Tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2457"/>
+        <source>Delete conversation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2510"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2511"/>
+        <source>Search in this chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2538"/>
+        <source>Previous match</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2548"/>
+        <source>Next match</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2557"/>
+        <source>Close search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2656"/>
+        <source>Unpin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2729"/>
+        <source>%1&apos;s security key has changed. Messages to %1 wait until you confirm.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2731"/>
+        <source>%1&apos;s security key has changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2733"/>
+        <source>Someone presented %1&apos;s identity with another security key. It was ignored: the key verified in person stays in use.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2735"/>
+        <source>A different security key for %1 arrived over the network and was ignored: the key verified in person stays in use.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2737"/>
+        <source>The security key exchanged in person with %1 doesn&apos;t match the one used so far. Earlier messages may not have been private.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2760"/>
+        <source>Confirm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2778"/>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2847"/>
+        <source>Link</source>
+        <extracomment>Says yes: the person met now is the contact already known; their chats become one.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2905"/>
+        <source>From now on BeeBEEP will use the key exchanged in person with %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2957"/>
+        <source>Mark all as read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3137"/>
+        <source>Messages are encrypted and never pass through a server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3176"/>
+        <source>You joined. Earlier messages are not available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3208"/>
+        <source>Loading earlier messages...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3221"/>
+        <source>Start of the conversation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3245"/>
+        <source>Earlier messages could not be loaded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3259"/>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3681"/>
+        <source>Go to the oldest unread mention of you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3782"/>
+        <source>You are no longer a member of this group.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3795"/>
+        <source>Waiting for someone to accept the invitation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3808"/>
+        <source>Too many people are online for %1 right now: write to the people you need in a group.</source>
+        <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3842"/>
+        <source>Your clock looks wrong: people nearby may not see your BEEP</source>
+        <extracomment>The BEEP composer while this device&apos;s clock looks wrong. BEEP: the message, always upper case.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3933"/>
+        <source>%n message(s) copied</source>
+        <translation>
+            <numerusform>%n message copied</numerusform>
+            <numerusform>%n messages copied</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3969"/>
+        <source>Cancel selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3977"/>
+        <source>%n selected</source>
+        <translation>
+            <numerusform>%n selected</numerusform>
+            <numerusform>%n selected</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3985"/>
+        <source>Actions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4009"/>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4018"/>
+        <source>Forward</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4029"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4053"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4495"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4050"/>
+        <source>Delete messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4054"/>
+        <source>Delete %n message(s) for me only</source>
+        <translation>
+            <numerusform>Delete %n message for me only</numerusform>
+            <numerusform>Delete %n messages for me only</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4067"/>
+        <source>Delete %n message(s)? They will only be removed for you.</source>
+        <translation>
+            <numerusform>Delete %n message? They will only be removed for you.</numerusform>
+            <numerusform>Delete %n messages? They will only be removed for you.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4124"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4150"/>
+        <source>Editing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4172"/>
+        <source>Cancel editing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4262"/>
+        <source>Cancel reply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4294"/>
+        <source>Too long to send as a file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4296"/>
+        <source>Too long for a message: %1 of %2 characters.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4297"/>
+        <source>%1 of %2 characters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4305"/>
+        <source>Send as file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1671"/>
+        <source>Nobody online can receive this BEEP: it was not sent.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1673"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4949"/>
+        <source>Wait a moment before the next BEEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2258"/>
+        <source>Mini Apps and tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2411"/>
+        <source>Mini Apps</source>
+        <comment>the menu of the Mini Apps this chat can start, beside Tools</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2739"/>
+        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if you&apos;re sure %1 reinstalled BeeBEEP, for example because %1 told you in person.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2741"/>
+        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2769"/>
+        <source>Update key…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2831"/>
+        <source>You already have %1 as a contact: is this the same person?</source>
+        <extracomment>Above a chat with someone met now: %1 the name of a contact you already have, which they bear too -- the same person on a new device or after a reinstall?</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2862"/>
+        <source>Keep both</source>
+        <extracomment>Says no to that question: two separate contacts, never asked again for these two.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2890"/>
+        <source>Update the security key?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2893"/>
+        <source>Update key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2894"/>
+        <source>Update the security key of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2907"/>
+        <source>Update it only if you&apos;re sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2908"/>
+        <source>Update it only if you&apos;re sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4508"/>
+        <source>Choose a file to send</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4528"/>
+        <source>Emoji</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4595"/>
+        <source>%n seconds left</source>
+        <translation>
+            <numerusform>%n second left</numerusform>
+            <numerusform>%n seconds left</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4634"/>
+        <source>Pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4634"/>
+        <source>Play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4692"/>
+        <source>Message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4692"/>
+        <source>Send a BEEP…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4834"/>
+        <source>Paste</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4866"/>
+        <source>%n left</source>
+        <translation>
+            <numerusform>%n left</numerusform>
+            <numerusform>%n left</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4935"/>
+        <source>Save edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4936"/>
+        <source>Stop recording</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4937"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4938"/>
+        <source>Send</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4939"/>
+        <source>Record a voice message</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Core</name>
+    <message>
+        <location filename="../src/core/CoreChat.cpp" line="2221"/>
+        <source>You are no longer a member of this group; your message was not delivered.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreConnection.cpp" line="3083"/>
+        <source>%1 uses an older BeeBEEP (%2): a message of a kind it cannot read was not delivered.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="620"/>
+        <source>%1 does not accept voice messages.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="621"/>
+        <source>%1 does not accept files.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="986"/>
+        <source>Do not move or delete &apos;%1&apos; until the transfer completes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1019"/>
+        <source>I have disabled voice messages, so I can&apos;t download this one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1021"/>
+        <source>I have disabled file transfers, so I can&apos;t download &quot;%1&quot;.</source>
+        <extracomment>Sent as the person, in the first person: keep it gender-neutral.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1199"/>
+        <source>An error occurred during the transfer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="3160"/>
+        <source>It was not possible to deliver the file &quot;%1&quot; -- the offer has expired.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4062"/>
+        <source>You can forward it once it has been downloaded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4064"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4073"/>
+        <source>&quot;%1&quot; is no longer on this device: it was not forwarded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreUser.cpp" line="3129"/>
+        <source>%1 has updated BeeBEEP: messages, files and voice messages travel with the newer encryption.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreUser.cpp" line="3161"/>
+        <source>%1 is using a newer BeeBEEP (%2). Download it from %3</source>
+        <extracomment>%3 is a web address.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CrashReportController</name>
+    <message>
+        <location filename="../src/ui/CrashReportController.cpp" line="97"/>
+        <source>Please attach the file %2 to this mail: it is in the folder %1 has just opened. If you remember, tell us what you were doing.</source>
+        <extracomment>The text of the mail that opens. %1 is the application&apos;s name, %2 the file&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrashReportController.cpp" line="157"/>
+        <source>The memory snapshot is too large for a mail and stays on this device.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrashReportController.cpp" line="162"/>
+        <source>No mail program opened. Copy the address and attach %1 to a mail.</source>
+        <extracomment>Said after Send when no mail opened. %1 is the file&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CrashReportScreen</name>
+    <message>
+        <location filename="../src/qml/screens/CrashReportScreen.qml" line="27"/>
+        <source>No crashes recorded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CrashReportScreen.qml" line="78"/>
+        <source>Add a memory snapshot. It may contain parts of your messages.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CrashReportScreen.qml" line="91"/>
+        <source>Windows&apos; memory snapshot is deleted after 7 days, or once it is in the file you send.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CrashReportScreen.qml" line="101"/>
+        <source>Send</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CrashReportScreen.qml" line="113"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CrashReportScreen.qml" line="130"/>
+        <source>Open the folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CrashReportScreen.qml" line="140"/>
+        <source>Copy the address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CrashReportScreen.qml" line="161"/>
+        <source>Copied</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CreateGroupScreen</name>
+    <message>
+        <location filename="../src/qml/screens/CreateGroupScreen.qml" line="96"/>
+        <source>New group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreateGroupScreen.qml" line="161"/>
+        <source>Tap the picture to change its color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreateGroupScreen.qml" line="161"/>
+        <source>Click the picture to change its color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreateGroupScreen.qml" line="176"/>
+        <source>Group name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreateGroupScreen.qml" line="217"/>
+        <source>Create</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CreditsScreen</name>
+    <message>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="62"/>
+        <source>About %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="114"/>
+        <source>Version %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="130"/>
+        <source>BeeBEEP %1 is available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="136"/>
+        <source>Download</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="149"/>
+        <source>Offline-first, serverless, peer-to-peer secure messenger for your own network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="161"/>
+        <source>Developed by</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="172"/>
+        <source>With</source>
+        <extracomment>The About screen&apos;s row under &quot;Developed by&quot;: who the code was written with, &quot;Claude (Anthropic)&quot;.</extracomment>
+        <translation>With</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="179"/>
+        <source>Website</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="193"/>
+        <source>Translations</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="206"/>
+        <source>%1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="208"/>
+        <source>Native</source>
+        <extracomment>Written by native speakers (English and Italian).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="210"/>
+        <source>Reviewed by %1</source>
+        <extracomment>%1 is the names of the people who reviewed the translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="212"/>
+        <source>Translated by the %1 team: help us review it</source>
+        <extracomment>%1 is the name of the app.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="219"/>
+        <source>Help translate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="233"/>
+        <source>Third-party software</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="260"/>
+        <source>BeeBEEP, by your side for %n years.</source>
+        <translation>
+            <numerusform>BeeBEEP, by your side for %n year.</numerusform>
+            <numerusform>BeeBEEP, by your side for %n years.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>DataFolderHeldWindow</name>
+    <message>
+        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="95"/>
+        <source>BeeBEEP is open on %1</source>
+        <extracomment>The title of the window shown when the data folder is in use by BeeBEEP on another computer (a copy on a USB stick or a network share). %1 is that computer&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="107"/>
+        <source>It is using the same data (messages, contacts and settings) in this folder:</source>
+        <extracomment>Under the title &quot;BeeBEEP is open on %1&quot;; the data folder&apos;s path follows on its own line.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="132"/>
+        <source>Data folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="166"/>
+        <source>Close %1 there, then open it here.</source>
+        <extracomment>After the data folder&apos;s path. %1 is BeeBEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="184"/>
+        <source>Quit</source>
+        <extracomment>Ends this start and changes nothing: the window shown when the data folder is in use on another computer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="199"/>
+        <source>Open anyway</source>
+        <extracomment>Takes the data folder over from the other computer: right only when BeeBEEP is no longer open there.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="210"/>
+        <source>Note: use &quot;Open anyway&quot; only if BeeBEEP is no longer open on %1, for example if that computer was switched off suddenly or the USB stick was removed while BeeBEEP was open.</source>
+        <extracomment>Under the &quot;Open anyway&quot; button: use exactly that button&apos;s translation. %1 is the other computer&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DatabaseRecoveryScreen</name>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="123"/>
+        <source>Can&apos;t unlock your data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="125"/>
+        <source>Your data was saved by a newer version of %1</source>
+        <extracomment>The title of the screen shown when the data on this device was saved by a later version of BeeBEEP. %1 is BeeBEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="127"/>
+        <source>This computer does not have the key that unlocks your data.</source>
+        <extracomment>The title of the screen shown when the secrets file does not open with this computer&apos;s key (the data folder came from another computer, or the system keyring lost BeeBEEP&apos;s entry).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="129"/>
+        <source>%1 cannot open your data here</source>
+        <extracomment>The title of the screen shown when the file of the data cannot be opened in its folder. %1 is BeeBEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="147"/>
+        <source>Your messages and contacts are still here, but they open only with the key kept in the system keyring of the computer where they were made. Leave everything as it is to try again later, for example after restoring that keyring. Start with new keys to begin again on this computer: your old data is set aside, not deleted, and the people you write to will see that your key has changed.</source>
+        <extracomment>&quot;Leave everything as it is&quot; and &quot;Start with new keys&quot; are the two buttons below. Names the buttons &apos;Leave everything as it is&apos; and &apos;Start with new keys&apos;: use exactly those buttons&apos; translations.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="149"/>
+        <source>This copy of %1 is older than the one that last saved your data, and cannot open it without putting it at risk. Install the latest version of %1 to get back in. Nothing has been changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="151"/>
+        <source>%1 cannot open the file that holds your data. Your data has not been changed. Free some space on this device, then try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="153"/>
+        <source>%1 cannot open the file that holds your data, in this folder:</source>
+        <extracomment>Followed by the folder&apos;s path on its own line, then by what to check.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="197"/>
+        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="152"/>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="202"/>
+        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="157"/>
+        <source>Copied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="212"/>
+        <source>Your data has not been changed. Check that you can write to this folder, that the disk has free space and, if the folder is on a network drive, that the drive is connected, then try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="240"/>
+        <source>%1 still cannot open your data.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="143"/>
+        <source>%1 cannot open your data with the key it has. Your data has not been changed.</source>
+        <extracomment>The recovery screen when the data does not open with the key BeeBEEP has. %1 is BeeBEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="225"/>
+        <source>You can start over with new, empty data: your old data is set aside, not deleted.</source>
+        <extracomment>Above &quot;Start fresh instead&quot;, on the recovery screen when the data does not open with the key BeeBEEP has.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="264"/>
+        <source>Start fresh instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="292"/>
+        <source>Leave everything as it is</source>
+        <extracomment>Quits and changes nothing: the screen shown when this computer does not have the key of the data.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="305"/>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="340"/>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="343"/>
+        <source>Start with new keys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="317"/>
+        <source>Download</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="330"/>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="353"/>
+        <source>%1 closes now: start it again.</source>
+        <extracomment>%1 is BeeBEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="370"/>
+        <source>Start fresh?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="373"/>
+        <source>Start fresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="374"/>
+        <source>Start fresh with an empty database</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="387"/>
+        <source>Your old data stays on disk (renamed aside, never deleted), but %1 won&apos;t be able to show it to you anymore. A new, empty database starts immediately.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DateFieldRow</name>
+    <message>
+        <location filename="../src/qml/components/DateFieldRow.qml" line="154"/>
+        <source>Not set</source>
+        <extracomment>A value that has not been chosen yet.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DatePicker</name>
+    <message>
+        <location filename="../src/qml/components/DatePicker.qml" line="493"/>
+        <source>Day</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DatePicker.qml" line="493"/>
+        <source>Month</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DatePicker.qml" line="493"/>
+        <source>Year</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DatePicker.qml" line="494"/>
+        <source>Hour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DatePicker.qml" line="494"/>
+        <source>Minute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DatePicker.qml" line="648"/>
+        <source>Clear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DatePicker.qml" line="762"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DatePicker.qml" line="774"/>
+        <source>OK</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DateTimeFormat</name>
+    <message>
+        <location filename="../src/qml/components/DateTimeFormat.js" line="73"/>
+        <source>Yesterday, %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DateTimeFormat.js" line="129"/>
+        <source>Today</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DateTimeFormat.js" line="99"/>
+        <location filename="../src/qml/components/DateTimeFormat.js" line="132"/>
+        <source>Yesterday</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DefaultChatName</name>
+    <message>
+        <location filename="../src/core/DefaultChatName.cpp" line="34"/>
+        <source>BEEP</source>
+        <extracomment>The name of the room that writes to everyone online right now: a name, keep BEEP as it is.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DefaultChatPeopleScreen</name>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/DefaultChatPeopleScreen.qml" line="56"/>
+        <source>%n reachable people</source>
+        <translation>
+            <numerusform>%n reachable person</numerusform>
+            <numerusform>%n reachable people</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DefaultChatPeopleScreen.qml" line="67"/>
+        <source>Nobody is reachable now. A BEEP reaches whoever is online when it is sent.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/DefaultChatPeopleScreen.qml" line="93"/>
+        <source>through %1</source>
+        <extracomment>Under a person in the list of who a BEEP reaches: the relay that carries it there. %1 is the relay&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DeleteConversationDialog</name>
+    <message>
+        <location filename="../src/qml/components/DeleteConversationDialog.qml" line="39"/>
+        <source>Delete conversation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DeleteConversationDialog.qml" line="43"/>
+        <source>Delete the conversation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DeleteConversationDialog.qml" line="59"/>
+        <source>Are you sure you want to delete this chat?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DeleteConversationDialog.qml" line="69"/>
+        <source>Every message is deleted from this device; the others keep theirs. Files you saved stay where they are.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DeleteConversationDialog.qml" line="42"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DeleteMessageDialog</name>
+    <message numerus="yes">
+        <location filename="../src/qml/components/DeleteMessageDialog.qml" line="61"/>
+        <source>Delete %n message(s)</source>
+        <translation>
+            <numerusform>Delete %n message</numerusform>
+            <numerusform>Delete %n messages</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DeleteMessageDialog.qml" line="61"/>
+        <source>Delete message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DeleteMessageDialog.qml" line="74"/>
+        <source>For everyone, every copy shows &quot;This message was deleted&quot; in its place. For you, only your copy goes.</source>
+        <extracomment>The question of the delete choice: everyone&apos;s copies become &quot;This message was deleted&quot;, or only this one goes.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DeleteMessageDialog.qml" line="47"/>
+        <source>Delete for everyone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/DeleteMessageDialog.qml" line="48"/>
+        <source>Delete %n message(s) for everyone</source>
+        <translation>
+            <numerusform>Delete %n message for everyone</numerusform>
+            <numerusform>Delete %n messages for everyone</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DeleteMessageDialog.qml" line="48"/>
+        <source>Delete the message for everyone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DeleteMessageDialog.qml" line="54"/>
+        <source>Delete for me</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/DeleteMessageDialog.qml" line="55"/>
+        <source>Delete %n message(s) for me only</source>
+        <translation>
+            <numerusform>Delete %n message for me only</numerusform>
+            <numerusform>Delete %n messages for me only</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DeleteMessageDialog.qml" line="55"/>
+        <source>Delete the message for me only</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DurationText</name>
+    <message>
+        <location filename="../src/ui/DurationText.cpp" line="42"/>
+        <source>%1h,%2m</source>
+        <comment>a length in hours and minutes: 1h,3m</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DurationText.cpp" line="43"/>
+        <source>%1h</source>
+        <comment>a length in whole hours: 2h</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DurationText.cpp" line="45"/>
+        <source>%1m,%2s</source>
+        <comment>a length in minutes and seconds: 4m,32s</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DurationText.cpp" line="46"/>
+        <source>%1m</source>
+        <comment>a length in whole minutes: 2m</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DurationText.cpp" line="47"/>
+        <source>%1s</source>
+        <comment>a length in seconds: 4s</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EarlierBeepsScreen</name>
+    <message>
+        <location filename="../src/qml/screens/EarlierBeepsScreen.qml" line="49"/>
+        <source>Earlier BEEPs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EarlierBeepsScreen.qml" line="50"/>
+        <source>Over Bluetooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EarlierBeepsScreen.qml" line="79"/>
+        <source>When you meet someone over Bluetooth, you hand each other the BEEPs of the last quarter of an hour that the other missed, a few at a time. Choose how many at most: the same number both ways.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EarlierBeepsScreen.qml" line="89"/>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EarlierBeepsScreen.qml" line="90"/>
+        <source>You don&apos;t ask for earlier BEEPs, and you don&apos;t hand yours on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EarlierBeepsScreen.qml" line="91"/>
+        <source>Up to 5</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EarlierBeepsScreen.qml" line="92"/>
+        <source>The fewest: the least airtime.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EarlierBeepsScreen.qml" line="93"/>
+        <source>Up to 10</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EarlierBeepsScreen.qml" line="94"/>
+        <source>A few minutes of a lively room.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EarlierBeepsScreen.qml" line="95"/>
+        <source>Up to 20</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EarlierBeepsScreen.qml" line="96"/>
+        <source>The most: more airtime when you meet someone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EffortLevelScreen</name>
+    <message>
+        <location filename="../src/qml/screens/EffortLevelScreen.qml" line="51"/>
+        <source>Network effort</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EffortLevelScreen.qml" line="80"/>
+        <source>How much this device does to stay in touch with everyone on the network. More effort notices sooner that someone has left, and costs more traffic.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EffortLevelScreen.qml" line="91"/>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EffortLevelScreen.qml" line="91"/>
+        <source>For most offices.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EffortLevelScreen.qml" line="92"/>
+        <source>High</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EffortLevelScreen.qml" line="94"/>
+        <source>A busy LAN on a wired desktop.</source>
+        <extracomment>LAN is a local network; a wired desktop is a computer on a cable, not Wi-Fi.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EffortLevelScreen.qml" line="95"/>
+        <source>Max</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EffortLevelScreen.qml" line="97"/>
+        <source>A wired desktop only: five times the idle traffic.</source>
+        <extracomment>&apos;Idle traffic&apos; is the network traffic the app sends when nobody is writing.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EffortLevelScreen.qml" line="120"/>
+        <source>Custom (managed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EmojiPicker</name>
+    <message>
+        <location filename="../src/qml/components/EmojiPicker.qml" line="64"/>
+        <source>Recent</source>
+        <extracomment>An emoji category: use the name the emoji keyboard of that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/EmojiPicker.qml" line="66"/>
+        <source>Smileys &amp; emotion</source>
+        <extracomment>An emoji category: use the name the emoji keyboard of that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/EmojiPicker.qml" line="68"/>
+        <source>People &amp; body</source>
+        <extracomment>An emoji category: use the name the emoji keyboard of that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/EmojiPicker.qml" line="70"/>
+        <source>Animals &amp; nature</source>
+        <extracomment>An emoji category: use the name the emoji keyboard of that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/EmojiPicker.qml" line="72"/>
+        <source>Food &amp; drink</source>
+        <extracomment>An emoji category: use the name the emoji keyboard of that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/EmojiPicker.qml" line="74"/>
+        <source>Travel &amp; places</source>
+        <extracomment>An emoji category: use the name the emoji keyboard of that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/EmojiPicker.qml" line="76"/>
+        <source>Activities</source>
+        <extracomment>An emoji category: use the name the emoji keyboard of that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/EmojiPicker.qml" line="78"/>
+        <source>Objects</source>
+        <extracomment>An emoji category: use the name the emoji keyboard of that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/EmojiPicker.qml" line="80"/>
+        <source>Symbols</source>
+        <extracomment>An emoji category: use the name the emoji keyboard of that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/EmojiPicker.qml" line="82"/>
+        <source>Flags</source>
+        <extracomment>An emoji category: use the name the emoji keyboard of that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/EmojiPicker.qml" line="288"/>
+        <source>The emoji you pick will show up here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EmojiStickersScreen</name>
+    <message>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="45"/>
+        <source>Version %1 · %2</source>
+        <extracomment>A pack&apos;s second line: %1 its version, %2 its size (&quot;12.4 MB&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="47"/>
+        <source>Use %1</source>
+        <extracomment>The name a screen reader says for a pack&apos;s switch: %1 the pack&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="49"/>
+        <source>Turned off</source>
+        <extracomment>A pack&apos;s state while its switch is off. As in the Apps tab.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="50"/>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="52"/>
+        <source>Remove %1</source>
+        <extracomment>The name a screen reader says for a pack&apos;s Remove: %1 the pack&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="56"/>
+        <source>Emoji and stickers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="69"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="75"/>
+        <source>Large emoji</source>
+        <extracomment>A message made only of emoji is shown larger, as on Telegram.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="70"/>
+        <source>A message of emoji only is shown larger. When off, every message is shown at the text&apos;s size.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="92"/>
+        <source>Catalogue</source>
+        <extracomment>The list of Mini Apps and packs that BeeBEEP&apos;s site offers to install.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="94"/>
+        <source>Turned off by your administrator.</source>
+        <extracomment>What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="94"/>
+        <source>Emoji and sticker packs to install</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ExternalPluginEndpoint</name>
+    <message>
+        <location filename="../src/core/ExternalPluginEndpoint.cpp" line="92"/>
+        <source>%1 could not be started. The session is paused: resume it to try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ExternalPluginEndpoint.cpp" line="93"/>
+        <source>%1 could not be started. The session ends for everyone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ExternalPluginEndpoint.cpp" line="95"/>
+        <source>%1 closed: the session ends for everyone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ExternalPluginEndpoint.cpp" line="94"/>
+        <source>%1 closed: its app quit. The session is paused: resume it to go on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileDropArea</name>
+    <message>
+        <location filename="../src/qml/components/FileDropArea.qml" line="60"/>
+        <source>Files can&apos;t be sent to %1</source>
+        <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FileDropArea.qml" line="61"/>
+        <source>Nobody here to send files to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FileDropArea.qml" line="62"/>
+        <source>Folders can&apos;t be sent: drop files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FileDropArea.qml" line="64"/>
+        <source>Only files on this computer can be sent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FileDropArea.qml" line="105"/>
+        <source>Drop to send to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileTransferController</name>
+    <message>
+        <location filename="../src/ui/FileTransferController.cpp" line="388"/>
+        <source>files without an extension</source>
+        <extracomment>Settings &gt; Preferences, &quot;Allowed file types&quot;: after the list, as one more of its items (&quot;PDF, DOCX, files without an extension&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FileTransferController.cpp" line="407"/>
+        <source>Allowed file types</source>
+        <extracomment>The file picker&apos;s filter, followed by the patterns it shows: &quot;Allowed file types (*.pdf *.docx)&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileTransferPolicyWords</name>
+    <message>
+        <location filename="../src/core/FileTransferPolicyWords.cpp" line="44"/>
+        <source>Files without an extension cannot be transferred on this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/FileTransferPolicyWords.cpp" line="46"/>
+        <source>%1 files cannot be transferred on this computer.</source>
+        <extracomment>%1 is a file type, upper case: PDF, DOCX.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/FileTransferPolicyWords.cpp" line="54"/>
+        <source>Files without an extension cannot be transferred on %1&apos;s computer.</source>
+        <extracomment>%1 is a person&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/FileTransferPolicyWords.cpp" line="56"/>
+        <source>%1 files cannot be transferred on %2&apos;s computer.</source>
+        <extracomment>%1 is a file type, upper case: PDF, DOCX. %2 is a person&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileTransferPreparationWords</name>
+    <message>
+        <location filename="../src/core/FileTransferPreparationWords.cpp" line="36"/>
+        <source>&apos;%1&apos; could not be read, so it was not sent.</source>
+        <extracomment>A file picked to send could not be read (permissions, gone, a cloud placeholder that failed), so it was not sent: %1 is its name, not its path.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/FileTransferPreparationWords.cpp" line="39"/>
+        <source>There is not enough space to send &quot;%1&quot;.</source>
+        <extracomment>A copy BeeBEEP keeps of its own content for sending could not be written, most often a full disk: %1 is the file&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/FileTransferPreparationWords.cpp" line="49"/>
+        <source>The voice message could not be sent.</source>
+        <extracomment>A recorded voice message could not be sent: its recording could not be read, or there was no room to keep it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileTransfersScreen</name>
+    <message>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="71"/>
+        <source>Offered</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="72"/>
+        <source>Accepted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="73"/>
+        <source>Requesting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="74"/>
+        <source>Transferring</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="75"/>
+        <source>Paused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="83"/>
+        <source>%1 B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="85"/>
+        <source>%1 KB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="87"/>
+        <source>%1 MB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="88"/>
+        <source>%1 GB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="189"/>
+        <source>Paused by %1</source>
+        <extracomment>%1 is the person at the other end who paused this transfer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="280"/>
+        <source>No active file transfers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="217"/>
+        <source>Accept</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="99"/>
+        <source>File transfers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="225"/>
+        <source>Reject</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="233"/>
+        <source>Pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="241"/>
+        <source>Resume</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="250"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FirewallNotice</name>
+    <message>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="60"/>
+        <source>Windows Firewall is blocking %1 on this network: its question was not answered, or was refused.</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="62"/>
+        <source>Another security program controls the firewall on this computer, and it may be blocking %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="64"/>
+        <source>This computer&apos;s firewall is set by its administrator, and it may be blocking %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="75"/>
+        <source>In Allowed apps, choose Change settings and allow %1. Windows asks for an administrator to change it.</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="77"/>
+        <source>Allow %1 in that program.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="79"/>
+        <source>Ask whoever manages this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="90"/>
+        <source>Open Allowed apps</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="93"/>
+        <source>Open Windows Security</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FirstContactPanel</name>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="83"/>
+        <source>Is %1 open on the other device?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="85"/>
+        <source>It has to be running.</source>
+        <extracomment>&apos;It&apos; is the app on the other device.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="86"/>
+        <source>Are you on the same network?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="87"/>
+        <source>The same Wi-Fi or the same cable: a guest network keeps every device on its own.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="95"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="106"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="111"/>
+        <source>Does the firewall let it through?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="97"/>
+        <source>On Windows, allow %1 in Windows Firewall.</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="108"/>
+        <source>In System Settings, Network, Firewall: allow incoming connections for %1.</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="112"/>
+        <source>If one is on, open TCP port %1 and UDP port %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="103"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="115"/>
+        <source>Is Local Network allowed?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="105"/>
+        <source>In System Settings, Privacy &amp; Security, Local Network: turn on %1.</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="117"/>
+        <source>In Settings, %1: turn on Local Network.</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="160"/>
+        <source>%1 is looking for other users on this network…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="161"/>
+        <source>%1 has not found anyone on this network yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="174"/>
+        <source>Install %1 on another computer or phone on the same network: it appears here by itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="194"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="197"/>
+        <source>This device: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="196"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="199"/>
+        <source>and %1</source>
+        <extracomment>The last item of a list like &apos;A, B and C&apos;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="230"/>
+        <source>%1 asked all %2 addresses of this network and nobody answered.</source>
+        <extracomment>The first-contact panel after a search heard nobody: %1 the app, %2 how many addresses it asked. %2 is a large number: the addresses asked, for example 254.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="242"/>
+        <source>To connect anyway: plug this device, or the other one, into the network with a cable, or use Bluetooth. Another %1 on the cable that both of you can reach also works: it acts as a bridge.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="255"/>
+        <source>This usually takes a moment. When it takes longer, the network is almost always keeping the devices apart:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="322"/>
+        <source>Search again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="340"/>
+        <source>or</source>
+        <extracomment>Between two ways of doing the same thing.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="350"/>
+        <source>Add a user</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="366"/>
+        <source>With Add a user you find each other anyway: ask the other person for the number shown in their %1 (yours: %2).</source>
+        <extracomment>Names the button &apos;Add a user&apos;: use exactly that button&apos;s translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="370"/>
+        <source>With Add a user you find each other anyway: ask the other person for the number shown in their %1 (yours is %2).</source>
+        <extracomment>Names the button &apos;Add a user&apos;: use exactly that button&apos;s translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="373"/>
+        <source>With Add a user you find each other anyway: ask the other person for the number shown in their %1.</source>
+        <extracomment>Names the button &apos;Add a user&apos;: use exactly that button&apos;s translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FirstRunScreen</name>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="102"/>
+        <source>Windows will now ask whether %1 may use the network: choose Allow.</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="105"/>
+        <source>macOS may ask one or two questions about %1, on local networks and on incoming connections: choose Allow each time, or %1 finds nobody.</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="163"/>
+        <source>The network password could not be saved in the data folder. Check the free space and that the folder can be written to, then try again.</source>
+        <extracomment>Under the first run&apos;s network password: the data folder&apos;s store refused it; nothing started.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="401"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="670"/>
+        <source>%1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="223"/>
+        <source>Welcome to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="414"/>
+        <source>Choose how others will see you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="450"/>
+        <source>Display name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="479"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="487"/>
+        <source>Import BeeBEEP %1</source>
+        <extracomment>%1 is &apos;5.x&apos;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="480"/>
+        <source>%1, %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="481"/>
+        <source>%n contact(s)</source>
+        <translation>
+            <numerusform>%n contact</numerusform>
+            <numerusform>%n contacts</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="482"/>
+        <source>%n group(s)</source>
+        <translation>
+            <numerusform>%n group</numerusform>
+            <numerusform>%n groups</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="503"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="545"/>
+        <source>Advanced options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="585"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="592"/>
+        <source>Network password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="593"/>
+        <source>The password shared by every BeeBEEP on your network, if it has one. Leave it empty otherwise.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="595"/>
+        <source>Optional</source>
+        <extracomment>The hint of a field that may stay empty.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="252"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="641"/>
+        <source>Get started</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="641"/>
+        <source>Next</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ForwardScreen</name>
+    <message>
+        <location filename="../src/qml/screens/ForwardScreen.qml" line="52"/>
+        <source>Forward to...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ForwardScreen.qml" line="53"/>
+        <source>%n message(s)</source>
+        <translation>
+            <numerusform>%n message</numerusform>
+            <numerusform>%n messages</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ForwardScreen.qml" line="80"/>
+        <source>Send</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ForwardScreen.qml" line="81"/>
+        <source>Forward to %n recipient(s)</source>
+        <translation>
+            <numerusform>Forward to %n recipient</numerusform>
+            <numerusform>Forward to %n recipients</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>FreedesktopNotifier</name>
+    <message>
+        <location filename="../src/ui/FreedesktopNotifier.cpp" line="115"/>
+        <source>Open</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GroupAdminsEditScreen</name>
+    <message>
+        <location filename="../src/qml/screens/GroupAdminsEditScreen.qml" line="71"/>
+        <source>Edit administrators</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupAdminsEditScreen.qml" line="94"/>
+        <source>You</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupAdminsEditScreen.qml" line="97"/>
+        <source>Admin</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GroupDetailScreen</name>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="312"/>
+        <source>Administrators (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="358"/>
+        <source>This group currently has no admin. Anyone can claim it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="373"/>
+        <source>Edit administrators</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="385"/>
+        <source>Members (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="254"/>
+        <source>Group settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="88"/>
+        <source>%1 and %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="91"/>
+        <source>%1, and %n more pair(s)</source>
+        <extracomment>A pair is two members who do not see each other; %1 is a list like &apos;Alessandra and Luca&apos;.</extracomment>
+        <translation>
+            <numerusform>%1, and %n more pair</numerusform>
+            <numerusform>%1, and %n more pairs</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="93"/>
+        <source>Some members do not see each other: %1. Each receives the group&apos;s messages only from the members they see.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="160"/>
+        <source>%n member(s)</source>
+        <translation>
+            <numerusform>%n member</numerusform>
+            <numerusform>%n members</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="261"/>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="267"/>
+        <source>Color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="268"/>
+        <source>Tap to change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="301"/>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="330"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="400"/>
+        <source>You</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="334"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="407"/>
+        <source>Not visible to you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="341"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="415"/>
+        <source>Remove from group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="360"/>
+        <source>Tap to claim it</source>
+        <extracomment>&apos;It&apos; is the administrator role of the group.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="407"/>
+        <source>Admin · Not visible to you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="408"/>
+        <source>Admin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="429"/>
+        <source>Invite</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="492"/>
+        <source>Pending invitations (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="506"/>
+        <source>Waiting for an answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="512"/>
+        <source>Withdraw</source>
+        <extracomment>A button that takes back an invitation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="533"/>
+        <source>Delete conversation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="542"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="577"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="580"/>
+        <source>Leave group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="581"/>
+        <source>Leave the group %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="598"/>
+        <source>Leave &quot;%1&quot;? You&apos;ll need a new invitation from an admin to rejoin.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GroupRulesCard</name>
+    <message>
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="65"/>
+        <source>No admin invites by these rules now: change them and they become yours, and your contacts are the ones invited.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="69"/>
+        <source>Set by %1. Change them and they become yours, and your contacts are the ones invited.</source>
+        <extracomment>&apos;Them&apos; is the group&apos;s rules.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="71"/>
+        <source>Set by %1. Change them and they become yours.</source>
+        <extracomment>&apos;Them&apos; is the group&apos;s rules.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="79"/>
+        <source>Automatic members</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="89"/>
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="94"/>
+        <source>Add contacts to this group automatically</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="90"/>
+        <source>Each one is invited, and joins on accepting.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="106"/>
+        <source>Contacts online</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="115"/>
+        <source>All your contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="125"/>
+        <source>Remove automatically members not seen for %n day(s)</source>
+        <translation>
+            <numerusform>Remove automatically members not seen for %n day</numerusform>
+            <numerusform>Remove automatically members not seen for %n days</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="126"/>
+        <source>Counted in the days BeeBEEP was used on this device. Admins are never removed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="162"/>
+        <source>Days of use:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="176"/>
+        <source>Days of use before a member is removed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="212"/>
+        <source>All the admin&apos;s contacts are invited</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="212"/>
+        <source>The admin&apos;s contacts online are invited</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="213"/>
+        <source>All of %1&apos;s contacts are invited</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="214"/>
+        <source>%1&apos;s contacts online are invited</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/GroupRulesCard.qml" line="223"/>
+        <source>Members not seen for %n day(s) are removed</source>
+        <translation>
+            <numerusform>Members not seen for %n day are removed</numerusform>
+            <numerusform>Members not seen for %n days are removed</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>HomeScreen</name>
+    <message>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="155"/>
+        <source>Edit profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="197"/>
+        <source>Identity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="204"/>
+        <source>Display name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="209"/>
+        <source>First name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="211"/>
+        <source>Last name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="215"/>
+        <source>Birth date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="231"/>
+        <source>Contact</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="234"/>
+        <source>Email</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="236"/>
+        <source>Phone number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="239"/>
+        <source>Location</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="241"/>
+        <source>Info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="252"/>
+        <source>Only your contacts see this value.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="263"/>
+        <source>Restore</source>
+        <extracomment>The button that restores the default values.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>IdentityUnavailableScreen</name>
+    <message>
+        <location filename="../src/qml/screens/IdentityUnavailableScreen.qml" line="81"/>
+        <source>Can&apos;t read your identity key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/IdentityUnavailableScreen.qml" line="93"/>
+        <source>%1 can&apos;t read the key that proves who you are to your contacts from this system&apos;s keyring, so it won&apos;t connect to anyone. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>InCallBar</name>
+    <message>
+        <location filename="../src/qml/components/InCallBar.qml" line="131"/>
+        <source>Unmute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/InCallBar.qml" line="133"/>
+        <location filename="../src/qml/components/InCallBar.qml" line="135"/>
+        <source>Mute</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/InCallBar.qml" line="247"/>
+        <source>Hang up</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>InfoPlist</name>
+    <message>
+        <location filename="../src/app/AppleUsageDescriptions.h" line="56"/>
+        <source>BeeBEEP uses Bluetooth so your contacts nearby can recognize you and exchange messages with you, also without Wi-Fi, while the app is open.</source>
+        <comment>NSBluetoothAlwaysUsageDescription NSBluetoothPeripheralUsageDescription</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/app/AppleUsageDescriptions.h" line="57"/>
+        <source>BeeBEEP needs access to your local network to find nearby devices, connect to them directly, and send encrypted messages.</source>
+        <comment>NSLocalNetworkUsageDescription</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/app/AppleUsageDescriptions.h" line="58"/>
+        <source>BeeBEEP uses the microphone for your calls and for the voice messages you record.</source>
+        <comment>NSMicrophoneUsageDescription</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>KeyringAbsentNotice</name>
+    <message>
+        <location filename="../src/ui/KeyringAbsentNotice.cpp" line="68"/>
+        <source>This computer has no keyring, so %1 keeps the key to your data in your settings file, readable only by you. Whoever copies your data folder can read your messages. To keep the key in a keyring, install one (such as GNOME Keyring or KWallet) and restart %1.</source>
+        <extracomment>The notice when the computer has no keyring (GNOME Keyring, KWallet and the like are the system&apos;s password stores). %1 is the application&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LanguageScreen</name>
+    <message>
+        <location filename="../src/qml/screens/LanguageScreen.qml" line="52"/>
+        <source>Language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LanguageScreen.qml" line="77"/>
+        <source>Restart %1 to apply the change.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LanguageScreen.qml" line="89"/>
+        <source>Follow the system language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LanguageScreen.qml" line="90"/>
+        <source>The language the device is set to, when %1 has it; English otherwise.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LanguageScreen.qml" line="110"/>
+        <source>%1 · in use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LanguageScreen.qml" line="120"/>
+        <source>Translations folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LanguageScreen.qml" line="126"/>
+        <source>A translation file put here, such as beebeep_de.qm, is used instead of the one included in %1, from the next start.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LanguageScreen.qml" line="132"/>
+        <source>In use now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LanguageScreen.qml" line="134"/>
+        <source>The translation included in %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LanguageScreen.qml" line="140"/>
+        <source>Open folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LanguageScreen.qml" line="147"/>
+        <source>Change...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LanguageScreen.qml" line="155"/>
+        <source>Use the default folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LanguageScreen.qml" line="167"/>
+        <source>Choose the translations folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LeaveGameDialog</name>
+    <message>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="44"/>
+        <source>Stay in the game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="50"/>
+        <source>Leave %1, ending it for everyone</source>
+        <extracomment>What a screen reader says for the Leave button: %1 is the game.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="56"/>
+        <source>Leave %1?</source>
+        <extracomment>The title of the question closing a live game&apos;s window: %1 is the game (&quot;Card games&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="68"/>
+        <source>The game ends for everyone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="48"/>
+        <source>Leave</source>
+        <extracomment>The button that leaves a live game, ending it for everyone.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="43"/>
+        <source>Stay</source>
+        <extracomment>The button that keeps playing: the window stays.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LegacyImportController</name>
+    <message>
+        <location filename="../src/ui/LegacyImportController.cpp" line="211"/>
+        <source>Not available until BeeBEEP has started.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/LegacyImportController.cpp" line="213"/>
+        <source>A BeeBEEP 5.x installation was found, but its settings could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/LegacyImportController.cpp" line="214"/>
+        <source>No BeeBEEP 5.x installation was found there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/LegacyImportController.cpp" line="219"/>
+        <source>BeeBEEP %1 found: every contact and group was already here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/LegacyImportController.cpp" line="222"/>
+        <source>Imported from BeeBEEP %1: %2 and %3.</source>
+        <extracomment>%2 is a phrase like &apos;3 new contacts&apos; and %3 a phrase like &apos;2 new groups&apos;; %1 is &apos;5.x&apos;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/LegacyImportController.cpp" line="223"/>
+        <source>%n new contact(s)</source>
+        <translation>
+            <numerusform>%n new contact</numerusform>
+            <numerusform>%n new contacts</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/LegacyImportController.cpp" line="224"/>
+        <source>%n new group(s)</source>
+        <translation>
+            <numerusform>%n new group</numerusform>
+            <numerusform>%n new groups</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/ui/LegacyImportController.cpp" line="226"/>
+        <source>Your profile was completed from it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/LegacyImportController.cpp" line="228"/>
+        <source>Received files go to %1, as before.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/LegacyImportController.cpp" line="230"/>
+        <source>Your workgroups are now your circles: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/LegacyImportController.cpp" line="232"/>
+        <source>%n preset message(s) added.</source>
+        <translation>
+            <numerusform>%n preset message added.</numerusform>
+            <numerusform>%n preset messages added.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/ui/LegacyImportController.cpp" line="246"/>
+        <source>The chats of BeeBEEP %1 could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/LegacyImportController.cpp" line="250"/>
+        <source>%n chat(s) of BeeBEEP %1 are now in the Archive.</source>
+        <translation>
+            <numerusform>%n chat of BeeBEEP %1 is now in the Archive.</numerusform>
+            <numerusform>%n chats of BeeBEEP %1 are now in the Archive.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/ui/LegacyImportController.cpp" line="252"/>
+        <source>Every chat of BeeBEEP %1 was already in the Archive.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/LegacyImportController.cpp" line="255"/>
+        <source>%n chat(s) could not be stored: the disk is almost full.</source>
+        <translation>
+            <numerusform>%n chat could not be stored: the disk is almost full.</numerusform>
+            <numerusform>%n chats could not be stored: the disk is almost full.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/ui/LegacyImportController.cpp" line="271"/>
+        <source>Not available in this build.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LegacyImportScreen</name>
+    <message>
+        <location filename="../src/qml/screens/LegacyImportScreen.qml" line="66"/>
+        <source>Import from BeeBEEP 5.x</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LegacyImportScreen.qml" line="93"/>
+        <source>Brings the contacts, the groups and the missing parts of your profile over from an older BeeBEEP on this computer, and its saved chats, which you read in the Archive. Nothing already here is changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LegacyImportScreen.qml" line="99"/>
+        <source>Where to look</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LegacyImportScreen.qml" line="104"/>
+        <source>Search this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LegacyImportScreen.qml" line="105"/>
+        <source>The usual folders of a BeeBEEP 5.x installation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LegacyImportScreen.qml" line="114"/>
+        <source>Choose a folder…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LegacyImportScreen.qml" line="115"/>
+        <source>The old BeeBEEP&apos;s own folder, or its data folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LegacyImportScreen.qml" line="128"/>
+        <source>Importing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/LegacyImportScreen.qml" line="145"/>
+        <source>Choose the old BeeBEEP folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LegacyPeerNote</name>
+    <message>
+        <location filename="../src/qml/components/LegacyPeerNote.qml" line="47"/>
+        <source>%1 uses BeeBEEP %2: messages, files and voice messages travel with that version&apos;s weaker encryption.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LegacyProtocolTranslator</name>
+    <message>
+        <location filename="../src/legacy/LegacyProtocolTranslator.cpp" line="464"/>
+        <source>%1 tried to call you at %2</source>
+        <comment>a missed call told to a BeeBEEP 5.x as a chat line: the caller, the time</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/legacy/LegacyProtocolTranslator.cpp" line="466"/>
+        <source>%1 tried to call you on %2 at %3</source>
+        <comment>a missed call of another day told to a BeeBEEP 5.x: the caller, the date, the time</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LicenseScreen</name>
+    <message>
+        <location filename="../src/qml/screens/LicenseScreen.qml" line="86"/>
+        <source>License web page</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LinkContactDialog</name>
+    <message>
+        <location filename="../src/qml/components/LinkContactDialog.qml" line="46"/>
+        <source>Link to %1?</source>
+        <extracomment>A dialog&apos;s title: %1 the contact already known that the person met now would become.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/LinkContactDialog.qml" line="50"/>
+        <source>Link</source>
+        <extracomment>Confirms: the person met now is that contact; their chats become one.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/LinkContactDialog.qml" line="59"/>
+        <source>Link only if you are sure this is %1: from now on, whoever this is receives what you write to %1 and takes their place in the groups you manage. Check it in person first if you can.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LiveSessionBar</name>
+    <message>
+        <location filename="../src/ui/LiveSessionBar.cpp" line="100"/>
+        <source>Unknown</source>
+        <extracomment>The in-call bar when the other side is not known here (yet).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/LiveSessionBar.cpp" line="114"/>
+        <source>%1 in progress</source>
+        <extracomment>The in-call bar&apos;s second line, under the name: %1 is the mode (&quot;Voice call&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/LiveSessionBar.cpp" line="116"/>
+        <source>%1 with %2</source>
+        <extracomment>The in-call bar as a screen reader says it: %1 the mode (&quot;Voice call&quot;), %2 the other side.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Main</name>
+    <message>
+        <location filename="../src/qml/Main.qml" line="81"/>
+        <source>%1 - P2P Messenger</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MediaPicker</name>
+    <message>
+        <location filename="../src/ui/MediaPicker.cpp" line="92"/>
+        <location filename="../src/ui/MediaPicker.cpp" line="130"/>
+        <source>The photos and videos could not be added.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MediaPicker.cpp" line="92"/>
+        <location filename="../src/ui/MediaPicker.cpp" line="127"/>
+        <source>The photo could not be added.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MediaPicker.cpp" line="130"/>
+        <source>Some photos or videos could not be added.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MentionPicker</name>
+    <message numerus="yes">
+        <location filename="../src/qml/components/MentionPicker.qml" line="101"/>
+        <source>%n suggestion(s)</source>
+        <translation>
+            <numerusform>%n suggestion</numerusform>
+            <numerusform>%n suggestions</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MentionPicker.qml" line="157"/>
+        <source>People to mention</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MentionPicker.qml" line="175"/>
+        <source>@%1, everyone in this group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MentionPicker.qml" line="247"/>
+        <source>Everyone in this group</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MessageActionsPopup</name>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="101"/>
+        <source>Reply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="108"/>
+        <source>Forward</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="109"/>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="97"/>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="110"/>
+        <source>Info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="96"/>
+        <source>Delete for me</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="102"/>
+        <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="103"/>
+        <source>Close poll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="105"/>
+        <source>Open</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="106"/>
+        <source>Show folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="107"/>
+        <source>Share…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="108"/>
+        <source>You can forward it once it has been downloaded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="111"/>
+        <source>Not important</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="111"/>
+        <source>Important</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="113"/>
+        <source>Hide this sender for now</source>
+        <extracomment>A BEEP row&apos;s menu, for a stranger over Bluetooth: their BEEPs are hidden until their key changes (a quarter of an hour at most).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="115"/>
+        <source>Block this business</source>
+        <extracomment>A BEEP row&apos;s menu, for an announcement over Bluetooth from a shop, a bar, an office.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="116"/>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="129"/>
+        <source>More</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="124"/>
+        <source>Select</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="125"/>
+        <source>Unpin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="125"/>
+        <source>Pin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="126"/>
+        <source>Save as preset message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="127"/>
+        <source>Copy path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="128"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="263"/>
+        <source>Remove reaction %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="263"/>
+        <source>React with %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MessageBubble</name>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="160"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="215"/>
+        <source>Waiting for an answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="161"/>
+        <source>Accepted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="162"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="217"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="457"/>
+        <source>Declined</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="164"/>
+        <source>Withdrawn</source>
+        <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="166"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="221"/>
+        <source>Expired</source>
+        <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="172"/>
+        <source>You are a member of this group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="174"/>
+        <source>You accepted this invitation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="175"/>
+        <source>You declined this invitation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="176"/>
+        <source>This invitation is no longer valid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="177"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="239"/>
+        <source>This invitation has expired</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="216"/>
+        <source>Accepted: waiting for the others</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="218"/>
+        <source>%1 is already in a session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="235"/>
+        <source>You accepted: waiting for the start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="237"/>
+        <source>You were already in a session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="362"/>
+        <source>%1 B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="364"/>
+        <source>%1 KB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="366"/>
+        <source>%1 MB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="367"/>
+        <source>%1 GB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="475"/>
+        <source>Not enough free disk space</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="492"/>
+        <source>Completed</source>
+        <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="464"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="479"/>
+        <source>Rejected</source>
+        <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="53"/>
+        <source>Pack: %1</source>
+        <extracomment>A received pack&apos;s caption, as &quot;Picture: %1&quot;: %1 the pack&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="56"/>
+        <source>Install</source>
+        <extracomment>The received pack&apos;s button, once the file is here. A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="58"/>
+        <source>Install the pack %1</source>
+        <extracomment>The name a screen reader says for that button: %1 the pack&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="60"/>
+        <source>Installed</source>
+        <extracomment>The received pack&apos;s card once it is in place.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="71"/>
+        <source>Style: %1</source>
+        <extracomment>A received style&apos;s caption, as &quot;Pack: %1&quot;: a style for BeeBEEP, colors, corners and a chat background. %1 the style&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="73"/>
+        <source>Install the style %1</source>
+        <extracomment>The name a screen reader says for the card&apos;s Install: %1 the style&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="208"/>
+        <source>Sharing in progress…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="210"/>
+        <source>Sharing ended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="219"/>
+        <source>%1 does not have %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="223"/>
+        <source>The seat went to someone else</source>
+        <extracomment>A seat is a player&apos;s place in a game or session.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="225"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="241"/>
+        <source>Started</source>
+        <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="228"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="244"/>
+        <source>Over</source>
+        <extracomment>A status line of an invitation, a session or a file transfer. &apos;Over&apos; is the adjective: finished.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="236"/>
+        <source>You declined</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="238"/>
+        <source>Could not be accepted here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="459"/>
+        <source>Not accepting files</source>
+        <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="460"/>
+        <source>Could not be received</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="501"/>
+        <source>The file could not be saved in %1: choose another download folder.</source>
+        <extracomment>A received file&apos;s row: the download folder (%1, as the system writes it) refused it -- at the end or before it began.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="503"/>
+        <source>Failed</source>
+        <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="498"/>
+        <source>File no longer available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="462"/>
+        <source>Refused by the recipient&apos;s settings</source>
+        <extracomment>Our file, refused by a recipient&apos;s settings that do not say which (file transfers off, or a type it refuses).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="488"/>
+        <source>The file was changed after it was sent</source>
+        <extracomment>Under a sent file whose original was edited on this device after it was sent: what was sent is not that file any more.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="505"/>
+        <source>Canceled</source>
+        <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="707"/>
+        <source>Delete message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="710"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="711"/>
+        <source>Delete the message for me only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="745"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="748"/>
+        <source>Close poll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="749"/>
+        <source>Close the poll for everyone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="759"/>
+        <source>Close the poll? Nobody can vote any more, and everyone sees the final results.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="806"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="809"/>
+        <source>Block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="810"/>
+        <source>Block %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="820"/>
+        <source>Its announcements won&apos;t be shown here any more. You can unblock it in Settings &gt; Privacy &gt; Blocked businesses.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1068"/>
+        <source>%1 - sent to %2</source>
+        <extracomment>A message its sender wrote to BEEP, kept in the private chat: %1 the sender, %2 BEEP&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1082"/>
+        <source>↪ Forwarded from %1</source>
+        <extracomment>The arrow points along the reading direction: a right-to-left language uses ↩ instead.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1098"/>
+        <source>Call for help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1120"/>
+        <source>%1 (automatic reply)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1143"/>
+        <source>Business</source>
+        <comment>a tag beside a venue&apos;s name in BEEP: an announcement over Bluetooth from a shop, a bar, an office</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1149"/>
+        <source>Not a contact</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1166"/>
+        <source>Date not checked</source>
+        <comment>a venue&apos;s announcement whose validity this device could not check: its clock looks wrong</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1239"/>
+        <source>Message not available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1318"/>
+        <source>You invited %1 to %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1319"/>
+        <source>%1 invites you to %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/MessageBubble.qml" line="1327"/>
+        <source>%n member(s)</source>
+        <translation>
+            <numerusform>%n member</numerusform>
+            <numerusform>%n members</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1342"/>
+        <source>%1 is not one of your contacts: if you accept, the group&apos;s members will learn who you are.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1357"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1762"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2064"/>
+        <source>Accept</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1365"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1774"/>
+        <source>Decline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1439"/>
+        <source>Tap to call back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1439"/>
+        <source>Click to call back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1440"/>
+        <source>Tap to return</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1440"/>
+        <source>Click to return</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1441"/>
+        <source>%1 · %2</source>
+        <comment>where a call stands, then what a tap does</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1457"/>
+        <source>%1, %2, %3</source>
+        <comment>a call badge read aloud: what it was, incoming or outgoing, where it stands</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1458"/>
+        <source>outgoing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1458"/>
+        <source>incoming</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1628"/>
+        <source>%1 to %2</source>
+        <comment>a ring this side sent: the mode, then whom</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1629"/>
+        <source>%1 from %2</source>
+        <comment>a ring this side received: the mode, then who</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1632"/>
+        <source>You offered to share your screen with %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1633"/>
+        <source>%1 wants to share the screen with you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="806"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1637"/>
+        <source>%1 - %2</source>
+        <extracomment>A dialog&apos;s title: a business&apos;s name - what is about to be done (&quot;Libreria Rossi - Block&quot;).
+----------
+The title of a host&apos;s offer to continue a session this side lost (its app closed): %1 is the host, %2 the app (&quot;Giulia - Briscola&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1639"/>
+        <source>%1 - Session</source>
+        <extracomment>The title of a host&apos;s offer to continue a session this side lost, its app not here: %1 is the host, name first.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1641"/>
+        <source>You invited %1 to %2 (%3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1642"/>
+        <source>%1 invites you to %2 (%3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1655"/>
+        <source>Do you want to continue the session in progress?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1727"/>
+        <source>You do not have %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1736"/>
+        <source>Get it</source>
+        <extracomment>The button that installs the missing plugin.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1759"/>
+        <source>View</source>
+        <extracomment>Accepting an invitation to watch someone&apos;s shared screen.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1677"/>
+        <source>Start now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1698"/>
+        <source>Resume %1</source>
+        <extracomment>The invitation card&apos;s button, named after what it resumes: %1 is the game or tool (&quot;Resume BeeChess&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1700"/>
+        <source>Open %1</source>
+        <extracomment>The invitation card&apos;s button, named after what it opens: %1 is the game or tool (&quot;Open BeeChess&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1898"/>
+        <source>More...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1899"/>
+        <source>Opens the whole message in the private chat with its sender</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1952"/>
+        <source>You deleted this message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1952"/>
+        <source>This message was deleted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2071"/>
+        <source>Reject</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2092"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2620"/>
+        <source>Waiting for recipient...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2113"/>
+        <source>Preparing...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2145"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2564"/>
+        <source>Pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2220"/>
+        <source>Picture: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1695"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2336"/>
+        <source>Open</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2347"/>
+        <source>Not available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2358"/>
+        <source>Show folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2103"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2152"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2193"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="173"/>
+        <source>Accepted: joining as soon as %1 is reachable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="226"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="242"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2171"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2622"/>
+        <source>Paused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="729"/>
+        <source>Delete this message? It will only be removed for you; the other person&apos;s own copy is not affected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/MessageBubble.qml" line="1657"/>
+        <source>%n participant(s)</source>
+        <extracomment>A participant fills a seat: a player&apos;s place in a game or session.</extracomment>
+        <translation>
+            <numerusform>%n participant</numerusform>
+            <numerusform>%n participants</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1693"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2186"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2562"/>
+        <source>Resume</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1761"/>
+        <source>Continue</source>
+        <extracomment>Accepting a host&apos;s offer to continue the session this side lost.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1774"/>
+        <source>End</source>
+        <extracomment>Declining a host&apos;s offer to continue the session this side lost: it ends for everybody. A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2001"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2253"/>
+        <source>Reduced for Bluetooth</source>
+        <extracomment>Refers to a photo or image.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2171"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2622"/>
+        <source>Paused by %1</source>
+        <extracomment>%1 is the person at the other end who paused this transfer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2369"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2563"/>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2383"/>
+        <source>Send the changed file</source>
+        <extracomment>Under a sent file whose original was edited after it was sent: sends the file as it is now, as a new message.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2546"/>
+        <source>%1%</source>
+        <extracomment>a percentage; put the sign where your language writes it</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2563"/>
+        <source>Download now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2564"/>
+        <source>Play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2621"/>
+        <source>Waiting for %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/MessageBubble.qml" line="2741"/>
+        <source>Delivered to %n</source>
+        <extracomment>The footer of your own BEEP, at the bubble&apos;s leading edge: %n people have it.</extracomment>
+        <translation>
+            <numerusform>Delivered to %n</numerusform>
+            <numerusform>Delivered to %n</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2785"/>
+        <source>edited</source>
+        <extracomment>Beside a message&apos;s time when its sender changed its text.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2812"/>
+        <source>not saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MessageInfoScreen</name>
+    <message>
+        <location filename="../src/qml/screens/MessageInfoScreen.qml" line="58"/>
+        <source>Sent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MessageInfoScreen.qml" line="59"/>
+        <source>Delivered</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MessageInfoScreen.qml" line="60"/>
+        <source>Read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MessageInfoScreen.qml" line="61"/>
+        <source>Not delivered</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MessageInfoScreen.qml" line="62"/>
+        <source>Pending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MessageInfoScreen.qml" line="96"/>
+        <source>Message info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MessageInfoScreen.qml" line="186"/>
+        <source>Created</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MessageInfoScreen.qml" line="195"/>
+        <source>Edited</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MessageInfoScreen.qml" line="204"/>
+        <source>Deleted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MessageInfoScreen.qml" line="215"/>
+        <source>Reactions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MessageInfoScreen.qml" line="225"/>
+        <source>You</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MessageInfoScreen.qml" line="241"/>
+        <source>Recipients</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MessageInfoScreen.qml" line="247"/>
+        <source>No recipients yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MessageInfoScreen.qml" line="255"/>
+        <source>Delivered to %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MessageInfoScreen.qml" line="273"/>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MessageTimeTicks</name>
+    <message>
+        <location filename="../src/qml/components/MessageTimeTicks.qml" line="101"/>
+        <source>Not delivered</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MicrophoneAccess</name>
+    <message>
+        <location filename="../src/ui/MicrophoneAccess.cpp" line="110"/>
+        <source>Open settings</source>
+        <extracomment>The button beside the line that says the microphone is off: it opens the system&apos;s settings page where it is turned on.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MicrophoneAccess.cpp" line="122"/>
+        <source>An administrator has turned the microphone off on this computer: only they can turn it on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MicrophoneAccess.cpp" line="125"/>
+        <source>BeeBEEP may not use the microphone: allow it in System Settings, Privacy &amp; Security, Microphone</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MicrophoneAccess.cpp" line="128"/>
+        <source>Windows is not letting BeeBEEP use the microphone: turn it on in Settings, Privacy &amp; security, Microphone</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MicrophoneAccess.cpp" line="131"/>
+        <source>BeeBEEP may not use the microphone: allow it in the system&apos;s settings</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MiniAppInfoScreen</name>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="107"/>
+        <source>%1: %2</source>
+        <extracomment>A Mini App&apos;s info card: %1 the mode (&quot;Classic&quot;), %2 the players (&quot;1 player&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="109"/>
+        <source>by correspondence</source>
+        <extracomment>A Mini App&apos;s info card: a mode played with moves days apart.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="111"/>
+        <source>live</source>
+        <extracomment>A Mini App&apos;s info card: a mode played with everybody at the table now.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="113"/>
+        <source>%1: %2, %3</source>
+        <extracomment>A Mini App&apos;s info card: %1 the mode (&quot;Classic&quot;), %2 the players (&quot;2 players&quot;), %3 the pace (&quot;live&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="207"/>
+        <source>Version %1 · %2</source>
+        <comment>version, then its date</comment>
+        <extracomment>A Mini App&apos;s info card, under its name: its version number.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="208"/>
+        <source>Version %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="306"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="313"/>
+        <source>Turned on</source>
+        <extracomment>A Mini App&apos;s info card: the switch that keeps it in BeeBEEP (on) or makes it as if not installed (off).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="341"/>
+        <source>Author</source>
+        <extracomment>A Mini App&apos;s info card: who made it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="351"/>
+        <source>Modes</source>
+        <extracomment>A Mini App&apos;s info card: its ways of playing, one per line.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="359"/>
+        <source>License</source>
+        <extracomment>A Mini App&apos;s info card: its licence, as an SPDX name (&quot;GPL-3.0-only&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="368"/>
+        <source>Website</source>
+        <extracomment>A Mini App&apos;s info card: its web page.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="378"/>
+        <source>Source</source>
+        <extracomment>A Mini App&apos;s info card: where it came from.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="381"/>
+        <source>Installed from a file</source>
+        <extracomment>A Mini App&apos;s info card, its source: put in the data folder from a .beebundle file.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="383"/>
+        <source>Came with BeeBEEP</source>
+        <extracomment>A Mini App&apos;s info card, its source: part of BeeBEEP&apos;s own package.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="390"/>
+        <source>Signature</source>
+        <extracomment>A Mini App&apos;s info card: whether BeeBEEP&apos;s key signed it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="392"/>
+        <source>Signed by BeeBEEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="393"/>
+        <source>Not signed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="467"/>
+        <source>Uninstall %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="500"/>
+        <source>%1 - Turn off</source>
+        <extracomment>The question before a Mini App with sessions in progress is turned off, name first: %1 the Mini App (&quot;Bee2048&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="503"/>
+        <source>Turn off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="504"/>
+        <source>Turn off %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="515"/>
+        <source>Turn off %1?</source>
+        <extracomment>%1 the Mini App (&quot;Bee2048&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="286"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="466"/>
+        <source>Uninstall</source>
+        <extracomment>A Mini App&apos;s info card: the button that removes it from this device.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="102"/>
+        <source>%n participant(s)</source>
+        <extracomment>A Mini App&apos;s info card: how many play a mode.</extracomment>
+        <translation>
+            <numerusform>%n participant</numerusform>
+            <numerusform>%n participants</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="104"/>
+        <source>%1 to %2 participants</source>
+        <extracomment>A Mini App&apos;s info card: how many play a mode, %1 to %2.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="259"/>
+        <source>Start</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="261"/>
+        <source>Start %1</source>
+        <extracomment>A Mini App&apos;s info card: the button that plays it alone; %1 is the Mini App (&quot;Bee2048&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="272"/>
+        <source>Start with…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="274"/>
+        <source>Start %1 with…</source>
+        <extracomment>A Mini App&apos;s info card: the button that invites people to it; %1 is the Mini App (&quot;BeeChess&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="308"/>
+        <source>When off, %1 is not in your Apps nor in a chat&apos;s Mini Apps, and to others it is as if not installed.</source>
+        <extracomment>Under the switch of a Mini App&apos;s info card; %1 the Mini App (&quot;Bee2048&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="463"/>
+        <source>%1 - Uninstall</source>
+        <extracomment>The question before a Mini App is uninstalled, name first: %1 the Mini App (&quot;Bee2048&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="478"/>
+        <source>Uninstall %1 from this device?</source>
+        <extracomment>%1 the Mini App (&quot;Bee2048&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="488"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="524"/>
+        <source>%n session(s) in progress will end.</source>
+        <extracomment>Under the question before a Mini App is uninstalled: its sessions not over end with it (&quot;session&quot;, never &quot;game&quot;).
+----------
+Under the question before a Mini App is turned off: its sessions not over end (&quot;session&quot;, never &quot;game&quot;).</extracomment>
+        <translation>
+            <numerusform>%n session in progress will end.</numerusform>
+            <numerusform>%n sessions in progress will end.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>MiniAppInstaller</name>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="270"/>
+        <source>%1 cannot be installed: it is not signed with BeeBEEP&apos;s key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="277"/>
+        <source>%1 cannot be installed: the file does not hold exactly what its description lists.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="282"/>
+        <source>%1 cannot be installed: %2 is missing or was changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="309"/>
+        <source>%1 is already installed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="336"/>
+        <source>%1 cannot be installed: the folder %2 cannot be written.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="442"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="465"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="535"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="594"/>
+        <source>Another Mini App is being installed: try again once it is done.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="455"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="497"/>
+        <source>%1 cannot be installed: the files could not be written.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="397"/>
+        <source>%1 cannot be installed: the older copy cannot be replaced.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="110"/>
+        <source>This pack is too big to install.</source>
+        <extracomment>A pack: emoji animations or stickers to install in BeeBEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="112"/>
+        <source>This is not a pack BeeBEEP can install: %1.</source>
+        <extracomment>%1 the reader&apos;s own detail, never translated.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="114"/>
+        <source>This pack cannot be installed: its description is not valid (%1).</source>
+        <extracomment>%1 the parser&apos;s detail, never translated.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="116"/>
+        <source>%1 cannot be installed: it holds files a pack may not carry.</source>
+        <extracomment>%1 the pack&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="118"/>
+        <source>%1 cannot be installed: emoji and sticker packs are switched off here.</source>
+        <extracomment>%1 the pack&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="119"/>
+        <source>Something else is being installed: try again once it is done.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="120"/>
+        <source>This pack is not installed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="122"/>
+        <source>%1 removed.</source>
+        <extracomment>%1 the pack&apos;s name: on screen a pack is removed, a Mini App uninstalled.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="124"/>
+        <source>%1 could not be removed: this device does not let BeeBEEP remove its folder.</source>
+        <extracomment>%1 the pack&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="126"/>
+        <source>%1 cannot be installed: it needs %2 of free space.</source>
+        <extracomment>%1 the name of a Mini App or pack, %2 a size, e.g. &quot;68 MB&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="128"/>
+        <source>%1 cannot be installed: it is larger than BeeBEEP allows.</source>
+        <extracomment>%1 the name of a Mini App or pack.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="139"/>
+        <source>%1 cannot be installed: its colors are not valid (%2).</source>
+        <extracomment>A style&apos;s colors refused: %1 the style&apos;s name, %2 the reader&apos;s detail, never translated.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="141"/>
+        <source>%1 cannot be installed: its background picture is not valid (%2).</source>
+        <extracomment>A style&apos;s background picture refused (too large, animated, unreadable): %1 the style&apos;s name, %2 the detail, never translated.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="143"/>
+        <source>%1 cannot be installed: some of its text would be hard to read.</source>
+        <extracomment>A style refused for too little contrast between some text and its background: %1 the style&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="145"/>
+        <source>%1 cannot be installed: styles are switched off here.</source>
+        <extracomment>The administrator turned off everything installed from outside but Mini Apps: %1 the style&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="147"/>
+        <source>This style is too big to install.</source>
+        <extracomment>A style over its size limit.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="217"/>
+        <source>This file cannot be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="223"/>
+        <source>This file is too big to be a Mini App.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="236"/>
+        <source>This is not a Mini App BeeBEEP can install: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="244"/>
+        <source>This Mini App cannot be installed: its description is not valid (%1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="264"/>
+        <source>%1 needs a newer BeeBEEP: update BeeBEEP to use it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="266"/>
+        <source>%1 cannot be installed: Mini Apps of its kind are switched off here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="305"/>
+        <source>%1 cannot be installed: another Mini App of the same name is already part of BeeBEEP.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="320"/>
+        <source>%1 is in use: end its session first, then install the new version.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="403"/>
+        <source>%1 cannot be installed: the files could not be put in place.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="413"/>
+        <source>%1 was not installed: BeeBEEP could not use it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="419"/>
+        <source>%1 is installed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="419"/>
+        <source>%1 is now at its newest version.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="538"/>
+        <source>This Mini App is not installed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="550"/>
+        <source>%1 is part of BeeBEEP and cannot be uninstalled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="558"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="600"/>
+        <source>%1 could not be uninstalled: this device does not let BeeBEEP remove its folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="571"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="606"/>
+        <source>%1 uninstalled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="596"/>
+        <source>This folder is not one BeeBEEP may remove.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CatalogueInstaller.cpp" line="95"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="261"/>
+        <source>%1 was not installed: what was downloaded is not the file the catalogue lists. Try again later.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MiniAppSession</name>
+    <message>
+        <location filename="../src/core/MiniAppSession.cpp" line="197"/>
+        <source>%1 could not be opened. The session is paused: resume it to try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppSession.cpp" line="198"/>
+        <source>%1 could not be opened. The session ends for everyone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppSession.cpp" line="200"/>
+        <source>%1&apos;s page was closed: the session ends for everyone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/MiniAppSession.cpp" line="199"/>
+        <source>%1 closed: its page was closed. The session is paused: resume it to go on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MiniAppSessionBar</name>
+    <message>
+        <location filename="../src/qml/components/MiniAppSessionBar.qml" line="51"/>
+        <source>Waiting for %1</source>
+        <extracomment>The bar that brings a running mini app back on a phone, while a participant that left is offered to continue: %1 is who.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MiniAppSessionBar.qml" line="53"/>
+        <source>%1: session in progress</source>
+        <extracomment>The bar that brings a running mini app back on a phone: %1 is the mini app (&quot;Card games&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MiniAppSessionScreen</name>
+    <message>
+        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="171"/>
+        <source>%1 is open in your browser.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="172"/>
+        <source>%1 could not be opened in your browser.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="186"/>
+        <source>To use Mini Apps inside BeeBEEP, install the Microsoft Edge WebView2&#xa0;Runtime.</source>
+        <extracomment>&quot;Microsoft Edge WebView2 Runtime&quot; is Microsoft&apos;s product name: keep it as it is, with the no-break space (&#xa0;) that keeps &quot;WebView2 Runtime&quot; on one line.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="188"/>
+        <source>To use Mini Apps inside BeeBEEP, install the beebeep-webview package.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="196"/>
+        <source>Open again</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MiniAppWebView</name>
+    <message>
+        <location filename="../src/qml/screens/MiniAppWebView.qml" line="67"/>
+        <source>Mini App</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MoreStatesChip</name>
+    <message>
+        <location filename="../src/qml/components/MoreStatesChip.qml" line="59"/>
+        <source>Hide the other problems</source>
+        <extracomment>The chip beside the problem shown on top of the window, while it is folded: %n more problems are behind it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/MoreStatesChip.qml" line="59"/>
+        <source>%n more problem(s)</source>
+        <translation>
+            <numerusform>%n more problem</numerusform>
+            <numerusform>%n more problems</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>MyProfileScreen</name>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="76"/>
+        <source>You</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="82"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="99"/>
+        <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="92"/>
+        <source>Your profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="180"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="193"/>
+        <source>Info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="186"/>
+        <source>First name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="187"/>
+        <source>Last name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="188"/>
+        <source>Birth date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="189"/>
+        <source>Email</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="190"/>
+        <source>Phone number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="192"/>
+        <source>Location</source>
+        <extracomment>A profile field: the place where the person is, not the phone&apos;s Location setting.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="202"/>
+        <source>Circles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="208"/>
+        <source>You are not in any circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="226"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="257"/>
+        <source>Your address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="245"/>
+        <source>not started yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="246"/>
+        <source>No reachable network address found yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="247"/>
+        <source>Tell it to someone who can&apos;t find you automatically.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="256"/>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="261"/>
+        <source>Copied</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NameListText</name>
+    <message numerus="yes">
+        <location filename="../src/qml/components/NameListText.js" line="41"/>
+        <source>%1 and %n other(s)</source>
+        <extracomment>A list of names; %n is the number of the rest.</extracomment>
+        <translation>
+            <numerusform>%1 and %n other</numerusform>
+            <numerusform>%1 and %n others</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NameListText.js" line="43"/>
+        <source>%1 and %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/NameListText.js" line="45"/>
+        <source>%1, %2 and %n other(s)</source>
+        <extracomment>A list of names or networks; %n is the number of the rest.</extracomment>
+        <translation>
+            <numerusform>%1, %2 and %n other</numerusform>
+            <numerusform>%1, %2 and %n others</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>NavTab</name>
+    <message>
+        <location filename="../src/qml/components/NavTab.qml" line="71"/>
+        <source>%1, %2</source>
+        <extracomment>A navigation tab&apos;s accessible name: %1 is the tab&apos;s name, %2 what its badge counts.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NetworkController</name>
+    <message>
+        <location filename="../src/ui/NetworkController.cpp" line="200"/>
+        <location filename="../src/ui/NetworkController.cpp" line="445"/>
+        <source>Wi-Fi</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkController.cpp" line="202"/>
+        <location filename="../src/ui/NetworkController.cpp" line="446"/>
+        <source>Network cable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkController.cpp" line="446"/>
+        <source>network cable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkController.cpp" line="459"/>
+        <source>%1 and %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/NetworkController.cpp" line="462"/>
+        <source>%1 and %n more</source>
+        <extracomment>A list of names or networks; %n is the number of the rest.</extracomment>
+        <translation>
+            <numerusform>%1 and %n more</numerusform>
+            <numerusform>%1 and %n more</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkController.cpp" line="527"/>
+        <source>Private</source>
+        <extracomment>The subject is a network.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkController.cpp" line="530"/>
+        <source>Public</source>
+        <extracomment>The subject is a network.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkController.cpp" line="532"/>
+        <source>Not set</source>
+        <extracomment>A value that has not been chosen yet.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NetworkDetailScreen</name>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="57"/>
+        <source>%1, %2 and %n more</source>
+        <extracomment>A list of names or networks; %n is the number of the rest.</extracomment>
+        <translation>
+            <numerusform>%1, %2 and %n more</numerusform>
+            <numerusform>%1, %2 and %n more</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="85"/>
+        <source>Connected now</source>
+        <extracomment>The subject is a network.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="87"/>
+        <source>Last used %1</source>
+        <extracomment>The subject is a network.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="118"/>
+        <source>Private</source>
+        <extracomment>The subject is a network.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="119"/>
+        <source>Home, office. People you meet here become your contacts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="127"/>
+        <source>Public</source>
+        <extracomment>The subject is a network.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="128"/>
+        <source>Café, station, hotel. People you meet here stay as they are, and your contacts see less while you&apos;re here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="144"/>
+        <source>No router: always public</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="145"/>
+        <source>This network has no router, like a cable straight to another computer or a network whose router is down. BeeBEEP cannot tell these apart, so it counts as public. Your contacts stay contacts here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="158"/>
+        <source>Set by Windows</source>
+        <extracomment>The subject is a network.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="159"/>
+        <source>Windows calls this network private, so BeeBEEP does too. A choice above takes its place, and Windows&apos; own setting does not change.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="167"/>
+        <source>Contacts made here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="172"/>
+        <source>%n person(s)</source>
+        <translation>
+            <numerusform>%n person</numerusform>
+            <numerusform>%n people</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="179"/>
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="194"/>
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="198"/>
+        <source>Remove them as contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="197"/>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="208"/>
+        <source>The %n person(s) who became your contacts on this network will no longer be contacts. People you made contacts yourself stay.</source>
+        <translation>
+            <numerusform>The %n person who became your contact on this network will no longer be a contact. People you made contacts yourself stay.</numerusform>
+            <numerusform>The %n people who became your contacts on this network will no longer be contacts. People you made contacts yourself stay.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>NetworkQuestion</name>
+    <message>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="196"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="392"/>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="326"/>
+        <source>Where are you using BeeBEEP?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="338"/>
+        <source>BeeBEEP found a new network: help it decide how to treat the people it meets here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="368"/>
+        <source>Somewhere you trust</source>
+        <extracomment>The network question&apos;s first place: a network where the people met are trusted (private).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="370"/>
+        <source>Home, the office, a friend&apos;s place</source>
+        <extracomment>Examples under &quot;Somewhere you trust&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="381"/>
+        <source>In a public place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="382"/>
+        <source>A cafe, a hotel, an airport, a school</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="431"/>
+        <source>Not sure? It counts as public: change it in Settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="420"/>
+        <source>Later</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NetworkQuestionScreen</name>
+    <message>
+        <location filename="../src/qml/screens/NetworkQuestionScreen.qml" line="67"/>
+        <source>Network %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworkQuestionScreen.qml" line="109"/>
+        <source>New network</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NetworksScreen</name>
+    <message>
+        <location filename="../src/qml/screens/NetworksScreen.qml" line="68"/>
+        <source>Networks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworksScreen.qml" line="97"/>
+        <source>On a private network, like home or the office, people you meet become your contacts. On a public one, like a café, they don&apos;t, and your contacts see less while you&apos;re there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworksScreen.qml" line="111"/>
+        <source>Recognize Wi-Fi networks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworksScreen.qml" line="112"/>
+        <source>Needs Location on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworksScreen.qml" line="112"/>
+        <source>Needs the precise location permission</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworksScreen.qml" line="129"/>
+        <source>Allow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworksScreen.qml" line="129"/>
+        <source>Open settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworksScreen.qml" line="143"/>
+        <source>BeeBEEP hasn&apos;t recognized any network yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworksScreen.qml" line="151"/>
+        <source>Connected now</source>
+        <extracomment>The subject is a network.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworksScreen.qml" line="57"/>
+        <source>Set by Windows</source>
+        <extracomment>The subject is a network.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworksScreen.qml" line="55"/>
+        <source>No router: always public</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworksScreen.qml" line="174"/>
+        <source>Known networks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/NetworksScreen.qml" line="185"/>
+        <source>Last used %1</source>
+        <extracomment>The subject is a network.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NotDeliveredDialog</name>
+    <message>
+        <location filename="../src/qml/components/NotDeliveredDialog.qml" line="49"/>
+        <source>Not delivered</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NotDeliveredDialog.qml" line="55"/>
+        <source>Send the message again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NotDeliveredDialog.qml" line="61"/>
+        <source>Delete the message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NotDeliveredDialog.qml" line="78"/>
+        <source>%1 did not receive this message: %2 stopped trying. Send it again, and it waits for them once more.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NotDeliveredDialog.qml" line="81"/>
+        <source>%1 did not receive this message in time. %2 reaches whoever is online now: write it again there.</source>
+        <extracomment>%1 the people, %2 the room&apos;s name, BEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NotDeliveredDialog.qml" line="54"/>
+        <source>Send again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NotDeliveredDialog.qml" line="60"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NotificationController</name>
+    <message>
+        <location filename="../src/ui/NotificationController.cpp" line="89"/>
+        <source>%1 made a move: resume the game to see it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NotificationController.cpp" line="341"/>
+        <source>You were mentioned in %1</source>
+        <comment>the chat&apos;s name</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NotificationController.cpp" line="445"/>
+        <source>Reacted %1 to your message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NotificationController.cpp" line="446"/>
+        <source>%1 reacted %2 to your message</source>
+        <comment>reactor name, then their emoji</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NotificationController.cpp" line="462"/>
+        <source>%1 mentioned you in %2</source>
+        <comment>sender name, then the group&apos;s name</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NotificationController.cpp" line="463"/>
+        <source>%1 replied to you in %2</source>
+        <comment>sender name, then the group&apos;s name</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NotificationController.cpp" line="479"/>
+        <source>%1 - %2</source>
+        <extracomment>A notification&apos;s title for a host&apos;s offer to continue a session this side lost: %1 is the host, %2 the app (&quot;Giulia - Briscola&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NotificationController.cpp" line="481"/>
+        <source>%1 - Session</source>
+        <extracomment>A notification&apos;s title for a host&apos;s offer to continue a session this side lost, its app not here: %1 is the host.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PageHeader</name>
+    <message>
+        <location filename="../src/qml/components/PageHeader.qml" line="121"/>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/PageHeader.qml" line="121"/>
+        <source>Back, %n unread</source>
+        <extracomment>A screen&apos;s Back with the messages waiting in the chats beside it; %n is how many.</extracomment>
+        <translation>
+            <numerusform>Back, %n unread</numerusform>
+            <numerusform>Back, %n unread</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>PasswordMeter</name>
+    <message>
+        <location filename="../src/qml/components/PasswordMeter.qml" line="91"/>
+        <source>Protection: strong</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PasswordMeter.qml" line="92"/>
+        <source>Protection: medium</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PasswordMeter.qml" line="92"/>
+        <source>Protection: weak</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PasswordMeter.qml" line="107"/>
+        <source>Longer is stronger: try a few ordinary words you will remember.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PasswordMeter.qml" line="121"/>
+        <source>The administrator asks for a stronger password on this network</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PluginActionsModel</name>
+    <message>
+        <location filename="../src/ui/PluginActionsModel.cpp" line="207"/>
+        <source>You can call only your contacts</source>
+        <extracomment>The conversation header&apos;s call button, greyed, for someone who is not a Contact: its name, tooltip and what a press says.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginActionsModel.cpp" line="210"/>
+        <source>%1 with %2</source>
+        <extracomment>The conversation header&apos;s button and its tooltip: %1 the mode (&quot;Voice call&quot;), %2 the contact.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginActionsModel.cpp" line="266"/>
+        <source>%1 · %2</source>
+        <comment>plugin name · mode name</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PluginController</name>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="309"/>
+        <source>%1: %2</source>
+        <comment>who could not be invited: why</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="311"/>
+        <source>Could not invite %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="362"/>
+        <source>Could not open %1</source>
+        <extracomment>%1 is the game that could not be opened.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="524"/>
+        <source>May not have %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="525"/>
+        <source>Does not have %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="526"/>
+        <source>Not one of your contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="527"/>
+        <source>Blocked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="536"/>
+        <source>Not available on this device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="558"/>
+        <source>You are already in a session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="701"/>
+        <location filename="../src/ui/PluginController.cpp" line="715"/>
+        <location filename="../src/ui/PluginController.cpp" line="733"/>
+        <source>This version of BeeBEEP cannot install Mini Apps.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="532"/>
+        <source>Offline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="533"/>
+        <source>The connection is too weak for this</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="534"/>
+        <source>Too many invitations pending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="535"/>
+        <source>Uses BeeBEEP 5.x</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="556"/>
+        <source>You are already in a call</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="529"/>
+        <location filename="../src/ui/PluginController.cpp" line="560"/>
+        <source>You are using %1: finish it first</source>
+        <extracomment>%1 is the plugin that already runs a live session here.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PluginHost</name>
+    <message>
+        <location filename="../src/core/PluginHost.cpp" line="1233"/>
+        <source>%1 did not start: the other invitations came to nothing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginHost.cpp" line="1939"/>
+        <source>%1 ended.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginHost.cpp" line="1289"/>
+        <location filename="../src/core/PluginHost.cpp" line="2613"/>
+        <source>%1 started.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginHost.cpp" line="1150"/>
+        <source>%1 is offline and cannot join %2 now.</source>
+        <extracomment>%1 is the person who had accepted the invitation, %2 the shared app.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginHost.cpp" line="2678"/>
+        <source>%1 did not start: %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginHost.cpp" line="2681"/>
+        <location filename="../src/core/PluginHost.cpp" line="2781"/>
+        <source>%1 ended by %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginHost.cpp" line="2712"/>
+        <location filename="../src/core/PluginHost.cpp" line="2900"/>
+        <source>%1 left: the session ended.</source>
+        <extracomment>A session&apos;s line in the chat when a participant lost it (its app closed, its link gone): %1 is who left.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginHost.cpp" line="2819"/>
+        <source>The session ended: no answer from %1.</source>
+        <extracomment>The host&apos;s line in the chat when a guest offered to continue a session never answered: %1 is the guest.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginHost.cpp" line="3246"/>
+        <source>The invitation to %1 sent to %2 expired.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginHost.cpp" line="3363"/>
+        <source>You joined the group %1 for the Mini App.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PluginInviteScreen</name>
+    <message>
+        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="137"/>
+        <source>%1 · %2</source>
+        <comment>plugin name · mode name</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="138"/>
+        <source>Pick who to invite</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="139"/>
+        <source>Pick %n participant(s)</source>
+        <translation>
+            <numerusform>Pick %n participant</numerusform>
+            <numerusform>Pick %n participants</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="140"/>
+        <source>Pick %1 to %2 participants</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="204"/>
+        <source>Invite %n participant(s)</source>
+        <translation>
+            <numerusform>Invite %n participant</numerusform>
+            <numerusform>Invite %n participants</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="163"/>
+        <source>Online</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="181"/>
+        <source>No contacts yet: they&apos;ll appear here once discovered on the network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="206"/>
+        <source>Invite</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PluginLoadNoticesScreen</name>
+    <message>
+        <location filename="../src/qml/screens/PluginLoadNoticesScreen.qml" line="43"/>
+        <source>Could not be loaded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginLoadNoticesScreen.qml" line="55"/>
+        <source>A plugin could not be loaded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginLoadNoticesScreen.qml" line="64"/>
+        <location filename="../src/qml/screens/PluginLoadNoticesScreen.qml" line="88"/>
+        <source>Uninstall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginLoadNoticesScreen.qml" line="85"/>
+        <source>%1 - Uninstall</source>
+        <extracomment>The question before a folder that could not be loaded is removed, name first: %1 its folder&apos;s name (&quot;bee2048&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginLoadNoticesScreen.qml" line="89"/>
+        <source>Uninstall %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginLoadNoticesScreen.qml" line="100"/>
+        <source>Uninstall %1 from this device?</source>
+        <extracomment>%1 the folder&apos;s name (&quot;bee2048&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PluginLoader</name>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="221"/>
+        <source>The plugin in %1 was not loaded: its manifest cannot be read (%2).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="228"/>
+        <location filename="../src/core/PluginLoader.cpp" line="368"/>
+        <source>The Mini App %1 needs a newer BeeBEEP: update BeeBEEP to use it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="331"/>
+        <source>The Mini App %1 was not loaded: its manifest cannot be read.</source>
+        <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="345"/>
+        <source>The Mini App %1 was not loaded: its id is reserved for BeeBEEP&apos;s own, and it is not signed with BeeBEEP&apos;s plugin key.</source>
+        <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are. &apos;BeeBEEP&apos;s own&apos; means BeeBEEP&apos;s own plugins.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="348"/>
+        <source>The Mini App %1 was not loaded: it is not signed with BeeBEEP&apos;s plugin key.</source>
+        <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="356"/>
+        <source>The Mini App %1 was not loaded: its manifest cannot be read (%2).</source>
+        <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="363"/>
+        <source>The Mini App %1 was not loaded: its manifest changed while it was being read.</source>
+        <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="409"/>
+        <location filename="../src/core/PluginLoader.cpp" line="464"/>
+        <source>The Mini App %1 was not loaded: BeeBEEP refused to register it.</source>
+        <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="762"/>
+        <source>The plugin %1 was not loaded: its library %2 is missing.</source>
+        <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="773"/>
+        <source>The plugin %1 was not loaded: its id is reserved for BeeBEEP&apos;s own, and it is not signed with BeeBEEP&apos;s plugin key.</source>
+        <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are. &apos;BeeBEEP&apos;s own&apos; means BeeBEEP&apos;s own plugins.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="775"/>
+        <source>The plugin %1 was not loaded: it is not signed with BeeBEEP&apos;s plugin key.</source>
+        <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="799"/>
+        <source>The plugin %1 was not loaded: %2 is not a Qt plugin.</source>
+        <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="803"/>
+        <source>The plugin %1 was not loaded: it was built for another version of the BeeBEEP plugin interface.</source>
+        <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="563"/>
+        <location filename="../src/core/PluginLoader.cpp" line="809"/>
+        <source>The plugin %1 was not loaded: its manifest does not match what the library declares.</source>
+        <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="265"/>
+        <location filename="../src/core/PluginLoader.cpp" line="791"/>
+        <source>The plugin %1 was not loaded: %2</source>
+        <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="297"/>
+        <source>The plugin %1 was not loaded: its id is reserved for BeeBEEP&apos;s own, which is never an external app.</source>
+        <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are. &apos;BeeBEEP&apos;s own&apos; means BeeBEEP&apos;s own plugins.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="510"/>
+        <source>A built-in plugin was not loaded: its manifest cannot be read (%1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="529"/>
+        <source>The built-in plugin %1 was not loaded: it is not a BeeBEEP plugin.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="304"/>
+        <location filename="../src/core/PluginLoader.cpp" line="570"/>
+        <source>The plugin %1 was not loaded: BeeBEEP refused to register it.</source>
+        <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PluginSessionScreen</name>
+    <message>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="53"/>
+        <source>%1 · %2</source>
+        <comment>plugin name · mode name</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="215"/>
+        <source>Waiting for %1</source>
+        <extracomment>A running session&apos;s header while a participant that left is offered to continue it: %1 is who (or several, comma separated).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="227"/>
+        <source>End</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="297"/>
+        <source>Paused.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="298"/>
+        <source>Waiting for the invitations to be answered.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="299"/>
+        <source>This session is over.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="309"/>
+        <source>Resume</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="328"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="331"/>
+        <source>End session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="332"/>
+        <source>End the session for everybody</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="346"/>
+        <source>End this session for everybody?</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PluginSessionWindow</name>
+    <message>
+        <location filename="../src/qml/screens/PluginSessionWindow.qml" line="82"/>
+        <source>%1 - %2</source>
+        <extracomment>A window&apos;s title: a person&apos;s name (or a group&apos;s) - the service (&quot;Alessandra - BeeChess&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PollCard</name>
+    <message>
+        <location filename="../src/qml/components/PollCard.qml" line="95"/>
+        <source>Final results</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PollCard.qml" line="95"/>
+        <source>Select one or more</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PollCard.qml" line="95"/>
+        <source>Select one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/PollCard.qml" line="122"/>
+        <source>%1, %n vote(s), %2 percent, chosen</source>
+        <translation>
+            <numerusform>%1, %n vote, %2 percent, chosen</numerusform>
+            <numerusform>%1, %n votes, %2 percent, chosen</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/PollCard.qml" line="123"/>
+        <source>%1, %n vote(s), %2 percent</source>
+        <translation>
+            <numerusform>%1, %n vote, %2 percent</numerusform>
+            <numerusform>%1, %n votes, %2 percent</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PollCard.qml" line="237"/>
+        <source>No votes yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/PollCard.qml" line="237"/>
+        <source>%n vote(s)</source>
+        <translation>
+            <numerusform>%n vote</numerusform>
+            <numerusform>%n votes</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PollCard.qml" line="246"/>
+        <source>View votes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PollCard.qml" line="262"/>
+        <source>You have not voted yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PollCreateScreen</name>
+    <message>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="126"/>
+        <source>A poll cannot be sent in this chat.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="127"/>
+        <source>The question or an answer is too long.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="128"/>
+        <source>Write at least two answers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="129"/>
+        <source>A poll has at most %1 answers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="130"/>
+        <source>Two answers are the same.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="131"/>
+        <source>Write the question.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="132"/>
+        <source>The poll could not be sent.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="151"/>
+        <source>New poll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="184"/>
+        <source>Question</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="200"/>
+        <source>Answers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="250"/>
+        <source>Add an answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="250"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="252"/>
+        <source>Answer %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="272"/>
+        <source>Remove answer %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="294"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="299"/>
+        <source>Allow multiple answers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="315"/>
+        <source>Everyone in the chat sees who voted for what.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="348"/>
+        <source>Send</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PollVotesScreen</name>
+    <message>
+        <location filename="../src/qml/screens/PollVotesScreen.qml" line="118"/>
+        <source>Poll votes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/PollVotesScreen.qml" line="178"/>
+        <source>%1, %n vote(s)</source>
+        <translation>
+            <numerusform>%1, %n vote</numerusform>
+            <numerusform>%1, %n votes</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/PollVotesScreen.qml" line="185"/>
+        <source>%n vote(s)</source>
+        <translation>
+            <numerusform>%n vote</numerusform>
+            <numerusform>%n votes</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollVotesScreen.qml" line="211"/>
+        <source>Nobody chose this answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollVotesScreen.qml" line="240"/>
+        <source>Not voted yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollVotesScreen.qml" line="240"/>
+        <source>Did not vote</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/PollVotesScreen.qml" line="242"/>
+        <source>Did not vote, %n person(s)</source>
+        <translation>
+            <numerusform>Did not vote, %n person</numerusform>
+            <numerusform>Did not vote, %n people</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/PollVotesScreen.qml" line="243"/>
+        <source>Not voted yet, %n person(s)</source>
+        <translation>
+            <numerusform>Not voted yet, %n person</numerusform>
+            <numerusform>Not voted yet, %n people</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PollVotesScreen.qml" line="279"/>
+        <source>Everyone voted</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PresetMessageEditScreen</name>
+    <message>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="79"/>
+        <source>New preset message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="79"/>
+        <source>Edit preset message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="112"/>
+        <source>You have %1 preset messages, the most there can be: delete one to add another.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="126"/>
+        <source>Name (optional)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="156"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="170"/>
+        <source>Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="184"/>
+        <source>Too long for a message: %1 of %2 characters.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="185"/>
+        <source>%1 of %2 characters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="220"/>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="209"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="237"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="234"/>
+        <source>Delete preset message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="238"/>
+        <source>Delete the preset message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="252"/>
+        <source>&quot;%1&quot; will be deleted.</source>
+        <extracomment>%1 is the preset message&apos;s name, or its text&apos;s first line.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PresetMessageListModel</name>
+    <message>
+        <location filename="../src/ui/PresetMessageListModel.cpp" line="164"/>
+        <source>The name is too long: at most %1 characters.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PresetMessagePicker</name>
+    <message numerus="yes">
+        <location filename="../src/qml/components/PresetMessagePicker.qml" line="135"/>
+        <source>%n preset message(s)</source>
+        <translation>
+            <numerusform>%n preset message</numerusform>
+            <numerusform>%n preset messages</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresetMessagePicker.qml" line="182"/>
+        <source>Filter preset messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresetMessagePicker.qml" line="206"/>
+        <source>No preset messages yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresetMessagePicker.qml" line="215"/>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresetMessagePicker.qml" line="233"/>
+        <source>Preset messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresetMessagePicker.qml" line="252"/>
+        <source>Inserts it in the message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresetMessagePicker.qml" line="313"/>
+        <source>Edit before sending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresetMessagePicker.qml" line="330"/>
+        <source>No preset message matches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresetMessagePicker.qml" line="342"/>
+        <source>Add one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresetMessagePicker.qml" line="342"/>
+        <source>Manage preset messages…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PresetMessagesScreen</name>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="122"/>
+        <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="124"/>
+        <source>Move up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="126"/>
+        <source>Move down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="127"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="533"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="149"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="285"/>
+        <source>Preset messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="157"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="252"/>
+        <source>Add</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="167"/>
+        <source>More</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="198"/>
+        <source>The &quot;+&quot; beside the message field offers them in this order. Drag a row by its handle to move it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="242"/>
+        <source>Write a text once, then send it again with a tap from the &quot;+&quot; beside the message field.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="557"/>
+        <source>Sort</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="558"/>
+        <source>Sort the preset messages by name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="567"/>
+        <source>The preset messages are put in alphabetical order: the order you gave them is replaced. A preset added later goes at the end.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="211"/>
+        <source>You have %1 preset messages, the most there can be: delete one to add another.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="232"/>
+        <source>No preset messages yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="475"/>
+        <source>More options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="520"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="554"/>
+        <source>Sort by name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="530"/>
+        <source>Delete preset message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="534"/>
+        <source>Delete the preset message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="544"/>
+        <source>&quot;%1&quot; will be deleted.</source>
+        <extracomment>%1 is the preset message&apos;s name, or its text&apos;s first line.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RecipientPicker</name>
+    <message>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="85"/>
+        <source>Search chats and contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="110"/>
+        <source>Chats</source>
+        <extracomment>A title or section name: the noun.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="110"/>
+        <source>Contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="139"/>
+        <source>%1, selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="141"/>
+        <source>%1, online</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="141"/>
+        <source>%1, offline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="220"/>
+        <source>Nobody found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RelayModeScreen</name>
+    <message>
+        <location filename="../src/qml/screens/RelayModeScreen.qml" line="49"/>
+        <source>Relay messages for others</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/RelayModeScreen.qml" line="78"/>
+        <source>When two people can&apos;t reach each other directly, their messages can pass through you. They are never shown on this device, but relaying uses some battery and data.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/RelayModeScreen.qml" line="88"/>
+        <source>For everyone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/RelayModeScreen.qml" line="89"/>
+        <source>Anyone on the network can reach others through you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/RelayModeScreen.qml" line="90"/>
+        <source>Only for my contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/RelayModeScreen.qml" line="91"/>
+        <source>Only when the sender or the recipient is one of your contacts or shares a group with you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/RelayModeScreen.qml" line="92"/>
+        <source>Never</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/RelayModeScreen.qml" line="93"/>
+        <source>Nobody passes through you. Your own messages can still pass through others.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RestoreBackupFlow</name>
+    <message>
+        <location filename="../src/qml/components/RestoreBackupFlow.qml" line="72"/>
+        <source>BeeBEEP backups (*.beebackup)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RestoreBackupFlow.qml" line="144"/>
+        <source>BeeBEEP closes and starts again by itself to restore it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RingController</name>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="220"/>
+        <source>Ringing</source>
+        <extracomment>The ring&apos;s own page and window, under who rings and the mode; three dots that breathe follow it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="222"/>
+        <source>%1 is calling: %2</source>
+        <extracomment>%1 is who rings, %2 the mode (&quot;Voice call&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="225"/>
+        <source>%1 - %2</source>
+        <extracomment>A window&apos;s title: a person&apos;s name - the service (&quot;Alessandra - Voice call&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="415"/>
+        <source>Too late: %1 is no longer calling</source>
+        <extracomment>An answer to a ring that came too late; %1 is who rang.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="420"/>
+        <source>Could not answer %1</source>
+        <extracomment>%1 is who rang: the answer could not be sent.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="442"/>
+        <source>You are already calling %1</source>
+        <extracomment>A second ring refused while the first rings there; %1 is who is being called.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="499"/>
+        <source>Could not call %1</source>
+        <extracomment>%1 is who could not be rung.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="502"/>
+        <source>Could not call %1: %2</source>
+        <extracomment>%1 is who could not be rung, %2 why (&quot;Offline&quot;, &quot;You are already in a session&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="570"/>
+        <source>Calling %1...</source>
+        <extracomment>The caller&apos;s strip while it rings there; %1 is who is called.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="573"/>
+        <source>%1 is not reachable now: they will see that you called</source>
+        <extracomment>The pager: %1 was away, and will see a missed-call line when back.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="575"/>
+        <source>%1 declined</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="577"/>
+        <source>%1 is busy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="580"/>
+        <source>%1 does not have %2</source>
+        <extracomment>%1 does not have the plugin %2, or has its kind turned off.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="581"/>
+        <source>No answer from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RingScreen</name>
+    <message>
+        <location filename="../src/qml/components/RingScreen.qml" line="204"/>
+        <source>Decline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RingScreen.qml" line="217"/>
+        <source>Answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RingStrip</name>
+    <message>
+        <location filename="../src/qml/components/RingStrip.qml" line="58"/>
+        <source>Decline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RingStrip.qml" line="58"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RingStrip.qml" line="153"/>
+        <source>Answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RingWindow</name>
+    <message>
+        <location filename="../src/qml/components/RingWindow.qml" line="158"/>
+        <source>%1 · %2</source>
+        <extracomment>The ring window&apos;s line: the mode (&quot;Voice call&quot;), then the state (&quot;Ringing&quot;) with its breathing dots.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RingWindow.qml" line="189"/>
+        <source>Decline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RingWindow.qml" line="202"/>
+        <source>Answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ScreenCapturePermissionGate</name>
+    <message>
+        <location filename="../src/ui/ScreenCapturePermissionGate.cpp" line="66"/>
+        <source>BeeBEEP may not record the screen: allow it in System Settings, Privacy &amp; Security, Screen &amp; System Audio Recording, then open BeeBEEP again</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ScreenCapturePermissionGate.cpp" line="68"/>
+        <source>BeeBEEP may not capture the screen: allow it in the system&apos;s settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ScreenSharePlugin</name>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenSharePlugin.cpp" line="39"/>
+        <location filename="../src/plugins/screenshare/ScreenSharePlugin.cpp" line="46"/>
+        <source>Screen sharing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenSharePlugin.cpp" line="56"/>
+        <source>Optimize for video</source>
+        <extracomment>The switch on the sharing bar; on, the screen is sent more often a second, for a film.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenSharePlugin.cpp" line="57"/>
+        <source>Sends more pictures a second, for a film or an animation. Uses more of the network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenSharePlugin.cpp" line="61"/>
+        <source>Pause</source>
+        <extracomment>The second switch on the sharing bar, beside &quot;Optimize for video&quot;: on, the viewer&apos;s picture stops and the share stays open. Short: the bar has little room.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenSharePlugin.cpp" line="63"/>
+        <source>Pause the sharing</source>
+        <extracomment>The Pause switch&apos;s tooltip and what a screen reader says of it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenSharePlugin.cpp" line="65"/>
+        <source>paused</source>
+        <extracomment>Added in brackets to the sharing bar&apos;s sentence while Pause is on: &quot;You are sharing your screen with Laura (paused)&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ScreenShareSession</name>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="539"/>
+        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="541"/>
+        <source>Screen sharing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="539"/>
+        <source>%1&apos;s computer does not allow BeeBEEP to record the screen: nothing was shared</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="541"/>
+        <source>%1&apos;s screen could not be captured: the sharing ended</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ScreenShareSessionScreen</name>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenShareSessionScreen.qml" line="96"/>
+        <source>Unknown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenShareSessionScreen.qml" line="98"/>
+        <source>%1&apos;s screen, ended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenShareSessionScreen.qml" line="102"/>
+        <source>%1&apos;s screen, paused</source>
+        <extracomment>The sharer stopped the picture for a while; the share stays open. %1 whose screen.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenShareSessionScreen.qml" line="104"/>
+        <source>%1&apos;s screen, waiting for the picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenShareSessionScreen.qml" line="109"/>
+        <source>%1&apos;s screen, since %2</source>
+        <extracomment>%1 whose screen, %2 the time it began (&quot;10:42&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenShareSessionScreen.qml" line="120"/>
+        <source>100 %</source>
+        <extracomment>The viewer&apos;s toggle: the whole screen in the window, or its pixels one for one.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenShareSessionScreen.qml" line="120"/>
+        <source>Fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenShareSessionScreen.qml" line="121"/>
+        <source>Show at 100 %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/plugins/screenshare/ScreenShareSessionScreen.qml" line="121"/>
+        <source>Fit to the window</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ScreenSharingBar</name>
+    <message>
+        <location filename="../src/ui/ScreenSharingBar.cpp" line="74"/>
+        <source>Unknown</source>
+        <extracomment>The sharing bar when a viewer is not known here (yet).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ScreenSharingBar.cpp" line="112"/>
+        <source>You are sharing your screen with %1</source>
+        <extracomment>The bar on top of every page while the screen is shared; %1 who sees it (&quot;Laura&quot;, &quot;Laura and Luca&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ScreenSharingBar.cpp" line="117"/>
+        <source>%1 (%2)</source>
+        <extracomment>The sharing bar&apos;s sentence while an option that names a state is on: %1 the sentence, %2 the state (&quot;paused&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ScreenshotSourceDialog</name>
+    <message>
+        <location filename="../src/qml/components/ScreenshotSourceDialog.qml" line="69"/>
+        <source>Take a screenshot</source>
+        <extracomment>The title of the dialog that asks what a screenshot is taken of.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ScreenshotSourceDialog.qml" line="103"/>
+        <source>%1, BeeBEEP is here</source>
+        <extracomment>Under the screen BeeBEEP&apos;s window is on, in the Screenshot dialog; %1 its size in pixels.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ScreenshotSourceDialog.qml" line="103"/>
+        <source>BeeBEEP is here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ScreenshotSourceDialog.qml" line="216"/>
+        <source>Screens</source>
+        <extracomment>A heading in the Screenshot dialog, above the screens.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ScreenshotSourceDialog.qml" line="247"/>
+        <source>Windows</source>
+        <extracomment>A heading in the Screenshot dialog, above the other programs&apos; windows.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ScreenshotSourceDialog.qml" line="288"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ScreenshotSourceModel</name>
+    <message>
+        <location filename="../src/ui/ScreenshotSourceModel.cpp" line="119"/>
+        <source>Screen %1</source>
+        <extracomment>A screen in the Screenshot dialog; %1 its number, from 1.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ScreenshotTaker</name>
+    <message>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="153"/>
+        <source>The screen could not be captured.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="164"/>
+        <source>The window could not be captured.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="178"/>
+        <source>Screenshot %1</source>
+        <extracomment>The file name of a screenshot sent in a chat, what the receiver sees; %1 the date and time.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SearchDistanceControl</name>
+    <message>
+        <location filename="../src/qml/components/SearchDistanceControl.qml" line="53"/>
+        <source>Near</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SearchDistanceControl.qml" line="53"/>
+        <source>Medium</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SearchDistanceControl.qml" line="53"/>
+        <source>Far</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SearchDistanceControl.qml" line="68"/>
+        <source>~%1</source>
+        <extracomment>About how long a search step takes; %1 the length (&quot;4s&quot;, &quot;2m&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/SearchDistanceControl.qml" line="75"/>
+        <source>about %n second(s)</source>
+        <translation>
+            <numerusform>about %n second</numerusform>
+            <numerusform>about %n seconds</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/SearchDistanceControl.qml" line="76"/>
+        <source>about %n minute(s)</source>
+        <translation>
+            <numerusform>about %n minute</numerusform>
+            <numerusform>about %n minutes</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SearchDistanceControl.qml" line="88"/>
+        <source>How far to search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SearchDistanceControl.qml" line="59"/>
+        <source>Medium and Far also look in the networks next to yours. At a company, the IT department may notice: if in doubt, ask them first.</source>
+        <extracomment>Names the settings &apos;Medium&apos; and &apos;Far&apos;: use exactly their translations.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SearchUsersScreen</name>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="786"/>
+        <source>Discovery</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="550"/>
+        <source>Port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="425"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="435"/>
+        <source>The network is not started yet: try again in a moment.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="244"/>
+        <source>Looking up &quot;%1&quot;...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="246"/>
+        <source>Connecting to %1...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="252"/>
+        <source>%1 is online and you talk through %2, but this network keeps your two devices apart: a direct contact is not possible here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="258"/>
+        <source>No answer from %1 yet: still trying. Check the address and the port, and that %2 is running there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="260"/>
+        <source>&quot;%1&quot; was not found on the network. Check the name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="263"/>
+        <source>%2 connects only to the addresses your administrator listed, and %1 is not one of them. Ask your administrator to add it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="266"/>
+        <source>An IPv4/IPv6 address or a host name (a Tailscale name works too) and its port.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="436"/>
+        <source>Another test is running: wait for it to end.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="287"/>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="257"/>
+        <source>No answer from %1 yet, though it is on this network: still trying. Most likely a firewall on that device, or a Wi-Fi that keeps its devices apart (guest networks do). To connect anyway: plug this device, or the other one, into the network with a cable, or use Bluetooth. Another %2 on the cable that both of you can reach also works: it acts as a bridge.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="289"/>
+        <source>Where</source>
+        <extracomment>A row of the connection test. Where the other device is: its address.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="291"/>
+        <source>Connection</source>
+        <extracomment>A row of the connection test. Whether the connection to it opened.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="293"/>
+        <source>Who answered</source>
+        <extracomment>A row of the connection test. Which program answered.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="297"/>
+        <source>The way back</source>
+        <extracomment>A row of the connection test. Whether the other device could reach you back.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="299"/>
+        <source>Your side</source>
+        <extracomment>A row of the connection test. What is on your device that may block the test.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="311"/>
+        <source>Waiting...</source>
+        <extracomment>A row of the connection test. Shown while the answer has not come yet.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="313"/>
+        <source>Not tried: an earlier step failed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="316"/>
+        <source>%1 is an address: nothing to look up.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="317"/>
+        <source>&quot;%1&quot; is %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="318"/>
+        <source>&quot;%1&quot; was not found on the network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="319"/>
+        <source>&quot;%1&quot; is this device itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="320"/>
+        <source>The address belongs to this device.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="322"/>
+        <source>The address is on your network, %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="323"/>
+        <source>The address is on your own network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="324"/>
+        <source>The address is outside your networks: the way goes through a router or a VPN.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="325"/>
+        <source>Port %1 answered in %2 ms.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="326"/>
+        <source>Already connected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="327"/>
+        <source>Port %1 refused the connection: nothing listens there, or a firewall rejects it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="328"/>
+        <source>No answer on port %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="329"/>
+        <source>The address cannot be reached from here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="330"/>
+        <source>Not tried: your administrator allows only the addresses on a list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="331"/>
+        <source>Not tried: you blocked this address.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="334"/>
+        <source>%1 %2 answered.</source>
+        <extracomment>%1 is the name of the app, %2 its version.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="334"/>
+        <source>%1 answered.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="337"/>
+        <source>%1 answered, under another network password or a newer version.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="338"/>
+        <source>%1 answered, under another network password.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="339"/>
+        <source>%1 answered, but you share no circle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="340"/>
+        <source>%1 answered, with security settings that do not match yours.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="341"/>
+        <source>Another program answered on that port, not %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="343"/>
+        <source>No %1 answered at that address. To keep a high level of security, %1 does not contact a 5.x client while a network password is in use.</source>
+        <extracomment>The connection test: a listener that said nothing, and a network password keeps the old greeting from being sent to it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="345"/>
+        <source>It sees you at %1.</source>
+        <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="347"/>
+        <source>The address is not its own: a router or a VPN passes it on. It sees you at %1.</source>
+        <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="348"/>
+        <source>The port is not its own (it listens on %1): a router passes it on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="351"/>
+        <source>It did not answer the test.</source>
+        <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="354"/>
+        <source>Its version cannot answer the test.</source>
+        <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="358"/>
+        <source>It reached you back in %1 ms.</source>
+        <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="360"/>
+        <source>It could not reach you back: refused.</source>
+        <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="362"/>
+        <source>It could not reach you back: no answer.</source>
+        <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="364"/>
+        <source>It could not reach you back: no way to your address.</source>
+        <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="366"/>
+        <source>It did not try: too many tests in a row.</source>
+        <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="368"/>
+        <source>It did not try: it does not know where you are.</source>
+        <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="369"/>
+        <source>%1 listens on port %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="370"/>
+        <source>%1 is not listening for connections.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="371"/>
+        <source>%1 listens on port %2, but this computer&apos;s firewall blocks it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="383"/>
+        <source>Everything works: you can add this user.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="384"/>
+        <source>Check the name, or write the address instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="385"/>
+        <source>That is this device: write the other device&apos;s address.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="389"/>
+        <source>Most likely a firewall on that device, or a Wi-Fi that keeps its devices apart (guest networks do). To connect anyway: plug this device, or the other one, into the network with a cable, or use Bluetooth. Another %1 on the cable that both of you can reach also works: it acts as a bridge.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="392"/>
+        <source>The two use different network passwords: with the same one on both, they meet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="393"/>
+        <source>You share no circle: with one in common, you see each other.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="397"/>
+        <source>If a 5.x client runs there, start a search: it will contact you.</source>
+        <extracomment>The way out after &quot;No BeeBEEP answered at that address...&quot;: a search sends what a 5.x client dials on.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="792"/>
+        <source>Look for people on this Wi-Fi or cable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="813"/>
+        <source>Experimental</source>
+        <extracomment>Beside the &quot;Bluetooth&quot; switch of a search on a computer, where Bluetooth is off until turned on and not final yet.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="816"/>
+        <source>Find nearby devices directly, without a shared Wi-Fi network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="831"/>
+        <source>Also look across the office&apos;s other networks. Some networks block it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="867"/>
+        <source>Tell it to whoever adds you by address.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="386"/>
+        <source>%1 connects only to the addresses your administrator listed. Ask your administrator to add it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="335"/>
+        <source>A 5.x client answered, an older version.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="356"/>
+        <source>A 5.x client cannot answer the test.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="387"/>
+        <source>You blocked this address: unblock it to reach it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="388"/>
+        <source>Check the port, and that %1 is running there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="390"/>
+        <source>A router or a VPN on the way does not let it through: ask whoever runs that network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="391"/>
+        <source>Nothing answers at that address: the device may be off or away.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="394"/>
+        <source>Compare the security settings of the two.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="395"/>
+        <source>Another program uses that port: check the port %1 listens on there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="399"/>
+        <source>This computer&apos;s firewall keeps others from reaching you: allow %1 in it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="401"/>
+        <source>It cannot reach you back: you can reach it, but it cannot start a contact with you. A firewall on this device, or a network that lets only one way through.</source>
+        <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="402"/>
+        <source>%1 is not listening: start it again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="410"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="623"/>
+        <source>Connection test: %1, port %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="469"/>
+        <source>Find or add users</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="911"/>
+        <source>Searching...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="913"/>
+        <source>Search</source>
+        <extracomment>The verb: a button, or the hint of a search field.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="791"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="795"/>
+        <source>Network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="811"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="820"/>
+        <source>Bluetooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="830"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="834"/>
+        <source>Multicast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="520"/>
+        <source>Add a user by address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="295"/>
+        <source>What it sees</source>
+        <extracomment>A row of the connection test. What the other device sees of you.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="527"/>
+        <source>IP address or host name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="528"/>
+        <source>e.g. 192.168.1.42 or office-pc.example.com</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="565"/>
+        <source>Add a user</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="597"/>
+        <source>Testing...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="597"/>
+        <source>Test connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="751"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="762"/>
+        <source>Copy results</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="754"/>
+        <source>The test, step by step, as text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="774"/>
+        <source>Add this user</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="846"/>
+        <source>This device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="874"/>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="751"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="759"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="763"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="879"/>
+        <source>Copied</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ServiceHost</name>
+    <message>
+        <location filename="../src/core/ServiceHost.cpp" line="3127"/>
+        <source>Disk space recovered: everything held in memory has been saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsAppearanceScreen</name>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="36"/>
+        <source>Appearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="46"/>
+        <source>Style</source>
+        <extracomment>The row under Theme: the installed styles, colors, corners and a chat background to draw BeeBEEP with. &quot;Theme&quot; is the light/dark mode.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="48"/>
+        <source>BeeBEEP&apos;s own colors</source>
+        <extracomment>The Style row&apos;s second line with no style on: BeeBEEP as it comes.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="104"/>
+        <source>System</source>
+        <extracomment>Follows the light or dark setting of the device.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="105"/>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="106"/>
+        <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="118"/>
+        <source>Theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="131"/>
+        <source>Language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="132"/>
+        <source>Restart %1 to apply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="145"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="151"/>
+        <source>Tips on the Chats list</source>
+        <extracomment>The switch for the tip card on top of the Chats list.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="147"/>
+        <source>A short tip, at most once a day, when BeeBEEP starts.</source>
+        <extracomment>Its second line.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="162"/>
+        <source>All tips</source>
+        <extracomment>The row opening the page of every tip.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="164"/>
+        <source>To read again whenever you like</source>
+        <extracomment>Its second line.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsAudioScreen</name>
+    <message>
+        <location filename="../src/qml/screens/SettingsAudioScreen.qml" line="40"/>
+        <source>Audio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAudioScreen.qml" line="50"/>
+        <source>Microphone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAudioScreen.qml" line="51"/>
+        <location filename="../src/qml/screens/SettingsAudioScreen.qml" line="61"/>
+        <source>System default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAudioScreen.qml" line="60"/>
+        <source>Speaker</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDataScreen</name>
+    <message>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="43"/>
+        <source>Data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="65"/>
+        <source>Kept when you started with new keys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="66"/>
+        <source>Kept when you started fresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="67"/>
+        <source>Kept when you restored a backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="68"/>
+        <source>Kept because the saved keys could not be read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="159"/>
+        <source>Archive</source>
+        <extracomment>Settings &gt; Data: what BeeBEEP kept instead of deleting it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="160"/>
+        <source>Copies of your data that BeeBEEP kept instead of deleting them. Delete them when you no longer need them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="179"/>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="180"/>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="200"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="197"/>
+        <source>Delete this data? It cannot be recovered.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsGeneralScreen</name>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="55"/>
+        <source>General</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="90"/>
+        <source>Turned off in System Settings. BeeBEEP cannot turn it back on from here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="94"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="210"/>
+        <source>Open settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="106"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="112"/>
+        <source>Closing the window minimizes to the system tray instead of quitting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="108"/>
+        <source>This desktop has no system tray: closing minimizes the window instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="122"/>
+        <source>Keyboard shortcuts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="124"/>
+        <source>On</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="126"/>
+        <source>Off</source>
+        <extracomment>The state of the keyboard shortcuts: the subject is plural.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="161"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="168"/>
+        <source>Run in the background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="163"/>
+        <source>Get messages even with the screen locked and other apps open. BeeBEEP shows it in a notification, and uses a little more battery.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="164"/>
+        <source>Turn it on to get messages even with the screen locked: otherwise the phone may pause BeeBEEP, and messages wait until you open it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="185"/>
+        <source>Battery use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="188"/>
+        <source>Restricted: messages wait until you open BeeBEEP. To get them with the screen locked, set its battery use to Unrestricted in Android&apos;s settings for BeeBEEP.</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="191"/>
+        <source>Unrestricted: messages arrive even with the screen locked.</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="194"/>
+        <source>Optimized: while the phone sleeps, messages may arrive late. Allow gets them at once.</source>
+        <extracomment>Names the button &apos;Allow&apos;: use exactly that button&apos;s translation. The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="210"/>
+        <source>Allow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="219"/>
+        <source>Apps put to sleep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="220"/>
+        <source>Some phones put apps to sleep when you do not open them for a few days. In your phone&apos;s battery settings, let BeeBEEP stay active.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="234"/>
+        <source>Open app info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="244"/>
+        <source>Good to know</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="250"/>
+        <source>After a restart of the phone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="251"/>
+        <source>BeeBEEP runs again once you open it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="258"/>
+        <source>Closing BeeBEEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="260"/>
+        <source>Swiping BeeBEEP away from the recent apps quits it, as Quit in its notification does.</source>
+        <extracomment>Names the button &apos;Quit&apos;: use exactly that button&apos;s translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsHelpScreen</name>
+    <message>
+        <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="39"/>
+        <source>Help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="59"/>
+        <source>The log lists each option and whether it is used.</source>
+        <extracomment>Settings &gt; Help, under &quot;The configuration in beebeep.rc is not up to date&quot;: the log names each option of the file.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="71"/>
+        <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="76"/>
+        <source>Turn on panic log</source>
+        <extracomment>&apos;Panic log&apos; is the name of a log mode: keep it recognizable.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="72"/>
+        <source>Verbose logging for every category, including Qt&apos;s own: meant for troubleshooting one specific report. Only takes effect after %1 is closed and reopened.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="93"/>
+        <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="118"/>
+        <source>Ask for help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="94"/>
+        <source>Makes a file to attach to a mail or a ticket. %1 sends nothing by itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="122"/>
+        <source>Make the file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="123"/>
+        <source>Make the file to ask for help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="134"/>
+        <source>The file holds %1&apos;s version, your system, the log of the last days, your settings without any password, and what %1 sees of the network, including the names of the people on it.</source>
+        <extracomment>%1 is the application&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsNetworkScreen</name>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="55"/>
+        <source>Network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="81"/>
+        <source>Custom (managed)</source>
+        <extracomment>&apos;Managed&apos; means set by the administrator.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="84"/>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="85"/>
+        <source>High</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="86"/>
+        <source>Max</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="95"/>
+        <source>For everyone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="96"/>
+        <source>Only for my contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="97"/>
+        <source>Never</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="146"/>
+        <source>Listening port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="147"/>
+        <source>not started yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="155"/>
+        <source>This device&apos;s addresses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="156"/>
+        <source>No reachable network address found yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="165"/>
+        <source>Relay messages for others</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="176"/>
+        <source>Network effort</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="188"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="195"/>
+        <source>Talk to BeeBEEP 5.x users</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="205"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="210"/>
+        <source>Find other devices with Bonjour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="279"/>
+        <source>A password shared by every BeeBEEP on this network. Leave off if this network has no such password.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="357"/>
+        <source>Applying reconnects you to the network: the people you&apos;re currently talking to will briefly drop and reconnect.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="191"/>
+        <source>Some people on this network still use BeeBEEP 5.x, which is less secure. Update every BeeBEEP on this network as soon as you can.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="192"/>
+        <source>Older BeeBEEP versions use weaker encryption. Changing this restarts the network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="207"/>
+        <source>Also look for other devices through Bonjour (mDNS), for networks where the broadcast does not reach.</source>
+        <extracomment>Technical wording: mDNS is the name of a protocol.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="234"/>
+        <source>Bluetooth always on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="227"/>
+        <source>Experimental</source>
+        <extracomment>Beside the &quot;Bluetooth always on&quot; option on a computer, where Bluetooth is off until turned on and not final yet.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="229"/>
+        <source>While BeeBEEP is open, your contacts nearby see you and can write to you without Wi-Fi. Turn it off if Wi-Fi gets slow.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="231"/>
+        <source>Starts once BeeBEEP may use Bluetooth.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="254"/>
+        <source>Allow Bluetooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="264"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="269"/>
+        <source>Prefer IPv6 over IPv4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="266"/>
+        <source>Applies to the next connection. The IPv6 announcement at startup follows only at the next start.</source>
+        <extracomment>Technical wording: IPv6 is the name of a protocol.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="278"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="284"/>
+        <source>Use network password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="295"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="296"/>
+        <source>Network password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="334"/>
+        <source>Restore</source>
+        <extracomment>The button that restores the default value.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="343"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsNotificationsScreen</name>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="44"/>
+        <source>Notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="56"/>
+        <source>Android does not let BeeBEEP show notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="57"/>
+        <source>New messages show only in the chat list, and BeeBEEP running in the background only in Android&apos;s list of active apps.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="72"/>
+        <source>Open settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="85"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="89"/>
+        <source>Show notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="86"/>
+        <source>When off, new messages only show up in the chat list with their unread count. A single chat can be muted from the bell at its top.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="100"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="110"/>
+        <source>Play a sound</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="104"/>
+        <source>Each notification sounds as Android&apos;s settings set it for its kind, unless do not disturb is on.</source>
+        <extracomment>&apos;Do not disturb&apos; is the system&apos;s own mode (Android Do Not Disturb, iOS Focus): use the system&apos;s word.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="106"/>
+        <source>BeeBEEP&apos;s own beep with each notification, unless your system&apos;s do not disturb is on.</source>
+        <extracomment>&apos;Do not disturb&apos; is the system&apos;s own mode (Android Do Not Disturb, iOS Focus): use the system&apos;s word.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="122"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="127"/>
+        <source>Flash the window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="123"/>
+        <source>With each notification, the taskbar button flashes while BeeBEEP is not in front, until you open it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPreferencesScreen</name>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="39"/>
+        <source>Preferences</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="51"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="55"/>
+        <source>Join &quot;%1&quot;</source>
+        <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="64"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="68"/>
+        <source>Accept file transfers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="80"/>
+        <source>Allowed file types</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="83"/>
+        <source>All</source>
+        <extracomment>Settings &gt; Preferences, &quot;Allowed file types&quot;: every file type is allowed.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="94"/>
+        <source>Download automatically</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="96"/>
+        <source>From your contacts, any size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="97"/>
+        <source>From your contacts, up to %1 MB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="110"/>
+        <source>Download folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="119"/>
+        <source>Use the system Downloads folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="131"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="138"/>
+        <source>Convert pictures others cannot open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="132"/>
+        <source>Sent as WebP to a device that cannot show them, such as an iPhone photo to Android</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="150"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="160"/>
+        <source>Keep my screenshots</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="153"/>
+        <source>In %1</source>
+        <extracomment>%1 the folder, Pictures/BeeBEEP in the system&apos;s own words.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="154"/>
+        <source>Deleted the day after they are taken</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="167"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="171"/>
+        <source>Accept voice messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="181"/>
+        <source>Choose where received files go</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPrivacyScreen</name>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="38"/>
+        <source>Privacy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="61"/>
+        <source>%1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="76"/>
+        <source>Profile details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="71"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="77"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="90"/>
+        <source>Contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="77"/>
+        <source>Everyone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="87"/>
+        <source>Who can recognize me over Bluetooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="88"/>
+        <source>Nobody</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="89"/>
+        <source>Contacts and group members</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="100"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="104"/>
+        <source>Group invitations only from contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="101"/>
+        <source>Invitations from people who are not your contacts are discarded without being shown.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="115"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="119"/>
+        <source>Accept group invitations from contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="116"/>
+        <source>You join without being asked; you can leave any group at any time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="134"/>
+        <source>Remove contacts not seen for %n day(s)</source>
+        <translation>
+            <numerusform>Remove contacts not seen for %n day</numerusform>
+            <numerusform>Remove contacts not seen for %n days</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="135"/>
+        <source>Counted in the days BeeBEEP was used on this device. Their messages stay.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="176"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="261"/>
+        <source>Days of use:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="190"/>
+        <source>Days of use before removal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="224"/>
+        <source>Remove members of new groups not seen for %n day(s)</source>
+        <translation>
+            <numerusform>Remove members of new groups not seen for %n day</numerusform>
+            <numerusform>Remove members of new groups not seen for %n days</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="225"/>
+        <source>Each group keeps its own number; its admins change it in the group&apos;s details.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="275"/>
+        <source>Days of use before a member of a new group is removed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="305"/>
+        <source>Networks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="324"/>
+        <source>Nearby over Bluetooth</source>
+        <extracomment>A Privacy card: BEEP over Bluetooth from people and businesses that are not contacts.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="332"/>
+        <source>Hear people nearby over Bluetooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="333"/>
+        <source>BEEPs from people who are not your contacts. Your device passes them on too. A contact&apos;s BEEP and a call for help always reach you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="349"/>
+        <source>Show announcements from businesses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="350"/>
+        <source>Offers and news from businesses nearby, shown in BEEP. Your device passes them on too.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="366"/>
+        <source>How far your BEEPs travel over Bluetooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="367"/>
+        <source>A call for help always travels as far as it can.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="368"/>
+        <source>Near</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="369"/>
+        <source>Far</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="370"/>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="371"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="386"/>
+        <source>Custom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="382"/>
+        <source>Earlier BEEPs over Bluetooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="383"/>
+        <source>BEEPs you missed in the last quarter of an hour, handed over when you meet someone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="384"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="396"/>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="395"/>
+        <source>Blocked businesses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="411"/>
+        <source>Circles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="441"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="503"/>
+        <source>Remove %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="454"/>
+        <source>You are not in any circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="462"/>
+        <source>Add a circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="475"/>
+        <source>Use circles on public networks too</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="476"/>
+        <source>Your circles&apos; names are sent there too, where anyone on the network can read them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="506"/>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="507"/>
+        <source>Remove the circle %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="518"/>
+        <source>You will no longer see the people who share only this circle with you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="519"/>
+        <source>It is your last circle: you will see only the people who have none.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="535"/>
+        <source>You see only the people who share a circle with you. With no circles you see those who have none.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsScreen</name>
+    <message>
+        <location filename="../src/qml/screens/SettingsScreen.qml" line="70"/>
+        <source>Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsSectionList</name>
+    <message>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="64"/>
+        <source>Preferences</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="65"/>
+        <source>Privacy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="66"/>
+        <source>Notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="68"/>
+        <source>Appearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="69"/>
+        <source>Emoji and stickers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="69"/>
+        <source>Large emoji, animations and sticker packs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="62"/>
+        <source>General</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="67"/>
+        <source>Audio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="71"/>
+        <source>Network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="72"/>
+        <source>Security</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="73"/>
+        <source>Data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="74"/>
+        <source>Automation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="75"/>
+        <source>Help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="76"/>
+        <source>About %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsSecurityScreen</name>
+    <message>
+        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="37"/>
+        <source>Security</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="51"/>
+        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="55"/>
+        <source>Accept new security keys automatically</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="52"/>
+        <source>A contact&apos;s security key changes when BeeBEEP is reinstalled. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="70"/>
+        <source>Always delete data securely</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="71"/>
+        <source>Deleted messages and files are overwritten in BeeBEEP&apos;s databases, not only removed. It applies to what you delete from now on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="90"/>
+        <source>Show this notice at start</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ShareModeScreen</name>
+    <message>
+        <location filename="../src/qml/screens/ShareModeScreen.qml" line="48"/>
+        <source>Profile details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ShareModeScreen.qml" line="77"/>
+        <source>Your name, color and photo are visible to everyone. Email, phone number, location and the rest of your profile:</source>
+        <extracomment>The sentence ends with a colon: the choice follows on its own line.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ShareModeScreen.qml" line="86"/>
+        <source>Only my contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ShareModeScreen.qml" line="87"/>
+        <source>People who count as your contacts where you meet them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ShareModeScreen.qml" line="95"/>
+        <source>Everyone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ShareModeScreen.qml" line="96"/>
+        <source>Anyone on the same network, useful for a shop or a reception desk.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ShareScreenDialog</name>
+    <message>
+        <location filename="../src/qml/components/ShareScreenDialog.qml" line="48"/>
+        <source>Share your screen with %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ShareScreenDialog.qml" line="54"/>
+        <source>%1 - %2</source>
+        <extracomment>A dialog&apos;s title: a person&apos;s name - the service (&quot;Alessandra - Screen sharing&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ShareScreenDialog.qml" line="54"/>
+        <source>Screen sharing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ShareScreenDialog.qml" line="67"/>
+        <source>Share your screen with %1?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ShareScreenDialog.qml" line="75"/>
+        <source>%1 will see everything on your screen while you share it, notifications too. You can stop at any time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ShareScreenDialog.qml" line="47"/>
+        <source>Share</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SharingBar</name>
+    <message>
+        <location filename="../src/qml/components/SharingBar.qml" line="145"/>
+        <source>Stop sharing</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Shell</name>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1030"/>
+        <source>Chats</source>
+        <extracomment>A title or section name: the noun.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1032"/>
+        <source>Users</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1022"/>
+        <location filename="../src/qml/Shell.qml" line="1652"/>
+        <location filename="../src/qml/Shell.qml" line="1789"/>
+        <source>Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="108"/>
+        <source>%1 can no longer be used: some of its text would be hard to read. BeeBEEP&apos;s own colors are back.</source>
+        <extracomment>The bar on top, once, drawn in BeeBEEP&apos;s own colors: a style turned on could no longer be used. %1 the style&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="110"/>
+        <source>Choose</source>
+        <extracomment>The notice&apos;s button: opens the list of installed styles.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="112"/>
+        <source>Choose another style</source>
+        <extracomment>The name a screen reader says for Choose.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/Shell.qml" line="132"/>
+        <source>%n unread</source>
+        <extracomment>The Chats tab&apos;s badge, for a screen reader: how many messages wait unread.</extracomment>
+        <translation>
+            <numerusform>%n unread</numerusform>
+            <numerusform>%n unread</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/Shell.qml" line="135"/>
+        <source>%n online</source>
+        <extracomment>The Users tab&apos;s badge, for a screen reader: how many people are online now.</extracomment>
+        <translation>
+            <numerusform>%n online</numerusform>
+            <numerusform>%n online</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/Shell.qml" line="834"/>
+        <source>%n network(s) set. Change them in Settings &gt; Networks.</source>
+        <extracomment>Names the setting &apos;Networks&apos; in Settings: use exactly that setting&apos;s translation.</extracomment>
+        <translation>
+            <numerusform>%n network set. Change it in Settings &gt; Networks.</numerusform>
+            <numerusform>%n networks set. Change them in Settings &gt; Networks.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/Shell.qml" line="914"/>
+        <source>%n plugin(s) could not be loaded</source>
+        <translation>
+            <numerusform>%n plugin could not be loaded</numerusform>
+            <numerusform>%n plugins could not be loaded</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2411"/>
+        <source>%1 - File already sent</source>
+        <extracomment>The question&apos;s title: %1 the person or the group, the name first.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2429"/>
+        <source>You have already sent &quot;%2&quot; to %1 and it has not arrived yet. Send it again?</source>
+        <extracomment>%1 the person or the group, %2 the file&apos;s name (several, separated by commas, when the same action holds several).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2417"/>
+        <source>Yes, cancel the previous one</source>
+        <extracomment>Sends this one and cancels the earlier send.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2412"/>
+        <source>No, cancel this one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1020"/>
+        <location filename="../src/qml/Shell.qml" line="1024"/>
+        <source>You</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1034"/>
+        <source>Apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1035"/>
+        <source>Choose a tool or a Mini App</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1479"/>
+        <source>Offline: no usable network connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1451"/>
+        <source>Not connected: %1 could not read the network password from the keyring. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1454"/>
+        <source>Not connected: BeeBEEP could not open a network port, so nobody can find you. Restart BeeBEEP.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1500"/>
+        <source>Cannot write to the data folder: your data may not be saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1545"/>
+        <source>%1 could not save the database password in the keyring and does not open your data. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
+        <extracomment>The &apos;database password&apos; is the key BeeBEEP keeps in the keyring, not a password the person typed.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1568"/>
+        <source>%1 could not read the database password from the keyring and does not open your data. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
+        <extracomment>The &apos;database password&apos; is the key BeeBEEP keeps in the keyring, not a password the person typed.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1587"/>
+        <source>Low disk space: new messages are kept in memory until space is freed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1846"/>
+        <source>It says %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1716"/>
+        <source>Windows Firewall is blocking %1: other devices cannot connect to this computer</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1718"/>
+        <source>Another security program may be keeping other devices from connecting to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1720"/>
+        <source>This computer&apos;s firewall is set by its administrator: other devices may not be able to connect to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1730"/>
+        <source>In Allowed apps, choose Change settings and allow %1. Windows asks for an administrator to change it.</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1732"/>
+        <source>Allow %1 in that program.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1734"/>
+        <source>Ask whoever manages this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1747"/>
+        <source>Open Allowed apps</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1749"/>
+        <source>Open Windows Security</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1799"/>
+        <source>Turn on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1800"/>
+        <source>Turn on Bluetooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1809"/>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1816"/>
+        <source>Don&apos;t use Bluetooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1392"/>
+        <source>Your profile is open on another device</source>
+        <extracomment>Here the profile is the same thing as the identity.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1397"/>
+        <source>BeeBEEP on another device (%1) is using your profile with a different security key. If it is you, keep BeeBEEP open on one device at a time; if it is not, tell whoever manages your network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1414"/>
+        <source>Use a separate identity on this device</source>
+        <extracomment>Here the identity is the same thing as the profile.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1414"/>
+        <source>Use a separate identity on this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="114"/>
+        <source>Close</source>
+        <extracomment>The notice&apos;s other button.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2103"/>
+        <source>BeeBEEP 5.x - Users on this network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1985"/>
+        <location filename="../src/qml/Shell.qml" line="2111"/>
+        <source>Don&apos;t show this again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1675"/>
+        <source>Connection problems: nobody on this network is answering; messages wait to be sent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2019"/>
+        <source>%1 closed unexpectedly last time. Do you want to tell us what happened?</source>
+        <extracomment>The bar on top after a run that did not end; %1 is the application&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2026"/>
+        <source>Send</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2176"/>
+        <source>BeeBEEP %1 is available</source>
+        <extracomment>The bar on top when a newer version is out; %1 is the version, e.g. &quot;6.0.1&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2183"/>
+        <source>Download</source>
+        <extracomment>Opens the download page of the newer version in the browser.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2040"/>
+        <location filename="../src/qml/Shell.qml" line="2191"/>
+        <source>Not now</source>
+        <extracomment>Hides the bar of a newer version until a later one is out.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1445"/>
+        <source>Another program is using UDP port %1, so %2 cannot find people on this network by itself, nor be found. Add them with &quot;Add a user by address&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1453"/>
+        <source>Not connected: the network password is not stored on this device. Type it again in Settings &gt; Network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1523"/>
+        <source>Your settings cannot be saved: %1 is read-only.</source>
+        <extracomment>A banner on top: the settings file (%1, as the system writes it) cannot be written, so changed settings are lost at the next start.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1615"/>
+        <source>Voice messages and picture previews cannot be saved right now. Messages still work. Check the free space and the data folder, then restart %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1645"/>
+        <source>%1 cannot reach this network. If macOS asked and was refused, allow %1 in System Settings &gt; Privacy &amp; Security &gt; Local Network.</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1396"/>
+        <source>BeeBEEP is open with your profile on another device too. Quit BeeBEEP on the one you no longer use.</source>
+        <extracomment>A copy of this installation, with the same profile and key, is running on another device at the same time.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1447"/>
+        <source>Not connected: the encryption library failed while applying the network password. Restart BeeBEEP; if it happens again, report the problem.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1449"/>
+        <source>Not connected yet: there is not enough free memory to apply the network password. BeeBEEP tries again by itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1821"/>
+        <source>Bluetooth is off for BeeBEEP. Turn it on in Find or add users and Settings &gt; Network.</source>
+        <extracomment>After the Bluetooth bar&apos;s &quot;Don&apos;t use Bluetooth&quot;, which turned off two switches: the search&apos;s Bluetooth switch, on the &quot;Find or add users&quot; screen, and &quot;Bluetooth always on&quot;, in Settings &gt; Network. Two lines at most on a phone.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1845"/>
+        <source>Your device&apos;s clock looks wrong</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1898"/>
+        <source>%1 is now public</source>
+        <extracomment>%1 is a network&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/Shell.qml" line="1899"/>
+        <source>%n person(s) became your contacts on this network. Keep them as contacts?</source>
+        <translation>
+            <numerusform>%n person became your contact on this network. Keep them as a contact?</numerusform>
+            <numerusform>%n people became your contacts on this network. Keep them as contacts?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1905"/>
+        <source>Keep them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1914"/>
+        <source>Remove them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1947"/>
+        <source>This portable copy keeps its key with its data: whoever copies this folder can read your messages.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1948"/>
+        <source>This folder cannot be made private: other users of this computer may be able to read it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/Shell.qml" line="2071"/>
+        <source>%n computer(s) on this network use(s) a different network password.</source>
+        <extracomment>The notice on top while computers on this private network run BeeBEEP under another network password; their addresses are the title.</extracomment>
+        <translation>
+            <numerusform>A computer on this network uses a different network password.</numerusform>
+            <numerusform>%n computers on this network use a different network password.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2105"/>
+        <source>Some people on this network still use BeeBEEP 5.x, which is less secure. Update every BeeBEEP on this network as soon as you can.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2147"/>
+        <source>Some options in this computer&apos;s beebeep.rc are not used by this version of BeeBEEP. Your administrator can update it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2440"/>
+        <source>Use a separate identity?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2443"/>
+        <source>Use a separate identity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2452"/>
+        <source>BeeBEEP will start again as a new person on this device. Your contacts will see a new contact and must add you again or link you to the contact they had. Your chats here stay, but they no longer reach the identity you had.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2453"/>
+        <source>BeeBEEP will start again as a new person on this computer. Your contacts will see a new contact and must add you again or link you to the contact they had. Your chats here stay, but they no longer reach the identity you had.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2476"/>
+        <source>%1 - Open file?</source>
+        <extracomment>%1 is the file&apos;s name, or the other computer&apos;s, or the web site&apos;s.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2477"/>
+        <source>%1 - Open link?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2478"/>
+        <source>%1 - Open in browser?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2482"/>
+        <source>Open</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2493"/>
+        <source>This file can run programs on your computer. Open it only if you trust %1.</source>
+        <extracomment>%1 is who sent the file.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2496"/>
+        <source>This link points to another computer (%1). Opening it may send your sign-in to that computer.</source>
+        <extracomment>%1 is the other computer&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2498"/>
+        <source>%1 sent this link to get %2.</source>
+        <extracomment>%1 is who sent the invitation, %2 the app it is for.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2534"/>
+        <source>The network password could not be saved in the data folder. Check the free space and that the folder can be written to, then try again.</source>
+        <extracomment>A snackbar: the network password just typed in Settings &gt; Network was refused by the data folder&apos;s store; nothing changed.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2609"/>
+        <location filename="../src/qml/Shell.qml" line="2619"/>
+        <source>Saved: %1</source>
+        <extracomment>%1 is the file&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1031"/>
+        <source>Select a chat to start messaging</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NoticeBar.qml" line="183"/>
+        <source>OK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="57"/>
+        <location filename="../src/qml/Shell.qml" line="2146"/>
+        <source>The configuration in beebeep.rc is not up to date</source>
+        <extracomment>The notice on top when the administrator&apos;s beebeep.rc, written for BeeBEEP 5.x, sets options this version does not use. Also Settings &gt; Help&apos;s row.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ShortcutsScreen</name>
+    <message>
+        <location filename="../src/qml/screens/ShortcutsScreen.qml" line="70"/>
+        <source>Keyboard shortcuts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ShortcutsScreen.qml" line="99"/>
+        <source>BeeBEEP&apos;s own shortcuts work only if you turn them on. The usual keys of your system, like the one to quit, always work.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ShortcutsScreen.qml" line="109"/>
+        <location filename="../src/qml/screens/ShortcutsScreen.qml" line="112"/>
+        <source>Use BeeBEEP&apos;s own shortcuts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ShortcutsScreen.qml" line="135"/>
+        <source>Press the new keys, or Escape to cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ShortcutsScreen.qml" line="146"/>
+        <source>Reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ShortcutsScreen.qml" line="188"/>
+        <source>Not taken: use Ctrl, Alt or Meta with a key, and one no other BeeBEEP shortcut has.</source>
+        <extracomment>The shortcut chosen was refused. Use the key names as printed on a keyboard of that language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SmartForegroundService</name>
+    <message>
+        <location filename="../src/ui/SmartForegroundService.cpp" line="113"/>
+        <source>Hang up</source>
+        <extracomment>A phone&apos;s ongoing notification while a call runs: the button that ends it (where the system does not word it).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SmartForegroundService.cpp" line="115"/>
+        <source>Calls in progress</source>
+        <extracomment>The notification channel of a call in progress, as the phone&apos;s settings list BeeBEEP&apos;s notifications.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/SmartForegroundService.cpp" line="147"/>
+        <source>%n person(s) online</source>
+        <extracomment>A phone&apos;s ongoing notification while BeeBEEP runs in the background: the people reachable now.</extracomment>
+        <translation>
+            <numerusform>%n person online</numerusform>
+            <numerusform>%n people online</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SmartForegroundService.cpp" line="150"/>
+        <source>Nobody online</source>
+        <extracomment>A phone&apos;s ongoing notification while BeeBEEP runs in the background, nobody reachable now.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SmartForegroundService.cpp" line="152"/>
+        <source>Quit</source>
+        <extracomment>A phone&apos;s ongoing notification while BeeBEEP runs in the background: the button that closes BeeBEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SmartForegroundService.cpp" line="154"/>
+        <source>Running in the background</source>
+        <extracomment>The notification channel of BeeBEEP running in the background, as the phone&apos;s settings list BeeBEEP&apos;s notifications.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SmartForegroundService.cpp" line="162"/>
+        <source>BeeBEEP closed - tap to open it again</source>
+        <extracomment>A phone&apos;s notification after the system ended BeeBEEP while it ran in the background: nothing runs until the person opens it again.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SplashScreen</name>
+    <message>
+        <location filename="../src/qml/screens/SplashScreen.qml" line="259"/>
+        <source>Private messaging on your own network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/SplashScreen.qml" line="360"/>
+        <source>%n online user(s)</source>
+        <translation>
+            <numerusform>%n online user</numerusform>
+            <numerusform>%n online users</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SplashScreen.qml" line="361"/>
+        <source>Looking for other users on this network…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SplashScreen.qml" line="394"/>
+        <source>Encrypted · No server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SplashScreen.qml" line="412"/>
+        <location filename="../src/qml/screens/SplashScreen.qml" line="415"/>
+        <source>Version %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SplashScreen.qml" line="433"/>
+        <source>Developed by</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StagedAttachmentStrip</name>
+    <message>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="47"/>
+        <source>Attachments to send</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="84"/>
+        <source>Video %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="147"/>
+        <source>Remove %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StartAtLoginRow</name>
+    <message>
+        <location filename="../src/qml/components/StartAtLoginRow.qml" line="39"/>
+        <source>Start BeeBEEP when you log in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/StartAtLoginRow.qml" line="41"/>
+        <source>It stays in the system tray and receives your messages.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/StartAtLoginRow.qml" line="42"/>
+        <source>It starts minimized and receives your messages.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StyleScreen</name>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="57"/>
+        <source>Style</source>
+        <extracomment>The Style screen&apos;s title. As on the Appearance row.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="59"/>
+        <source>BeeBEEP&apos;s own colors</source>
+        <extracomment>The first row: BeeBEEP as it comes, no style turned on.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="61"/>
+        <source>In use: no style is turned on.</source>
+        <extracomment>The first row&apos;s second line while no style is on.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="63"/>
+        <source>Light and dark</source>
+        <extracomment>What a style styles: it has colors for both the light and the dark look.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="65"/>
+        <source>Light only</source>
+        <extracomment>What a style styles: in the dark look BeeBEEP&apos;s own colors show.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="67"/>
+        <source>Dark only</source>
+        <extracomment>What a style styles: in the light look BeeBEEP&apos;s own colors show.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="69"/>
+        <source>By %1</source>
+        <extracomment>A style&apos;s author line: %1 the author&apos;s name. As in the catalogue.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="71"/>
+        <source>On</source>
+        <extracomment>The state of the style turned on: the style in use now.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="73"/>
+        <source>Turn on</source>
+        <extracomment>A style&apos;s button while it is off: uses this style now, in place of any other.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="75"/>
+        <source>Turn on %1</source>
+        <extracomment>The name a screen reader says for Turn on: %1 the style&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="77"/>
+        <source>Turn off</source>
+        <extracomment>The button of the style that is on: back to BeeBEEP&apos;s own colors.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="79"/>
+        <source>Turn off %1</source>
+        <extracomment>The name a screen reader says for Turn off: %1 the style&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="81"/>
+        <source>Remove</source>
+        <extracomment>A style&apos;s button: removes it, with no question.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="83"/>
+        <source>Remove %1</source>
+        <extracomment>The name a screen reader says for Remove: %1 the style&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="85"/>
+        <source>%1, %2</source>
+        <extracomment>A style card&apos;s name for a screen reader: %1 the style&apos;s name, %2 what it styles (then &quot;, On&quot; when it is on).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="87"/>
+        <source>Cannot be used: some of its text would be hard to read.</source>
+        <extracomment>A style&apos;s card, greyed: the style&apos;s colors or background leave too little contrast.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="89"/>
+        <source>Cannot be used: its files are damaged. Remove it and install it again.</source>
+        <extracomment>A style&apos;s card, greyed: its files no longer valid.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="91"/>
+        <source>Cannot be used: it needs a newer BeeBEEP.</source>
+        <extracomment>A style&apos;s card, greyed: made for a later BeeBEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="93"/>
+        <source>No styles installed yet.</source>
+        <extracomment>Under the first row while no style is installed.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="95"/>
+        <source>More in the catalogue</source>
+        <extracomment>The link at the list&apos;s end: opens the catalogue at its Styles section.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SuggestFieldRow</name>
+    <message>
+        <location filename="../src/qml/components/SuggestFieldRow.qml" line="204"/>
+        <source>Hide the list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SuggestFieldRow.qml" line="204"/>
+        <source>Show the list</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SupportController</name>
+    <message>
+        <location filename="../src/ui/CrashReportController.cpp" line="146"/>
+        <location filename="../src/ui/SupportController.cpp" line="66"/>
+        <source>The file could not be saved in %1.</source>
+        <extracomment>%1 is a folder, as the system writes it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SystemShare</name>
+    <message>
+        <location filename="../src/ui/SystemShare.cpp" line="60"/>
+        <source>The file is no longer available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SystemShare.cpp" line="77"/>
+        <source>The file could not be shared.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ThemeModeScreen</name>
+    <message>
+        <location filename="../src/qml/screens/ThemeModeScreen.qml" line="47"/>
+        <source>Theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ThemeModeScreen.qml" line="75"/>
+        <source>Follow the system theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ThemeModeScreen.qml" line="76"/>
+        <source>Light or dark, whichever the device is set to, and switches along with it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ThemeModeScreen.qml" line="77"/>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ThemeModeScreen.qml" line="78"/>
+        <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ThirdPartyComponents</name>
+    <message>
+        <location filename="../src/ui/ThirdPartyComponents.cpp" line="149"/>
+        <location filename="../src/ui/ThirdPartyComponents.cpp" line="187"/>
+        <source>Public domain</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TipCard</name>
+    <message>
+        <location filename="../src/qml/components/TipCard.qml" line="66"/>
+        <source>Tip: %1</source>
+        <extracomment>The tip card&apos;s name for a screen reader: %1 the tip&apos;s title.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/TipCard.qml" line="128"/>
+        <source>Tips are off. Turn them on again in Settings &gt; Appearance.</source>
+        <extracomment>Said once where the tip card was, after &quot;No more tips&quot;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/TipCard.qml" line="203"/>
+        <source>Read more</source>
+        <extracomment>The tip card&apos;s button at the end of the folded text: shows the whole tip. Short: it ends a line of text.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/TipCard.qml" line="217"/>
+        <location filename="../src/qml/components/TipCard.qml" line="248"/>
+        <source>OK</source>
+        <extracomment>The tip card&apos;s cross, the same as its OK: this tip is seen and will not come back.
+----------
+The tip card&apos;s button: this tip is seen and will not come back.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/TipCard.qml" line="230"/>
+        <source>You have seen every tip. Here they are again from the first.</source>
+        <extracomment>On the tip card asked for from the menu when every tip is seen: the tips start again.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/TipCard.qml" line="256"/>
+        <source>No more tips</source>
+        <extracomment>The tip card&apos;s other button: no tip appears any more (back on in Settings &gt; Appearance).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Tips</name>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="36"/>
+        <location filename="../src/ui/TipCatalogue.cpp" line="43"/>
+        <source>Find out whether your message was read</source>
+        <extracomment>Tip tip-chat-read-1, its title on a phone or tablet.
+----------
+Tip tip-chat-read-1, its title on a computer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="39"/>
+        <source>Long-press the message and choose **Info**. **Message info** lists every recipient with **Sent**, **Delivered** or **Read**, and the time. **Not delivered** means BeeBEEP gave up: the recipient was not reachable for 30 days on which you used BeeBEEP (half a minute in BEEP).</source>
+        <extracomment>Tip tip-chat-read-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="46"/>
+        <source>Right-click the message and choose **Info**. **Message info** lists every recipient with **Sent**, **Delivered** or **Read**, and the time. **Not delivered** means BeeBEEP gave up: the recipient was not reachable for 30 days on which you used BeeBEEP (half a minute in BEEP).</source>
+        <extracomment>Tip tip-chat-read-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="52"/>
+        <location filename="../src/ui/TipCatalogue.cpp" line="59"/>
+        <source>Answer one message in particular</source>
+        <extracomment>Tip tip-chat-reply-1, its title on a phone or tablet.
+----------
+Tip tip-chat-reply-1, its title on a computer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="55"/>
+        <source>Long-press the message and choose **Reply**. Your answer shows the message it refers to.</source>
+        <extracomment>Tip tip-chat-reply-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="62"/>
+        <source>Right-click the message and choose **Reply**. Your answer shows the message it refers to.</source>
+        <extracomment>Tip tip-chat-reply-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="68"/>
+        <location filename="../src/ui/TipCatalogue.cpp" line="75"/>
+        <source>Correct or take back a message you sent</source>
+        <extracomment>Tip tip-chat-edit-1, its title on a phone or tablet.
+----------
+Tip tip-chat-edit-1, its title on a computer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="71"/>
+        <source>Long-press your message and choose **Edit** to correct it, or **More**, **Delete** and **Delete for everyone** to take it back: every copy then shows that the message was deleted. You have 15 minutes to edit and a day to delete for everyone, unless your administrator chose otherwise.</source>
+        <extracomment>Tip tip-chat-edit-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="78"/>
+        <source>Right-click your message and choose **Edit** to correct it, or **More**, **Delete** and **Delete for everyone** to take it back: every copy then shows that the message was deleted. You have 15 minutes to edit and a day to delete for everyone, unless your administrator chose otherwise.</source>
+        <extracomment>Tip tip-chat-edit-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="84"/>
+        <location filename="../src/ui/TipCatalogue.cpp" line="91"/>
+        <source>Delete a message just for you</source>
+        <extracomment>Tip tip-chat-delete-me-1, its title on a phone or tablet.
+----------
+Tip tip-chat-delete-me-1, its title on a computer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="87"/>
+        <source>Long-press any message, choose **More**, then **Delete** (on one of your own, **Delete for me**). It goes from your chat only: nobody is told, and everyone else keeps their copy.</source>
+        <extracomment>Tip tip-chat-delete-me-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="94"/>
+        <source>Right-click any message, choose **More**, then **Delete** (on one of your own, **Delete for me**). It goes from your chat only: nobody is told, and everyone else keeps their copy.</source>
+        <extracomment>Tip tip-chat-delete-me-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="100"/>
+        <location filename="../src/ui/TipCatalogue.cpp" line="107"/>
+        <source>See when a message was changed</source>
+        <extracomment>Tip tip-chat-changed-1, its title on a phone or tablet.
+----------
+Tip tip-chat-changed-1, its title on a computer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="103"/>
+        <source>Long-press the message and choose **Info**: it shows when the message was written and, if its sender changed it, when it was edited or deleted. The message itself always keeps its place and the time it was written.</source>
+        <extracomment>Tip tip-chat-changed-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="110"/>
+        <source>Right-click the message and choose **Info**: it shows when the message was written and, if its sender changed it, when it was edited or deleted. The message itself always keeps its place and the time it was written.</source>
+        <extracomment>Tip tip-chat-changed-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="116"/>
+        <location filename="../src/ui/TipCatalogue.cpp" line="123"/>
+        <source>Send the same message to several chats</source>
+        <extracomment>Tip tip-chat-forward-1, its title on a phone or tablet.
+----------
+Tip tip-chat-forward-1, its title on a computer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="119"/>
+        <source>Long-press the message, choose **Forward**, tick every chat to send it to and tap **Send**.</source>
+        <extracomment>Tip tip-chat-forward-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="126"/>
+        <source>Right-click the message, choose **Forward**, tick every chat to send it to and click **Send**.</source>
+        <extracomment>Tip tip-chat-forward-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="132"/>
+        <location filename="../src/ui/TipCatalogue.cpp" line="139"/>
+        <source>Keep a message from getting lost</source>
+        <extracomment>Tip tip-chat-important-1, its title on a phone or tablet.
+----------
+Tip tip-chat-important-1, its title on a computer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="135"/>
+        <source>Long-press the message and choose **Important**. To keep it at the top of the chat, choose **More**, then **Pin**.</source>
+        <extracomment>Tip tip-chat-important-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="142"/>
+        <source>Right-click the message and choose **Important**. To keep it at the top of the chat, choose **More**, then **Pin**.</source>
+        <extracomment>Tip tip-chat-important-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="148"/>
+        <source>Send a ready-made text with a tap</source>
+        <extracomment>Tip tip-chat-preset-1, its title on a phone or tablet.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="151"/>
+        <source>Tap the **+** beside the message field and choose **Preset messages**: a tap on one sends it, the pencil beside it puts it in the field to change it first. To keep a message of the chat as one, long-press it, choose **More**, then **Save as preset message**.</source>
+        <extracomment>Tip tip-chat-preset-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="155"/>
+        <source>Send a ready-made text in one click</source>
+        <extracomment>Tip tip-chat-preset-1, its title on a computer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="158"/>
+        <source>Click the **+** beside the message field and choose **Preset messages**: a click on one sends it, the pencil beside it puts it in the field to change it first. To keep a message of the chat as one, right-click it, choose **More**, then **Save as preset message**.</source>
+        <extracomment>Tip tip-chat-preset-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="164"/>
+        <source>Settle a small question with a poll</source>
+        <extracomment>Tip tip-chats-poll-1, its title everywhere.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="167"/>
+        <source>To settle a small question in a chat -- a time, a day -- choose **Poll** from the **+** beside the message field. Everyone picks an answer and sees the count at once; **View votes** shows who chose what.</source>
+        <extracomment>Tip tip-chats-poll-1, its text everywhere. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="173"/>
+        <location filename="../src/ui/TipCatalogue.cpp" line="180"/>
+        <source>Find a message in a chat</source>
+        <extracomment>Tip tip-search-3, its title on a phone or tablet.
+----------
+Tip tip-search-3, its title on a computer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="176"/>
+        <source>Open the chat, tap **Chat options**, then **Search**. Type at least three letters: BeeBEEP searches the whole chat, however far back, and the arrows go from one message found to the next.</source>
+        <extracomment>Tip tip-search-3, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="182"/>
+        <source>Open the chat and click the magnifier at the top, or press %1. Type at least three letters: BeeBEEP searches the whole chat, however far back, and the arrows go from one message found to the next.</source>
+        <extracomment>Tip tip-search-3, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. %1 is the system&apos;s Find key, e.g. Ctrl+F.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="188"/>
+        <location filename="../src/ui/TipCatalogue.cpp" line="195"/>
+        <source>Find a chat</source>
+        <extracomment>Tip tip-search-1, its title on a phone or tablet.
+----------
+Tip tip-search-1, its title on a computer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="191"/>
+        <source>Pull the list of **Chats** down past its top. The search that opens finds the names of the chats: to find a message, search inside the chat.</source>
+        <extracomment>Tip tip-search-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="213"/>
+        <source>Mention someone in a group with @</source>
+        <extracomment>Tip tip-chat-mention-1, its title everywhere.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="215"/>
+        <source>In a group, type @ and pick a name from the list: that person is notified even if they muted the group. @all mentions everyone in the group at once, and a reply to someone&apos;s message notifies them too.</source>
+        <extracomment>Tip tip-chat-mention-1, its text everywhere. Words between ** are shown in bold: keep the ** around their translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="313"/>
+        <source>Turn on BeeBEEP&apos;s own shortcuts in **Settings** &gt; **General** &gt; **Keyboard shortcuts**, then press %1. BeeBEEP hides at once, and its icon in the system tray brings it back. You can choose another key on the same screen.</source>
+        <extracomment>Tip tip-window-hide-1, its text on Windows and Linux. Words between ** are shown in bold: keep the ** around their translation. %1 is the key that hides BeeBEEP, e.g. Ctrl+M. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="198"/>
+        <source>Click the magnifier at the top of **Chats**, just start typing, or press %1. The magnifier is there only when the list is longer than the screen, and it searches the names of the chats: to find a message, search inside the chat.</source>
+        <extracomment>Tip tip-search-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. %1 is the system&apos;s Find key, e.g. Ctrl+F. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="204"/>
+        <source>Start a new line</source>
+        <extracomment>Tip tip-chat-newline-1, its title on a computer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="207"/>
+        <source>Return sends the message and Shift+Return starts a new line.</source>
+        <extracomment>Tip tip-chat-newline-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Key names as printed on a keyboard of that language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="222"/>
+        <location filename="../src/ui/TipCatalogue.cpp" line="230"/>
+        <source>Silence a chat that talks too much</source>
+        <extracomment>Tip tip-chat-mute-1, its title on a phone or tablet. Keep the tone, not the metaphor.
+----------
+Tip tip-chat-mute-1, its title on a computer. Keep the tone, not the metaphor.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="225"/>
+        <source>Open **Chat options**, the button at the right of the header, and tap the entry with the bell: the chat&apos;s messages still count as unread and the chat still moves up the list, but no notification pops up -- except, in a group, for a message that mentions you or replies to you. **Settings** &gt; **Notifications** turns notifications off for every chat, those too.</source>
+        <extracomment>Tip tip-chat-mute-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="233"/>
+        <source>Click the bell at the top of the chat to mute it: its messages still count as unread and the chat still moves up the list, but no notification pops up -- except, in a group, for a message that mentions you or replies to you. **Settings** &gt; **Notifications** turns notifications off for every chat, those too.</source>
+        <extracomment>Tip tip-chat-mute-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="239"/>
+        <location filename="../src/ui/TipCatalogue.cpp" line="246"/>
+        <source>See a user&apos;s details</source>
+        <extracomment>Tip tip-users-details-1, its title on a phone or tablet.
+----------
+Tip tip-users-details-1, its title on a computer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="242"/>
+        <source>Tapping a user opens your chat with them. To see their details instead, tap the **i** beside the name, or long-press the user and choose **View details**.</source>
+        <extracomment>Tip tip-users-details-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="249"/>
+        <source>Clicking a user opens your chat with them. To see their details instead, click the **i** beside the name, or right-click the user and choose **View details**.</source>
+        <extracomment>Tip tip-users-details-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="255"/>
+        <source>See only the people you work with</source>
+        <extracomment>Tip tip-circles-1, its title everywhere.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="258"/>
+        <source>In **Settings** &gt; **Privacy**, choose **Add a circle** and pick the circle the people you work with are in. You then see only the people who share a circle with you, and they see you. With no circle you see only the people who have none.</source>
+        <extracomment>Tip tip-circles-1, its text everywhere. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="264"/>
+        <location filename="../src/ui/TipCatalogue.cpp" line="271"/>
+        <source>Find a user</source>
+        <extracomment>Tip tip-search-2, its title on a phone or tablet.
+----------
+Tip tip-search-2, its title on a computer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="267"/>
+        <source>Pull the list of **Users** down past its top and type part of a name. The filters under the title keep only your contacts, the people online, your favorites or those you blocked.</source>
+        <extracomment>Tip tip-search-2, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="274"/>
+        <source>Click the magnifier at the top of **Users**, just start typing, or press %1. The magnifier is there only when the list is longer than the screen, and the filters under the title keep only your contacts, the people online, your favorites or those you blocked.</source>
+        <extracomment>Tip tip-search-2, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. %1 is the system&apos;s Find key, e.g. Ctrl+F. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="280"/>
+        <source>A strong network password</source>
+        <extracomment>Tip tip-password-1, its title everywhere.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="282"/>
+        <source>Six ordinary words with spaces between them make a strong network password, and they are easy to type on every device. A word with a year at the end is guessed in hours.</source>
+        <extracomment>Tip tip-password-1, its text everywhere. Words between ** are shown in bold: keep the ** around their translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="288"/>
+        <location filename="../src/ui/TipCatalogue.cpp" line="294"/>
+        <source>Go back to the start of a tab</source>
+        <extracomment>Tip tip-tabs-root-1, its title on a phone or tablet.
+----------
+Tip tip-tabs-root-1, its title on a computer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="290"/>
+        <source>Each tab remembers where you left it, so you find the same screen when you come back. Tap the tab you are already on to go back to its list.</source>
+        <extracomment>Tip tip-tabs-root-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="296"/>
+        <source>Each tab remembers where you left it, so you find the same screen when you come back. Click the tab you are already on to go back to its list.</source>
+        <extracomment>Tip tip-tabs-root-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="303"/>
+        <location filename="../src/ui/TipCatalogue.cpp" line="310"/>
+        <source>Hide BeeBEEP in a moment</source>
+        <extracomment>Tip tip-window-hide-1, its title on a Mac. Keep the tone, not the metaphor.
+----------
+Tip tip-window-hide-1, its title on Windows and Linux. Keep the tone, not the metaphor.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="305"/>
+        <source>Press %1: BeeBEEP hides at once, and its icon in the Dock brings it back.</source>
+        <extracomment>Tip tip-window-hide-1, its text on a Mac. Words between ** are shown in bold: keep the ** around their translation. %1 is the key that hides BeeBEEP, e.g. Ctrl+M.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="319"/>
+        <location filename="../src/ui/TipCatalogue.cpp" line="326"/>
+        <source>Show your screen to someone</source>
+        <extracomment>Tip tip-screen-share-1, its title on a computer.
+----------
+Tip tip-screen-share-1, its title on a phone or tablet.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="322"/>
+        <source>In your private chat with a contact, open **Chat options**, choose **Screen sharing** and then **Share**: they see your whole screen, notifications included, until you press **Stop sharing** on the bar at the top of BeeBEEP.</source>
+        <extracomment>Tip tip-screen-share-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="329"/>
+        <source>When a contact shares their screen with you, tap **View** on the card in the chat to watch it.</source>
+        <extracomment>Tip tip-screen-share-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="335"/>
+        <source>Send a file by dropping it</source>
+        <extracomment>Tip tip-file-drop-1, its title on a computer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="337"/>
+        <source>Drop a file onto the open chat to send it to everyone in that chat, or onto a chat in the list to send it without opening the chat.</source>
+        <extracomment>Tip tip-file-drop-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="343"/>
+        <source>Send source code as it is</source>
+        <extracomment>Tip tip-code-1, its title on a computer.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="346"/>
+        <source>To pass someone a function, a configuration or a log, click **+** beside the message field and choose **Send code**: paste it, name its language if you like, and **Send**. It arrives as you wrote it, in a fixed-width font, with **Copy** to take all of it and **Open** to read it whole. A long code can go as a file instead.</source>
+        <extracomment>Tip tip-code-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="353"/>
+        <source>Let a program of yours drive BeeBEEP</source>
+        <extracomment>Tip tip-console-settings-1, its title on a computer. Keep the tone, not the metaphor.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="356"/>
+        <source>In **Settings** &gt; **Automation**, choose what a program may do and switch the console on, then give your program the address and the password shown there. Both are new each time, and the console is off again when BeeBEEP starts; while a program is connected, a strip at the top of the window says so.</source>
+        <extracomment>Tip tip-console-settings-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="362"/>
+        <location filename="../src/ui/TipCatalogue.cpp" line="369"/>
+        <source>Use a Mini App or a tool with someone</source>
+        <extracomment>Tip tip-plugins-invite-1, its title on a computer.
+----------
+Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="365"/>
+        <source>Open your chat with them and click the ball at the top: **Mini Apps** and **Tools** list what you both have. The invitation arrives as a card in their chat, and the Mini App opens by itself once everybody has accepted. The ball is there only when you have something to offer.</source>
+        <extracomment>Tip tip-plugins-invite-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="372"/>
+        <source>Open your chat with them and tap **Chat options**: **Mini Apps** and **Tools** list what you both have. The invitation arrives as a card in their chat, and the Mini App opens by itself once everybody has accepted.</source>
+        <extracomment>Tip tip-plugins-invite-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="378"/>
+        <source>Go back to a Mini App you left</source>
+        <extracomment>Tip tip-plugins-resume-1, its title everywhere.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="381"/>
+        <source>The **Apps** tab lists every Mini App you have open, under **In progress**. Choose **Resume** on a paused one to pick it up again.</source>
+        <extracomment>Tip tip-plugins-resume-1, its text everywhere. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TrayHideNotice</name>
+    <message>
+        <location filename="../src/ui/TrayHideNotice.cpp" line="78"/>
+        <source>BeeBEEP is still running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TrayHideNotice.cpp" line="86"/>
+        <source>Messages keep arriving. BeeBEEP&apos;s icon is next to the clock, sometimes under the ^ arrow: click it to open BeeBEEP, or use Quit in its menu.</source>
+        <extracomment>Shown once on Windows, the first time the window&apos;s close button sends BeeBEEP to the system tray; &quot;^&quot; is the taskbar&apos;s arrow that shows the hidden tray icons; &quot;Quit&quot; is the tray icon menu&apos;s own entry.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TrayHideNotice.cpp" line="89"/>
+        <source>Messages keep arriving here. To quit, use Quit in this icon&apos;s menu.</source>
+        <extracomment>Shown once, the first time the window&apos;s close button sends BeeBEEP to the system tray; &quot;Quit&quot; is the tray icon menu&apos;s own entry.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TrayMenu</name>
+    <message>
+        <location filename="../src/ui/TrayMenu.cpp" line="100"/>
+        <source>Turn off notifications</source>
+        <extracomment>The tray icon&apos;s menu while notifications are on: what a click on it does.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TrayMenu.cpp" line="106"/>
+        <source>Turn on notifications</source>
+        <extracomment>The tray icon&apos;s menu while notifications are off: what a click on it does.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>UserCircleSectionModel</name>
+    <message>
+        <location filename="../src/ui/UserCircleSectionModel.cpp" line="93"/>
+        <source>Others</source>
+        <extracomment>The section of people who are in no circle.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>UserListModel</name>
+    <message>
+        <location filename="../src/ui/UserListModel.cpp" line="57"/>
+        <source>Connecting…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>UsersPlaceholder</name>
+    <message>
+        <location filename="../src/qml/components/UsersPlaceholder.qml" line="83"/>
+        <location filename="../src/qml/components/UsersPlaceholder.qml" line="87"/>
+        <source>Use %1 beside a user to see their details.</source>
+        <extracomment>%1 is an inline icon (an image tag), not text: keep it exactly.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/UsersPlaceholder.qml" line="87"/>
+        <source>View details</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ValueField</name>
+    <message>
+        <location filename="../src/qml/components/ValueField.qml" line="217"/>
+        <source>Hide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ValueField.qml" line="219"/>
+        <source>Show</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ValueField.qml" line="231"/>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>VoiceRecorder</name>
+    <message numerus="yes">
+        <location filename="../src/ui/VoiceRecorder.cpp" line="76"/>
+        <source>Recording stopped: a voice message lasts at most %n minutes.</source>
+        <translation>
+            <numerusform>Recording stopped: a voice message lasts at most %n minute.</numerusform>
+            <numerusform>Recording stopped: a voice message lasts at most %n minutes.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/VoiceRecorder.cpp" line="77"/>
+        <source>Recording stopped: a voice message lasts at most %n seconds.</source>
+        <translation>
+            <numerusform>Recording stopped: a voice message lasts at most %n second.</numerusform>
+            <numerusform>Recording stopped: a voice message lasts at most %n seconds.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/ui/VoiceRecorder.cpp" line="177"/>
+        <source>No microphone is available for recording.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>WifiNameAccess</name>
+    <message>
+        <location filename="../src/ui/WifiNameAccess.cpp" line="40"/>
+        <source>To recognize this Wi-Fi next time, BeeBEEP needs to read its name: iOS asks for your location to allow it.</source>
+        <extracomment>The sentence before iOS&apos;s own question for the location: the iPhone gives the Wi-Fi&apos;s name only with it. Not shown yet: iOS reads the name once BeeBEEP has the Wi-Fi information entitlement. The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/WifiNameAccess.cpp" line="114"/>
+        <source>To recognize this Wi-Fi next time, BeeBEEP needs to read its name: Android calls this the precise location permission.</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/WifiNameAccess.cpp" line="121"/>
+        <source>Location is off: BeeBEEP cannot read this Wi-Fi&apos;s name, so it stays public. Turn Location on to recognize it.</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/WifiNameAccess.cpp" line="123"/>
+        <source>Approximate location is not enough to read the Wi-Fi&apos;s name, so it stays public. Allow precise location to recognize it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/WifiNameAccess.cpp" line="126"/>
+        <source>This Wi-Fi stays public: BeeBEEP cannot recognize it. You can still see who is on it under Users → All, and invite them.</source>
+        <extracomment>&quot;Users&quot; is the screen of people; &quot;All&quot; is its choice (a pill) that lists everyone found, not only the contacts.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>WifiNameDialog</name>
+    <message>
+        <location filename="../src/qml/components/WifiNameDialog.qml" line="45"/>
+        <source>Not now</source>
+        <extracomment>The button that leaves the Wi-Fi unrecognised: BeeBEEP does not ask Android for the location.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/WifiNameDialog.qml" line="46"/>
+        <source>Not now: this Wi-Fi stays public</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/WifiNameDialog.qml" line="50"/>
+        <source>Continue</source>
+        <extracomment>The button that goes on to Android&apos;s own question for the precise location.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/WifiNameDialog.qml" line="51"/>
+        <source>Continue to Android&apos;s location question</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/WifiNameDialog.qml" line="70"/>
+        <source>Recognize this Wi-Fi</source>
+        <extracomment>The title of the sentence before Android&apos;s location question: BeeBEEP wants to know this Wi-Fi again next time.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>YouScreen</name>
+    <message>
+        <location filename="../src/qml/screens/YouScreen.qml" line="55"/>
+        <source>You</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/YouScreen.qml" line="90"/>
+        <source>Your profile, %1</source>
+        <extracomment>The You tab&apos;s first row, read by a screen reader; %1 is the local user&apos;s display name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/YouScreen.qml" line="142"/>
+        <source>No reachable network address found yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+</TS>

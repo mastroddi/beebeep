@@ -1,0 +1,98 @@
+# ######################################################################
+#
+# BeeBEEP
+#
+# Peer-to-peer (P2P) secure messenger for mobile and desktop platforms.
+#
+# Copyright (C) 2010-2026 Marco Mastroddi
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License version 3 as
+# published by the Free Software Foundation.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# General Public License for more details. You should have received a
+# copy of it along with this program (LICENSE); if not, see
+# <https://www.gnu.org/licenses/>.
+#
+# Author: Marco Mastroddi <https://www.marcomastroddi.com>
+#
+# ######################################################################
+#
+# A build proof of the Linux packages on a v* tag (or by hand): the
+# client's tar.gz, deb and AppImage and the relay's tar.gz and deb, built
+# by scripts/deploy_linux_ubuntu2204.sh in an Ubuntu 22.04 container and
+# checked (the structure, the plugins' files), so that a tag whose
+# packages would not build is known at once.
+#
+# **Deliberately nothing leaves CI**: the plugin signing key never goes to
+# GitHub, so the recipe runs with --unsigned-plugins, its packages land in
+# build/deploy-linux-packages/unsigned-plugins-NOT-FOR-DISTRIBUTION/ (every
+# normal installation refuses an unsigned plugin) and are neither uploaded
+# as an artifact nor attached to a release. The packages people download
+# are built on the author's machine, with the key.
+#
+# **Deliberately nothing on a push, a pull request or a schedule, and every
+# job skipped while the repository is private**: a private repository pays
+# for its minutes, a public one does not, and a copy of this tree may sit in
+# a private repository before it is published.
+
+name: Packages
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  QT_VERSION: "6.12.1"
+  # qthttpserver and qtwebsockets are the mini-app runtime's
+  # (BEEBEEP_USE_MINI_APPS, on by default). qtimageformats is not a build
+  # dependency: it holds qwebp, one of the image format plugins
+  # CMakeLists.txt names for the packages (BEEBEEP_IMAGE_FORMAT_PLUGINS;
+  # deploy_linux.sh fails without it).
+  QT_MODULES: "qtconnectivity qtmultimedia qthttpserver qtwebsockets qtimageformats"
+
+jobs:
+  linux:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    container: ubuntu:22.04
+    timeout-minutes: 60
+    steps:
+      - name: Tools the steps below need
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git ca-certificates python3 python3-pip
+
+      - uses: actions/checkout@v4
+
+      - name: Qt ${{ env.QT_VERSION }}
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: linux
+          target: desktop
+          arch: linux_gcc_64
+          modules: ${{ env.QT_MODULES }}
+          cache: true
+          setup-python: false
+          # The container runs as root with no sudo; the build packages come
+          # from deploy_linux_ubuntu2204.sh --inside.
+          install-deps: false
+
+      - name: The five packages, built on Ubuntu 22.04 with GCC 12 -- unsigned plugins, a proof only
+        # The packager the packages name: a proof's, never a person.
+        env:
+          BEEBEEP_PACKAGE_MAINTAINER: "BeeBEEP CI <ci@beebeep.invalid>"
+        run: scripts/deploy_linux_ubuntu2204.sh --inside --qt "$QT_ROOT_DIR" --unsigned-plugins
+
+      - name: Nothing to hand out
+        run: ls -l build/deploy-linux-packages/unsigned-plugins-NOT-FOR-DISTRIBUTION/

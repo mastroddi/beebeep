@@ -1,0 +1,95 @@
+//////////////////////////////////////////////////////////////////////
+//
+// BeeBEEP
+//
+// Peer-to-peer (P2P) secure messenger for mobile and desktop platforms.
+//
+// Copyright (C) 2010-2026 Marco Mastroddi
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License version 3 as
+// published by the Free Software Foundation.
+//
+// This program is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+// General Public License for more details. You should have received a
+// copy of it along with this program (LICENSE); if not, see
+// <https://www.gnu.org/licenses/>.
+//
+// Author: Marco Mastroddi <https://www.marcomastroddi.com>
+//
+//////////////////////////////////////////////////////////////////////
+#ifndef MM_ROWFILTER_H
+#define MM_ROWFILTER_H
+
+#include <QList>
+#include <QString>
+
+class QAbstractItemModel;
+
+/**
+ * @class RowFilter
+ * @brief Which rows of a list model a screen shows: a search on one role,
+ * one role that must be true, one that must not.
+ *
+ * The rule both filter proxies share (PrefixFilterProxyModel,
+ * RowFilterProxyModel), so a row a search finds is the same in both:
+ * - **filterRoleName** + **filterPrefix**: a short prefix (up to
+ *   `c_containsMinLength - 1` characters) matches the start of the role's
+ *   text, a longer one anywhere in it, case ignored. An empty prefix
+ *   matches every row.
+ * - **requiredRoleName**: the row's role must be truthy
+ *   (`QVariant::toBool()`: a bool as is, an int when non-zero).
+ * - **excludedRoleName**: the row's role must not be.
+ * All three must hold. A role name the source does not know degrades to no
+ * constraint, never to hiding every row on a misspelling.
+ *
+ * **Deliberately the roles resolved once per source**: a source's
+ * roleNames() builds its hash at each call, and a proxy asks for every
+ * row. forgetRoles() after a reset, and a source other than the last one,
+ * resolve them again.
+ */
+class RowFilter
+{
+public:
+  [[nodiscard]] QString filterRoleName() const noexcept;
+  /** @return True if the name changed. */
+  [[nodiscard]] bool setFilterRoleName( const QString& role_name );
+
+  [[nodiscard]] QString filterPrefix() const noexcept;
+  /** @brief Sets the prefix, its blanks at both ends left out. @return True if it changed. */
+  [[nodiscard]] bool setFilterPrefix( const QString& prefix );
+
+  [[nodiscard]] QString requiredRoleName() const noexcept;
+  /** @return True if the name changed. */
+  [[nodiscard]] bool setRequiredRoleName( const QString& role_name );
+
+  [[nodiscard]] QString excludedRoleName() const noexcept;
+  /** @return True if the name changed. */
+  [[nodiscard]] bool setExcludedRoleName( const QString& role_name );
+
+  /** @brief Resolves the role names again at the next use: the source was reset. */
+  void forgetRoles() noexcept;
+
+  /** @brief Whether @p source_row of the flat list @p source is shown. */
+  [[nodiscard]] bool accepts( const QAbstractItemModel& source, int source_row ) const;
+
+  /** @brief Whether a change to @p roles of @p source can change accepts(); empty roles mean every role. */
+  [[nodiscard]] bool readsAnyOf( const QAbstractItemModel& source, const QList<int>& roles ) const;
+
+private:
+  void resolveRoles( const QAbstractItemModel& source ) const;
+
+  QString m_filterRoleName;
+  QString m_filterPrefix;
+  QString m_requiredRoleName;
+  QString m_excludedRoleName;
+  mutable const QAbstractItemModel* mp_resolvedFor = nullptr; /**< Never dereferenced: which source the roles below belong to. */
+  mutable int m_filterRole = -1;
+  mutable int m_requiredRole = -1;
+  mutable int m_excludedRole = -1;
+};
+
+#endif // MM_ROWFILTER_H

@@ -1,0 +1,41 @@
+{
+  "id": "net.beebeep.test.echo-web",
+  "name": {
+    "en": "Echo web (test)"
+  },
+  "version": 1,
+  "category": "utility",
+  "sdk": 1,
+  "modes": [
+    {
+      "id": "correspondence",
+      "name": {
+        "en": "Correspondence"
+      },
+      "pace": "correspondence",
+      "minPlayers": 2,
+      "maxPlayers": 2,
+      "requiredPath": "bluetooth",
+      "persistent": true
+    },
+    {
+      "id": "live",
+      "name": {
+        "en": "Live"
+      },
+      "pace": "liveTurnBased",
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "requiredPath": "relay",
+      "persistent": false
+    }
+  ],
+  "bundle": {
+    "entry": "index.html",
+    "files": {
+      "echo.css": "2fc5879feb0655517d5b7f85d9c8b0bb035f3a18e1a464f5ddf47c38a5c3c2c5",
+      "echo.mjs": "8e941e51bb4db4db60a172dd713b76e400b9e96b39231faa27236826329fd466",
+      "index.html": "419f8167009e33bc13dd0c271a8214fe11e1047e31bfd384278a2576da5b3b35"
+    }
+  }
+}

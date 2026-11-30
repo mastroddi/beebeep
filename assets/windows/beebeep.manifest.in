@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+  The application manifest of every Windows executable of BeeBEEP, from
+  beebeep_windows_manifest() in CMakeLists.txt. Given in the sources, it
+  replaces the one Qt would generate, so it carries what Qt's carries
+  (Windows 10 and 11, long paths) and the linker adds the execution level.
+  activeCodePage UTF-8 makes the process's ANSI code page UTF-8 (Windows 10
+  1903 and newer; an older Windows ignores it): QString::toLocal8Bit(), the
+  log's qPrintable(), argv and the libraries' ANSI calls then keep every
+  character, where the system's own code page (cp1252 on a Western
+  Windows) would lose what it cannot hold.
+-->
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0" xmlns:asmv3="urn:schemas-microsoft-com:asm.v3">
+  <assemblyIdentity type="win32" name="@BEEBEEP_MANIFEST_IDENTITY@" version="@BEEBEEP_MANIFEST_VERSION@" processorArchitecture="*"/>
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+    <application>
+      <!-- Windows 10 and Windows 11 -->
+      <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"/>
+    </application>
+  </compatibility>
+  <asmv3:application>
+    <asmv3:windowsSettings xmlns:ws2="http://schemas.microsoft.com/SMI/2016/WindowsSettings" xmlns:ws3="http://schemas.microsoft.com/SMI/2019/WindowsSettings">
+      <ws2:longPathAware>true</ws2:longPathAware>
+      <ws3:activeCodePage>UTF-8</ws3:activeCodePage>
+    </asmv3:windowsSettings>
+  </asmv3:application>
+</assembly>

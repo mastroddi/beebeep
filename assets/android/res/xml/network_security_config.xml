@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A mini-app's page is served by BeeBEEP itself on the loopback address and shown in the app's own web view: cleartext HTTP
+     (and its WebSocket) to 127.0.0.1 and nowhere else. Never usesCleartextTraffic for the whole app: the network stays as strict
+     as the system makes it for every other address. -->
+<network-security-config>
+  <domain-config cleartextTrafficPermitted="true">
+    <domain includeSubdomains="false">127.0.0.1</domain>
+  </domain-config>
+</network-security-config>

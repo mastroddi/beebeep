@@ -1,0 +1,52 @@
+//////////////////////////////////////////////////////////////////////
+//
+// BeeBEEP
+//
+// Peer-to-peer (P2P) secure messenger for mobile and desktop platforms.
+//
+// Copyright (C) 2010-2026 Marco Mastroddi
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License version 3 as
+// published by the Free Software Foundation.
+//
+// This program is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+// General Public License for more details. You should have received a
+// copy of it along with this program (LICENSE); if not, see
+// <https://www.gnu.org/licenses/>.
+//
+// Author: Marco Mastroddi <https://www.marcomastroddi.com>
+//
+//////////////////////////////////////////////////////////////////////
+
+#include "WindowHider.h"
+#include "Log.h"
+
+#include <QWindow>
+
+WindowHider::WindowHider( std::function<bool()> tray_available, QObject* parent )
+ : QObject( parent ),
+   m_trayAvailable( std::move( tray_available ) )
+{
+  setObjectName( QStringLiteral( "WindowHider" ) );
+}
+
+bool WindowHider::isTrayAvailable() const
+{
+  return m_trayAvailable();
+}
+
+void WindowHider::hide( QWindow* window ) const
+{
+  if( window == nullptr )
+    return;
+  const bool tray_available = isTrayAvailable();
+  qCDebug( lcUi ) << qPrintable( objectName() ) << "hides the window" << ( tray_available ? "to the tray" : "minimized: this desktop has no tray" );
+  if( tray_available )
+    window->hide();
+  else
+    window->showMinimized();
+}

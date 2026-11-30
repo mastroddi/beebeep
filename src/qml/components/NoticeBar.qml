@@ -1,0 +1,200 @@
+//////////////////////////////////////////////////////////////////////
+//
+// BeeBEEP
+//
+// Peer-to-peer (P2P) secure messenger for mobile and desktop platforms.
+//
+// Copyright (C) 2010-2026 Marco Mastroddi
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License version 3 as
+// published by the Free Software Foundation.
+//
+// This program is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+// General Public License for more details. You should have received a
+// copy of it along with this program (LICENSE); if not, see
+// <https://www.gnu.org/licenses/>.
+//
+// Author: Marco Mastroddi <https://www.marcomastroddi.com>
+//
+//////////////////////////////////////////////////////////////////////
+
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+// A notice: an icon, an optional bold title, the text, and optional buttons
+// under it (right-aligned, wrapping onto a second line on a narrow phone)
+// -- the new network's question on top of Shell.qml (full width), the bars
+// at the top of ChatsScreen.qml and the notes on ContactDetailScreen.qml
+// (card: rounded, like a SettingsSection). On top of the window, topInset
+// carries the safe area it must keep clear.
+// Same two color pairs as the E2E key bar in ConversationScreen.qml: info
+// or warning; and a third level, critical, worse than a warning: red, the
+// octagon "report" icon apart from the warning's triangle (never colour
+// alone), for a state that stays until its cause ends ("Your profile is
+// open on another device"). Buttons go in the default slot, the primary one first (it
+// ends up rightmost).
+// **One control for a notice that is only acknowledged**: `acknowledgeable`
+// gives it its OK, the notice's own (`acknowledged()`), never an
+// ActionButton at the call site -- at least as wide as an outlined
+// "Cancel" in the button's own font, so a two-letter word is not a stamp
+// beside a notice's text; a longer translation still grows it; on a
+// warning notice in the warning words' colour, outline and word. A cross
+// is the tips' alone.
+Rectangle
+{
+  id: notice_bar
+
+  property bool warning: false
+  /** Worse than a warning: red, the octagon; wins over warning. */
+  property bool critical: false
+  property bool card: false
+  property string iconName: critical ? "critical" : warning ? "alert" : "info"
+  property string title
+  property string text
+  property real topInset: 0
+  /** The states folded behind this one, on top of the window: the "+N" chip's N (MoreStatesChip.qml); 0, no chip. */
+  property int moreStates: 0
+  // Full width bars on a wide window keep their text, and the buttons with
+  // it, this wide at most, centred.
+  property real contentMaximumWidth: Number.POSITIVE_INFINITY
+  default property alias buttons: buttons_flow.data
+  /** A choice that goes with the answer (a "Don't show this again" box): under the text, before the buttons in reading and Tab order. */
+  property alias options: options_column.data
+  /** The notice's one answer is an acknowledgement: its own OK is shown, and pressing it emits acknowledged(). */
+  property bool acknowledgeable: false
+
+  /** The OK of an acknowledgeable notice was pressed: the caller closes it. */
+  signal acknowledged()
+
+  /** On a critical bar, every outlined button in the slot takes criticalTextColor (ActionButton tints its press from it). */
+  function tintCriticalButtons()
+  {
+    if( !notice_bar.critical )
+      return
+    for( const button of buttons_flow.children )
+      if( button !== acknowledge_button && button.outlinedColor !== undefined && button.kind === "outlined" )
+        button.outlinedColor = Qt.binding( () => theme.criticalTextColor )
+  }
+
+  onCriticalChanged: tintCriticalButtons()
+  Component.onCompleted: tintCriticalButtons()
+
+  Layout.fillWidth: true
+  implicitHeight: content_column.implicitHeight + 22 + topInset
+  color: critical ? theme.criticalBannerColor : warning ? theme.warningBannerColor : theme.infoBannerColor
+  border.color: critical ? theme.criticalBannerBorderColor : warning ? theme.warningBannerBorderColor : theme.infoBannerBorderColor
+  border.width: 1
+  radius: card ? theme.cardRadius : 0
+
+  ColumnLayout
+  {
+    id: content_column
+    objectName: "noticeBarContent"
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: parent.top
+    width: Math.min( parent.width - 24, notice_bar.contentMaximumWidth )
+    anchors.topMargin: 10 + notice_bar.topInset
+    spacing: 10
+
+    RowLayout
+    {
+      Layout.fillWidth: true
+      spacing: 8
+
+      Icon
+      {
+        Layout.alignment: Qt.AlignTop
+        name: notice_bar.iconName
+        size: 18
+        color: notice_bar.critical ? theme.criticalTextColor : notice_bar.warning ? theme.warningColor : theme.accentColor
+      }
+
+      ColumnLayout
+      {
+        Layout.fillWidth: true
+        spacing: 3
+
+        PlainLabel
+        {
+          Layout.fillWidth: true
+          visible: text.length > 0
+          text: notice_bar.title
+          font.bold: true
+          wrapMode: Text.WordWrap
+          color: theme.textPrimaryColor
+        }
+
+        PlainLabel
+        {
+          Layout.fillWidth: true
+          objectName: "noticeBarText"
+          text: notice_bar.text
+          wrapMode: Text.Wrap // a path with no space breaks inside itself rather than run off the card
+          color: theme.textPrimaryColor
+        }
+      }
+
+      Loader
+      {
+        objectName: "moreStatesChipLoader"
+        Layout.alignment: Qt.AlignTop
+        active: notice_bar.moreStates > 0
+        visible: active
+        sourceComponent: MoreStatesChip
+        {
+          objectName: "moreStatesChip"
+          count: notice_bar.moreStates
+          unfolded: topBars.statesUnfolded
+          onClicked: topBars.toggleStates()
+        }
+      }
+    }
+
+    ColumnLayout
+    {
+      id: options_column
+      Layout.fillWidth: true
+      visible: children.length > 0
+      spacing: 4
+    }
+
+    Flow
+    {
+      id: buttons_flow
+      Layout.fillWidth: true
+      visible: children.length > 0
+      layoutDirection: Qt.RightToLeft
+      spacing: 8
+      // **On a critical bar every outlined button is red**, the caller's too: its words, outline and pressed
+      // tint in criticalTextColor, set here once rather than at each call site.
+      onChildrenChanged: notice_bar.tintCriticalButtons()
+
+      ActionButton
+      {
+        id: acknowledge_button
+        objectName: "noticeOkButton"
+        visible: notice_bar.acknowledgeable
+        // One string for every notice's OK, the Shell's.
+        text: qsTranslate( "Shell", "OK" )
+        // A warning notice's own words' colour, not the accent's blue on its amber: 5:1 light, 6.9:1 dark on the bar.
+        outlinedColor: notice_bar.critical ? theme.criticalTextColor : notice_bar.warning ? theme.warningTextColor : theme.accentColor
+        implicitWidth: Math.max( theme.touchTargetSize,
+                                 Math.ceil( Math.max( implicitContentWidth, cancel_width.advanceWidth ) ) + leftPadding + rightPadding )
+        onClicked: notice_bar.acknowledged()
+
+        // **Deliberately the English word, never translated**: a measure of width, the same in every language.
+        TextMetrics
+        {
+          id: cancel_width
+          font: acknowledge_button.font
+          text: "Cancel"
+        }
+      }
+    }
+  }
+}

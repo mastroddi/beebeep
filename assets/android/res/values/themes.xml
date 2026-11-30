@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pre-Android-12 fallback for the style values-v31/themes.xml refines:
+     no system splash exists there; the window's background is the navy of
+     SplashScreen.qml, shown until Qt's first frame.
+     (No double hyphen inside this comment: XML forbids it and Gradle's
+     resource merger fails the whole APK build on it.) -->
+<resources>
+    <style name="BeeBeepTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">#0B2A3F</item>
+    </style>
+</resources>

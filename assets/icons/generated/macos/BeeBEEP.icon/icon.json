@@ -1,0 +1,5 @@
+{
+  "fill" : { "solid" : "srgb:0.03529,0.14118,0.21176,1.00000" },
+  "groups" : [ { "layers" : [ { "glass" : false, "image-name" : "bee.png", "name" : "bee" } ], "shadow" : { "kind" : "none", "opacity" : 0.5 }, "translucency" : { "enabled" : false, "value" : 0.5 } } ],
+  "supported-platforms" : { "squares" : [ "macOS", "iOS" ] }
+}

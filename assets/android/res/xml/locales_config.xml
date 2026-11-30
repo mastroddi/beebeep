@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The shipped translations (root CMakeLists.txt's BEEBEEP_TRANSLATION_CODES) as
+     BCP-47 tags, for Android 13+'s per-app language picker; referenced by
+     android:localeConfig in AndroidManifest.xml. sr-Latn: the Serbian file is in
+     the Latin script; pt-BR: the Portuguese file (pt) is the Brazilian one;
+     pt-PT: Portugal's own (pt_PT); es-419: the Spanish file (es) is the Latin
+     American one, every es-* locale but Spain's falling back to it;
+     es-ES: Spain's own (es_ES). -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="ar"/>
+    <locale android:name="bg"/>
+    <locale android:name="cs"/>
+    <locale android:name="de"/>
+    <locale android:name="el"/>
+    <locale android:name="en"/>
+    <locale android:name="es-419"/>
+    <locale android:name="es-ES"/>
+    <locale android:name="fa"/>
+    <locale android:name="fr"/>
+    <locale android:name="hu"/>
+    <locale android:name="id"/>
+    <locale android:name="it"/>
+    <locale android:name="ja"/>
+    <locale android:name="ko"/>
+    <locale android:name="nb"/>
+    <locale android:name="nl"/>
+    <locale android:name="pl"/>
+    <locale android:name="pt-BR"/>
+    <locale android:name="pt-PT"/>
+    <locale android:name="ro"/>
+    <locale android:name="ru"/>
+    <locale android:name="sk"/>
+    <locale android:name="sr-Latn"/>
+    <locale android:name="sv"/>
+    <locale android:name="tr"/>
+    <locale android:name="uk"/>
+    <locale android:name="vi"/>
+    <locale android:name="zh-CN"/>
+    <locale android:name="zh-TW"/>
+</locale-config>

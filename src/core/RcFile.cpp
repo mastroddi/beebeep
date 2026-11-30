@@ -1,0 +1,362 @@
+//////////////////////////////////////////////////////////////////////
+//
+// BeeBEEP
+//
+// Peer-to-peer (P2P) secure messenger for mobile and desktop platforms.
+//
+// Copyright (C) 2010-2026 Marco Mastroddi
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License version 3 as
+// published by the Free Software Foundation.
+//
+// This program is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+// General Public License for more details. You should have received a
+// copy of it along with this program (LICENSE); if not, see
+// <https://www.gnu.org/licenses/>.
+//
+// Author: Marco Mastroddi <https://www.marcomastroddi.com>
+//
+//////////////////////////////////////////////////////////////////////
+
+#include "RcFile.h"
+#include "LegacyRcKeys.h"
+#include "RcKeys.h"
+#include "SupportRedaction.h"
+
+#include <QFile>
+#include <QFileInfo>
+#include <QSettings>
+
+#include <algorithm>
+#include <limits>
+
+namespace
+{
+constexpr auto c_generalSection = "General"; // QSettings' name for the keys before any section
+
+QString lowered( const QString& path )
+{
+  return path.toLower();
+}
+
+QString valueText( const QVariant& value )
+{
+  return value.typeId() == QMetaType::QStringList ? value.toStringList().join( QStringLiteral( ", " ) ) : value.toString();
+}
+
+/** @brief A comma list as an administrator writes it, whether QSettings split it or not. */
+QStringList listOf( const QVariant& value )
+{
+  QStringList items;
+  for( const QString& part : value.toStringList() )
+  {
+    for( const QString& item : part.split( QLatin1Char( ',' ) ) )
+    {
+      if( !item.trimmed().isEmpty() )
+        items.append( item.trimmed() );
+    }
+  }
+  return items;
+}
+
+/** @brief A 5.x boolean, as the 5.x client read it: QVariant::toBool() of the text. */
+bool bool5x( const QVariant& value )
+{
+  return value.toBool();
+}
+
+QString legacyPath( const char* section, const char* key )
+{
+  return QString::fromLatin1( section ) + QLatin1Char( '/' ) + QString::fromLatin1( key );
+}
+
+/**
+ * @brief Where each key stands in the file's text: lower-case "section/key" -> its index.
+ *
+ * QSettings gives the keys sorted; the log follows the file. A key spelled
+ * in a way this simple reading misses (an escape) gets no index and comes
+ * after the others.
+ */
+QHash<QString, int> fileOrder( const QString& rc_file_path )
+{
+  QHash<QString, int> order;
+  QFile file( rc_file_path );
+  if( !file.open( QIODevice::ReadOnly ) )
+    return order;
+  QString section;
+  int index = 0;
+  for( const QByteArray& raw_line : file.readAll().split( '\n' ) )
+  {
+    const QString line = QString::fromUtf8( raw_line ).trimmed();
+    if( line.isEmpty() || line.startsWith( QLatin1Char( ';' ) ) || line.startsWith( QLatin1Char( '#' ) ) )
+      continue;
+    if( line.startsWith( QLatin1Char( '[' ) ) && line.endsWith( QLatin1Char( ']' ) ) )
+    {
+      section = QString::fromUtf8( QByteArray::fromPercentEncoding( line.mid( 1, line.size() - 2 ).trimmed().toUtf8() ) );
+      if( section.compare( QLatin1String( c_generalSection ), Qt::CaseInsensitive ) == 0 )
+        section.clear();
+      continue;
+    }
+    const qsizetype equals = line.indexOf( QLatin1Char( '=' ) );
+    if( equals <= 0 )
+      continue;
+    QString key = QString::fromUtf8( QByteArray::fromPercentEncoding( line.left( equals ).trimmed().toUtf8() ) );
+    key.replace( QLatin1Char( '\\' ), QLatin1Char( '/' ) );
+    const QString path = section.isEmpty() ? key : section + QLatin1Char( '/' ) + key;
+    if( !order.contains( lowered( path ) ) )
+      order.insert( lowered( path ), index++ );
+  }
+  return order;
+}
+/** @brief Two 5.x values alike as a 5.x client read them: trimmed, any case, a boolean as true/1 or false/0. */
+bool sameLegacyValue( const QString& written, const QString& default_value )
+{
+  const auto normalized = []( const QString& value )
+  {
+    const QString text = value.trimmed().toLower();
+    if( text == QLatin1String( "1" ) )
+      return QStringLiteral( "true" );
+    if( text == QLatin1String( "0" ) )
+      return QStringLiteral( "false" );
+    return text;
+  };
+  return normalized( written ) == normalized( default_value );
+}
+} // anonymous namespace
+
+RcFile RcFile::read( const QString& rc_file_path )
+{
+  RcFile rc;
+  rc.m_filePath = rc_file_path;
+  if( rc_file_path.isEmpty() || !QFileInfo( rc_file_path ).isFile() )
+    return rc;
+
+  // Read only: never setValue(), never sync() -- the file stays as written.
+  const QSettings settings( rc_file_path, QSettings::IniFormat );
+  QHash<QString, QVariant> written;
+  QStringList written_paths = settings.allKeys();
+  for( const QString& path : std::as_const( written_paths ) )
+    written.insert( lowered( path ), settings.value( path ) );
+
+  const QString version_path = lowered( RcKeys::c_policyVersion.path() );
+  if( written.contains( version_path ) )
+  {
+    rc.m_format = Format::Current;
+    bool is_number = false;
+    const int version = written.value( version_path ).toString().trimmed().toInt( &is_number );
+    if( is_number && version > 0 )
+      rc.m_formatVersion = version;
+    else
+      rc.m_warnings.append( QStringLiteral( "%1 \"%2\" is not a positive number -- the file is read as this version's" )
+                              .arg( RcKeys::c_policyVersion.path(), valueText( written.value( version_path ) ) ) );
+  }
+  else
+    rc.m_format = Format::Legacy5x;
+
+  rc.m_values = written;
+  QHash<QString, RcFileLine> legacy_lines;
+  if( rc.m_format == Format::Legacy5x )
+    rc.translate5x( written, legacy_lines );
+
+  const QHash<QString, int> order = fileOrder( rc_file_path );
+  std::stable_sort( written_paths.begin(), written_paths.end(), [&order]( const QString& left, const QString& right ) {
+    return order.value( lowered( left ), std::numeric_limits<int>::max() ) < order.value( lowered( right ), std::numeric_limits<int>::max() );
+  } );
+  for( const QString& path : std::as_const( written_paths ) )
+  {
+    const qsizetype slash = path.lastIndexOf( QLatin1Char( '/' ) );
+    RcFileLine line;
+    line.section = slash < 0 ? QString() : path.left( slash );
+    line.key = slash < 0 ? path : path.mid( slash + 1 );
+    line.value = valueText( settings.value( path ) );
+    if( RcKeys::isKnown( line.section, line.key ) )
+      line.verdict = RcFileLine::Verdict::Used;
+    else if( legacy_lines.contains( lowered( path ) ) )
+    {
+      const RcFileLine& legacy = legacy_lines.value( lowered( path ) );
+      line.verdict = legacy.verdict;
+      line.otherKey = legacy.otherKey;
+    }
+    rc.m_lines.append( line );
+  }
+  return rc;
+}
+
+void RcFile::translate5x( const QHash<QString, QVariant>& written, QHash<QString, RcFileLine>& legacy_lines )
+{
+  // Every 5.x key written gets its table's verdict first; the used ones are then decided below.
+  for( const LegacyRcKey& entry : LegacyRcKeys::all() )
+  {
+    const QString path = lowered( legacyPath( entry.section, entry.key ) );
+    if( !written.contains( path ) )
+      continue;
+    RcFileLine line;
+    line.verdict = entry.verdict == LegacyRcKey::Verdict::NoMeaning ? RcFileLine::Verdict::NoMeaning : RcFileLine::Verdict::NotUsed;
+    legacy_lines.insert( path, line );
+  }
+
+  QHash<QString, QVariant> translated; // lower-case new path -> value
+  QHash<QString, QStringList> sources; // lower-case new path -> the 5.x paths it came from
+  const auto give = [&]( const RcKey& new_key, const QVariant& value, const QStringList& from ) {
+    translated.insert( lowered( new_key.path() ), value );
+    sources.insert( lowered( new_key.path() ), from );
+    for( const QString& path : from )
+    {
+      legacy_lines[path].verdict = RcFileLine::Verdict::UsedAs;
+      legacy_lines[path].otherKey = new_key.path();
+    }
+  };
+  const auto alone = [&]( const QString& path, const char* section, const char* partner ) {
+    legacy_lines[path].verdict = RcFileLine::Verdict::NotUsedAlone;
+    legacy_lines[path].otherKey = legacyPath( section, partner );
+  };
+  const auto has = [&written]( const QString& path ) { return written.contains( path ); };
+
+  for( const auto& [translation, new_key] : { std::pair{ LegacyRcKey::Translation::HostsAnnounceOnlyToListed, &RcKeys::c_hostsAnnounceOnlyToListed },
+                                              std::pair{ LegacyRcKey::Translation::HostsAcceptOnlyFromListed, &RcKeys::c_hostsAcceptOnlyFromListed } } )
+  {
+    for( const LegacyRcKey& entry : LegacyRcKeys::all() )
+    {
+      const QString path = lowered( legacyPath( entry.section, entry.key ) );
+      if( entry.translation == translation && has( path ) )
+        give( *new_key, bool5x( written.value( path ) ) ? QStringLiteral( "true" ) : QStringLiteral( "false" ), { path } );
+    }
+  }
+
+  // The data folder: 5.x put the account's folder under its path, or under its own default; this version's default is the account's already.
+  const QString folder_path = lowered( QStringLiteral( "BeeBEEP/DataFolderPath" ) );
+  const QString account_path = lowered( QStringLiteral( "BeeBEEP/AddAccountNameToDataFolder" ) );
+  const QString folder = written.value( folder_path ).toString().trimmed();
+  const bool add_account = has( account_path ) && bool5x( written.value( account_path ) );
+  if( !folder.isEmpty() )
+  {
+    QString new_folder = folder;
+    if( add_account )
+    {
+      while( new_folder.endsWith( QLatin1Char( '/' ) ) || new_folder.endsWith( QLatin1Char( '\\' ) ) )
+        new_folder.chop( 1 );
+      new_folder += QStringLiteral( "/{account}" );
+    }
+    give( RcKeys::c_dataFolderPath, new_folder, has( account_path ) ? QStringList{ folder_path, account_path } : QStringList{ folder_path } );
+  }
+  else if( add_account )
+    alone( account_path, "BeeBEEP", "DataFolderPath" );
+
+  // The workgroups: the filter on locks them as the circles, off locks none; either alone tells nothing.
+  const QString workgroups_path = lowered( QStringLiteral( "Network/Workgroups" ) );
+  const QString filter_path = lowered( QStringLiteral( "Network/AcceptConnectionsOnlyFromWorkgroups" ) );
+  if( has( filter_path ) && !bool5x( written.value( filter_path ) ) )
+    give( RcKeys::c_circlesNames, QStringList(), { filter_path } );
+  else if( has( filter_path ) && has( workgroups_path ) )
+    give( RcKeys::c_circlesNames, listOf( written.value( workgroups_path ) ), { workgroups_path, filter_path } );
+  else if( has( filter_path ) )
+    alone( filter_path, "Network", "Workgroups" );
+  else if( has( workgroups_path ) )
+    alone( workgroups_path, "Network", "AcceptConnectionsOnlyFromWorkgroups" );
+
+  const QString updates_path = lowered( QStringLiteral( "Tools/SearchForNewVersionAtStartup" ) );
+  if( has( updates_path ) )
+    give( RcKeys::c_updatesCheck, bool5x( written.value( updates_path ) ) ? QStringLiteral( "notify" ) : QStringLiteral( "off" ), { updates_path } );
+
+  const QString extensions_path = lowered( QStringLiteral( "BeeBEEP/AllowedFileExtensionsInFileTransfer" ) );
+  if( has( extensions_path ) )
+  {
+    // 5.x dropped "*." and "." from its list; here "*." means "files without an extension".
+    QStringList extensions = listOf( written.value( extensions_path ) );
+    extensions.removeIf( []( const QString& item ) { return item == QStringLiteral( "*." ) || item == QStringLiteral( "." ); } );
+    give( RcKeys::c_fileTransferAllowedExtensions, extensions, { extensions_path } );
+  }
+
+  // A key of this version written in the same file wins.
+  for( auto it = translated.cbegin(); it != translated.cend(); ++it )
+  {
+    if( written.contains( it.key() ) )
+    {
+      for( const QString& path : sources.value( it.key() ) )
+        legacy_lines[path].verdict = RcFileLine::Verdict::NewKeyWins;
+      continue;
+    }
+    m_values.insert( it.key(), it.value() );
+  }
+}
+
+bool RcFile::contains( const RcKey& key ) const
+{
+  return contains( key.path() );
+}
+
+QVariant RcFile::value( const RcKey& key ) const
+{
+  return value( key.path() );
+}
+
+bool RcFile::contains( const QString& path ) const
+{
+  return m_values.contains( lowered( path ) );
+}
+
+QVariant RcFile::value( const QString& path ) const
+{
+  return m_values.value( lowered( path ) );
+}
+
+QStringList RcFile::describedLines() const
+{
+  const auto bracketed = []( const QString& path ) {
+    const qsizetype slash = path.lastIndexOf( QLatin1Char( '/' ) );
+    return slash < 0 ? path : QLatin1Char( '[' ) + path.left( slash ) + QStringLiteral( "] " ) + path.mid( slash + 1 );
+  };
+  QStringList described;
+  for( const RcFileLine& line : m_lines )
+  {
+    const QString path = line.section.isEmpty() ? line.key : line.section + QLatin1Char( '/' ) + line.key;
+    const bool is_5x_key = line.verdict != RcFileLine::Verdict::Used && line.verdict != RcFileLine::Verdict::Unknown;
+    QString verdict;
+    switch( line.verdict )
+    {
+      case RcFileLine::Verdict::Used: verdict = QStringLiteral( "used" ); break;
+      case RcFileLine::Verdict::UsedAs: verdict = QStringLiteral( "used as " ) + bracketed( line.otherKey ); break;
+      case RcFileLine::Verdict::NewKeyWins: verdict = QStringLiteral( "not used, %1 wins" ).arg( bracketed( line.otherKey ) ); break;
+      case RcFileLine::Verdict::NotUsedAlone: verdict = QStringLiteral( "not used without " ) + bracketed( line.otherKey ); break;
+      case RcFileLine::Verdict::NotUsed: verdict = QStringLiteral( "not used by this version" ); break;
+      case RcFileLine::Verdict::NoMeaning: verdict = QStringLiteral( "no meaning in this version" ); break;
+      case RcFileLine::Verdict::Unknown: verdict = QStringLiteral( "unknown key" ); break;
+    }
+    described.append( QStringLiteral( "rc %1%2 %3=%4: %5" )
+                        .arg( is_5x_key ? QStringLiteral( "(5.x) " ) : QString(),
+                              line.section.isEmpty() ? QString() : QLatin1Char( '[' ) + line.section + QLatin1Char( ']' ),
+                              line.key, SupportRedaction::shownValue( path, line.value ), verdict ) );
+  }
+  return described;
+}
+
+bool RcFile::holdsUnusedLegacyOption() const
+{
+  if( m_format != Format::Legacy5x )
+    return false;
+  for( const RcFileLine& line : m_lines )
+  {
+    if( line.verdict != RcFileLine::Verdict::NotUsed && line.verdict != RcFileLine::Verdict::NotUsedAlone && line.verdict != RcFileLine::Verdict::NoMeaning )
+      continue;
+    const LegacyRcKey* legacy_key = LegacyRcKeys::find( line.section, line.key );
+    if( !legacy_key || !legacy_key->defaultValue || !sameLegacyValue( line.value, QString::fromLatin1( legacy_key->defaultValue ) ) )
+      return true;
+  }
+  return false;
+}
+
+QString RcFile::formWords() const
+{
+  switch( m_format )
+  {
+    case Format::Missing: return QStringLiteral( "no file" );
+    case Format::Legacy5x: return QStringLiteral( "a 5.x file" );
+    case Format::Current:
+      return m_formatVersion > 0 ? QStringLiteral( "format version %1" ).arg( m_formatVersion ) : QStringLiteral( "format version unreadable" );
+  }
+  return QString();
+}

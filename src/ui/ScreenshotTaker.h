@@ -1,0 +1,222 @@
+//////////////////////////////////////////////////////////////////////
+//
+// BeeBEEP
+//
+// Peer-to-peer (P2P) secure messenger for mobile and desktop platforms.
+//
+// Copyright (C) 2010-2026 Marco Mastroddi
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License version 3 as
+// published by the Free Software Foundation.
+//
+// This program is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+// General Public License for more details. You should have received a
+// copy of it along with this program (LICENSE); if not, see
+// <https://www.gnu.org/licenses/>.
+//
+// Author: Marco Mastroddi <https://www.marcomastroddi.com>
+//
+//////////////////////////////////////////////////////////////////////
+
+
+#ifndef MM_SCREENSHOTTAKER_H
+#define MM_SCREENSHOTTAKER_H
+
+#include <QByteArray>
+#include <QHash>
+#include <QList>
+#include <QMutex>
+#include <QObject>
+#include <QSize>
+#include <QStringList>
+#include <QTimer>
+
+class QImage;
+class QSettings;
+class ScreenshotBackendInterface;
+
+/**
+ * @class ScreenshotTaker
+ * @brief "Screenshot" in the composer's "+" (context property `screenshotTaker`): BeeBEEP's windows hidden, one screen grabbed, a picture for the composer.
+ *
+ * **The order of things**, each step from the 5.x's lessons: every window
+ * hidden; **the hiding waited for** (until the backend says they are off
+ * the screen, at most maxWaitMsecs, then settleMsecs more for a
+ * compositor's fade) before the grab; the screen chosen on purpose -- the
+ * one BeeBEEP's window is on unless the user picked another, never "the
+ * primary"; the windows shown again whatever happened; a picture at the
+ * screen's native resolution, never scaled down. **busy** while it grabs:
+ * the entry is disabled meanwhile. **Desktop only** (available): a
+ * phone's own screenshot already does it.
+ *
+ * **Another program's window** (takeWindow(), one ScreenshotSourceModel
+ * listed): **nothing is hidden for it** -- the platform grabs the window
+ * itself, whatever covers it -- and the picture is saved the same way.
+ *
+ * **The picture**, named "Screenshot <date> <time>" -- the name the
+ * receiver sees: **kept** in Pictures/BeeBEEP (picturesFolder()) as a PNG
+ * while keepInPictures is on, the default -- the person's own file, where
+ * the system keeps its screenshots too, sent from there as any file, and
+ * what a click on the sent one opens later (taken()). **Otherwise never on
+ * disk**: a lossless WebP (".webp", quality 100: the same pixels, a
+ * screen of text three to five times smaller than its PNG) is held in
+ * memory under a token (held()), shown in the
+ * composer's strip through `image://staged/<token>` (heldImage()), sent
+ * from its bytes into the vault (takeHeld()), or let go by discard(). The
+ * same when the Pictures folder cannot be made. **Bounded**: at most
+ * c_maxHeld at once (full: the composer's entry disabled until one is
+ * sent or removed); the strip's clear at a chat switch discards them, and
+ * one never sent is lost at quit -- it was never on disk. Without
+ * settings (a test's taker) keepInPictures is off and stays off.
+ *
+ * **Deliberately encoded on the thread pool**: a lossless WebP of a 4K
+ * screen takes a fifth of a second on a fast PC, its PNG a tenth, more on a
+ * slow one, never the interface's to wait for. busy ends with the grab, so
+ * the next picture may be taken while one is encoded; one being encoded for
+ * memory counts as held for full, and taken() and held() come in the order
+ * the pictures were taken. A Pictures file's name is reserved at once, an
+ * empty file, so two quick ones never take the same; one that cannot be
+ * written is removed and said, as failed(). Where no
+ * WebP writer is found (a Qt without its imageformats plugin) the picture
+ * is held as a PNG, one warning: a screenshot never fails over a plugin.
+ */
+class ScreenshotTaker : public QObject
+{
+  Q_OBJECT
+  Q_PROPERTY( bool available READ isAvailable CONSTANT )
+  Q_PROPERTY( bool busy READ isBusy NOTIFY busyChanged )
+  Q_PROPERTY( QStringList screens READ screens NOTIFY screensChanged )
+  Q_PROPERTY( int currentScreen READ currentScreen NOTIFY screensChanged )
+  Q_PROPERTY( bool keepInPictures READ keepsInPictures WRITE setKeepInPictures NOTIFY keepInPicturesChanged )
+  Q_PROPERTY( bool full READ isFull NOTIFY heldChanged )
+  Q_PROPERTY( QString picturesFolder READ picturesFolderForDisplay NOTIFY picturesFolderChanged )
+public:
+  /** @brief How often the hiding is checked. */
+  static constexpr int c_defaultPollMsecs = 30;
+  /** @brief How long after the windows are gone the grab still waits: a compositor fades them out. */
+  static constexpr int c_defaultSettleMsecs = 200;
+  /** @brief How long the hiding is waited for at most, gone or not. */
+  static constexpr int c_defaultMaxWaitMsecs = 1500;
+  /** @brief The most pictures held in memory at once, those being encoded among them: ten screens of WebP, a few megabytes at most. */
+  static constexpr int c_maxHeld = 10;
+
+  /**
+   * @param backend The platform's screens and windows; not owned, must outlive this.
+   * @param settings Where keepInPictures is kept (`[Screenshot] KeepInPictures`); nullptr: off, every picture held in memory.
+   * @param parent Owner; null for a parentless object.
+   */
+  explicit ScreenshotTaker( ScreenshotBackendInterface& backend, QSettings* settings = nullptr, QObject* parent = nullptr );
+
+  [[nodiscard]] bool isAvailable() const noexcept;
+  [[nodiscard]] bool isBusy() const noexcept { return m_busy; }
+  [[nodiscard]] QStringList screens() const;
+  [[nodiscard]] int currentScreen() const;
+
+  /** @brief Takes one picture of screen_index (-1: the screen BeeBEEP's window is on); taken() or failed() follows. Nothing while busy. */
+  Q_INVOKABLE void take( int screen_index = -1 );
+  /** @brief Takes one picture of another program's window, an id ScreenshotSourceModel listed: nothing hidden, the window grabbed itself; taken() or failed() follows. */
+  Q_INVOKABLE void takeWindow( const QString& window_id );
+  /** @brief Lets go a picture the user gave up: a held one by its token, or a file of the Pictures folder this taker wrote. */
+  Q_INVOKABLE void discard( const QString& path_or_token );
+
+  /** @brief A held picture's name, "Screenshot <date> <time>.webp" (".png" where no WebP writer is found); empty for no such token. */
+  [[nodiscard]] Q_INVOKABLE QString heldName( const QString& token ) const;
+  /** @brief A held picture's bytes, let go here: what is sent. Empty for no such token. */
+  [[nodiscard]] QByteArray takeHeld( const QString& token );
+  /** @brief A held picture, decoded and scaled within requested (an invalid size: as it is); a null image for no such token. Any thread: the strip's image provider. */
+  [[nodiscard]] QImage heldImage( const QString& token, const QSize& requested ) const;
+  /** @brief c_maxHeld pictures are held or being encoded: no more is taken until one goes. */
+  [[nodiscard]] bool isFull() const;
+
+  /** @brief The test seam: the hiding's check, the settling and the most waited. */
+  void setTimings( int poll_msecs, int settle_msecs, int max_wait_msecs );
+  /** @brief Whether a picture is kept in picturesFolder() rather than held in memory: `[Screenshot] KeepInPictures`, true unless set; false without settings. */
+  [[nodiscard]] bool keepsInPictures() const;
+  void setKeepInPictures( bool keep );
+  /** @brief The system's Pictures folder and BeeBEEP under it; empty where the system names none. */
+  [[nodiscard]] static QString defaultPicturesFolder();
+  [[nodiscard]] const QString& picturesFolder() const noexcept { return m_picturesFolder; }
+  /** @brief picturesFolder() as the person reads it, with the platform's own separators. */
+  [[nodiscard]] QString picturesFolderForDisplay() const;
+  /** @brief The test seam: the folder a kept picture goes to. */
+  void setPicturesFolder( const QString& folder );
+  /** @brief The test seam: the format a held picture is written in ("webp"); one no writer knows stands for a Qt without the WebP plugin. */
+  void setHeldFormatForTest( const QByteArray& format ) { m_heldFormat = format; }
+
+signals:
+  void busyChanged();
+  void screensChanged();
+  void keepInPicturesChanged();
+  void picturesFolderChanged();
+  /** @brief The picture is the file at path, kept in the Pictures folder: a PNG of size pixels. */
+  void taken( const QString& path, const QSize& size );
+  /** @brief The picture is held in memory under token, named name: a lossless WebP (or a PNG) of size pixels. In the order the pictures were taken. */
+  void held( const QString& token, const QString& name, const QSize& size );
+  /** @brief A picture was held or let go: full may have changed. */
+  void heldChanged();
+  /** @brief No picture: what the user reads. */
+  void failed( const QString& reason );
+
+private:
+  void onPoll();
+  void grabNow();
+  /** @brief Reserves the next "Screenshot <date>.png" in the Pictures folder, or a token in memory, and has picture written or encoded on the pool; or says failure. what names it in the log. */
+  void save( const QImage& picture, const QString& error, const QString& what, const QString& failure );
+  void finish();
+
+  /** A picture's bytes for memory and the extension of their format. */
+  struct Encoded
+  {
+    QByteArray bytes;  ///< Empty for a picture written to the Pictures folder.
+    QString extension; ///< ".webp" or ".png".
+    bool ok = false;
+  };
+
+  /** @brief picture in format at its best lossless quality, else as a PNG with one warning; empty bytes when neither could be written. Any thread. */
+  [[nodiscard]] static Encoded encode( const QImage& picture, const QByteArray& format );
+  /** @brief picture as a PNG into path, the name save() reserved; ok when written whole. Any thread. */
+  [[nodiscard]] static Encoded writePng( const QImage& picture, const QString& path );
+  /** @brief token's encode ended: hands over, in the order taken, every picture whose encode ended and none before it still running. */
+  void onEncoded( const QString& token, const Encoded& encoded );
+
+  /** A picture held in memory, never on disk. */
+  struct Held
+  {
+    QString name;
+    QByteArray bytes;
+  };
+
+  /** A picture being encoded on the pool, in m_encoding in the order taken: held in memory, or written to the Pictures folder. */
+  struct Encoding
+  {
+    QString token;
+    QString name;      ///< Without its extension: the format decides it.
+    QString path;      ///< The Pictures folder's file reserved for it; empty for one held in memory.
+    QSize size;
+    QString what;      ///< For the log.
+    QString failure;   ///< What the user reads if it cannot be written.
+    bool ended = false;
+    Encoded encoded;
+  };
+
+  ScreenshotBackendInterface& m_backend;
+  QSettings* mp_settings = nullptr;
+  mutable QMutex m_heldMutex;  ///< m_held is read by the image provider on its own thread.
+  QHash<QString, Held> m_held; ///< By token, in memory only.
+  QList<Encoding> m_encoding;  ///< Interface thread only; the ones held in memory counted as held by isFull().
+  QByteArray m_heldFormat = QByteArrayLiteral( "webp" );
+  QString m_picturesFolder;
+  bool m_busy = false;
+  int m_screen = 0;
+  int m_pollMsecs = c_defaultPollMsecs;
+  int m_settleMsecs = c_defaultSettleMsecs;
+  int m_maxWaitMsecs = c_defaultMaxWaitMsecs;
+  int m_waitedMsecs = 0;
+  QTimer m_pollTimer;
+};
+
+#endif // MM_SCREENSHOTTAKER_H

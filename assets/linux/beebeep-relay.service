@@ -1,0 +1,83 @@
+# ######################################################################
+#
+# BeeBEEP
+#
+# Peer-to-peer (P2P) secure messenger for mobile and desktop platforms.
+#
+# Copyright (C) 2010-2026 Marco Mastroddi
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License version 3 as
+# published by the Free Software Foundation.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# General Public License for more details. You should have received a
+# copy of it along with this program (LICENSE); if not, see
+# <https://www.gnu.org/licenses/>.
+#
+# Author: Marco Mastroddi <https://www.marcomastroddi.com>
+#
+# ######################################################################
+#
+# beebeep-relay as a system service.
+# Installed by the deb, NOT enabled: the administrator first writes the
+# master secret, then enables it --
+#
+#   install -d -m 0700 /etc/beebeep-relay
+#   head -c 32 /dev/urandom | base64 > /etc/beebeep-relay/master-secret
+#   chmod 0600 /etc/beebeep-relay/master-secret
+#   systemctl enable --now beebeep-relay
+#
+# (or a systemd-creds blob sealed to the TPM: LoadCredentialEncrypted=).
+# Options for this node (--display-name, --network-password-file, --param)
+# go in a drop-in: systemctl edit beebeep-relay.
+
+[Unit]
+Description=BeeBEEP relay node
+Documentation=https://www.beebeep.net
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Its own user, made and unmade by systemd: nothing for the package to
+# create or remove. StateDirectory= keeps its data across restarts in
+# /var/lib/beebeep-relay, owned by that user.
+DynamicUser=yes
+StateDirectory=beebeep-relay
+StateDirectoryMode=0700
+# The master secret that unlocks beebeep.secrets:
+# read by systemd as root, handed to the service in its own credentials
+# directory, never readable from the data folder.
+LoadCredential=master-secret:/etc/beebeep-relay/master-secret
+ExecStart=/usr/bin/beebeep-relay --data-folder=${STATE_DIRECTORY} --secret-file=${CREDENTIALS_DIRECTORY}/master-secret
+Restart=on-failure
+RestartSec=5
+
+# Hardening the relay tolerates. It still reaches the system bus, for
+# logind's suspend and resume (without one it logs a warning and carries
+# on); it writes nothing outside its state directory.
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

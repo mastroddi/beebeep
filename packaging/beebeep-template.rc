@@ -1,0 +1,411 @@
+; BeeBEEP -- the administrator's policy file, a template.
+;
+; Copy this file as beebeep.rc to the place BeeBEEP reads it, then remove
+; the ";" before each option you set. Never edit this template in place:
+; an update of BeeBEEP replaces it.
+;
+;   Windows  beebeep.rc beside beebeep.exe, in the program folder
+;   Linux    /etc/beebeep/beebeep.rc (or beebeep.rc beside the beebeep program)
+;   macOS    /Library/Application Support/BeeBEEP/beebeep.rc
+;
+; An option set here is the installation's: the user cannot change it.
+; An option left out keeps the default shown. The log lists, at every
+; start, each option of this file and whether it is used.
+
+[Policy]
+; The file's format. Leave it as it is: it says this is not a BeeBEEP 5.x file.
+Version=1
+
+[DataFolder]
+; The data folder of every user, locked. {account} is the user's account name.
+;Path=\\server\beebeep\{account}
+
+[HostsFile]
+; true: the user's own beehosts.ini is not read, only the one beside this file.
+;IgnoreUserFile=false
+; true: links only with the computers the beehosts.ini beside this file lists.
+;AcceptOnlyFromListed=false
+; true: nothing is broadcast; the listed computers are reached directly.
+;AnnounceOnlyToListed=false
+
+[Network]
+; false: BeeBEEP looks for other computers on its own network only.
+;SearchBeyondOwnNetwork=true
+; The weakest network password allowed: medium or strong. Not set: any.
+;MinimumPasswordProtection=strong
+; false: no notice that a computer here uses another network password.
+;OtherPasswordNotice=true
+
+[Circles]
+; The circles of every user, locked; empty: no circles. Not set: the user's own.
+;Names=Doctors, Nurses
+; true: circles count on every network, public ones too, where anyone can read their names; locked.
+; Not set: the user's own choice (off unless chosen).
+;OnEveryNetwork=false
+
+[PublicAnnouncements]
+; Over Bluetooth. false: the BEEPs of people nearby who are not contacts are not received; locked.
+; Not set: the user's own choice (on unless chosen).
+;HearPeopleNearby=false
+; true: businesses' announcements are shown in BEEP and passed on; locked. Not set: the user's own choice (off unless chosen).
+;ShowBusinesses=true
+; false: a stranger's call for help is not received. Not set: always received.
+;HearSos=true
+
+[Security]
+; true: what is deleted is overwritten in BeeBEEP's databases, not only removed; false: removed only; locked.
+; Not set: the user's own choice (on unless chosen).
+;AlwaysDeleteSecurely=false
+
+[FileTransfer]
+; The only file types that may be sent and received. Not set or empty: every file.
+; Written "*.jpg, *.pdf" or "jpg, pdf"; *. allows the files without an extension.
+;AllowedExtensions=*.jpg, *.pdf, *.
+
+[Plugins]
+; false: no plugin and no Mini App runs.
+;Enabled=true
+; Categories turned off: game, utility, communication (voice calls and screen sharing).
+;DisabledCategories=game
+; false: no plugin may capture the screen.
+;AllowScreenCapture=true
+; true: plugins without BeeBEEP's signature may run.
+;AllowUnsigned=false
+; true: a plugin may start a program outside BeeBEEP.
+;AllowExternal=false
+; true: a plugin in the user's data folder is preferred to the installed one.
+;DataFolderFirst=false
+
+; The plugin host's numbers (the settings reference, [Plugins]):
+;boundedRetryMsecs=1000
+;durableResendMsecs=30000
+;correspondenceInviteExpirySecs=604800
+;liveInviteExpirySecs=30
+;ringingInviteExpirySecs=30
+;maxPendingInvitesPerPlugin=5
+;maxPendingInvitesFromContact=3
+;endedSessionKeepDays=7
+;liveChannelPort=6475
+;liveChannelProbeSecs=3
+;liveChannelProbeIntervalMsecs=250
+;liveChannelKeepaliveMsecs=1000
+;liveChannelReprobeSecs=10
+;liveChannelReplayWindow=128
+;liveChannelLongGapMsecs=2000
+;liveChannelForceTcp=0
+;bridgeTokenSecs=60
+;bridgeTcpPort=0
+;bridgeMaxLineBytes=65536
+;bridgeMaxBufferedBytes=1048576
+;bridgeAuthTimeoutSecs=10
+;bridgeMaxPendingConnections=8
+;bridgeBacklogMax=256
+;ackDelayMsecs=100
+;liveHostGoneSecs=20
+;miniAppPort=0
+;miniAppResumeSecs=120
+;miniAppReconnectSecs=120
+;miniAppOpenInBrowser=0
+;miniAppLaunchFileSecs=30
+;bundleMaxBytes=16777216
+
+; A plugin's own options go in a section of its own, [Plugins/<id>]:
+;[Plugins/net.beebeep.call]
+
+[Messages]
+; How long after writing it a message may be edited, in seconds; 0: never.
+;messageEditWindowSecs=900
+; How long after writing it a message may be deleted for everyone, in seconds; 0: never.
+;messageDeleteWindowSecs=86400
+
+[Updates]
+; off: BeeBEEP never checks for a newer version.
+;Check=notify
+; Where the check reads, an https address (a mirror of the signed file).
+;Source=https://www.beebeep.net/updates/latest.json
+
+[Catalogue]
+; off: the Mini Apps catalogue is never read.
+;Fetch=on
+; Where the catalogue is read, an https folder (a mirror of the signed files).
+;Source=https://www.beebeep.net/apps/
+
+[CrashReport]
+; off: no notice after a run that did not end; the report is still made.
+;Notice=on
+
+[Window]
+; The first start's "Start at login" switch. Not set: BeeBEEP's own default.
+;StartAtLogin=true
+
+; ---------------------------------------------------------------------------
+; The numbers. Each is also a name --param and the console's set_parameter
+; take; set here, it is the installation's and the console cannot change it.
+; A number marked a Debug build's in the settings reference is refused by a
+; released BeeBEEP.
+
+[Scaling]
+; The tunable numbers of the network, the database and the checks (the settings reference, [Scaling]).
+;gossipDigestIntervalTicks=300
+;gossipDigestsPerTick=4
+;gossipQuietMsecs=2000
+;gossipMaxMismatchWaitMsecs=30000
+;gossipMaxRequestsPerTick=4
+;gossipMinMsecsBetweenRequests=30000
+;gossipMinMsecsBetweenListAnswers=10000
+;gossipBootstrapRequests=2
+;gossipUnreachedHeardGraceMsecs=5000
+;gossipIdentityCardRequestMsecs=30000
+;gossipHintsMax=16384
+;cardRowsPerNeighbour=4096
+;placeholderSweepActiveDays=30
+;relayReplayWindowEnvelopes=64
+;relayNeighbourEnvelopesPerTick=80
+;relayNeighbourEnvelopeBurst=160
+;relayNeighbourBytesPerTick=4194304
+;relayNeighbourByteBurst=16777216
+;relayOriginEnvelopesPerTick=20
+;relayOriginEnvelopeBurst=40
+;relayOriginBytesPerTick=1048576
+;relayOriginByteBurst=4194304
+;relayRateLimitedRetriesInARow=3
+;relayTrackedEnvelopesMax=1024
+;keepalivePingIdleMsecs=5000
+;keepalivePingRetryMsecs=7000
+;keepaliveDeadSilenceMsecs=21000
+;keepaliveProbeSilenceMsecs=2000
+; connectTimeoutMsecs: 5000; 7000 on Windows, where a refused connect takes about 4 s.
+;connectTimeoutMsecs=5000
+;keepaliveCalleePingIdleMsecs=7000
+;keepaliveBudgetPacketsPerSecond=25
+;connectionBudget=100
+;keepaliveMaxAdoptedIntervalMsecs=60000
+;keepaliveHeardPingIdleMsecs=60000
+;witnessCount=2
+;witnessTimeoutMsecs=2000
+;witnessSecondRoundSize=5
+;witnessRecentReadMsecs=30000
+;witnessLateTickMsecs=3000
+;hintConfirmMsecs=2000
+;hintMaxRecipients=20
+;hintJitterMsecs=2000
+;hintRecentReadMsecs=2000
+;hintSenderIntervalMsecs=10000
+;hintMaxPending=32
+;linkWriteHighWaterBytes=131072
+;linkKernelUnsentLowatBytes=32768
+;linkMediaBytesPerBulkFrame=262144
+;linkQueueMaxBytes=33554432
+;helloRefusalWindowMsecs=600000
+;helloRefusalWarnCount=10
+;helloRefusalDelayMsecs=5000
+;helloRefusalMaxHosts=1024
+;otherPasswordConfirmMsecs=5000
+;otherPasswordWindowMsecs=600000
+;otherPasswordMaxHosts=256
+;localNetworkRefusedRounds=3
+;localNetworkRefusedMsecs=10000
+;pendingBytesBeforeIdentityMax=4194304
+;inboundNotReadyMax=64
+;circlesHoldWaitMsecs=5000
+;circlesHoldBytesPerPeer=1048576
+;circlesHoldBytesTotal=16777216
+;closeLingerMsecs=2000
+;closeLingerMaxPerHost=4
+;closeLingerMax=64
+;clearLinksAllowed=0
+;outboxMaxUsersDrainedPerTick=5
+;outboxMaxRelayedFreshSendsPerTick=10
+;relayHeldEnvelopesMax=32
+;relayHeldEnvelopesPerOrigin=4
+;relayHeldEnvelopesPerNeighbour=8
+;relayHeldEnvelopeBytes=16777216
+;relayHeldEnvelopeBytesPerNeighbour=4194304
+;relayHeldEnvelopeMsecs=5000
+;relayIdentityRequestMsecs=30000
+;fileTransferStallMsecs=30000
+;fileTransferStallMaxMsecs=240000
+;fileTransferStallAsksMax=24
+;effortLevel=Normal
+;dialBurst=100
+;newcomerDialBurst=50
+;newcomerDialsPerSecond=5
+;newcomerDialsInFlightMax=50
+;copyHeardDialsMax=4
+;networkKeysRetryMsecs=30000
+;dialRefillPerSecond=10
+;dialMaxInFlight=150
+;dialQueueMaxEntries=1000
+;dialQueueEntryMaxAgeMsecs=60000
+;dialBusyRetryMinMsecs=1000
+;dialBusyRetryMaxMsecs=5000
+;dialBackoffFirstMsecs=30000
+;dialBackoffCapMsecs=600000
+;dialOnDemandMinIntervalMsecs=30000
+;dialAddressStateMaxEntries=4096
+;dialAddressStateMaxAgeMsecs=3600000
+;prefixFilteredAfterTimeouts=3
+;prefixFilteredProbeMsecs=1800000
+;prefixMemoryMaxEntries=1024
+;prefixMemoryMaxAgeMsecs=7200000
+;discoveryJitterAbovePeers=100
+;discoveryJitterHandshakesPerSecond=20
+;discoveryJitterPeakWindowMsecs=60000
+;knownAddressNetworksPerUserMax=4
+;knownAddressMaxAgeDays=30
+;knownAddressDialWaitMsecs=2000
+;legacyDiscoveryDialsInFlightMax=20
+;legacyPasswordRefusedRedialMsecs=60000
+;announcePeriodMinMsecs=10000
+;announceDomainBudgetPerSecond=10
+;announceRenewalJitterMinPercent=80
+;announceValidityFactor=3
+;announceStartSecondMsecs=1000
+;announceStartThirdMsecs=3000
+;announceImmediateCooldownMsecs=8000
+;announceByeRepeatMsecs=150
+;announceBootstrapPeersPerSecond=100
+;announceUnreachedAnswerSecs=60
+;announceUnreachedAnswerMaxSecs=3600
+;announceMaxNewPeerVerifiesPerTick=200
+;announceValidityMinSecs=30
+;announceValidityMaxSecs=900
+;announceUnicastBurst=10
+;announceUnicastPerSecond=10
+;announceUnicastStartJitterMsecs=5000
+;announceSavedAddressesMax=128
+;announceSubnetLinesMaxNetworks=16
+;announceOwnSubnetRadius=1
+;announceSearchMediumNetworks=4
+;announceSearchFarNetworks=16
+;announceOwnSubnetRunAnswerWaitMsecs=5000
+;leaseWirelessStretchPercent=133
+;bonjourRetryFirstMsecs=2000
+;bonjourRetryMaxMsecs=60000
+;bonjourDeniedRetryMsecs=3000
+;bluetoothSearchMsecs=30000
+;defaultChatMaxOnlineUsers=100
+;defaultChatResumeOnlineUsers=80
+;defaultChatPeakWindowMsecs=60000
+;defaultChatCopyDeadlineMsecs=30000
+;defaultChatPaceBurst=3
+;defaultChatPaceIntervalMsecs=2000
+;defaultChatLegacyPaceBurst=6
+;defaultChatLegacyPaceIntervalMsecs=1000
+;strangerChatPacePerMinute=30
+;strangerChatPaceBurst=60
+;compactReassemblyMsecs=600000
+;compactReassemblyGroups=32
+;bluetoothBeaconRotateSecs=900
+;bluetoothNearbyLeaseSecs=30
+;bluetoothScanOnMsecs=5000
+;bluetoothScanOffMsecs=10000
+;bluetoothScanBusyLinks=2
+;bluetoothScanTrafficSecs=10
+;bluetoothScanPowerSavePercent=33
+;bluetoothMaxLinks=6
+;bluetoothMeshLinks=4
+;bluetoothRssiGateDbm=-90
+;bluetoothReadIntervalMsecs=500
+;bluetoothReadTimeoutMsecs=8000
+;bluetoothReadVerdictHoldMsecs=1000
+;bluetoothRidesSharedLinks=1
+;bluetoothReadQueue=100
+;bluetoothBeaconMapEntries=1000
+;bluetoothIdleLinkSecs=60
+;bluetoothWriteWithResponse=0
+;bluetoothWriteTimeoutMsecs=3500
+;bluetoothAdapterPollMsecs=3000
+;bluetoothAdapterAbsentPollSecs=60
+;bluetoothStalledFrameSecs=10
+;bluetoothScanSilenceSecs=60
+;lanFromBluetoothRetrySecs=600
+;bluetoothPhotoLongestSide=1080
+;bluetoothPhotoSmallestSide=800
+;bluetoothPhotoTargetBytes=150000
+;voiceNoteBluetoothBitrateBps=16000
+;meshHopLimit=7
+;meshPresenceHopLimit=3
+;meshSeenEntries=1000
+;meshSeenSecs=300
+;meshRelayJitterMinMsecs=10
+;meshRelayJitterMaxMsecs=220
+;meshEphemeralJitterMaxMsecs=40
+;meshStoreBytes=11648
+;meshStoreSecs=1800
+;meshStoreLinkPercent=50
+;meshPublicStoreBytes=12168
+;meshPublicPushPercent=25
+;meshSquareHistoryBeeps=10
+;meshLinkBytesBurst=17472
+;meshLinkBytesPerSec=364
+;meshLinkSealedReservePercent=10
+;meshLinkHistoryFloorPercent=50
+;meshPendingLinkRelays=16
+;meshPublicBeepHopLimit=3
+;meshSosHopLimit=7
+;meshPublicHopLimit=1
+;meshPublicLinkSharePercent=25
+;publicFreshnessSecs=900
+;publicAnnouncementBurst=2
+;publicAnnouncementRefillSecs=300
+;publicAnnouncementSenders=256
+;publicFutureSlackSecs=120
+;publicNotifyMaxAgeSecs=60
+;meshUrgentLinkRelays=4
+;meshPresenceSecs=60
+;meshPresenceValiditySecs=180
+;meshPresenceValidityMaxSecs=3600
+;meshAckDelayMsecs=2000
+;meshAckMaxIds=32
+;meshOutboxSecs=86400
+;meshOutboxAttempts=8
+;meshBeepBurst=3
+;meshBeepRefillSecs=20
+;backgroundWakeIntervalMsecs=600000
+;backgroundWakeProbeMsecs=4000
+;backgroundWakeHoldMsecs=12000
+;updateCheckStartDelaySecs=120
+;updateCheckPeriodHours=24
+;queuedCopyMaxActiveDays=30
+;databaseBatchWrites=1
+;databaseBatchMaxWrites=500
+;databaseSynchronousNormal=0
+;databaseSlowTaskLogMsecs=1000
+;deleteLogMsecs=100
+
+[Groups]
+; Group membership by invitation (the settings reference, [Groups]).
+;invitationExpirySecs=2592000
+;groupAutoAddMaxMembers=100
+;aspectStampFutureYears=10
+
+[Networks]
+; The joined networks' classification (the settings reference, [Networks]).
+;networkIdentificationHoldSecs=20
+;vpnCirclesPrivate=1
+
+[ConnectionTest]
+; How long a connection test waits (the settings reference, [ConnectionTest]).
+;connectionTestDeadlineMsecs=30000
+;connectionTestReplyMsecs=12000
+;connectionTestWayBackMsecs=5000
+;connectionTestWayBackBurst=3
+;connectionTestWayBackPerTick=1
+
+[Console]
+; The console's numbers (the settings reference, [Console]).
+;consoleFarewellBudgetMsecs=300
+;consoleGuiTimeoutMsecs=5000
+
+[Diagnostics]
+; BeeBEEP's own health checks (the settings reference, [Diagnostics]).
+;guiStallProbeMsecs=500
+;guiStallWarnMsecs=1000
+;uiPublishMaxDelayMsecs=50
+;suspendByeBudgetMsecs=300
+;sessionEndBudgetMsecs=2000
+;corePauseBudgetMsecs=500
+;coreStartupBudgetMsecs=15000
+;coreShutdownBudgetMsecs=10000
+;uiSilenceMsecs=1000

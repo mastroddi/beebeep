@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  beebeep-relay as a macOS system service (a launchd daemon), the
+  counterpart of the Linux package's systemd unit. Not installed by
+  anything: the administrator copies the relay's folder, writes the master
+  secret, then loads this file --
+
+    sudo ditto beebeep-relay-<version>-macos-<arch> /usr/local/beebeep-relay
+    sudo install -d -m 0700 -o <user> /usr/local/var/beebeep-relay /usr/local/etc/beebeep-relay
+    head -c 32 /dev/urandom | base64 | sudo tee /usr/local/etc/beebeep-relay/master-secret > /dev/null
+    sudo chown <user> /usr/local/etc/beebeep-relay/master-secret
+    sudo chmod 0600 /usr/local/etc/beebeep-relay/master-secret
+    sudo cp net.beebeep.relay.plist /Library/LaunchDaemons/
+    sudo launchctl bootstrap system /Library/LaunchDaemons/net.beebeep.relay.plist
+
+  <user> is the account the relay runs as (UserName below): a standard
+  user of this Mac, never root. Options for this node (display name,
+  network password file, parameters) are more ProgramArguments strings.
+  "sudo launchctl bootout system/net.beebeep.relay" stops it.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>net.beebeep.relay</string>
+    <key>UserName</key>
+    <string>REPLACE-WITH-THE-USER</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/beebeep-relay/beebeep-relay</string>
+        <string>--data-folder=/usr/local/var/beebeep-relay</string>
+        <string>--secret-file=/usr/local/etc/beebeep-relay/master-secret</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    <key>ThrottleInterval</key>
+    <integer>5</integer>
+    <key>Umask</key>
+    <integer>63</integer>
+    <key>StandardErrorPath</key>
+    <string>/usr/local/var/beebeep-relay/beebeep-relay.log</string>
+</dict>
+</plist>

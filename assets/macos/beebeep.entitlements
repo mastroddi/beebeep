@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!--
+  The hardened runtime's exceptions for the Developer ID build
+  (scripts/deploy_macos.sh signs the bundle with this file). Only what
+  BeeBEEP uses: the microphone, for voice messages and calls. Library
+  validation stays on: every library in the bundle, BeeBEEP's plugins
+  included, is signed with the same team's certificate. Not the Mac App
+  Store's file: that build is sandboxed and needs its own.
+-->
+<dict>
+    <key>com.apple.security.device.audio-input</key>
+    <true/>
+</dict>
+</plist>

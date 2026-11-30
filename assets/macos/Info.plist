@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Application Identification -->
+    <key>CFBundleExecutable</key>
+    <string>beebeep</string>
+    <key>CFBundleIdentifier</key>
+    <string>@BEEBEEP_APPLE_BUNDLE_IDENTIFIER@</string>
+    <key>CFBundleName</key>
+    <string>BeeBEEP</string>
+    <key>CFBundleDisplayName</key>
+    <string>BeeBEEP</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleSignature</key>
+    <string>????</string>
+
+    <!-- Localization: English is the source language; the list is the shipped
+         translations (CMakeLists.txt's BEEBEEP_TRANSLATION_CODES, in Apple's
+         spelling, filled in by cmake/BeebeepAppleLocalizations.cmake), which is
+         what the system's per-app language picker offers. Every *UsageDescription
+         below is the English of src/app/AppleUsageDescriptions.h, filled in by the
+         same build step; each language's <language>.lproj/InfoPlist.strings,
+         written from its translation file, translates it. -->
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+@BEEBEEP_APPLE_LOCALIZATIONS@
+    </array>
+
+    <!-- Version Settings -->
+    <key>CFBundleShortVersionString</key>
+    <string>@BEEBEEP_VERSION@</string>
+    <key>CFBundleVersion</key>
+    <string>@BEEBEEP_APPLE_BUILD_NUMBER@</string>
+
+    <!-- UI & Display -->
+    <key>CFBundleIconFile</key>
+    <string>beebeep.icns</string>
+    <key>CFBundleIconName</key>
+    <string>BeeBEEP</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.4</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+
+    <!-- Privacy & Permissions for P2P Discovery (Bluetooth & Local Network) -->
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>@BEEBEEP_PLIST_NSBluetoothAlwaysUsageDescription@</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>@BEEBEEP_PLIST_NSLocalNetworkUsageDescription@</string>
+    <!-- Bonjour: the service type BeeBEEP publishes and browses (BonjourDiscoverer); macOS 15+ gates it behind Local Network access -->
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_beebeep._tcp</string>
+    </array>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>@BEEBEEP_PLIST_NSMicrophoneUsageDescription@</string>
+</dict>
+</plist>
+

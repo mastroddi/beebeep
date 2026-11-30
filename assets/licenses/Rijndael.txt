@@ -1,0 +1,20 @@
+Rijndael (AES) encryption, Philip J. Erdelsky's version (September 3, 2002)
+http://www.efgh.com/software/rijndael.htm
+
+BeeBEEP's bridge to the old BeeBEEP 5.x generation carries a copy of it
+(src/legacy/vendor/Rijndael.*), taken from the BeeBEEP 5.x tree: its four
+functions and its eleven tables unchanged, the declarations moved into a
+namespace.
+
+From the author's page:
+
+Usage: Public domain; no restrictions on use.
+
+The code in this package is a modified version of an implementation
+placed in the public domain by the following persons:
+
+    Vincent Rijmen
+    Antoon Bosselaers
+    Paulo Barreto
+
+(the optimised reference implementation of Rijndael, rijndael-alg-fst.c)

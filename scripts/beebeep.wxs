@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+######################################################################
+
+BeeBEEP
+
+Peer-to-peer (P2P) secure messenger for mobile and desktop platforms.
+
+Copyright (C) 2010-2026 Marco Mastroddi
+SPDX-License-Identifier: GPL-3.0-only
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License version 3 as
+published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details. You should have received a
+copy of it along with this program (LICENSE); if not, see
+<https://www.gnu.org/licenses/>.
+
+Author: Marco Mastroddi <https://www.marcomastroddi.com>
+
+######################################################################
+
+The Windows Installer package (WiX Toolset 7), built by deploy_windows.ps1 -Msi from
+the same installer stage as beebeep.iss, for administrators who deploy an MSI (Group
+Policy, Intune, any software distribution). It defines:
+  AppVersion          the version (code/Version.txt)
+  RuntimeMinVersion   msvcp140.dll's version in the compiler's runtime: the oldest
+                      runtime BeeBEEP runs on
+  IconFile            the application's icon
+  BetaDumps           defined for a beta: Windows keeps a memory snapshot of a crashed BeeBEEP
+and the bind path "Stage": beebeep.exe and what it loads, no compiler runtime.
+
+Per machine, 64-bit, in Program Files\BeeBEEP, as the setup.exe. No page of its own:
+it runs with Windows Installer's own progress, or silently (msiexec /i ... /qn).
+  * The Microsoft C++ runtime is required, never carried: an MSI cannot run
+    vc_redist.x64.exe, and a runtime DLL in the installed folder would keep Windows
+    Update from servicing it. Missing or older, the installation stops and says so:
+    the administrator deploys vc_redist.x64.exe beside it.
+  * Windows Firewall: every rule naming [INSTALLFOLDER]beebeep.exe removed (a cancelled
+    prompt's Block pair, an older installation's), then ONE inbound allow rule
+    "BeeBEEP", group "BeeBEEP", any protocol, on the profiles FIREWALL names; the
+    uninstall removes what names that path again.
+  * A beta only: Windows' LocalDumps for beebeep.exe, a mini dump in each person's own
+    %LOCALAPPDATA%\BeeBEEP\CrashDumps, the newest 3; removed with the package.
+  * BeeBEEP 5.x is left as it is (the setup.exe's /LEGACY5=keep); while one is
+    installed the shortcut is called "BeeBEEP 6", as the setup.exe calls it.
+  * The setup.exe's installation and this package exclude each other: each one
+    stops while the other is installed, both own Program Files\BeeBEEP.
+
+Properties (msiexec /i beebeep-<version>-windows-x64.msi PROPERTY=value):
+  FIREWALL=all|private|none   all (the default): every profile, Public included;
+                              private: Domain and Private only; none: no rule
+                              written or removed. An upgrade without it keeps the
+                              choice of the installation before.
+  DESKTOPICON=1               a desktop shortcut too (none by default)
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:fw="http://wixtoolset.org/schemas/v4/wxs/firewall">
+  <!-- **Never change UpgradeCode**: every later version finds and replaces the installation by it. -->
+  <Package Name="BeeBEEP"
+           Manufacturer="Marco Mastroddi"
+           Version="$(AppVersion)"
+           UpgradeCode="{00AAC306-D1C0-44E3-9F5B-9606B08ACF67}"
+           Scope="perMachine"
+           Compressed="yes">
+    <SummaryInformation Description="BeeBEEP $(AppVersion)" />
+
+    <!-- The previous version removed before this one is installed: Qt's plugins and QML modules
+         belong to one version, and nothing of the old ones is left behind. **The same version
+         too**: every build has a ProductCode of its own, and a rebuilt beta would otherwise be
+         installed beside the one it replaces. -->
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of BeeBEEP is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="beebeep.ico" SourceFile="$(IconFile)" />
+    <Property Id="ARPPRODUCTICON" Value="beebeep.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://www.beebeep.net" />
+    <Property Id="ARPHELPLINK" Value="https://www.beebeep.net" />
+    <!-- No page to change: what an installation does is chosen by its properties. -->
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- What the machine has. -->
+    <Property Id="RUNTIME_CURRENT">
+      <DirectorySearch Id="RuntimeFolderSearch" Path="[System64Folder]" Depth="0">
+        <FileSearch Name="msvcp140.dll" MinVersion="$(RuntimeMinVersion)" />
+      </DirectorySearch>
+    </Property>
+    <!-- The setup.exe's installation (Inno Setup, 64-bit mode: the registry's 64-bit view). -->
+    <Property Id="SETUP_INSTALLED">
+      <RegistrySearch Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\{C2E4FCBF-62C5-43D0-8723-BF01A4E0F8C5}_is1"
+                      Name="UninstallString" Type="raw" Bitness="always64" />
+    </Property>
+    <!-- BeeBEEP 5.x: its installer ran in 32-bit mode, its key is in the registry's 32-bit view. -->
+    <Property Id="LEGACY5_INSTALLED">
+      <RegistrySearch Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\{85A0D6B6-2163-425F-92E7-E0BC4CEDCE9A}_is1"
+                      Name="UninstallString" Type="raw" Bitness="always32" />
+    </Property>
+    <!-- The FIREWALL of the installation before, kept by an upgrade that names none. -->
+    <Property Id="PREVIOUS_FIREWALL">
+      <RegistrySearch Root="HKLM" Key="Software\BeeBEEP\Installer" Name="Firewall" Type="raw" Bitness="always64" />
+    </Property>
+    <Property Id="FIREWALL" Secure="yes" />
+    <Property Id="DESKTOPICON" Secure="yes" />
+
+    <SetProperty Action="SetFirewallFromPrevious" Id="FIREWALL" Value="[PREVIOUS_FIREWALL]"
+                 After="AppSearch" Sequence="both" Condition="NOT FIREWALL AND PREVIOUS_FIREWALL" />
+    <SetProperty Action="SetFirewallDefault" Id="FIREWALL" Value="all"
+                 After="SetFirewallFromPrevious" Sequence="both" Condition="NOT FIREWALL" />
+    <!-- The profiles as Windows Firewall numbers them: Domain 1, Private 2, every one 0x7FFFFFFF. -->
+    <SetProperty Action="SetFirewallProfilesAll" Id="FIREWALL_PROFILES" Value="2147483647"
+                 After="SetFirewallDefault" Sequence="both" Condition="FIREWALL = &quot;all&quot;" />
+    <SetProperty Action="SetFirewallProfilesPrivate" Id="FIREWALL_PROFILES" Value="3"
+                 After="SetFirewallProfilesAll" Sequence="both" Condition="FIREWALL = &quot;private&quot;" />
+
+    <Launch Condition="Installed OR FIREWALL = &quot;all&quot; OR FIREWALL = &quot;private&quot; OR FIREWALL = &quot;none&quot;"
+            Message="FIREWALL=[FIREWALL] is not valid: use one of all, private, none." />
+    <Launch Condition="Installed OR NOT SETUP_INSTALLED"
+            Message="BeeBEEP is installed on this computer by its setup program. Uninstall it first (Settings, Apps): your chats, settings and contacts stay where they are." />
+    <Launch Condition="Installed OR RUNTIME_CURRENT"
+            Message="BeeBEEP needs the Microsoft Visual C++ Redistributable (x64), version $(RuntimeMinVersion) or newer. Install it first (vc_redist.x64.exe, https://aka.ms/vs/17/release/vc_redist.x64.exe), then this package." />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="BeeBEEP" />
+    </StandardDirectory>
+
+    <ComponentGroup Id="Application" Directory="INSTALLFOLDER">
+      <Component Id="BeeBEEPProgram">
+        <File Id="BeeBEEPExe" Source="!(bindpath.Stage)\beebeep.exe" KeyPath="yes" />
+      </Component>
+      <Files Include="!(bindpath.Stage)\**">
+        <Exclude Files="!(bindpath.Stage)\beebeep.exe" />
+      </Files>
+    </ComponentGroup>
+
+    <!-- The choice, read again by the next upgrade (PREVIOUS_FIREWALL). **The folder removed
+         by name**: Windows Installer removes only a folder it created, and an upgrade finds
+         Program Files\BeeBEEP already there, so an uninstall after one left it empty. -->
+    <Component Id="InstallerChoices" Directory="INSTALLFOLDER">
+      <RegistryValue Root="HKLM" Key="Software\BeeBEEP\Installer" Name="Firewall" Type="string" Value="[FIREWALL]" KeyPath="yes" />
+      <RemoveFolder Id="RemoveInstallFolder" On="uninstall" />
+    </Component>
+
+    <!-- ONE rule for the program, on the profiles FIREWALL names; removed with the package. -->
+    <Component Id="FirewallRule" Directory="INSTALLFOLDER" Condition="FIREWALL = &quot;all&quot; OR FIREWALL = &quot;private&quot;">
+      <RegistryValue Root="HKLM" Key="Software\BeeBEEP\Installer" Name="FirewallRule" Type="integer" Value="1" KeyPath="yes" />
+      <fw:FirewallException Id="BeeBEEPRule" Name="BeeBEEP" Grouping="BeeBEEP"
+                            Description="BeeBEEP on the local network: discovery, chats, files. Written by its installer."
+                            Program="[#BeeBEEPExe]" Profile="[FIREWALL_PROFILES]" Scope="any" />
+    </Component>
+
+    <!-- **Deliberately netsh before the rule is written, and again at the uninstall**: it removes
+         every rule naming the program whatever its name or group: a cancelled prompt's Block
+         pair above all, which would win over the allow rule. Never with FIREWALL=none. -->
+    <SetProperty Id="RemoveFirewallRules" Sequence="execute" Before="RemoveFirewallRules"
+                 Value="&quot;[System64Folder]netsh.exe&quot; advfirewall firewall delete rule name=all program=&quot;[INSTALLFOLDER]beebeep.exe&quot;" />
+    <CustomAction Id="RemoveFirewallRules" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="RemoveFirewallRules" After="InstallInitialize"
+              Condition="(NOT REMOVE AND FIREWALL &lt;&gt; &quot;none&quot;) OR (REMOVE = &quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE)" />
+    </InstallExecuteSequence>
+
+    <!-- "Start at login" is the app's, per user: only the entry of the user who runs the uninstall can go. -->
+    <SetProperty Id="RemoveStartAtLogin" Sequence="execute" Before="RemoveStartAtLogin"
+                 Value="&quot;[System64Folder]reg.exe&quot; delete HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v &quot;BeeBEEP 6&quot; /f" />
+    <CustomAction Id="RemoveStartAtLogin" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec"
+                  Execute="deferred" Impersonate="yes" Return="ignore" />
+    <!-- And Task Manager's mark beside it (enabled or disabled), which the setup removes too. -->
+    <SetProperty Id="RemoveStartAtLoginApproved" Sequence="execute" Before="RemoveStartAtLoginApproved"
+                 Value="&quot;[System64Folder]reg.exe&quot; delete HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run /v &quot;BeeBEEP 6&quot; /f" />
+    <CustomAction Id="RemoveStartAtLoginApproved" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec"
+                  Execute="deferred" Impersonate="yes" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="RemoveStartAtLogin" After="InstallInitialize" Condition="REMOVE = &quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="RemoveStartAtLoginApproved" After="RemoveStartAtLogin" Condition="REMOVE = &quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+
+    <!-- The toast activator: Windows starts beebeep.exe with -Embedding for a toast clicked while
+         BeeBEEP is not running. The whole class's key goes with the package. -->
+    <Component Id="ToastActivator" Directory="INSTALLFOLDER">
+      <RegistryKey Root="HKLM" Key="Software\Classes\CLSID\{70B9140F-CD76-48BF-B17D-8BA0BCB09884}" ForceDeleteOnUninstall="yes">
+        <RegistryValue Key="LocalServer32" Type="string" Value="&quot;[INSTALLFOLDER]beebeep.exe&quot;" KeyPath="yes" />
+      </RegistryKey>
+    </Component>
+
+<?ifdef BetaDumps?>
+    <!-- DumpType 1 is a mini dump. **Deliberately an expandable value**: the variable is expanded for whoever crashes. -->
+    <Component Id="LocalDumps" Directory="INSTALLFOLDER">
+      <RegistryKey Root="HKLM" Key="SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\beebeep.exe" ForceDeleteOnUninstall="yes">
+        <RegistryValue Name="DumpFolder" Type="expandable" Value="%LOCALAPPDATA%\BeeBEEP\CrashDumps" KeyPath="yes" />
+        <RegistryValue Name="DumpType" Type="integer" Value="1" />
+        <RegistryValue Name="DumpCount" Type="integer" Value="3" />
+      </RegistryKey>
+    </Component>
+<?endif?>
+
+    <!-- The shortcuts carry BeeBEEP's AppUserModelID (never change it: without it Windows shows
+         none of BeeBEEP's toasts) and name the toast activator. **"BeeBEEP 6" while a 5.x is
+         installed**: 5.x's shortcuts have the plain name's paths, and its uninstaller deletes them
+         by path. One component per name and place: a shortcut's name is never a property. -->
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartShortcut" Condition="NOT LEGACY5_INSTALLED">
+        <Shortcut Id="StartShortcut" Name="BeeBEEP" Target="[INSTALLFOLDER]beebeep.exe" WorkingDirectory="INSTALLFOLDER">
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="net.beebeep.beebeep" />
+          <ShortcutProperty Key="System.AppUserModel.ToastActivatorCLSID" Value="{70B9140F-CD76-48BF-B17D-8BA0BCB09884}" />
+        </Shortcut>
+        <RegistryValue Root="HKMU" Key="Software\BeeBEEP\Installer" Name="StartShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+      <Component Id="StartShortcut6" Condition="LEGACY5_INSTALLED">
+        <Shortcut Id="StartShortcut6" Name="BeeBEEP 6" Target="[INSTALLFOLDER]beebeep.exe" WorkingDirectory="INSTALLFOLDER">
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="net.beebeep.beebeep" />
+          <ShortcutProperty Key="System.AppUserModel.ToastActivatorCLSID" Value="{70B9140F-CD76-48BF-B17D-8BA0BCB09884}" />
+        </Shortcut>
+        <RegistryValue Root="HKMU" Key="Software\BeeBEEP\Installer" Name="StartShortcut6" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Condition="DESKTOPICON = 1 AND NOT LEGACY5_INSTALLED">
+        <Shortcut Id="DesktopShortcut" Name="BeeBEEP" Target="[INSTALLFOLDER]beebeep.exe" WorkingDirectory="INSTALLFOLDER">
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="net.beebeep.beebeep" />
+          <ShortcutProperty Key="System.AppUserModel.ToastActivatorCLSID" Value="{70B9140F-CD76-48BF-B17D-8BA0BCB09884}" />
+        </Shortcut>
+        <RegistryValue Root="HKMU" Key="Software\BeeBEEP\Installer" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+      <Component Id="DesktopShortcut6" Condition="DESKTOPICON = 1 AND LEGACY5_INSTALLED">
+        <Shortcut Id="DesktopShortcut6" Name="BeeBEEP 6" Target="[INSTALLFOLDER]beebeep.exe" WorkingDirectory="INSTALLFOLDER">
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="net.beebeep.beebeep" />
+          <ShortcutProperty Key="System.AppUserModel.ToastActivatorCLSID" Value="{70B9140F-CD76-48BF-B17D-8BA0BCB09884}" />
+        </Shortcut>
+        <RegistryValue Root="HKMU" Key="Software\BeeBEEP\Installer" Name="DesktopShortcut6" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="BeeBEEP" Title="BeeBEEP" Level="1">
+      <ComponentGroupRef Id="Application" />
+      <ComponentRef Id="InstallerChoices" />
+      <ComponentRef Id="FirewallRule" />
+      <ComponentRef Id="ToastActivator" />
+<?ifdef BetaDumps?>
+      <ComponentRef Id="LocalDumps" />
+<?endif?>
+      <ComponentRef Id="StartShortcut" />
+      <ComponentRef Id="StartShortcut6" />
+      <ComponentRef Id="DesktopShortcut" />
+      <ComponentRef Id="DesktopShortcut6" />
+    </Feature>
+  </Package>
+</Wix>

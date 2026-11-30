@@ -1,0 +1,56 @@
+//////////////////////////////////////////////////////////////////////
+//
+// BeeBEEP
+//
+// Peer-to-peer (P2P) secure messenger for mobile and desktop platforms.
+//
+// Copyright (C) 2010-2026 Marco Mastroddi
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License version 3 as
+// published by the Free Software Foundation.
+//
+// This program is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+// General Public License for more details. You should have received a
+// copy of it along with this program (LICENSE); if not, see
+// <https://www.gnu.org/licenses/>.
+//
+// Author: Marco Mastroddi <https://www.marcomastroddi.com>
+//
+//////////////////////////////////////////////////////////////////////
+
+#ifndef MM_LEGACYUSERRECORD_H
+#define MM_LEGACYUSERRECORD_H
+
+#include <QDateTime>
+#include <QString>
+#include <QUuid>
+
+/**
+ * @struct LegacyUserRecord
+ * @brief What the legacy bridge knows about one user in the old generation's own terms, keyed by the native uuid.
+ *
+ * Kept by LegacyDirectory and persisted by LegacyDatabase in
+ * `beelegacy.db`, never in `beebeep.db`: the user itself is an ordinary
+ * native User there, and this is only what is legacy *about* them.
+ *
+ * The four identifying fields have the names and meaning of an old member
+ * record and of the matching HELLO sub-fields.
+ */
+struct LegacyUserRecord
+{
+  QUuid uuid;
+  QString nickname;
+  QString accountName;
+  QString domainName;
+  QString userHash;
+  bool isNewGeneration = false; ///< A user of the new client: its hash on the old wire is its uuid.
+  QDateTime lastSeenAt;         ///< Last accepted HELLO from this user; invalid when only ever listed by another peer.
+
+  [[nodiscard]] bool operator==( const LegacyUserRecord& ) const = default;
+};
+
+#endif // MM_LEGACYUSERRECORD_H

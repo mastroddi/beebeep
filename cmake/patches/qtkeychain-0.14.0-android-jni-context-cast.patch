@@ -1,0 +1,13 @@
+diff --git a/keychain_android.cpp b/keychain_android.cpp
+index 903c73e..35ba450 100644
+--- a/keychain_android.cpp
++++ b/keychain_android.cpp
+@@ -108,7 +108,7 @@ void WritePasswordJobPrivate::scheduledStart()
+             #elif QT_VERSION < QT_VERSION_CHECK(6, 4, 0)
+                 KeyPairGeneratorSpec::Builder(Context(QNativeInterface::QAndroidApplication::context())).
+             #else
+-                KeyPairGeneratorSpec::Builder(Context((jobject)QNativeInterface::QAndroidApplication::context())).
++                KeyPairGeneratorSpec::Builder(Context(QNativeInterface::QAndroidApplication::context().object<jobject>())).
+             #endif
+                 setAlias(alias).
+                 setSubject(X500Principal(QStringLiteral("CN=QtKeychain, O=Android Authority"))).

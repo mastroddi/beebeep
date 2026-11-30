@@ -1,0 +1,8 @@
+# A mini-app bundle's files are signed and hashed byte for byte: a checkout
+# keeps them exactly as committed, whatever core.autocrlf says, so a bundle
+# packed on Windows is the same as one packed elsewhere.
+sdk/bundles/** -text
+
+# A source archive made by `git archive` carries the commit it was made
+# from: GenerateVersionInfo.cmake reads it where there is no git.
+ARCHIVE_COMMIT.txt export-subst

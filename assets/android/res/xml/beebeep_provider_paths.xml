@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the file provider of AndroidManifest.xml (authority <package>.qtprovider,
+     the one Qt's Android plugin asks for) may hand to another app: Qt's own four
+     folders, as its qtprovider_paths.xml lists them, and the app's cache folder,
+     which is QStandardPaths::TempLocation on Android, where BeeBEEP writes the
+     photos it reduces and the texts it sends as files. Deliberately under a name
+     of our own: androiddeployqt drops a qtprovider_paths.xml from the package's
+     folder, Qt bundling its own copy, so the cache folder would be lost. -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <files-path name="files_path" path="/"/>
+    <external-path name="external_path" path="/"/>
+    <external-files-path name="external_files_path" path="/"/>
+    <external-cache-path name="external_cache_path" path="/"/>
+    <cache-path name="cache_path" path="/"/>
+</paths>

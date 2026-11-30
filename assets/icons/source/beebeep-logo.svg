@@ -1,0 +1,131 @@
+<!-- BeeBEEP logo, the hand-made source of every logo SVG in assets/icons/. Run scripts/generate_logo_svgs.py after editing it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Head Radial Gradient -->
+    <radialGradient id="headGrad" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#FFEBB0"/>
+      <stop offset="25%" stop-color="#F9C650"/>
+      <stop offset="65%" stop-color="#E9A21C"/>
+      <stop offset="90%" stop-color="#C57A0C"/>
+      <stop offset="100%" stop-color="#9A5406"/>
+    </radialGradient>
+
+    <!-- Body Radial Gradient -->
+    <radialGradient id="bodyGrad" cx="38%" cy="28%" r="68%">
+      <stop offset="0%" stop-color="#FFE7A6"/>
+      <stop offset="25%" stop-color="#F6BF48"/>
+      <stop offset="60%" stop-color="#E29A18"/>
+      <stop offset="85%" stop-color="#B8710C"/>
+      <stop offset="100%" stop-color="#7E4205"/>
+    </radialGradient>
+
+    <!-- Stripe Color Gradient -->
+    <linearGradient id="stripeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8A5A2B"/>
+      <stop offset="40%" stop-color="#6E4219"/>
+      <stop offset="85%" stop-color="#4E2C0E"/>
+      <stop offset="100%" stop-color="#3A1F08"/>
+    </linearGradient>
+
+    <!-- Eye Gradient -->
+    <radialGradient id="eyeGrad" cx="30%" cy="25%" r="70%">
+      <stop offset="0%" stop-color="#616161"/>
+      <stop offset="35%" stop-color="#212121"/>
+      <stop offset="80%" stop-color="#0D0D0D"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+
+    <!-- Back Wing Glossy Glass Gradient -->
+    <radialGradient id="wingBackGrad" cx="35%" cy="25%" r="75%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.90"/>
+      <stop offset="20%" stop-color="#ECEFF1" stop-opacity="0.75"/>
+      <stop offset="55%" stop-color="#78909C" stop-opacity="0.65"/>
+      <stop offset="85%" stop-color="#37474F" stop-opacity="0.80"/>
+      <stop offset="100%" stop-color="#212121" stop-opacity="0.92"/>
+    </radialGradient>
+
+    <!-- Main Front Wing Glossy Glass Gradient -->
+    <radialGradient id="wingFrontGrad" cx="32%" cy="22%" r="78%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="22%" stop-color="#E0F7FA" stop-opacity="0.80"/>
+      <stop offset="55%" stop-color="#90A4AE" stop-opacity="0.65"/>
+      <stop offset="88%" stop-color="#455A64" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#1C313A" stop-opacity="0.95"/>
+    </radialGradient>
+
+    <!-- Small Bubble Wing Gradient -->
+    <radialGradient id="wingBubbleGrad" cx="35%" cy="25%" r="75%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.90"/>
+      <stop offset="30%" stop-color="#CFD8DC" stop-opacity="0.70"/>
+      <stop offset="75%" stop-color="#607D8B" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#263238" stop-opacity="0.90"/>
+    </radialGradient>
+
+    <!-- White Gloss Arc Gradient -->
+    <linearGradient id="glossGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.0"/>
+    </linearGradient>
+
+    <!-- Antenna Surface Gradient -->
+    <linearGradient id="antennaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#424242"/>
+      <stop offset="50%" stop-color="#111111"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </linearGradient>
+
+    <!-- Body Clip Path for Stripes and Top Gloss -->
+    <clipPath id="bodyClip">
+      <ellipse cx="308" cy="282" rx="118" ry="108" transform="rotate(-15 308 282)" />
+    </clipPath>
+  </defs>
+
+  <!-- Scaled and centered for every platform's safe zone (iOS, Android adaptive, macOS squircle, Windows/Linux) -->
+  <g transform="translate(-46, -30) scale(1.21)">
+    <!-- 1. BACK WING -->
+    <ellipse cx="310" cy="175" rx="72" ry="92" fill="url(#wingBackGrad)" transform="rotate(28 310 175)" />
+    <ellipse cx="295" cy="145" rx="45" ry="25" fill="url(#glossGrad)" transform="rotate(15 295 145)" opacity="0.6" />
+
+    <!-- 2. BODY -->
+    <ellipse cx="308" cy="282" rx="118" ry="108" fill="url(#bodyGrad)" transform="rotate(-15 308 282)" />
+
+    <!-- Thin dark stripes -->
+    <g clip-path="url(#bodyClip)">
+      <path d="M 200 190 C 245 230, 280 300, 255 425 C 235 425, 205 365, 180 300 Z" fill="url(#stripeGrad)" opacity="0.88" />
+      <path d="M 265 175 C 310 215, 345 285, 320 415 C 300 415, 275 355, 245 285 Z" fill="url(#stripeGrad)" opacity="0.88" />
+      <path d="M 335 175 C 375 205, 410 275, 385 385 C 365 385, 345 335, 320 265 Z" fill="url(#stripeGrad)" opacity="0.88" />
+      
+      <!-- Top gloss -->
+      <ellipse cx="290" cy="200" rx="95" ry="40" fill="url(#glossGrad)" transform="rotate(-20 290 200)" opacity="0.7" />
+    </g>
+
+    <!-- Body rim shadow -->
+    <ellipse cx="308" cy="282" rx="118" ry="108" fill="none" stroke="#9A5A0A" stroke-width="3" transform="rotate(-15 308 282)" opacity="0.4" />
+
+    <!-- 3. FRONT WINGS -->
+    <ellipse cx="400" cy="275" rx="42" ry="48" fill="url(#wingBubbleGrad)" transform="rotate(10 400 275)" />
+    <ellipse cx="390" cy="255" rx="22" ry="14" fill="url(#glossGrad)" transform="rotate(-10 390 255)" opacity="0.8" />
+
+    <ellipse cx="375" cy="180" rx="82" ry="105" fill="url(#wingFrontGrad)" transform="rotate(22 375 180)" />
+    <path d="M 320 120 C 360 90, 420 110, 440 160 C 420 130, 370 120, 320 120 Z" fill="#FFFFFF" opacity="0.85" />
+    <ellipse cx="355" cy="140" rx="48" ry="25" fill="url(#glossGrad)" transform="rotate(5 355 140)" opacity="0.9" />
+
+    <!-- 4. HEAD -->
+    <circle cx="170" cy="235" r="88" fill="url(#headGrad)" />
+    <ellipse cx="140" cy="180" rx="42" ry="24" fill="url(#glossGrad)" transform="rotate(-30 140 180)" opacity="0.95" />
+    <ellipse cx="125" cy="170" rx="18" ry="9" fill="#FFFFFF" transform="rotate(-30 125 170)" opacity="0.9" />
+
+    <!-- 5. EYE -->
+    <ellipse cx="195" cy="235" rx="34" ry="46" fill="url(#eyeGrad)" transform="rotate(-8 195 235)" />
+    <circle cx="182" cy="218" r="14" fill="#FFFFFF" />
+    <circle cx="192" cy="242" r="5" fill="#FFFFFF" opacity="0.8" />
+
+    <!-- 6. ANTENNAE -->
+    <path d="M 105 175 C 80 165, 55 180, 50 205 C 48 215, 55 220, 62 210 C 70 195, 88 185, 112 188 Z" fill="url(#antennaGrad)" stroke="#000000" stroke-width="1.5" />
+    <path d="M 100 176 C 80 168, 62 182, 56 202" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.6" />
+
+    <path d="M 128 160 C 110 140, 90 145, 80 168 C 76 176, 83 182, 90 174 C 98 160, 112 155, 134 170 Z" fill="url(#antennaGrad)" stroke="#000000" stroke-width="1.5" />
+    <path d="M 125 161 C 110 146, 94 150, 86 168" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.6" />
+  </g>
+</svg>

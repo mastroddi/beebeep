@@ -1,0 +1,93 @@
+# BeeBEEP
+
+BeeBEEP is a secure messenger that needs no server and no internet. The
+people on the same local network -- an office, a school, a ship, a home --
+find each other by themselves, chat one to one or in groups, and send each
+other files. Every message and every file is encrypted from end to end.
+When the Wi-Fi is gone, phones and computers nearby keep talking over
+Bluetooth.
+
+BeeBEEP has been around for twenty years. This is BeeBEEP 6, rewritten
+from scratch on Qt 6 by its author.
+
+## What it does
+
+- **No server, no account, no cloud.** Each BeeBEEP finds the others on the
+  local network; nothing leaves it. No telemetry, no tracking.
+- **Encrypted end to end.** Messages, group chats and file transfers are
+  protected with AES-256-GCM over an X25519 key exchange, through OpenSSL 3.
+- **Wi-Fi, LAN and Bluetooth.** It talks over the local network and falls
+  back to Bluetooth Low Energy between devices close to each other. A peer
+  that reaches two others that cannot see each other may pass messages on
+  for them.
+- **Chats and files.** One-to-one chats, groups with administrators, a chat
+  with everyone on the network, voice messages, file transfers checked with
+  SHA-256.
+- **Plugins.** Signed plugins and HTML5 mini-apps (card games are the first)
+  add sessions shared between peers.
+- **A console** for programs: a local socket through which a script or a bot
+  drives a running BeeBEEP.
+- **A node without a window**, `beebeep-relay`, for a computer that should
+  keep a network's messages moving with nobody in front of it.
+- **It talks to BeeBEEP 5.x** during the move from the previous generation.
+
+## Platforms
+
+Windows, macOS and Linux on computers; Android and iOS on phones and
+tablets.
+
+## Download
+
+The packages of every release are published in two places, the same files
+in both:
+
+- GitHub: https://github.com/mastroddi/beebeep/releases
+- SourceForge: https://sourceforge.net/projects/beebeep/files/
+
+The website, https://www.beebeep.net, lists each file with its checksum.
+
+To build BeeBEEP yourself, read [BUILDING.md](BUILDING.md).
+
+## Reporting a bug
+
+Open a ticket on SourceForge: https://sourceforge.net/p/beebeep/tickets/.
+Say which version you run (**About**, or `beebeep --version`), on which
+system, what you did, what you expected and what happened instead.
+
+A security problem is never reported in a public ticket: read
+[SECURITY.md](SECURITY.md).
+
+## Contributing
+
+Code contributions are not accepted yet: [CONTRIBUTING.md](CONTRIBUTING.md)
+says why and what you can do instead.
+
+## About the source
+
+This repository holds what builds and packages BeeBEEP: the source, its
+assets and translations, the build, and the scripts needed to build and
+package it. The plugin SDK is in [`sdk/`](sdk/): the example mini-app, the
+test host of the JavaScript bridge and the signing script.
+
+The design documents, the plans and the development history are not
+published. The code does not need them: each comment says the reason for
+what it explains, in place. The API reference generated from those
+comments is published with every release.
+
+## License
+
+BeeBEEP is free software, released under the **GNU General Public License,
+version 3 only** (`GPL-3.0-only`): see [`LICENSE`](LICENSE) for the full
+text. Every source file says so in its own header.
+
+The third-party components BeeBEEP builds on -- Qt, OpenSSL, SQLite and
+the others -- keep their own licenses, whose full texts are in
+[`assets/licenses/`](assets/licenses/) and in the app's Credits screen.
+The call plugin carries the texts of the audio libraries inside it in its
+own `licenses/` folder.
+
+## Sponsors
+
+BeeBEEP is made by one person. If it is useful to you or to your
+organization, you can support its development through GitHub Sponsors:
+https://github.com/sponsors/mastroddi. Thank you to everyone who does.

@@ -1,0 +1,6 @@
+# The public commit a source archive was made from, written by `git archive`
+# (export-subst, .gitattributes): read by cmake/GenerateVersionInfo.cmake
+# when no git tracks these sources. In a git checkout the lines below stay
+# placeholders and git itself says the commit. Never edited by hand.
+commit=$Format:%H$
+commit_epoch=$Format:%ct$

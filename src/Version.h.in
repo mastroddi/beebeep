@@ -1,0 +1,60 @@
+//////////////////////////////////////////////////////////////////////
+//
+// BeeBEEP
+//
+// Peer-to-peer (P2P) secure messenger for mobile and desktop platforms.
+//
+// Copyright (C) 2010-2026 Marco Mastroddi
+// SPDX-License-Identifier: GPL-3.0-only
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License version 3 as
+// published by the Free Software Foundation.
+//
+// This program is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+// General Public License for more details. You should have received a
+// copy of it along with this program (LICENSE); if not, see
+// <https://www.gnu.org/licenses/>.
+//
+// Author: Marco Mastroddi <https://www.marcomastroddi.com>
+//
+//////////////////////////////////////////////////////////////////////
+
+#ifndef MM_BEEBEEP_VERSION_H
+#define MM_BEEBEEP_VERSION_H
+
+#define BEEBEEP_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define BEEBEEP_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define BEEBEEP_VERSION_PATCH @PROJECT_VERSION_PATCH@
+
+// BEEBEEP_BUILD_NUMBER is `git rev-list --count HEAD` at build time: the
+// closest git equivalent to a Subversion-style per-checkout revision
+// number, since git itself has no monotonic per-file or per-commit
+// revision counter. A BUILD_NUMBER.txt stamp beside the sources wins over
+// the count (a tree exported with a history of its own keeps the number of
+// the tree it came from); outside a git checkout only that stamp gives it
+// (a source archive's ARCHIVE_COMMIT.txt gives its commit); 0 when there is
+// neither -- see GenerateVersionInfo.cmake.
+#define BEEBEEP_BUILD_NUMBER @BEEBEEP_BUILD_NUMBER@
+#define BEEBEEP_VERSION_STRING "@PROJECT_VERSION@-@BEEBEEP_BUILD_NUMBER@"
+
+// The exact commit this build was produced from, and whether the working
+// tree had uncommitted changes at build time -- for tracing a test build
+// distributed to someone back to precisely what code they are running.
+// The full hash, from a checkout and from a source archive alike ("unknown"
+// with neither); whoever shows it shortens it.
+#define BEEBEEP_GIT_COMMIT "@BEEBEEP_GIT_COMMIT@"
+#define BEEBEEP_GIT_DIRTY @BEEBEEP_GIT_DIRTY@
+
+// HEAD's commit date, whole seconds since the Unix epoch: the one floor a
+// running binary can be certain of, since it cannot have started before its
+// own code was committed. ClockGuard holds a system clock below it; 0 means
+// this build has no certain floor. `core` never includes this header --
+// main() hands the number to CoreBootstrap, the same way it already hands
+// BEEBEEP_VERSION_STRING.
+#define BEEBEEP_BUILD_EPOCH_SECS @BEEBEEP_BUILD_EPOCH_SECS@
+
+#endif // MM_BEEBEEP_VERSION_H
+

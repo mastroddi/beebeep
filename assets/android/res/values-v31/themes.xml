@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ draws its own system splash (the app icon on a background)
+     before any Qt code runs, then the window's own background until Qt's
+     first frame: both in the navy of SplashScreen.qml, so the hand-off to
+     BeeBEEP's own splash shows no grey or black screen in between (without
+     the window background, a dark device theme showed about 2.3 s of grey).
+     The parent is the plain no-action-bar device theme Qt draws into. -->
+<resources>
+    <style name="BeeBeepTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowSplashScreenBackground">#0B2A3F</item>
+        <item name="android:windowBackground">#0B2A3F</item>
+    </style>
+</resources>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- The room of whoever is online now (the default chat): a signal sent out from the centre to everyone around, in honey on no background, the same in both themes. -->
+  <circle cx="24" cy="24" r="4.5" fill="#F5B301"/>
+  <path d="M 31.07 16.93 A 10.0 10.0 0 0 1 31.07 31.07" fill="none" stroke="#F5B301" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 16.93 31.07 A 10.0 10.0 0 0 1 16.93 16.93" fill="none" stroke="#F5B301" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 36.02 11.98 A 17.0 17.0 0 0 1 36.02 36.02" fill="none" stroke="#F5B301" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 11.98 36.02 A 17.0 17.0 0 0 1 11.98 11.98" fill="none" stroke="#F5B301" stroke-width="3" stroke-linecap="round"/>
+</svg>

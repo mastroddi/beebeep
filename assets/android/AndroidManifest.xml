@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="net.beebeep.beebeep"
+    android:versionCode="-- %%INSERT_VERSION_CODE%% --"
+    android:versionName="-- %%INSERT_VERSION_NAME%% --">
+    <!-- The two versions above: androiddeployqt writes them from QT_ANDROID_VERSION_CODE/NAME (CMakeLists.txt, from Version.txt). -->
+
+    <!-- 1. Network & Wi-Fi Permissions (UDP Multicast & TCP Communications) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+
+    <!-- 2. Bluetooth Permissions (Android 12+ / API level 31+ compatibility) -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+                     android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+
+    <!-- 3. Location Permissions -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- 4. Storage Permissions -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+
+    <!-- 5. Microphone (voice notes, and the calls of a plugin): asked at run time
+         (QMicrophonePermission) the first time a recording starts -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- 6. "Run in the background", and a session that needs the microphone (a
+         call), keep BeeBEEP alive in the background: one foreground service of
+         type connectedDevice (its prerequisite: CHANGE_WIFI_MULTICAST_STATE,
+         granted at install), microphone added during the session, with its
+         ongoing notification -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 7. The system's question to leave BeeBEEP out of the battery optimization
+         (a normal permission): asked once, after BeeBEEP's own sentence, then a
+         button in Settings > General, Battery use. Play allows the direct
+         question to a messenger that cannot use its push service -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- 8. The periodic wake while the service runs: the CPU held a few seconds
+         after each alarm, with a timeout (a normal permission) -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- No Android backup, to the cloud or to a new phone: why in
+         res/xml/data_extraction_rules.xml -->
+    <application
+        android:label="BeeBEEP"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:localeConfig="@xml/locales_config"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:enableOnBackInvokedCallback="true">
+
+        <!-- Qt's own activity, plus the hand-over of a tapped notification -->
+        <activity
+            android:name="net.beebeep.beebeep.BeeActivity"
+            android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|layoutDirection|locale|fontScale|keyboard|keyboardHidden|navigation"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/BeeBeepTheme"
+            android:exported="true">
+
+            <!-- Tells QtLoader which .so library to load -->
+            <meta-data android:name="android.app.lib_name" android:value="beebeep" />
+
+            <!-- Keeps Qt's event loops running when the activity stops (Qt's default
+                 blocks every one of them, the network threads too): a call goes on in
+                 the background under its foreground service, and the system's own
+                 rules (Doze, the cached-app freezer) decide the rest -->
+            <meta-data android:name="android.app.background_running" android:value="true" />
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- BeeBEEP started again after its own process has ended ("Use a separate
+             identity"): a trampoline in a process of its own, never exported, with
+             nothing to show -->
+        <activity
+            android:name="net.beebeep.beebeep.BeeRestart"
+            android:process=":restart"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Started and stopped by BeeBEEP itself, never by another app; swiping
+             BeeBEEP away from Recents stops it: that is the person's Quit -->
+        <service
+            android:name="net.beebeep.beebeep.BeeForegroundService"
+            android:foregroundServiceType="connectedDevice|microphone"
+            android:stopWithTask="true"
+            android:exported="false" />
+
+        <!-- A chat notification's "Mark as read": only BeeBEEP's own notifications reach it -->
+        <receiver
+            android:name="net.beebeep.beebeep.BeeNotificationReceiver"
+            android:exported="false" />
+
+        <!-- The periodic wake's alarm: only BeeBEEP's own PendingIntent reaches it -->
+        <receiver
+            android:name="net.beebeep.beebeep.BeeWakeReceiver"
+            android:exported="false" />
+
+        <!-- Asks Google Play to install its backport of the photo picker where
+             Android has none of its own (Android 9 and 10): never run, a
+             declaration only, as Google's documentation gives it -->
+        <service
+            android:name="com.google.android.gms.metadata.ModuleDependencies"
+            android:enabled="false"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.android.gms.metadata.MODULE_DEPENDENCIES" />
+            </intent-filter>
+            <meta-data android:name="photopicker_activity:0:required" android:value="" />
+        </service>
+
+        <!-- Qt's own provider, as Qt's template declares it: Qt's Android plugin turns a
+             file:// URL into a content URI of this authority, the only kind another app
+             may read; "Open" (Qt.openUrlExternally) and "Share..." both go through it.
+             Its paths are ours, not Qt's qtprovider_paths (why in the paths file) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.qtprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/beebeep_provider_paths" />
+        </provider>
+    </application>
+
+    <!-- The backport's picker, looked for before the documents' one -->
+    <queries>
+        <intent>
+            <action android:name="com.google.android.gms.provider.action.PICK_IMAGES" />
+        </intent>
+    </queries>
+</manifest>
