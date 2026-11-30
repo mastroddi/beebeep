@@ -50,5 +50,6 @@ it.
   [SECURITY.md](SECURITY.md).
 - **Write a plugin**: the SDK is in [`sdk/`](sdk/). A plugin is your own
   work, under the GPL version 3 like BeeBEEP.
-- **Support the project**: every way to give is on
-  https://www.beebeep.net/donate, GitHub Sponsors among them.
+- **Support the project**: on GitHub Sponsors,
+  https://github.com/sponsors/mastroddi, or in any of the ways on
+  https://www.beebeep.net/donate.
