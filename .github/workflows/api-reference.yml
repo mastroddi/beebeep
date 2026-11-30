@@ -74,7 +74,7 @@ jobs:
           host: linux
           target: desktop
           arch: linux_gcc_64
-          modules: "qtconnectivity qtmultimedia qthttpserver qtwebsockets qtimageformats"
+          modules: "qtconnectivity qtmultimedia qthttpserver qtwebsockets qtimageformats qtwebview"
           cache: true
 
       - name: The reference

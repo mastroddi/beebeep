@@ -58,7 +58,7 @@ env:
   # dependency: it holds qwebp, one of the image format plugins
   # CMakeLists.txt names for the packages (BEEBEEP_IMAGE_FORMAT_PLUGINS;
   # deploy_linux.sh fails without it).
-  QT_MODULES: "qtconnectivity qtmultimedia qthttpserver qtwebsockets qtimageformats"
+  QT_MODULES: "qtconnectivity qtmultimedia qthttpserver qtwebsockets qtimageformats qtwebview"
 
 jobs:
   linux:
