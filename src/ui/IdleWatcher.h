@@ -46,7 +46,10 @@ class IdleWatcher : public QObject
   Q_OBJECT
 
 public:
-  /** @param probe The platform's input; outlives the watcher. */
+  /**
+   * @param probe The platform's input; outlives the watcher.
+   * @param parent The QObject parent.
+   */
   explicit IdleWatcher( InputIdleProbe& probe, QObject* parent = nullptr );
 
   /** @brief True while this computer counts as left alone. */

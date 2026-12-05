@@ -320,6 +320,7 @@ public:
   /**
    * @brief Looks up a Completed transfer record sharing an exact content hash.
    * @param content_hash The SHA-256 digest to look for.
+   * @param sender_uuid The offering peer's privateUuid(); a null uuid looks at every sender's rows.
    * @return A matching Completed record; a default-constructed one (state() == FileTransferState::None) if none is found or on error.
    */
   virtual FileTransferRecord findCompletedFileTransferByContentHash( const QByteArray& content_hash, const QUuid& sender_uuid ) override;

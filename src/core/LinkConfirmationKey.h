@@ -52,6 +52,7 @@ public:
    * @param initiator_to_responder Split()'s first key.
    * @param responder_to_initiator Split()'s second key.
    * @param handshake_hash The handshake hash h, once complete.
+   * @param out Replaced by the derived key, c_keySize bytes; empty on a failure.
    * @return False when HKDF fails.
    */
   [[nodiscard]] static bool derive( const char* label, const QByteArray& initiator_to_responder, const QByteArray& responder_to_initiator,

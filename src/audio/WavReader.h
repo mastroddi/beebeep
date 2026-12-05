@@ -69,6 +69,8 @@ public:
 
   /**
    * @brief Decodes count frames from first_frame into mono samples in [-1, 1], each frame the mean of its channels.
+   * @param first_frame The first frame to decode, from 0.
+   * @param count How many frames to decode.
    * @param out Replaced by the samples; fewer than count past the end, none when not valid.
    */
   void readMono( qint64 first_frame, qint64 count, std::vector<float>& out ) const;

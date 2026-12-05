@@ -149,6 +149,8 @@ done < "$REPO_DIR/cmake/DirtyCheckPathspec.txt"
 # binary holds code that commit does not. Only --allow-dirty, for a trial never distributed, goes on.
 if command -v git > /dev/null && git -C "$REPO_DIR" ls-files --error-unmatch -- CMakeLists.txt > /dev/null 2>&1 \
    && [ -n "$( git -C "$REPO_DIR" status --porcelain -- "${DIRTY_PATHSPEC[@]}" )" ]; then
+  # The paths themselves, so a refusal on a machine nobody can look into (a CI runner) says what it saw.
+  git -C "$REPO_DIR" status --porcelain -- "${DIRTY_PATHSPEC[@]}" | head -20 | sed 's/^/[deploy_linux]   /' >&2
   [ "$ALLOW_DIRTY" -eq 1 ] || die "uncommitted changes in $REPO_DIR: the package would name a commit it is not (commit first, or --allow-dirty for a trial never distributed)"
   log "WARNING: uncommitted changes -- a local trial, never for distribution (the binary says +dirty)"
 fi

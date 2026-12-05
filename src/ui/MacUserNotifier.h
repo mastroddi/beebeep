@@ -47,7 +47,10 @@ class MacUserNotifier : public DesktopNotifier
   Q_OBJECT
 
 public:
-  /** @param center The system's notification center; must outlive this object. */
+  /**
+   * @param center The system's notification center; must outlive this object.
+   * @param parent The QObject parent.
+   */
   explicit MacUserNotifier( UserNotificationCenterInterface& center, QObject* parent = nullptr );
 
   void show( const QString& title, const QString& text, VNumber chat_id, const QUuid& message_uuid ) override;

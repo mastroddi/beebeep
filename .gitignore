@@ -32,6 +32,9 @@ local.properties
 *.apk
 *.aab
 *.ipa
+# aqtinstall (the CI's Qt) writes its log in the folder it runs from:
+# the checkout, where the deploy scripts' dirty check would see it.
+aqtinstall.log
 
 # IDEs and editors
 .qtcreator/

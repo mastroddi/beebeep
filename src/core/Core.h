@@ -2068,6 +2068,7 @@ public:
    * **Deliberately not any pin**: a relayed envelope proves the key of the
    * row it mints, and a neighbour's cards make rows with keys it holds --
    * a pin alone is something a stranger can make at the relay's pace.
+   * @param user The row the link resolved to.
    * @param proven_key The key the link's handshake proved; empty proves nothing and is admitted (a fixture).
    */
   [[nodiscard]] bool isAlwaysAdmitted( const User& user, const QByteArray& proven_key ) const;

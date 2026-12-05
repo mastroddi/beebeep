@@ -112,6 +112,9 @@ public:
   explicit LegacyFileTransferPeer( const LegacyFileTransferConfig& config, QObject* parent = nullptr );
   ~LegacyFileTransferPeer() override;
 
+  /** @brief Before a start: the peer is a pre-native BeeBEEP 6 (LegacyConnectionSocket::setPeerKnownPreNative()). */
+  inline void setPeerKnownPreNative() noexcept { mp_socket->setPeerKnownPreNative(); }
+
   /**
    * @brief Starts downloading offer from the peer at address, resuming from what the partial already holds.
    * @param message_id The attachment's ChatMessage id, the owner's correlation key.
@@ -121,9 +124,6 @@ public:
    * @param partial_path Where the bytes go: the owner's record of the offer names it when its download first starts, and that record is the one source of truth, so a resume writes where the download began.
    * @param requested_offset Core's checkpoint: the partial is truncated to it first, so nothing past what Core has recorded is ever trusted.
    */
-  /** @brief Before a start: the peer is a pre-native BeeBEEP 6 (LegacyConnectionSocket::setPeerKnownPreNative()). */
-  inline void setPeerKnownPreNative() noexcept { mp_socket->setPeerKnownPreNative(); }
-
   void startDownload( const QUuid& message_id, const QUuid& peer_uuid, const NetworkAddress& address, const LegacyFileInfo& offer, const QString& partial_path,
                       qint64 requested_offset );
 

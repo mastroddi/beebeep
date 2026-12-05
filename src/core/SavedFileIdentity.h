@@ -62,6 +62,8 @@ public:
 
   /**
    * @brief True while path is a file of size bytes whose last change and id are still those given.
+   * @param path The saved file.
+   * @param size Its size in bytes when it was saved.
    * @param modified_msecs 0: not known, not judged.
    * @param file_id Empty: not known, not judged.
    */

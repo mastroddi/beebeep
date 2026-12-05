@@ -52,6 +52,9 @@ public:
 
   /**
    * @brief The toast's XML for this title, text and click argument.
+   * @param title The toast's first line.
+   * @param text The toast's body.
+   * @param launch_argument What the click hands back to BeeBEEP, as the toast's launch attribute.
    * @param system_sound False: `<audio silent="true"/>`, BeeBEEP's beep is the one; true: no audio element, the toast's
    *        default sound.
    */
