@@ -26,6 +26,7 @@
 #define MM_CONNECTION_H
 
 #include "ConnectionSocket.h"
+#include "LinkMessageGate.h"
 #include "DialEndFacts.h"
 
 #include <QElapsedTimer>
@@ -315,6 +316,7 @@ private:
   QList<Message> m_pendingMessages;
   qint64 m_pendingBytes{ 0 }; /**< The bytes of m_pendingMessages, bounded by the config's pendingBytesBeforeIdentityMax. */
   QElapsedTimer m_handshakeCompletedTimer;
+  LinkMessageGate m_messageGate; ///< What this link lets through once only (a second PreferencesExchange is dropped).
 };
 
 // Inline Functions

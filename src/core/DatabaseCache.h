@@ -268,6 +268,18 @@ public:
   [[nodiscard]] QList<ChatArchive> loadChatArchives();
 
   /**
+   * @brief Moves every archive linked to one user over to another: a private chat that joined another takes its archives along.
+   *
+   * Only an archive of kind User whose uuid is from_user_uuid; a group's archive bearing the same uuid is not a user's.
+   * **Deliberately the uuid rewritten, not a second link kept**: the link stays one uuid, and nothing remembers the
+   * user it named before, as nothing remembers the merge itself.
+   * @param from_user_uuid The user whose private chat joined another.
+   * @param to_user_uuid The user whose private chat it joined.
+   * @return How many archives moved; -1 when the database is closed, a uuid null or the update failed.
+   */
+  [[nodiscard]] int relinkUserChatArchives( const QUuid& from_user_uuid, const QUuid& to_user_uuid );
+
+  /**
    * @param archive_id The archive's id.
    * @param ok Set to false when the archive does not exist or its content cannot be decrypted or read.
    * @return Its decrypted content.
@@ -278,8 +290,15 @@ public:
   [[nodiscard]] QHash<QByteArray, QByteArray> loadChatArchiveThumbnails( const QUuid& archive_id );
 
   /**
-   * @brief Deletes an archive and every media row no other archive shows, in one transaction.
-   * @return True if it ran (including a no-op for an unknown id), false on a failure, rolled back.
+   * @brief Deletes an archive and its references in one transaction, then every media row no archive shows, in batches.
+   *
+   * **Deliberately batched**: with secureDelete() on, every freed page is
+   * zeroed through the WAL, so one statement over the whole archive needed
+   * about its size free on the disk -- just when the person deletes to make
+   * room. Each batch frees at most c_archiveMediaDeleteBatchBytes and is
+   * followed by a checkpoint. A batch that fails leaves its rows for the
+   * next archive's delete, which looks for every row no archive shows.
+   * @return True once the archive is gone (including a no-op for an unknown id), false on a failure, rolled back.
    */
   [[nodiscard]] bool removeChatArchive( const QUuid& archive_id );
 
@@ -295,9 +314,14 @@ protected:
    */
   [[nodiscard]] virtual qint64 availableBytesForOwnPath() const;
 
+  /** @brief Test seam: called after each batch of removeChatArchive()'s media is committed, before its checkpoint. */
+  virtual void archiveMediaBatchRemoved();
+
 private:
   bool initializeSchema();
   [[nodiscard]] QByteArray loadChatArchiveMedia( const QByteArray& content_hash );
+  /** @brief removeChatArchive()'s second half: the media no archive shows, in batches, each followed by a checkpoint while secureDelete() is on. */
+  void removeOrphanedChatArchiveMedia();
 
   /**
    * @brief Reads this file's salt from cache_meta, or mints and stores one for a brand-new file.

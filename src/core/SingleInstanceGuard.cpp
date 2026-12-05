@@ -97,7 +97,7 @@ SingleInstanceGuard::~SingleInstanceGuard()
     mp_localServer->close(); // also removes the platform socket/pipe -- QLocalServer::close()'s own documented behavior
 }
 
-SingleInstanceGuard::Acquisition SingleInstanceGuard::tryAcquire( const QString& data_folder_path, bool take_over )
+SingleInstanceGuard::Acquisition SingleInstanceGuard::tryAcquire( const QString& data_folder_path, bool take_over, bool ask_to_raise )
 {
   m_holderHost.clear();
   std::unique_ptr<QLockFile> lock = lockFor( data_folder_path );
@@ -115,7 +115,7 @@ SingleInstanceGuard::Acquisition SingleInstanceGuard::tryAcquire( const QString&
       host = lockHost( *lock );
     if( isThisComputer( host, lockHostName() ) )
     {
-      ( void )probe( data_folder_path, true ); // the owner raises its window; refused either way
+      ( void )probe( data_folder_path, ask_to_raise ); // the owner raises its window when asked; refused either way
       qCDebug( lcApp ) << qPrintable( objectName() ) << "another instance already owns data folder" << LogText::ownPath( data_folder_path );
       return Acquisition::OwnedHere;
     }
@@ -174,6 +174,8 @@ void SingleInstanceGuard::listenForRaise( const QString& data_folder_path )
         {
           socket->setProperty( "raised", true );
           socket->disconnectFromServer(); // the later launch waits for this before it exits
+          // The later launch writes nothing of the folder, its log included: the owner's log says it came.
+          qCDebug( lcApp ) << qPrintable( objectName() ) << "a later launch on this computer asked this instance to raise its window";
           emit anotherInstanceLaunched();
         }
       };

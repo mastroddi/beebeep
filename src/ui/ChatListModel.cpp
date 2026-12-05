@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "ChatListModel.h"
+#include "ShownPresence.h"
 #include "AvatarImagePreparer.h"
 #include "ChatMessagePreview.h"
 #include "CoreClient.h"
@@ -184,6 +185,7 @@ QVariant ChatListModel::data( const QModelIndex& index, int role ) const
   case LastMessageIsVoiceMessageRole: return row.lastMessageIsVoiceMessage;
   case LastActivityIsReactionRole:   return row.lastActivityIsReaction;
   case IsLegacyRole:                 return row.isLegacy;
+  case PresenceRole:                 return row.presence;
   case IsMutedRole:                  return m_client.state().chats().isChatMuted( row.chatId );
   case HasDraftRole:                 return !m_client.state().chats().chatDraft( row.chatId ).isEmpty();
   case DraftTextRole:                return firstWrittenLine( m_client.state().chats().chatDraft( row.chatId ).text );
@@ -215,6 +217,7 @@ QHash<int, QByteArray> ChatListModel::roleNames() const
     { LastMessageIsVoiceMessageRole, "lastMessageIsVoiceMessage" },
     { LastActivityIsReactionRole, "lastActivityIsReaction" },
     { IsLegacyRole, "isLegacy" },
+    { PresenceRole, "presence" },
     { IsMutedRole, "isMuted" },
     { IsArchivedRole, "isArchived" },
     { IsArchivedByHandRole, "isArchivedByHand" },
@@ -701,6 +704,7 @@ ChatListModel::Row ChatListModel::makePrivateRow( const User& user, int unread_c
   // the row itself; always false in a build without the bridge.
   row.isLegacy = m_client.state().users().facts( user.id() ).legacy;
   row.legacyVersion = m_client.state().users().facts( user.id() ).legacyVersion;
+  row.presence = ShownPresence::keyOf( user, m_client.state().users().facts( user.id() ) );
   return row;
 }
 

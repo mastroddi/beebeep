@@ -115,6 +115,7 @@ public:
     UnreadMentionCountRole,       /**< Core::unreadMentionCounts(): the unread messages that mention the local user (a group's only) -- the row's "@" beside its badge. Read live, patched in place on Core::unreadMentionCountChanged(). */
     IsArchivedRole,               /**< Core::isChatArchived(): the row belongs under "Archive", not in the chat list -- the two proxies of Main.cpp split on it. Read live, patched in place on Core::chatArchivedChanged(). */
     IsArchivedByHandRole,         /**< Core::isChatArchivedByHand(): the local user archived it, so Unarchive can bring it back; false for a hidden peer's chat archived by the rule alone. */
+    PresenceRole,                 /**< A private chat's peer as ShownPresence::keyOf() names it: "" (nothing shown), "busy", "inCall" or "other"; always "" for a group. Cached with the row, repainted at userUpdated(). */
     WaitingCountRole,             /**< Core::waitingMessageCount(): own messages of this chat still waiting to be sent -- the row's clock and number where the tick is, and the "Waiting" filter pill. Read live, patched in place on Core::waitingMessagesChanged(); never moves the row. */
   };
 
@@ -323,6 +324,7 @@ private:
     bool lastMessageIsVoiceMessage{ false };
     bool isLegacy{ false };
     QString legacyVersion;
+    QString presence;
   };
 
   void rebuild();

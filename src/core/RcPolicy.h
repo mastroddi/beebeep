@@ -219,6 +219,22 @@ namespace RcPolicy
 [[nodiscard]] std::optional<bool> alwaysDeleteSecurely( const QString& rc_file_path, QStringList* warnings = nullptr );
 
 /**
+ * @brief Reads `[Security] AutoAcceptKeyChanges` of rc_file_path: true when the administrator makes every changed key wait for the person.
+ *
+ * `false` (or no, off, 0) locks the automatic acceptance off. Empty or
+ * absent leaves it to the person. **Deliberately only false locks**: an
+ * administrator can add a protection, never take one away -- `true` would
+ * accept every changed key for someone who chose to confirm each, so it is
+ * a warning and leaves the choice to the person. A word that is no boolean
+ * is a warning and locks it off: an unreadable rule errs on the side of
+ * the protection.
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for `true` or a word that is no boolean; may be null.
+ */
+[[nodiscard]] bool keyChangesWaitForThePerson( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
  * @brief Reads the `[Updates]` group of rc_file_path -- `Check` (`notify` or `off`) and `Source` (an https URL) -- into an UpdatePolicy.
  *
  * A missing file or key leaves the default: checking, at the site's file.
@@ -260,6 +276,18 @@ namespace RcPolicy
 [[nodiscard]] bool otherPasswordNoticeAllowed( const QString& rc_file_path, QStringList* warnings = nullptr );
 
 /**
+ * @brief Reads `[Screenshot] Enabled` of rc_file_path: whether the composer offers BeeBEEP's own Screenshot.
+ *
+ * **Only that entry**: a picture pasted from the clipboard can come from
+ * any program, so it stays the file types' (`[FileTransfer]
+ * AllowedExtensions`) alone, as every other file sent.
+ * @param rc_file_path The rc file; a missing file allows it.
+ * @param warnings Receives a line for a value that is no bool, when given.
+ * @return False only for a false value.
+ */
+[[nodiscard]] bool screenshotsAllowed( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
  * @brief Reads `[FileTransfer] AllowedExtensions` of rc_file_path into a FileTransferPolicy.
  *
  * A comma list as an administrator writes it -- "*.jpg, *.pdf" or "jpg,
@@ -288,6 +316,29 @@ namespace RcPolicy
  * @param rc_file_path The rc file, either form (RcFile).
  */
 [[nodiscard]] std::optional<bool> startAtLoginDefault( const QString& rc_file_path );
+
+/**
+ * @brief `[Presence] AwayAfterMinutes` of rc_file_path: the administrator's default minutes before Away, 0 never, nothing when the rc does not say.
+ *
+ * A default, never a lock: the person may change it. Not a whole number is
+ * a warning and says nothing; past 0..30 it is clamped, with a warning.
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a value it cannot take as it is; may be null.
+ */
+[[nodiscard]] std::optional<int> awayAfterMinutesDefault( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief `[Notifications] BeepSound` of rc_file_path: the administrator's default sound of a new message, nothing when the rc does not say.
+ *
+ * A default, never a lock: the person may change it. "beebeep", "beebeep5"
+ * or "system"; **"own" is refused** with a warning, as is an unknown word:
+ * a file named in an rc is a file nobody at this computer chose.
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a value it refuses; may be null.
+ */
+[[nodiscard]] std::optional<QString> beepSoundDefault( const QString& rc_file_path, QStringList* warnings = nullptr );
 
 } // namespace RcPolicy
 

@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "RcPolicy.h"
+#include "BeepSoundNames.h"
 #include "CircleRefusalWords.h"
 #include "DataFolderPath.h"
 #include "ExecutableFolder.h"
@@ -33,6 +34,8 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QUrl>
+
+#include <algorithm>
 
 namespace RcPolicy
 {
@@ -216,6 +219,7 @@ HostsPolicy hostsPolicy( const QString& rc_file_path, QStringList* warnings )
   policy.acceptOnlyFromListed = rcBool( rc, RcKeys::c_hostsAcceptOnlyFromListed, false, warnings );
   policy.announceOnlyToListed = rcBool( rc, RcKeys::c_hostsAnnounceOnlyToListed, false, warnings );
   policy.searchBeyondOwnNetwork = rcBool( rc, RcKeys::c_networkSearchBeyondOwnNetwork, true, warnings );
+  policy.announceOnlyOnPrivateNetworks = rcBool( rc, RcKeys::c_networkAnnounceOnlyOnPrivateNetworks, false, warnings );
   return policy;
 }
 
@@ -241,6 +245,15 @@ bool otherPasswordNoticeAllowed( const QString& rc_file_path, QStringList* warni
     return true;
 
   return rcBool( rc, RcKeys::c_networkOtherPasswordNotice, true, warnings );
+}
+
+bool screenshotsAllowed( const QString& rc_file_path, QStringList* warnings )
+{
+  const RcFile rc = RcFile::read( rc_file_path );
+  if( rc.format() == RcFile::Format::Missing )
+    return true;
+
+  return rcBool( rc, RcKeys::c_screenshotEnabled, true, warnings );
 }
 
 bool crashNoticeAllowed( const QString& rc_file_path, QStringList* warnings )
@@ -372,6 +385,20 @@ std::optional<bool> alwaysDeleteSecurely( const QString& rc_file_path, QStringLi
   return rcBool( rc, RcKeys::c_securityAlwaysDeleteSecurely, false, warnings );
 }
 
+bool keyChangesWaitForThePerson( const QString& rc_file_path, QStringList* warnings )
+{
+  const RcFile rc = RcFile::read( rc_file_path );
+  if( rc.format() == RcFile::Format::Missing || rc.value( RcKeys::c_securityAutoAcceptKeyChanges ).toString().trimmed().isEmpty() )
+    return false; // the person decides
+  // An unreadable word: rcBool() warns and falls back to false, the protection.
+  if( !rcBool( rc, RcKeys::c_securityAutoAcceptKeyChanges, false, warnings ) )
+    return true;
+  if( warnings != nullptr )
+    warnings->append( QStringLiteral( "%1: only false is an administrator's choice (every changed key waits for the person) -- true is ignored, the person decides" )
+                        .arg( RcKeys::c_securityAutoAcceptKeyChanges.path() ) );
+  return false;
+}
+
 std::optional<bool> startAtLoginDefault( const QString& rc_file_path )
 {
   const RcFile rc = RcFile::read( rc_file_path );
@@ -379,6 +406,42 @@ std::optional<bool> startAtLoginDefault( const QString& rc_file_path )
   if( !value.isValid() )
     return std::nullopt;
   return value.toBool();
+}
+
+std::optional<int> awayAfterMinutesDefault( const QString& rc_file_path, QStringList* warnings )
+{
+  constexpr int c_longest = 30;
+  const RcFile rc = RcFile::read( rc_file_path );
+  const QString text = rc.value( RcKeys::c_presenceAwayAfterMinutes ).toString().trimmed();
+  if( text.isEmpty() )
+    return std::nullopt;
+  bool ok = false;
+  const int minutes = text.toInt( &ok );
+  if( !ok )
+  {
+    if( warnings != nullptr )
+      warnings->append( QStringLiteral( "%1: \"%2\" is not a number of minutes -- ignored" ).arg( RcKeys::c_presenceAwayAfterMinutes.path(), text ) );
+    return std::nullopt;
+  }
+  const int clamped = std::clamp( minutes, 0, c_longest );
+  if( clamped != minutes && warnings != nullptr )
+    warnings->append( QStringLiteral( "%1: %2 is outside 0..%3 -- taken as %4" ).arg( RcKeys::c_presenceAwayAfterMinutes.path() ).arg( minutes ).arg( c_longest ).arg( clamped ) );
+  return clamped;
+}
+
+std::optional<QString> beepSoundDefault( const QString& rc_file_path, QStringList* warnings )
+{
+  const RcFile rc = RcFile::read( rc_file_path );
+  const QString value = rc.value( RcKeys::c_notificationsBeepSound ).toString().trimmed().toLower();
+  if( value.isEmpty() )
+    return std::nullopt;
+  if( !BeepSoundNames::isKnown( value ) || value == BeepSoundNames::c_own )
+  {
+    if( warnings != nullptr )
+      warnings->append( QStringLiteral( "%1: \"%2\" is not beebeep, beebeep5 or system -- ignored" ).arg( RcKeys::c_notificationsBeepSound.path(), value ) );
+    return std::nullopt;
+  }
+  return value;
 }
 
 FileTransferPolicy fileTransferPolicy( const QString& rc_file_path )

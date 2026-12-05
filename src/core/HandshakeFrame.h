@@ -23,26 +23,27 @@
 //////////////////////////////////////////////////////////////////////
 
 
-#ifndef MM_BLUETOOTHHANDSHAKEFRAME_H
-#define MM_BLUETOOTHHANDSHAKEFRAME_H
+#ifndef MM_HANDSHAKEFRAME_H
+#define MM_HANDSHAKEFRAME_H
 
 #include "NoisePattern.h"
 
 #include <QByteArray>
 
 /**
- * @struct BluetoothHandshakeFrame
- * @brief One Bluetooth handshake message as a Hello's data: what travels in clear before the Noise message.
+ * @struct HandshakeFrame
+ * @brief One handshake message as a Hello's data, on TCP and Bluetooth alike: what travels in clear before the Noise message.
  *
  *     format 1 | pattern 1 | message index 1 | Noise message
  *
  * format is c_format; a reader refuses any other (unreleased: no earlier
- * Bluetooth Hello is read). pattern is a NoisePattern, the index 1 to 3.
+ * Hello is read). pattern is a NoisePattern, the index 1 to 3. The two
+ * transports tell their handshakes apart by their prologues, never here.
  * **Deliberately three bytes in clear and nothing else**: what the
  * acceptor needs to pick its HandshakeState, all of it bound by the
  * prologue or the handshake hash.
  */
-struct BluetoothHandshakeFrame
+struct HandshakeFrame
 {
   /** @brief The one format this build reads and writes. */
   static constexpr quint8 c_format = 2;
@@ -56,7 +57,7 @@ struct BluetoothHandshakeFrame
   [[nodiscard]] QByteArray toByteArray() const;
 
   /** @brief The frame, or ok false for another format, a pattern out of range, an index other than 1-3 (2 for IK) or no Noise message. */
-  [[nodiscard]] static BluetoothHandshakeFrame fromByteArray( const QByteArray& bytes, bool* ok );
+  [[nodiscard]] static HandshakeFrame fromByteArray( const QByteArray& bytes, bool* ok );
 };
 
-#endif // MM_BLUETOOTHHANDSHAKEFRAME_H
+#endif // MM_HANDSHAKEFRAME_H

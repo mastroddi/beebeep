@@ -34,6 +34,7 @@
 #include "LegacyUserColor.h"
 #include "Log.h"
 #include "PngImage.h"
+#include "PresenceStatusPayload.h"
 #include "TextRules.h"
 #include "TypingIndicatorPayload.h"
 #include "UserAvatar.h"
@@ -51,6 +52,7 @@
 #include <QCoreApplication>
 #include <QLocale>
 #include <QRegularExpression>
+#include <QSet>
 #include <QTimeZone>
 
 #include <optional>
@@ -61,6 +63,40 @@ namespace
 
 /** Namespace of the derived inbound message uuids. Never change it: it would break duplicate detection across the change. */
 const QUuid c_inboundMessageNamespace( QStringLiteral( "{7c1e4b2a-3f5d-4e8a-9b61-0d2c5a8f1e37}" ) );
+
+/** 5.x's `User::Status`: Offline 0, Online 1, Busy 2, Away 3. */
+constexpr int c_legacyOnline = 1;
+constexpr int c_legacyBusy = 2;
+constexpr int c_legacyAway = 3;
+
+/** A 5.x status as ours: Busy and Away as themselves, anything else -- Offline on a live link included, the link says it is there -- Available. */
+PresenceStatus presenceStatusOfLegacy( int legacy_status ) noexcept
+{
+  switch( legacy_status )
+  {
+  case c_legacyBusy:
+    return PresenceStatus::Busy;
+  case c_legacyAway:
+    return PresenceStatus::Away;
+  default:
+    return PresenceStatus::Available;
+  }
+}
+
+/** Ours as a 5.x status: Busy and In a call are its Busy, Away its Away, anything else Online. */
+int legacyStatusOf( PresenceStatus status ) noexcept
+{
+  switch( status )
+  {
+  case PresenceStatus::Busy:
+  case PresenceStatus::InCall:
+    return c_legacyBusy;
+  case PresenceStatus::Away:
+    return c_legacyAway;
+  default:
+    return c_legacyOnline;
+  }
+}
 
 /** Where the old side's own message counter starts (`ID_START`); ours only has to be unique per connection. */
 constexpr quint64 c_firstOutgoingId = 1000;
@@ -187,6 +223,9 @@ LegacyProtocolTranslator::Output LegacyProtocolTranslator::onHandshakeCompleted(
   output.toCore.append( Message( Message::Type::UserIdentityRequest, UserIdentityRequestPayload().toByteArray() ) );
   output.toCore.append( Message( Message::Type::UserProfileRequest, UserProfileRequestPayload().toByteArray() ) );
   output.toCore.append( Message( Message::Type::UserAvatarRequest, UserAvatarRequestPayload().toByteArray() ) );
+  // Its status, after its identity: Online is silence, as a native peer's Available.
+  if( presenceStatusOfLegacy( peer_hello.status ) != PresenceStatus::Available )
+    output.toCore.append( presenceMessage( peer_hello.status ) );
   return output;
 }
 
@@ -334,8 +373,16 @@ LegacyProtocolTranslator::Output LegacyProtocolTranslator::userFromPeer( const L
     return output;
   }
 
-  // BEE-USER status: presence is the connection itself, and Busy/Away have no native counterpart.
-  logDroppedOnce( QStringLiteral( "BEE-USER status" ) );
+  if( message.hasFlag( LegacyMessage::Flag::UserStatus ) )
+  {
+    // Its free-text description is never shown: only the number says something.
+    bool ok = false;
+    const int legacy_status = message.data.toInt( &ok );
+    output.toCore.append( presenceMessage( ok ? legacy_status : c_legacyOnline ) );
+    return output;
+  }
+
+  logDroppedOnce( QStringLiteral( "BEE-USER without a known flag" ) );
   return output;
 }
 
@@ -365,6 +412,8 @@ LegacyProtocolTranslator::Output LegacyProtocolTranslator::fromCore( const Messa
     return groupFromCore( message );
   case Message::Type::FileTransferControl:
     return fileTransferControlFromCore( message );
+  case Message::Type::PresenceStatus:
+    return presenceFromCore( message );
   default:
     logDroppedOnce( QStringLiteral( "native Message::Type %1" ).arg( static_cast<int>( message.type() ) ) );
     return Output();
@@ -532,7 +581,8 @@ LegacyProtocolTranslator::Output LegacyProtocolTranslator::fileFromPeer( const L
   attachment.mimeType = info.mimeType;
   attachment.contentHash = LegacyCodec::receivedFileIdentity( m_peerUuid, info.fileHash );
   attachment.isVoiceMessage = info.isVoiceMessage();
-  attachment.durationMs = info.isVoiceMessage() && info.durationMs > 0 ? info.durationMs : 0;
+  // **No length until this side measured it**: the 5.x's word for it is never shown; the WAV's own bytes give it once converted.
+  attachment.durationMs = 0;
 
   const QUuid message_uuid = inboundMessageUuid( message );
   const ChatMessagePayload payload( message_uuid, QString(), group_uuid, message.timestamp, false, attachment );
@@ -610,6 +660,31 @@ LegacyProtocolTranslator::Output LegacyProtocolTranslator::readFromCore( const M
   Output output;
   output.toPeer.append( legacy );
   return output;
+}
+
+LegacyProtocolTranslator::Output LegacyProtocolTranslator::presenceFromCore( const Message& message )
+{
+  bool ok = false;
+  const PresenceStatusPayload payload = PresenceStatusPayload::fromByteArray( message.data(), &ok );
+  if( !ok )
+    return Output();
+
+  // Busy and In a call are 5.x's Busy, Away its Away; its own end is not told:
+  // Core tells Available when it comes, and a 5.x status lasts until the next.
+  LegacyMessage status;
+  status.type = LegacyMessage::Type::User;
+  status.id = LegacyMessage::c_idUserStatus;
+  status.addFlag( LegacyMessage::Flag::UserStatus );
+  status.data = QString::number( legacyStatusOf( payload.shown() ) );
+  Output output;
+  output.toPeer.append( status );
+  return output;
+}
+
+Message LegacyProtocolTranslator::presenceMessage( int legacy_status )
+{
+  m_lastPresenceSetAtMsecs = std::max( QDateTime::currentMSecsSinceEpoch(), m_lastPresenceSetAtMsecs + 1 );
+  return Message( Message::Type::PresenceStatus, PresenceStatusPayload( presenceStatusOfLegacy( legacy_status ), m_lastPresenceSetAtMsecs, 0 ).toByteArray() );
 }
 
 LegacyProtocolTranslator::Output LegacyProtocolTranslator::typingFromCore( const Message& message )
@@ -855,17 +930,26 @@ LegacyProtocolTranslator::Output LegacyProtocolTranslator::groupRequestFromPeer(
   }
 
   QList<QUuid> members{ m_peerUuid, m_localUuid };
+  QSet<QUuid> member_set{ m_peerUuid, m_localUuid };
 
   // Old userRecordsFromGroupRequestMessage(): a count, then 4 fields per
   // member; a list shorter than announced counts as no list at all.
+  // **The count is the peer's to write**: read wide and bounded before any
+  // arithmetic, a list past what a group holds refuses the whole request.
   const QStringList fields = message.text.isEmpty() ? QStringList() : message.text.split( LegacyCodec::c_fieldSeparator );
   bool count_ok = false;
-  const int member_count = fields.isEmpty() ? 0 : fields.first().toInt( &count_ok );
-  if( count_ok && member_count > 0 && fields.size() >= 1 + member_count * c_memberRecordFields )
+  const qint64 member_count = fields.isEmpty() ? 0 : fields.first().toLongLong( &count_ok );
+  if( count_ok && member_count > GroupPayload::c_maxMembers - 2 )
   {
-    for( int i = 0; i < member_count; ++i )
+    logDroppedOnce( QStringLiteral( "BEE-GROU listing more members than a group holds" ) );
+    return output;
+  }
+  if( count_ok && member_count > 0 && static_cast<qint64>( fields.size() ) >= 1 + member_count * c_memberRecordFields )
+  {
+    QList<LegacyUserRecord> records;
+    for( qsizetype i = 0; i < member_count; ++i )
     {
-      const int first = 1 + i * c_memberRecordFields;
+      const qsizetype first = 1 + i * c_memberRecordFields;
       LegacyUserRecord record;
       record.nickname = fields.at( first );
       record.accountName = fields.at( first + 1 );
@@ -873,11 +957,14 @@ LegacyProtocolTranslator::Output LegacyProtocolTranslator::groupRequestFromPeer(
       record.domainName = fields.at( first + 3 );
 
       const QUuid member_uuid = LegacyDirectory::userUuid( record.accountName, record.domainName, record.userHash );
-      if( member_uuid.isNull() || member_uuid == m_localUuid || members.contains( member_uuid ) )
+      if( member_uuid.isNull() || member_set.contains( member_uuid ) )
         continue;
-      m_directory.noteUser( record );
+      member_set.insert( member_uuid );
       members.append( member_uuid );
+      records.append( record );
     }
+    // One write for the whole list.
+    m_directory.noteUsers( records );
   }
 
   // A group coming from the old side behaves like an old group: every member is an admin.

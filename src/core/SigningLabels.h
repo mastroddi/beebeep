@@ -46,6 +46,8 @@ inline constexpr char c_announce[] = "beebeep-announce-v1";
 
 /** A withdrawal of that claim (ByePayload). */
 inline constexpr char c_bye[] = "beebeep-bye-v1";
+/** An Announce id's key saying whose it is, over the owner's uuid (AnnounceBindingPayload::proofOf()). */
+inline constexpr char c_announceBinding[] = "beebeep-announce-binding-v1";
 
 /** An identity card, signed by its owner (IdentityCardPayload). */
 inline constexpr char c_identityCard[] = "beebeep-identity-card-v1";

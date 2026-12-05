@@ -35,7 +35,8 @@
  * profiles and, per profile, whether the firewall is on, blocks all
  * inbound traffic, blocks what no rule covers and shows prompts; every
  * rule with its program, action, profiles, protocol and ports; how many
- * other firewalls are registered; whether a policy overrides local rules.
+ * other firewalls are registered; whether a policy overrides local rules;
+ * whether this account is an administrator.
  *
  * **Deliberately read-only**: creating a rule needs an administrator, and
  * a program that changes the firewall on its own is the thing a firewall

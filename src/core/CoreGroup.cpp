@@ -1315,10 +1315,22 @@ GroupManager::AspectAuthorities Core::groupAspectAuthorities( const GroupPayload
   // the other aspects' signers we hold no key for (a second admin never
   // met, the adoption of a group we never saw).
   QList<GroupAspectSigning::MemberKeys> vouched_keys;
+  bool unconfirmed_signer = false;
   const auto authority_for = [ & ]( const GroupAspectSigning::Signature& signature, const QByteArray& signed_bytes, bool is_members )
   {
     if( !signature.isSigned() )
+    {
+      if( !sender_speaks && m_userManager.findUser( sender_user_id ).isE2eKeyChangeUnconfirmed() )
+        unconfirmed_signer = true;
       return sender_speaks ? GroupManager::AspectAuthority{ sender_user_id, false } : GroupManager::AspectAuthority();
+    }
+
+    // A signer whose key change nobody confirmed has no authority, whatever it signed.
+    if( signature.signerUuid != local_uuid && m_userManager.findUserByUuid( signature.signerUuid ).isE2eKeyChangeUnconfirmed() )
+    {
+      unconfirmed_signer = true;
+      return GroupManager::AspectAuthority();
+    }
 
     QByteArray signing_key;
     if( signature.signerUuid == local_uuid )
@@ -1379,12 +1391,19 @@ GroupManager::AspectAuthorities Core::groupAspectAuthorities( const GroupPayload
                                         authority_for( trailing_aspect.signature, payload.trailingAspectBytes( trailing_aspect.aspect ), false ) );
   }
 
+  if( unconfirmed_signer )
+    qCWarning( lcCore ) << qPrintable( objectName() ) << "group" << qPrintable( payload.uuid().toString( QUuid::WithoutBraces ) ) << "from user id" << sender_user_id
+                         << "-- an aspect sent or signed under a key change nobody confirmed carries no authority";
   return authorities;
 }
 
 bool Core::senderRuleHoldsFor( VNumber sender_user_id ) const
 {
-  const bool sender_can_sign = !m_userManager.findUser( sender_user_id ).signingPublicKey().isEmpty();
+  const User sender = m_userManager.findUser( sender_user_id );
+  // A key change nobody confirmed speaks for no one: its holder may have guessed the uuid.
+  if( sender.isE2eKeyChangeUnconfirmed() )
+    return false;
+  const bool sender_can_sign = !sender.signingPublicKey().isEmpty();
   return !sender_can_sign && !m_deliveringPlaintextRelay;
 }
 

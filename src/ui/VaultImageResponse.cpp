@@ -26,6 +26,7 @@
 #include "VaultImageResponse.h"
 #include "CoreClient.h"
 #include "Log.h"
+#include "SafePictureReader.h"
 
 #include <QBuffer>
 #include <QImageReader>
@@ -130,6 +131,7 @@ void VaultImageResponse::decode( const QByteArray& bytes )
   buffer.setData( bytes );
   buffer.open( QIODevice::ReadOnly );
   QImageReader reader( &buffer );
+  SafePictureReader::prepare( reader );
   reader.setAutoTransform( true );
   const QSize full_size = reader.size();
   // As an Image's sourceSize: one side given (the other 0) scales by that side alone; never larger than the picture.

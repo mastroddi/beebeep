@@ -23,16 +23,17 @@
 //////////////////////////////////////////////////////////////////////
 
 
+
 #include "AnnouncePayload.h"
-#include "WireString.h"
-#include "Log.h"
+#include "CircleToken.h"
 #include "SignedPayloadLayout.h"
 #include "SigningIdentity.h"
 #include "SigningLabels.h"
-#include "TextRules.h"
 
 #include <QDataStream>
 #include <QIODevice>
+
+#include <algorithm>
 
 namespace
 {
@@ -41,23 +42,15 @@ namespace
 constexpr quint8 c_formatVersion = 1;
 constexpr quint8 c_oldestReadableVersion = 1;
 
-constexpr quint8 c_flagNewHere = 0x01;
+/** Two bytes before the port, zero on the wire: they put the port where BeeBEEP 5.9.2 reads it. */
+constexpr quint16 c_reserved = 0;
 
-constexpr qsizetype c_keySize = 32;
+constexpr quint8 c_flagNewHere = 0x01;
+constexpr quint8 c_flagRelay = 0x02;
+
 constexpr qsizetype c_signatureSize = 64;
 
-/** Same null-as-zero convention as every other payload's timestamp. */
-constexpr qint64 c_neverModifiedMarker = 0;
-
-[[nodiscard]] qint64 toWire( const QDateTime& date_time ) noexcept
-{
-  return date_time.isValid() ? date_time.toMSecsSinceEpoch() : c_neverModifiedMarker;
-}
-
-[[nodiscard]] QDateTime fromWire( qint64 msecs )
-{
-  return msecs == c_neverModifiedMarker ? QDateTime() : QDateTime::fromMSecsSinceEpoch( msecs );
-}
+static_assert( AnnouncePayload::c_maxCircleTokens == CircleToken::c_maxCount, "an Announce carries a token for every circle announced" );
 
 } // anonymous namespace
 
@@ -72,22 +65,33 @@ void AnnouncePayload::setNewHere( bool new_here ) noexcept
   m_flags = new_here ? static_cast<quint8>( m_flags | c_flagNewHere ) : static_cast<quint8>( m_flags & ~c_flagNewHere );
 }
 
+bool AnnouncePayload::isRelay() const noexcept
+{
+  return ( m_flags & c_flagRelay ) != 0;
+}
+
+void AnnouncePayload::setRelay( bool relay ) noexcept
+{
+  invalidateSignature();
+  m_flags = relay ? static_cast<quint8>( m_flags | c_flagRelay ) : static_cast<quint8>( m_flags & ~c_flagRelay );
+}
+
 void AnnouncePayload::invalidateSignature() noexcept
 {
   m_signature.clear();
   m_signedBytes.clear();
 }
 
-bool AnnouncePayload::sign( const SigningIdentity& signing_identity )
+bool AnnouncePayload::sign( const SigningIdentity& id_key )
 {
-  if( !signing_identity.isValid() )
+  if( !id_key.isValid() )
     return false;
 
   invalidateSignature();
-  m_signingPublicKey = signing_identity.publicKey();
+  m_id = id_key.publicKey();
   const QByteArray signed_bytes = SignedPayloadLayout::signedBytes( c_formatVersion, fieldBytes() );
   QByteArray signature;
-  if( !signing_identity.sign( SigningLabels::c_announce, signed_bytes, signature ) )
+  if( !id_key.sign( SigningLabels::c_announce, signed_bytes, signature ) )
     return false;
 
   m_signature = signature;
@@ -95,17 +99,16 @@ bool AnnouncePayload::sign( const SigningIdentity& signing_identity )
   return true;
 }
 
-bool AnnouncePayload::verify( const QByteArray& signing_public_key ) const
+bool AnnouncePayload::verify() const
 {
   if( m_signedBytes.isEmpty() )
     return false;
-  return SigningIdentity::verify( signing_public_key, SigningLabels::c_announce, m_signedBytes, m_signature );
+  return SigningIdentity::verify( m_id, SigningLabels::c_announce, m_signedBytes, m_signature );
 }
 
 bool AnnouncePayload::isWellFormed() const noexcept
 {
-  return !m_uuid.isNull() && m_listenPort != 0 && m_e2ePublicKey.size() == c_keySize
-         && m_signingPublicKey.size() == c_keySize && m_signature.size() == c_signatureSize;
+  return m_id.size() == c_idSize && m_listenPort != 0 && m_signature.size() == c_signatureSize;
 }
 
 QByteArray AnnouncePayload::fieldBytes() const
@@ -115,18 +118,15 @@ QByteArray AnnouncePayload::fieldBytes() const
   stream.setByteOrder( QDataStream::BigEndian );
   stream.setVersion( QDataStream::Qt_6_0 );
 
-  stream << m_uuid << m_listenPort;
-  WireString::writeName( stream, m_displayName );
-  stream << m_e2ePublicKey
-         << m_signingPublicKey
-         << static_cast<quint8>( m_nodeClass )
-         << toWire( m_profileVersion )
-         << toWire( m_avatarVersion )
-         << m_validitySecs
-         << m_flags
-         << m_counter;
-  m_circles.writeTo( stream );
-
+  // **The fixed-size fields first, the port at the same place for good**:
+  // BeeBEEP 5.9.2 reads the port of an Open Announce at datagram offset 96
+  // (16 bytes after the signature) and nothing else of it.
+  const qsizetype count = std::min<qsizetype>( m_circleTokens.size(), c_maxCircleTokens );
+  stream << m_counter << m_validitySecs << m_flags << static_cast<quint8>( count ) << c_reserved << m_listenPort;
+  const QByteArray id = m_id.leftJustified( c_idSize, '\0', true ); // zeros before sign() names it: the layout stays fixed
+  stream.writeRawData( id.constData(), c_idSize );
+  for( qsizetype i = 0; i < count; ++i )
+    stream.writeRawData( m_circleTokens.at( i ).constData(), static_cast<int>( m_circleTokens.at( i ).size() ) );
   return bytes;
 }
 
@@ -151,42 +151,22 @@ AnnouncePayload AnnouncePayload::fromByteArray( const QByteArray& bytes, bool* o
   stream.setVersion( QDataStream::Qt_6_0 );
 
   AnnouncePayload payload;
-  QString display_name;
-  quint8 node_class = 0;
-  qint64 profile_version_msecs = c_neverModifiedMarker;
-  qint64 avatar_version_msecs = c_neverModifiedMarker;
-
-  stream >> payload.m_uuid >> payload.m_listenPort;
-  display_name = WireString::readName( stream ); // its own two-byte length: never past the bytes left
-  if( !SignedPayloadLayout::nextLengthFits( stream ) )
-    return AnnouncePayload();
-  stream >> payload.m_e2ePublicKey;
-  if( !SignedPayloadLayout::nextLengthFits( stream ) )
-    return AnnouncePayload();
-  stream >> payload.m_signingPublicKey
-         >> node_class
-         >> profile_version_msecs
-         >> avatar_version_msecs
-         >> payload.m_validitySecs
-         >> payload.m_flags
-         >> payload.m_counter;
-
+  quint8 token_count = 0;
+  quint16 reserved = 0; // written as zero, never read for a meaning
+  stream >> payload.m_counter >> payload.m_validitySecs >> payload.m_flags >> token_count >> reserved >> payload.m_listenPort;
   if( stream.status() != QDataStream::Ok )
     return AnnouncePayload();
-
-  bool circles_ignored = false;
-  payload.m_circles = CircleList::readFrom( stream, &circles_ignored );
-  if( stream.status() != QDataStream::Ok )
+  payload.m_id.resize( c_idSize );
+  if( stream.readRawData( payload.m_id.data(), c_idSize ) != c_idSize )
     return AnnouncePayload();
-  if( circles_ignored )
-    qCDebug( lcNetwork ) << "AnnouncePayload ignores a circle list over" << CircleList::c_maxWireBytes << "bytes from" << qPrintable( payload.m_uuid.toString( QUuid::WithoutBraces ) );
+  for( int i = 0; i < token_count; ++i )
+  {
+    QByteArray token( CircleToken::c_size, Qt::Uninitialized );
+    if( stream.readRawData( token.data(), CircleToken::c_size ) != CircleToken::c_size )
+      return AnnouncePayload();
+    payload.m_circleTokens.append( token );
+  }
 
-  // Peer data: cleaned and cut, never refused -- TextRules. The signature
-  // stays over the bytes as they arrived.
-  payload.m_displayName = TextRules::cleanName( display_name );
-  payload.m_nodeClass = node_class < static_cast<quint8>( NodeClass::NumNodeClasses ) ? static_cast<NodeClass>( node_class ) : NodeClass::Standard;
-  payload.m_profileVersion = fromWire( profile_version_msecs );
-  payload.m_avatarVersion = fromWire( avatar_version_msecs );
   payload.m_signature = signature;
   payload.m_signedBytes = SignedPayloadLayout::signedBytes( version, fields );
 

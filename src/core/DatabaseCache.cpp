@@ -57,6 +57,12 @@ DatabaseSealContext archiveSealContext( const QUuid& archive_uuid )
 }
 const QString c_metaTableName = QStringLiteral( "cache_meta" );
 
+/**
+ * The most bytes of archive media one delete batch frees: with "Always delete data securely" on, each freed page
+ * is zeroed through the WAL, so the WAL holds one batch at most, not the whole archive.
+ */
+constexpr qint64 c_archiveMediaDeleteBatchBytes = 8 * 1024 * 1024;
+
 /** Same key beebeep.db uses in its own db_meta -- never change it, existing files store their salt under it. */
 const QString c_encryptionSaltMetaKey = QStringLiteral( "encryption_salt" );
 
@@ -778,6 +784,25 @@ QList<ChatArchive> DatabaseCache::loadChatArchives()
   return archives;
 }
 
+int DatabaseCache::relinkUserChatArchives( const QUuid& from_user_uuid, const QUuid& to_user_uuid )
+{
+  QSqlDatabase db = m_connection.database();
+  if( !db.isOpen() || from_user_uuid.isNull() || to_user_uuid.isNull() )
+    return -1;
+
+  QSqlQuery query( db );
+  query.prepare( "UPDATE chat_archives SET linked_uuid = :to_uuid WHERE link_kind = :link_kind AND linked_uuid = :from_uuid;" );
+  query.bindValue( ":to_uuid", to_user_uuid.toString( QUuid::WithoutBraces ) );
+  query.bindValue( ":link_kind", static_cast<int>( ChatArchive::LinkKind::User ) );
+  query.bindValue( ":from_uuid", from_user_uuid.toString( QUuid::WithoutBraces ) );
+  if( !query.exec() )
+  {
+    qCWarning( lcDatabase ) << "DatabaseCache failed to move the chat archives of a user:" << query.lastError().text();
+    return -1;
+  }
+  return query.numRowsAffected();
+}
+
 ChatArchiveContent DatabaseCache::loadChatArchiveContent( const QUuid& archive_id, bool* ok )
 {
   if( ok )
@@ -836,18 +861,17 @@ bool DatabaseCache::removeChatArchive( const QUuid& archive_id )
   if( !db.transaction() )
     return false;
 
+  // The archive leaves the list at once, with its references; its media follow in batches.
   const QString archive_uuid = archive_id.toString( QUuid::WithoutBraces );
   const QStringList statements = {
     QStringLiteral( "DELETE FROM chat_archives WHERE archive_uuid = :archive_uuid;" ),
-    QStringLiteral( "DELETE FROM chat_archive_media_refs WHERE archive_uuid = :archive_uuid;" ),
-    QStringLiteral( "DELETE FROM chat_archive_media WHERE content_hash NOT IN (SELECT content_hash FROM chat_archive_media_refs);" ) };
+    QStringLiteral( "DELETE FROM chat_archive_media_refs WHERE archive_uuid = :archive_uuid;" ) };
   bool ok = true;
   for( const QString& statement : statements )
   {
     QSqlQuery query( db );
     query.prepare( statement );
-    if( statement.contains( QLatin1StringView( ":archive_uuid" ) ) )
-      query.bindValue( ":archive_uuid", archive_uuid );
+    query.bindValue( ":archive_uuid", archive_uuid );
     if( !query.exec() )
     {
       qCWarning( lcDatabase ) << "DatabaseCache failed to remove a chat archive:" << query.lastError().text();
@@ -861,5 +885,68 @@ bool DatabaseCache::removeChatArchive( const QUuid& archive_id )
     db.rollback();
     return false;
   }
+  if( m_connection.secureDelete() )
+    (void)m_connection.emptyWal();
+
+  removeOrphanedChatArchiveMedia();
   return true;
+}
+
+void DatabaseCache::removeOrphanedChatArchiveMedia()
+{
+  QSqlDatabase db = m_connection.database();
+  QSqlQuery select( db );
+  if( !select.exec( QStringLiteral( "SELECT content_hash, length(encrypted_data) FROM chat_archive_media "
+                                    "WHERE content_hash NOT IN (SELECT content_hash FROM chat_archive_media_refs);" ) ) )
+  {
+    qCWarning( lcDatabase ) << "DatabaseCache failed to find the media no archive shows:" << select.lastError().text();
+    return;
+  }
+
+  QList<QList<QByteArray>> batches;
+  qint64 batch_bytes = 0;
+  while( select.next() )
+  {
+    const qint64 bytes = select.value( 1 ).toLongLong();
+    if( batches.isEmpty() || ( batch_bytes > 0 && batch_bytes + bytes > c_archiveMediaDeleteBatchBytes ) )
+    {
+      batches.append( QList<QByteArray>() );
+      batch_bytes = 0;
+    }
+    batches.last().append( select.value( 0 ).toByteArray() );
+    batch_bytes += bytes;
+  }
+  select.finish();
+
+  for( const QList<QByteArray>& batch : std::as_const( batches ) )
+  {
+    if( !db.transaction() )
+      return;
+    QSqlQuery remove( db );
+    remove.prepare( QStringLiteral( "DELETE FROM chat_archive_media WHERE content_hash = :content_hash;" ) );
+    bool ok = true;
+    for( const QByteArray& content_hash : batch )
+    {
+      remove.bindValue( ":content_hash", content_hash );
+      if( !remove.exec() )
+      {
+        ok = false;
+        break;
+      }
+    }
+    if( !ok || !db.commit() )
+    {
+      // Left for the next archive's delete, which looks for every row no archive shows.
+      qCWarning( lcDatabase ) << "DatabaseCache failed to remove a batch of archive media:" << remove.lastError().text();
+      db.rollback();
+      return;
+    }
+    archiveMediaBatchRemoved();
+    if( m_connection.secureDelete() )
+      (void)m_connection.emptyWal();
+  }
+}
+
+void DatabaseCache::archiveMediaBatchRemoved()
+{
 }

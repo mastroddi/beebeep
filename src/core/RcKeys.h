@@ -58,6 +58,7 @@ inline constexpr RcKey c_hostsIgnoreUserFile{ "HostsFile", "IgnoreUserFile" };
 inline constexpr RcKey c_hostsAcceptOnlyFromListed{ "HostsFile", "AcceptOnlyFromListed" };
 inline constexpr RcKey c_hostsAnnounceOnlyToListed{ "HostsFile", "AnnounceOnlyToListed" };
 inline constexpr RcKey c_networkSearchBeyondOwnNetwork{ "Network", "SearchBeyondOwnNetwork" };
+inline constexpr RcKey c_networkAnnounceOnlyOnPrivateNetworks{ "Network", "AnnounceOnlyOnPrivateNetworks" };
 inline constexpr RcKey c_networkMinimumPasswordProtection{ "Network", "MinimumPasswordProtection" };
 inline constexpr RcKey c_networkOtherPasswordNotice{ "Network", "OtherPasswordNotice" };
 inline constexpr RcKey c_circlesNames{ "Circles", "Names" };
@@ -66,13 +67,17 @@ inline constexpr RcKey c_publicAnnouncementsHearPeopleNearby{ "PublicAnnouncemen
 inline constexpr RcKey c_publicAnnouncementsShowBusinesses{ "PublicAnnouncements", "ShowBusinesses" };
 inline constexpr RcKey c_publicAnnouncementsHearSos{ "PublicAnnouncements", "HearSos" };
 inline constexpr RcKey c_securityAlwaysDeleteSecurely{ "Security", "AlwaysDeleteSecurely" };
+inline constexpr RcKey c_securityAutoAcceptKeyChanges{ "Security", "AutoAcceptKeyChanges" };
 inline constexpr RcKey c_updatesCheck{ "Updates", "Check" };
 inline constexpr RcKey c_updatesSource{ "Updates", "Source" };
 inline constexpr RcKey c_catalogueFetch{ "Catalogue", "Fetch" };
 inline constexpr RcKey c_catalogueSource{ "Catalogue", "Source" };
 inline constexpr RcKey c_crashReportNotice{ "CrashReport", "Notice" };
 inline constexpr RcKey c_windowStartAtLogin{ "Window", "StartAtLogin" };
+inline constexpr RcKey c_presenceAwayAfterMinutes{ "Presence", "AwayAfterMinutes" };
+inline constexpr RcKey c_notificationsBeepSound{ "Notifications", "BeepSound" };
 inline constexpr RcKey c_fileTransferAllowedExtensions{ "FileTransfer", "AllowedExtensions" };
+inline constexpr RcKey c_screenshotEnabled{ "Screenshot", "Enabled" };
 
 /** @brief The section whose keys are MessageChangeConfigStore::parameterNames(). */
 inline constexpr char c_messagesSection[] = "Messages";

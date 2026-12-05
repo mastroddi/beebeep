@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "BrokenPipeSignal.h"
+#include "CommitStamp.h"
 #include "CoreBootstrap.h"
 #include "LocalIdentity.h"
 #include "Log.h"
@@ -78,8 +79,9 @@ QString defaultDisplayName()
 int main( int argc, char* argv[] )
 {
   BrokenPipeSignal::ignore(); // before any log line: a standard error nobody reads any more must not end the relay
+  const QString commit_stamp = CommitStamp::of( QStringLiteral( BEEBEEP_GIT_COMMIT ), BEEBEEP_GIT_DIRTY != 0 ); // the one stamp every line naming this build shows
   if( const std::optional<int> exit_code = CoreBootstrap::handleImmediateOptions( argc, argv, c_executableName, QStringLiteral( BEEBEEP_VERSION_STRING ),
-                                                                                          QStringLiteral( BEEBEEP_GIT_COMMIT ) ) )
+                                                                                          commit_stamp ) )
     return *exit_code;
 
   const std::optional<QString> data_folder = CoreBootstrap::resolveDataFolder( argc, argv, c_executableName );
@@ -91,7 +93,7 @@ int main( int argc, char* argv[] )
   // headless: no first-run screen to confirm anything, and a duplicate
   // launch is an error rather than a request to raise a window.
   CoreBootstrap bootstrap( c_applicationName, QStringLiteral( BEEBEEP_VERSION_STRING ), *data_folder, true, BEEBEEP_BUILD_EPOCH_SECS );
-  bootstrap.setCommitHash( QStringLiteral( BEEBEEP_GIT_COMMIT ) );
+  bootstrap.setCommitHash( commit_stamp );
   bootstrap.setIdentityDerivation( &LocalIdentity::deriveRelayFromAccountAndDomain );
   bootstrap.setDefaultDisplayName( defaultDisplayName() );
   bootstrap.setNodeClass( NodeClass::Relay );

@@ -1193,6 +1193,11 @@ int BluetoothManager::connectionCount() const noexcept
   return m_connections.size();
 }
 
+int BluetoothManager::chunksOnUnknownLinks() const noexcept
+{
+  return m_chunksOnUnknownLinks;
+}
+
 BluetoothConnection* BluetoothManager::readyConnection( VNumber user_id, quint64 link_id ) const
 {
   // The link Core chose, if it is still there: two links to one user id
@@ -1392,6 +1397,12 @@ void BluetoothManager::handleMeshChunkReceived( BluetoothLinkInterface& link, co
   armRelayTimer(); // the square's history a Have asked for comes out paced, through the relay timer, on that link alone
   if( !arrival.fresh )
     return;
+  // What keeps an accepted mesh link: a frame new to the router, never a repeat.
+  if( !arrival.linkLocal )
+  {
+    if( const auto bare = m_bareLinks.find( &link ); bare != m_bareLinks.end() )
+      bare->lastFreshMsecs = nowMsecs();
+  }
 
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "a mesh envelope of" << arrival.envelope.size() << "bytes with" << arrival.hopsLeft << "hops left";
   emit meshEnvelopeReceived( arrival.envelope, arrival.hopsLeft );
@@ -1738,6 +1749,7 @@ void BluetoothManager::renewNearbyFromLinks()
 
 void BluetoothManager::handleLinkEstablished( BluetoothLinkInterface& link, bool is_central )
 {
+  m_reportedLinks.insert( &link );
   const QString device_key = is_central ? link.deviceKey() : QString();
   if( is_central )
   {
@@ -1923,6 +1935,7 @@ void BluetoothManager::keepBare( BluetoothLinkInterface& link, bool is_central, 
   bare.serial = ++m_lastBareSerial;
   bare.holdsDials = !is_central && awaits_subscription; // a new accepted link: it holds the dials until claimed
   bare.acceptedMsecs = nowMsecs();
+  bare.lastFreshMsecs = bare.acceptedMsecs;
   m_bareLinks.insert( &link, bare );
   if( !awaits_subscription || m_meshLinkIds.contains( &link ) )
     return;
@@ -1991,6 +2004,28 @@ void BluetoothManager::closeBare( BluetoothLinkInterface* link )
 
 void BluetoothManager::closeExpiredMeshLinks()
 {
+  // An accepted mesh link: past its lifetime, or quiet of anything new past the idle bound, it goes and the device
+  // advertises again -- the one peripheral link is never held by whoever connected first.
+  const qint64 now_msecs = nowMsecs();
+  const qint64 lifetime_msecs = qint64( std::max( 1, m_meshConfig.bluetoothAcceptedMeshLinkSecs ) ) * 1000;
+  const qint64 idle_msecs = qint64( std::max( 1, m_meshConfig.bluetoothAcceptedMeshIdleSecs ) ) * 1000;
+  QList<BluetoothLinkInterface*> aged;
+  for( auto it = m_bareLinks.cbegin(); it != m_bareLinks.cend(); ++it )
+  {
+    if( it->isCentral || !m_meshLinkIds.contains( it.key() ) )
+      continue;
+    if( now_msecs - it->acceptedMsecs >= lifetime_msecs || now_msecs - it->lastFreshMsecs >= idle_msecs )
+      aged.append( it.key() );
+  }
+  for( BluetoothLinkInterface* link : aged )
+  {
+    const BareLink bare = m_bareLinks.value( link );
+    const bool lived = now_msecs - bare.acceptedMsecs >= lifetime_msecs;
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "closing the accepted mesh link from" << qPrintable( link->deviceKey() ) << "--"
+                         << ( lived ? "its lifetime is over" : "nothing new on it" ) << ( now_msecs - ( lived ? bare.acceptedMsecs : bare.lastFreshMsecs ) ) / 1000 << "s";
+    closeBare( link );
+  }
+
   QList<BluetoothLinkInterface*> expired;
   for( auto it = m_bareLinks.cbegin(); it != m_bareLinks.cend(); ++it )
   {
@@ -2014,6 +2049,17 @@ void BluetoothManager::handleChunkReceived( BluetoothLinkInterface& link, const 
     return;
   }
 
+  // **Deliberately loud for a link never reported**: every backend reports a link before its first chunk (a
+  // central's in the turn it writes its subscription), so a chunk there means a link reported late -- the
+  // handshake's first chunks lost, the next one read as a gap. Said and counted, never dropped in silence. A link
+  // reported and kept unused (a duplicate, a rider, a read) drops a late chunk as before.
+  if( !m_reportedLinks.contains( &link ) )
+  {
+    ++m_chunksOnUnknownLinks;
+    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "a Message chunk came on a link to" << qPrintable( link.deviceKey() )
+                           << "never reported established -- dropped";
+    return;
+  }
   const auto bare = m_bareLinks.constFind( &link );
   if( bare == m_bareLinks.cend() )
     return;
@@ -2043,6 +2089,7 @@ void BluetoothManager::handleChunkReceived( BluetoothLinkInterface& link, const 
 
 void BluetoothManager::handleLinkClosed( BluetoothLinkInterface& link )
 {
+  m_reportedLinks.remove( &link );
   m_pendingStarts.remove( &link );
   m_messageSubscribed.remove( &link );
   m_searchReadLinks.remove( &link );

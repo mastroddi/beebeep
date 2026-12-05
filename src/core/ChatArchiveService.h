@@ -107,6 +107,13 @@ public:
    */
   void store( const QList<ChatArchiveImportItem>& items, const ChatArchiveImportResult& result );
 
+  /**
+   * @brief Moves the archives linked to one user over to another, as a private chat joins another; archivesChanged() follows when one moved.
+   * @param from_user_uuid The user whose private chat joined another.
+   * @param to_user_uuid The user whose private chat it joined.
+   */
+  void relinkUser( const QUuid& from_user_uuid, const QUuid& to_user_uuid );
+
   /** @brief Reports an import that stored nothing (the file refused, or not there): importFinished() at once. */
   void reportImport( const ChatArchiveImportResult& result );
 

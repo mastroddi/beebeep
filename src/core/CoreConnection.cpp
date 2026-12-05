@@ -82,6 +82,8 @@ namespace
 
 /** The largest RelayRefusal passed back to the previous hop as received; a larger one is rebuilt from what this build reads (a reason and an id are a few dozen bytes). */
 constexpr qsizetype c_maxPassedBackRefusalBytes = 4 * 1024;
+/** Out-of-sight words kept, as a hop (pairs told) and as a receiver (peers told of): beyond it, no new one -- a pair is told again in sight at worst. */
+constexpr qsizetype c_maxOutOfSightTold = 4096;
 
 constexpr auto c_useBonjourSettingsKey = "Network/UseBonjour";
 constexpr auto c_preferIPv6SettingsKey = "Network/PreferIPv6";
@@ -90,7 +92,6 @@ constexpr auto c_searchByNetworkSettingsKey = "Network/SearchByNetwork";
 constexpr auto c_searchByBluetoothSettingsKey = "Network/SearchByBluetooth";
 constexpr auto c_searchByBluetoothChosenSettingsKey = "Network/SearchByBluetoothChosen";
 constexpr auto c_searchByMulticastSettingsKey = "Network/SearchByMulticast";
-constexpr auto c_announceEpochSettingsKey = "Network/AnnounceEpoch";
 constexpr auto c_bluetoothHelloEpochSettingsKey = "Network/BluetoothHelloEpoch";
 
 /** The high half of the sealed relay envelopes' replay counter, persisted at its first use in a start and whenever it moves (RelayReplayCounter). */
@@ -214,6 +215,9 @@ void Core::onIdentityInUseSeen( const QByteArray& token, const QString& where, I
   // Every sighting holds the state, told or not: a link refused carries no T of its own, so ours at its shortest.
   m_identityInUseUntilMsecs = std::max( m_identityInUseUntilMsecs,
                                         m_monotonicClock.elapsed() + static_cast<qint64>( m_announceConfig.validityMinSecs ) * 1000 );
+  // Its host's Announces keep it alive from now on (keepIdentityInUseHeardFrom()).
+  if( const QHostAddress host( where ); !host.isNull() )
+    m_identityInUseHosts.insert( NetworkAddress::normalizedHostAddress( host ).toString() );
   if( token.isEmpty() ? m_identityInUsePlaces.contains( where ) : m_identityInUseKeys.contains( token ) )
     return;
   if( token.isEmpty() )
@@ -226,25 +230,23 @@ void Core::onIdentityInUseSeen( const QByteArray& token, const QString& where, I
     m_identityInUseOtherKeySeen = true;
   if( kind == IdentityInUseKind::OtherKey || !m_identityInUseOtherKeySeen )
   {
-    const bool was_shown = !m_identityInUseLastPlace.isEmpty();
     m_identityInUseLastPlace = where;
     m_identityInUseIsCopy = kind == IdentityInUseKind::OtherRun;
     emit identityInUseChanged();
-    if( !was_shown )
-      emit identityInUseShown( true );
   }
   emit identityInUseElsewhere( where, kind );
 }
 
-void Core::onOwnIdentityAnnounced( IdentityInUseKind kind, quint32 validity_secs )
+void Core::keepIdentityInUseHeardFrom( const HeardAnnounce& heard, qint64 now_msecs )
 {
-  if( m_identityInUseLastPlace.isEmpty() )
-    return; // never starts it: only a link proves a key
-  // A copy keeps alive what a copy started; another key keeps alive either.
-  if( kind == IdentityInUseKind::OtherRun && m_identityInUseOtherKeySeen )
+  // **Never starts it**: only a link proves a key. An Announce names nobody,
+  // so what keeps the warning alive is an Announce from a host where the
+  // other installation was refused, for the T it declares -- clamped by our
+  // own bounds as the lease clamps a peer's.
+  if( m_identityInUseLastPlace.isEmpty() || !m_identityInUseHosts.contains( NetworkAddress::normalizedHostAddress( heard.address.hostAddress() ).toString() ) )
     return;
-  const qint64 clamped_secs = std::min<qint64>( std::max<qint64>( validity_secs, m_announceConfig.validityMinSecs ), m_announceConfig.validityMaxSecs );
-  m_identityInUseUntilMsecs = std::max( m_identityInUseUntilMsecs, m_monotonicClock.elapsed() + clamped_secs * 1000 );
+  const qint64 clamped_secs = std::min<qint64>( std::max<qint64>( heard.announce.validitySecs(), m_announceConfig.validityMinSecs ), m_announceConfig.validityMaxSecs );
+  m_identityInUseUntilMsecs = std::max( m_identityInUseUntilMsecs, now_msecs + clamped_secs * 1000 );
 }
 
 void Core::expireIdentityInUse()
@@ -258,13 +260,13 @@ void Core::expireIdentityInUse()
   m_identityInUseOtherKeySeen = false;
   m_identityInUsePlaces.clear();
   m_identityInUseKeys.clear();
+  m_identityInUseHosts.clear();
   m_identityInUseUntilMsecs = 0;
   emit identityInUseChanged();
-  emit identityInUseShown( false );
 }
 
 void Core::onIdentityResolutionRequested( const QUuid& peer_uuid, const QByteArray& peer_static_key, Connection* connection, const QHostAddress& local_address,
-                                          const QByteArray& peer_run_id )
+                                          const QByteArray& peer_run_id, const QHostAddress& peer_address )
 {
   if( peer_uuid.isNull() || connection == Q_NULLPTR )
     return;
@@ -275,13 +277,39 @@ void Core::onIdentityResolutionRequested( const QUuid& peer_uuid, const QByteArr
     return;
   }
 
+  if( isRefusedKeyFor( peer_uuid, peer_static_key ) )
+  {
+    emit identityResolved( connection, ID_INVALID );
+    return;
+  }
+
+  const User known = m_userManager.findUserByUuid( peer_uuid );
+  if( !peer_address.isNull() && isNewIdentity( known ) && !m_newIdentityPace.trySpend( peer_address ) )
+  {
+    // Before a row is made: past its host's pace, an identity never met makes none.
+    m_networkStats.noteNewIdentityRefused();
+    if( m_newIdentityRefusals++ % 100 == 0 )
+      qCWarning( lcCore ) << qPrintable( objectName() ) << "refusing a new identity from" << qPrintable( peer_address.toString() )
+                          << "-- its host brought more than its pace (newIdentitiesPerHostBurst, newIdentityRefillSecs); refusal" << m_newIdentityRefusals << "since start";
+    emit identityResolved( connection, ID_INVALID );
+    return;
+  }
+
   const VNumber user_id = resolveIncomingPeerIdentity( peer_uuid, true );
   // Its first messages can reach us before its link is reported up: where circles count is known from here.
   if( user_id != ID_INVALID && !local_address.isNull() )
     m_resolvedLinkLocalAddresses.insert( user_id, local_address );
-  if( user_id != ID_INVALID )
-    judgeProvenKey( user_id, peer_static_key, false );
-  emit identityResolved( connection, user_id );
+  if( user_id == ID_INVALID )
+  {
+    emit identityResolved( connection, ID_INVALID );
+    return;
+  }
+  // Judged against the pin as it was before this link: a first pin it makes proves nothing yet.
+  const User before = m_userManager.findUser( user_id );
+  const bool proves_pinned_key = peer_static_key.isEmpty() || ( !before.e2ePublicKey().isEmpty() && before.e2ePublicKey() == peer_static_key );
+  const bool always_admitted = isAlwaysAdmitted( before, peer_static_key );
+  judgeProvenKey( user_id, peer_static_key, false );
+  emit identityResolved( connection, user_id, proves_pinned_key, always_admitted );
 }
 
 void Core::onBluetoothIdentityResolutionRequested( const QUuid& peer_uuid, const QByteArray& peer_static_key, BluetoothConnection* connection,
@@ -296,13 +324,19 @@ void Core::onBluetoothIdentityResolutionRequested( const QUuid& peer_uuid, const
     emit bluetoothIdentityResolved( connection, ID_INVALID );
     return;
   }
+  if( isRefusedKeyFor( peer_uuid, peer_static_key ) )
+  {
+    emit bluetoothIdentityResolved( connection, ID_INVALID );
+    return;
+  }
 
   const VNumber user_id = resolveIncomingPeerIdentity( peer_uuid, true );
   if( user_id != ID_INVALID )
   {
     judgeProvenKey( user_id, peer_static_key, true );
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
-    noteNativeProofOfLegacyPeer( user_id );
+    if( m_userManager.findUser( user_id ).nativeProofAt().isValid() ) // a first key still to confirm proves nothing yet
+      noteNativeProofOfLegacyPeer( user_id );
 #endif
   }
   emit bluetoothIdentityResolved( connection, user_id );
@@ -329,7 +363,12 @@ void Core::onLegacyIdentityResolutionRequested( const QUuid& peer_uuid, LegacyCo
 bool Core::isLegacyIdentityRefused( const QUuid& peer_uuid ) const
 {
   const User user = m_userManager.findUserByUuid( peer_uuid );
-  return user.isValid() && user.nativeProofAt().isValid();
+  if( !user.isValid() )
+    return false;
+  if( user.nativeProofAt().isValid() )
+    return true;
+  // A key on a row never known as 5.x is a new-generation identity's, whoever reported it.
+  return !user.e2ePublicKey().isEmpty() && !isLegacyPeer( user.id() );
 }
 
 void Core::closeLegacyLinkOf( VNumber user_id )
@@ -346,6 +385,7 @@ void Core::closeLegacyLinkOf( VNumber user_id )
     m_userManager.setUser( user );
   }
   // Every bridge link and offer of that uuid, open or not yet known here: the bridge looks them up itself.
+  m_legacyLinkHosts.remove( user_id );
   emit legacyLinkCloseRequested( user.privateUuid() );
   noteNativeProofOfLegacyPeer( user_id );
 }
@@ -353,6 +393,9 @@ void Core::closeLegacyLinkOf( VNumber user_id )
 void Core::onLegacyPeerConnected( VNumber user_id, const NetworkAddress& network_address )
 {
   m_legacyPeerIds.add( user_id );
+  m_legacyLinkHosts.insert( user_id, network_address.isHostAddressValid() ? network_address.hostAddress().toString() : QString() );
+  if( isFirstKeyToConfirm( user_id ) )
+    emit firstKeysToConfirmChanged();
 
   if( network_address.isHostAddressValid() )
     onDirectNetworkConnection( user_id, network_address.hostAddress() );
@@ -369,6 +412,31 @@ void Core::onLegacyPeerConnected( VNumber user_id, const NetworkAddress& network
   // No userUpdated(): nothing here is persisted, and the bridge emits this
   // right before peerConnected(), whose userConnected() the UI follows.
   m_userManager.setUser( user );
+}
+
+void Core::notePlaceOfFirstKeyToConfirm( VNumber user_id, const PeerLink& link )
+{
+  if( !isFirstKeyToConfirm( user_id ) )
+    return;
+  User user = m_userManager.findUser( user_id );
+  if( link.staticKey.isEmpty() || link.staticKey != user.e2ePublicKey() || !user.keyToConfirmFrom().isEmpty() || user.isKeyToConfirmOverBluetooth() )
+    return;
+
+  if( link.isBluetooth() )
+    user.setKeyToConfirmOverBluetooth( true );
+  else if( link.remoteAddress.isHostAddressValid() )
+    user.setKeyToConfirmFrom( link.remoteAddress.hostAddress().toString() );
+  else
+    return;
+  m_userManager.setUser( user );
+  emit userUpdated( user_id ); // kept with the row
+  emit firstKeysToConfirmChanged();
+}
+
+void Core::onLegacyPeerDisconnected( VNumber user_id )
+{
+  if( m_legacyLinkHosts.remove( user_id ) > 0 && isFirstKeyToConfirm( user_id ) )
+    emit firstKeysToConfirmChanged();
 }
 
 bool Core::legacyBridgeEnabled() const
@@ -561,7 +629,10 @@ void Core::runPeerConnected( VNumber user_id, const PendingSightTable::NetworkAr
   if( network_address_dialable )
   {
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
-    upgraded_from_legacy = m_legacyPeerIds.remove( user_id ); // a native connection with a real address: the peer upgraded (a bridge connection reaches here with no address)
+    // A native connection with a real address: the peer upgraded (a bridge
+    // connection reaches here with no address) -- once its identity proved
+    // itself. A first key the person has not confirmed yet keeps the 5.x mark.
+    upgraded_from_legacy = m_userManager.findUser( user_id ).nativeProofAt().isValid() && m_legacyPeerIds.remove( user_id );
 #endif
 
     // The address a later on-demand dial should try, should this peer
@@ -586,6 +657,8 @@ void Core::runPeerConnected( VNumber user_id, const PendingSightTable::NetworkAr
   // onLegacyPeerConnected() instead.
   if( network_address.isHostAddressValid() )
     onDirectNetworkConnection( user_id, network_address.hostAddress() );
+  // The direct network judged: a private one may make the peer a contact that counts now, promoted already.
+  tellPresenceAtLinkUp( user_id );
 
   // Reconnect-triggered file-transfer auto-resume -- fired for every
   // connection, first-ever or a genuine reconnect, harmlessly finding
@@ -613,6 +686,8 @@ void Core::runPeerConnected( VNumber user_id, const PendingSightTable::NetworkAr
 QList<GossipEntry> Core::peerListEntriesFor( VNumber excluded_peer_id ) const
 {
   QList<GossipEntry> other_peer_entries;
+  if( excluded_peer_id != ID_INVALID && !isInGossipCircle( excluded_peer_id ) )
+    return other_peer_entries; // a stranger is told about nobody
   const QUuid recipient_uuid = excluded_peer_id != ID_INVALID ? m_userManager.findUser( excluded_peer_id ).privateUuid() : QUuid();
 
   for( VNumber other_id : std::as_const( m_networkReachableUsers ) )
@@ -623,6 +698,8 @@ QList<GossipEntry> Core::peerListEntriesFor( VNumber excluded_peer_id ) const
     const User other_user = m_userManager.findUser( other_id );
     if( !other_user.isValid() || !isShareableAddress( other_user.networkAddress() ) )
       continue; // nothing dialable known for this peer yet
+    if( !isInGossipCircle( other_id ) )
+      continue; // a stranger here is told about to nobody
     if( !recipient_uuid.isNull() && areKnownOutOfSight( other_user.privateUuid(), recipient_uuid ) )
       continue; // they do not exist for each other
 
@@ -751,6 +828,8 @@ void Core::gossipUpdatedPeerToOthers( VNumber peer_id )
 {
   if( m_joinEventsAwaitingIdentity.contains( peer_id ) )
     return; // its join event is still held: releaseJoinEventAwaitingIdentity() sends the entry as it is then
+  if( !isInGossipCircle( peer_id ) )
+    return; // a stranger is told about to nobody
 
   const User peer_user = m_userManager.findUser( peer_id );
   if( !peer_user.isValid() || !isShareableAddress( peer_user.networkAddress() ) )
@@ -772,6 +851,8 @@ void Core::postGossipEventAbout( VNumber peer_id, const QByteArray& payload_byte
   {
     if( other_id == peer_id )
       continue;
+    if( !isInGossipCircle( other_id ) )
+      continue; // a stranger is told nothing
     if( areKnownOutOfSight( subject_uuid, m_userManager.findUser( other_id ).privateUuid() ) )
       continue; // they do not exist for each other
 
@@ -840,6 +921,113 @@ bool Core::isRelayingHop( const User& hop ) const
 bool Core::isContactsOnlyRelayHop( VNumber hop_id ) const
 {
   return m_userManager.findUser( hop_id ).preferences().relayMode() == UserPreferences::RelayMode::ContactsOnly;
+}
+
+bool Core::isInGossipCircle( VNumber user_id ) const
+{
+  if( m_localNodeClass == NodeClass::Relay )
+  {
+    const User user = m_userManager.findUser( user_id );
+    return user.isValid() && user_id != ID_LOCAL_USER && !isUserBlocked( user.privateUuid() );
+  }
+  return isRelayContact( user_id );
+}
+
+void Core::refreshGossipCircleOf( VNumber user_id )
+{
+  if( !m_networkReachableUsers.contains( user_id ) )
+    return; // not linked: nothing was said about it, and it hears nothing
+  // **Both are harmless when nothing changed**: an update refreshes what a
+  // recipient holds, a withdrawal of what it never held is ignored.
+  if( isInGossipCircle( user_id ) )
+    gossipUpdatedPeerToOthers( user_id );
+  else
+    gossipWithdrawnPeerToOthers( user_id );
+  ++m_reachablePeerSetVersion; // every peer's digest is due again: a list it may now hear, or one that lost an entry
+}
+
+void Core::gossipSightOf( VNumber subject_id, const std::optional<CircleSight::Facts>& previous_facts )
+{
+  if( !m_networkReachableUsers.contains( subject_id ) || !isInGossipCircle( subject_id ) )
+    return;
+  const User subject = m_userManager.findUser( subject_id );
+  const std::optional<CircleSight::Facts> subject_facts = linkDeclaredSightFacts( subject );
+  if( !subject_facts.has_value() )
+    return; // its link declared nothing where circles count: this hop has no word on it
+
+  for( VNumber other_id : std::as_const( m_networkReachableUsers ) )
+  {
+    if( other_id == subject_id || !isInGossipCircle( other_id ) )
+      continue;
+    const User other = m_userManager.findUser( other_id );
+    const std::optional<CircleSight::Facts> other_facts = linkDeclaredSightFacts( other );
+    if( !other_facts.has_value() )
+      continue;
+
+    const bool in_sight = CircleSight::inSight( *subject_facts, *other_facts );
+    const bool was_in_sight = previous_facts.has_value() && CircleSight::inSight( *previous_facts, *other_facts );
+    if( in_sight )
+    {
+      const bool told_apart = m_outOfSightTold.contains( { other_id, subject.privateUuid() } )
+                              || m_outOfSightTold.contains( { subject_id, other.privateUuid() } );
+      if( ( previous_facts.has_value() && !was_in_sight ) || told_apart )
+      {
+        postSightEntry( other_id, subject_id, false );
+        postSightEntry( subject_id, other_id, false );
+      }
+    }
+    else if( was_in_sight || shareACustomGroup( subject_id, other_id ) )
+    {
+      postSightEntry( other_id, subject_id, true );
+      postSightEntry( subject_id, other_id, true );
+    }
+  }
+}
+
+void Core::gossipSightWithinGroup( VNumber group_id )
+{
+  for( const auto& [ one, other ] : groupMembersOutOfSightOfEachOther( group_id ) )
+  {
+    if( !m_networkReachableUsers.contains( one ) || !m_networkReachableUsers.contains( other ) || !isInGossipCircle( one ) || !isInGossipCircle( other ) )
+      continue;
+    postSightEntry( one, other, true );
+    postSightEntry( other, one, true );
+  }
+}
+
+void Core::postSightEntry( VNumber recipient_id, VNumber subject_id, bool out_of_sight )
+{
+  const User subject = m_userManager.findUser( subject_id );
+  const std::pair<VNumber, QUuid> told{ recipient_id, subject.privateUuid() };
+  GossipEntry entry;
+  entry.userUuid = subject.privateUuid();
+  if( out_of_sight )
+  {
+    if( m_outOfSightTold.contains( told ) || m_outOfSightTold.size() >= c_maxOutOfSightTold )
+      return;
+    m_outOfSightTold.insert( told );
+    entry.withdrawn = true;
+    entry.outOfSight = true;
+  }
+  else
+  {
+    m_outOfSightTold.remove( told );
+    if( !isShareableAddress( subject.networkAddress() ) )
+      return; // nothing dialable to tell: the next ordinary gossip about it says it
+    entry.address = subject.networkAddress();
+    entry.e2ePublicKey = subject.e2ePublicKey();
+  }
+
+  qCDebug( lcCore ) << qPrintable( objectName() ) << "tells user id" << recipient_id << "that user id" << subject_id
+                     << ( out_of_sight ? "shares no circle with it" : "is in its sight" );
+  GossipPayload payload;
+  payload.setEntries( { entry } );
+  post( recipient_id, Message( Message::Type::PeerListGossip, payload.toByteArray() ), SmartOutbox::Kind::FanOut );
+}
+
+bool Core::shareACustomGroup( VNumber one, VNumber other ) const
+{
+  return std::ranges::any_of( m_groupManager.customGroups(), [ one, other ]( const Group& group ) { return group.hasUser( one ) && group.hasUser( other ); } );
 }
 
 bool Core::isRelayContact( VNumber user_id ) const
@@ -1130,10 +1318,12 @@ void Core::deliverRelayEnvelopeHere( VNumber sender_user_id, const Message& mess
     origin_id = resolveOrMintUserId( envelope.originUuid() ); // opened with the key held for that uuid: on its row, or the hint this makes one of
     if( !hint_reporter_uuid.isNull() )
       noteRowMintedFromCard( envelope.originUuid(), hint_reporter_uuid );
-    noteNativeProof( origin_id ); // sealed with the origin's own key: only a 6.x holding it could
-#ifdef BEEBEEP_USE_LEGACY_BRIDGE
-    noteNativeProofOfLegacyPeer( origin_id );
-#endif
+    // Sealed with the key held for the origin: only a 6.x holding it could
+    // -- yet a key the person has not confirmed proves no one. One they
+    // confirmed proves its holder as a direct link does, so a 5.x colleague
+    // confirmed with no link up loses the mark here, its messages off the bridge.
+    if( !m_userManager.findUser( origin_id ).isE2eKeyChangeUnconfirmed() )
+      noteNativeProof( origin_id );
   }
   else if( mp_e2eIdentity && known_origin.isValid() && !known_origin.e2ePublicKey().isEmpty() )
   {
@@ -1511,6 +1701,7 @@ void Core::onGossipMessageReceived( VNumber sender_user_id, const Message& messa
   const bool reporter_relays = m_userManager.findUser( sender_user_id ).preferences().relayMode() != UserPreferences::RelayMode::Off
                                || m_monotonicClock.elapsed() < preferences_due_by;
   QList<QUuid> known_only_by_gossip; // asked of the reporter, below: its card gives them their names
+  QList<QUuid> sight_told; // whose sight a hop's word just changed
   const QUuid local_uuid = m_userManager.localUser().privateUuid();
   const QUuid sender_uuid = m_userManager.findUser( sender_user_id ).privateUuid();
   const bool reporter_may_mint = mayMintFromCardsOf( sender_uuid );
@@ -1520,8 +1711,16 @@ void Core::onGossipMessageReceived( VNumber sender_user_id, const Message& messa
     if( entry.withdrawn )
     {
       forgetRelayRoute( entry.userUuid, sender_user_id );
+      if( entry.outOfSight && entry.userUuid != local_uuid && !m_outOfSightToldByHop.contains( entry.userUuid )
+          && m_outOfSightToldByHop.size() < c_maxOutOfSightTold )
+      {
+        m_outOfSightToldByHop.insert( entry.userUuid );
+        sight_told.append( entry.userUuid );
+      }
       continue;
     }
+    if( m_outOfSightToldByHop.remove( entry.userUuid ) )
+      sight_told.append( entry.userUuid ); // in sight again, by the same hop's word
 
     if( entry.userUuid.isNull() || entry.userUuid == local_uuid || entry.userUuid == sender_uuid )
       continue; // never worth a direct attempt at ourselves or back at the reporter
@@ -1582,6 +1781,17 @@ void Core::onGossipMessageReceived( VNumber sender_user_id, const Message& messa
 
   for( int evicted = m_relayRoutingTable.evictHintsOver( m_gossipConfig.hintsMax ); evicted > 0; --evicted )
     m_networkStats.noteGossipHintEvicted();
+
+  if( !sight_told.isEmpty() )
+  {
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "user id" << sender_user_id << "told the sight of" << sight_told.size() << "peer(s) it links";
+    withdrawGroupCopiesOutOfSight(); // nothing waits for a member out of sight
+    for( const QUuid& uuid : std::as_const( sight_told ) )
+    {
+      if( const User told_user = m_userManager.findUserByUuid( uuid ); told_user.isValid() )
+        emit userUpdated( told_user.id() );
+    }
+  }
 
   requestIdentityCardsFrom( sender_user_id, known_only_by_gossip );
 
@@ -1797,6 +2007,11 @@ void Core::onPeerListDigestReceived( VNumber sender_user_id, const Message& mess
 
 void Core::onPeerListRequestReceived( VNumber sender_user_id )
 {
+  if( !isInGossipCircle( sender_user_id ) )
+  {
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "ignoring a PeerListRequest from user id" << sender_user_id << "-- not in our gossip circle";
+    return;
+  }
   const qint64 now_msecs = m_monotonicClock.elapsed();
 
   // A "never answered" sentinel value would have to be smaller than any
@@ -1940,6 +2155,18 @@ bool Core::mayAskForPeerList( VNumber peer_id, qint64 now_msecs ) const
 #endif
   if( m_outstandingPeerListRequests.contains( peer_id ) )
     return false;
+  // A stranger answers no request: one left outstanding would hold the
+  // digest path. **Deliberately a peer that declares itself a Relay is
+  // asked anyway**: a public relay sends its digest to everyone and
+  // answers whoever asks, and a client that never asked would learn no
+  // route through it. Asking reveals nothing; the class it declares never
+  // makes this node share anything with it (isInGossipCircle()).
+  if( !isInGossipCircle( peer_id ) )
+  {
+    const User peer = m_userManager.findUser( peer_id );
+    if( !peer.isValid() || peer.preferences().nodeClass() != NodeClass::Relay || isUserBlocked( peer.privateUuid() ) )
+      return false;
+  }
 
   const auto remembered = m_rememberedPeerLists.constFind( peer_id );
   return remembered == m_rememberedPeerLists.constEnd() || now_msecs - remembered->receivedAtMsecs >= m_gossipConfig.minMsecsBetweenListAnswers;
@@ -2032,8 +2259,14 @@ void Core::handleTransportUp( VNumber user_id, QSet<VNumber>& reachable_users, b
   if( !preferences_sent )
     offerPreferences( user_id ); // its digest of ours decides whether they go whole
 
+  // Our Announce ids, before the requests: its own binding, coming the same way, tells it our stamps.
+  postAnnounceBinding( user_id );
+
   // Same outbox, right after preferences.
   postIdentityRequests( user );
+  // Our presence, and the peer's kept from before this link-up: both read nothing the other link-up messages bring.
+  tellPresenceAtLinkUp( user_id );
+  applyWaitingPresence( user_id );
 
   // One-tick stagger: deciding whether this peer is owed a
   // ChatMessageReadRequest needs a database round trip (chat messages are
@@ -2041,6 +2274,16 @@ void Core::handleTransportUp( VNumber user_id, QSet<VNumber>& reachable_users, b
   // the announcements above can -- see Core::readCursorCheckRequested()'s
   // own doc comment.
   m_pendingReadCursorChecks.append( user_id );
+
+  // A line written into the link that went before this one is still Sent,
+  // never acknowledged: resent at the next tick, as a lost link with others
+  // left does (failOverToRemainingLinks()), not at the ordinary retry's
+  // interval. **Deliberately every such row**: the receiver drops a
+  // duplicate by its uuid, and the interval would resend it anyway.
+  const int retried_chat_messages = scheduleChatMessageRetriesAtNextTick( user_id );
+  if( retried_chat_messages > 0 )
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "user id" << user_id << "is back -- retrying" << retried_chat_messages
+                       << "unacknowledged chat message(s) at the next tick";
 
   // user's own UserPreferences may already be known from a previous
   // session with this peer (see UserManager::setUser() -- a returning
@@ -2075,22 +2318,20 @@ void Core::postIdentityRequest( const User& user )
 void Core::postIdentityRequests( const User& user )
 {
   // Every responder answers only a version newer than the one we name,
-  // so a request naming the version the peer's own Announce says it has
+  // so a request naming the version the peer's own binding said it has
   // can only come back empty. Skipped then -- **never while its signing
   // key is not pinned** (the request asks for it) and never an identity
   // request with an E2E change pending (that one names no version on
-  // purpose). **Only while heard** under the pinned key: a peer gone
-  // out of broadcast range may have changed since its last Announce,
-  // and nothing else would ask. Its versions are then the pin's word
-  // (they are recorded only from an Announce matching both pins).
+  // purpose). **Only while heard**: a peer gone out of broadcast range
+  // may have changed since its last binding, and nothing else would ask.
   const bool is_signing_key_pinned = !user.signingPublicKey().isEmpty();
-  const bool has_announced = is_signing_key_pinned && m_heardInBroadcast.contains( user.id() ) && m_leases.hasAnnouncedVersions( user.privateUuid() );
-  const bool is_profile_current = has_announced && m_leases.announcedProfileVersion( user.privateUuid() ) == user.profile().lastModified();
+  const bool has_announced = is_signing_key_pinned && m_heardInBroadcast.contains( user.id() ) && m_announceBindings.hasStamps( user.privateUuid() );
+  const bool is_profile_current = has_announced && m_announceBindings.profileVersion( user.privateUuid() ) == user.profile().lastModified();
   // The extended fields have a version of their own: a peer that never
   // counted us as its Contact never sent them, and stays asked once per
   // connect -- as every peer is until its Announce has been heard.
-  const bool are_details_current = has_announced && m_leases.announcedProfileVersion( user.privateUuid() ) == user.profile().detailsLastModified();
-  const bool is_avatar_current = has_announced && m_leases.announcedAvatarVersion( user.privateUuid() ) == user.avatar().lastModified();
+  const bool are_details_current = has_announced && m_announceBindings.profileVersion( user.privateUuid() ) == user.profile().detailsLastModified();
+  const bool is_avatar_current = has_announced && m_announceBindings.avatarVersion( user.privateUuid() ) == user.avatar().lastModified();
 
   // Ask this peer for its own identity essentials (displayName/color only
   // -- see UserIdentityPayload's own class comment for why these travel
@@ -2104,7 +2345,10 @@ void Core::postIdentityRequests( const User& user )
   if( is_profile_current && !user.isE2eKeyChangePending() )
     m_networkStats.noteConnectRequestSkipped();
   else
+  {
     postIdentityRequest( user );
+    m_profileAskedAtConnect.insert( user.id() );
+  }
 
   // Extended profile fields + avatar: deliberately NOT a call to
   // requestUserProfileDetails() itself, which has its own different,
@@ -2123,12 +2367,22 @@ void Core::postIdentityRequests( const User& user )
   if( are_details_current )
     m_networkStats.noteConnectRequestSkipped();
   else
+  {
     postProfileRequest( user );
+    m_profileAskedAtConnect.insert( user.id() );
+  }
 
   if( is_avatar_current )
     m_networkStats.noteConnectRequestSkipped();
   else
+  {
     postAvatarRequest( user );
+    m_avatarAskedAtConnect.insert( user.id() );
+  }
+
+  // A binding that came first (a peer held for its judgment sends it early)
+  // noted what these requests just asked: never asked twice.
+  dropAnnouncedChangesAskedAtConnect( user.id() );
 }
 
 void Core::postProfileRequest( const User& user )
@@ -2156,13 +2410,11 @@ void Core::onPeerLinkUp( VNumber user_id, const PeerLink& link )
   const User linked_user = m_userManager.findUser( user_id );
   const QByteArray& pinned_key = linked_user.e2ePublicKey();
   recorded.isDisputed = link.provesOtherKeyThan( pinned_key );
-  // A link that proves both pins opens the Announce floor kept for that
-  // identity: a replay cannot authenticate, and a floor a wrong clock once
-  // raised must not hide the peer for good. Its next Announce replaces it.
-  if( !link.staticKey.isEmpty() && link.staticKey == pinned_key && !linked_user.signingPublicKey().isEmpty() && linked_user.announceCounterFloor() > 0 )
-    m_announceFloorOpen.insert( linked_user.privateUuid() );
   m_peerLinks.addLink( user_id, recorded, preferIPv6() );
   syncLeaseLinks( user_id );
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  notePlaceOfFirstKeyToConfirm( user_id, link );
+#endif
   updateNotRespondingState( user_id ); // a new link answers: a peer silent on its old one is silent no longer
   if( m_peerLinks.primaryLinkId( user_id ) != previous_primary && m_peerLinks.links( user_id ).size() > 1 )
     qCDebug( lcCore ) << qPrintable( objectName() ) << "primary link to user id" << user_id << "is now" << link.linkId
@@ -2655,6 +2907,8 @@ void Core::onPeerDisconnected( VNumber user_id )
   // just live inside that shared helper.
   pauseFileTransfersForDisconnectedPeer( user_id );
   m_requestsHeldForKeyChange.remove( user_id ); // its reconnect asks again by itself
+  m_profileAskedAtConnect.remove( user_id );
+  m_avatarAskedAtConnect.remove( user_id );
   m_directPeerHostAddresses.remove( user_id );
   m_peerLinks.removeLinks( user_id, false ); // NetworkManager reports every linkDown() first; this only guards against a missed one
   syncLeaseLinks( user_id );
@@ -2667,6 +2921,7 @@ void Core::onPeerDisconnected( VNumber user_id )
     return;
   }
   handleTransportDown( user_id, m_networkReachableUsers );
+  releaseAnnounceBinding( user_id );
 }
 
 void Core::onBluetoothPeerDisconnected( VNumber user_id )
@@ -2682,6 +2937,7 @@ void Core::onBluetoothPeerDisconnected( VNumber user_id )
     return;
   }
   handleTransportDown( user_id, m_bluetoothReachableUsers );
+  releaseAnnounceBinding( user_id );
 }
 
 void Core::handleTransportDown( VNumber user_id, QSet<VNumber>& reachable_users )
@@ -2727,6 +2983,11 @@ void Core::handleTransportDown( VNumber user_id, QSet<VNumber>& reachable_users 
   m_heardUnreached.noteReachLost( user.privateUuid(), m_monotonicClock.elapsed() );
 
   user.setStatus( User::Offline );
+  const bool presence_cleared = user.peerPresence().status != PresenceStatus::Available;
+  user.setPeerPresence( PeerPresence() ); // a presence lasts no longer than the last link
+  m_toldPresenceOtherwise.remove( user_id );
+  m_presenceWaiting.remove( user_id );
+  m_presencePace.forget( user_id );
   user.setLastConnection( m_clockGuard.now() );
   user.setLastSeenActiveDay( m_activeDayCalendar.today() );
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
@@ -2734,6 +2995,8 @@ void Core::handleTransportDown( VNumber user_id, QSet<VNumber>& reachable_users 
 #endif
   m_userManager.setUser( user );
   emit userUpdated( user_id ); // persists the fresh lastConnection() -- see User::toJsonObject()'s own comment
+  if( presence_cleared )
+    emit peerPresenceStatusChanged( user_id );
 
   // Unconditional, regardless of the offline peer's own declared
   // preference: the Default group is meant to reflect who is currently
@@ -2784,7 +3047,12 @@ void Core::onMessageReceived( VNumber user_id, const Message& message )
   // heard no more, relayed traffic included (the envelope's origin comes
   // back through here). Relay itself is exempt as above; UserPreferences
   // always pass, since new ones may bring a peer back into sight.
-  if( message.type() != Message::Type::UserPreferences && message.type() != Message::Type::PreferencesExchange )
+  // **Its AnnounceBinding is never held nor dropped for sight**: it is what
+  // lets an Announce judge the link as its preferences would -- one heard
+  // before the link, or a newer one bringing the peer back -- and it
+  // carries only ids and their proofs.
+  if( message.type() != Message::Type::UserPreferences && message.type() != Message::Type::PreferencesExchange
+      && message.type() != Message::Type::AnnounceBinding )
   {
     if( m_pendingSight.isWaiting( user_id ) )
     {
@@ -2820,22 +3088,28 @@ void Core::onMessageReceived( VNumber user_id, const Message& message )
   case Message::Type::PreferencesExchange:
     onPreferencesExchangeReceived( user_id, message );
     return;
+  case Message::Type::PresenceStatus:
+    onPresenceStatusReceived( user_id, message );
+    return;
   case Message::Type::UserIdentityRequest:
     onUserIdentityRequestReceived( user_id, message );
     return;
   case Message::Type::UserIdentity:
+    m_profileAskedAtConnect.remove( user_id ); // answered: a binding after it is news again
     onUserIdentityMessageReceived( user_id, message );
     return;
   case Message::Type::UserProfileRequest:
     onUserProfileRequestReceived( user_id, message );
     return;
   case Message::Type::UserProfile:
+    m_profileAskedAtConnect.remove( user_id );
     onUserProfileMessageReceived( user_id, message );
     return;
   case Message::Type::UserAvatarRequest:
     onUserAvatarRequestReceived( user_id, message );
     return;
   case Message::Type::UserAvatar:
+    m_avatarAskedAtConnect.remove( user_id );
     onUserAvatarMessageReceived( user_id, message );
     return;
   case Message::Type::Group:
@@ -2849,6 +3123,9 @@ void Core::onMessageReceived( VNumber user_id, const Message& message )
     return;
   case Message::Type::GroupNotMember:
     onGroupNotMemberReceived( user_id, message );
+    return;
+  case Message::Type::AnnounceBinding:
+    onAnnounceBindingReceived( user_id, message );
     return;
   case Message::Type::ChatMessage:
     onChatMessageReceived( user_id, message );
@@ -3076,6 +3353,9 @@ void Core::onUnknownTypeNoticeReceived( VNumber sender_user_id, const Message& m
   }
   if( notice.type() == static_cast<qint32>( Message::Type::GroupRequest ) )
     return;
+  // Our presence: no message of the person's was lost; the ledger already stops sending it.
+  if( notice.type() == static_cast<qint32>( Message::Type::PresenceStatus ) )
+    return;
 
   const int dropped = m_outbox.removeIf( sender_user_id, [ &notice ]( const Message& queued ) { return static_cast<qint32>( queued.type() ) == notice.type(); } );
   qCWarning( lcCore ) << qPrintable( objectName() ) << qPrintable( LogText::quoted( user.profile().displayName() ) ) << "(user id" << user.id() << ")" << "cannot read Message::Type" << notice.type()
@@ -3230,15 +3510,6 @@ void Core::settleBackgroundWake( const char* why )
   emit backgroundWakeSettled( elapsed_msecs );
 }
 
-AnnounceCounter Core::takeAnnounceCounter()
-{
-  bool persisted_ok = false;
-  const quint32 persisted_high = mp_settings ? mp_settings->value( QLatin1String( c_announceEpochSettingsKey ) ).toUInt( &persisted_ok ) : 0;
-  const AnnounceCounter counter( m_clockGuard.now().toSecsSinceEpoch(), persisted_ok ? persisted_high : 0 );
-  if( mp_settings )
-    mp_settings->setValue( QLatin1String( c_announceEpochSettingsKey ), counter.high() );
-  return counter;
-}
 
 AnnounceCounter Core::takeBluetoothHelloCounter()
 {
@@ -4237,12 +4508,19 @@ void Core::reportLowDiskSpace( bool writes_held )
     return;
 
   m_lowDiskSpace = writes_held;
+  if( !writes_held )
+    m_lowDiskOwnMessagesLost = false; // the hold is over: a new one starts with nothing lost
   emit lowDiskSpaceChanged();
 }
 
 bool Core::isLowDiskSpace() const noexcept
 {
   return m_lowDiskSpace;
+}
+
+bool Core::isLowDiskOwnMessagesLost() const noexcept
+{
+  return m_lowDiskOwnMessagesLost;
 }
 
 bool Core::isSavedDataLoaded() const noexcept

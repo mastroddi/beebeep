@@ -28,6 +28,11 @@
 namespace PrivateFolder
 {
 
+bool make( const QString& folder )
+{
+  return makeOwn( folder ) == Privacy::Private;
+}
+
 QFileDevice::Permissions ownerOnly( QFileDevice::Permissions permissions ) noexcept
 {
   return permissions & ( QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner | QFileDevice::ReadUser

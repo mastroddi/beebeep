@@ -271,6 +271,18 @@ void RcFile::translate5x( const QHash<QString, QVariant>& written, QHash<QString
     give( RcKeys::c_fileTransferAllowedExtensions, extensions, { extensions_path } );
   }
 
+  // Away: the switch off is never; on, the timeout (5.x's own 10 without one); the timeout alone tells nothing.
+  const QString away_on_path = lowered( QStringLiteral( "User/AutoAwayStatus" ) );
+  const QString away_timeout_path = lowered( QStringLiteral( "User/UserAwayTimeout" ) );
+  if( has( away_on_path ) && !bool5x( written.value( away_on_path ) ) )
+    give( RcKeys::c_presenceAwayAfterMinutes, QStringLiteral( "0" ), { away_on_path } );
+  else if( has( away_on_path ) && has( away_timeout_path ) )
+    give( RcKeys::c_presenceAwayAfterMinutes, written.value( away_timeout_path ).toString().trimmed(), { away_on_path, away_timeout_path } );
+  else if( has( away_on_path ) )
+    give( RcKeys::c_presenceAwayAfterMinutes, QStringLiteral( "10" ), { away_on_path } );
+  else if( has( away_timeout_path ) )
+    alone( away_timeout_path, "User", "AutoAwayStatus" );
+
   // A key of this version written in the same file wins.
   for( auto it = translated.cbegin(); it != translated.cend(); ++it )
   {

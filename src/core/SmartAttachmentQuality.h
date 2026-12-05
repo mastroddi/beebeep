@@ -48,9 +48,9 @@ struct MeshConfig;
  * peer shows the photo as reduced -- an older one would show a smaller
  * photo with no word why. A group waits for a verdict per member.
  *
- * **Which pictures**: JPEG, PNG, WebP, BMP, TIFF, HEIC, GIF and SVG, each
- * only where a reader exists; an SVG is drawn as a picture, its vectors
- * lost, rather than wait for a network. **Never a picture that moves** (an
+ * **Which pictures**: JPEG, PNG, WebP, BMP, TIFF, HEIC and GIF, each
+ * only where a reader exists. **Never a drawing** (SVG): it is a file,
+ * never decoded, so it goes as it is. **Never a picture that moves** (an
  * animated GIF or WebP): Qt writes one frame only, so reduced it would
  * stand still; it goes as it is. A file within the byte budget goes as it
  * is.

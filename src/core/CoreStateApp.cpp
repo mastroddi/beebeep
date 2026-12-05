@@ -43,6 +43,7 @@ CoreStateApp CoreStateApp::fromCore( const Core& core, const ConsoleServer* cons
   app.m_keepaliveConfig = core.keepaliveConfig();
   app.m_localListenPort = core.localListenPort();
   app.m_autoAcceptsE2EKeyChanges = core.autoAcceptsE2EKeyChanges();
+  app.m_autoAcceptKeyChangesLocked = core.isAutoAcceptKeyChangesLocked();
   app.m_dropsGroupInvitationsFromNonContacts = core.dropsGroupInvitationsFromNonContacts();
   app.m_acceptsGroupInvitationsFromContacts = core.acceptsGroupInvitationsFromContacts();
   app.m_inactiveUserDays = core.inactiveUserDays();
@@ -66,6 +67,7 @@ CoreStateApp CoreStateApp::fromCore( const Core& core, const ConsoleServer* cons
   app.m_networkStartProblem = core.networkStartProblem();
   app.m_networkStartProblemPort = core.networkStartProblemPort();
   app.m_lowDiskSpace = core.isLowDiskSpace();
+  app.m_lowDiskOwnMessagesLost = core.isLowDiskOwnMessagesLost();
   app.m_cacheUnavailable = core.isCacheUnavailable();
   app.m_newerVersion = core.newerVersion();
   app.m_newerVersionPage = core.newerVersionPage();

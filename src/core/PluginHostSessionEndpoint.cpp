@@ -25,6 +25,7 @@
 
 #include "PluginHostSessionEndpoint.h"
 #include "PluginHost.h"
+#include "ThreadsLeftRunning.h"
 
 PluginHostSessionEndpoint::PluginHostSessionEndpoint( PluginHost& host, const QUuid& session_id )
   : m_host( host )
@@ -130,4 +131,9 @@ bool PluginHostSessionEndpoint::makesGuiParts() const
 QByteArray PluginHostSessionEndpoint::chosenAudioDeviceId( bool input ) const
 {
   return m_host.chosenAudioDeviceId( input );
+}
+
+void PluginHostSessionEndpoint::noteThreadLeftRunning()
+{
+  ThreadsLeftRunning::note();
 }

@@ -28,6 +28,7 @@
 #include "ChatPreviewSource.h"
 #include "DurationText.h"
 #include "PluginShownName.h"
+#include "RemoteFileName.h"
 
 #include <QCoreApplication>
 
@@ -58,7 +59,7 @@ QString quotedAttachmentText( const ChatMessageAttachment& attachment )
     return QString();
   if( attachment.isVoiceMessage )
     return voiceMessageText( attachment.durationMs );
-  return attachment.fileName;
+  return RemoteFileName::shownName( attachment.fileName );
 }
 
 QString quotedAttachmentIconName( const ChatMessageAttachment& attachment )

@@ -30,6 +30,7 @@
 #include <QStandardPaths>
 
 #include <QDBusMessage>
+#include <QDBusServiceWatcher>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QVariantMap>
@@ -68,14 +69,21 @@ FreedesktopNotifier::FreedesktopNotifier( const QDBusConnection& bus, DesktopNot
   m_bus.connect( c_service, c_path, c_interface, QStringLiteral( "ActionInvoked" ), this, SLOT( onActionInvoked( uint, QString ) ) );
   m_bus.connect( c_service, c_path, c_interface, QStringLiteral( "NotificationClosed" ), this, SLOT( onNotificationClosed( uint, uint ) ) );
 
-  // Asked once: whether a body's markup is rendered decides how a peer's words are handed over.
+  // Whether a body's markup is rendered decides how a peer's words are handed over; whether it sounds, whether the
+  // system's own sound may be chosen. Asked at start, and again when another daemon takes the name.
+  auto* daemon_watcher = new QDBusServiceWatcher( c_service, m_bus, QDBusServiceWatcher::WatchForOwnerChange, this );
+  connect( daemon_watcher, &QDBusServiceWatcher::serviceOwnerChanged, this, [ this ]() { askCapabilities(); } );
+  askCapabilities();
+}
+
+void FreedesktopNotifier::askCapabilities()
+{
   auto* capabilities = new QDBusPendingCallWatcher( m_bus.asyncCall( QDBusMessage::createMethodCall( c_service, c_path, c_interface, QStringLiteral( "GetCapabilities" ) ) ), this );
   connect( capabilities, &QDBusPendingCallWatcher::finished, this, [ this ]( QDBusPendingCallWatcher* finished_call )
   {
     const QDBusPendingReply<QStringList> reply = *finished_call;
     finished_call->deleteLater();
-    if( !reply.isError() )
-      onCapabilities( reply.value() );
+    onCapabilities( reply.isError() ? QStringList() : reply.value() ); // no daemon: nothing sounds
   } );
 }
 
@@ -92,8 +100,15 @@ QString FreedesktopNotifier::shownBody( const QString& text, bool daemon_reads_m
 
 void FreedesktopNotifier::onCapabilities( const QStringList& capabilities )
 {
-  m_daemonReadsMarkup = capabilities.contains( QStringLiteral( "body-markup" ) );
-  qCDebug( lcUi ) << qPrintable( objectName() ) << "the daemon" << ( m_daemonReadsMarkup ? "reads" : "does not read" ) << "markup in a body";
+  if( !capabilities.isEmpty() )
+    m_daemonReadsMarkup = capabilities.contains( QStringLiteral( "body-markup" ) );
+  const bool sounds = capabilities.contains( QStringLiteral( "sound" ) );
+  qCDebug( lcUi ) << qPrintable( objectName() ) << "the daemon" << ( m_daemonReadsMarkup ? "reads" : "does not read" ) << "markup in a body and"
+                  << ( sounds ? "plays" : "does not play" ) << "a sound";
+  if( sounds == m_daemonSounds )
+    return;
+  m_daemonSounds = sounds;
+  emit systemSoundAvailabilityChanged();
 }
 
 void FreedesktopNotifier::show( const QString& title, const QString& text, VNumber chat_id, const QUuid& message_uuid )
@@ -104,7 +119,7 @@ void FreedesktopNotifier::show( const QString& title, const QString& text, VNumb
     return;
   }
 
-  QVariantMap hints = notificationHints();
+  QVariantMap hints = notificationHints( systemSoundForNext() );
   hints.insert( m_iconHints );
   QDBusMessage call = QDBusMessage::createMethodCall( c_service, c_path, c_interface, QStringLiteral( "Notify" ) );
   call << QStringLiteral( "BeeBEEP" )                                    // app_name
@@ -131,18 +146,27 @@ void FreedesktopNotifier::show( const QString& title, const QString& text, VNumb
   } );
 }
 
-QVariantMap FreedesktopNotifier::notificationHints()
+QVariantMap FreedesktopNotifier::notificationHints( bool system_sound )
 {
-  return {
+  QVariantMap hints{
     { QStringLiteral( "desktop-entry" ), QStringLiteral( "beebeep" ) },
-    { QStringLiteral( "category" ), QStringLiteral( "im.received" ) },
-    { QStringLiteral( "suppress-sound" ), true } // the beep is NotificationSound's
+    { QStringLiteral( "category" ), QStringLiteral( "im.received" ) }
   };
+  if( system_sound )
+    hints.insert( QStringLiteral( "sound-name" ), QStringLiteral( "message-new-instant" ) ); // the sound theme's, as the daemon plays it
+  else
+    hints.insert( QStringLiteral( "suppress-sound" ), true ); // the beep is NotificationSound's
+  return hints;
 }
 
 bool FreedesktopNotifier::playsItsOwnSound() const noexcept
 {
   return false;
+}
+
+bool FreedesktopNotifier::canPlaySystemSound() const noexcept
+{
+  return m_daemonSounds;
 }
 
 void FreedesktopNotifier::onNotified( uint notification_id, VNumber chat_id, const QUuid& message_uuid )

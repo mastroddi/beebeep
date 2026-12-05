@@ -143,6 +143,17 @@ public:
   explicit ThemeController( const QDir& themes_dir, QSettings& settings, SystemColorSchemeInterface& system_color_scheme, QObject* parent = nullptr );
 
   /**
+   * @brief The disk copy loads only when it and every folder from root down to it are this user's and nobody else can write them (PrivateFolder::isOnlyOurs()); empty, the default, checks nothing.
+   *
+   * **Deliberately set where the themes folder is in the data folder**
+   * (macOS): a theme is QML, run with every controller in reach, so a file
+   * someone else of the computer could have written is never loaded. Beside
+   * the executable the installation's own folder needs no check. Call before
+   * publishTo().
+   */
+  void setOnlyOursRoot( const QString& root );
+
+  /**
    * @brief Loads the theme (disk copy in themes_dir first, compiled-in copy as fallback), publishes it as engine's "theme" context property and applies the current ThemeMode.
    *
    * Call once, right after the engine exists and before it loads any
@@ -258,6 +269,7 @@ protected:
 private:
 
   QDir m_themesDir;
+  QString m_onlyOursRoot; /**< setOnlyOursRoot(). */
   QSettings& m_settings;
   SystemColorSchemeInterface& m_systemColorScheme;
   QQmlApplicationEngine* mp_engine = nullptr;

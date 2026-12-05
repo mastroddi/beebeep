@@ -55,6 +55,7 @@
 #                              [-OpenSslDir DIR] [-BuildDir DIR] [-OutDir DIR]
 #                              [-SkipBuild] [-Installer] [-InnoSetupDir DIR] [-Msi] [-WixPath FILE]
 #                              [-Relay] [-SkipProof] [-SignThumbprint SHA1] [-UnsignedPlugins]
+#                              [-AllowDirty]
 #
 # Defaults: build\deploy-windows-release (the Release configure, its own
 # directory) and build\deploy-windows-packages (the artifacts), both under
@@ -86,6 +87,10 @@
 # plugins are left unsigned, every normal installation refuses them (no
 # calls, no screen share), and the artifacts go into
 # <out>\unsigned-plugins-NOT-FOR-DISTRIBUTION\.
+# -AllowDirty: a local trial from uncommitted changes, NEVER for
+# distribution. Without it a tree with uncommitted changes is refused: the
+# binary would hold code its commit does not (its start line and --version
+# say "+dirty").
 #
 # **Every stage is proved to start before it is packed**: the program runs
 # from its stage with a PATH holding Windows' folders only, and every DLL
@@ -113,7 +118,8 @@ param(
   [switch] $SkipProof,
   [string] $SignThumbprint,
   [string] $TimestampUrl = 'http://time.certum.pl',
-  [switch] $UnsignedPlugins
+  [switch] $UnsignedPlugins,
+  [switch] $AllowDirty
 )
 
 $ErrorActionPreference = 'Stop'
@@ -150,6 +156,20 @@ $ReleaseLinkFlags = '/INCREMENTAL:NO /DEBUG /OPT:REF /OPT:ICF /PDBALTPATH:%_PDB%
 
 function Log( [string] $message ) { Write-Host "deploy_windows: $message" }
 function Fail( [string] $message ) { throw "deploy_windows: $message" }
+
+# **Deliberately before anything is built**: a package names its commit, and from a tree with uncommitted changes the
+# binary holds code that commit does not. Only -AllowDirty, for a trial never distributed, goes on.
+if( Get-Command git -ErrorAction SilentlyContinue )
+{
+  & git -C $CodeDir ls-files --error-unmatch -- CMakeLists.txt *> $null
+  # The dirty check's pathspec, shared with GenerateVersionInfo.cmake (a generated .qm is left out: the file says why).
+  $dirtyPathspec = @( Get-Content (Join-Path $CodeDir 'cmake/DirtyCheckPathspec.txt') | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith( '#' ) } )
+  if( $LASTEXITCODE -eq 0 -and (& git -C $CodeDir status --porcelain -- @dirtyPathspec) )
+  {
+    if( -not $AllowDirty ) { Fail "uncommitted changes in ${CodeDir}: the package would name a commit it is not (commit first, or -AllowDirty for a trial never distributed)" }
+    Log "WARNING: uncommitted changes -- a local trial, never for distribution (the binary says +dirty)"
+  }
+}
 
 # The image formats CMake names (one list for Linux and Windows) and the run-time plugins
 # BeeBEEP fails without only when it reaches them -- each must be in a client stage.

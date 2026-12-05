@@ -74,6 +74,8 @@ constexpr ParameterBinding c_bindings[] = {
   { "bluetoothReadQueue",        &MeshConfig::bluetoothReadQueue,        1,    1000 },
   { "bluetoothBeaconMapEntries", &MeshConfig::bluetoothBeaconMapEntries, 16,   100000 },
   { "bluetoothIdleLinkSecs",     &MeshConfig::bluetoothIdleLinkSecs,     1,    3600 },
+  { "bluetoothAcceptedMeshLinkSecs", &MeshConfig::bluetoothAcceptedMeshLinkSecs, 1, 86400 },
+  { "bluetoothAcceptedMeshIdleSecs", &MeshConfig::bluetoothAcceptedMeshIdleSecs, 1, 3600 },
   // 0 or 1: a boolean, as every parameter here is a number.
   { "bluetoothWriteWithResponse", &MeshConfig::bluetoothWriteWithResponse, 0, 1 },
   { "bluetoothWriteTimeoutMsecs", &MeshConfig::bluetoothWriteTimeoutMsecs, 100, 60000 },

@@ -33,10 +33,11 @@
 #   scripts/deploy_linux_ubuntu2204.sh --qt ~/Qt/6.12.1/gcc_64
 #                                      [--rootfs DIR] [--only tar|deb|appimage]
 #                                      [--signing-key FILE]
-#                                      [--maintainer "Name <email>"]
+#                                      [--maintainer "Name <email>"] [--allow-dirty]
 #   scripts/deploy_linux_ubuntu2204.sh --inside --qt DIR [--only ...]
 #   either form with --unsigned-plugins: CI's build proof, NEVER for
-#   distribution (deploy_linux.sh says why)
+#   distribution (deploy_linux.sh says why); --allow-dirty likewise goes
+#   through to deploy_linux.sh, which refuses uncommitted changes without it
 #
 # Without --inside, on any Linux host: prepares an Ubuntu 22.04 root
 # filesystem once in DIR (default build/rootfs-ubuntu-22.04: the official
@@ -78,6 +79,7 @@ INSIDE=0
 ONLY_ARGS=()
 SIGNING_KEY="${BEEBEEP_PLUGIN_SIGNING_KEY:-$HOME/.config/beebeep/plugin-signing-key.pem}"
 UNSIGNED_ARGS=()
+DIRTY_ARGS=()
 MAINTAINER="${BEEBEEP_PACKAGE_MAINTAINER:-}"
 
 # Pinned.
@@ -115,8 +117,9 @@ while [ $# -gt 0 ]; do
     --only) ONLY_ARGS=( --only "$2" ); shift 2 ;;
     --signing-key) SIGNING_KEY="$2"; shift 2 ;;
     --unsigned-plugins) UNSIGNED_ARGS=( --unsigned-plugins ); shift ;;
+    --allow-dirty) DIRTY_ARGS=( --allow-dirty ); shift ;;
     --maintainer) MAINTAINER="$2"; shift 2 ;;
-    -h|--help) sed -n '26,65p' "$0"; exit 0 ;;
+    -h|--help) sed -n '26,66p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -188,7 +191,7 @@ if [ "$INSIDE" -eq 1 ]; then
   # The tree belongs to the user who runs the outer script, mapped to
   # another uid here; git's safe.directory check would refuse it.
   export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
-  exec "$SCRIPT_DIR/deploy_linux.sh" --qt "$QT_DIR" --build-dir "$BUILD_DIR" --out "$OUT_DIR" --maintainer "$MAINTAINER" "${ONLY_ARGS[@]}" "${UNSIGNED_ARGS[@]}"
+  exec "$SCRIPT_DIR/deploy_linux.sh" --qt "$QT_DIR" --build-dir "$BUILD_DIR" --out "$OUT_DIR" --maintainer "$MAINTAINER" "${ONLY_ARGS[@]}" "${UNSIGNED_ARGS[@]}" "${DIRTY_ARGS[@]}"
 fi
 
 # ------------------------------------------------------------------------------
@@ -258,4 +261,4 @@ fi
 exec /usr/sbin/chroot "$R" /usr/bin/env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
   HOME=/root TERM=dumb LANG=C.UTF-8 $KEY_ENV "BEEBEEP_PACKAGE_MAINTAINER=$MAINT" \
   "$REPO/scripts/deploy_linux_ubuntu2204.sh" --inside --qt "$QT" "$@"
-' _ "$ROOTFS_DIR" "$REPO_DIR" "$QT_DIR" "$KEY_TO_MOUNT" "$MAINTAINER" "$GIT_TOP" "$GIT_COMMON" "${ONLY_ARGS[@]}" "${UNSIGNED_ARGS[@]}"
+' _ "$ROOTFS_DIR" "$REPO_DIR" "$QT_DIR" "$KEY_TO_MOUNT" "$MAINTAINER" "$GIT_TOP" "$GIT_COMMON" "${ONLY_ARGS[@]}" "${UNSIGNED_ARGS[@]}" "${DIRTY_ARGS[@]}"

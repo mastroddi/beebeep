@@ -52,6 +52,8 @@ Item
   property bool canSendCode: false
   /** A picture of the screen can be taken now: a desktop, a chat that takes a file, no picture being taken. */
   property bool canTakeScreenshot: false
+  /** Why Screenshot is turned off by the administrator ("Blocked by the administrator"); empty otherwise. The entry then stays, muted, its note the reason. */
+  property string screenshotNote: ""
   /** The menu is open: the button shows it in the accent colour. */
   readonly property bool opened: actions_menu.opened
 
@@ -61,7 +63,8 @@ Item
     { action: "sendFile", text: qsTr( "Send a file" ), icon: "file", available: composer_actions.canSendFile },
     { action: "poll", text: qsTr( "Poll" ), icon: "poll", available: composer_actions.canSendPoll },
     { action: "sendCode", text: qsTr( "Send code" ), icon: "code", available: composer_actions.canSendCode },
-    { action: "screenshot", text: qsTr( "Screenshot" ), icon: "camera", available: composer_actions.canTakeScreenshot },
+    { action: "screenshot", text: qsTr( "Screenshot" ), icon: "camera", available: composer_actions.canTakeScreenshot || composer_actions.screenshotNote.length > 0,
+      note: composer_actions.screenshotNote },
     { action: "presetMessages", text: qsTr( "Preset messages" ), icon: "preset-message", available: true }
   ]
   /** What the menu offers now. */
@@ -106,6 +109,14 @@ Item
     id: actions_menu
     objectName: "composerActionsMenu"
     entries: composer_actions.entries
-    onTriggered: ( action ) => composer_actions.triggered( action )
+    // A muted entry says why at the button, the menu gone: nothing else happens.
+    onTriggered: ( action ) =>
+    {
+      const entry = composer_actions.allEntries.find( candidate => candidate.action === action )
+      if( entry && entry.note && entry.note.length > 0 )
+        composer_actions.notify( entry.note )
+      else
+        composer_actions.triggered( action )
+    }
   }
 }

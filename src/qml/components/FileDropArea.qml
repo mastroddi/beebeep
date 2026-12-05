@@ -30,9 +30,11 @@ import QtQuick.Controls
 // Desktop only. While a drag hovers, the overlay says where the files will
 // go, or why they will not; the decision is
 // FileTransferController::dropRefusal()'s, the same places the attach
-// button leads nowhere. A drop sends one offer per file, in the order
-// dropped (sendDroppedFiles()); a refused drop is ignored. The drag is
-// accepted even when refused, so the overlay can say why: nothing is sent.
+// button leads nowhere. **A drop sends nothing by itself**: filesDropped()
+// hands the files, in the order dropped, to the chat's strip, where they
+// wait for Send (the open chat's own, or the chat a row opens); a refused
+// drop is ignored. The drag is accepted even when refused, so the overlay
+// can say why.
 DropArea
 {
   id: file_drop_area
@@ -48,6 +50,9 @@ DropArea
   /** The administrator's words for a drop of file types this computer refuses ("fileType"). */
   property string fileTypeWords: ""
   readonly property bool hovering: containsDrag
+
+  /** Files dropped where they may go: the chat's strip takes them. */
+  signal filesDropped( var urls )
 
   enabled: Qt.platform.os !== "android" && Qt.platform.os !== "ios"
   keys: [ "text/uri-list" ]
@@ -78,8 +83,8 @@ DropArea
       drop.accepted = false
       return
     }
-    fileTransferController.sendDroppedFiles( file_drop_area.chatId, drop.urls )
     drop.acceptProposedAction()
+    file_drop_area.filesDropped( drop.urls )
   }
 
   Rectangle

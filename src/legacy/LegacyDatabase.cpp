@@ -67,6 +67,7 @@ const QString c_payloadAccountNameKey = QStringLiteral( "accountName" );
 const QString c_payloadDomainNameKey = QStringLiteral( "domainName" );
 const QString c_payloadNewGenerationKey = QStringLiteral( "newGeneration" );
 const QString c_payloadLastSeenAtKey = QStringLiteral( "lastSeenAt" );
+const QString c_payloadListedOnlyKey = QStringLiteral( "listedOnly" );
 
 // legacy_file_transfers payload keys
 const QString c_transferFileNameKey = QStringLiteral( "fileName" );
@@ -266,7 +267,8 @@ QList<LegacyUserRecord> LegacyDatabase::loadUsers()
   }
 
   QSqlQuery query( db );
-  if( !query.exec( "SELECT uuid, user_hash, payload FROM legacy_users;" ) )
+  // In the order they were first written: the oldest of the users only listed by others is the first to go.
+  if( !query.exec( "SELECT uuid, user_hash, payload FROM legacy_users ORDER BY rowid;" ) )
   {
     qCWarning( lcDatabase ) << "LegacyDatabase failed to load users:" << query.lastError().text();
     return records;
@@ -294,6 +296,7 @@ QList<LegacyUserRecord> LegacyDatabase::loadUsers()
     const qint64 last_seen_msecs = object.value( c_payloadLastSeenAtKey ).toInteger();
     if( last_seen_msecs > 0 )
       record.lastSeenAt = QDateTime::fromMSecsSinceEpoch( last_seen_msecs, QTimeZone::UTC );
+    record.isListedOnly = object.value( c_payloadListedOnlyKey ).toBool();
     records.append( record );
   }
   query.finish();
@@ -314,6 +317,50 @@ QList<LegacyUserRecord> LegacyDatabase::loadUsers()
   return records;
 }
 
+bool LegacyDatabase::saveUsers( const QList<LegacyUserRecord>& records, const QList<QUuid>& removed )
+{
+  QSqlDatabase db = m_connection.database();
+  if( !db.isOpen() )
+  {
+    qCWarning( lcDatabase ) << "LegacyDatabase cannot save users: database closed";
+    return false;
+  }
+  if( records.isEmpty() && removed.isEmpty() )
+    return true;
+  if( !db.transaction() )
+  {
+    qCWarning( lcDatabase ) << "LegacyDatabase cannot begin the users' transaction:" << db.lastError().text();
+    return false;
+  }
+  bool ok = true;
+  for( const LegacyUserRecord& record : records )
+  {
+    if( !saveUser( record ) )
+    {
+      ok = false;
+      break;
+    }
+  }
+  for( const QUuid& user_uuid : removed )
+  {
+    if( !ok )
+      break;
+    QSqlQuery delete_query( db );
+    delete_query.prepare( "DELETE FROM legacy_users WHERE uuid = :uuid;" );
+    delete_query.bindValue( ":uuid", user_uuid.toString( QUuid::WithoutBraces ) );
+    if( !delete_query.exec() )
+    {
+      qCWarning( lcDatabase ) << "LegacyDatabase failed to delete user" << qPrintable( user_uuid.toString( QUuid::WithoutBraces ) ) << "Error:" << delete_query.lastError().text();
+      ok = false;
+    }
+  }
+  if( ok && db.commit() )
+    return true;
+  qCWarning( lcDatabase ) << "LegacyDatabase rolls back" << records.size() << "user(s) and" << removed.size() << "removal(s)";
+  db.rollback();
+  return false;
+}
+
 bool LegacyDatabase::saveUser( const LegacyUserRecord& record )
 {
   QSqlDatabase db = m_connection.database();
@@ -332,6 +379,7 @@ bool LegacyDatabase::saveUser( const LegacyUserRecord& record )
   object.insert( c_payloadDomainNameKey, record.domainName );
   object.insert( c_payloadNewGenerationKey, record.isNewGeneration );
   object.insert( c_payloadLastSeenAtKey, record.lastSeenAt.isValid() ? record.lastSeenAt.toMSecsSinceEpoch() : 0 );
+  object.insert( c_payloadListedOnlyKey, record.isListedOnly );
 
   const QByteArray payload = m_cipher.encrypt( QJsonDocument( object ).toJson( QJsonDocument::Compact ), userSealContext( record.uuid ) );
   if( payload.isEmpty() )

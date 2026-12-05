@@ -145,6 +145,12 @@ public:
   /** @brief "Always delete data securely": SQLite's `secure_delete`, and the WAL emptied by every reclaimFreedPages() (DatabaseConnection::setSecureDelete()); kept for open() when called before it. */
   virtual void setSecureDelete( bool on ) = 0;
 
+  /**
+   * @brief The low-disk hold's bounds: the user's own messages held at most own_max (past it their oldest goes, said),
+   *        and each sender's at most per_sender (past it that sender's oldest goes, never anyone else's).
+   */
+  virtual void setLowDiskHoldBounds( int own_max, int per_sender ) = 0;
+
   /** @brief Runs a checkpoint reclaimFreedPages() could not finish, once; a no-op when none is owed (DatabaseConnection::settleOwedCheckpoint()). */
   virtual void settleOwedCheckpoint() = 0;
 
@@ -857,10 +863,14 @@ public:
    * Receive rows only: a Send row's local copy lives in the managed send
    * cache, which may evict it at any time, not where the user saved a
    * download.
+   * **Only the same sender's rows** when sender_uuid is given: whether
+   * this person holds a file is never answered to someone who did not
+   * send it.
    * @param content_hash The SHA-256 digest to look for.
+   * @param sender_uuid The offering peer's privateUuid(); a null uuid looks at every sender's rows (a voice note's vault reuse, which answers nobody).
    * @return A matching Completed record, the most recently updated; a default-constructed one (state() == FileTransferState::None) if none is found or on error.
    */
-  virtual FileTransferRecord findCompletedFileTransferByContentHash( const QByteArray& content_hash ) = 0;
+  virtual FileTransferRecord findCompletedFileTransferByContentHash( const QByteArray& content_hash, const QUuid& sender_uuid ) = 0;
 
   /**
    * @brief Every Send record of one chat sharing an exact content hash that is still open -- Offered, Requesting, Transferring or Paused -- so the person can be asked before it goes again.

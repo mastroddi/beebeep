@@ -69,7 +69,18 @@ void BluetoothConnection::deliverHeldMessages()
   if( !pending.isEmpty() )
     qCDebug( lcNetwork ) << qPrintable( objectName() ) << "Bluetooth peer ready for use; flushing" << pending.size() << "buffered message(s)";
   for( const Message& message : pending )
-    emit newMessage( m_userId, message );
+    deliver( message );
+}
+
+void BluetoothConnection::deliver( const Message& message )
+{
+  if( !m_messageGate.admits( message ) )
+  {
+    if( m_messageGate.dropped() == 1 )
+      qCDebug( lcNetwork ) << qPrintable( objectName() ) << "dropping a second preferences exchange on a Bluetooth link -- one per link; later ones counted, not logged";
+    return;
+  }
+  emit newMessage( m_userId, message );
 }
 
 void BluetoothConnection::onMessageReceived( const Message& message )
@@ -99,7 +110,7 @@ void BluetoothConnection::onMessageReceived( const Message& message )
 
   if( isReadyForUse() && m_pendingMessages.isEmpty() )
   {
-    emit newMessage( m_userId, message );
+    deliver( message );
     return;
   }
 

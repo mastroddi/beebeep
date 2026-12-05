@@ -153,7 +153,13 @@ struct NetworkStatsSnapshot
   quint64 identityCardsDiscarded{ 0 };              /**< Cards carrying a key other than a pinned one. */
   quint64 identityCardsRejected{ 0 };               /**< Cards malformed or failing their own signature. */
   quint64 pinsKeptAgainstGossip{ 0 };               /**< Gossip reports (an entry, a third peer's card) of another key than a pin, discarded. */
+  quint64 linksRefusedOverTotal{ 0 }; /**< Links refused: past maxIdentifiedLinks, neither a Contact's nor a Verified pin's. */
+  quint64 linksRefusedOverOtherKeyCeiling{ 0 }; /**< Links refused: one more not proving its user's pinned key, past maxOtherKeyLinksPerUser. */
+  quint64 newIdentitiesRefused{ 0 }; /**< Links refused: a new identity over its host's pace (SmartNewIdentityPace). */
   quint64 sendsWithheldFromAnotherKey{ 0 };         /**< Sends to a person whose every live link proves another key than the pin, withheld. */
+  quint64 legacyBeepsRepeated{ 0 };                 /**< The old BEE-BEEP sent again at its period (AnnounceConfig::legacyBeepPeriodSecs). */
+  quint64 legacyBeepUnicastsSent{ 0 };              /**< BEE-BEEPs sent by unicast: to the hosts to contact, or in a search's runs. */
+  quint64 legacyInboundRefusedForPassword{ 0 };     /**< 5.x dials in refused for another network password; each address logged once a run. */
   quint64 legacyDialsWithheld{ 0 };                 /**< 5.x dials withheld: a network password set, the address from a 5.x datagram, Bonjour record or silent native dial. */
   quint64 identityCardRequestsSent{ 0 };            /**< Requests sent for the cards of people known only by gossip. */
   quint64 identityCardsSent{ 0 };                   /**< Cards handed over in answer to a request. */
@@ -190,6 +196,7 @@ struct NetworkStatsSnapshot
   quint64 unicastAnnouncesSentToOwnSubnet{ 0 };      /**< First contact: unicast Announces over our own subnet. */
   quint64 unicastAnnouncesAnswered{ 0 };   /**< First contact: accepted Announces from an address a run announced to in that round, once per address and round. */
   quint64 unreachedAnswersSent{ 0 };       /**< Renewals of a pair our dials never reached, answered by unicast (SmartUnreachedAnswer). */
+  quint64 announcesWithheldNotPrivate{ 0 }; /**< `[Network] AnnounceOnlyOnPrivateNetworks`: Announces and Byes not written, one per interface or unicast destination not Private (DiscoverySilence). */
   quint64 knownAddressDialsSkipped{ 0 };   /**< First contact: saved addresses not dialed at a start, their peer linked during the wait. */
   quint64 notListedDatagramsDropped{ 0 };  /**< `[HostsFile] AcceptOnlyFromListed`: discovery datagrams from an address off the administrator's list, dropped unread. */
   quint64 discoveryDialsOffLinkDropped{ 0 }; /**< Discovery dials not followed: outside every network we joined, answering no unicast Announce of ours. */
@@ -200,12 +207,8 @@ struct NetworkStatsSnapshot
   quint64 notListedLinksRefused{ 0 };      /**< `[HostsFile] AcceptOnlyFromListed`: links with an address off the administrator's list refused, inbound or a dial. */
   quint64 discoveryDatagramsDropped{ 0 }; /**< Discovery datagrams that did not unframe or decode -- another group's password, another version, garbage. */
   quint64 discoveryDatagramsOtherPassword{ 0 }; /**< Of those, a BeeBEEP's under another network password (DiscoveryDatagramRefusal), on any network. */
-  quint64 announcesKeyMismatch{ 0 };      /**< Announces Core discarded, a carried key not the pinned one. */
-  quint64 byesIgnoredOtherKey{ 0 };       /**< Byes Core ignored, verified under a key that is not the pinned one. */
   quint64 announcesOutOfSight{ 0 };       /**< Announces Core heard from an installation out of sight of our circles: no claim. */
   quint64 dialsWithheldOutOfSight{ 0 };   /**< Dials not made, their peer out of sight by what it last declared. */
-  quint64 copiesHeardDialed{ 0 };         /**< Addresses an Announce of our own uuid came from (a copy of this installation), each dialed once. */
-  quint64 copiesHeardOverCap{ 0 };        /**< Announces of our own uuid from yet another address past copyHeardDialsMax: never dialed. */
   quint64 peersClosedOutOfSight{ 0 };     /**< Peers whose links Core closed with a Bye OutOfSight, once per peer. */
   quint64 peersClosedSightNotDeclared{ 0 }; /**< Peers whose links Core closed with a Bye SightNotDeclared: no circles declared in time, or no room left in the hold. */
   quint64 circlesHoldOverflows{ 0 };       /**< Of those, the peers closed for the hold's room: its count, its bytes, or the largest at the total. */

@@ -38,8 +38,12 @@
 #include <QUuid>
 
 #include <functional>
+#include <memory>
 
 class BridgeSessionEndpoint;
+#if defined( Q_OS_WIN )
+class FirstPipeInstance;
+#endif
 class NetworkStats;
 class PluginBridgeConnection;
 class QIODevice;
@@ -65,7 +69,13 @@ class QWebSocket;
  *
  * **Where it listens**: a QLocalServer only this OS user may connect to,
  * named per instance from the data folder (localServerNameFor()), in the
- * user's private runtime directory where there is one; and, when
+ * user's private runtime directory where there is one. **Deliberately on
+ * Windows a new random name each run, taken as the pipe's first
+ * instance**: pipe names are one namespace for every account, and a pipe
+ * lives under its first instance's descriptor, so QLocalServer would join
+ * one another account made first and open to all, and an app's
+ * connection, its token with it, could land there. A name that exists is
+ * refused: nothing listens and nothing is launched; and, when
  * `[Plugins] bridgeTcpPort` is set, 127.0.0.1 at that port (an ephemeral
  * one when taken) for a sandboxed app, which %ENDPOINT% then names.
  * **Listening starts at the first launch**, so an instance with no
@@ -85,7 +95,7 @@ public:
   PluginBridgeServer( NetworkStats& stats, ConfigSource config_source, QObject* parent = nullptr );
   ~PluginBridgeServer() override;
 
-  /** @brief The local server name for an instance whose data folder is data_folder: `beebeep-plugins-<md5 of its canonical path>`, a full path in the private runtime directory on Unix when it fits. */
+  /** @brief The local server name for an instance whose data folder is data_folder: `beebeep-plugins-<md5 of its canonical path>`, a full path in the private runtime directory on Unix when it fits; on Windows `beebeep-plugins-<128 random bits>`, new at each call. */
   [[nodiscard]] static QString localServerNameFor( const QString& data_folder );
 
   /** @brief Sets the local server's name; before the first ensureListening(). */
@@ -153,6 +163,9 @@ private:
   PluginBridgeToken::ByteSource m_tokenSource;
   QString m_localServerName;
   QLocalServer* mp_localServer{ nullptr };
+#if defined( Q_OS_WIN )
+  std::unique_ptr<FirstPipeInstance> mp_firstInstance;   /**< Windows: the pipe's first instance, held from before listen() until it succeeds. */
+#endif
   QTcpServer* mp_tcpServer{ nullptr };
   QHash<QUuid, Expectation> m_expected;
   QList<PluginBridgeConnection*> m_connections;

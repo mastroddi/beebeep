@@ -39,23 +39,24 @@ constexpr quint8 c_formatVersion = 1;
 constexpr quint8 c_oldestReadableVersion = 1;
 
 constexpr qsizetype c_signatureSize = 64;
+constexpr int c_idSize = 32;
 
 } // anonymous namespace
 
-ByePayload::ByePayload( const QUuid& uuid, quint64 counter ) noexcept
- : m_uuid( uuid ),
-   m_counter( counter )
+ByePayload::ByePayload( quint64 counter ) noexcept
+ : m_counter( counter )
 {
 }
 
-bool ByePayload::sign( const SigningIdentity& signing_identity )
+bool ByePayload::sign( const SigningIdentity& id_key )
 {
-  if( !signing_identity.isValid() )
+  if( !id_key.isValid() )
     return false;
 
+  m_id = id_key.publicKey();
   const QByteArray signed_bytes = SignedPayloadLayout::signedBytes( c_formatVersion, fieldBytes() );
   QByteArray signature;
-  if( !signing_identity.sign( SigningLabels::c_bye, signed_bytes, signature ) )
+  if( !id_key.sign( SigningLabels::c_bye, signed_bytes, signature ) )
     return false;
 
   m_signature = signature;
@@ -63,16 +64,16 @@ bool ByePayload::sign( const SigningIdentity& signing_identity )
   return true;
 }
 
-bool ByePayload::verify( const QByteArray& signing_public_key ) const
+bool ByePayload::verify() const
 {
   if( m_signedBytes.isEmpty() )
     return false;
-  return SigningIdentity::verify( signing_public_key, SigningLabels::c_bye, m_signedBytes, m_signature );
+  return SigningIdentity::verify( m_id, SigningLabels::c_bye, m_signedBytes, m_signature );
 }
 
 bool ByePayload::isWellFormed() const noexcept
 {
-  return !m_uuid.isNull() && m_signature.size() == c_signatureSize;
+  return m_id.size() == c_idSize && m_signature.size() == c_signatureSize;
 }
 
 QByteArray ByePayload::fieldBytes() const
@@ -81,7 +82,8 @@ QByteArray ByePayload::fieldBytes() const
   QDataStream stream( &bytes, QIODevice::WriteOnly );
   stream.setByteOrder( QDataStream::BigEndian );
   stream.setVersion( QDataStream::Qt_6_0 );
-  stream << m_uuid << m_counter;
+  stream.writeRawData( m_id.constData(), static_cast<int>( m_id.size() ) );
+  stream << m_counter;
   return bytes;
 }
 
@@ -106,7 +108,10 @@ ByePayload ByePayload::fromByteArray( const QByteArray& bytes, bool* ok )
   stream.setVersion( QDataStream::Qt_6_0 );
 
   ByePayload payload;
-  stream >> payload.m_uuid >> payload.m_counter;
+  payload.m_id.resize( c_idSize );
+  if( stream.readRawData( payload.m_id.data(), c_idSize ) != c_idSize )
+    return ByePayload();
+  stream >> payload.m_counter;
   if( stream.status() != QDataStream::Ok )
     return ByePayload();
 

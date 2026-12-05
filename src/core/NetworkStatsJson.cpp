@@ -32,6 +32,7 @@
 #include "DefaultChatConfigStore.h"
 #include "DiagnosticsConfigStore.h"
 #include "DialConfigStore.h"
+#include "NetworkLimitsConfigStore.h"
 #include "DialOutcome.h"
 #include "DialReason.h"
 #include "EffortLevel.h"
@@ -208,8 +209,14 @@ QJsonObject NetworkStatsJson::of( Core& core )
   data["identityCardsDiscarded"] = static_cast<qint64>( taken.identityCardsDiscarded );
   data["identityCardsRejected"] = static_cast<qint64>( taken.identityCardsRejected );
   data["pinsKeptAgainstGossip"] = static_cast<qint64>( taken.pinsKeptAgainstGossip );
+  data["linksRefusedOverTotal"] = static_cast<qint64>( taken.linksRefusedOverTotal );
+  data["linksRefusedOverOtherKeyCeiling"] = static_cast<qint64>( taken.linksRefusedOverOtherKeyCeiling );
+  data["newIdentitiesRefused"] = static_cast<qint64>( taken.newIdentitiesRefused );
   data["sendsWithheldFromAnotherKey"] = static_cast<qint64>( taken.sendsWithheldFromAnotherKey );
   data["legacyDialsWithheld"] = static_cast<qint64>( taken.legacyDialsWithheld );
+  data["legacyBeepsRepeated"] = static_cast<qint64>( taken.legacyBeepsRepeated );
+  data["legacyBeepUnicastsSent"] = static_cast<qint64>( taken.legacyBeepUnicastsSent );
+  data["legacyInboundRefusedForPassword"] = static_cast<qint64>( taken.legacyInboundRefusedForPassword );
   data["identityCardRequestsSent"] = static_cast<qint64>( taken.identityCardRequestsSent );
   data["identityCardsSent"] = static_cast<qint64>( taken.identityCardsSent );
   data["identityCardsReceived"] = static_cast<qint64>( taken.identityCardsReceived );
@@ -265,6 +272,7 @@ QJsonObject NetworkStatsJson::of( Core& core )
   data["unicastAnnouncesSent"] = unicast_announces_sent;
   data["unicastAnnouncesAnswered"] = static_cast<qint64>( taken.unicastAnnouncesAnswered );
   data["unreachedAnswersSent"] = static_cast<qint64>( taken.unreachedAnswersSent );
+  data["announcesWithheldNotPrivate"] = static_cast<qint64>( taken.announcesWithheldNotPrivate );
   data["knownAddressDialsSkipped"] = static_cast<qint64>( taken.knownAddressDialsSkipped );
   data["notListedRefused"] = QJsonObject{ { "datagrams", static_cast<qint64>( taken.notListedDatagramsDropped ) },
                                           { "links", static_cast<qint64>( taken.notListedLinksRefused ) } };
@@ -275,12 +283,8 @@ QJsonObject NetworkStatsJson::of( Core& core )
                                        { "held", static_cast<qint64>( taken.helloRefusalsHeld ) } };
   data["discoveryDatagramsDropped"] = static_cast<qint64>( taken.discoveryDatagramsDropped );
   data["discoveryDatagramsOtherPassword"] = static_cast<qint64>( taken.discoveryDatagramsOtherPassword );
-  data["announcesKeyMismatch"] = static_cast<qint64>( taken.announcesKeyMismatch );
-  data["byesIgnoredOtherKey"] = static_cast<qint64>( taken.byesIgnoredOtherKey );
   data["announcesOutOfSight"] = static_cast<qint64>( taken.announcesOutOfSight );
   data["dialsWithheldOutOfSight"] = static_cast<qint64>( taken.dialsWithheldOutOfSight );
-  data["copiesHeardDialed"] = static_cast<qint64>( taken.copiesHeardDialed );
-  data["copiesHeardOverCap"] = static_cast<qint64>( taken.copiesHeardOverCap );
   data["peersClosedOutOfSight"] = static_cast<qint64>( taken.peersClosedOutOfSight );
   data["peersClosedSightNotDeclared"] = static_cast<qint64>( taken.peersClosedSightNotDeclared );
   data["circlesHoldOverflows"] = static_cast<qint64>( taken.circlesHoldOverflows );
@@ -322,6 +326,9 @@ QJsonObject NetworkStatsJson::scalingParameters( const Core& core )
     parameters.insert( it.key(), it.value() );
   const QJsonObject dial = DialConfigStore::toJsonObject( core.dialConfig() );
   for( auto it = dial.constBegin(); it != dial.constEnd(); ++it )
+    parameters.insert( it.key(), it.value() );
+  const QJsonObject limits = NetworkLimitsConfigStore::toJsonObject( core.networkLimitsConfig() );
+  for( auto it = limits.constBegin(); it != limits.constEnd(); ++it )
     parameters.insert( it.key(), it.value() );
   const QJsonObject announce = AnnounceConfigStore::toJsonObject( core.announceConfig() );
   for( auto it = announce.constBegin(); it != announce.constEnd(); ++it )

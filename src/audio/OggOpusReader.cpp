@@ -78,25 +78,23 @@ bool parseOpusTags( const QByteArray& packet, OggOpusStream& stream )
 
 } // namespace
 
-OggOpusStream OggOpusReader::read( const QByteArray& bytes, bool* ok )
+bool OggOpusReader::walk( const QByteArray& bytes, OggOpusStream& header, const PacketHandler& on_packet )
 {
-  if( ok )
-    *ok = false;
-
+  header = OggOpusStream();
   ogg_sync_state sync;
   ogg_sync_init( &sync );
   char* buffer = ogg_sync_buffer( &sync, static_cast<long>( bytes.size() ) );
   std::copy( bytes.constBegin(), bytes.constEnd(), buffer );
   ogg_sync_wrote( &sync, static_cast<long>( bytes.size() ) );
 
-  OggOpusStream stream;
   ogg_stream_state logical;
   bool logical_started = false;
   int serial = 0;
   int header_packets = 0;
   bool headers_ok = true;
+  bool wanted_more = true;
   ogg_page page;
-  while( headers_ok && ogg_sync_pageout( &sync, &page ) == 1 )
+  while( headers_ok && wanted_more && ogg_sync_pageout( &sync, &page ) == 1 )
   {
     if( !logical_started )
     {
@@ -109,20 +107,25 @@ OggOpusStream OggOpusReader::read( const QByteArray& bytes, bool* ok )
     if( ogg_page_serialno( &page ) != serial || ogg_stream_pagein( &logical, &page ) != 0 )
       continue;
     if( ogg_page_granulepos( &page ) >= 0 && header_packets >= 2 )
-      stream.finalGranulePosition = ogg_page_granulepos( &page );
+      header.finalGranulePosition = ogg_page_granulepos( &page );
     ogg_packet packet;
     int result = 0;
     while( ( result = ogg_stream_packetout( &logical, &packet ) ) != 0 )
     {
       if( result < 0 )
         continue; // a hole in the data: the packets around it still count
+      if( header_packets >= 2 )
+      {
+        // Only as wanted: a walk for the length copies no audio packet at all.
+        if( on_packet && !on_packet( QByteArray( reinterpret_cast<const char*>( packet.packet ), static_cast<qsizetype>( packet.bytes ) ) ) )
+        {
+          wanted_more = false;
+          break;
+        }
+        continue;
+      }
       const QByteArray data( reinterpret_cast<const char*>( packet.packet ), static_cast<qsizetype>( packet.bytes ) );
-      if( header_packets == 0 )
-        headers_ok = parseOpusHead( data, stream );
-      else if( header_packets == 1 )
-        headers_ok = parseOpusTags( data, stream );
-      else
-        stream.packets.append( data );
+      headers_ok = header_packets == 0 ? parseOpusHead( data, header ) : parseOpusTags( data, header );
       if( !headers_ok )
         break;
       ++header_packets;
@@ -135,7 +138,22 @@ OggOpusStream OggOpusReader::read( const QByteArray& bytes, bool* ok )
   ogg_sync_clear( &sync );
 
   if( !headers_ok || header_packets < 2 )
+  {
+    header = OggOpusStream();
+    return false;
+  }
+  return true;
+}
+
+OggOpusStream OggOpusReader::read( const QByteArray& bytes, bool* ok )
+{
+  if( ok )
+    *ok = false;
+  OggOpusStream stream;
+  QList<QByteArray> packets;
+  if( !walk( bytes, stream, [ &packets ]( const QByteArray& packet ) { packets.append( packet ); return true; } ) )
     return OggOpusStream();
+  stream.packets = std::move( packets );
   if( ok )
     *ok = true;
   return stream;

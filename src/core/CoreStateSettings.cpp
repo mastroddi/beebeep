@@ -56,8 +56,14 @@ CoreStateSettings CoreStateSettings::fromCore( const Core& core )
     settings.m_blockedVenues.append( { key, core.blockedVenueName( key ) } );
   settings.m_preferIPv6 = core.preferIPv6();
   settings.m_profileShareContactsOnly = core.isProfileShareContactsOnly();
+  settings.m_statusSharedWithContacts = core.isStatusSharedWithContacts();
+  settings.m_ownPresenceStatus = core.ownPresenceStatus();
+  settings.m_ownBusyEndsAtUtc = core.ownBusyEndsAtUtc();
+  settings.m_awayAfterMinutes = core.awayAfterMinutes();
   settings.m_notificationsEnabled = core.notificationsEnabled();
   settings.m_notificationSoundEnabled = core.notificationSoundEnabled();
+  settings.m_beepSound = core.beepSound();
+  settings.m_ownBeepFilePath = core.ownBeepFilePath();
   settings.m_windowAlertEnabled = core.windowAlertEnabled();
   settings.m_fileTransferPolicy = core.fileTransferPolicy();
   return settings;

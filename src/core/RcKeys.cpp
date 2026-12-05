@@ -32,6 +32,7 @@
 #include "StrangerChatConfigStore.h"
 #include "DiagnosticsConfigStore.h"
 #include "DialConfigStore.h"
+#include "NetworkLimitsConfigStore.h"
 #include "GossipConfigStore.h"
 #include "GroupsConfigStore.h"
 #include "KeepaliveConfigStore.h"
@@ -52,6 +53,7 @@ constexpr RcKey c_keys[]{
   RcKeys::c_hostsAcceptOnlyFromListed,
   RcKeys::c_hostsAnnounceOnlyToListed,
   RcKeys::c_networkSearchBeyondOwnNetwork,
+  RcKeys::c_networkAnnounceOnlyOnPrivateNetworks,
   RcKeys::c_networkMinimumPasswordProtection,
   RcKeys::c_networkOtherPasswordNotice,
   RcKeys::c_circlesNames,
@@ -60,7 +62,9 @@ constexpr RcKey c_keys[]{
   RcKeys::c_publicAnnouncementsShowBusinesses,
   RcKeys::c_publicAnnouncementsHearSos,
   RcKeys::c_securityAlwaysDeleteSecurely,
+  RcKeys::c_securityAutoAcceptKeyChanges,
   RcKeys::c_fileTransferAllowedExtensions,
+  RcKeys::c_screenshotEnabled,
   RcKeys::c_pluginsEnabled,
   RcKeys::c_pluginsDisabledCategories,
   RcKeys::c_pluginsAllowScreenCapture,
@@ -73,14 +77,17 @@ constexpr RcKey c_keys[]{
   RcKeys::c_catalogueSource,
   RcKeys::c_crashReportNotice,
   RcKeys::c_windowStartAtLogin,
+  RcKeys::c_presenceAwayAfterMinutes,
+  RcKeys::c_notificationsBeepSound,
 };
 
 // The sections of named parameters, each store's names in its own: as
-// each store reads beebeep6.ini. [Scaling] is shared by nine stores.
+// each store reads beebeep6.ini. [Scaling] is shared by ten stores.
 constexpr RcParameterSection c_parameterSections[]{
   { "Scaling", &GossipConfigStore::parameterNames },
   { "Scaling", &KeepaliveConfigStore::parameterNames },
   { "Scaling", &DialConfigStore::parameterNames },
+  { "Scaling", &NetworkLimitsConfigStore::parameterNames },
   { "Scaling", &AnnounceConfigStore::parameterNames },
   { "Scaling", &DefaultChatConfigStore::parameterNames },
   { "Scaling", &StrangerChatConfigStore::parameterNames },

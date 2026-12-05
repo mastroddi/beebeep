@@ -40,6 +40,7 @@ struct LegacyInstallationLocations
   QStringList installDirs;    ///< Where an old client is usually installed, each searched for a `beebeep.rc`.
   QString accountName;        ///< The OS account name, for the old `AddAccountNameToDataFolder` rule.
   QString downloadsFolder;    ///< QStandardPaths::DownloadLocation: an old download folder equal to it is nothing to import (downloadFolderToImport()).
+  bool rcPathsTrusted = true; ///< False for a folder handed over (LegacyInstallationImporter::locationsForFolder()): its `beebeep.rc` names no folder elsewhere.
 };
 
 #endif // MM_LEGACYINSTALLATIONLOCATIONS_H

@@ -25,8 +25,10 @@
 
 #include "AvatarCropper.h"
 #include "AvatarImagePreparer.h"
+#include "LocalPictureImageProvider.h"
 #include "Log.h"
 #include "LogText.h"
+#include "SafePictureReader.h"
 
 #include <QImageIOHandler>
 #include <QImageReader>
@@ -43,6 +45,7 @@ bool AvatarCropper::begin( const QUrl& file_url )
 {
   const QString path = file_url.isLocalFile() ? file_url.toLocalFile() : file_url.toString();
   QImageReader reader( path );
+  SafePictureReader::prepare( reader );
   reader.setAutoTransform( true );
   QSize size = reader.size();
   if( size.isValid() && ( reader.transformation() & QImageIOHandler::TransformationRotate90 ) )
@@ -59,6 +62,11 @@ bool AvatarCropper::begin( const QUrl& file_url )
   m_imageSize = size;
   setFrame( AvatarCropFrame( QSizeF( size ), m_frameSide ) );
   return true;
+}
+
+QUrl AvatarCropper::pictureSource() const
+{
+  return m_path.isEmpty() ? QUrl() : LocalPictureImageProvider::url( m_path );
 }
 
 void AvatarCropper::end()
@@ -120,6 +128,7 @@ QByteArray AvatarCropper::crop()
   if( !m_frame.isValid() )
     return QByteArray();
   QImageReader reader( m_path );
+  SafePictureReader::prepare( reader );
   reader.setAutoTransform( true );
   const QImage image = reader.read();
   if( image.isNull() )

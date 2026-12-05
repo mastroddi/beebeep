@@ -27,22 +27,20 @@
 #define MM_BYEPAYLOAD_H
 
 #include <QByteArray>
-#include <QUuid>
 
 class SigningIdentity;
 
 /**
  * @class ByePayload
- * @brief A node's signed withdrawal of its reachability claim, the Bye datagram.
+ * @brief A node's signed withdrawal of its reachability claim, the Bye datagram: anonymous, as its Announce.
  *
- * uuid and counter, signed under SigningLabels::c_bye in SignedPayloadLayout's
- * layout. One broadcast withdraws the claim for the whole domain where the
- * TCP close tells one link at a time; only a shortcut, correctness never
- * depends on it (a lost Bye ends in the lease's expiry).
- *
- * **Deliberately no key in it**: a Bye is verified with the signing key the
- * receiver already holds for that uuid (pinned, or presented by its
- * Announce); a Bye of a uuid whose key is unknown has nothing to withdraw.
+ * The Announce id and a counter of that id, signed by the id's own key
+ * under SigningLabels::c_bye in SignedPayloadLayout's layout, so it
+ * verifies against its id alone. One broadcast withdraws the claim for the
+ * whole domain where the TCP close tells one link at a time; only a
+ * shortcut, correctness never depends on it (a lost Bye ends in the
+ * lease's expiry). Only a receiver that knows whose the id is (a binding
+ * told on a link) can read it as a person's departure.
  */
 class ByePayload
 {
@@ -50,21 +48,22 @@ public:
   /** @brief Constructs an empty (all-default, unsigned) payload. */
   ByePayload() = default;
 
-  /** @brief Constructs an unsigned Bye of uuid, carrying counter (AnnounceCounter, shared with the Announces). */
-  ByePayload( const QUuid& uuid, quint64 counter ) noexcept;
+  /** @brief Constructs an unsigned Bye carrying counter (the id's sequence, shared with its Announces); sign() sets the id. */
+  explicit ByePayload( quint64 counter ) noexcept;
 
-  [[nodiscard]] inline const QUuid& uuid() const noexcept;
+  /** @brief The id withdrawn: the 32-byte key it is signed with. */
+  [[nodiscard]] inline const QByteArray& id() const noexcept;
   [[nodiscard]] inline quint64 counter() const noexcept;
 
-  /** @brief Signs uuid and counter with signing_identity; false (left unsigned) for an invalid identity. */
-  [[nodiscard]] bool sign( const SigningIdentity& signing_identity );
+  /** @brief Signs the counter with the id's own key, which becomes id(); false (left unsigned) for an invalid key. */
+  [[nodiscard]] bool sign( const SigningIdentity& id_key );
 
-  /** @brief True only when the signature is signing_public_key's, over the bytes as they arrived (or as sign() signed them). Silent on failure. */
-  [[nodiscard]] bool verify( const QByteArray& signing_public_key ) const;
+  /** @brief True only when the signature is id()'s, over the bytes as they arrived (or as sign() signed them). Silent on failure. */
+  [[nodiscard]] bool verify() const;
 
   [[nodiscard]] inline const QByteArray& signature() const noexcept;
 
-  /** @brief True when the uuid is present and the signature has its size. */
+  /** @brief True when the id and the signature have their sizes. */
   [[nodiscard]] bool isWellFormed() const noexcept;
 
   [[nodiscard]] QByteArray toByteArray() const;
@@ -80,14 +79,14 @@ public:
 private:
   [[nodiscard]] QByteArray fieldBytes() const;
 
-  QUuid m_uuid;
+  QByteArray m_id;
   quint64 m_counter{ 0 };
   QByteArray m_signature;
   QByteArray m_signedBytes; // what the signature covers: as received, or as sign() signed it
 };
 
 // Inline Functions
-inline const QUuid& ByePayload::uuid() const noexcept { return m_uuid; }
+inline const QByteArray& ByePayload::id() const noexcept { return m_id; }
 inline quint64 ByePayload::counter() const noexcept { return m_counter; }
 inline const QByteArray& ByePayload::signature() const noexcept { return m_signature; }
 

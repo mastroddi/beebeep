@@ -25,6 +25,7 @@
 #ifndef MM_LEGACYDIRECTORY_H
 #define MM_LEGACYDIRECTORY_H
 
+#include "GroupPayload.h"
 #include "LegacyDatabase.h"
 #include "LegacyGroupRecord.h"
 #include "KnownAddressRetention.h"
@@ -133,6 +134,24 @@ public:
    * @return The user's uuid; a null QUuid, and nothing learned, when userUuid() finds none.
    */
   QUuid noteUser( const LegacyUserRecord& record );
+
+  /**
+   * @brief noteUser() for a peer's whole member list: what changed is written in one transaction.
+   *
+   * A user first learned here is **listed only** (LegacyUserRecord::isListedOnly):
+   * known from someone else's list, never heard from itself. **Deliberately
+   * bounded**: at most c_maxListedOnlyUsers of them are kept, the oldest
+   * going first, so a peer that lists made-up members request after request
+   * cannot grow beelegacy.db for good. A user heard first-hand (noteHello(),
+   * a native peer) is never listed only again and never goes.
+   */
+  void noteUsers( const QList<LegacyUserRecord>& records );
+
+  /** @brief The most listed-only users kept: four groups of GroupPayload::c_maxMembers. */
+  static constexpr int c_maxListedOnlyUsers = 4 * GroupPayload::c_maxMembers;
+
+  /** @brief Testing only: lowers c_maxListedOnlyUsers. */
+  void setMaxListedOnlyUsersForTesting( int max_users ) noexcept { m_maxListedOnlyUsers = max_users; }
 
   /**
    * @brief noteUser() for the HELLO of a peer the bridge accepted: the user's own word, never an echo.
@@ -289,8 +308,10 @@ public:
   void importRecords( const QList<LegacyUserRecord>& users, const QList<LegacyGroupRecord>& groups, const QList<KnownAddress>& addresses );
 
 private:
-  /** @brief noteUser() and noteHello(): first_hand is the user's own HELLO, which may bring a new-generation record back to old generation. */
-  QUuid mergeUser( const LegacyUserRecord& record, bool first_hand );
+  /** @brief noteUser() and noteHello() without storing: first_hand is the user's own HELLO, which may bring a new-generation record back to old generation. @return The merged record when it changed. */
+  [[nodiscard]] std::optional<LegacyUserRecord> mergedUser( const LegacyUserRecord& record, bool first_hand, QUuid* user_uuid ) const;
+  /** @brief Puts record in memory and keeps the listed-only order. @return The listed-only users past the bound, already forgotten in memory. */
+  QList<QUuid> remember( const LegacyUserRecord& record );
   void storeUser( const LegacyUserRecord& record );
   void storeGroup( const LegacyGroupRecord& record );
 
@@ -299,6 +320,8 @@ private:
 
   LegacyDatabase m_database;
   QHash<QUuid, LegacyUserRecord> m_users;
+  QList<QUuid> m_listedOnlyOrder; ///< The listed-only users, oldest first.
+  int m_maxListedOnlyUsers = c_maxListedOnlyUsers;
   QHash<QUuid, LegacyGroupRecord> m_groups;
   QList<KnownAddress> m_addresses;
   std::optional<KnownAddressRetention> m_addressRetention;

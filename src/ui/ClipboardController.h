@@ -25,8 +25,13 @@
 #ifndef MM_CLIPBOARDCONTROLLER_H
 #define MM_CLIPBOARDCONTROLLER_H
 
+#include <QImage>
+#include <QList>
 #include <QObject>
 #include <QString>
+#include <QUrl>
+
+class QMimeData;
 
 /**
  * @class ClipboardController
@@ -40,8 +45,8 @@
  * call is a direct pass-through to QGuiApplication::clipboard().
  *
  * Backs the Copia action (MessageBubble.qml's context menu writes here) and
- * the message input field's own "Paste" context menu (hasText() gates
- * whether that menu item is even offered).
+ * the composer's paste -- Ctrl+V (Cmd+V) and the field's own "Paste" or
+ * "Paste image" menu, which pasteKind() decides.
  */
 class ClipboardController : public QObject
 {
@@ -56,8 +61,44 @@ public:
   /** @brief The OS clipboard's current text content, or empty if it holds no text (or something else entirely, e.g. an image). */
   [[nodiscard]] Q_INVOKABLE QString text() const;
 
-  /** @brief Whether the OS clipboard currently holds any text -- gates the input field's own "Paste" context menu item. */
+  /** @brief Whether the OS clipboard currently holds any text, its URLs read as text included. */
   [[nodiscard]] Q_INVOKABLE bool hasText() const;
+
+  /** @brief Whether the OS clipboard holds a picture Qt can read (QMimeData::hasImage()): what a screenshot tool or a browser's "Copy image" puts there. */
+  [[nodiscard]] Q_INVOKABLE bool hasImage() const;
+  /** @brief The OS clipboard's picture; a null image when it holds none or one in a format Qt cannot read. */
+  [[nodiscard]] Q_INVOKABLE QImage image() const;
+
+  /**
+   * @brief Whether the OS clipboard holds files: one URL or more, every one a file on this computer -- a file copied in Explorer, Finder or a file manager.
+   *
+   * **Deliberately not a folder**: a chat sends files, and a copied folder
+   * pastes its path as text, as it always did.
+   */
+  [[nodiscard]] Q_INVOKABLE bool hasFileUrls() const;
+  /** @brief The files hasFileUrls() counts, in the clipboard's order; empty when it is false. */
+  [[nodiscard]] Q_INVOKABLE QList<QUrl> fileUrls() const;
+
+  /**
+   * @brief What a paste into the composer pastes: "files", "image", "text", or empty for nothing.
+   *
+   * In this order: **files first** -- a file manager puts the file's path
+   * or name beside it as text, and Finder its icon as a picture, so either
+   * would win otherwise. Then **plain text**: **Deliberately text wins over
+   * a picture** -- Word, a spreadsheet, a browser put both, the picture
+   * being the selection drawn, and a person who copied words means the
+   * words. **Unless the only text is HTML whose content is pictures** (a
+   * browser's "Copy image" adds `<img src=...>`, no words): then the
+   * picture. Last, URLs that are not files (a link) paste as text, which
+   * QMimeData::text() makes of them.
+   */
+  [[nodiscard]] Q_INVOKABLE QString pasteKind() const;
+
+private:
+  /** @brief Whether mime_data holds plain text of its own, not its URLs written out. */
+  [[nodiscard]] static bool hasPlainText( const QMimeData& mime_data );
+  /** @brief Whether html shows pictures and no words: a browser's "Copy image". */
+  [[nodiscard]] static bool htmlShowsOnlyPictures( const QString& html );
 
 };
 

@@ -32,6 +32,9 @@ import "../components"
 // -- the other half of SearchUsersScreen.qml's address and port), how this
 // installation takes part (relaying, the effort, the 5.x bridge, Bonjour,
 // Bluetooth always on, IPv6), the import of an old installation, and the network password.
+// First, while Windows' firewall keeps other devices out (FirewallNotice),
+// its card: the whole explanation, the window that fixes it, and the switch
+// that shows or hides the one-line banner on top, which opens this page here.
 //
 // **Two apply models on one page, by design**: every switch and choice
 // page applies at once -- a toggle is a single, complete action with
@@ -88,6 +91,26 @@ SettingsPage
     }
   }
 
+  /** Settings > Network from the firewall's banner: its card in view, once the page has laid out. */
+  function showFirewall()
+  {
+    Qt.callLater( function() { network_page.scrollToCard( firewall_cards ) } )
+  }
+
+  /**
+   * A sentence on why the firewall blocks, from what was read (block-all, no administrator, ...), after the card's
+   * text; empty while only the verdict is known.
+   */
+  function firewallReason( verdict )
+  {
+    if( verdict !== "blocked" )
+      return ""
+    //: Settings > Network's firewall card, while Windows Firewall blocks the program: why the list of users can still be full.
+    const still_reaches = qsTr( "%1 still reaches others from this computer, but they cannot start a contact with you, and someone blocked like you cannot be seen." ).arg( Qt.application.name )
+    const why = firstContactController.firewallWhy
+    return why.length > 0 ? why + " " + still_reaches : still_reaches
+  }
+
   function relayModeTitle( mode )
   {
     switch( mode )
@@ -133,6 +156,116 @@ SettingsPage
     {
       if( !network_page.StackView.view.shown )
         network_page.saveNetworkSettingsIfChanged()
+    }
+  }
+
+  // What Windows' firewall does to BeeBEEP, while it keeps other devices out
+  // (a certain block, another security program, an administrator's
+  // policy): said here as long as it lasts, the banner on top hidden or
+  // not. Its one action opens the system's window; a policy has none. A
+  // peer of this network that came in anyway sets the verdict aside: then
+  // only that, as a fact, with no action and no switch -- never on top.
+  ColumnLayout
+  {
+    id: firewall_cards
+    objectName: "firewallCards"
+    readonly property bool disproved: typeof firewallNotice !== "undefined" && firewallNotice.disproved
+    Layout.fillWidth: true
+    visible: typeof firewallNotice !== "undefined" && ( firewallNotice.blocking || firewallNotice.disproved )
+    spacing: 12
+
+    NoticeBar
+    {
+      id: firewall_card
+      objectName: "firewallCard"
+      readonly property string verdict: typeof firewallNotice !== "undefined" ? firewallNotice.verdict : ""
+      readonly property string reason: network_page.firewallReason( verdict )
+      card: true
+      warning: !firewall_cards.disproved
+      iconName: firewall_cards.disproved ? "info" : "alert"
+      Accessible.role: Accessible.StaticText
+      Accessible.name: firewall_card.title.length > 0 ? firewall_card.title + ". " + firewall_card.text : firewall_card.text
+      title:
+      {
+        if( firewall_cards.disproved )
+          return ""
+        switch( verdict )
+        {
+        case "blocked":
+          //: The operating system's own words: use what that system shows in this language.
+          return qsTr( "Windows Firewall is blocking %1: other devices cannot connect to this computer" ).arg( Qt.application.name )
+        case "thirdParty":
+          return qsTr( "Another security program may be keeping other devices from connecting to %1" ).arg( Qt.application.name )
+        case "policy":
+          return qsTr( "This computer's firewall is set by its administrator: other devices may not be able to connect to %1" ).arg( Qt.application.name )
+        }
+        return ""
+      }
+      text:
+      {
+        if( firewall_cards.disproved )
+        {
+          return verdict === "blocked"
+            //: Settings > Network, when Windows' rules say the program is blocked but devices on the network did connect to it. Windows is the operating system's name.
+            ? qsTr( "Windows' rules say %1 is blocked, yet devices on this network connected to it: the warning is set aside." ).arg( Qt.application.name )
+            //: Settings > Network, when another security program or an administrator's policy may keep devices out, but devices on the network did connect.
+            : qsTr( "A security program or a policy may keep devices out, yet devices on this network connected to %1: the warning is set aside." ).arg( Qt.application.name )
+        }
+        let way_out = ""
+        switch( verdict )
+        {
+        case "blocked":
+          way_out = firstContactController.firewallWayOut.length > 0
+            ? firstContactController.firewallWayOut
+            //: The operating system's own words: use what that system shows in this language.
+            : qsTr( "In Allowed apps, choose Change settings and allow %1. Windows asks for an administrator to change it." ).arg( firstContactController.firewallRowName )
+          break
+        case "thirdParty":
+          way_out = qsTr( "Allow %1 in that program." ).arg( Qt.application.name )
+          break
+        case "policy":
+          way_out = qsTr( "Ask whoever manages this computer." )
+          break
+        }
+        return firewall_card.reason.length > 0 ? firewall_card.reason + " " + way_out : way_out
+      }
+
+      ActionButton
+      {
+        objectName: "firewallCardAction"
+        visible: !firewall_cards.disproved && ( firewall_card.verdict === "blocked" || firewall_card.verdict === "thirdParty" )
+        kind: "filled"
+        iconName: "settings"
+        //: The operating system's own words: use what that system shows in this language.
+        text: firewall_card.verdict === "blocked" && firstContactController.firewallWayOut.length === 0
+          ? qsTr( "Open Allowed apps" )
+          //: The operating system's own words: use what that system shows in this language.
+          : qsTr( "Open Windows Security" )
+        onClicked: firstContactController.openFirewallSettings()
+      }
+    }
+
+    SettingsSection
+    {
+      Layout.fillWidth: true
+      visible: !firewall_cards.disproved
+
+      // The banner on top for this verdict: off is its "Don't show this
+      // again", on brings it back at once.
+      SettingsRow
+      {
+        id: firewall_banner_row
+        objectName: "firewallBannerRow"
+        iconName: "alert"
+        title: qsTr( "Show the firewall's warning on top" )
+        trailing: ToggleSwitch
+        {
+          objectName: "firewallBannerSwitch"
+          Accessible.name: firewall_banner_row.title // the row's title: the switch has no text of its own
+          checked: typeof firewallNotice !== "undefined" && firewallNotice.shownOnTop
+          onToggled: firewallNotice.shownOnTop = checked
+        }
+      }
     }
   }
 
@@ -304,6 +437,22 @@ SettingsPage
       objectName: "networkPasswordMeter"
       password: network_password_row.text
       wanted: use_network_password_switch.checked
+    }
+
+    // **Said where the password is typed**: a 5.x sends a hash of it that can be attacked, whatever BeeBEEP does
+    // (BeeBEEP itself never sends one first); only where the 5.x bridge is on.
+    Label
+    {
+      objectName: "networkPasswordLegacyNote"
+      visible: use_network_password_switch.checked && appController.legacyBridgeAvailable && appController.legacyBridgeEnabled
+      Layout.fillWidth: true
+      Layout.leftMargin: 14
+      Layout.rightMargin: 14
+      textFormat: Text.PlainText
+      wrapMode: Text.WordWrap
+      color: theme.textSecondaryColor
+      font.pointSize: theme.fontSizeCaption
+      text: qsTr( "BeeBEEP 5.x sends a hash of this password that can be attacked. To protect it fully, update every BeeBEEP 5.x on this network." )
     }
 
     Item

@@ -126,6 +126,9 @@ public:
   /** @brief Core::autoAcceptsE2EKeyChanges(). */
   [[nodiscard]] inline bool autoAcceptsE2EKeyChanges() const noexcept;
 
+  /** @brief Core::isAutoAcceptKeyChangesLocked(). */
+  [[nodiscard]] inline bool isAutoAcceptKeyChangesLocked() const noexcept;
+
   /** @brief Core::dropsGroupInvitationsFromNonContacts(). */
   [[nodiscard]] inline bool dropsGroupInvitationsFromNonContacts() const noexcept;
 
@@ -197,6 +200,8 @@ public:
 
   /** @brief Core::isLowDiskSpace(). */
   [[nodiscard]] inline bool isLowDiskSpace() const noexcept;
+  /** @brief Core::isLowDiskOwnMessagesLost(). */
+  [[nodiscard]] inline bool isLowDiskOwnMessagesLost() const noexcept;
 
   /** @brief Core::isCacheUnavailable(). */
   [[nodiscard]] inline bool isCacheUnavailable() const noexcept;
@@ -261,6 +266,7 @@ private:
   KeepaliveConfig m_keepaliveConfig;
   quint16 m_localListenPort{ 0 };
   bool m_autoAcceptsE2EKeyChanges{ false };
+  bool m_autoAcceptKeyChangesLocked{ false };
   bool m_dropsGroupInvitationsFromNonContacts{ false };
   bool m_acceptsGroupInvitationsFromContacts{ false };
   int m_inactiveUserDays{ 0 };
@@ -284,6 +290,7 @@ private:
   NetworkStartProblem m_networkStartProblem{ NetworkStartProblem::None };
   quint16 m_networkStartProblemPort{ 0 };
   bool m_lowDiskSpace{ false };
+  bool m_lowDiskOwnMessagesLost{ false };
   bool m_cacheUnavailable{ false };
   QString m_newerVersion;
   QString m_newerVersionPage;
@@ -315,6 +322,7 @@ inline const DefaultChatConfig& CoreStateApp::defaultChatConfig() const noexcept
 inline const KeepaliveConfig& CoreStateApp::keepaliveConfig() const noexcept { return m_keepaliveConfig; }
 inline quint16 CoreStateApp::localListenPort() const noexcept { return m_localListenPort; }
 inline bool CoreStateApp::autoAcceptsE2EKeyChanges() const noexcept { return m_autoAcceptsE2EKeyChanges; }
+inline bool CoreStateApp::isAutoAcceptKeyChangesLocked() const noexcept { return m_autoAcceptKeyChangesLocked; }
 inline bool CoreStateApp::dropsGroupInvitationsFromNonContacts() const noexcept { return m_dropsGroupInvitationsFromNonContacts; }
 inline bool CoreStateApp::acceptsGroupInvitationsFromContacts() const noexcept { return m_acceptsGroupInvitationsFromContacts; }
 inline int CoreStateApp::inactiveUserDays() const noexcept { return m_inactiveUserDays; }
@@ -339,6 +347,7 @@ inline bool CoreStateApp::isLocalNetworkUnreachable() const noexcept { return m_
 inline NetworkStartProblem CoreStateApp::networkStartProblem() const noexcept { return m_networkStartProblem; }
 inline quint16 CoreStateApp::networkStartProblemPort() const noexcept { return m_networkStartProblemPort; }
 inline bool CoreStateApp::isLowDiskSpace() const noexcept { return m_lowDiskSpace; }
+inline bool CoreStateApp::isLowDiskOwnMessagesLost() const noexcept { return m_lowDiskOwnMessagesLost; }
 inline bool CoreStateApp::isCacheUnavailable() const noexcept { return m_cacheUnavailable; }
 inline const QString& CoreStateApp::newerVersion() const noexcept { return m_newerVersion; }
 inline const QString& CoreStateApp::newerVersionPage() const noexcept { return m_newerVersionPage; }

@@ -490,6 +490,21 @@ void NetworkStats::notePinKeptAgainstGossip() noexcept
   m_pinsKeptAgainstGossip.fetch_add( 1, c_relaxed );
 }
 
+void NetworkStats::noteLinkRefusedOverTotal() noexcept
+{
+  m_linksRefusedOverTotal.fetch_add( 1, c_relaxed );
+}
+
+void NetworkStats::noteLinkRefusedOverOtherKeyCeiling() noexcept
+{
+  m_linksRefusedOverOtherKeyCeiling.fetch_add( 1, c_relaxed );
+}
+
+void NetworkStats::noteNewIdentityRefused() noexcept
+{
+  m_newIdentitiesRefused.fetch_add( 1, c_relaxed );
+}
+
 void NetworkStats::noteSendWithheldFromAnotherKey() noexcept
 {
   m_sendsWithheldFromAnotherKey.fetch_add( 1, c_relaxed );
@@ -498,6 +513,21 @@ void NetworkStats::noteSendWithheldFromAnotherKey() noexcept
 void NetworkStats::noteLegacyDialWithheld() noexcept
 {
   m_legacyDialsWithheld.fetch_add( 1, c_relaxed );
+}
+
+void NetworkStats::noteLegacyBeepRepeated() noexcept
+{
+  m_legacyBeepsRepeated.fetch_add( 1, c_relaxed );
+}
+
+void NetworkStats::noteLegacyBeepUnicastSent() noexcept
+{
+  m_legacyBeepUnicastsSent.fetch_add( 1, c_relaxed );
+}
+
+void NetworkStats::noteLegacyInboundRefusedForPassword() noexcept
+{
+  m_legacyInboundRefusedForPassword.fetch_add( 1, c_relaxed );
 }
 
 void NetworkStats::noteIdentityCardRequestSent() noexcept
@@ -657,6 +687,11 @@ void NetworkStats::noteUnreachedAnswerSent() noexcept
   m_unreachedAnswersSent.fetch_add( 1, c_relaxed );
 }
 
+void NetworkStats::noteAnnounceWithheldNotPrivate() noexcept
+{
+  m_announcesWithheldNotPrivate.fetch_add( 1, c_relaxed );
+}
+
 void NetworkStats::noteKnownAddressDialSkipped() noexcept
 {
   m_knownAddressDialsSkipped.fetch_add( 1, c_relaxed );
@@ -717,16 +752,6 @@ void NetworkStats::noteDiscoveryDatagramOfOtherPassword() noexcept
   m_discoveryDatagramsOtherPassword.fetch_add( 1, c_relaxed );
 }
 
-void NetworkStats::noteAnnounceKeyMismatch() noexcept
-{
-  m_announcesKeyMismatch.fetch_add( 1, c_relaxed );
-}
-
-void NetworkStats::noteByeIgnoredOtherKey() noexcept
-{
-  m_byesIgnoredOtherKey.fetch_add( 1, c_relaxed );
-}
-
 void NetworkStats::noteAnnounceOutOfSight() noexcept
 {
   m_announcesOutOfSight.fetch_add( 1, c_relaxed );
@@ -735,16 +760,6 @@ void NetworkStats::noteAnnounceOutOfSight() noexcept
 void NetworkStats::noteDialWithheldOutOfSight() noexcept
 {
   m_dialsWithheldOutOfSight.fetch_add( 1, c_relaxed );
-}
-
-void NetworkStats::noteCopyHeardDialed() noexcept
-{
-  m_copiesHeardDialed.fetch_add( 1, c_relaxed );
-}
-
-void NetworkStats::noteCopyHeardOverCap() noexcept
-{
-  m_copiesHeardOverCap.fetch_add( 1, c_relaxed );
 }
 
 void NetworkStats::notePeerClosedOutOfSight() noexcept
@@ -1042,8 +1057,14 @@ NetworkStatsSnapshot NetworkStats::snapshot() const
   taken.identityCardsDiscarded = m_identityCardsDiscarded.load( c_relaxed );
   taken.identityCardsRejected = m_identityCardsRejected.load( c_relaxed );
   taken.pinsKeptAgainstGossip = m_pinsKeptAgainstGossip.load( c_relaxed );
+  taken.linksRefusedOverTotal = m_linksRefusedOverTotal.load( c_relaxed );
+  taken.linksRefusedOverOtherKeyCeiling = m_linksRefusedOverOtherKeyCeiling.load( c_relaxed );
+  taken.newIdentitiesRefused = m_newIdentitiesRefused.load( c_relaxed );
   taken.sendsWithheldFromAnotherKey = m_sendsWithheldFromAnotherKey.load( c_relaxed );
   taken.legacyDialsWithheld = m_legacyDialsWithheld.load( c_relaxed );
+  taken.legacyBeepsRepeated = m_legacyBeepsRepeated.load( c_relaxed );
+  taken.legacyBeepUnicastsSent = m_legacyBeepUnicastsSent.load( c_relaxed );
+  taken.legacyInboundRefusedForPassword = m_legacyInboundRefusedForPassword.load( c_relaxed );
   taken.identityCardRequestsSent = m_identityCardRequestsSent.load( c_relaxed );
   taken.identityCardsSent = m_identityCardsSent.load( c_relaxed );
   taken.identityCardsReceived = m_identityCardsReceived.load( c_relaxed );
@@ -1078,6 +1099,7 @@ NetworkStatsSnapshot NetworkStats::snapshot() const
   taken.unicastAnnouncesSentToOwnSubnet = m_unicastAnnouncesSent[ static_cast<size_t>( SmartUnicastAnnounce::Kind::OwnSubnet ) ].load( c_relaxed );
   taken.unicastAnnouncesAnswered = m_unicastAnnouncesAnswered.load( c_relaxed );
   taken.unreachedAnswersSent = m_unreachedAnswersSent.load( c_relaxed );
+  taken.announcesWithheldNotPrivate = m_announcesWithheldNotPrivate.load( c_relaxed );
   taken.knownAddressDialsSkipped = m_knownAddressDialsSkipped.load( c_relaxed );
   taken.notListedDatagramsDropped = m_notListedDatagramsDropped.load( c_relaxed );
   taken.notListedLinksRefused = m_notListedLinksRefused.load( c_relaxed );
@@ -1089,12 +1111,8 @@ NetworkStatsSnapshot NetworkStats::snapshot() const
   taken.byesHeard = m_byesHeard.load( c_relaxed );
   taken.discoveryDatagramsDropped = m_discoveryDatagramsDropped.load( c_relaxed );
   taken.discoveryDatagramsOtherPassword = m_discoveryDatagramsOtherPassword.load( c_relaxed );
-  taken.announcesKeyMismatch = m_announcesKeyMismatch.load( c_relaxed );
-  taken.byesIgnoredOtherKey = m_byesIgnoredOtherKey.load( c_relaxed );
   taken.announcesOutOfSight = m_announcesOutOfSight.load( c_relaxed );
   taken.dialsWithheldOutOfSight = m_dialsWithheldOutOfSight.load( c_relaxed );
-  taken.copiesHeardDialed = m_copiesHeardDialed.load( c_relaxed );
-  taken.copiesHeardOverCap = m_copiesHeardOverCap.load( c_relaxed );
   taken.peersClosedOutOfSight = m_peersClosedOutOfSight.load( c_relaxed );
   taken.peersClosedSightNotDeclared = m_peersClosedSightNotDeclared.load( c_relaxed );
   taken.circlesHoldOverflows = m_circlesHoldOverflows.load( c_relaxed );
@@ -1246,8 +1264,14 @@ void NetworkStats::reset()
   m_identityCardsDiscarded.store( 0, c_relaxed );
   m_identityCardsRejected.store( 0, c_relaxed );
   m_pinsKeptAgainstGossip.store( 0, c_relaxed );
+  m_linksRefusedOverTotal.store( 0, c_relaxed );
+  m_linksRefusedOverOtherKeyCeiling.store( 0, c_relaxed );
+  m_newIdentitiesRefused.store( 0, c_relaxed );
   m_sendsWithheldFromAnotherKey.store( 0, c_relaxed );
   m_legacyDialsWithheld.store( 0, c_relaxed );
+  m_legacyBeepsRepeated.store( 0, c_relaxed );
+  m_legacyBeepUnicastsSent.store( 0, c_relaxed );
+  m_legacyInboundRefusedForPassword.store( 0, c_relaxed );
   m_identityCardRequestsSent.store( 0, c_relaxed );
   m_identityCardsSent.store( 0, c_relaxed );
   m_identityCardsReceived.store( 0, c_relaxed );
@@ -1281,6 +1305,7 @@ void NetworkStats::reset()
     sent.store( 0, c_relaxed );
   m_unicastAnnouncesAnswered.store( 0, c_relaxed );
   m_unreachedAnswersSent.store( 0, c_relaxed );
+  m_announcesWithheldNotPrivate.store( 0, c_relaxed );
   m_knownAddressDialsSkipped.store( 0, c_relaxed );
   m_notListedDatagramsDropped.store( 0, c_relaxed );
   m_notListedLinksRefused.store( 0, c_relaxed );
@@ -1292,12 +1317,8 @@ void NetworkStats::reset()
   m_byesHeard.store( 0, c_relaxed );
   m_discoveryDatagramsDropped.store( 0, c_relaxed );
   m_discoveryDatagramsOtherPassword.store( 0, c_relaxed );
-  m_announcesKeyMismatch.store( 0, c_relaxed );
-  m_byesIgnoredOtherKey.store( 0, c_relaxed );
   m_announcesOutOfSight.store( 0, c_relaxed );
   m_dialsWithheldOutOfSight.store( 0, c_relaxed );
-  m_copiesHeardDialed.store( 0, c_relaxed );
-  m_copiesHeardOverCap.store( 0, c_relaxed );
   m_peersClosedOutOfSight.store( 0, c_relaxed );
   m_peersClosedSightNotDeclared.store( 0, c_relaxed );
   m_circlesHoldOverflows.store( 0, c_relaxed );

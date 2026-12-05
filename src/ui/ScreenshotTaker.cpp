@@ -26,6 +26,7 @@
 #include "ScreenshotTaker.h"
 #include "Log.h"
 #include "LogText.h"
+#include "SafePictureReader.h"
 #include "ScreenshotBackendInterface.h"
 
 #include <QBuffer>
@@ -51,6 +52,8 @@ const char* const c_keepInPicturesSettingsKey = "Screenshot/KeepInPictures";
 constexpr bool c_defaultKeepInPictures = true;
 /** Qt's WebP writer is lossless at 100 (a VP8L stream): a screenshot's text stays exact, and smaller than at any lossy quality. */
 constexpr int c_losslessQuality = 100;
+/** The date and time in a picture's name: a file name's characters on every system, no colon. */
+constexpr QLatin1StringView c_nameTimeFormat( "yyyy-MM-dd HH.mm.ss" );
 }
 
 ScreenshotTaker::ScreenshotTaker( ScreenshotBackendInterface& backend, QSettings* settings, QObject* parent )
@@ -124,7 +127,7 @@ void ScreenshotTaker::setTimings( int poll_msecs, int settle_msecs, int max_wait
 
 void ScreenshotTaker::take( int screen_index )
 {
-  if( m_busy || !isAvailable() || isFull() )
+  if( m_busy || !isAvailable() || isFull() || !takeBlockedNote().isEmpty() )
     return;
   const int screens = static_cast<int>( m_backend.screenNames().size() );
   m_screen = screen_index >= 0 && screen_index < screens ? screen_index : m_backend.currentScreen(); // chosen before the windows go
@@ -156,7 +159,7 @@ void ScreenshotTaker::grabNow()
 
 void ScreenshotTaker::takeWindow( const QString& window_id )
 {
-  if( m_busy || !isAvailable() || isFull() )
+  if( m_busy || !isAvailable() || isFull() || !takeBlockedNote().isEmpty() )
     return;
   m_busy = true;
   emit busyChanged();
@@ -175,12 +178,13 @@ void ScreenshotTaker::save( const QImage& picture, const QString& error, const Q
     return;
   }
   //: The file name of a screenshot sent in a chat, what the receiver sees; %1 the date and time.
-  const QString name = tr( "Screenshot %1" ).arg( QDateTime::currentDateTime().toString( QStringLiteral( "yyyy-MM-dd HH.mm.ss" ) ) );
+  const QString name = tr( "Screenshot %1" ).arg( QDateTime::currentDateTime().toString( c_nameTimeFormat ) );
 
   // Kept in the Pictures folder, the person's own file, when asked and it can be made:
   // its name reserved here, an empty file the next picture finds taken; written on the pool.
   QString path;
-  if( keepsInPictures() && !m_picturesFolder.isEmpty() )
+  // Not while the file types refuse a PNG: then it is held in memory, in the format they allow.
+  if( keepsInPictures() && !m_picturesFolder.isEmpty() && allowsType( QStringLiteral( ".png" ) ) )
   {
     if( QDir().mkpath( m_picturesFolder ) )
     {
@@ -201,9 +205,91 @@ void ScreenshotTaker::save( const QImage& picture, const QString& error, const Q
   }
 
   // Otherwise never on disk: encoded in memory, under a token of its own. Either way on the pool.
+  encodeOnPool( picture, name, path, what, failure );
+  finish(); // the next picture may be taken while this one is encoded
+}
+
+bool ScreenshotTaker::holdPasted( const QImage& picture )
+{
+  //: What the composer says when a picture pasted from the clipboard cannot be held for sending.
+  const QString failure = tr( "The picture could not be pasted." );
+  if( picture.isNull() )
+  {
+    qCWarning( lcUi ) << qPrintable( objectName() ) << "no pasted picture -- the clipboard's could not be read";
+    emit failed( failure );
+    return false;
+  }
+  if( !pasteBlockedNote().isEmpty() )
+  {
+    qCDebug( lcUi ) << qPrintable( objectName() ) << "refuses a pasted picture -- the administrator's file types refuse WebP and PNG";
+    emit failed( pasteBlockedNote() );
+    return false;
+  }
+  if( isFull() )
+  {
+    qCDebug( lcUi ) << qPrintable( objectName() ) << "refuses a pasted picture --" << c_maxHeld << "already held";
+    //: What the composer says when a picture is pasted while the most pictures it holds already wait for Send.
+    emit failed( tr( "Too many pictures wait to be sent: send or remove one first." ) );
+    return false;
+  }
+  //: The file name of a picture pasted into a chat, what the receiver sees; %1 the date and time.
+  const QString name = tr( "Pasted image %1" ).arg( QDateTime::currentDateTime().toString( c_nameTimeFormat ) );
+  encodeOnPool( picture, name, QString(), QStringLiteral( "a pasted picture" ), failure );
+  return true;
+}
+
+QString ScreenshotTaker::heldExtension() const
+{
+  const QByteArray format = heldFormat();
+  return format.isEmpty() ? QString() : QLatin1Char( '.' ) + QString::fromLatin1( format );
+}
+
+QByteArray ScreenshotTaker::heldFormat() const
+{
+  if( QImageWriter::supportedImageFormats().contains( m_heldFormat ) && allowsType( QLatin1Char( '.' ) + QString::fromLatin1( m_heldFormat ) ) )
+    return m_heldFormat;
+  if( allowsType( QStringLiteral( ".png" ) ) )
+    return QByteArrayLiteral( "png" );
+  return QByteArray();
+}
+
+bool ScreenshotTaker::allowsType( const QString& extension ) const
+{
+  return !m_allowsFileType || m_allowsFileType( QStringLiteral( "picture" ) + extension );
+}
+
+void ScreenshotTaker::setFileTypeRule( std::function<bool( const QString& file_name )> allows )
+{
+  m_allowsFileType = std::move( allows );
+  qCDebug( lcUi ) << qPrintable( objectName() ) << "holds pictures as" << ( heldFormat().isEmpty() ? QByteArray( "nothing: the file types refuse WebP and PNG" ) : heldFormat() );
+  emit administratorChanged();
+}
+
+void ScreenshotTaker::setAllowedByAdministrator( bool allowed )
+{
+  if( allowed == m_allowedByAdministrator )
+    return;
+  m_allowedByAdministrator = allowed;
+  qCDebug( lcUi ) << qPrintable( objectName() ) << ( allowed ? "takes screenshots" : "takes no screenshot: beebeep.rc turns them off" );
+  emit administratorChanged();
+}
+
+QString ScreenshotTaker::takeBlockedNote() const
+{
+  //: Under a menu entry an administrator turned off (the composer's Screenshot, Paste image).
+  return m_allowedByAdministrator && !heldFormat().isEmpty() ? QString() : tr( "Blocked by the administrator" );
+}
+
+QString ScreenshotTaker::pasteBlockedNote() const
+{
+  //: Under a menu entry an administrator turned off (the composer's Screenshot, Paste image).
+  return heldFormat().isEmpty() ? tr( "Blocked by the administrator" ) : QString();
+}
+
+void ScreenshotTaker::encodeOnPool( const QImage& picture, const QString& name, const QString& path, const QString& what, const QString& failure )
+{
   const QString token = QUuid::createUuid().toString( QUuid::WithoutBraces );
   m_encoding.append( Encoding{ token, name, path, picture.size(), what, failure, false, Encoded() } );
-  finish(); // the next picture may be taken while this one is encoded
   if( path.isEmpty() )
     emit heldChanged(); // counted as held: full may have changed
   auto* watcher = new QFutureWatcher<Encoded>( this );
@@ -213,7 +299,7 @@ void ScreenshotTaker::save( const QImage& picture, const QString& error, const Q
     watcher->deleteLater();
   } );
   if( path.isEmpty() )
-    watcher->setFuture( QtConcurrent::run( &ScreenshotTaker::encode, picture, m_heldFormat ) );
+    watcher->setFuture( QtConcurrent::run( &ScreenshotTaker::encode, picture, heldFormat() ) );
   else
     watcher->setFuture( QtConcurrent::run( &ScreenshotTaker::writePng, picture, path ) );
 }
@@ -354,6 +440,7 @@ QImage ScreenshotTaker::heldImage( const QString& token, const QSize& requested 
   QBuffer buffer( &bytes );
   buffer.open( QIODevice::ReadOnly );
   QImageReader reader( &buffer ); // WebP or PNG, by its bytes
+  SafePictureReader::prepare( reader );
   const QSize stored = reader.size();
   // As an Image's sourceSize: one side given (the other 0, the strip's) scales by that side alone; never larger than the picture.
   const int width = requested.width() > 0 ? requested.width() : stored.width();

@@ -28,6 +28,7 @@
 #include "Ed25519Utils.h"
 #include "Log.h"
 #include "LogText.h"
+#include "PrivateFolder.h"
 #include "PluginHost.h"
 #include "PluginId.h"
 #include "PluginInterface.h"
@@ -192,7 +193,7 @@ int PluginLoader::scanPluginFolders( const QString& application_plugins_folder, 
   int registered = 0;
   if( m_policy.dataFolderFirst )
   {
-    registered += scanFolder( data_plugins_folder );
+    registered += scanDataFolder( data_plugins_folder );
     registered += scanFolder( application_plugins_folder, application_libraries_folder );
     if( !bundled_folder.isEmpty() )
       registered += scanBundledFolder( bundled_folder );
@@ -202,8 +203,18 @@ int PluginLoader::scanPluginFolders( const QString& application_plugins_folder, 
     registered += scanFolder( application_plugins_folder, application_libraries_folder );
     if( !bundled_folder.isEmpty() )
       registered += scanBundledFolder( bundled_folder );
-    registered += scanFolder( data_plugins_folder );
+    registered += scanDataFolder( data_plugins_folder );
   }
+  return registered;
+}
+
+int PluginLoader::scanDataFolder( const QString& data_plugins_folder )
+{
+  // **Deliberately the data folder's alone**: anything running as anyone could have written there if a folder on the
+  // way were open to them, and a plugin runs inside BeeBEEP. The folder beside the executable is the installation's.
+  m_onlyOursRoot = QFileInfo( data_plugins_folder ).absolutePath();
+  const int registered = scanFolder( data_plugins_folder );
+  m_onlyOursRoot.clear();
   return registered;
 }
 
@@ -213,6 +224,11 @@ bool PluginLoader::loadFolder( const QString& folder_path, const QString& librar
   const QString manifest_path = folder.filePath( PluginManifestFile::c_fileName );
   if( !QFileInfo::exists( manifest_path ) )
     return false; // not a plugin folder (Qt's own plugins/ beside the executable has these): silence
+  if( !m_onlyOursRoot.isEmpty() && !PrivateFolder::isTreeOnlyOurs( folder_path, m_onlyOursRoot ) )
+  {
+    notice( PluginLoadNotice::Reason::NotOurs, folder_path, TranslatableText( "PluginLoader", QT_TRANSLATE_NOOP( "PluginLoader", "The plugin in %1 was not loaded: it, or a folder above it, can be changed by another account of this computer." ), { folder_path } ) );
+    return false;
+  }
 
   QString error;
   const PluginManifestFile manifest = PluginManifestFile::read( manifest_path, &error );

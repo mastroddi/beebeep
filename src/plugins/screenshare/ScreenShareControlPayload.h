@@ -79,6 +79,7 @@ public:
     CaptureFailed = 2, /**< The screen could not be captured (gone, the portal closed, the picker cancelled). */
     AckTimeout = 3,    /**< The viewer stopped acknowledging, even after a keyframe. */
     CaptureRefused = 4, /**< The sharer's system does not allow BeeBEEP to capture the screen: a permission not granted there (macOS' Screen Recording). */
+    TooLarge = 5,       /**< Viewer to sharer: the offered or sent picture is past ScreenShareFramePayload::isPlausibleSize(); a reader before it reads a plain stop. */
     NumStopReasons
   };
 

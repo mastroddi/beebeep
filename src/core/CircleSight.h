@@ -76,6 +76,31 @@ public:
 
   /** @brief True when each side accepts the other. */
   [[nodiscard]] static bool inSight( const Facts& one, const Facts& other );
+
+  /**
+   * @brief What an anonymous Announce lets a receiver know of its sender's circles (CircleToken).
+   *
+   * Not the names: only which of the receiver's own circles the sender
+   * shares, and how many circles it has.
+   */
+  struct HeardFacts
+  {
+    CircleList sharedWithMe;                    /**< Mine whose token the sender carries. */
+    int circleCount{ 0 };                       /**< How many tokens it carries. */
+    NodeClass nodeClass{ NodeClass::Standard }; /**< Relay when its relay flag is set. */
+  };
+
+  /** @brief inSight() for a sender known only by its tokens: the same rule, both ways. */
+  [[nodiscard]] static bool inSight( const Facts& me, const HeardFacts& other );
+
+  /**
+   * @brief What an Announce's tokens tell against mine: only my announced circles (CircleList::announced()) can match.
+   * @param mine My circles; past the first ten they count here only.
+   * @param tokens The Announce's circle tokens.
+   * @param announce_id The Announce's id, the tokens' salt.
+   * @param relay The Announce's relay flag.
+   */
+  [[nodiscard]] static HeardFacts heard( const CircleList& mine, const QList<QByteArray>& tokens, const QByteArray& announce_id, bool relay );
 };
 
 #endif // MM_CIRCLESIGHT_H

@@ -26,6 +26,7 @@
 #include "LogText.h"
 #include "BackupExclusion.h"
 #include "DiskSpace.h"
+#include "MainThreadBacktrace.h"
 
 #include <QDate>
 #include <QDateTime>
@@ -104,6 +105,7 @@ void openTodaysLogFile_locked( const QString& log_dir, const QDate& date )
 {
   delete gp_logFile;
   gp_logFile = Q_NULLPTR;
+  MainThreadBacktrace::followLogFile( -1 ); // its own descriptor, never this file's: the console until a file opens
   g_currentLogDate = date;
 
   if( log_dir.isEmpty() )
@@ -126,6 +128,7 @@ void openTodaysLogFile_locked( const QString& log_dir, const QDate& date )
   if( file->open( QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text ) )
   {
     gp_logFile = file;
+    MainThreadBacktrace::followLogFile( file->handle() );
     BackupExclusion::excludeFromBackup( path ); // a log is not data a restored phone needs (iOS; nothing elsewhere)
   }
   else

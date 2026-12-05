@@ -26,6 +26,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "DateTimeFormat.js" as DateTimeFormat
+import "PresenceText.js" as PresenceText
 
 // One row in ChatsScreen.qml's ListView, bound to ChatListModel's roles
 // (see src/ui/ChatListModel.h), laid out as: avatar, then a two-line
@@ -50,6 +51,8 @@ ItemDelegate
 
   /** A right click or a long press at x, y inside the row. */
   signal contextMenuRequested( real x, real y )
+  /** Files dropped on the row: its chat opens with them in the strip. */
+  signal filesDropped( var urls )
 
   readonly property bool hasUnread: model.unreadCount > 0
   // ChatMessage::ReceiptState's own values (docs: Pending 0, Sent 1,
@@ -83,7 +86,8 @@ ItemDelegate
     : model.lastMessageText
 
   Accessible.name: model.title
-  Accessible.description: ( model.unreadMentionCount > 0 ? qsTr( "You were mentioned." ) + " " : "" )
+  Accessible.description: ( presence_label.visible ? presence_label.text + ". " : "" )
+                          + ( model.unreadMentionCount > 0 ? qsTr( "You were mentioned." ) + " " : "" )
                           + ( chat_list_delegate.hasWaiting ? qsTr( "%n message(s) waiting to be sent.", "", model.waitingCount ) + " " : "" )
                           + ( chat_list_delegate.showsNotDelivered ? qsTr( "Not delivered." ) + " " : "" )
                           + ( chat_list_delegate.showsDraft ? draft_label.text + " " + chat_list_delegate.previewText : chat_list_delegate.previewText )
@@ -160,6 +164,20 @@ ItemDelegate
           elide: Text.ElideRight
           color: theme.textPrimaryColor
           font.weight: chat_list_delegate.hasUnread ? Font.Bold : Font.DemiBold
+        }
+
+        // A private chat's contact Busy or in a call: the word after the name,
+        // red for those two (secondary for a status this BeeBEEP cannot name).
+        // No mark here: the avatar's corner is the contacts list's.
+        PlainLabel
+        {
+          id: presence_label
+          objectName: "chatRowPresence"
+          visible: text.length > 0
+          text: PresenceText.word( model.presence )
+          color: PresenceText.wordColor( model.presence, theme )
+          font.pointSize: theme.fontSizeCaption
+          Accessible.ignored: true
         }
 
         // A peer reached through the BeeBEEP 5.x bridge: its "5.x" tag after
@@ -420,13 +438,14 @@ ItemDelegate
     }
   }
 
-  // A file dropped on the row goes to that chat without opening it (FileDropArea.qml).
+  // Files dropped on the row open that chat with them in its strip, waiting for Send (FileDropArea.qml).
   FileDropArea
   {
     anchors.fill: parent
     compact: true
     chatId: model.chatId
     chatTitle: model.title
+    onFilesDropped: ( urls ) => chat_list_delegate.filesDropped( urls )
   }
 
   onPressAndHold: chat_list_delegate.contextMenuRequested( pressX, pressY )

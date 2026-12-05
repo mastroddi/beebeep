@@ -90,6 +90,8 @@ public:
 
   [[nodiscard]] bool isActive() const override;
   [[nodiscard]] QString reason() const override;
+  /** @brief True once logind's first read came, or showed no session of ours, or there is no logind, or c_firstReadMsecs passed. */
+  [[nodiscard]] bool isSettled() const override;
 
   /** @brief The test's own: how long a `Lock` alone holds the session inactive (c_lockConfirmMsecs otherwise). */
   void setLockConfirmMsecs( int msecs );
@@ -136,6 +138,9 @@ private:
   /** @brief Applies the earliest-signal rule to the facts heard so far; reason names the fact that just changed. */
   void decide( const QString& reason );
 
+  /** @brief The first answer is known (or no longer awaited): isSettled() true, settled() emitted, once. */
+  void settle( const char* why );
+
   QDBusConnection m_systemBus;
   QDBusConnection m_sessionBus;
   QString m_platformName;
@@ -149,8 +154,10 @@ private:
   bool m_lockRequested{ false };    ///< a `Lock` not yet confirmed nor taken back
   bool m_screenSaverActive{ false };
   bool m_active{ true };
+  bool m_settled{ true };           ///< false only while logind's first answer is awaited
   QString m_reason;
   QTimer m_lockConfirmTimer;
+  QTimer m_firstReadTimer;          ///< bounds the wait for logind's first answer
 };
 
 #endif // MM_FREEDESKTOPSESSIONPROBE_H

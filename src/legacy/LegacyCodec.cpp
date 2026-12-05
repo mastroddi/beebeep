@@ -29,6 +29,8 @@
 #include <QLatin1StringView>
 #include <QRandomGenerator>
 #include <QTimeZone>
+#include <QUuid>
+#include <QVersionNumber>
 
 #include <array>
 #include <utility>
@@ -83,6 +85,14 @@ constexpr QLatin1StringView c_confirmationContinue( "1" );
 constexpr QLatin1StringView c_confirmationPause( "2" );
 constexpr QLatin1StringView c_confirmationEnd( " " );
 constexpr QLatin1StringView c_defaultChatName( "* BeeBEEP Chat *" );
+
+// The first BeeBEEP 6 (a new generation: protocol c_bridgeProtocolVersion or above)
+// and the first that speaks today's native protocol; a native protocol break
+// raises the second, and every 6.x below it becomes an old generation.
+const QVersionNumber c_firstNewGenerationVersion( 5, 99, 0 );
+const QVersionNumber c_firstCurrentNativeVersion( 5, 99, 1 );
+/** Mixed into a pre-native peer's uuid-shaped hash, so the old-generation hash made of it names nobody else. */
+constexpr QLatin1StringView c_preNativeHashPrefix( "beebeep-pre-native-user:" );
 
 QString sha256Hex( const QString& text )
 {
@@ -192,6 +202,26 @@ QString joinSubFields( const QStringList& sub_fields )
 QStringList splitSubFields( const QString& value )
 {
   return value.split( c_subFieldSeparator, Qt::KeepEmptyParts );
+}
+
+bool isPreNativeVersion( const QString& app_version )
+{
+  const QVersionNumber version = QVersionNumber::fromString( app_version );
+  return version >= c_firstNewGenerationVersion && version < c_firstCurrentNativeVersion;
+}
+
+bool isPreNativeNewGeneration( const LegacyHello& hello )
+{
+  return hello.protocolVersion >= c_bridgeProtocolVersion && isPreNativeVersion( hello.appVersion );
+}
+
+LegacyHello asOldGenerationHello( const LegacyHello& hello )
+{
+  LegacyHello old_generation = hello;
+  const QString hash = hello.userHash.trimmed();
+  if( !QUuid::fromString( hash ).isNull() )
+    old_generation.userHash = sha256Hex( c_preNativeHashPrefix + hash.toLower() );
+  return old_generation;
 }
 
 QString passwordHash( const QString& nickname, const QString& password )

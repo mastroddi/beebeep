@@ -1,0 +1,11 @@
+# The git pathspec of the dirty check, relative to code/, one entry per line;
+# a line starting with # and an empty line are skipped. Read by
+# GenerateVersionInfo.cmake (the binary's "+dirty") and by the deploy
+# scripts' refusal of uncommitted changes, so the two can never disagree.
+#
+# **Deliberately the generated .qm are left out**: lrelease writes them in
+# place, from their .ts, during a fresh build, at the very moment the stamp
+# asks git, so a half-written one made a clean tree "+dirty". A changed .ts
+# still counts, and its .qm is built from it.
+.
+:(exclude)translations/*.qm

@@ -214,6 +214,10 @@ QString eventWord( ConsoleEvent event )
     return QStringLiteral( "settingsFileUnwritable" );
   case ConsoleEvent::SettingsFileWritableAgain:
     return QStringLiteral( "settingsFileWritableAgain" );
+  case ConsoleEvent::PresenceStatusChanged:
+    return QStringLiteral( "presenceStatusChanged" );
+  case ConsoleEvent::OwnPresenceStatusChanged:
+    return QStringLiteral( "ownPresenceStatusChanged" );
   case ConsoleEvent::NumConsoleEvents:
     break;
   }

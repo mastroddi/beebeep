@@ -35,6 +35,7 @@ class LegacyVoiceConverter : public LegacyVoiceConverterInterface
 {
 public:
   [[nodiscard]] QByteArray toLegacyWav( const QByteArray& note ) const override;
+  [[nodiscard]] bool isTooLongForALegacyVoiceNote( const QByteArray& note ) const override;
   [[nodiscard]] QByteArray fromLegacyWav( const QByteArray& wav, QByteArray* waveform, qint64* duration_ms ) const override;
 };
 

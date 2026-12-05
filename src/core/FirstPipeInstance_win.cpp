@@ -52,7 +52,7 @@ bool FirstPipeInstance::take( const QString& pipe_name, QString* error )
   if( user.isEmpty()
       || !ConvertStringSecurityDescriptorToSecurityDescriptorW( reinterpret_cast<LPCWSTR>( descriptor_text.utf16() ), SDDL_REVISION_1, &descriptor, nullptr ) )
   {
-    *error = QStringLiteral( "the console's pipe \"%1\" cannot be made private to this user (Windows error %2) -- start BeeBEEP again" )
+    *error = QStringLiteral( "the pipe \"%1\" cannot be made private to this user (Windows error %2)" )
                .arg( pipe_name ).arg( GetLastError() );
     return false;
   }
@@ -68,9 +68,8 @@ bool FirstPipeInstance::take( const QString& pipe_name, QString* error )
   {
     *error = ( failure == ERROR_ACCESS_DENIED )
       ? QStringLiteral( "the pipe \"%1\" already exists: another program, or another user of this computer, holds it and would receive "
-                        "what a client sends -- stop it, or give another --console-name" ).arg( pipe_name )
-      : QStringLiteral( "the console's pipe \"%1\" cannot be created (Windows error %2) -- give another --console-name" )
-          .arg( pipe_name ).arg( failure );
+                        "what a client sends" ).arg( pipe_name )
+      : QStringLiteral( "the pipe \"%1\" cannot be created (Windows error %2)" ).arg( pipe_name ).arg( failure );
     return false;
   }
 

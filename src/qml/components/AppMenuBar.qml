@@ -45,7 +45,8 @@ import QtQuick.Controls
 // its name to play alone where it has a mode for one, "<name> with..." for
 // its Play with... (plugins), through appActions.requestApp() as every other
 // entry through its action. "?": Tip of the day, About. On macOS Qt moves Settings, Quit and
-// About into the application menu by their text; the help menu is titled
+// About into the application menu by their text, in every language through the words each
+// translation gives Qt's "QCocoaMenuItem" (MacApplicationMenuWords); the help menu is titled
 // "Help" there. Nothing is added disabled for a feature that does not exist
 // yet.
 MenuBar

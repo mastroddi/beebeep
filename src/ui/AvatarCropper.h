@@ -60,6 +60,7 @@ class AvatarCropper : public QObject
   Q_PROPERTY( qreal imageHeight READ imageHeight NOTIFY changed )
   Q_PROPERTY( bool canZoomIn READ canZoomIn NOTIFY changed )
   Q_PROPERTY( bool canZoomOut READ canZoomOut NOTIFY changed )
+  Q_PROPERTY( QUrl pictureSource READ pictureSource NOTIFY changed )
 
 public:
   /** @brief One step of zoomIn()/zoomOut(): the + and - keys, a screen reader's increase and decrease. */
@@ -74,6 +75,8 @@ public:
   Q_INVOKABLE void end();
   /** @brief A picture taken and a frame with a size. */
   [[nodiscard]] bool isReady() const noexcept { return m_frame.isValid(); }
+  /** @brief The picture taken, as the crop screen's Image draws it (through SafePictureReader, never a file: URL); empty before begin(). */
+  [[nodiscard]] QUrl pictureSource() const;
 
   [[nodiscard]] qreal frameSide() const noexcept { return m_frameSide; }
   /** @brief The circle's diameter in view pixels, as the screen lays it out. */

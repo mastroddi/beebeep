@@ -85,28 +85,22 @@ void NetworkBroadcaster::stopBroadcasting()
   m_socket.close();
 }
 
-DiscoveryWriteCounts NetworkBroadcaster::writeDatagram( const QByteArray& datagram, const QByteArray& with_circles, const std::function<bool( int )>& circles_count_on )
+DiscoveryWriteCounts NetworkBroadcaster::writeDatagram( const std::function<QByteArray( int interface_index )>& datagram_for )
 {
   DiscoveryWriteCounts counts;
-  if( !isActive() )
+  if( !isActive() || !datagram_for )
     return counts;
 
-  if( with_circles.isEmpty() || !circles_count_on )
-  {
-    const QList<QHostAddress> targets = localBroadcastAddresses();
-    for( const QHostAddress& target : targets )
-      countWrite( counts, m_socket.writeDatagram( datagram, target, m_broadcastPort ), datagram, target );
-    return counts;
-  }
-
-  // Per interface: its broadcast address hears the variant its network's class asks for.
+  // Per interface: its broadcast address hears its own datagram, or nothing where there is none.
   QList<QHostAddress> written;
   const QList<QNetworkInterface> interfaces = QNetworkInterface::allInterfaces();
   for( const QNetworkInterface& network_interface : interfaces )
   {
     if( !NetworkInterfaceFilter::isPeerInterface( network_interface ) )
       continue;
-    const QByteArray& chosen = circles_count_on( network_interface.index() ) ? with_circles : datagram;
+    const QByteArray chosen = datagram_for( network_interface.index() );
+    if( chosen.isEmpty() )
+      continue;
     const QList<QNetworkAddressEntry> entries = network_interface.addressEntries();
     for( const QNetworkAddressEntry& entry : entries )
     {

@@ -31,6 +31,8 @@
 #include <QObject>
 #include <QThread>
 
+#include <memory>
+
 /**
  * @class OpusVoiceRecorderBackend
  * @brief Records voice notes with BeeBEEP's own audio stack: the microphone through Qt Multimedia's QAudioSource, Opus at a fixed bit rate, an Ogg/Opus stream (RFC 7845) in memory, the waveform built while recording.
@@ -82,6 +84,13 @@ public:
   /** @brief The capture buffer asked of the microphone: the voice notes have no latency to win. */
   static constexpr int c_captureBufferMsecs = 100;
 
+  /**
+   * @brief The longest the end waits for the recording thread: past it the thread is left running (BoundedThreadStop).
+   *
+   * The backend lives as long as the process, so this is the quit's wait: a microphone stuck in its device must not hold it.
+   */
+  static constexpr int c_threadStopMsecs = 2000;
+
 signals:
   void levelChanged( float level );
 
@@ -92,7 +101,7 @@ private slots:
   void onWorkerFailed( const QString& reason );
 
 private:
-  QThread m_thread;
+  std::unique_ptr<QThread> mp_thread; ///< released, never destroyed, if it outlives c_threadStopMsecs
   OpusVoiceRecordingWorker* mp_worker;
   InputAvailability m_inputAvailable;
   DeviceProvider m_deviceProvider;

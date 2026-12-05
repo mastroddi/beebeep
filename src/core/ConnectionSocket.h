@@ -27,7 +27,7 @@
 
 #include "LinkFrameSeal.h"
 #include "ConnectionSocketConfig.h"
-#include "ConnectionSocketKeyExchange.h"
+#include "LinkHandshake.h"
 #include "KeepaliveClock.h"
 #include "KeepaliveSchedule.h"
 #include "LinkByeReason.h"
@@ -40,6 +40,7 @@
 #include <QElapsedTimer>
 #include <QTcpSocket>
 
+#include <memory>
 #include <optional>
 
 class LinkStaticKeyInterface;
@@ -55,11 +56,12 @@ class SecurityManager;
  * used from a QTcpServer::incomingConnection() handler). Each instance backs
  * exactly one TCP connection and negotiates its own session key.
  *
- * Handshake: on connection, both sides generate an ephemeral X25519 key pair
- * (ConnectionSocketKeyExchange) and exchange it in a Message::Type::Hello
- * message, beside their static key (LinkStaticKeyInterface) and their
- * EncryptionPolicy/CompressionPolicy stance; the session key mixes three
- * Diffie-Hellmans and both Hellos (ConnectionSocketKeyExchange's comment). Optional stances negotiate as a
+ * Handshake: Noise XX in three Message::Type::Hello frames (LinkHandshake):
+ * the dialer's ephemeral key, the acceptor's answer with its static key
+ * (LinkStaticKeyInterface) encrypted, then the dialer's static key
+ * encrypted -- no static key in clear, and the dialer's only after the
+ * acceptor proved its own. Beside the keys each side states its
+ * EncryptionPolicy/CompressionPolicy stance (LinkHelloPayload). Optional stances negotiate as a
  * logical AND, falling back to the disabled state without failing the
  * handshake; a Required or Forbidden stance can instead reject the connection
  * outright if the peer's stance is incompatible (see EncryptionPolicy). If
@@ -110,7 +112,7 @@ public:
   /**
    * @brief Constructs the socket, ready to either connect out or accept an inbound connection.
    * @param security_manager Shared crypto engine for the session-key message encryption. Not owned; must outlive this instance.
-   * @param static_key This installation's static key, announced in the Hello and mixed into the session key (ConnectionSocketKeyExchange). Not owned; must outlive this instance.
+   * @param static_key This installation's static key, proven to the peer by the handshake (LinkHandshake). Not owned; must outlive this instance.
    * @param config Per-connection policy; defaults to encryption and compression both desired, no network password.
    * @param local_listen_port This host's own TCP listening port (NetworkManager::listenPort()), announced to the peer in this side's own HELLO so it can store a genuinely dialable NetworkAddress for this instance -- see HelloIntent::listenPort.
    * @param parent Optional QObject parent.
@@ -592,6 +594,14 @@ protected:
   bool sendFrame( const QByteArray& payload, Message::Type frame_type, std::optional<SmartSendClass::Class> send_class_hint = std::nullopt );
   void handleFrame( const QByteArray& frame );
   void processHello( const Message& hello, const QByteArray& hello_frame );
+  /** @brief Writes this side's next handshake message, sealed under the network password when there is one; asks for the abort on any failure. */
+  bool sendHandshakeMessage( const LinkHelloPayload& payload );
+  /** @brief This side's payload for its next handshake message: the wishes always, then what that message is for (LinkHelloPayload). */
+  [[nodiscard]] LinkHelloPayload localHelloPayload() const;
+  /** @brief Negotiates both policy axes with the peer's wishes; sends the refusal and asks for the abort when they cannot meet. */
+  [[nodiscard]] bool negotiate( const HelloIntent& peer_intent );
+  /** @brief The handshake's end: the frame keys and the confirmation key, the peer's static key, handshakeCompleted(). */
+  void completeHandshake();
   bool checkConnectionTimeout( int ticks );
   /** @brief Gives an outbound dial up once it has been connecting for connectTimeoutMsecs -- see ConnectionSocketConfig::connectTimeoutMsecs. */
   void checkConnectTimeout( quint64 dial_generation );
@@ -680,8 +690,9 @@ protected:
   /**
    * @brief The key this link's Identity proofs are made and checked with (LinkIdentityProof), once the handshake completed; empty before.
    *
-   * **The session key itself never leaves this class**: a subclass gets
-   * only this key, derived from it one way (ConnectionSocketKeyExchange).
+   * **The frame keys never leave this class**: a subclass gets only this
+   * key, derived from them and the handshake hash one way
+   * (LinkConfirmationKey).
    */
   [[nodiscard]] inline const QByteArray& linkConfirmationKey() const noexcept;
 
@@ -694,9 +705,9 @@ private:
   /** Process-wide traffic counters, or null when nobody asked for counting -- see setNetworkStats(). */
   NetworkStats* mp_networkStats{ Q_NULLPTR };
 
-  ConnectionSocketKeyExchange m_keys;
+  std::unique_ptr<LinkHandshake> mp_handshake; /**< The handshake under way: made when the link starts, gone once it completes or ends. */
+  QByteArray m_linkConfirmationKey; /**< See linkConfirmationKey(). */
   LinkFrameSeal m_frameSeal; /**< Every frame after the handshake, sealed and opened (both direction keys and counters live there). */
-  QByteArray m_helloSent;     /**< This side's Hello frame, whole, as Message::toByteArray() wrote it (before any Hello seal): half of the transcript the session key is bound to. */
   QByteArray m_peerStaticKey; /**< See peerStaticKey(). */
   QByteArray m_peerRunId;     /**< See peerRunId(). */
 
@@ -799,7 +810,7 @@ inline quint64 ConnectionSocket::linkId() const noexcept { return m_linkId; }
 inline const QByteArray& ConnectionSocket::peerStaticKey() const noexcept { return m_peerStaticKey; }
 inline const QByteArray& ConnectionSocket::peerRunId() const noexcept { return m_peerRunId; }
 inline const LinkSendQueue& ConnectionSocket::sendQueue() const noexcept { return m_sendQueue; }
-inline const QByteArray& ConnectionSocket::linkConfirmationKey() const noexcept { return m_keys.linkConfirmationKey(); }
+inline const QByteArray& ConnectionSocket::linkConfirmationKey() const noexcept { return m_linkConfirmationKey; }
 inline const NetworkAddress& ConnectionSocket::networkAddress() const noexcept { return m_networkAddress; }
 inline QDateTime ConnectionSocket::latestActivityDateTime() const noexcept { return m_keepaliveClock.latestActivityDateTime(); }
 inline const ConnectionSocket::Config& ConnectionSocket::config() const noexcept { return m_config; }

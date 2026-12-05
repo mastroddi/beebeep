@@ -29,7 +29,7 @@
 #include "NetworkAddress.h"
 
 #include <QHash>
-#include <QUuid>
+#include <QByteArray>
 
 /**
  * @class SmartUnreachedAnswer
@@ -57,7 +57,7 @@
  *
  * Decides, never acts: PresenceAnnouncer tells it what was heard, what the
  * dials ended in and which links came up, and sends what it says. One
- * entry per uuid heard, forgotten once not heard for the longest validity.
+ * entry per Announce id heard, forgotten once not heard for the longest validity.
  * Owned by PresenceAnnouncer on the network thread.
  */
 class SmartUnreachedAnswer
@@ -74,37 +74,37 @@ public:
   void setConfig( int first_secs, int max_secs, qint64 forget_msecs ) noexcept;
 
   /**
-   * @brief An Announce of uuid was accepted from address (its source host and announced listen port).
+   * @brief An Announce of the id was accepted from address (its source host and announced listen port).
    *
    * "New here" resets the entry: that start is dialed again and judged again.
    */
-  void noteHeard( const QUuid& uuid, const NetworkAddress& address, bool new_here, qint64 now_msecs );
+  void noteHeard( const QByteArray& id, const NetworkAddress& address, bool new_here, qint64 now_msecs );
 
-  /** @brief Our dial toward address ended on the wire with no handshake: every uuid heard there is unreached, at the first interval unless it already was. */
+  /** @brief Our dial toward address ended on the wire with no handshake: every id heard there is unreached, at the first interval unless it already was. */
   void noteDialFailed( const NetworkAddress& address );
 
-  /** @brief A link to uuid came up: no longer unreached, and a later loss starts from the first interval. */
-  void noteLinked( const QUuid& uuid );
+  /** @brief A link to the id's peer came up: no longer unreached, and a later loss starts from the first interval. */
+  void noteLinked( const QByteArray& id );
 
-  /** @brief A Bye from uuid, or its row gone: forgotten. */
-  void forget( const QUuid& uuid );
+  /** @brief A Bye of the id: forgotten. */
+  void forget( const QByteArray& id );
 
   /**
-   * @brief Checks whether uuid's Announce, just heard, is answered now; when it is, the next one waits the interval and the interval doubles.
+   * @brief Checks whether the id's Announce, just heard, is answered now; when it is, the next one waits the interval and the interval doubles.
    * @return False for a pair not unreached, answering off, or before its interval.
    */
-  [[nodiscard]] bool answersNow( const QUuid& uuid, qint64 now_msecs );
+  [[nodiscard]] bool answersNow( const QByteArray& id, qint64 now_msecs );
 
   /** @return How many pairs are unreached now: the spread of their answers counts them, as a newcomer's counts the peers heard. */
   [[nodiscard]] int unreachedCount() const noexcept;
 
-  /** @return How many uuids it holds. */
+  /** @return How many ids it holds. */
   [[nodiscard]] inline int size() const noexcept { return static_cast<int>( m_entries.size() ); }
 
 private:
   /**
    * @struct Entry
-   * @brief What is known of one uuid.
+   * @brief What is known of one Announce id.
    *
    * **Deliberately bare camelCase fields**: a plain data holder, private to this class.
    */
@@ -123,7 +123,7 @@ private:
   qint64 m_maxMsecs{ 3600000 };
   qint64 m_forgetMsecs{ 900000 };
   qint64 m_lastSweepMsecs{ 0 };
-  QHash<QUuid, Entry> m_entries;
+  QHash<QByteArray, Entry> m_entries;
 };
 
 #endif // MM_SMARTUNREACHEDANSWER_H

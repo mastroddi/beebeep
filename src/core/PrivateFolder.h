@@ -51,11 +51,36 @@
  * person closed further (read-only) stays so, and a program keeps its
  * owner's execute bit.
  *
+ * **Deliberately the owner first**: a folder someone else of the computer
+ * made and owns stays theirs whatever its modes say -- they can open it
+ * again at any time -- so makeOwn() answers NotOurs before touching it,
+ * and code is loaded from the data folder only where isOnlyOurs() holds.
+ * A volume that keeps no owners (FAT, exFAT, a stick; macOS reports every
+ * account as their owner) is NoModes: never private, never NotOurs, so a
+ * portable copy on a stick still starts.
+ *
  * One implementation file per platform (PrivateFolder_unix.cpp,
  * PrivateFolder_win.cpp), selected by CMake.
  */
 namespace PrivateFolder
 {
+
+/** @brief What a folder is after makeOwn(). */
+enum class Privacy : quint8
+{
+  Private, /**< This user's, and nobody else's: the others' bits gone, or the access list protected. */
+  NoModes, /**< This user's, but its file system keeps its own modes or no owners at all: others may read it. */
+  NotOurs  /**< Another account's: left as it was, nothing changed or written. */
+};
+
+/**
+ * @brief Creates folder when it is missing and makes it owner-only unless it is another account's; what is inside is not walked.
+ *
+ * Enough for privacy at every start: nobody else can enter a folder closed
+ * to them, whatever the modes of the files inside. An empty path, or a
+ * folder that cannot be created, is NoModes.
+ */
+[[nodiscard]] Privacy makeOwn( const QString& folder );
 
 /**
  * @brief Creates folder when it is missing and makes it owner-only; what is inside is not walked.
@@ -65,6 +90,29 @@ namespace PrivateFolder
  * @return True when folder exists and is private afterwards.
  */
 [[nodiscard]] bool make( const QString& folder );
+
+/**
+ * @brief Whether path, which exists, belongs to the user running BeeBEEP; a volume with no owners counts as ours.
+ *
+ * Windows: the owner is this user, SYSTEM, Administrators or
+ * TrustedInstaller (WindowsAccessJudge); a share counts as ours, its owner
+ * being the server's own mapping.
+ */
+[[nodiscard]] bool isOurs( const QString& path );
+
+/**
+ * @brief Whether path, and every folder from root down to it, is this user's, writable by nobody else, on a volume that keeps owners, never a symbolic link below root.
+ *
+ * What code loaded from the data folder (a theme, a plugin) must be: root
+ * is the data folder, path a file or folder under it. False for a path not
+ * under root or missing. Windows: every entry judged on its own owner and
+ * access list (WindowsAccessJudge), a reparse point below root refused,
+ * and never on a share: its list names the server's accounts.
+ */
+[[nodiscard]] bool isOnlyOurs( const QString& path, const QString& root );
+
+/** @brief isOnlyOurs( folder, root ), and every folder and file under folder too. */
+[[nodiscard]] bool isTreeOnlyOurs( const QString& folder, const QString& root );
 
 /**
  * @brief make() for folder, and every folder and file under it owner-only: a tree that came from elsewhere.

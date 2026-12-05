@@ -45,7 +45,7 @@ class QSettings;
  * by reference, same as every other QSettings-backed piece of state in
  * this rewrite (see Log::isPanicModeEnabled()/setPanicModeEnabled() for
  * the exact same free-standing "no dedicated Settings class exists yet"
- * pattern this class's own minimizeToTrayEnabled property follows).
+ * pattern).
  *
  * **Compiled and linked only on desktop** (`#if !defined( Q_OS_ANDROID )
  * && !defined( Q_OS_IOS )` at every call site, mirroring Main.cpp's own
@@ -53,13 +53,9 @@ class QSettings;
  * concept mobile OSes have, and pulls in Qt6::Widgets, a dependency this
  * project otherwise has no reason to link at all.
  *
- * **The window's close button puts the window away by default**
- * (minimizeToTrayEnabled, true unless the settings say otherwise), as
- * Telegram does on Windows and Linux: a person who closes the window keeps
- * receiving messages, and Quit stays in the tray's menu and the app's own.
- * **Deliberately always on macOS, whatever the settings say**: there the
- * window closes and the application stays in the Dock, as every Mac
- * application does; Settings shows no switch for it.
+ * **The icon and its menu stay whatever the close button does**
+ * (CloseActionSetting: minimize, hide in the tray, quit): Show and Quit
+ * are always one click away.
  *
  * **A left-click on the icon shows the window, the menu is the right
  * click's** (Telegram's way). Right-click is handled by Qt itself once a
@@ -82,12 +78,10 @@ class QSettings;
 class SystemTrayController : public DesktopNotifier
 {
   Q_OBJECT
-  Q_PROPERTY( bool minimizeToTrayEnabled READ isMinimizeToTrayEnabled WRITE setMinimizeToTrayEnabled NOTIFY minimizeToTrayEnabledChanged )
-
 public:
   /**
    * @brief Constructs the tray icon (shown immediately -- present for the whole life of the process, not just while minimized) and its menu (TrayMenu).
-   * @param settings This installation's own settings store, for the persisted minimizeToTrayEnabled preference; must outlive this controller.
+   * @param settings This installation's own settings store; must outlive this controller.
    * @param show_action AppActions::show(), offered as the menu's "Show" and triggered by a left-click on the icon; must outlive this controller.
    * @param quit_action AppActions::quit(), offered as the menu's "Quit"; must outlive this controller.
    * @param notifications Whose switch the menu's "Show notifications" shows and sets; must outlive this controller.
@@ -112,10 +106,6 @@ public:
    */
   [[nodiscard]] bool playsItsOwnSound() const noexcept override;
 
-  /** @brief Whether the main window's own close button puts the window away instead of quitting: true by default, always on macOS -- see this class's own header comment. */
-  [[nodiscard]] bool isMinimizeToTrayEnabled() const;
-  void setMinimizeToTrayEnabled( bool enabled );
-
   /**
    * @brief A second line under "BeeBEEP" in the tray icon's tooltip; empty removes it.
    *
@@ -125,8 +115,13 @@ public:
    */
   void setToolTipLine( const QString& line );
 
-signals:
-  void minimizeToTrayEnabledChanged();
+  /**
+   * @brief Draws what waits on the icon: count in a red disk ("99+" past 99), or "!" for attention with no count; neither, the bee alone.
+   *
+   * Redrawn only when what the disk says changes (TrayBadgeIcon::label()): 120 to 121 keeps "99+", and a burst
+   * of messages does not hammer the panel.
+   */
+  void setBadge( int count, bool attention );
 
 private:
   void onActivated( QSystemTrayIcon::ActivationReason reason );
@@ -137,6 +132,8 @@ private:
   TrayMenu m_menuActions;
   QMenu m_menu;
   TrayClickTarget m_clickTarget;
+  QIcon m_baseIcon;   // the flat bee, what every badge is drawn on
+  QString m_badgeLabel; // what the icon's disk says now; empty, no disk
   bool m_lastBalloonSounds{ false }; // Windows: the last balloon went through Qt, with Windows' sound
 
 };

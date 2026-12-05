@@ -116,6 +116,12 @@ constexpr ParameterBinding c_bindings[] = {
   { "circlesHoldWaitMsecs",        &KeepaliveConfig::circlesHoldWaitMsecs, nullptr, 1 },
   { "circlesHoldBytesPerPeer",     &KeepaliveConfig::circlesHoldBytesPerPeer, nullptr, 1 },
   { "circlesHoldBytesTotal",       &KeepaliveConfig::circlesHoldBytesTotal, nullptr, 1 },
+  // A peer's preferences applied: no zero, at least one at once and some window.
+  { "preferencesPaceCount",        &KeepaliveConfig::preferencesPaceCount, nullptr, 1 },
+  { "preferencesPaceWindowMsecs",  &KeepaliveConfig::preferencesPaceWindowMsecs, nullptr, 1 },
+  // A peer's presence status applied: no zero, the same reason.
+  { "presencePaceCount",           &KeepaliveConfig::presencePaceCount, nullptr, 1 },
+  { "presencePaceWindowMsecs",     &KeepaliveConfig::presencePaceWindowMsecs, nullptr, 1 },
   // A close after our Bye: zero is a meaning for each (no lingering: closed at once).
   { "closeLingerMsecs",            &KeepaliveConfig::closeLingerMsecs, nullptr, 0 },
   { "closeLingerMaxPerHost",       &KeepaliveConfig::closeLingerMaxPerHost, nullptr, 0 },

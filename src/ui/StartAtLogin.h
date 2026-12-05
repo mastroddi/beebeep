@@ -46,6 +46,7 @@ class StartAtLogin : public QObject
   Q_PROPERTY( bool defaultOn READ isDefaultOn CONSTANT )
   Q_PROPERTY( bool on READ isOn NOTIFY onChanged )
   Q_PROPERTY( bool heldOffBySystem READ isHeldOffBySystem NOTIFY onChanged )
+  Q_PROPERTY( bool startKnown READ isStartKnown NOTIFY startKnownChanged )
 
 public:
   /** @brief How this start began, for windowAtStart(). */
@@ -53,6 +54,7 @@ public:
   {
     bool startedAtLogin = false;
     bool firstStartOfThisBuild = false;
+    bool startKnown = true; /**< False while the system has yet to say whether the login item started this run (learnStart()). */
   };
 
   /**
@@ -96,6 +98,12 @@ public:
   /** @brief Writes or removes the entry; the switch then reads the system, so a failure leaves it as it was. */
   Q_INVOKABLE void setOn( bool on );
 
+  /** @brief Whether startedAtLogin is known; windowAtStart() waits for it. */
+  [[nodiscard]] bool isStartKnown() const noexcept;
+
+  /** @brief The system's late word on how this run started; once, the first time. */
+  void learnStart( bool started_at_login );
+
   /** @brief "open", "hidden" or "minimized": how the window comes up at this start. */
   [[nodiscard]] Q_INVOKABLE QString windowAtStart( bool tray_available, bool needs_the_person ) const;
 
@@ -104,6 +112,7 @@ public:
 
 signals:
   void onChanged();
+  void startKnownChanged();
 
 private:
   /** @brief Whether the entry names this executable, another that exists, or none at all (a system that keeps no path). */

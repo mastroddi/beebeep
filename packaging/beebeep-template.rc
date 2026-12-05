@@ -31,6 +31,8 @@ Version=1
 [Network]
 ; false: BeeBEEP looks for other computers on its own network only.
 ;SearchBeyondOwnNetwork=true
+; true: BeeBEEP announces itself only on networks classified Private (not on Public ones, nor on one not classified yet).
+;AnnounceOnlyOnPrivateNetworks=false
 ; The weakest network password allowed: medium or strong. Not set: any.
 ;MinimumPasswordProtection=strong
 ; false: no notice that a computer here uses another network password.
@@ -56,11 +58,19 @@ Version=1
 ; true: what is deleted is overwritten in BeeBEEP's databases, not only removed; false: removed only; locked.
 ; Not set: the user's own choice (on unless chosen).
 ;AlwaysDeleteSecurely=false
+; false: every changed security key waits for the person to confirm it; locked.
+; true is ignored (an administrator can add a protection, never take one away).
+; Not set: the user's own choice (on unless chosen).
+;AutoAcceptKeyChanges=false
 
 [FileTransfer]
 ; The only file types that may be sent and received. Not set or empty: every file.
 ; Written "*.jpg, *.pdf" or "jpg, pdf"; *. allows the files without an extension.
 ;AllowedExtensions=*.jpg, *.pdf, *.
+
+[Screenshot]
+; false: the composer's Screenshot entry is turned off. Pasted pictures follow AllowedExtensions above.
+;Enabled=true
 
 [Plugins]
 ; false: no plugin and no Mini App runs.
@@ -138,6 +148,17 @@ Version=1
 ; The first start's "Start at login" switch. Not set: BeeBEEP's own default.
 ;StartAtLogin=true
 
+[Presence]
+; The minutes without input before a computer shows its person as Away, 0 never,
+; at most 30. Not set: 10. A default: each person can still change it.
+;AwayAfterMinutes=10
+
+[Notifications]
+; The sound of a new message on a computer: beebeep, beebeep5 (5.x's quieter
+; beep) or system (the notification's own, where the system can). Not set:
+; beebeep. A default: each person can still change it. "own" is refused here.
+;BeepSound=beebeep
+
 ; ---------------------------------------------------------------------------
 ; The numbers. Each is also a name --param and the console's set_parameter
 ; take; set here, it is the installation's and the console cannot change it.
@@ -210,6 +231,10 @@ Version=1
 ;circlesHoldWaitMsecs=5000
 ;circlesHoldBytesPerPeer=1048576
 ;circlesHoldBytesTotal=16777216
+;preferencesPaceCount=4
+;preferencesPaceWindowMsecs=60000
+;presencePaceCount=4
+;presencePaceWindowMsecs=60000
 ;closeLingerMsecs=2000
 ;closeLingerMaxPerHost=4
 ;closeLingerMax=64
@@ -231,7 +256,6 @@ Version=1
 ;newcomerDialBurst=50
 ;newcomerDialsPerSecond=5
 ;newcomerDialsInFlightMax=50
-;copyHeardDialsMax=4
 ;networkKeysRetryMsecs=30000
 ;dialRefillPerSecond=10
 ;dialMaxInFlight=150
@@ -256,6 +280,14 @@ Version=1
 ;knownAddressDialWaitMsecs=2000
 ;legacyDiscoveryDialsInFlightMax=20
 ;legacyPasswordRefusedRedialMsecs=60000
+;maxOtherKeyLinksPerUser=4
+; New identities one address (an IPv6 /64) may bring at once, then one each
+; newIdentityRefillSecs: raise it for a terminal server or a NAT with many
+; people behind one address.
+;newIdentitiesPerHostBurst=32
+;newIdentityRefillSecs=60
+; 0: a quarter of the open-file limit, at most 1024.
+;maxIdentifiedLinks=0
 ;announcePeriodMinMsecs=10000
 ;announceDomainBudgetPerSecond=10
 ;announceRenewalJitterMinPercent=80
@@ -268,8 +300,13 @@ Version=1
 ;announceUnreachedAnswerSecs=60
 ;announceUnreachedAnswerMaxSecs=3600
 ;announceMaxNewPeerVerifiesPerTick=200
+;announceAnswersPerSource=4
+;announceAnswerSourceWindowSecs=60
+;announceAnswersPendingMax=64
+;announceAnswerSourcesMax=1024
 ;announceValidityMinSecs=30
 ;announceValidityMaxSecs=900
+;announceIdPeriodSecs=3600
 ;announceUnicastBurst=10
 ;announceUnicastPerSecond=10
 ;announceUnicastStartJitterMsecs=5000
@@ -279,6 +316,7 @@ Version=1
 ;announceSearchMediumNetworks=4
 ;announceSearchFarNetworks=16
 ;announceOwnSubnetRunAnswerWaitMsecs=5000
+;legacyBeepPeriodSecs=60
 ;leaseWirelessStretchPercent=133
 ;bonjourRetryFirstMsecs=2000
 ;bonjourRetryMaxMsecs=60000
@@ -313,6 +351,8 @@ Version=1
 ;bluetoothReadQueue=100
 ;bluetoothBeaconMapEntries=1000
 ;bluetoothIdleLinkSecs=60
+;bluetoothAcceptedMeshLinkSecs=900
+;bluetoothAcceptedMeshIdleSecs=180
 ;bluetoothWriteWithResponse=0
 ;bluetoothWriteTimeoutMsecs=3500
 ;bluetoothAdapterPollMsecs=3000
@@ -373,6 +413,8 @@ Version=1
 ;databaseSynchronousNormal=0
 ;databaseSlowTaskLogMsecs=1000
 ;deleteLogMsecs=100
+;lowDiskHoldOwnMax=5000
+;lowDiskHoldPerSender=50
 
 [Groups]
 ; Group membership by invitation (the settings reference, [Groups]).

@@ -54,6 +54,7 @@ struct Row
  */
 constexpr Row c_rows[] = {
   { "Android/", Kind::Stays },                                     // a phone's own permissions and switches
+  { "Apple/", Kind::Stays },                                       // a Mac's own permission asked
   { "Appearance/", Kind::Travels },
   { "Audio/", Kind::Stays },                                       // this computer's devices
   { "BeeBEEP/", Kind::Never },                                     // the master secret of a portable copy or a computer without a keyring
@@ -112,6 +113,7 @@ constexpr Row c_rows[] = {
   { "Identity/LocalUuidDomain", Kind::Travels },
   { "Language/Locale", Kind::Travels },
   { "Language/TranslationsFolder", Kind::Stays },
+  { "LegacyRc/NoticeClosedFor", Kind::Stays },                     // this computer's 5.x beebeep.rc
   { "Log/", Kind::Stays },
   { "MainWindow/", Kind::Stays },                                  // the window's place on this screen
   { "Mesh/", Kind::Stays },                                        // tunable numbers
@@ -119,7 +121,8 @@ constexpr Row c_rows[] = {
   { "Messages/", Kind::Stays },                                    // tunable numbers
   { "MiniApps/", Kind::Stays },
   { "Network/AcceptConnectionsOnlyFromWorkgroups", Kind::Travels },
-  { "Network/AnnounceEpoch", Kind::TravelsNeverLower },
+  { "Network/FirewallNoticeHiddenFor", Kind::Stays },              // this computer's firewall
+  { "Network/AnnounceOnlyOnPrivateNetworks", Kind::Stays },
   { "Network/BluetoothAlwaysOn", Kind::Travels },
   { "Network/BluetoothHelloEpoch", Kind::TravelsNeverLower },
   { "Network/EffortLevel", Kind::Travels },
@@ -144,13 +147,15 @@ constexpr Row c_rows[] = {
   { "Networks/", Kind::Stays },                                    // this computer's networks and tunable numbers
   { "Notifications/", Kind::Travels },
   { "Plugins/", Kind::Stays },                                     // what this computer has installed and allows
+  { "Presence/", Kind::Travels },                                  // Busy and its end, the minutes before Away: the person's
   { "Privacy/", Kind::Travels },
   { "Scaling/", Kind::Stays },                                     // tunable numbers
   { "Screenshot/", Kind::Travels },
   { "Security/", Kind::Travels },
   { "Shortcuts/", Kind::Travels },
   { "SystemTray/HideNoticeShown", Kind::Stays },
-  { "SystemTray/MinimizeToTray", Kind::Travels },
+  { "SystemTray/CloseAction", Kind::Travels },
+  { "SystemTray/MinimizeToTray", Kind::Stays },                    // retired: removed as the settings load, never carried
   { "Tips/", Kind::Travels },
   { "Updates/", Kind::Stays },
   { "Users/", Kind::Travels },

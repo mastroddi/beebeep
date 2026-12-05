@@ -283,9 +283,13 @@ void CoreServices::startServices( quint16 listen_port, const QUuid& identity_ove
   QStringList public_announcements_warnings;
   mp_core->setPublicAnnouncementsPolicy( RcPolicy::publicAnnouncementsPolicy( m_rcFilePath, &public_announcements_warnings ) );
   mp_core->setSecureDeletePolicy( RcPolicy::alwaysDeleteSecurely( m_rcFilePath, &public_announcements_warnings ) );
+  mp_core->setKeyChangesWaitByPolicy( RcPolicy::keyChangesWaitForThePerson( m_rcFilePath, &public_announcements_warnings ) );
+  mp_core->setAwayAfterMinutesDefault( RcPolicy::awayAfterMinutesDefault( m_rcFilePath, &public_announcements_warnings ) );
+  mp_core->setBeepSoundDefault( RcPolicy::beepSoundDefault( m_rcFilePath, &public_announcements_warnings ) );
   for( const QString& warning : std::as_const( public_announcements_warnings ) )
     qCWarning( lcApp ) << qPrintable( objectName() ) << qPrintable( QStringLiteral( "%1: %2" ).arg( LogText::ownPath( m_rcFilePath ), warning ) );
   mp_core->setSearchesBeyondOwnNetwork( m_listedHostsPolicy.searchesBeyondOwnNetwork() );
+  mp_core->setAnnouncesOnlyOnPrivateNetworks( m_listedHostsPolicy.announcesOnlyOnPrivateNetworks() );
   mp_core->setPolicyFilePaths( m_rcFilePath, m_hostsFilePaths );
   mp_core->setFileTransferPolicy( RcPolicy::fileTransferPolicy( m_rcFilePath ) );
   mp_core->setLocalNodeClass( m_nodeClass );
@@ -570,7 +574,10 @@ void CoreServices::setListedHostsPolicy( const ListedHostsPolicy& policy )
 {
   m_listedHostsPolicy = policy;
   if( mp_core )
+  {
     mp_core->setSearchesBeyondOwnNetwork( policy.searchesBeyondOwnNetwork() );
+    mp_core->setAnnouncesOnlyOnPrivateNetworks( policy.announcesOnlyOnPrivateNetworks() );
+  }
   if( mp_serviceHost )
     mp_serviceHost->setListedHostsPolicy( policy );
 }

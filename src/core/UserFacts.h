@@ -49,6 +49,7 @@ struct UserFacts
   bool notResponding{ false };         /**< Core::isUserNotResponding(), whatever the status. */
   bool legacy{ false };                /**< Core::isLegacyPeer(); always false in a build without the bridge. */
   QString legacyVersion;               /**< Core::legacyPeerVersion(). */
+  bool legacyPreNative{ false };       /**< Core::isLegacyPeerPreNative(). */
   VNumber reportedRelayHop{ ID_INVALID }; /**< Core::announcedRelayHopFor(): the hop as userRelayHopChanged() last told it. */
   bool nearby{ false };                /**< Core::isNearby(). */
   bool overBluetooth{ false };         /**< Core::isOverBluetooth(). */

@@ -23,9 +23,12 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "CoreBootstrap.h"
+#include "MainThreadBacktrace.h"
+#include "MainThreadStage.h"
 #include "BackupCopies.h"
 #include "BackupRestore.h"
 #include "BackupRestoreAtStart.h"
+#include "OpenFileLimit.h"
 #include "PasswordFile.h"
 #include "CatalogueInstaller.h"
 #include "EchoTestPlugin.h"
@@ -514,6 +517,7 @@ CoreBootstrap::CoreBootstrap( const QString& application_name, const QString& ap
 
 CoreBootstrap::~CoreBootstrap()
 {
+  const MainThreadStage stage( "ending Core's services" );
   // What the build made on Core's thread ends there, within its budget.
   bool core_ended = true;
   if( mp_coreThread )
@@ -580,6 +584,12 @@ void CoreBootstrap::tearDownCore()
   // Then the services, whose threads stop while the settings they use still exist, and the test plugin after Core.
   mp_coreServices.reset();
   mp_testPlugin.reset();
+}
+
+void CoreBootstrap::onQuitAskedBySystem()
+{
+  noteQuitAskedBySystem();
+  QCoreApplication::quit();
 }
 
 void CoreBootstrap::noteQuitAskedBySystem()
@@ -654,7 +664,19 @@ void CoreBootstrap::setLegacyVoiceConverter( std::shared_ptr<const LegacyVoiceCo
 
 std::optional<int> CoreBootstrap::start()
 {
+  m_startOutcome = StartOutcome::Refused; // **Deliberately the default**: an exit that names no outcome is a refusal
   const QString resolved_data_folder = QFileInfo( mp_settings->fileName() ).absolutePath();
+
+  // **Another account's folder is never used, nor written**: its owner can open it again at any time and change what
+  // is in it -- the settings, the logs, a theme or a plugin this run would load. Before the instance guard's lock
+  // file, the first thing written into it.
+  if( !PrivateFolder::isOurs( resolved_data_folder ) )
+  {
+    std::cerr << m_executableName.toStdString() << ": the data folder \"" << resolved_data_folder.toStdString()
+              << "\" belongs to another account of this computer -- BeeBEEP does not start in a folder someone else can change;"
+                 " remove it or choose another (--data-folder, or the administrator's beebeep.rc)\n";
+    return 1;
+  }
 
 #if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
   // Mobile OSes already enforce one instance per app. Keyed off the
@@ -663,12 +685,14 @@ std::optional<int> CoreBootstrap::start()
   // for why account-keying would break several instances on one machine.
   // As early as possible: before the log file, network or database do work
   // a duplicate launch would just have to tear down again.
-  const SingleInstanceGuard::Acquisition acquisition = m_singleInstanceGuard.tryAcquire( resolved_data_folder, m_arguments.takeOverDataFolder );
+  const SingleInstanceGuard::Acquisition acquisition = m_singleInstanceGuard.tryAcquire( resolved_data_folder, m_arguments.takeOverDataFolder,
+                                                                                         asksTheRunningInstanceToRaise( m_arguments ) );
   if( acquisition == SingleInstanceGuard::Acquisition::OwnedElsewhere )
   {
     // **Closed, never open**: another computer's lock is taken only on the person's word; nothing of the folder is
     // written meanwhile -- no log file, no marker, no settings.
     m_dataFolderHolderHost = m_singleInstanceGuard.holderHost();
+    m_startOutcome = StartOutcome::HeldElsewhere;
     std::cerr << m_executableName.toStdString() << ": the data folder \"" << resolved_data_folder.toStdString() << "\" is open on another computer, \""
               << m_dataFolderHolderHost.toStdString() << "\" -- exiting; if BeeBEEP is not open there any more, start with --take-over-data-folder\n";
     return 1;
@@ -683,8 +707,11 @@ std::optional<int> CoreBootstrap::start()
     }
 
     // The failed tryAcquire() already asked the owning instance's guard to
-    // raise its window, and on Windows handed it the foreground first.
-    qCDebug( lcApp ) << "BeeBEEP: another instance is already running for this data folder -- asked it to raise its window, exiting";
+    // raise its window, and on Windows handed it the foreground first --
+    // unless this start is the login entry's (asksTheRunningInstanceToRaise()).
+    qCDebug( lcApp ) << "BeeBEEP: another instance is already running for this data folder --"
+                     << ( asksTheRunningInstanceToRaise( m_arguments ) ? "asked it to raise its window, exiting" : "left as it is (a start at login), exiting" );
+    m_startOutcome = StartOutcome::AlreadyRunningHere;
     return 0;
   }
 #endif
@@ -723,6 +750,7 @@ std::optional<int> CoreBootstrap::start()
                              m_commitHash.isEmpty() ? QStringLiteral( "unknown" ) : m_commitHash, QLatin1String( qVersion() ),
                              QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture() ) );
   Log::install( resolved_data_folder );
+  MainThreadBacktrace::install(); // the watchdogs below can then name the function a blocked main thread stands in
   if( mp_dataFolderMove )
   {
     if( mp_dataFolderMove->isWarning() )
@@ -734,6 +762,10 @@ std::optional<int> CoreBootstrap::start()
     qCWarning( lcApp ) << "BeeBEEP: the data folder" << qPrintable( LogText::ownPath( resolved_data_folder ) ) << "cannot be made private -- other users of this computer may be able to read it";
   noteLastRun( resolved_data_folder ); // after the instance guard: a second launch never reads a live run's marker
   loadNetworkInformation(); // before Core exists: its NetworkMonitor connects to it
+  // Every link is a file: raised before the first socket, so the links this
+  // node takes (NetworkLimitsConfig::maxIdentifiedLinks) leave room for the
+  // databases and attachments.
+  (void)OpenFileLimit::raiseSoftLimit();
 
   SystemEventWindow* system_event_window = nullptr;
 #if defined( Q_OS_WIN )
@@ -745,13 +777,11 @@ std::optional<int> CoreBootstrap::start()
 #endif
 
   mp_shutdownSignalHandler = std::make_unique<ShutdownSignalHandler>( system_event_window );
-  // A signal's quit closes the files with no housekeeping (CoreServices
-  // hears it first, then the event loop ends): the person did not ask by name.
-  QObject::connect( mp_shutdownSignalHandler.get(), &ShutdownSignalHandler::quitRequested, mp_shutdownSignalHandler.get(), [ this ]()
-  {
-    noteQuitAskedBySystem();
-    QCoreApplication::quit();
-  } );
+  QObject::connect( mp_shutdownSignalHandler.get(), &ShutdownSignalHandler::quitRequested, mp_shutdownSignalHandler.get(), [ this ]() { onQuitAskedBySystem(); } );
+#if defined( Q_OS_MACOS )
+  mp_quitAppleEventHandler = std::make_unique<QuitAppleEventHandler>();
+  QObject::connect( mp_quitAppleEventHandler.get(), &QuitAppleEventHandler::systemQuitAsked, mp_quitAppleEventHandler.get(), [ this ]() { onQuitAskedBySystem(); } );
+#endif
 #if defined( Q_OS_WIN )
   QObject::connect( mp_shutdownSignalHandler.get(), &ShutdownSignalHandler::sessionEnding, mp_shutdownSignalHandler.get(), [ this ]() { onSessionEnding(); } );
 #endif
@@ -996,7 +1026,9 @@ std::optional<int> CoreBootstrap::start()
         qCWarning( lcApp ) << qPrintable( QStringLiteral( "%1: %2: %3" ).arg( m_executableName, LogText::ownPath( m_rcFilePath ), warning ) );
     }
     mp_coreServices->setPolicyFilePaths( m_rcFilePath, hosts_file_paths );
-    if( hosts_policy.acceptOnlyFromListed || hosts_policy.announceOnlyToListed || !hosts_policy.searchBeyondOwnNetwork )
+    if( hosts_policy.announceOnlyOnPrivateNetworks )
+      qCInfo( lcApp ) << qPrintable( m_executableName ) << ": the rc's [Network] AnnounceOnlyOnPrivateNetworks -- BeeBEEP announces itself only on Private networks";
+    if( hosts_policy.acceptOnlyFromListed || hosts_policy.announceOnlyToListed || !hosts_policy.searchBeyondOwnNetwork || hosts_policy.announceOnlyOnPrivateNetworks )
     {
       const QString administrator_file_path = administratorHostsFilePath( m_rcFilePath );
       const QList<HostToContact> listed_hosts = BeeHostsFile::parseHostsToContact( administrator_file_path );
@@ -1295,6 +1327,7 @@ std::optional<int> CoreBootstrap::start()
   m_diagnosticsConfig = built->diagnosticsConfig;
   mp_systemPowerWatcher->setSuspendHold( [ this ]() { holdSleepForTheBye(); } );
 
+  m_startOutcome = StartOutcome::Started;
   return std::nullopt;
 }
 

@@ -112,8 +112,14 @@ bool CircleNetworkRule::countsOnInterface( int interface_index ) const
 bool CircleNetworkRule::countsFromLocalAddress( const QHostAddress& local_address ) const
 {
   const QHostAddress wanted = normalized( local_address );
-  if( wanted.isNull() || wanted.isLoopback() )
+  if( wanted.isNull() )
     return false;
+  // **Loopback always counts**: it is this machine, Private as for
+  // isPrivateTowards(). A link over it -- two instances on one computer,
+  // or a peer found by a discovery that hands out 127.0.0.1 -- must carry
+  // the circles its twin over the LAN carries, or it is judged on none.
+  if( wanted.isLoopback() )
+    return true;
   if( m_everyNetwork )
     return true;
   for( const Network& network : m_networks )
@@ -125,6 +131,24 @@ bool CircleNetworkRule::countsFromLocalAddress( const QHostAddress& local_addres
     }
   }
   return m_vpnPrivate && isVpnInterfaceName( m_lookups.interfaceNameOwning( wanted ) );
+}
+
+bool CircleNetworkRule::isPrivateTowards( const QHostAddress& destination ) const
+{
+  const QHostAddress source = normalized( m_lookups.sourceTowards( normalized( destination ) ) );
+  if( source.isNull() )
+    return false;
+  if( source.isLoopback() )
+    return true;
+  for( const Network& network : m_networks )
+  {
+    for( const QNetworkAddressEntry& entry : network.addressEntries )
+    {
+      if( normalized( entry.ip() ) == source )
+        return network.isPrivate;
+    }
+  }
+  return m_vpnPrivate && isVpnInterfaceName( m_lookups.interfaceNameOwning( source ) );
 }
 
 bool CircleNetworkRule::countsTowards( const QHostAddress& destination ) const
@@ -151,4 +175,12 @@ bool CircleNetworkRule::countsOnEveryNetwork() const noexcept
 void CircleNetworkRule::setCountsOnEveryNetwork( bool every_network ) noexcept
 {
   m_everyNetwork = every_network;
+}
+
+CircleNetworkRule CircleNetworkRule::forDiscovery() const
+{
+  CircleNetworkRule pinned = *this;
+  pinned.m_vpnPrivate = true;
+  pinned.m_everyNetwork = false;
+  return pinned;
 }

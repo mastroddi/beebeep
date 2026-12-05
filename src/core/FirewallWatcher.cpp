@@ -59,9 +59,37 @@ void FirewallWatcher::setDiscoveryPort( quint16 udp_port ) noexcept
   m_udpPort = udp_port;
 }
 
+void FirewallWatcher::setLanProfiles( int profiles ) noexcept
+{
+  m_lanProfiles = profiles;
+}
+
+int FirewallWatcher::lanProfilesOf( const QList<JoinedNetwork>& networks )
+{
+  int profiles = 0;
+  for( const JoinedNetwork& network : networks )
+    profiles |= FirewallFacts::profilesOfCategory( network.systemCategory == NetworkCategory::Private );
+  return profiles;
+}
+
 FirewallWatcher::Verdict FirewallWatcher::verdict() const noexcept
 {
-  return m_verdict;
+  return m_judgement.verdict;
+}
+
+FirewallWatcher::Reason FirewallWatcher::reason() const noexcept
+{
+  return m_judgement.reason;
+}
+
+bool FirewallWatcher::isCertain() const noexcept
+{
+  return m_judgement.isCertain;
+}
+
+const QString& FirewallWatcher::programPath() const noexcept
+{
+  return m_programPath;
 }
 
 const FirewallFacts& FirewallWatcher::facts() const noexcept
@@ -114,6 +142,37 @@ void FirewallWatcher::recheck()
   startRead();
 }
 
+void FirewallWatcher::noteInboundLink( const QString& peer_host, const QString& local_host, int joined_networks )
+{
+  if( !keepsPeersOut( m_judgement.verdict ) || m_isDisproved )
+    return;
+  const QString verdict_name = SmartFirewallJudge::verdictName( m_judgement.verdict );
+  if( joined_networks != 1 )
+  {
+    if( !m_isUndecidedInboundLogged )
+      qCWarning( lcNetwork ) << qPrintable( objectName() ) << "heard" << qPrintable( peer_host ) << "connect in to" << qPrintable( local_host )
+                             << "although the verdict is" << qPrintable( verdict_name ) << "-- this computer is on" << joined_networks
+                             << "networks and which one's profile let it in is not known: the verdict stays";
+    m_isUndecidedInboundLogged = true;
+    return;
+  }
+  m_isDisproved = true;
+  qCWarning( lcNetwork ) << qPrintable( objectName() ) << "sets the verdict" << qPrintable( verdict_name ) << "aside:" << qPrintable( peer_host )
+                         << "connected in to" << qPrintable( local_host ) << "-- the rules read are contradicted by a peer that came in,"
+                         << "until the networks or the rules change";
+  emit verdictChanged();
+}
+
+void FirewallWatcher::forgetDisproof()
+{
+  m_isUndecidedInboundLogged = false;
+  if( !m_isDisproved )
+    return;
+  m_isDisproved = false;
+  qCDebug( lcNetwork ) << qPrintable( objectName() ) << "no longer sets the verdict aside: the networks changed";
+  emit verdictChanged();
+}
+
 void FirewallWatcher::readBeforeListening()
 {
   if( !mp_probe || m_isListening || m_read.isRunning() )
@@ -137,11 +196,22 @@ void FirewallWatcher::startRead()
 void FirewallWatcher::onReadFinished()
 {
   m_read.handed().acquire();
-  const FirewallFacts facts = m_read.result();
-  const Verdict verdict = heldBack( SmartFirewallJudge::judge( facts, m_tcpPort, m_udpPort, m_isListening ) );
-  const bool is_changed = verdict != m_verdict;
+  FirewallFacts facts = m_read.result();
+  facts.lanProfiles = m_lanProfiles;
+  const Judgement judged = SmartFirewallJudge::judgeWithReason( facts, m_tcpPort, m_udpPort, m_isListening );
+  const Verdict verdict = heldBack( judged.verdict );
+  const Judgement judgement = verdict == judged.verdict ? judged : Judgement{ verdict };
+  const bool is_verdict_changed = judgement.verdict != m_judgement.verdict;
+  const bool is_changed = judgement != m_judgement || facts.isAdministrator != m_facts.isAdministrator || facts.otherCopyPaths != m_facts.otherCopyPaths;
   m_facts = facts;
-  m_verdict = verdict;
+  m_judgement = judgement;
+  if( is_verdict_changed )
+  {
+    if( m_isDisproved )
+      qCDebug( lcNetwork ) << qPrintable( objectName() ) << "no longer sets the verdict aside: the rules read now say something else";
+    m_isDisproved = false;
+    m_isUndecidedInboundLogged = false;
+  }
 
   if( isShownToThePerson( verdict ) )
   {
@@ -156,10 +226,13 @@ void FirewallWatcher::onReadFinished()
 
   if( is_changed )
   {
+    const QString why = judgement.reason == Reason::None ? QString()
+                                                         : QStringLiteral( "(%1%2) " ).arg( SmartFirewallJudge::reasonName( judgement.reason ),
+                                                                                           judgement.isCertain ? QString() : QStringLiteral( ", uncertain" ) );
     qCDebug( lcNetwork ) << qPrintable( objectName() ) << "verdict" << ( verdict == Verdict::Unknown ? QStringLiteral( "unknown" ) : SmartFirewallJudge::verdictName( verdict ) )
-                         << "for TCP" << m_tcpPort << "and UDP" << m_udpPort << "--" << qPrintable( facts.summary() );
+                         << qPrintable( why + QStringLiteral( "for TCP" ) ) << m_tcpPort << "and UDP" << m_udpPort << "--" << qPrintable( facts.summary() );
     // The one line a support question starts from, at the first verdict and at each change only.
-    const QString warning = verdictWarning( verdict, facts, QFileInfo( m_programPath ).fileName() );
+    const QString warning = verdictWarning( judgement, facts, QFileInfo( m_programPath ).fileName() );
     if( !warning.isEmpty() )
       qCWarning( lcNetwork ) << qPrintable( objectName() ) << qPrintable( warning );
   }
@@ -183,7 +256,7 @@ FirewallWatcher::Verdict FirewallWatcher::heldBack( Verdict judged )
   }
   if( m_isQuestionPending )
     return Verdict::PromptComes;
-  if( m_verdict != Verdict::PromptComes || !m_isListening || m_isQuestionWaitOver )
+  if( m_judgement.verdict != Verdict::PromptComes || !m_isListening || m_isQuestionWaitOver )
     return judged;
   // No rule at all before our listen, a block pair right after it: the pair Windows writes as it asks.
   m_isQuestionPending = true;
@@ -217,15 +290,42 @@ bool FirewallWatcher::isShownToThePerson( Verdict verdict ) noexcept
   }
 }
 
-QString FirewallWatcher::verdictWarning( Verdict verdict, const FirewallFacts& facts, const QString& program_file )
+QString FirewallWatcher::verdictWarning( const Judgement& judgement, const FirewallFacts& facts, const QString& program_file )
 {
-  switch( verdict )
+  switch( judgement.verdict )
   {
   case Verdict::Blocked:
+  {
+    QString why;
+    switch( judgement.reason )
+    {
+    case Reason::BlockAllInbound:
+      why = QStringLiteral( "\"Block all incoming connections\" is on: no allowed app is let in" );
+      break;
+    case Reason::BlockRule:
+      why = QStringLiteral( "a block rule: the prompt refused or cancelled, or a security program's" );
+      break;
+    case Reason::RuleDisabled:
+      why = QStringLiteral( "its rule is disabled" );
+      break;
+    case Reason::RuleOtherProfile:
+      why = QStringLiteral( "its rule allows another profile only" );
+      break;
+    case Reason::OneProtocolOnly:
+      why = QStringLiteral( "allowed for TCP or UDP only" );
+      break;
+    case Reason::NoRule:
+    case Reason::None:
+    case Reason::NumReasons:
+      why = QStringLiteral( "no inbound rule for this path: the installer's rule missing, a copy started from elsewhere, or the prompt never answered" );
+      break;
+    }
+    if( !judgement.isCertain )
+      return QStringLiteral( "Windows Firewall may block incoming connections to %1 on the %2 profile (%3), though not certainly on our networks or past an allow rule for every program" )
+        .arg( program_file, facts.currentProfileNames(), why );
     return QStringLiteral( "Windows Firewall blocks incoming connections to %1 on the %2 profile: no peer can connect to this PC, it can only connect out (%3)" )
-      .arg( program_file, facts.currentProfileNames(),
-            facts.hasEnabledBlockRule() ? QStringLiteral( "a block rule: the prompt refused or cancelled" )
-                                        : QStringLiteral( "no inbound rule: the portable zip, or the prompt never answered" ) );
+      .arg( program_file, facts.currentProfileNames(), why );
+  }
   case Verdict::Policy:
     return QStringLiteral( "An administrator's policy sets this PC's firewall on the %1 profile: peers may not be able to connect to this PC, it can still connect out (ask whoever manages it)" )
       .arg( facts.currentProfileNames() );
@@ -240,4 +340,9 @@ QString FirewallWatcher::verdictWarning( Verdict verdict, const FirewallFacts& f
     break;
   }
   return QString();
+}
+
+bool FirewallWatcher::keepsPeersOut( Verdict verdict ) noexcept
+{
+  return verdict == Verdict::Blocked || verdict == Verdict::ThirdParty || verdict == Verdict::Policy;
 }

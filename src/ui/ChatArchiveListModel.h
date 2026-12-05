@@ -73,7 +73,12 @@ public:
   [[nodiscard]] inline int count() const noexcept { return static_cast<int>( m_archives.size() ); }
   [[nodiscard]] inline int revision() const noexcept { return m_revision; }
 
-  /** @return The archive linked to chat_id (archiveId, title, entryCount, firstAt, lastAt); empty when none is. */
+  /**
+   * @return The archive linked to chat_id (archiveId, title, entryCount, firstAt, lastAt); empty when none is.
+   *
+   * Two chats joined may each have had one: the one with the most recent last entry is the chat's, the other is
+   * still in the Archive list.
+   */
   [[nodiscard]] Q_INVOKABLE QVariantMap archiveForChat( VNumber chat_id ) const;
 
   /** @return One archive by its id, as archiveForChat() gives it; empty when there is none. */

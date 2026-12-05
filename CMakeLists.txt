@@ -416,8 +416,19 @@ set(CORE_SOURCES
   src/core/CommandLineArguments.h
   src/core/CommandLineOptions.h
   src/core/CommandLineOptions.cpp
+  src/core/CommitStamp.h
+  src/core/CommitStamp.cpp
   src/core/Connection.h
   src/core/Connection.cpp
+  src/core/LinkMessageGate.h
+  src/core/LinkMessageGate.cpp
+  src/core/SmartNewestPace.h
+  src/core/SmartNewestPace.cpp
+  src/core/PresenceStatus.h
+  src/core/PeerPresence.h
+  src/core/PresenceStatusPayload.h
+  src/core/PresenceStatusPayload.cpp
+  src/core/CorePresence.cpp
   src/core/ConnectionSocket.h
   src/core/ConnectionSocket.cpp
   src/core/FrameLimits.h
@@ -428,6 +439,10 @@ set(CORE_SOURCES
   src/core/BoundedInflate.cpp
   src/core/SmartFrameCompression.h
   src/core/SmartFrameCompression.cpp
+  src/core/BeepFileCheck.h
+  src/core/BeepFileCheck.cpp
+  src/core/BeepSoundNames.h
+  src/core/CoreBeepSound.cpp
   src/core/BackupChunkSeal.h
   src/core/BackupChunkSeal.cpp
   src/core/BackupCopies.h
@@ -480,10 +495,16 @@ set(CORE_SOURCES
   src/core/BluetoothConnectionSocket.cpp
   src/core/BluetoothHelloPayload.h
   src/core/BluetoothHelloPayload.cpp
+  src/core/LinkHelloPayload.h
+  src/core/LinkHelloPayload.cpp
+  src/core/LinkConfirmationKey.h
+  src/core/LinkConfirmationKey.cpp
+  src/core/LinkHandshake.h
+  src/core/LinkHandshake.cpp
   src/core/BluetoothHelloStampGuard.h
   src/core/BluetoothHelloStampGuard.cpp
-  src/core/BluetoothHandshakeFrame.h
-  src/core/BluetoothHandshakeFrame.cpp
+  src/core/HandshakeFrame.h
+  src/core/HandshakeFrame.cpp
   src/core/BluetoothConnection.h
   src/core/BluetoothConnection.cpp
   src/core/BluetoothSearchProblem.h
@@ -668,8 +689,6 @@ set(CORE_SOURCES
   src/core/GroupNotMemberPayload.cpp
   src/core/GroupRequestPayload.h
   src/core/GroupRequestPayload.cpp
-  src/core/ConnectionSocketKeyExchange.h
-  src/core/ConnectionSocketKeyExchange.cpp
   src/core/LinkStaticKeyInterface.h
   src/core/E2ELinkStaticKey.h
   src/core/E2ELinkStaticKey.cpp
@@ -743,6 +762,13 @@ set(CORE_SOURCES
   src/core/RemoteFileName.cpp
   src/core/RunMarker.h
   src/core/RunMarker.cpp
+  src/core/BoundedThreadStop.h
+  src/core/ThreadsLeftRunning.h
+  src/core/ThreadsLeftRunning.cpp
+  src/core/MainThreadStage.h
+  src/core/MainThreadStage.cpp
+  src/core/MainThreadBacktrace.h
+  src/core/MainThreadBacktrace.cpp
   src/core/RunMarkerFacts.h
   src/core/RunnableFileType.h
   src/core/RunnableFileType.cpp
@@ -868,6 +894,7 @@ set(CORE_SOURCES
   src/core/NetworkAddress.h
   src/core/NetworkAddress.cpp
   src/core/KnownAddress.h
+  src/core/FirstKeyToConfirm.h
   src/core/KnownAddressRetention.h
   src/core/KnownAddressRetention.cpp
   src/core/HostEndpoint.h
@@ -892,6 +919,12 @@ set(CORE_SOURCES
   src/core/LanEndpoint.h
   src/core/LanEndpointsPayload.h
   src/core/LanEndpointsPayload.cpp
+  src/core/AnnounceBindingEntry.h
+  src/core/AnnounceBindingPayload.h
+  src/core/AnnounceBindingPayload.cpp
+  src/core/AnnounceBindingTable.h
+  src/core/AnnounceBindingTable.cpp
+  src/core/OwnAnnounceScope.h
   src/core/SmartLanFromBluetooth.h
   src/core/SmartLanFromBluetooth.cpp
   src/core/SmartAttachmentQuality.h
@@ -919,10 +952,14 @@ set(CORE_SOURCES
   src/core/CircleList.cpp
   src/core/CircleSight.h
   src/core/CircleSight.cpp
+  src/core/CircleToken.h
+  src/core/CircleToken.cpp
   src/core/CircleNetworkRule.h
   src/core/CircleNetworkRule.cpp
   src/core/CirclesHeard.h
   src/core/CirclesHeard.cpp
+  src/core/CircleNameCount.h
+  src/core/CircleNameCount.cpp
   src/core/PendingSightTable.h
   src/core/PendingSightTable.cpp
   src/core/CirclesPolicy.h
@@ -1031,6 +1068,10 @@ set(CORE_SOURCES
   src/core/LocalAnnounce.h
   src/core/SmartAnnounceSchedule.h
   src/core/SmartAnnounceSchedule.cpp
+  src/core/SmartAnnounceIdSchedule.h
+  src/core/SmartAnnounceIdSchedule.cpp
+  src/core/AnnounceId.h
+  src/core/AnnounceId.cpp
   src/core/DiscoveryPeerMemory.h
   src/core/DiscoveryPeerMemory.cpp
   src/core/HeardAnnounce.h
@@ -1080,14 +1121,23 @@ set(CORE_SOURCES
   src/core/DialConfig.h
   src/core/DialConfigStore.h
   src/core/DialConfigStore.cpp
+  src/core/NetworkLimitsConfig.h
+  src/core/NetworkLimitsConfigStore.h
+  src/core/NetworkLimitsConfigStore.cpp
+  src/core/OpenFileLimit.h
+  src/core/OpenFileLimit.cpp
   src/core/PrefixReachabilityMemory.h
   src/core/PrefixReachabilityMemory.cpp
+  src/core/SmartAutoAccept.h
+  src/core/SmartAutoAccept.cpp
   src/core/SmartDefaultChatCap.h
   src/core/SmartDefaultChatCap.cpp
   src/core/SmartDefaultChatPace.h
   src/core/SmartDefaultChatPace.cpp
   src/core/SmartStrangerChatPace.h
   src/core/SmartStrangerChatPace.cpp
+  src/core/SmartNewIdentityPace.h
+  src/core/SmartNewIdentityPace.cpp
   src/core/StrangerChatConfig.h
   src/core/StrangerChatConfigStore.h
   src/core/StrangerChatConfigStore.cpp
@@ -1107,8 +1157,14 @@ set(CORE_SOURCES
   src/core/SmartPasswordProtection.cpp
   src/core/SmartNewcomerDials.h
   src/core/SmartNewcomerDials.cpp
+  src/core/SmartLegacyBeep.h
+  src/core/SmartLegacyBeep.cpp
   src/core/SmartUnreachedAnswer.h
   src/core/SmartUnreachedAnswer.cpp
+  src/core/SmartAnswerBudget.h
+  src/core/SmartAnswerBudget.cpp
+  src/core/DiscoverySilence.h
+  src/core/DiscoverySilence.cpp
   src/core/SmartHostAddressChoice.h
   src/core/SmartHostAddressChoice.cpp
   src/core/SmartUnicastAnnounce.h
@@ -1575,7 +1631,23 @@ endif()
 # since a pipe's security descriptor is its first instance's.
 if(WIN32)
   list(APPEND CORE_SOURCES src/core/FirstPipeInstance.h src/core/FirstPipeInstance_win.cpp
-                           src/core/WindowsUserSid.h src/core/WindowsUserSid_win.cpp)
+                           src/core/WindowsUserSid.h src/core/WindowsUserSid_win.cpp
+                           src/core/WindowsAccessJudge.h src/core/WindowsAccessJudge_win.cpp)
+endif()
+
+# DownloadOriginMark: the Zone.Identifier stream on Windows, nothing elsewhere.
+if(WIN32)
+  list(APPEND CORE_SOURCES src/core/DownloadOriginMark.h src/core/DownloadOriginMark_win.cpp)
+else()
+  list(APPEND CORE_SOURCES src/core/DownloadOriginMark.h src/core/DownloadOriginMark_other.cpp)
+endif()
+
+# SavedFileIdentity: the file's id from FILE_ID_INFO on Windows, st_dev and st_ino elsewhere.
+list(APPEND CORE_SOURCES src/core/SavedFileIdentity.h src/core/SavedFileIdentity.cpp)
+if(WIN32)
+  list(APPEND CORE_SOURCES src/core/SavedFileIdentity_win.cpp)
+else()
+  list(APPEND CORE_SOURCES src/core/SavedFileIdentity_other.cpp)
 endif()
 
 # PrivateFolder: an access list on Windows, a mode everywhere else.
@@ -1615,6 +1687,11 @@ endif()
 # WorkspaceWakeObserver: NSWorkspace's wake notifications, macOS only (AppKit).
 if(APPLE AND NOT IOS)
   list(APPEND CORE_SOURCES src/core/WorkspaceWakeObserver.h src/core/WorkspaceWakeObserver_apple.mm)
+endif()
+
+# QuitAppleEventHandler: the quit Apple Event's reason (a logout, a shutdown), macOS only (AppKit).
+if(APPLE AND NOT IOS)
+  list(APPEND CORE_SOURCES src/core/QuitAppleEventHandler.h src/core/QuitAppleEventHandler_mac.mm)
 endif()
 
 # FirewallProbe: Windows Defender Firewall read through COM, Windows only.
@@ -1853,7 +1930,7 @@ if(UNIX AND NOT APPLE AND NOT ANDROID)
 endif()
 if(APPLE AND NOT IOS)
   target_link_libraries(core PUBLIC "-framework IOKit")
-  target_link_libraries(core PRIVATE "-framework AppKit") # WorkspaceWakeObserver_apple.mm
+  target_link_libraries(core PRIVATE "-framework AppKit") # WorkspaceWakeObserver_apple.mm, QuitAppleEventHandler_mac.mm
   target_link_libraries(core PRIVATE "-framework SystemConfiguration") # SystemConfigurationState_mac.cpp
 endif()
 
@@ -2033,6 +2110,8 @@ set(UI_SOURCES
   src/ui/AppAction.cpp
   src/ui/AppActions.h
   src/ui/AppActions.cpp
+  src/ui/MacApplicationMenuWords.h
+  src/ui/MacApplicationMenuWords.cpp
   src/ui/ShortcutSettings.h
   src/ui/ShortcutSettings.cpp
   src/ui/UserListSorting.h
@@ -2046,6 +2125,8 @@ set(UI_SOURCES
   src/ui/WindowAlertInterface.h
   src/ui/E2EIdentityController.h
   src/ui/E2EIdentityController.cpp
+  src/ui/FirstKeyReviewController.h
+  src/ui/FirstKeyReviewController.cpp
   src/ui/ConsoleController.h
   src/ui/ConsoleController.cpp
   src/ui/ManualConnectController.h
@@ -2084,6 +2165,10 @@ set(UI_SOURCES
   src/ui/ChatArchiveImageProvider.cpp
   src/ui/AttachmentThumbnailMaker.h
   src/ui/AttachmentThumbnailMaker.cpp
+  src/ui/SafePictureReader.h
+  src/ui/SafePictureReader.cpp
+  src/ui/LocalPictureImageProvider.h
+  src/ui/LocalPictureImageProvider.cpp
   src/ui/BluetoothPhotoReducer.h
   src/ui/BluetoothPhotoReducer.cpp
   src/ui/PictureConverter.h
@@ -2103,6 +2188,8 @@ set(UI_SOURCES
   src/ui/UserAvatarImageProvider.cpp
   src/ui/UserListModel.h
   src/ui/UserListModel.cpp
+  src/ui/ShownPresence.h
+  src/ui/ShownPresence.cpp
   src/ui/UserCircleSectionModel.h
   src/ui/UserCircleSectionModel.cpp
   src/ui/ChatListModel.h
@@ -2243,6 +2330,8 @@ set(UI_SOURCES
   src/ui/LegacyPeersNotice.cpp
   src/ui/KeyringAbsentNotice.h
   src/ui/KeyringAbsentNotice.cpp
+  src/ui/FirewallNotice.h
+  src/ui/FirewallNotice.cpp
   src/ui/DataFolderPrivacyNotice.h
   src/ui/DataFolderPrivacyNotice.cpp
   src/ui/LegacyRcNotice.h
@@ -2287,6 +2376,10 @@ set(UI_SOURCES
   src/ui/AlwaysActiveSessionProbe.h
   src/ui/PresetSessionProbe.h
   src/ui/PresetSessionProbe.cpp
+  src/ui/InputIdleProbe.h
+  src/ui/NoInputIdleProbe.h
+  src/ui/IdleWatcher.h
+  src/ui/IdleWatcher.cpp
 )
 
 # Desktop only -- QSystemTrayIcon-backed, see the Widgets note above. Windows'
@@ -2302,8 +2395,15 @@ if(NOT ANDROID AND NOT IOS)
     src/ui/TrayMenu.cpp
     src/ui/WindowHider.h
     src/ui/WindowHider.cpp
+    src/ui/CloseAction.h
+    src/ui/CloseActionSetting.h
+    src/ui/CloseActionSetting.cpp
     src/ui/TrayHideNotice.h
     src/ui/TrayHideNotice.cpp
+    src/ui/TrayBadgeIcon.h
+    src/ui/TrayBadgeIcon.cpp
+    src/ui/AppBadge.h
+    src/ui/AppBadge.cpp
     src/ui/DataFolderHeldPrompt.h
     src/ui/DataFolderHeldPrompt.cpp
     src/ui/KeyWindow.h
@@ -2342,6 +2442,8 @@ if(WIN32)
     src/ui/WindowsStartOutput_win.cpp
     src/ui/WindowsForegroundProbe.h
     src/ui/WindowsForegroundProbe_win.cpp
+    src/ui/WindowsInputIdleProbe.h
+    src/ui/WindowsInputIdleProbe_win.cpp
     src/ui/WindowsWindowAlert.h
     src/ui/WindowsWindowAlert_win.cpp
     src/ui/WindowsQuietReader.h
@@ -2383,6 +2485,8 @@ if(BEEBEEP_LINUX_DESKTOP)
     src/ui/FreedesktopSessionProbe.cpp
     src/ui/GioSettingsReader.h
     src/ui/GioSettingsReader.cpp
+    src/ui/MutterInputIdleProbe.h
+    src/ui/MutterInputIdleProbe.cpp
   )
 endif()
 
@@ -2422,8 +2526,13 @@ if(APPLE AND NOT IOS)
   list(APPEND UI_SOURCES
     src/ui/MacSystemShare.h
     src/ui/MacSystemShare_mac.mm
+    src/ui/UserNotificationCenterInterface.h
+    src/ui/AppleUserNotificationCenter.h
+    src/ui/AppleUserNotificationCenter_apple.mm
+    src/ui/MacUserNotifier.h
+    src/ui/MacUserNotifier.cpp
   )
-  set_source_files_properties(src/ui/MacSystemShare_mac.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+  set_source_files_properties(src/ui/MacSystemShare_mac.mm src/ui/AppleUserNotificationCenter_apple.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
 endif()
 
 # Android: the foreground service a session that needs the microphone keeps,
@@ -2504,7 +2613,13 @@ set_source_files_properties(src/qml/components/NameListText.js
 set_source_files_properties(src/qml/components/NetworkColors.js
   PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE
 )
+set_source_files_properties(src/qml/components/PresenceText.js
+  PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE
+)
 set_source_files_properties(src/qml/components/IconSource.js
+  PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE
+)
+set_source_files_properties(src/qml/components/LocalPicture.js
   PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE
 )
 
@@ -2566,6 +2681,10 @@ qt_add_qml_module(beebeep
     src/qml/screens/ShortcutsScreen.qml
     src/qml/screens/ConsoleSettingsScreen.qml
     src/qml/screens/ShareModeScreen.qml
+    src/qml/screens/CloseActionScreen.qml
+    src/qml/screens/StatusShareScreen.qml
+    src/qml/screens/AwayAfterScreen.qml
+    src/qml/screens/BeepSoundScreen.qml
     src/qml/screens/AddCircleScreen.qml
     src/qml/screens/NetworksScreen.qml
     src/qml/screens/NetworkQuestionScreen.qml
@@ -2581,6 +2700,7 @@ qt_add_qml_module(beebeep
     src/qml/screens/ForwardScreen.qml
     src/qml/screens/LegacyImportScreen.qml
     src/qml/screens/ClockScreen.qml
+    src/qml/screens/FirstKeyReviewScreen.qml
     src/qml/screens/FileTransfersScreen.qml
     src/qml/screens/ArchiveListScreen.qml
     src/qml/screens/ArchiveViewerScreen.qml
@@ -2708,9 +2828,11 @@ qt_add_qml_module(beebeep
     src/qml/components/CodeBlock.qml
     src/qml/components/DateTimeFormat.js
     src/qml/components/NameListText.js
+    src/qml/components/PresenceText.js
     src/qml/components/ArchiveText.js
     src/qml/components/NetworkColors.js
     src/qml/components/IconSource.js
+    src/qml/components/LocalPicture.js
     src/qml/components/ArchiveCard.qml
     src/qml/components/BackupDialog.qml
     src/qml/components/BackupSheet.qml
@@ -2862,6 +2984,7 @@ if(NOT ANDROID AND NOT IOS)
     PREFIX "/sounds"
     BASE "${CMAKE_CURRENT_SOURCE_DIR}/assets/sounds"
     FILES "${CMAKE_CURRENT_SOURCE_DIR}/assets/sounds/beep.wav"
+          "${CMAKE_CURRENT_SOURCE_DIR}/assets/sounds/beep5.wav" # 5.x's quieter beep, a choice of its own
   )
 endif()
 
@@ -3068,8 +3191,12 @@ endif()
 # AppleSymbolRenderer_apple.mm: SF Symbols through NSImage (AppKit).
 if(APPLE AND NOT IOS)
   target_link_libraries(beebeep PRIVATE "-framework CoreGraphics" "-framework AppKit" "-framework ServiceManagement")
-  # StartAtLoginLaunchAgent: registers this property list, which must be in the bundle.
-  target_sources(beebeep PRIVATE src/ui/StartAtLoginLaunchAgent.h src/ui/StartAtLoginLaunchAgent.mm assets/macos/net.beebeep.beebeep.login.plist)
+  # AppleUserNotificationCenter_apple.mm: the system's notifications, its question, the Dock badge's permission.
+  target_link_libraries(beebeep PRIVATE "-framework UserNotifications")
+  # StartAtLoginMainApp: BeeBEEP as the login item; LoginLaunchDetector: the login's open event.
+  # The earlier builds' launch agent list stays in the bundle only so StartAtLoginMainApp can unregister it.
+  target_sources(beebeep PRIVATE src/ui/StartAtLoginMainApp.h src/ui/StartAtLoginMainApp_mac.mm src/ui/LoginLaunchDetector.h src/ui/LoginLaunchDetector_mac.mm
+    assets/macos/net.beebeep.beebeep.login.plist)
   set_source_files_properties(assets/macos/net.beebeep.beebeep.login.plist PROPERTIES MACOSX_PACKAGE_LOCATION "Library/LaunchAgents")
 endif()
 
@@ -3113,6 +3240,10 @@ if(WIN32)
     set(BEEBEEP_RC_NAME "${target}")
     configure_file("${CMAKE_CURRENT_SOURCE_DIR}/assets/windows/beebeep.rc.in" "${CMAKE_CURRENT_BINARY_DIR}/${target}.rc" @ONLY)
     target_sources(${target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/${target}.rc")
+    # **Deliberately the icon a dependency of the .rc**: Ninja records none for
+    # a file the .rc names, so a regenerated .ico rebuilt nothing and a reused
+    # build folder, a release's too, kept the old icon in the executable.
+    set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/${target}.rc" TARGET_DIRECTORY ${target} PROPERTIES OBJECT_DEPENDS "${BEEBEEP_RC_ICON}")
   endfunction()
 
   # Each executable's application manifest (assets/windows/beebeep.manifest.in):

@@ -147,6 +147,8 @@ public:
    * @return The bound port, or 0 if not currently active.
    */
   [[nodiscard]] inline quint16 boundPort() const;
+  /** @brief The port it was started on (0 before): what it listens on and sends from, whatever the bind gave. */
+  [[nodiscard]] inline quint16 discoveryPort() const noexcept;
 
   /**
    * @brief Reports whether the IPv4 multicast group was actually joined -- distinct from isActive(), see the class comment on why a join failure doesn't prevent the socket itself from binding.
@@ -170,13 +172,11 @@ public:
   [[nodiscard]] inline bool hasJoinedGroupV6() const;
 
   /**
-   * @brief Writes datagram to the IPv4 group (if bound) and to the IPv6 group on every joined interface.
-   * @param datagram The framed discovery datagram without circles: what an interface where circles do not count hears.
-   * @param with_circles The variant for an interface where circles_count_on() says circles count; empty: datagram everywhere, as one IPv4 write.
-   * @param circles_count_on Whether circles count on a local interface index (CircleNetworkRule::countsOnInterface()).
+   * @brief Writes, out through each interface, the datagram datagram_for() gives it: to the IPv4 group (if bound) and to the IPv6 group on every joined interface.
+   * @param datagram_for The framed datagram for a local interface index; empty: nothing written there.
    * @return False if neither socket is bound.
    */
-  bool writeDatagram( const QByteArray& datagram, const QByteArray& with_circles = QByteArray(), const std::function<bool( int )>& circles_count_on = {} );
+  bool writeDatagram( const std::function<QByteArray( int interface_index )>& datagram_for );
 
   /**
    * @brief Writes datagram to one address and port, on the socket of its family.
@@ -248,6 +248,7 @@ private:
 // Inline Functions
 inline bool NetworkMulticaster::isActive() const { return m_socket.state() == QAbstractSocket::BoundState; }
 inline quint16 NetworkMulticaster::boundPort() const { return isActive() ? m_socket.localPort() : 0; }
+inline quint16 NetworkMulticaster::discoveryPort() const noexcept { return m_multicastPort; }
 inline bool NetworkMulticaster::hasJoinedGroup() const { return m_joinedGroup; }
 inline bool NetworkMulticaster::isActiveV6() const { return m_socketV6.state() == QAbstractSocket::BoundState; }
 inline quint16 NetworkMulticaster::boundPortV6() const { return isActiveV6() ? m_socketV6.localPort() : 0; }

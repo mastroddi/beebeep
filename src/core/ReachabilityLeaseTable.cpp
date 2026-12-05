@@ -51,9 +51,9 @@ ReachabilityLeaseTable::Dropped ReachabilityLeaseTable::dropBroadcastClaims( Pre
     if( !dropped )
       continue;
 
-    // Bounded: of the pairs a uuid with no pin collected, one with nothing
-    // left to claim goes -- all but the last, whose counter still stops a
-    // replay (the network thread keeps its own for T anyway).
+    // Bounded: of the ids a uuid was heard under, one with nothing left to
+    // claim goes -- all but the last, whose counter still stops a replay
+    // (the network thread keeps its own for T anyway).
     while( entry->pairs.size() > 1 )
     {
       const auto empty_pair = std::ranges::find_if( entry->pairs, []( const Pair& pair ) { return !pair.broadcastClaim.has_value(); } );
@@ -74,49 +74,35 @@ ReachabilityLeaseTable::Dropped ReachabilityLeaseTable::dropBroadcastClaims( Pre
   return dropped;
 }
 
-ReachabilityLeaseTable::Noted ReachabilityLeaseTable::noteAnnounce( const HeardAnnounce& heard, bool is_known, bool keys_pinned, const AnnounceConfig& config, qint64 now_msecs )
+ReachabilityLeaseTable::Noted ReachabilityLeaseTable::noteAnnounce( const QUuid& uuid, const HeardAnnounce& heard, bool is_known, const AnnounceConfig& config,
+                                                                    qint64 now_msecs )
 {
   const AnnouncePayload& announce = heard.announce;
-  const QByteArray& signing_key = announce.signingPublicKey();
+  const QByteArray& id = announce.id();
 
   // The counter first, before anything moves: a repeat or a replay changes nothing.
-  const auto known_entry = m_entries.constFind( announce.uuid() );
+  const auto known_entry = m_entries.constFind( uuid );
   if( known_entry != m_entries.cend() )
   {
-    const auto known_pair = std::ranges::find( known_entry->pairs, signing_key, &Pair::signingKey );
+    const auto known_pair = std::ranges::find( known_entry->pairs, id, &Pair::id );
     if( known_pair != known_entry->pairs.cend() && announce.counter() <= known_pair->lastCounter )
       return Noted::Stale;
   }
 
-  Entry& entry = m_entries[ announce.uuid() ];
-  // The pin's own Announce only adds or renews a claim, so dropping the
-  // other pairs here never takes the uuid's last claim with it.
-  if( keys_pinned )
-    entry.pairs.removeIf( [ &signing_key ]( const Pair& pair ) { return pair.signingKey != signing_key; } );
-
-  auto pair = std::ranges::find( entry.pairs, signing_key, &Pair::signingKey );
+  Entry& entry = m_entries[ uuid ];
+  auto pair = std::ranges::find( entry.pairs, id, &Pair::id );
   if( pair == entry.pairs.end() )
   {
-    entry.pairs.append( Pair{ signing_key, 0, {} } );
+    entry.pairs.append( Pair{ id, 0, {} } );
     pair = std::prev( entry.pairs.end() );
   }
   pair->lastCounter = announce.counter();
-
   entry.isKnown = entry.isKnown || is_known;
-  // The versions only from the pin's own Announce: an unpinned pair's are
-  // anybody's word, and Core asks for an announced change only on pinned
-  // keys.
-  if( is_known && keys_pinned )
-  {
-    entry.profileVersion = announce.profileVersion();
-    entry.avatarVersion = announce.avatarVersion();
-    entry.hasVersions = true;
-  }
 
-  // **One claim per pair, where its last Announce was heard**: the sender
-  // puts one datagram with one counter on each of its interfaces, and the
-  // network thread passes on only the first copy (the others are stale), so
-  // a second interface is never heard as such -- REACHABILITY 4.1.
+  // **One claim per id, where its last Announce was heard**: the sender puts
+  // an id of its own on each network, so a peer on two of ours holds two
+  // claims, one per network; its old id's claim ends by itself after a
+  // rotation.
   LeaseClaim claim;
   claim.source = LeaseClaim::Source::Broadcast;
   claim.address = heard.address;
@@ -127,23 +113,23 @@ ReachabilityLeaseTable::Noted ReachabilityLeaseTable::noteAnnounce( const HeardA
   return Noted::Accepted;
 }
 
-ReachabilityLeaseTable::Noted ReachabilityLeaseTable::noteOutOfSight( const AnnouncePayload& announce, bool* gone )
+ReachabilityLeaseTable::Noted ReachabilityLeaseTable::noteOutOfSight( const QUuid& uuid, const QByteArray& id, quint64 counter, bool* gone )
 {
   if( gone != nullptr )
     *gone = false;
-  const auto entry = m_entries.find( announce.uuid() );
+  const auto entry = m_entries.find( uuid );
   if( entry == m_entries.end() )
     return Noted::Accepted;
-  const auto pair = std::ranges::find( entry->pairs, announce.signingPublicKey(), &Pair::signingKey );
+  const auto pair = std::ranges::find( entry->pairs, id, &Pair::id );
   if( pair == entry->pairs.end() )
     return Noted::Accepted;
-  if( announce.counter() <= pair->lastCounter )
+  if( counter <= pair->lastCounter )
     return Noted::Stale;
 
   const bool had_claims = entry->hasClaims();
-  pair->lastCounter = announce.counter();
+  pair->lastCounter = counter;
   pair->broadcastClaim.reset();
-  const bool lost_last_claim = settle( announce.uuid(), had_claims );
+  const bool lost_last_claim = settle( uuid, had_claims );
   if( gone != nullptr )
     *gone = lost_last_claim;
   return Noted::Accepted;
@@ -162,19 +148,13 @@ int ReachabilityLeaseTable::stretchPercentFor( const HeardAnnounce& heard, const
   return is_wired ? 100 : config.leaseWirelessStretchPercent;
 }
 
-bool ReachabilityLeaseTable::hasPair( const QUuid& uuid, const QByteArray& signing_key ) const
-{
-  const auto entry = m_entries.constFind( uuid );
-  return entry != m_entries.cend() && std::ranges::find( entry->pairs, signing_key, &Pair::signingKey ) != entry->pairs.cend();
-}
-
-bool ReachabilityLeaseTable::noteBye( const QUuid& uuid, const QByteArray& signing_key, quint64 counter )
+bool ReachabilityLeaseTable::noteBye( const QUuid& uuid, const QByteArray& id, quint64 counter )
 {
   const auto entry = m_entries.find( uuid );
   if( entry == m_entries.end() )
     return false;
 
-  const auto pair = std::ranges::find( entry->pairs, signing_key, &Pair::signingKey );
+  const auto pair = std::ranges::find( entry->pairs, id, &Pair::id );
   if( pair == entry->pairs.end() || counter <= pair->lastCounter )
     return false;
 
@@ -343,22 +323,18 @@ bool ReachabilityLeaseTable::hasMeshClaim( const QUuid& uuid ) const
   return entry != m_entries.cend() && entry->meshClaim.has_value();
 }
 
-bool ReachabilityLeaseTable::hasBroadcastClaimUnder( const QUuid& uuid, const QByteArray& signing_key ) const
+std::optional<LeaseClaim> ReachabilityLeaseTable::latestBroadcastClaim( const QUuid& uuid ) const
 {
+  std::optional<LeaseClaim> latest;
   const auto entry = m_entries.constFind( uuid );
   if( entry == m_entries.cend() )
-    return false;
-  const auto pair = std::ranges::find( entry->pairs, signing_key, &Pair::signingKey );
-  return pair != entry->pairs.cend() && pair->broadcastClaim.has_value();
-}
-
-std::optional<LeaseClaim> ReachabilityLeaseTable::broadcastClaimUnder( const QUuid& uuid, const QByteArray& signing_key ) const
-{
-  const auto entry = m_entries.constFind( uuid );
-  if( entry == m_entries.cend() )
-    return std::nullopt;
-  const auto pair = std::ranges::find( entry->pairs, signing_key, &Pair::signingKey );
-  return pair != entry->pairs.cend() ? pair->broadcastClaim : std::nullopt;
+    return latest;
+  for( const Pair& pair : entry->pairs )
+  {
+    if( pair.broadcastClaim.has_value() && ( !latest.has_value() || pair.broadcastClaim->expiresAtMsecs > latest->expiresAtMsecs ) )
+      latest = pair.broadcastClaim;
+  }
+  return latest;
 }
 
 QList<QUuid> ReachabilityLeaseTable::uuidsHeardAt( const NetworkAddress& address ) const
@@ -374,36 +350,6 @@ QList<QUuid> ReachabilityLeaseTable::uuidsHeardAt( const NetworkAddress& address
       heard_there.append( entry.key() );
   }
   return heard_there;
-}
-
-quint64 ReachabilityLeaseTable::lastCounter( const QUuid& uuid ) const
-{
-  quint64 highest = 0;
-  const auto entry = m_entries.constFind( uuid );
-  if( entry != m_entries.cend() )
-  {
-    for( const Pair& pair : entry->pairs )
-      highest = std::max( highest, pair.lastCounter );
-  }
-  return highest;
-}
-
-bool ReachabilityLeaseTable::hasAnnouncedVersions( const QUuid& uuid ) const
-{
-  const auto entry = m_entries.constFind( uuid );
-  return entry != m_entries.cend() && entry->hasVersions;
-}
-
-QDateTime ReachabilityLeaseTable::announcedProfileVersion( const QUuid& uuid ) const
-{
-  const auto entry = m_entries.constFind( uuid );
-  return entry != m_entries.cend() ? entry->profileVersion : QDateTime();
-}
-
-QDateTime ReachabilityLeaseTable::announcedAvatarVersion( const QUuid& uuid ) const
-{
-  const auto entry = m_entries.constFind( uuid );
-  return entry != m_entries.cend() ? entry->avatarVersion : QDateTime();
 }
 
 QList<QUuid> ReachabilityLeaseTable::uuids() const

@@ -72,8 +72,13 @@ constexpr ParameterBinding c_bindings[] = {
   { "announceUnreachedAnswerSecs",       &AnnounceConfig::unreachedAnswerSecs,       0 },
   { "announceUnreachedAnswerMaxSecs",    &AnnounceConfig::unreachedAnswerMaxSecs,    1 },
   { "announceMaxNewPeerVerifiesPerTick", &AnnounceConfig::maxNewPeerVerifiesPerTick, 1 },
+  { "announceAnswersPerSource",          &AnnounceConfig::answersPerSource,          1 },
+  { "announceAnswerSourceWindowSecs",    &AnnounceConfig::answerSourceWindowSecs,    1 },
+  { "announceAnswersPendingMax",         &AnnounceConfig::answersPendingMax,         1 },
+  { "announceAnswerSourcesMax",          &AnnounceConfig::answerSourcesMax,          1 },
   { "announceValidityMinSecs",           &AnnounceConfig::validityMinSecs,           1 },
   { "announceValidityMaxSecs",           &AnnounceConfig::validityMaxSecs,           1 },
+  { "announceIdPeriodSecs",              &AnnounceConfig::idPeriodSecs,              1 },
   { "announceUnicastBurst",              &AnnounceConfig::unicastBurst,              1 },
   { "announceUnicastPerSecond",          &AnnounceConfig::unicastPerSecond,          1 },
   // Zero is a meaning: the runs of a start open at once.
@@ -88,6 +93,8 @@ constexpr ParameterBinding c_bindings[] = {
   { "announceSearchFarNetworks",         &AnnounceConfig::searchFarNetworks,         1 },
   // Zero is a meaning: the run is said finished as its last address leaves.
   { "announceOwnSubnetRunAnswerWaitMsecs", &AnnounceConfig::ownSubnetRunAnswerWaitMsecs, 0 },
+  // Zero is a meaning: the old datagram is never repeated.
+  { "legacyBeepPeriodSecs",              &AnnounceConfig::legacyBeepPeriodSecs,      0 },
   // Below 100 a claim would live less than the T it was clamped to.
   { "leaseWirelessStretchPercent",       &AnnounceConfig::leaseWirelessStretchPercent, 100 },
   { "bonjourRetryFirstMsecs",            &AnnounceConfig::bonjourRetryFirstMsecs,    1 },
@@ -216,6 +223,26 @@ void clampAndWarn( AnnounceConfig& announce_config )
     qCWarning( lcCore ) << "AnnounceConfigStore: parameter announceUnreachedAnswerMaxSecs was" << announce_config.unreachedAnswerMaxSecs
                         << "-- raised to announceUnreachedAnswerSecs," << announce_config.unreachedAnswerSecs;
     announce_config.unreachedAnswerMaxSecs = announce_config.unreachedAnswerSecs;
+  }
+
+  // An id outlives every claim made under the one before it.
+  if( announce_config.idPeriodSecs < announce_config.validityMaxSecs )
+  {
+    qCWarning( lcCore ) << "AnnounceConfigStore: parameter announceIdPeriodSecs was" << announce_config.idPeriodSecs
+                        << "-- raised to announceValidityMaxSecs," << announce_config.validityMaxSecs;
+    announce_config.idPeriodSecs = announce_config.validityMaxSecs;
+  }
+
+  // A 5.x answers each one with a dial: never more often than every 10 s, never rarer than hourly.
+  if( announce_config.legacyBeepPeriodSecs > 0 )
+  {
+    const int bounded = std::clamp( announce_config.legacyBeepPeriodSecs, 10, 3600 );
+    if( bounded != announce_config.legacyBeepPeriodSecs )
+    {
+      qCWarning( lcCore ) << "AnnounceConfigStore: parameter legacyBeepPeriodSecs was" << announce_config.legacyBeepPeriodSecs << "-- set to" << bounded
+                          << ", inside 10 to 3600";
+      announce_config.legacyBeepPeriodSecs = bounded;
+    }
   }
 
   if( announce_config.renewalJitterMinPercent > 100 )

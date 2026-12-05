@@ -55,7 +55,31 @@
  *    one: the public one decides what the person sees).
  * 5. An administrator's policy over the local rules turns every verdict
  *    but Open into Policy: the rules read here may not be the ones
- *    applied, so nothing certain can be said.
+ *    applied, so nothing certain can be said. **Except the person's own
+ *    "Block all incoming connections"**: Windows reports it as inbound
+ *    blocked by policy too, but a block no group policy set
+ *    (ProfileFacts::blockAllByPolicy false) is Blocked, reason
+ *    BlockAllInbound -- the person can turn it off.
+ *
+ * **The why beside the verdict** (judgeWithReason()): which of rule 3's
+ * cases made a Blocked -- the worst profile's, the first of them -- so
+ * the person is told the one thing that helps: "Block all incoming
+ * connections" is untouched by any row in "Allowed apps"; a disabled rule
+ * or one for another profile needs that row's tick, not a new one.
+ *
+ * **Uncertain, never softer**: the verdict's word stays Blocked, and
+ * isCertain says "may be blocking" in two cases. (a) Every profile that
+ * blocks is one none of our networks is on (facts.lanProfiles, when
+ * known): a VPN or a virtual adapter on Public while the LAN is Private --
+ * the peers on the LAN are let in. (b) Every profile that blocks does so
+ * for want of a rule of ours (no rule, a disabled one, one for another
+ * profile), and an allow rule for every program covers both our
+ * protocols there: it lets us in unless a condition it carries and the
+ * probe does not read (remote addresses, interface kinds) leaves our
+ * peers out. **Deliberately not Allowed**: such a rule is written by an
+ * administrator for reasons of their own, often for one subnet only. An
+ * explicit block (a block rule, "block all inbound") is always certain:
+ * a block wins over every allow.
  *
  * **Why "no rule while we listen" is Blocked**: Windows writes a pair of
  * block rules for a program the moment it first listens, and turns them
@@ -82,6 +106,35 @@ public:
     NumVerdicts
   };
 
+  /**
+   * @enum Reason
+   * @brief Why the verdict is Blocked; None for every other verdict. Explicit values: the console and the UI name them.
+   */
+  enum class Reason
+  {
+    None = 0,
+    BlockAllInbound = 1,  /**< "Block all incoming connections" on a current profile: no rule helps. */
+    BlockRule = 2,        /**< An enabled block rule for our program or our ports: the prompt refused or cancelled, or a security program's. */
+    NoRule = 3,           /**< No rule names us while we listen: the installer's rule missing, a copy started from elsewhere, or no prompt shown. */
+    RuleDisabled = 4,     /**< Rules name us but none is enabled: the row is in "Allowed apps", unticked. */
+    RuleOtherProfile = 5, /**< An enabled allow rule names us, but not for the current profile: the row's other column. */
+    OneProtocolOnly = 6,  /**< Allowed for TCP or UDP only: discovery or chat is left out. */
+    NumReasons
+  };
+
+  /**
+   * @struct Judgement
+   * @brief A verdict with its why and how sure it is.
+   */
+  struct Judgement
+  {
+    Verdict verdict{ Verdict::Unknown };
+    Reason reason{ Reason::None };
+    bool isCertain{ true }; /**< False: "may be blocking" -- see the class's description. */
+
+    bool operator==( const Judgement& ) const = default;
+  };
+
   SmartFirewallJudge() = delete;
 
   /**
@@ -93,8 +146,14 @@ public:
    */
   [[nodiscard]] static Verdict judge( const FirewallFacts& facts, quint16 tcp_port, quint16 udp_port, bool is_listening );
 
+  /** @brief judge()'s verdict with its why and how sure it is; same parameters. */
+  [[nodiscard]] static Judgement judgeWithReason( const FirewallFacts& facts, quint16 tcp_port, quint16 udp_port, bool is_listening );
+
   /** @brief The verdict's name for the console and the logs: an empty string for Unknown. */
   [[nodiscard]] static QString verdictName( Verdict verdict );
+
+  /** @brief The reason's name for the console, the logs and the UI ("blockAll", "noRule", ...): an empty string for None. */
+  [[nodiscard]] static QString reasonName( Reason reason );
 
   /**
    * @brief True when a rule's local port list covers this port.

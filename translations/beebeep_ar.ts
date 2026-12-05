@@ -8,11 +8,6 @@
         <source>Add a circle</source>
         <translation>إضافة دائرة</translation>
     </message>
-    <message>
-        <location filename="../src/qml/screens/AddCircleScreen.qml" line="97"/>
-        <source>On this network</source>
-        <translation>على هذه الشبكة</translation>
-    </message>
     <message numerus="yes">
         <location filename="../src/qml/screens/AddCircleScreen.qml" line="111"/>
         <source>%n person(s)</source>
@@ -26,9 +21,14 @@
         </translation>
     </message>
     <message>
+        <location filename="../src/qml/screens/AddCircleScreen.qml" line="97"/>
+        <source>Among people you&apos;re connected with</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/qml/screens/AddCircleScreen.qml" line="123"/>
-        <source>No other circle heard on this network yet.</source>
-        <translation>لم تُسمَع أي دائرة أخرى على هذه الشبكة بعد.</translation>
+        <source>None of the people you&apos;re connected with has another circle yet.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/qml/screens/AddCircleScreen.qml" line="130"/>
@@ -150,18 +150,18 @@
 <context>
     <name>AlbumScreen</name>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="102"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="117"/>
         <source>You</source>
         <translation>أنت</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="149"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="171"/>
         <source>Video %1</source>
         <extracomment>One video of an album, read by a screen reader; %1 is its file name.</extracomment>
         <translation>فيديو %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="151"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="173"/>
         <source>Picture: %1</source>
         <extracomment>One photo of an album, read by a screen reader; %1 is its file name.</extracomment>
         <translation>صورة: %1</translation>
@@ -345,9 +345,31 @@
     </message>
 </context>
 <context>
+    <name>AppBadge</name>
+    <message numerus="yes">
+        <location filename="../src/ui/AppBadge.cpp" line="67"/>
+        <source>%n unread message(s)</source>
+        <comment>the tray icon&apos;s tooltip</comment>
+        <translation type="unfinished">
+            <numerusform>لا رسائل غير مقروءة</numerusform>
+            <numerusform>رسالة واحدة غير مقروءة</numerusform>
+            <numerusform>رسالتان غير مقروءتان</numerusform>
+            <numerusform>%n رسائل غير مقروءة</numerusform>
+            <numerusform>%n رسالة غير مقروءة</numerusform>
+            <numerusform>%n رسالة غير مقروءة</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppBadge.cpp" line="69"/>
+        <source>A notice from BeeBEEP is waiting</source>
+        <comment>the tray icon&apos;s tooltip: a notice about BeeBEEP itself (another device uses the profile) was shown and is still open</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AppController</name>
     <message numerus="yes">
-        <location filename="../src/ui/AppController.cpp" line="156"/>
+        <location filename="../src/ui/AppController.cpp" line="159"/>
         <source>%n contact(s) not seen for %1 days were removed</source>
         <extracomment>%1 is the number of days, always a large number.</extracomment>
         <translation>
@@ -360,129 +382,129 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="366"/>
+        <location filename="../src/ui/AppController.cpp" line="369"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, Apps, BeeBEEP, Permissions, Location</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language. Android 9 to 11, where Bluetooth search needs the location permission.</extracomment>
         <translation>قد لا يستخدم BeeBEEP Bluetooth: اسمح بذلك في الإعدادات، التطبيقات، BeeBEEP، الأذونات، الموقع</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="369"/>
+        <location filename="../src/ui/AppController.cpp" line="372"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, Apps, BeeBEEP, Permissions, Nearby devices</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>قد لا يستخدم BeeBEEP Bluetooth: اسمح بذلك في الإعدادات، التطبيقات، BeeBEEP، الأذونات، الأجهزة القريبة</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="372"/>
+        <location filename="../src/ui/AppController.cpp" line="375"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, BeeBEEP, Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>قد لا يستخدم BeeBEEP Bluetooth: اسمح بذلك في الإعدادات، BeeBEEP، Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="375"/>
+        <location filename="../src/ui/AppController.cpp" line="378"/>
         <source>BeeBEEP may not use Bluetooth: allow it in System Settings, Privacy &amp; Security, Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>قد لا يستخدم BeeBEEP Bluetooth: اسمح بذلك في إعدادات النظام، الخصوصية والأمن، Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="378"/>
+        <location filename="../src/ui/AppController.cpp" line="381"/>
         <source>BeeBEEP may not use Bluetooth: allow it in the system&apos;s settings</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>قد لا يستخدم BeeBEEP Bluetooth: اسمح بذلك في إعدادات النظام</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="395"/>
+        <location filename="../src/ui/AppController.cpp" line="398"/>
         <source>Bluetooth is off: turn it on and search again</source>
         <translation>Bluetooth متوقف: شغّله ثم ابحث مرة أخرى</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="397"/>
+        <location filename="../src/ui/AppController.cpp" line="400"/>
         <source>This device has no Bluetooth BeeBEEP can search with</source>
         <translation>لا يوجد في هذا الجهاز Bluetooth يمكن لـ BeeBEEP البحث به</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="399"/>
+        <location filename="../src/ui/AppController.cpp" line="402"/>
         <source>This device searches with Bluetooth only while Location is on: turn it on and search again</source>
         <translation>يبحث هذا الجهاز عبر Bluetooth فقط عندما يكون الموقع قيد التشغيل: شغّله ثم ابحث مرة أخرى</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="403"/>
+        <location filename="../src/ui/AppController.cpp" line="406"/>
         <source>Bluetooth did not start: search again, or turn Bluetooth off and on</source>
         <translation>لم يبدأ Bluetooth: ابحث مرة أخرى، أو أوقف Bluetooth ثم شغّله</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="440"/>
-        <location filename="../src/ui/AppController.cpp" line="457"/>
+        <location filename="../src/ui/AppController.cpp" line="443"/>
+        <location filename="../src/ui/AppController.cpp" line="460"/>
         <source>Bluetooth not allowed: nearby users cannot be found</source>
         <translation>Bluetooth غير مسموح: لا يمكن العثور على المستخدمين القريبين</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="387"/>
+        <location filename="../src/ui/AppController.cpp" line="390"/>
         <source>Bluetooth is not used: the encryption library failed while applying the network password. Restart BeeBEEP.</source>
         <translation>لا يُستخدم Bluetooth: فشلت مكتبة التشفير أثناء تطبيق كلمة مرور الشبكة. أعد تشغيل BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="389"/>
+        <location filename="../src/ui/AppController.cpp" line="392"/>
         <source>Bluetooth is not used yet: there is not enough free memory to apply the network password.</source>
         <translation>لا يُستخدم Bluetooth بعد: لا توجد ذاكرة حرة كافية لتطبيق كلمة مرور الشبكة.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="391"/>
+        <location filename="../src/ui/AppController.cpp" line="394"/>
         <source>Bluetooth is not used: BeeBEEP could not read the network password from the keyring.</source>
         <translation>لا يُستخدم Bluetooth: تعذّر على BeeBEEP قراءة كلمة مرور الشبكة من سلسلة المفاتيح.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="393"/>
+        <location filename="../src/ui/AppController.cpp" line="396"/>
         <source>Bluetooth is not used: the network password is not stored on this device.</source>
         <translation>لا يُستخدم Bluetooth: كلمة مرور الشبكة غير محفوظة على هذا الجهاز.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="444"/>
+        <location filename="../src/ui/AppController.cpp" line="447"/>
         <source>Bluetooth is not used: the encryption library failed while applying the network password</source>
         <translation>لا يُستخدم Bluetooth: فشلت مكتبة التشفير أثناء تطبيق كلمة مرور الشبكة</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="446"/>
+        <location filename="../src/ui/AppController.cpp" line="449"/>
         <source>Bluetooth is not used yet: there is not enough free memory to apply the network password</source>
         <translation>لا يُستخدم Bluetooth بعد: لا توجد ذاكرة حرة كافية لتطبيق كلمة مرور الشبكة</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="448"/>
+        <location filename="../src/ui/AppController.cpp" line="451"/>
         <source>Bluetooth is not used: BeeBEEP could not read the network password from the keyring</source>
         <translation>لا يُستخدم Bluetooth: تعذّر على BeeBEEP قراءة كلمة مرور الشبكة من سلسلة المفاتيح</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="450"/>
+        <location filename="../src/ui/AppController.cpp" line="453"/>
         <source>Bluetooth is not used: the network password is not stored on this device</source>
         <translation>لا يُستخدم Bluetooth: كلمة مرور الشبكة غير محفوظة على هذا الجهاز</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="452"/>
+        <location filename="../src/ui/AppController.cpp" line="455"/>
         <source>Bluetooth is off: nearby users cannot be found</source>
         <translation>Bluetooth متوقف: لا يمكن العثور على المستخدمين القريبين</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="455"/>
+        <location filename="../src/ui/AppController.cpp" line="458"/>
         <source>Location is off: nearby users cannot be found over Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>الموقع متوقف: لا يمكن العثور على المستخدمين القريبين عبر Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="459"/>
+        <location filename="../src/ui/AppController.cpp" line="462"/>
         <source>Bluetooth did not start: nearby users cannot be found</source>
         <translation>لم يبدأ Bluetooth: لا يمكن العثور على المستخدمين القريبين</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="762"/>
+        <location filename="../src/ui/AppController.cpp" line="818"/>
         <source>The name can&apos;t be empty.</source>
         <translation>لا يمكن أن يكون الاسم فارغًا.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="764"/>
+        <location filename="../src/ui/AppController.cpp" line="820"/>
         <source>The name must start with a letter or a digit.</source>
         <translation>يجب أن يبدأ الاسم بحرف أو رقم.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/AppController.cpp" line="766"/>
+        <location filename="../src/ui/AppController.cpp" line="822"/>
         <source>The name can be at most %n characters long.</source>
         <translation>
             <numerusform>يمكن ألا يزيد الاسم عن %n أحرف.</numerusform>
@@ -494,12 +516,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="768"/>
+        <location filename="../src/ui/AppController.cpp" line="824"/>
         <source>The name is too long: use fewer emoji or special characters.</source>
         <translation>الاسم طويل جدًا: استخدم رموزًا تعبيرية أو أحرفًا خاصة أقل.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="1197"/>
+        <location filename="../src/ui/AppController.cpp" line="1258"/>
         <source>Received files cannot be saved in the computer&apos;s startup folder.</source>
         <translation>لا يمكن حفظ الملفات المستلمة في مجلد بدء التشغيل في الكمبيوتر.</translation>
     </message>
@@ -507,33 +529,33 @@
 <context>
     <name>AppMenuBar</name>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="73"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="74"/>
         <source>%1 with…</source>
         <extracomment>The menu bar&apos;s Apps menu: invite people to a game; %1 is the game (&quot;BeeChess&quot;).</extracomment>
         <translation>%1 مع…</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="114"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="115"/>
         <source>&amp;File</source>
         <translation>&amp;ملف</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="132"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="133"/>
         <source>&amp;Edit</source>
         <translation>&amp;تحرير</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="142"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="143"/>
         <source>&amp;Apps</source>
         <translation>&amp;التطبيقات</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="169"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="170"/>
         <source>Help</source>
         <translation>مساعدة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="169"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="170"/>
         <source>?</source>
         <translation>؟</translation>
     </message>
@@ -573,7 +595,7 @@
     </message>
     <message>
         <location filename="../src/qml/screens/AppsScreen.qml" line="152"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="387"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="388"/>
         <source>In progress</source>
         <translation>قيد التنفيذ</translation>
     </message>
@@ -663,49 +685,49 @@
         <translation>أوقفه المسؤول.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="373"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="374"/>
         <source>Emoji and sticker packs to install</source>
         <translation>حزم الرموز التعبيرية والملصقات للتثبيت</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="374"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="375"/>
         <source>Mini Apps, emoji and sticker packs to install</source>
         <translation>Mini Apps وحزم الرموز التعبيرية والملصقات للتثبيت</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="471"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="472"/>
         <source>Start now</source>
         <translation>ابدأ الآن</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="481"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="482"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>فتح</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="491"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="492"/>
         <source>Resume</source>
         <translation>استئناف</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="502"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="503"/>
         <source>End</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>إنهاء</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="523"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="524"/>
         <source>Tools</source>
         <translation>الأدوات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="529"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="530"/>
         <source>File transfers</source>
         <translation>نقل الملفات</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="530"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="531"/>
         <source>%n in progress</source>
         <translation>
             <numerusform>لا شيء قيد التنفيذ</numerusform>
@@ -717,12 +739,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="550"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="551"/>
         <source>Preset messages</source>
         <translation>الرسائل الجاهزة</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="551"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="552"/>
         <source>%n preset message(s)</source>
         <translation>
             <numerusform>لا رسائل جاهزة</numerusform>
@@ -734,44 +756,44 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="564"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="565"/>
         <source>Import from BeeBEEP 5.x</source>
         <translation>استيراد من BeeBEEP 5.x</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="594"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="595"/>
         <source>Mini Apps</source>
         <translation>Mini Apps</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="605"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="606"/>
         <source>No Mini Apps installed.</source>
         <translation>لا توجد Mini Apps مثبّتة.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="636"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="637"/>
         <source>Turned off</source>
         <extracomment>The Apps tab: the section of the Mini Apps the person turned off.</extracomment>
         <translation>متوقفة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="714"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="715"/>
         <source>Info</source>
         <translation>معلومات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="738"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="739"/>
         <source>Choose a Mini App</source>
         <translation>اختيار Mini App</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="739"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="740"/>
         <source>BeeBEEP Mini Apps (*.beebundle)</source>
         <translation>BeeBEEP Mini Apps (*.beebundle)</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/AppsScreen.qml" line="355"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="763"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="764"/>
         <source>Not installed</source>
         <translation>غير مثبّت</translation>
     </message>
@@ -788,12 +810,12 @@
         <translation>رموز تعبيرية وملصقات وأنماط للتثبيت</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="565"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="566"/>
         <source>Contacts, groups, profile and saved chats from an old installation.</source>
         <translation>جهات الاتصال والمجموعات والملف الشخصي والمحادثات المحفوظة من تثبيت قديم.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="667"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="668"/>
         <source>%n plugin(s) could not be loaded</source>
         <translation>
             <numerusform>كل الإضافات تعمل</numerusform>
@@ -805,29 +827,29 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="717"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="718"/>
         <source>Start</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>بدء</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="719"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="720"/>
         <source>Start with…</source>
         <translation>البدء مع…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="774"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="777"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="775"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="778"/>
         <source>End session</source>
         <translation>إنهاء الجلسة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="778"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="779"/>
         <source>End the session for everybody</source>
         <translation>إنهاء الجلسة للجميع</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="788"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="789"/>
         <source>End this session for everybody?</source>
         <translation>إنهاء هذه الجلسة للجميع؟</translation>
     </message>
@@ -1074,8 +1096,8 @@
     <message>
         <location filename="../src/qml/components/AttachmentGoneDialog.qml" line="54"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="95"/>
-        <location filename="../src/qml/Main.qml" line="322"/>
-        <location filename="../src/qml/Main.qml" line="350"/>
+        <location filename="../src/qml/Main.qml" line="334"/>
+        <location filename="../src/qml/Main.qml" line="362"/>
         <source>OK</source>
         <translation>حسنًا</translation>
     </message>
@@ -1224,6 +1246,19 @@
     </message>
 </context>
 <context>
+    <name>AwayAfterScreen</name>
+    <message>
+        <location filename="../src/qml/screens/AwayAfterScreen.qml" line="47"/>
+        <source>Away when not in use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AwayAfterScreen.qml" line="75"/>
+        <source>Your contacts see you as away when nobody has used this computer for a while, or while its screen is locked. Using it again ends it at once.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BackupController</name>
     <message>
         <location filename="../src/ui/BackupController.cpp" line="109"/>
@@ -1331,7 +1366,7 @@
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="71"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="94"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="114"/>
-        <location filename="../src/qml/Main.qml" line="348"/>
+        <location filename="../src/qml/Main.qml" line="360"/>
         <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="121"/>
         <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="180"/>
         <source>Restore from a backup file</source>
@@ -1489,6 +1524,86 @@
     </message>
 </context>
 <context>
+    <name>BeepSoundScreen</name>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="50"/>
+        <source>Sound of new messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="78"/>
+        <source>BeeBEEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="91"/>
+        <source>BeeBEEP 5.x</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="92"/>
+        <source>The quieter beep of the earlier BeeBEEP.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="104"/>
+        <source>A sound of your own…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="106"/>
+        <source>Tap to choose another WAV file. Choosing another sound deletes BeeBEEP&apos;s copy.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="107"/>
+        <source>A WAV file of up to 10 seconds. BeeBEEP keeps a copy of it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="117"/>
+        <source>The system&apos;s sound</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="119"/>
+        <source>Heard only with a notification shown, and follows the system&apos;s do not disturb.</source>
+        <extracomment>&apos;Do not disturb&apos; is the system&apos;s own mode (Windows Focus, macOS Focus): use the system&apos;s word.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="151"/>
+        <source>Play</source>
+        <extracomment>A button: hear the chosen sound now.</extracomment>
+        <translation type="unfinished">تشغيل</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="152"/>
+        <source>Listen to the sound of new messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="162"/>
+        <source>Choose a sound</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="163"/>
+        <source>Sounds (*.wav)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="168"/>
+        <source>BeeBEEP cannot use this file as a sound: choose a WAV file of up to 10 seconds.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="177"/>
+        <source>BeeBEEP could not keep a copy of this file. Check the free space and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BlockedBusinessesScreen</name>
     <message>
         <location filename="../src/qml/screens/BlockedBusinessesScreen.qml" line="50"/>
@@ -1582,157 +1697,157 @@
 <context>
     <name>CallSessionScreen</name>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="68"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="69"/>
         <source>Unknown</source>
         <translation>غير معروف</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="159"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="160"/>
         <source>Call ended</source>
         <translation>انتهت المكالمة</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="162"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="163"/>
         <source>%1 put the call on hold</source>
         <extracomment>%1 is the other person&apos;s name.</extracomment>
         <translation>وضع %1 المكالمة قيد الانتظار</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="164"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="165"/>
         <source>You put the call on hold</source>
         <translation>وضعت المكالمة قيد الانتظار</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="166"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="167"/>
         <source>The microphone stopped: now the system&apos;s default</source>
         <translation>توقف الميكروفون: يُستخدم الآن الافتراضي للنظام</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="168"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="169"/>
         <source>The speaker stopped: now the system&apos;s default</source>
         <translation>توقف مكبّر الصوت: يُستخدم الآن الافتراضي للنظام</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="171"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="172"/>
         <source>%1&apos;s microphone is off</source>
         <extracomment>%1 is the other person&apos;s name.</extracomment>
         <translation>ميكروفون %1 مكتوم</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="173"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="174"/>
         <source>Over the chat connection: the voice may lag</source>
         <translation>عبر اتصال المحادثة: قد يتأخر الصوت</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="176"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="177"/>
         <source>Reconnecting</source>
         <translation>جارٍ إعادة الاتصال</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="212"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="213"/>
         <source>Voice call with %1</source>
         <extracomment>The call&apos;s screen for a screen reader: %1 is the other person&apos;s name.</extracomment>
         <translation>مكالمة صوتية مع %1</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="233"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="234"/>
         <source>Microphone</source>
         <translation>الميكروفون</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="233"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="234"/>
         <source>Speaker</source>
         <translation>مكبّر الصوت</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="238"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="239"/>
         <source>System default</source>
         <translation>الافتراضي للنظام</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="248"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="249"/>
         <source>%1 (not connected)</source>
         <extracomment>A microphone or speaker chosen before and unplugged now; %1 is its name, as the system gave it.</extracomment>
         <translation>%1 (غير متصل)</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="294"/>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="342"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="295"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="343"/>
         <source>Audio devices</source>
         <extracomment>The call window&apos;s button that opens the choice of microphone and speaker.</extracomment>
         <translation>الأجهزة الصوتية</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="306"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="307"/>
         <source>Weak connection: hold to talk</source>
         <translation>الاتصال ضعيف: اضغط مطولًا للتحدث</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="307"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="308"/>
         <source>Connection back: talk freely</source>
         <translation>عاد الاتصال: تحدّث بحرية</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="402"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="403"/>
         <source>Close</source>
         <translation>إغلاق</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="471"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="472"/>
         <source>Connecting</source>
         <translation>جارٍ الاتصال</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="522"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="523"/>
         <source>Good connection</source>
         <translation>اتصال جيد</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="523"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="524"/>
         <source>Fair connection</source>
         <translation>اتصال متوسط</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="524"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="525"/>
         <source>Poor connection</source>
         <translation>اتصال ضعيف</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="604"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="592"/>
         <source>Walkie-talkie mode</source>
         <extracomment>The call window&apos;s switch: one person talks at a time, holding a button, as a walkie-talkie.</extracomment>
         <translation>وضع اللاسلكي (walkie-talkie)</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="640"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="628"/>
         <source>Talking…</source>
         <translation>جارٍ التحدث…</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="642"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="630"/>
         <source>%1 is talking</source>
         <extracomment>%1 is the other person&apos;s name: the button cannot be pressed until they let go.</extracomment>
         <translation>%1 يتحدث</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="643"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="631"/>
         <source>Hold to talk</source>
         <translation>اضغط مطولًا للتحدث</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="744"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="733"/>
         <source>Mute</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>كتم</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="760"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="749"/>
         <source>Hold</source>
         <extracomment>Puts the call on hold: neither side hears the other until it is taken back.</extracomment>
         <translation>تعليق</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="774"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="763"/>
         <source>Hang up</source>
         <translation>إنهاء المكالمة</translation>
     </message>
@@ -1972,7 +2087,7 @@
 <context>
     <name>ChatArchiveEntryModel</name>
     <message>
-        <location filename="../src/ui/ChatArchiveEntryModel.cpp" line="300"/>
+        <location filename="../src/ui/ChatArchiveEntryModel.cpp" line="301"/>
         <source>Exported from BeeBEEP. This file is not encrypted: anyone who can open it can read it.</source>
         <translation>مُصدَّر من BeeBEEP. هذا الملف غير مشفّر: يمكن لأي شخص يفتحه قراءته.</translation>
     </message>
@@ -1980,7 +2095,7 @@
 <context>
     <name>ChatListDelegate</name>
     <message numerus="yes">
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="82"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="85"/>
         <source>%n reachable people</source>
         <translation>
             <numerusform>لا أشخاص يمكن الوصول إليهم</numerusform>
@@ -1992,12 +2107,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="86"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="90"/>
         <source>You were mentioned.</source>
         <translation>تمت الإشارة إليك.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="87"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="91"/>
         <source>%n message(s) waiting to be sent.</source>
         <translation>
             <numerusform>لا رسائل بانتظار الإرسال.</numerusform>
@@ -2009,12 +2124,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="88"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="92"/>
         <source>Not delivered.</source>
         <translation>لم تُسلَّم.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="302"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="320"/>
         <source>Draft:</source>
         <translation>مسودة:</translation>
     </message>
@@ -2022,39 +2137,39 @@
 <context>
     <name>ChatListModel</name>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="255"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="258"/>
         <source>You are no longer an admin of this group: ask one of its admins to invite %1.</source>
         <translation>لم تعد مشرفًا في هذه المجموعة: اطلب من أحد مشرفيها دعوة %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="258"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="261"/>
         <source>The message is too long: at most %1 characters.</source>
         <translation>الرسالة طويلة جدًا: %1 حرفًا كحد أقصى.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="261"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="264"/>
         <source>Could not invite %1.</source>
         <translation>تعذّرت دعوة %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="477"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="480"/>
         <source>%1: %2</source>
         <comment>sender name, then their message preview</comment>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="528"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="531"/>
         <source>You reacted with %1</source>
         <translation>تفاعلت بـ %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="534"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="537"/>
         <source>%1 reacted with %2</source>
         <comment>reactor name, then their emoji</comment>
         <translation>تفاعل %1 بـ %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="536"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="539"/>
         <source>Reacted with %1</source>
         <translation>تم التفاعل بـ %1</translation>
     </message>
@@ -2062,29 +2177,29 @@
 <context>
     <name>ChatMessageListModel</name>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="919"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="922"/>
         <source>Deleted message</source>
         <translation>رسالة محذوفة</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1293"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1296"/>
         <source>all</source>
         <comment>the mention of everyone in a group</comment>
         <extracomment>What an Italian types after &quot;@&quot; to find the mention of the whole group (&quot;tutti&quot;): only matched while typing; the message always says &quot;@all&quot;.</extracomment>
         <translation>الجميع</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1583"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1586"/>
         <source>Final results</source>
         <translation>النتائج النهائية</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1600"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1603"/>
         <source>Did not vote</source>
         <translation>لم يصوّت</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3014"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3020"/>
         <source>%n photo(s)</source>
         <extracomment>How many photos an album holds: &quot;7 photos&quot;.</extracomment>
         <translation>
@@ -2097,7 +2212,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3016"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3022"/>
         <source>%n video(s)</source>
         <extracomment>How many videos an album holds: &quot;5 videos&quot;.</extracomment>
         <translation>
@@ -2110,78 +2225,100 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3019"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3025"/>
         <source>%1 and %2</source>
         <extracomment>An album with both kinds: &quot;6 photos and 1 video&quot;.</extracomment>
         <translation>%1 و%2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3567"/>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3583"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3578"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3594"/>
         <source>You</source>
         <translation>أنت</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3878"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3890"/>
         <source>Ringing...</source>
         <translation>جارٍ الرنين...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3880"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3892"/>
         <source>Connecting...</source>
         <translation>جارٍ الاتصال...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3882"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3894"/>
         <source>In progress</source>
         <translation>قيد التنفيذ</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3885"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3897"/>
         <source>Interrupted</source>
         <extracomment>A call badge: a call cut short when BeeBEEP stopped.</extracomment>
         <translation>انقطعت</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3887"/>
         <location filename="../src/ui/ChatMessageListModel.cpp" line="3900"/>
+        <source>Your microphone could not start</source>
+        <extracomment>A call badge: the call ended at once, this computer&apos;s microphone did not start (%1 the other person&apos;s, below).</extracomment>
+        <translation>تعذّر تشغيل الميكروفون لديك</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3900"/>
+        <source>%1&apos;s microphone could not start</source>
+        <translation>تعذّر تشغيل ميكروفون %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3902"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3918"/>
         <source>Ended</source>
         <translation>انتهت</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3889"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3904"/>
         <source>Declined</source>
         <translation>مرفوضة</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3889"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3904"/>
         <source>You declined</source>
         <translation>رفضتها</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3891"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3906"/>
         <source>Busy</source>
         <translation>مشغول</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3894"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3909"/>
         <source>%1 does not have %2</source>
         <extracomment>A call badge: %1 is who was called, %2 the plugin they lack.</extracomment>
         <translation>%1 ليس لديه %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3894"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3909"/>
         <source>Could not be answered here</source>
         <translation>تعذّر الرد هنا</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3896"/>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3898"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3912"/>
+        <source>%1 has no microphone</source>
+        <extracomment>A call badge: %1&apos;s computer has no microphone, so it answered by itself without ringing.</extracomment>
+        <translation>لا يوجد ميكروفون لدى %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3912"/>
+        <source>No microphone found</source>
+        <translation>لم يُعثر على ميكروفون</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3914"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3916"/>
         <source>Missed</source>
         <translation>فائتة</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3898"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3916"/>
         <source>No answer</source>
         <translation>لا رد</translation>
     </message>
@@ -2189,276 +2326,301 @@
 <context>
     <name>ChatMessagePreview</name>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="42"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="43"/>
         <source>Voice message</source>
         <translation>رسالة صوتية</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="52"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="53"/>
         <source>Sent a file</source>
         <translation>أرسل ملفًا</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="73"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="74"/>
         <source>Invitation to %1</source>
         <comment>%1 is the group&apos;s name</comment>
         <translation>دعوة إلى %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="87"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="88"/>
         <source>%1 added you to %2</source>
         <comment>%1 is the person who invited, %2 the group&apos;s name</comment>
         <translation>أضافك %1 إلى %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="88"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="89"/>
         <source>%1 added you to a group</source>
         <translation>أضافك %1 إلى مجموعة</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="90"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="124"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="91"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="125"/>
         <source>You accepted the invitation to %1</source>
         <translation>قبلت الدعوة إلى %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="91"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="125"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="92"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="126"/>
         <source>You accepted the invitation</source>
         <translation>قبلت الدعوة</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="92"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="126"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="93"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="127"/>
         <source>%1 accepted the invitation to %2</source>
         <translation>قبل %1 الدعوة إلى %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="93"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="127"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="94"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="128"/>
         <source>%1 accepted the invitation</source>
         <translation>قبل %1 الدعوة</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="96"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="130"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="97"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="131"/>
         <source>You declined the invitation to %1</source>
         <translation>رفضت الدعوة إلى %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="97"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="131"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="98"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="132"/>
         <source>You declined the invitation</source>
         <translation>رفضت الدعوة</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="98"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="132"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="99"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="133"/>
         <source>%1 declined the invitation to %2</source>
         <translation>رفض %1 الدعوة إلى %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="99"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="133"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="100"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="134"/>
         <source>%1 declined the invitation</source>
         <translation>رفض %1 الدعوة</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="101"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="102"/>
         <source>The invitation to %1 is no longer valid</source>
         <translation>لم تعد الدعوة إلى %1 صالحة</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="102"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="103"/>
         <source>The invitation is no longer valid</source>
         <translation>لم تعد الدعوة صالحة</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="112"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="113"/>
         <source>Invitation to %1</source>
         <comment>%1 is the plugin&apos;s name</comment>
         <translation>دعوة إلى %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="113"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="114"/>
         <source>Invitation to %1 (%2)</source>
         <comment>%1 is the plugin&apos;s name, %2 the mode&apos;s</comment>
         <translation>دعوة إلى %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="142"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="143"/>
         <source>You do not have %1: the invitation could not be accepted</source>
         <translation>ليس لديك %1: تعذّر قبول الدعوة</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="143"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="144"/>
         <source>You do not have that plugin: the invitation could not be accepted</source>
         <translation>ليست لديك تلك الإضافة: تعذّر قبول الدعوة</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="144"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="145"/>
         <source>%1 does not have %2: the invitation could not be accepted</source>
         <translation>ليس لدى %1 %2: تعذّر قبول الدعوة</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="145"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="146"/>
         <source>%1 does not have that plugin: the invitation could not be accepted</source>
         <translation>ليست لدى %1 تلك الإضافة: تعذّر قبول الدعوة</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="172"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="149"/>
+        <source>No microphone found here: the call was answered by itself</source>
+        <translation>لم يُعثر على ميكروفون هنا: تمّ الرد على المكالمة تلقائيًا</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="150"/>
+        <source>%1 has no microphone: the call was answered by itself</source>
+        <translation>لا يوجد ميكروفون لدى %1: تمّ الرد على المكالمة تلقائيًا</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="166"/>
+        <source>Missed: no microphone found</source>
+        <translation>فائتة: لم يُعثر على ميكروفون</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="179"/>
         <source>Unknown</source>
         <comment>the sender of a message whose user is gone</comment>
         <translation>غير معروف</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="185"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="192"/>
         <source>You deleted this message</source>
         <translation>حذفت هذه الرسالة</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="186"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="193"/>
         <source>This message was deleted</source>
         <translation>تم حذف هذه الرسالة</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="194"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="201"/>
         <source>Interrupted</source>
         <comment>a call cut short when BeeBEEP stopped</comment>
         <translation>انقطعت</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="198"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="205"/>
         <source>In progress</source>
         <comment>a call that runs now</comment>
         <translation>قيد التنفيذ</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="202"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="209"/>
         <source>Ended</source>
         <comment>a call that is over</comment>
         <translation>انتهت</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="195"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="204"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="330"/>
+        <source>No microphone found here: %1</source>
+        <translation>لم يُعثر على ميكروفون هنا: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="331"/>
+        <source>%1 has no microphone: %2</source>
+        <translation>لا يوجد ميكروفون لدى %1: %2</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="202"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="211"/>
         <source>Ended %1</source>
         <extracomment>A call that is over; %1 its length (&quot;4m,12s&quot;).</extracomment>
         <translation>انتهت %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="219"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="226"/>
         <source>Code: %1</source>
         <extracomment>A code message in a preview, a notification or a quote; %1 its first line.</extracomment>
         <translation>الكود: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="221"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="228"/>
         <source>Code</source>
         <translation>الكود</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="269"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="310"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="276"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="317"/>
         <source>%1 to %2</source>
         <comment>a ring this side sent: the mode, then whom</comment>
         <translation>%1 إلى %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="270"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="309"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="277"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="316"/>
         <source>%1 from %2</source>
         <comment>a ring this side received: the mode, then who</comment>
         <translation>%1 من %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="165"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="273"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="311"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="172"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="280"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="318"/>
         <source>%1 · %2</source>
         <comment>a call, then where it stands</comment>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="44"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="45"/>
         <source>Voice message (%1)</source>
         <comment>%1 is the note&apos;s length: 4s, 4m,32s</comment>
         <translation>رسالة صوتية (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="136"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="137"/>
         <source>You are already in a session: the invitation to %1 was answered busy</source>
         <translation>أنت في جلسة بالفعل: رُدّ على الدعوة إلى %1 بأنك مشغول</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="137"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="138"/>
         <source>You are already in a session: the invitation was answered busy</source>
         <translation>أنت في جلسة بالفعل: رُدّ على الدعوة بأنك مشغول</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="138"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="139"/>
         <source>%1 is already in a session: the invitation to %2 was answered busy</source>
         <translation>%1 في جلسة بالفعل: رُدّ على الدعوة إلى %2 بأنه مشغول</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="139"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="140"/>
         <source>%1 is already in a session: the invitation was answered busy</source>
         <translation>%1 في جلسة بالفعل: رُدّ على الدعوة بأنه مشغول</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="155"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="160"/>
         <source>Not reachable</source>
         <comment>a missed attempt this side made</comment>
         <translation>تعذّر الوصول</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="157"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="162"/>
         <source>Missed: you were busy</source>
         <translation>فائتة: كنت مشغولًا</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="159"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="164"/>
         <source>Missed: you were away</source>
         <translation>فائتة: كنت بعيدًا</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="160"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="167"/>
         <source>Missed</source>
         <comment>a missed attempt</comment>
         <translation>فائتة</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="277"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="284"/>
         <source>Do you want to continue the session in progress?</source>
         <translation>هل تريد متابعة الجلسة الجارية؟</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="313"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="320"/>
         <source>You answered: %1</source>
         <translation>أجبت: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="314"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="321"/>
         <source>%1 answered: %2</source>
         <translation>أجاب %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="317"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="324"/>
         <source>You declined: %1</source>
         <translation>رفضت: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="318"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="325"/>
         <source>%1 declined: %2</source>
         <translation>رفض %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="320"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="327"/>
         <source>You were busy: %1</source>
         <translation>كنت مشغولًا: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="321"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="328"/>
         <source>%1 is busy: %2</source>
         <translation>%1 مشغول: %2</translation>
     </message>
@@ -2500,49 +2662,49 @@
         <translation>نقل الملفات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="131"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="133"/>
         <source>New group</source>
         <translation>مجموعة جديدة</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ChatsScreen.qml" line="118"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="300"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="302"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>بحث</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="143"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="144"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="145"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="146"/>
         <source>All</source>
         <translation>الكل</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="143"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="144"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="145"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="146"/>
         <source>Unread</source>
         <translation>غير مقروءة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="143"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="144"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="145"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="146"/>
         <source>Groups</source>
         <translation>مجموعات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="143"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="145"/>
         <source>Waiting</source>
         <translation>بالانتظار</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="169"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="237"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="171"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="239"/>
         <source>Archive</source>
         <extracomment>A title: the noun, the list of archived chats.</extracomment>
         <translation>الأرشيف</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="171"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="173"/>
         <source>%n unread message(s)</source>
         <translation>
             <numerusform>لا رسائل غير مقروءة</numerusform>
@@ -2554,12 +2716,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="248"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="250"/>
         <source>From BeeBEEP 5.x, read only</source>
         <translation>من BeeBEEP 5.x، للقراءة فقط</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="249"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="251"/>
         <source>%n archived chat(s)</source>
         <translation>
             <numerusform>لا محادثات مؤرشفة</numerusform>
@@ -2571,7 +2733,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="251"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="253"/>
         <source>%n archived chat(s) and BeeBEEP 5.x</source>
         <extracomment>A count line: the archived chats plus the imported 5.x history.</extracomment>
         <translation>
@@ -2610,12 +2772,12 @@
 <context>
     <name>CirclesController</name>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="135"/>
+        <location filename="../src/ui/CirclesController.cpp" line="140"/>
         <source>Write a name for the circle.</source>
         <translation>اكتب اسمًا للدائرة.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/CirclesController.cpp" line="138"/>
+        <location filename="../src/ui/CirclesController.cpp" line="143"/>
         <source>Too long: a circle&apos;s name has at most %n character(s).</source>
         <translation>
             <numerusform>طويل جدًا: اسم الدائرة لا يزيد عن %n أحرف.</numerusform>
@@ -2627,27 +2789,27 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="140"/>
+        <location filename="../src/ui/CirclesController.cpp" line="145"/>
         <source>&quot;%1&quot; cannot be part of a circle&apos;s name.</source>
         <translation>لا يمكن أن يكون &quot;%1&quot; جزءًا من اسم الدائرة.</translation>
     </message>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="142"/>
+        <location filename="../src/ui/CirclesController.cpp" line="147"/>
         <source>A circle&apos;s name needs at least one letter or digit.</source>
         <translation>يحتاج اسم الدائرة إلى حرف أو رقم واحد على الأقل.</translation>
     </message>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="144"/>
+        <location filename="../src/ui/CirclesController.cpp" line="149"/>
         <source>You are already in this circle.</source>
         <translation>أنت في هذه الدائرة بالفعل.</translation>
     </message>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="146"/>
+        <location filename="../src/ui/CirclesController.cpp" line="151"/>
         <source>No room for another circle: remove one first.</source>
         <translation>لا مكان لدائرة أخرى: أزل واحدة أولًا.</translation>
     </message>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="149"/>
+        <location filename="../src/ui/CirclesController.cpp" line="154"/>
         <source>Set by your administrator.</source>
         <extracomment>The subject is the circles, set by the administrator: plural.</extracomment>
         <translation>حدّدها مسؤولك.</translation>
@@ -2708,6 +2870,49 @@
         <location filename="../src/qml/screens/ClockScreen.qml" line="186"/>
         <source>The clock is right</source>
         <translation>الساعة صحيحة</translation>
+    </message>
+</context>
+<context>
+    <name>CloseActionScreen</name>
+    <message>
+        <location filename="../src/qml/screens/CloseActionScreen.qml" line="51"/>
+        <source>When the window is closed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CloseActionScreen.qml" line="79"/>
+        <source>Minimize it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CloseActionScreen.qml" line="80"/>
+        <source>BeeBEEP stays on the taskbar, its button showing the unread messages.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CloseActionScreen.qml" line="89"/>
+        <source>Hide it in the tray</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CloseActionScreen.qml" line="91"/>
+        <source>BeeBEEP keeps running, its icon in the system tray.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CloseActionScreen.qml" line="92"/>
+        <source>This desktop has no system tray: the window is minimized instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CloseActionScreen.qml" line="101"/>
+        <source>Quit BeeBEEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CloseActionScreen.qml" line="102"/>
+        <source>No messages arrive until you start it again.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -2891,7 +3096,7 @@
         <translation>تم النسخ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="113"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="128"/>
         <location filename="../src/qml/screens/CodeViewerScreen.qml" line="113"/>
         <source>Save as...</source>
         <translation>حفظ باسم...</translation>
@@ -2945,13 +3150,13 @@
         <translation>أكبر</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="88"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="103"/>
         <location filename="../src/qml/screens/CodeViewerScreen.qml" line="325"/>
         <source>Saved.</source>
         <translation>تم الحفظ.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="88"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="103"/>
         <location filename="../src/qml/screens/CodeViewerScreen.qml" line="327"/>
         <source>The file could not be written.</source>
         <translation>تعذّرت كتابة الملف.</translation>
@@ -2968,37 +3173,37 @@
 <context>
     <name>ComposerActionsMenu</name>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="60"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="62"/>
         <source>Photos and videos</source>
         <translation>الصور والفيديو</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="61"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="63"/>
         <source>Send a file</source>
         <translation>إرسال ملف</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="62"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="64"/>
         <source>Poll</source>
         <translation>استطلاع</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="63"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="65"/>
         <source>Send code</source>
         <translation>إرسال الكود</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="64"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="66"/>
         <source>Screenshot</source>
         <translation>لقطة شاشة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="65"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="68"/>
         <source>Preset messages</source>
         <translation>الرسائل الجاهزة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="98"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="101"/>
         <source>Add</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>أضف</translation>
@@ -3257,65 +3462,65 @@
 <context>
     <name>ContactDelegate</name>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="75"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="81"/>
         <source>Contact</source>
         <translation>جهة اتصال</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="279"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="291"/>
         <source>Blocked</source>
         <translation>محظور</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="299"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="311"/>
         <source>Not responding</source>
         <translation>لا يستجيب</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="80"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="86"/>
         <source>Online</source>
         <translation>متصل</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="75"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="81"/>
         <source>Contact paused</source>
         <translation>جهة اتصال معلّقة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="80"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="86"/>
         <source>Online via Bluetooth</source>
         <extracomment>A user&apos;s status when they are online and only Bluetooth connects you, no Wi-Fi or network.</extracomment>
         <translation>متصل عبر Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="83"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="91"/>
         <source>Online through %1</source>
         <extracomment>A user&apos;s status when only another BeeBEEP passes our messages on: %1 is the name of whoever runs that BeeBEEP.</extracomment>
         <translation>متصل عبر %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="86"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="94"/>
         <source>Nearby over Bluetooth</source>
         <extracomment>A contact&apos;s status when their phone or computer is heard one Bluetooth hop away, with no connection: a hint that they are near, not that they are online.</extracomment>
         <translation>قريب عبر Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="303"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="317"/>
         <source>Online · contact paused: security key changed</source>
         <translation>متصل · جهة الاتصال معلّقة: تغيّر مفتاح الأمان</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="304"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="318"/>
         <source>Online · contact paused on this network</source>
         <translation>متصل · جهة الاتصال معلّقة على هذه الشبكة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="355"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="371"/>
         <source>Last seen: %1</source>
         <translation>آخر ظهور: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="370"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="386"/>
         <source>View details</source>
         <translation>عرض التفاصيل</translation>
     </message>
@@ -3440,216 +3645,216 @@
         <translation>حظرت %1: يرفض BeeBEEP كل اتصال من %1 إلى أن تلغي الحظر.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="341"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="342"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="347"/>
         <source>Contact</source>
         <translation>جهة اتصال</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="361"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="362"/>
         <source>With %1, for now</source>
         <translation>مع %1، في الوقت الحالي</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="363"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="364"/>
         <source>With %1, on this network</source>
         <translation>مع %1، على هذه الشبكة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="364"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="365"/>
         <source>With %1</source>
         <translation>مع %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="372"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="373"/>
         <source>Circles in common</source>
         <translation>الدوائر المشتركة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="373"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="374"/>
         <source>None: you do not see each other</source>
         <translation>لا شيء: لا يرى أحدكما الآخر</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="376"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="377"/>
         <source>Sees your profile details</source>
         <translation>يرى تفاصيل ملفك الشخصي</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="376"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="383"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="435"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="442"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="449"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="377"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="384"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="436"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="443"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="450"/>
         <source>Yes</source>
         <translation>نعم</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="376"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="383"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="435"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="442"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="449"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="377"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="384"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="436"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="443"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="450"/>
         <source>No</source>
         <translation>لا</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="377"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="378"/>
         <source>Files from %1</source>
         <translation>ملفات %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="382"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="383"/>
         <source>Can pass messages through you</source>
         <translation>يمكنه تمرير الرسائل عبرك</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="390"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="391"/>
         <source>Identity</source>
         <translation>الهوية</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="392"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="393"/>
         <source>Verified in person</source>
         <extracomment>The subject is the person&apos;s identity.</extracomment>
         <translation>تم التحقق منها شخصيًا</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="395"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="396"/>
         <source>Introduced by %1</source>
         <extracomment>The subject is the person&apos;s identity.</extracomment>
         <translation>قدّمه %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="397"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="398"/>
         <source>a group admin</source>
         <extracomment>A value that follows &apos;Introduced by&apos;.</extracomment>
         <translation>مشرف المجموعة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="399"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="400"/>
         <source>Not verified yet</source>
         <extracomment>The subject is the person&apos;s identity.</extracomment>
         <translation>لم يتم التحقق منها بعد</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="406"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="418"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="407"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="419"/>
         <source>Info</source>
         <translation>معلومات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="411"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="412"/>
         <source>First name</source>
         <translation>الاسم الأول</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="412"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="413"/>
         <source>Last name</source>
         <translation>الاسم الأخير</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="413"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="414"/>
         <source>Birth date</source>
         <translation>تاريخ الميلاد</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="414"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="415"/>
         <source>Email</source>
         <translation>البريد الإلكتروني</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="415"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="416"/>
         <source>Phone number</source>
         <translation>رقم الهاتف</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="417"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="418"/>
         <source>Location</source>
         <extracomment>A profile field: the place where the person is, not the phone&apos;s Location setting.</extracomment>
         <translation>الموقع</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="428"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="429"/>
         <source>Preferences</source>
         <translation>التفضيلات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="434"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="435"/>
         <source>Joins &quot;%1&quot;</source>
         <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
         <translation>ينضم إلى &quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="441"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="442"/>
         <source>Accepts file transfers</source>
         <translation>يقبل نقل الملفات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="448"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="449"/>
         <source>Accepts voice messages</source>
         <translation>يقبل الرسائل الصوتية</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="463"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="464"/>
         <source>%1 on %2</source>
         <extracomment>%1 is a BeeBEEP version, %2 an operating system: &quot;6.0.0 on Android&quot;.</extracomment>
         <translation>%1 على %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="484"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="485"/>
         <source>Link to an existing contact…</source>
         <extracomment>On the profile of someone met now: say they are a contact you already have, on a new device or after a reinstall.</extracomment>
         <translation>ربط بجهة اتصال موجودة…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="498"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="499"/>
         <source>Associate this chat with a contact…</source>
         <extracomment>On a contact&apos;s chat information: move this chat&apos;s messages into the chat with another contact.</extracomment>
         <translation>ربط هذه المحادثة بجهة اتصال…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="521"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="522"/>
         <source>Delete conversation</source>
         <translation>حذف المحادثة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="530"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="531"/>
         <source>Unblock %1</source>
         <translation>إلغاء حظر %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="530"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="620"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="531"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="621"/>
         <source>Block %1</source>
         <translation>حظر %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="560"/>
         <source>Link to which contact?</source>
         <extracomment>A dialog&apos;s title over a list of contacts: which one the person met now is.</extracomment>
         <translation>الربط بأي جهة اتصال؟</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="561"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="562"/>
         <source>Associate with which contact?</source>
         <extracomment>A dialog&apos;s title over a list of contacts: whose chat this chat&apos;s messages join.</extracomment>
         <translation>الربط بأي جهة اتصال؟</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="616"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="617"/>
         <source>%1 - %2</source>
         <extracomment>A dialog&apos;s title: a person&apos;s name - what is about to be done (&quot;Alessandra - Block&quot;).</extracomment>
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="616"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="619"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="617"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="620"/>
         <source>Block</source>
         <translation>حظر</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="631"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="632"/>
         <source>Block %1? You won&apos;t receive anything from %1, and %1 won&apos;t see you online. You can unblock %1 here at any time.</source>
         <translation>حظر %1؟ لن تتلقى أي شيء من %1، ولن يراك %1 متصلًا. يمكنك إلغاء حظر %1 هنا في أي وقت.</translation>
     </message>
@@ -3657,94 +3862,94 @@
 <context>
     <name>ContactsScreen</name>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="181"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="183"/>
         <source>Users</source>
         <translation>المستخدمون</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="136"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="138"/>
         <source>Send message</source>
         <translation>إرسال رسالة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="137"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="139"/>
         <source>View details</source>
         <translation>عرض التفاصيل</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="193"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="378"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="195"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="380"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>بحث</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="201"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="203"/>
         <source>Search for users nearby</source>
         <translation>البحث عن مستخدمين قريبين</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="203"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="205"/>
         <source>A search is running</source>
         <translation>البحث جارٍ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="204"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="206"/>
         <source>Every way to search is off</source>
         <translation>كل طرق البحث متوقفة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="213"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="215"/>
         <source>Sort</source>
         <translation>ترتيب</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="235"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="237"/>
         <source>Online first</source>
         <translation>المتصلون أولًا</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="242"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="244"/>
         <source>By name</source>
         <translation>حسب الاسم</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="258"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="260"/>
         <source>Group people by circle</source>
         <translation>تجميع الأشخاص حسب الدائرة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="268"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="270"/>
         <source>Find or add users</source>
         <translation>البحث عن مستخدمين أو إضافتهم</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="278"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="280"/>
         <source>All</source>
         <translation>الكل</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="278"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="280"/>
         <source>Contacts</source>
         <translation>جهات الاتصال</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="278"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="280"/>
         <source>Online</source>
         <translation>متصل</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="278"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="280"/>
         <source>Favorites</source>
         <translation>المفضلة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="278"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="280"/>
         <source>Blocked</source>
         <translation>محظور</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="324"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="326"/>
         <source>Looking for BeeBEEP nearby... %n online</source>
         <translation>
             <numerusform>جارٍ البحث عن BeeBEEP بالقرب... لا أحد متصل</numerusform>
@@ -3756,7 +3961,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="344"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="346"/>
         <source>Nobody online. %n reachable.</source>
         <extracomment>The Users list&apos;s notice when nobody is online but some contacts are heard nearby over Bluetooth: a message to them can still go.</extracomment>
         <translation>
@@ -3769,17 +3974,17 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="345"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="347"/>
         <source>Nobody on your list is online right now.</source>
         <translation>لا أحد من قائمتك متصل الآن.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="435"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="438"/>
         <source>Nobody to show here.</source>
         <translation>لا أحد لعرضه هنا.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="446"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="449"/>
         <source>No contact starts with &quot;%1&quot;.</source>
         <translation>لا توجد جهة اتصال تبدأ بـ &quot;%1&quot;.</translation>
     </message>
@@ -3787,7 +3992,7 @@
 <context>
     <name>ContextMenu</name>
     <message>
-        <location filename="../src/qml/components/ContextMenu.qml" line="182"/>
+        <location filename="../src/qml/components/ContextMenu.qml" line="188"/>
         <source>Cancel</source>
         <translation>إلغاء</translation>
     </message>
@@ -3795,7 +4000,7 @@
 <context>
     <name>ConversationScreen</name>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="756"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="897"/>
         <source>%n reachable people</source>
         <translation>
             <numerusform>لا أشخاص يمكن الوصول إليهم</numerusform>
@@ -3807,7 +4012,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="763"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="904"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>لا أعضاء</numerusform>
@@ -3819,23 +4024,23 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="778"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="924"/>
         <source>Online</source>
         <translation>متصل</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="778"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="922"/>
         <source>Not responding</source>
         <extracomment>A user&apos;s status when they are online and only Bluetooth connects you, no Wi-Fi or network.</extracomment>
         <translation>لا يستجيب</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="791"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="937"/>
         <source>Last seen: %1</source>
         <translation>آخر ظهور: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1263"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1409"/>
         <source>%n message(s) waiting: your network is down.</source>
         <translation>
             <numerusform>لا رسائل بالانتظار: شبكتك متوقفة.</numerusform>
@@ -3847,7 +4052,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1269"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1415"/>
         <source>%n message(s) waiting: %1 is not visible to you (no circle in common).</source>
         <translation>
             <numerusform>لا رسائل بالانتظار: %1 غير ظاهر لك (لا دائرة مشتركة).</numerusform>
@@ -3859,7 +4064,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1270"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1416"/>
         <source>%n message(s) waiting for %1: not visible to you (no circle in common).</source>
         <translation>
             <numerusform>لا رسائل بالانتظار لـ %1: غير ظاهر لك (لا دائرة مشتركة).</numerusform>
@@ -3871,7 +4076,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1274"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1420"/>
         <source>%n message(s) waiting: %1 is offline since %2.</source>
         <translation>
             <numerusform>لا رسائل بالانتظار: %1 غير متصل منذ %2.</numerusform>
@@ -3883,7 +4088,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1275"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1421"/>
         <source>%n message(s) waiting: %1 is offline.</source>
         <translation>
             <numerusform>لا رسائل بالانتظار: %1 غير متصل.</numerusform>
@@ -3895,7 +4100,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1277"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1423"/>
         <source>%n message(s) waiting for %1: offline.</source>
         <translation>
             <numerusform>لا رسائل بالانتظار لـ %1: غير متصل.</numerusform>
@@ -3907,17 +4112,17 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1440"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1586"/>
         <source>%1 is recording audio…</source>
         <translation>%1 يسجّل صوتًا…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1442"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1588"/>
         <source>%1 and %2 are recording audio…</source>
         <translation>%1 و%2 يسجّلان صوتًا…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1444"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1590"/>
         <source>%n people are recording audio…</source>
         <translation>
             <numerusform>لا أحد يسجّل صوتًا…</numerusform>
@@ -3929,17 +4134,17 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1451"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1597"/>
         <source>%1 is typing…</source>
         <translation>%1 يكتب…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1454"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1600"/>
         <source>%1 and %2 are typing…</source>
         <translation>%1 و%2 يكتبان…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1456"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1602"/>
         <source>%n people are typing…</source>
         <translation>
             <numerusform>لا أحد يكتب…</numerusform>
@@ -3951,105 +4156,111 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2008"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2154"/>
         <source>Back</source>
         <translation>رجوع</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2230"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2384"/>
         <source>Unmute notifications</source>
         <translation>إلغاء كتم الإشعارات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2230"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2384"/>
         <source>Mute notifications</source>
         <translation>كتم الإشعارات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="150"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="151"/>
         <source>Unarchive chat</source>
         <translation>إلغاء أرشفة المحادثة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="150"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="151"/>
         <source>Archive chat</source>
         <translation>أرشفة المحادثة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="702"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2363"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="282"/>
+        <source>Too many files wait to be sent: send or remove one first.</source>
+        <extracomment>Said at the composer&apos;s &quot;+&quot; when the strip above it holds the most files that may wait for Send.</extracomment>
+        <translation>ملفات كثيرة جدًا تنتظر الإرسال: أرسل واحدًا أو أزله أولًا.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="832"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2517"/>
         <source>Notifications off</source>
         <extracomment>The header&apos;s line under the chat&apos;s name while its notifications are muted.</extracomment>
         <translation>الإشعارات متوقفة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="704"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="834"/>
         <source>%1 · %2</source>
         <extracomment>The header&apos;s line: the status (&quot;Online&quot;, &quot;4 members&quot;), then &quot;Notifications off&quot;.</extracomment>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="778"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="924"/>
         <source>Online via Bluetooth</source>
         <translation>متصل عبر Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="782"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="928"/>
         <source>Online through %1</source>
         <extracomment>A user&apos;s status when only another BeeBEEP passes our messages on: %1 is the name of whoever runs that BeeBEEP.</extracomment>
         <translation>متصل عبر %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="788"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="934"/>
         <source>Nearby over Bluetooth</source>
         <extracomment>A contact&apos;s status when their phone or computer is heard one Bluetooth hop away, with no connection: a hint that they are near, not that they are online.</extracomment>
         <translation>قريب عبر Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1193"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1339"/>
         <source>This message is no longer available</source>
         <translation>هذه الرسالة لم تعد متاحة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1266"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1412"/>
         <source>Waiting for you to confirm %1&apos;s new security key</source>
         <translation>بانتظار تأكيدك لمفتاح الأمان الجديد لـ %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1675"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1821"/>
         <source>Too long for a BEEP: it was not sent.</source>
         <translation>طويل جدًا لـ BEEP: لم يُرسل.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1782"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1928"/>
         <source>Searching...</source>
         <translation>جارٍ البحث...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1782"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1928"/>
         <source>No match</source>
         <translation>لا توجد نتائج</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1785"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1931"/>
         <source>%1 of %2...</source>
         <extracomment>The current match&apos;s place among those found so far, while the chat&apos;s history is still being read: &quot;2 of 14...&quot;.</extracomment>
         <translation>%1 من %2...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1787"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1933"/>
         <source>%1 of %2</source>
         <extracomment>The current match&apos;s place among all of them, the chat&apos;s whole history read: &quot;2 of 37&quot;.</extracomment>
         <translation>%1 من %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1851"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1997"/>
         <source>Not changed for %1: a 5.x client cannot edit or delete a message.</source>
         <extracomment>%1 names the 5.x users the edit or the deletion did not reach.</extracomment>
         <translation>لم يتغيّر عند %1: لا يستطيع عميل 5.x تحرير رسالة أو حذفها.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2008"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2154"/>
         <source>Back, %n unread</source>
         <extracomment>The chat&apos;s Back with the messages waiting in the other chats beside it; %n is how many.</extracomment>
         <translation>
@@ -4062,175 +4273,180 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2215"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2347"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2369"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2501"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>بحث</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2274"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2428"/>
         <source>Chat options</source>
         <translation>خيارات المحادثة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2363"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2517"/>
         <source>Notifications on</source>
         <extracomment>The &quot;Chat options&quot; entry while this chat&apos;s notifications are on; a tap turns them off.</extracomment>
         <translation>الإشعارات قيد التشغيل</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2366"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2520"/>
         <source>Notifications</source>
         <extracomment>The spoken name of the &quot;Chat options&quot; entry that turns this chat&apos;s notifications on and off.</extracomment>
         <translation>الإشعارات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2433"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2590"/>
         <source>Tools</source>
         <translation>الأدوات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2457"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2614"/>
         <source>Delete conversation</source>
         <translation>حذف المحادثة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2510"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2511"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2667"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2668"/>
         <source>Search in this chat</source>
         <translation>البحث في هذه المحادثة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2538"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2695"/>
         <source>Previous match</source>
         <translation>النتيجة السابقة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2548"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2705"/>
         <source>Next match</source>
         <translation>النتيجة التالية</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2557"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2714"/>
         <source>Close search</source>
         <translation>إغلاق البحث</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2656"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2813"/>
         <source>Unpin</source>
         <translation>إلغاء التثبيت</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2729"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2889"/>
         <source>%1&apos;s security key has changed. Messages to %1 wait until you confirm.</source>
         <translation>تغيّر مفتاح الأمان الخاص بـ %1. تنتظر الرسائل إلى %1 حتى تؤكّد.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2731"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2891"/>
         <source>%1&apos;s security key has changed.</source>
         <translation>تغيّر مفتاح الأمان الخاص بـ %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2733"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2893"/>
         <source>Someone presented %1&apos;s identity with another security key. It was ignored: the key verified in person stays in use.</source>
         <translation>قدّم شخص ما هوية %1 بمفتاح أمان آخر. تم تجاهله: يبقى المفتاح الذي تم التحقق منه شخصيًا قيد الاستخدام.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2735"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2895"/>
         <source>A different security key for %1 arrived over the network and was ignored: the key verified in person stays in use.</source>
         <translation>وصل عبر الشبكة مفتاح أمان مختلف لـ %1 وتم تجاهله: يبقى المفتاح الذي تم التحقق منه شخصيًا قيد الاستخدام.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2737"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2897"/>
         <source>The security key exchanged in person with %1 doesn&apos;t match the one used so far. Earlier messages may not have been private.</source>
         <translation>مفتاح الأمان الذي تبادلته شخصيًا مع %1 لا يطابق المفتاح المستخدم حتى الآن. قد لا تكون الرسائل السابقة خاصة.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2760"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2901"/>
+        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2923"/>
         <source>Confirm</source>
         <translation>تأكيد</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2778"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2955"/>
         <source>Close</source>
         <translation>إغلاق</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2847"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3024"/>
         <source>Link</source>
         <extracomment>Says yes: the person met now is the contact already known; their chats become one.</extracomment>
         <translation>ربط</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2905"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3082"/>
         <source>From now on BeeBEEP will use the key exchanged in person with %1.</source>
         <translation>من الآن فصاعدًا سيستخدم BeeBEEP المفتاح الذي تم تبادله شخصيًا مع %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2957"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3134"/>
         <source>Mark all as read</source>
         <translation>تحديد الكل كمقروء</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3137"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3314"/>
         <source>Messages are encrypted and never pass through a server.</source>
         <translation>الرسائل مشفّرة ولا تمر عبر أي خادم أبدًا.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3176"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3354"/>
         <source>You joined. Earlier messages are not available.</source>
         <translation>انضممت. الرسائل السابقة غير متاحة.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3208"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3386"/>
         <source>Loading earlier messages...</source>
         <translation>جارٍ تحميل الرسائل السابقة...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3221"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3399"/>
         <source>Start of the conversation</source>
         <translation>بداية المحادثة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3245"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3423"/>
         <source>Earlier messages could not be loaded.</source>
         <translation>تعذّر تحميل الرسائل السابقة.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3259"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3437"/>
         <source>Try again</source>
         <translation>حاول مرة أخرى</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3681"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3863"/>
         <source>Go to the oldest unread mention of you</source>
         <translation>الانتقال إلى أقدم إشارة إليك لم تقرأها</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3782"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3966"/>
         <source>You are no longer a member of this group.</source>
         <translation>لم تعد عضوًا في هذه المجموعة.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3795"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3979"/>
         <source>Waiting for someone to accept the invitation.</source>
         <translation>بانتظار أن يقبل أحد الدعوة.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3808"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3992"/>
         <source>Too many people are online for %1 right now: write to the people you need in a group.</source>
         <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
         <translation>عدد الأشخاص المتصلين كبير جدًا لـ %1 الآن: اكتب إلى من تحتاجهم في مجموعة.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3842"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4026"/>
         <source>Your clock looks wrong: people nearby may not see your BEEP</source>
         <extracomment>The BEEP composer while this device&apos;s clock looks wrong. BEEP: the message, always upper case.</extracomment>
         <translation>ساعتك تبدو خاطئة: قد لا يرى من حولك رسالة BEEP الخاصة بك</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3933"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4151"/>
         <source>%n message(s) copied</source>
         <translation>
             <numerusform>لا رسائل منسوخة</numerusform>
@@ -4242,12 +4458,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3969"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4187"/>
         <source>Cancel selection</source>
         <translation>إلغاء التحديد</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3977"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4195"/>
         <source>%n selected</source>
         <translation>
             <numerusform>لا شيء محدد</numerusform>
@@ -4259,34 +4475,34 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3985"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4203"/>
         <source>Actions</source>
         <translation>الإجراءات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4009"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4227"/>
         <source>Copy</source>
         <translation>نسخ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4018"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4236"/>
         <source>Forward</source>
         <translation>إعادة توجيه</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4029"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4053"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4495"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4247"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4271"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4716"/>
         <source>Delete</source>
         <translation>حذف</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4050"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4268"/>
         <source>Delete messages</source>
         <translation>حذف الرسائل</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4054"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4272"/>
         <source>Delete %n message(s) for me only</source>
         <translation>
             <numerusform>حذف لا رسائل لدي فقط</numerusform>
@@ -4298,7 +4514,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4067"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4285"/>
         <source>Delete %n message(s)? They will only be removed for you.</source>
         <translation>
             <numerusform>حذف لا رسائل؟ ستُزال لديك فقط.</numerusform>
@@ -4310,127 +4526,140 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4124"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4150"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4342"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4368"/>
         <source>Editing</source>
         <translation>تحرير</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4172"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4390"/>
         <source>Cancel editing</source>
         <translation>إلغاء التحرير</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4262"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4480"/>
         <source>Cancel reply</source>
         <translation>إلغاء الرد</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4294"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4512"/>
         <source>Too long to send as a file.</source>
         <translation>طويل جدًا لإرساله كملف.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4296"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4514"/>
         <source>Too long for a message: %1 of %2 characters.</source>
         <translation>طويل جدًا لرسالة: %1 من %2 حرفًا.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4297"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4515"/>
         <source>%1 of %2 characters</source>
         <translation>%1 من %2 حرفًا</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4305"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4523"/>
         <source>Send as file</source>
         <translation>إرسال كملف</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1671"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1817"/>
         <source>Nobody online can receive this BEEP: it was not sent.</source>
         <translation>لا أحد متصل يمكنه استلام هذا الـ BEEP: لم يُرسل.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1673"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4949"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1819"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5217"/>
         <source>Wait a moment before the next BEEP</source>
         <translation>انتظر قليلًا قبل BEEP التالي</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2258"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2412"/>
         <source>Mini Apps and tools</source>
         <translation>Mini Apps والأدوات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2411"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2568"/>
         <source>Mini Apps</source>
         <comment>the menu of the Mini Apps this chat can start, beside Tools</comment>
         <translation>Mini Apps</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2739"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2887"/>
+        <source>%1 moved to the new BeeBEEP. Messages to %1 wait until you confirm it is really %1; if it is not, they keep going to %1&apos;s BeeBEEP 5.x.</source>
+        <extracomment>A colleague known as a BeeBEEP 5.x user now presents a new-generation identity; %1 is their name. Anyone who knows their account could present it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2899"/>
         <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if you&apos;re sure %1 reinstalled BeeBEEP, for example because %1 told you in person.</source>
         <translation>قدّم شخص ما هوية %1 بمفتاح أمان آخر. قد تكون الرسائل في هذه المحادثة منه. حدّث المفتاح فقط إذا كنت متأكدًا أن %1 أعاد تثبيت BeeBEEP، مثلًا لأن %1 أخبرك بذلك شخصيًا.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2741"/>
-        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really them.</source>
-        <translation>تغيّر مفتاح الأمان الخاص بـ %1. إلى أن تحدّثه هنا أيضًا، لا يمكن تسليم الرسائل مع %1 التي تمر عبر مستخدمين آخرين (relay). اطلب من %1 في المحادثة تأكيد أنه هو فعلًا.</translation>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2923"/>
+        <source>It&apos;s %1</source>
+        <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2769"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2935"/>
+        <source>Not %1</source>
+        <extracomment>The person says it is not the colleague: messages keep going to the colleague&apos;s BeeBEEP 5.x; %1 is the colleague&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2946"/>
         <source>Update key…</source>
         <translation>تحديث المفتاح…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2831"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3008"/>
         <source>You already have %1 as a contact: is this the same person?</source>
         <extracomment>Above a chat with someone met now: %1 the name of a contact you already have, which they bear too -- the same person on a new device or after a reinstall?</extracomment>
         <translation>لديك %1 في جهات اتصالك بالفعل: هل هو الشخص نفسه؟</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2862"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3039"/>
         <source>Keep both</source>
         <extracomment>Says no to that question: two separate contacts, never asked again for these two.</extracomment>
         <translation>إبقاء الاثنين</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2890"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3067"/>
         <source>Update the security key?</source>
         <translation>تحديث مفتاح الأمان؟</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2893"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3070"/>
         <source>Update key</source>
         <translation>تحديث المفتاح</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2894"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3071"/>
         <source>Update the security key of %1</source>
         <translation>تحديث مفتاح الأمان الخاص بـ %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2907"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3084"/>
         <source>Update it only if you&apos;re sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too.</source>
         <translation>حدّثه فقط إذا كنت متأكدًا أنه فعلًا %1: التأكيد المكتوب في هذه المحادثة لا يكفي، لأن من قدّم المفتاح الآخر يستطيع الكتابة هنا أيضًا.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2908"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3085"/>
         <source>Update it only if you&apos;re sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled.</source>
         <translation>حدّثه فقط إذا كنت متأكدًا أنه فعلًا %1، مثلًا لأن %1 أكّد في المحادثة أنه أعاد تثبيت BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4508"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4729"/>
         <source>Choose a file to send</source>
         <translation>اختيار ملف للإرسال</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4528"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4756"/>
         <source>Emoji</source>
         <translation>الرموز التعبيرية</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4595"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4823"/>
         <source>%n seconds left</source>
         <translation>
             <numerusform>لا ثوانٍ متبقية</numerusform>
@@ -4442,32 +4671,37 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4634"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4862"/>
         <source>Pause</source>
         <translation>إيقاف مؤقت</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4634"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4862"/>
         <source>Play</source>
         <translation>تشغيل</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4692"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4920"/>
         <source>Message</source>
         <translation>رسالة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4692"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4920"/>
         <source>Send a BEEP…</source>
         <translation>إرسال BEEP…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4834"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5082"/>
         <source>Paste</source>
         <translation>لصق</translation>
     </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5082"/>
+        <source>Paste image</source>
+        <translation>لصق صورة</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4866"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5122"/>
         <source>%n left</source>
         <translation>
             <numerusform>لا شيء متبقٍ</numerusform>
@@ -4479,23 +4713,29 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4935"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5169"/>
+        <source>No microphone found: connect one to record</source>
+        <extracomment>The voice message button&apos;s reason, said by a screen reader and a tap: no microphone is connected.</extracomment>
+        <translation>لم يُعثر على ميكروفون: وصّل ميكروفونًا لتسجّل</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5203"/>
         <source>Save edit</source>
         <translation>حفظ التعديل</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4936"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5204"/>
         <source>Stop recording</source>
         <translation>إيقاف التسجيل</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4937"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4938"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5205"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5206"/>
         <source>Send</source>
         <translation>إرسال</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4939"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5207"/>
         <source>Record a voice message</source>
         <translation>تسجيل رسالة صوتية</translation>
     </message>
@@ -4508,64 +4748,69 @@
         <translation>لم تعد عضوًا في هذه المجموعة؛ ولم تُسلَّم رسالتك.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreConnection.cpp" line="3083"/>
+        <location filename="../src/core/CoreConnection.cpp" line="3363"/>
         <source>%1 uses an older BeeBEEP (%2): a message of a kind it cannot read was not delivered.</source>
         <translation>يستخدم %1 إصدارًا أقدم من BeeBEEP (%2): لم تُسلَّم رسالة من نوع لا يستطيع قراءته.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="620"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="661"/>
         <source>%1 does not accept voice messages.</source>
         <translation>%1 لا يقبل الرسائل الصوتية.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="621"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="662"/>
         <source>%1 does not accept files.</source>
         <translation>%1 لا يقبل الملفات.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="986"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1027"/>
         <source>Do not move or delete &apos;%1&apos; until the transfer completes.</source>
         <translation>لا تنقل &apos;%1&apos; ولا تحذفه حتى يكتمل النقل.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1019"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1060"/>
         <source>I have disabled voice messages, so I can&apos;t download this one.</source>
         <translation>عطّلت الرسائل الصوتية، لذلك لا أستطيع تنزيل هذه.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1021"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1062"/>
         <source>I have disabled file transfers, so I can&apos;t download &quot;%1&quot;.</source>
         <extracomment>Sent as the person, in the first person: keep it gender-neutral.</extracomment>
         <translation>عطّلت نقل الملفات، لذلك لا أستطيع تنزيل &quot;%1&quot;.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1199"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1292"/>
         <source>An error occurred during the transfer.</source>
         <translation>حدث خطأ أثناء النقل.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="3160"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="3311"/>
         <source>It was not possible to deliver the file &quot;%1&quot; -- the offer has expired.</source>
         <translation>تعذّر تسليم الملف &quot;%1&quot; -- انتهت صلاحية العرض.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4062"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4235"/>
         <source>You can forward it once it has been downloaded.</source>
         <translation>يمكنك إعادة توجيهه بعد تنزيله.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4064"/>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4073"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4237"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4246"/>
         <source>&quot;%1&quot; is no longer on this device: it was not forwarded.</source>
         <translation>لم يعد &quot;%1&quot; على هذا الجهاز: لم يُعَد توجيهه.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreUser.cpp" line="3129"/>
+        <location filename="../src/core/CoreUser.cpp" line="2415"/>
+        <source>You said this was not %1. Messages keep going to %1&apos;s BeeBEEP 5.x. If %1 did move to the new BeeBEEP, talk in person.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreUser.cpp" line="3432"/>
         <source>%1 has updated BeeBEEP: messages, files and voice messages travel with the newer encryption.</source>
         <translation>حدّث %1 تطبيق BeeBEEP: الرسائل والملفات والرسائل الصوتية تنتقل بالتشفير الأحدث.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreUser.cpp" line="3161"/>
+        <location filename="../src/core/CoreUser.cpp" line="3464"/>
         <source>%1 is using a newer BeeBEEP (%2). Download it from %3</source>
         <extracomment>%3 is a web address.</extracomment>
         <translation>يستخدم %1 إصدارًا أحدث من BeeBEEP (%2). نزّله من %3</translation>
@@ -5441,28 +5686,28 @@
 <context>
     <name>FileDropArea</name>
     <message>
-        <location filename="../src/qml/components/FileDropArea.qml" line="60"/>
+        <location filename="../src/qml/components/FileDropArea.qml" line="65"/>
         <source>Files can&apos;t be sent to %1</source>
         <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
         <translation>لا يمكن إرسال الملفات إلى %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FileDropArea.qml" line="61"/>
+        <location filename="../src/qml/components/FileDropArea.qml" line="66"/>
         <source>Nobody here to send files to</source>
         <translation>لا أحد هنا لإرسال الملفات إليه</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FileDropArea.qml" line="62"/>
+        <location filename="../src/qml/components/FileDropArea.qml" line="67"/>
         <source>Folders can&apos;t be sent: drop files</source>
         <translation>لا يمكن إرسال المجلدات: أفلت ملفات</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FileDropArea.qml" line="64"/>
+        <location filename="../src/qml/components/FileDropArea.qml" line="69"/>
         <source>Only files on this computer can be sent</source>
         <translation>يمكن إرسال الملفات الموجودة على هذا الكمبيوتر فقط</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FileDropArea.qml" line="105"/>
+        <location filename="../src/qml/components/FileDropArea.qml" line="110"/>
         <source>Drop to send to %1</source>
         <translation>أفلت للإرسال إلى %1</translation>
     </message>
@@ -5470,13 +5715,13 @@
 <context>
     <name>FileTransferController</name>
     <message>
-        <location filename="../src/ui/FileTransferController.cpp" line="388"/>
+        <location filename="../src/ui/FileTransferController.cpp" line="440"/>
         <source>files without an extension</source>
         <extracomment>Settings &gt; Preferences, &quot;Allowed file types&quot;: after the list, as one more of its items (&quot;PDF, DOCX, files without an extension&quot;).</extracomment>
         <translation>ملفات بدون امتداد</translation>
     </message>
     <message>
-        <location filename="../src/ui/FileTransferController.cpp" line="407"/>
+        <location filename="../src/ui/FileTransferController.cpp" line="459"/>
         <source>Allowed file types</source>
         <extracomment>The file picker&apos;s filter, followed by the patterns it shows: &quot;Allowed file types (*.pdf *.docx)&quot;.</extracomment>
         <translation>أنواع الملفات المسموح بها</translation>
@@ -5621,48 +5866,107 @@
 <context>
     <name>FirewallNotice</name>
     <message>
-        <location filename="../src/qml/components/FirewallNotice.qml" line="60"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="66"/>
         <source>Windows Firewall is blocking %1 on this network: its question was not answered, or was refused.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>يحظر جدار حماية Windows %1 على هذه الشبكة: لم يُجَب عن سؤاله، أو رُفض.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirewallNotice.qml" line="62"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="68"/>
         <source>Another security program controls the firewall on this computer, and it may be blocking %1.</source>
         <translation>برنامج أمان آخر يتحكم في جدار الحماية على هذا الكمبيوتر، وقد يحظر %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirewallNotice.qml" line="64"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="70"/>
         <source>This computer&apos;s firewall is set by its administrator, and it may be blocking %1.</source>
         <translation>جدار حماية هذا الكمبيوتر يحدده المسؤول، وقد يحظر %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirewallNotice.qml" line="75"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="84"/>
         <source>In Allowed apps, choose Change settings and allow %1. Windows asks for an administrator to change it.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>في التطبيقات المسموح بها، اختر تغيير الإعدادات ثم اسمح لـ %1. يطلب Windows مسؤولًا لتغييره.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirewallNotice.qml" line="77"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="88"/>
         <source>Allow %1 in that program.</source>
         <translation>اسمح لـ %1 في ذلك البرنامج.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirewallNotice.qml" line="79"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="90"/>
         <source>Ask whoever manages this computer.</source>
         <translation>اسأل من يدير هذا الكمبيوتر.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirewallNotice.qml" line="90"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="104"/>
         <source>Open Allowed apps</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>فتح التطبيقات المسموح بها</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirewallNotice.qml" line="93"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="102"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="107"/>
         <source>Open Windows Security</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>فتح أمن Windows</translation>
+    </message>
+</context>
+<context>
+    <name>FirstContactController</name>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="191"/>
+        <source>In Windows Security, open Firewall &amp; network protection, choose this network and turn off Block all incoming connections.</source>
+        <extracomment>The operating system&apos;s own words for Windows Security&apos;s page and switch: use what that system shows in this language.</extracomment>
+        <translation>في أمن Windows افتح جدار الحماية وحماية الشبكة، واختر هذه الشبكة، وأوقف حظر كافة الاتصالات الواردة.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="202"/>
+        <source>This may concern another network of this computer only, such as a VPN: devices on this network may still get through.</source>
+        <translation>قد يخص هذا شبكة أخرى لهذا الكمبيوتر فقط، مثل VPN: قد تتمكن أجهزة هذه الشبكة من المرور رغم ذلك.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="206"/>
+        <source>&quot;Block all incoming connections&quot; is on for this network, so no app in Allowed apps gets through.</source>
+        <extracomment>&quot;Block all incoming connections&quot; and &quot;Allowed apps&quot; are the operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation>خيار &quot;حظر كافة الاتصالات الواردة&quot; مفعّل لهذه الشبكة، لذا لا يمر أي تطبيق من التطبيقات المسموح بها.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="208"/>
+        <source>A rule in Windows Firewall blocks %1: its question was refused, or a security program added the rule.</source>
+        <translation>قاعدة في جدار حماية Windows تحظر %1: رُفض سؤاله، أو أضاف برنامج أمان هذه القاعدة.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="211"/>
+        <source>The %1 row in Allowed apps is there but not ticked: tick it for Private and Public.</source>
+        <extracomment>%1 is the row&apos;s name in Windows&apos; Allowed apps; Private and Public are its columns, in the operating system&apos;s own words.</extracomment>
+        <translation>السطر %1 في التطبيقات المسموح بها موجود لكنه غير محدد: حدده لـ خاص وعام.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="214"/>
+        <source>The %1 row in Allowed apps is ticked for another kind of network only: tick both Private and Public.</source>
+        <extracomment>%1 is the row&apos;s name in Windows&apos; Allowed apps; Private and Public are its columns, in the operating system&apos;s own words.</extracomment>
+        <translation>السطر %1 في التطبيقات المسموح بها محدد لنوع آخر من الشبكات فقط: حدد خاص وعام كليهما.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="216"/>
+        <source>No rule lets this copy of %1 in: it may run from another folder than the installed one.</source>
+        <translation>لا تسمح أي قاعدة بدخول هذه النسخة من %1: ربما تعمل من مجلد غير المجلد المثبّت.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="218"/>
+        <source>Only part of what %1 needs gets through: its rule must allow every protocol.</source>
+        <translation>يمر جزء فقط مما يحتاجه %1: يجب أن تسمح قاعدته بكل البروتوكولات.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="221"/>
+        <source>Only an administrator of this computer can change it: Windows will ask for their password.</source>
+        <translation>لا يستطيع تغيير ذلك إلا مسؤول هذا الكمبيوتر: سيطلب Windows كلمة مروره.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="224"/>
+        <source>Allowed apps lists more than one %1: choose the one whose Details... show %2.</source>
+        <extracomment>Details... is the operating system&apos;s own button in Allowed apps; %1 is a file name, %2 its full path.</extracomment>
+        <translation>تضم التطبيقات المسموح بها أكثر من %1: اختر الذي تُظهر تفاصيله... المسار %2.</translation>
     </message>
 </context>
 <context>
@@ -5759,54 +6063,122 @@
         <translation>و%1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="230"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="232"/>
         <source>%1 asked all %2 addresses of this network and nobody answered.</source>
         <extracomment>The first-contact panel after a search heard nobody: %1 the app, %2 how many addresses it asked. %2 is a large number: the addresses asked, for example 254.</extracomment>
         <translation>سأل %1 كل عناوين هذه الشبكة البالغ عددها %2 ولم يُجبه أحد.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="242"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="244"/>
         <source>To connect anyway: plug this device, or the other one, into the network with a cable, or use Bluetooth. Another %1 on the cable that both of you can reach also works: it acts as a bridge.</source>
         <translation>للاتصال على أي حال: صِل هذا الجهاز، أو الجهاز الآخر، بالشبكة بكابل، أو استخدم Bluetooth. ينفع أيضًا وجود %1 آخر على الكابل يصل إليه كلاكما: فهو يعمل كجسر.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="255"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="257"/>
         <source>This usually takes a moment. When it takes longer, the network is almost always keeping the devices apart:</source>
         <translation>يستغرق هذا عادةً لحظة. عندما يطول، فالشبكة تقريبًا دائمًا هي التي تُبقي الأجهزة منفصلة:</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="322"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="324"/>
         <source>Search again</source>
         <translation>البحث مرة أخرى</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="340"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="342"/>
         <source>or</source>
         <extracomment>Between two ways of doing the same thing.</extracomment>
         <translation>أو</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="350"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="352"/>
         <source>Add a user</source>
         <translation>إضافة مستخدم</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="366"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="368"/>
         <source>With Add a user you find each other anyway: ask the other person for the number shown in their %1 (yours: %2).</source>
         <extracomment>Names the button &apos;Add a user&apos;: use exactly that button&apos;s translation.</extracomment>
         <translation>مع &quot;إضافة مستخدم&quot; تجدان بعضكما على أي حال: اطلب من الشخص الآخر الرقم الظاهر في %1 لديه (رقمك: %2).</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="370"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="372"/>
         <source>With Add a user you find each other anyway: ask the other person for the number shown in their %1 (yours is %2).</source>
         <extracomment>Names the button &apos;Add a user&apos;: use exactly that button&apos;s translation.</extracomment>
         <translation>مع &quot;إضافة مستخدم&quot; تجدان بعضكما على أي حال: اطلب من الشخص الآخر الرقم الظاهر في %1 لديه (رقمك هو %2).</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="373"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="375"/>
         <source>With Add a user you find each other anyway: ask the other person for the number shown in their %1.</source>
         <extracomment>Names the button &apos;Add a user&apos;: use exactly that button&apos;s translation.</extracomment>
         <translation>مع &quot;إضافة مستخدم&quot; تجدان بعضكما على أي حال: اطلب من الشخص الآخر الرقم الظاهر في %1 لديه.</translation>
+    </message>
+</context>
+<context>
+    <name>FirstKeyReviewScreen</name>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="61"/>
+        <source>Moved to the new BeeBEEP</source>
+        <extracomment>The page listing the colleagues who moved from BeeBEEP 5.x to the new BeeBEEP, to confirm each one.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="92"/>
+        <source>Each colleague below used BeeBEEP 5.x and now appears with the new BeeBEEP. Messages to each one wait until you confirm who it is. If you are not sure, ask in person.</source>
+        <extracomment>No pronoun for the colleagues: the sentence reads the same for one or many, in any language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="141"/>
+        <source>Moved to the new BeeBEEP %1, nearby over Bluetooth.</source>
+        <extracomment>%1 is when (a time today, &quot;Yesterday, 10:05&quot; or a date and time).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="144"/>
+        <source>Moved to the new BeeBEEP %1, from %2.</source>
+        <extracomment>%1 is when (a time today, &quot;Yesterday, 10:05&quot; or a date and time), %2 a network address such as 192.168.1.62.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="146"/>
+        <source>Moved to the new BeeBEEP %1.</source>
+        <extracomment>%1 is when (a time today, &quot;Yesterday, 10:05&quot; or a date and time).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="160"/>
+        <source>Their BeeBEEP 5.x is online right now from %1.</source>
+        <extracomment>%1 is a network address such as 192.168.1.40.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="161"/>
+        <source>Their BeeBEEP 5.x is online right now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="170"/>
+        <source>If it was not %1, do not confirm.</source>
+        <extracomment>%1 is the colleague&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="188"/>
+        <source>It&apos;s %1</source>
+        <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="200"/>
+        <source>Not %1</source>
+        <extracomment>The person says it is not the colleague: messages keep going to the colleague&apos;s BeeBEEP 5.x; %1 is the colleague&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="218"/>
+        <source>Confirm all</source>
+        <extracomment>Confirms every colleague on the page, except one whose BeeBEEP 5.x is online right now from elsewhere.</extracomment>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -5961,7 +6333,7 @@
 <context>
     <name>FreedesktopNotifier</name>
     <message>
-        <location filename="../src/ui/FreedesktopNotifier.cpp" line="115"/>
+        <location filename="../src/ui/FreedesktopNotifier.cpp" line="130"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>فتح</translation>
@@ -6348,7 +6720,7 @@
         <translation>كتم</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/InCallBar.qml" line="247"/>
+        <location filename="../src/qml/components/InCallBar.qml" line="248"/>
         <source>Hang up</source>
         <translation>إنهاء المكالمة</translation>
     </message>
@@ -6491,33 +6863,33 @@
 <context>
     <name>LegacyImportController</name>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="211"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="206"/>
         <source>Not available until BeeBEEP has started.</source>
         <translation>غير متاح حتى يبدأ BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="213"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="208"/>
         <source>A BeeBEEP 5.x installation was found, but its settings could not be read.</source>
         <translation>عُثر على تثبيت لـ BeeBEEP 5.x، لكن تعذّرت قراءة إعداداته.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="214"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="209"/>
         <source>No BeeBEEP 5.x installation was found there.</source>
         <translation>لم يُعثر على تثبيت لـ BeeBEEP 5.x هناك.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="219"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="214"/>
         <source>BeeBEEP %1 found: every contact and group was already here.</source>
         <translation>عُثر على BeeBEEP %1: كان كل جهة اتصال ومجموعة موجودة هنا بالفعل.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="222"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="217"/>
         <source>Imported from BeeBEEP %1: %2 and %3.</source>
         <extracomment>%2 is a phrase like &apos;3 new contacts&apos; and %3 a phrase like &apos;2 new groups&apos;; %1 is &apos;5.x&apos;.</extracomment>
         <translation>تم الاستيراد من BeeBEEP %1: %2 و%3.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LegacyImportController.cpp" line="223"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="218"/>
         <source>%n new contact(s)</source>
         <translation>
             <numerusform>لا جهات اتصال جديدة</numerusform>
@@ -6529,7 +6901,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LegacyImportController.cpp" line="224"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="219"/>
         <source>%n new group(s)</source>
         <translation>
             <numerusform>لا مجموعات جديدة</numerusform>
@@ -6541,22 +6913,22 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="226"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="221"/>
         <source>Your profile was completed from it.</source>
         <translation>اكتمل ملفك الشخصي منه.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="228"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="223"/>
         <source>Received files go to %1, as before.</source>
         <translation>تذهب الملفات المستلمة إلى %1، كما كان من قبل.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="230"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="225"/>
         <source>Your workgroups are now your circles: %1.</source>
         <translation>أصبحت مجموعات العمل لديك دوائر: %1.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LegacyImportController.cpp" line="232"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="227"/>
         <source>%n preset message(s) added.</source>
         <translation>
             <numerusform>لم تُضف أي رسالة جاهزة.</numerusform>
@@ -6568,12 +6940,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="246"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="241"/>
         <source>The chats of BeeBEEP %1 could not be read.</source>
         <translation>تعذّرت قراءة محادثات BeeBEEP %1.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LegacyImportController.cpp" line="250"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="245"/>
         <source>%n chat(s) of BeeBEEP %1 are now in the Archive.</source>
         <translation>
             <numerusform>لا محادثات من BeeBEEP %1 في الأرشيف الآن.</numerusform>
@@ -6585,12 +6957,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="252"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="247"/>
         <source>Every chat of BeeBEEP %1 was already in the Archive.</source>
         <translation>كل محادثات BeeBEEP %1 كانت في الأرشيف بالفعل.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LegacyImportController.cpp" line="255"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="250"/>
         <source>%n chat(s) could not be stored: the disk is almost full.</source>
         <translation>
             <numerusform>لا محادثات تعذّر تخزينها: القرص شبه ممتلئ.</numerusform>
@@ -6602,7 +6974,7 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="271"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="266"/>
         <source>Not available in this build.</source>
         <translation>غير متاح في هذا الإصدار.</translation>
     </message>
@@ -6658,7 +7030,12 @@
 <context>
     <name>LegacyPeerNote</name>
     <message>
-        <location filename="../src/qml/components/LegacyPeerNote.qml" line="47"/>
+        <location filename="../src/qml/components/LegacyPeerNote.qml" line="50"/>
+        <source>%1 uses the BeeBEEP %2 beta: messages, files and voice messages travel with BeeBEEP 5.x&apos;s weaker encryption until %1 updates BeeBEEP.</source>
+        <translation>يستخدم %1 الإصدار التجريبي BeeBEEP %2: الرسائل والملفات والرسائل الصوتية تنتقل بتشفير BeeBEEP 5.x الأضعف إلى أن يحدّث %1 تطبيق BeeBEEP.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/LegacyPeerNote.qml" line="52"/>
         <source>%1 uses BeeBEEP %2: messages, files and voice messages travel with that version&apos;s weaker encryption.</source>
         <translation>يستخدم %1 تطبيق BeeBEEP %2: الرسائل والملفات والرسائل الصوتية تنتقل بتشفير ذلك الإصدار الأضعف.</translation>
     </message>
@@ -6666,13 +7043,13 @@
 <context>
     <name>LegacyProtocolTranslator</name>
     <message>
-        <location filename="../src/legacy/LegacyProtocolTranslator.cpp" line="464"/>
+        <location filename="../src/legacy/LegacyProtocolTranslator.cpp" line="513"/>
         <source>%1 tried to call you at %2</source>
         <comment>a missed call told to a BeeBEEP 5.x as a chat line: the caller, the time</comment>
         <translation>حاول %1 الاتصال بك في %2</translation>
     </message>
     <message>
-        <location filename="../src/legacy/LegacyProtocolTranslator.cpp" line="466"/>
+        <location filename="../src/legacy/LegacyProtocolTranslator.cpp" line="515"/>
         <source>%1 tried to call you on %2 at %3</source>
         <comment>a missed call of another day told to a BeeBEEP 5.x: the caller, the date, the time</comment>
         <translation>حاول %1 الاتصال بك في %2 الساعة %3</translation>
@@ -6725,6 +7102,51 @@
         <source>%1 with %2</source>
         <extracomment>The in-call bar as a screen reader says it: %1 the mode (&quot;Voice call&quot;), %2 the other side.</extracomment>
         <translation>%1 مع %2</translation>
+    </message>
+</context>
+<context>
+    <name>MAC_APPLICATION_MENU</name>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="41"/>
+        <source>About %1</source>
+        <extracomment>The macOS application menu, in this language&apos;s macOS words (%1: BeeBEEP).</extracomment>
+        <translation>حول %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="43"/>
+        <source>Preferences...</source>
+        <extracomment>The macOS application menu, in this language&apos;s macOS words: today its Settings item.</extracomment>
+        <translation>الإعدادات…</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="45"/>
+        <source>Services</source>
+        <extracomment>The macOS application menu, in this language&apos;s macOS words.</extracomment>
+        <translation>خدمات</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="47"/>
+        <source>Hide %1</source>
+        <extracomment>The macOS application menu, in this language&apos;s macOS words (%1: BeeBEEP).</extracomment>
+        <translation>إخفاء %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="49"/>
+        <source>Hide Others</source>
+        <extracomment>The macOS application menu, in this language&apos;s macOS words.</extracomment>
+        <translation>إخفاء الأخرى</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="51"/>
+        <source>Show All</source>
+        <extracomment>The macOS application menu, in this language&apos;s macOS words.</extracomment>
+        <translation>إظهار الكل</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="53"/>
+        <source>Quit %1</source>
+        <extracomment>The macOS application menu, in this language&apos;s macOS words (%1: BeeBEEP).</extracomment>
+        <translation>إنهاء %1</translation>
     </message>
 </context>
 <context>
@@ -6929,7 +7351,7 @@
     <message>
         <location filename="../src/qml/components/MessageBubble.qml" line="162"/>
         <location filename="../src/qml/components/MessageBubble.qml" line="217"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="457"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="459"/>
         <source>Declined</source>
         <translation>مرفوضة</translation>
     </message>
@@ -6941,7 +7363,7 @@
     </message>
     <message>
         <location filename="../src/qml/components/MessageBubble.qml" line="166"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="221"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="222"/>
         <source>Expired</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>انتهت صلاحيتها</translation>
@@ -6968,7 +7390,7 @@
     </message>
     <message>
         <location filename="../src/qml/components/MessageBubble.qml" line="177"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="239"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="241"/>
         <source>This invitation has expired</source>
         <translation>انتهت صلاحية هذه الدعوة</translation>
     </message>
@@ -6983,49 +7405,49 @@
         <translation>%1 في جلسة بالفعل</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="235"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="236"/>
         <source>You accepted: waiting for the start</source>
         <translation>قبلت: بانتظار البدء</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="237"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="238"/>
         <source>You were already in a session</source>
         <translation>كنت في جلسة بالفعل</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="362"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="364"/>
         <source>%1 B</source>
         <translation>%1 بايت</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="364"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="366"/>
         <source>%1 KB</source>
         <translation>%1 كيلوبايت</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="366"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="368"/>
         <source>%1 MB</source>
         <translation>%1 ميغابايت</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="367"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="369"/>
         <source>%1 GB</source>
         <translation>%1 غيغابايت</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="475"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="477"/>
         <source>Not enough free disk space</source>
         <translation>لا توجد مساحة كافية على القرص</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="492"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="494"/>
         <source>Completed</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>اكتمل</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="464"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="479"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="466"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="481"/>
         <source>Rejected</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>مرفوض</translation>
@@ -7082,184 +7504,194 @@
         <translation>%1 ليس لديه %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="223"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="224"/>
         <source>The seat went to someone else</source>
         <extracomment>A seat is a player&apos;s place in a game or session.</extracomment>
         <translation>ذهب المقعد إلى شخص آخر</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="225"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="241"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="226"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="243"/>
         <source>Started</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>بدأ</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="228"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="244"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="229"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="246"/>
         <source>Over</source>
         <extracomment>A status line of an invitation, a session or a file transfer. &apos;Over&apos; is the adjective: finished.</extracomment>
         <translation>انتهى</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="236"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="237"/>
         <source>You declined</source>
         <translation>رفضتها</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="238"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="239"/>
         <source>Could not be accepted here</source>
         <translation>تعذّر القبول هنا</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="459"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="461"/>
         <source>Not accepting files</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>لا يقبل الملفات</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="460"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="462"/>
         <source>Could not be received</source>
         <translation>تعذّر الاستلام</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="501"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="503"/>
         <source>The file could not be saved in %1: choose another download folder.</source>
         <extracomment>A received file&apos;s row: the download folder (%1, as the system writes it) refused it -- at the end or before it began.</extracomment>
         <translation>تعذّر حفظ الملف في %1: اختر مجلد تنزيل آخر.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="503"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="505"/>
         <source>Failed</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>فشل</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="498"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="500"/>
         <source>File no longer available</source>
         <translation>الملف لم يعد متاحًا</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="462"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="220"/>
+        <source>%1 has no microphone</source>
+        <translation>لا يوجد ميكروفون لدى %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="240"/>
+        <source>No microphone found</source>
+        <translation>لم يُعثر على ميكروفون</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="464"/>
         <source>Refused by the recipient&apos;s settings</source>
         <extracomment>Our file, refused by a recipient&apos;s settings that do not say which (file transfers off, or a type it refuses).</extracomment>
         <translation>مرفوض بحسب إعدادات المستلم</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="488"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="490"/>
         <source>The file was changed after it was sent</source>
         <extracomment>Under a sent file whose original was edited on this device after it was sent: what was sent is not that file any more.</extracomment>
         <translation>عُدِّل الملف بعد إرساله</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="505"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="507"/>
         <source>Canceled</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>ملغى</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="707"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="709"/>
         <source>Delete message</source>
         <translation>حذف الرسالة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="710"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="712"/>
         <source>Delete</source>
         <translation>حذف</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="711"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="713"/>
         <source>Delete the message for me only</source>
         <translation>حذف الرسالة لدي فقط</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="745"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="748"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="747"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="750"/>
         <source>Close poll</source>
         <translation>إغلاق الاستطلاع</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="749"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="751"/>
         <source>Close the poll for everyone</source>
         <translation>إغلاق الاستطلاع للجميع</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="759"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="761"/>
         <source>Close the poll? Nobody can vote any more, and everyone sees the final results.</source>
         <translation>إغلاق الاستطلاع؟ لن يستطيع أحد التصويت بعد الآن، وسيرى الجميع النتائج النهائية.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="806"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="809"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="808"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="811"/>
         <source>Block</source>
         <translation>حظر</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="810"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="812"/>
         <source>Block %1</source>
         <translation>حظر %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="820"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="822"/>
         <source>Its announcements won&apos;t be shown here any more. You can unblock it in Settings &gt; Privacy &gt; Blocked businesses.</source>
         <translation>لن تُعرض أخباره هنا بعد الآن. يمكنك إلغاء حظره في الإعدادات &gt; الخصوصية &gt; الأنشطة التجارية المحظورة.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1068"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1072"/>
         <source>%1 - sent to %2</source>
         <extracomment>A message its sender wrote to BEEP, kept in the private chat: %1 the sender, %2 BEEP&apos;s name.</extracomment>
         <translation>%1 - أُرسلت إلى %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1082"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1086"/>
         <source>↪ Forwarded from %1</source>
         <extracomment>The arrow points along the reading direction: a right-to-left language uses ↩ instead.</extracomment>
         <translation>↩ أُعيد توجيهها من %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1098"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1102"/>
         <source>Call for help</source>
         <translation>طلب مساعدة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1120"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1124"/>
         <source>%1 (automatic reply)</source>
         <translation>%1 (رد تلقائي)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1143"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1147"/>
         <source>Business</source>
         <comment>a tag beside a venue&apos;s name in BEEP: an announcement over Bluetooth from a shop, a bar, an office</comment>
         <translation>نشاط تجاري</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1149"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1153"/>
         <source>Not a contact</source>
         <translation>ليس جهة اتصال</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1166"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1170"/>
         <source>Date not checked</source>
         <comment>a venue&apos;s announcement whose validity this device could not check: its clock looks wrong</comment>
         <translation>لم يُتحقق من التاريخ</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1239"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1243"/>
         <source>Message not available</source>
         <translation>الرسالة غير متاحة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1318"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1322"/>
         <source>You invited %1 to %2</source>
         <translation>دعوت %1 إلى %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1319"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1323"/>
         <source>%1 invites you to %2</source>
         <translation>يدعوك %1 إلى %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="1327"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1331"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>لا أعضاء</numerusform>
@@ -7271,90 +7703,90 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1342"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1346"/>
         <source>%1 is not one of your contacts: if you accept, the group&apos;s members will learn who you are.</source>
         <translation>%1 ليس من جهات اتصالك: إذا قبلت، سيعرف أعضاء المجموعة من أنت.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1357"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1762"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2064"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1361"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1767"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2069"/>
         <source>Accept</source>
         <translation>قبول</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1365"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1774"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1369"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1779"/>
         <source>Decline</source>
         <translation>رفض</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1439"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1443"/>
         <source>Tap to call back</source>
         <translation>المس للاتصال مجددًا</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1439"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1443"/>
         <source>Click to call back</source>
         <translation>انقر للاتصال مجددًا</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1440"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1444"/>
         <source>Tap to return</source>
         <translation>المس للعودة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1440"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1444"/>
         <source>Click to return</source>
         <translation>انقر للعودة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1441"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1445"/>
         <source>%1 · %2</source>
         <comment>where a call stands, then what a tap does</comment>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1457"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1461"/>
         <source>%1, %2, %3</source>
         <comment>a call badge read aloud: what it was, incoming or outgoing, where it stands</comment>
         <translation>%1، %2، %3</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1458"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1462"/>
         <source>outgoing</source>
         <translation>صادرة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1458"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1462"/>
         <source>incoming</source>
         <translation>واردة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1628"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1633"/>
         <source>%1 to %2</source>
         <comment>a ring this side sent: the mode, then whom</comment>
         <translation>%1 إلى %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1629"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1634"/>
         <source>%1 from %2</source>
         <comment>a ring this side received: the mode, then who</comment>
         <translation>%1 من %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1632"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1637"/>
         <source>You offered to share your screen with %1</source>
         <translation>عرضت مشاركة شاشتك مع %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1633"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1638"/>
         <source>%1 wants to share the screen with you</source>
         <translation>يريد %1 مشاركة الشاشة معك</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="806"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1637"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="808"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1642"/>
         <source>%1 - %2</source>
         <extracomment>A dialog&apos;s title: a business&apos;s name - what is about to be done (&quot;Libreria Rossi - Block&quot;).
 ----------
@@ -7362,128 +7794,128 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1639"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1644"/>
         <source>%1 - Session</source>
         <extracomment>The title of a host&apos;s offer to continue a session this side lost, its app not here: %1 is the host, name first.</extracomment>
         <translation>%1 - جلسة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1641"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1646"/>
         <source>You invited %1 to %2 (%3)</source>
         <translation>دعوت %1 إلى %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1642"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1647"/>
         <source>%1 invites you to %2 (%3)</source>
         <translation>يدعوك %1 إلى %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1655"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1660"/>
         <source>Do you want to continue the session in progress?</source>
         <translation>هل تريد متابعة الجلسة الجارية؟</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1727"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1732"/>
         <source>You do not have %1.</source>
         <translation>ليس لديك %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1736"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1741"/>
         <source>Get it</source>
         <extracomment>The button that installs the missing plugin.</extracomment>
         <translation>الحصول عليه</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1759"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1764"/>
         <source>View</source>
         <extracomment>Accepting an invitation to watch someone&apos;s shared screen.</extracomment>
         <translation>عرض</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1677"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1682"/>
         <source>Start now</source>
         <translation>ابدأ الآن</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1698"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1703"/>
         <source>Resume %1</source>
         <extracomment>The invitation card&apos;s button, named after what it resumes: %1 is the game or tool (&quot;Resume BeeChess&quot;).</extracomment>
         <translation>استئناف %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1700"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1705"/>
         <source>Open %1</source>
         <extracomment>The invitation card&apos;s button, named after what it opens: %1 is the game or tool (&quot;Open BeeChess&quot;).</extracomment>
         <translation>فتح %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1898"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1903"/>
         <source>More...</source>
         <translation>المزيد...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1899"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1904"/>
         <source>Opens the whole message in the private chat with its sender</source>
         <translation>يفتح الرسالة كاملة في المحادثة الخاصة مع مرسلها</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1952"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1957"/>
         <source>You deleted this message</source>
         <translation>حذفت هذه الرسالة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1952"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1957"/>
         <source>This message was deleted</source>
         <translation>تم حذف هذه الرسالة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2071"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2076"/>
         <source>Reject</source>
         <translation>رفض</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2092"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2620"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2097"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2648"/>
         <source>Waiting for recipient...</source>
         <translation>بانتظار المستلم...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2113"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2118"/>
         <source>Preparing...</source>
         <translation>جارٍ التحضير...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2145"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2564"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2150"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2592"/>
         <source>Pause</source>
         <translation>إيقاف مؤقت</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2220"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2225"/>
         <source>Picture: %1</source>
         <translation>صورة: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1695"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2336"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1700"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2363"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>فتح</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2347"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2374"/>
         <source>Not available</source>
         <translation>غير متاح</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2358"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2386"/>
         <source>Show folder</source>
         <translation>عرض المجلد</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2103"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2152"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2193"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2108"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2157"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2198"/>
         <source>Cancel</source>
         <translation>إلغاء</translation>
     </message>
@@ -7493,20 +7925,20 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         <translation>تم القبول: الانضمام بمجرد إمكانية الوصول إلى %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="226"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="242"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2171"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2622"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="227"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="244"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2176"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2650"/>
         <source>Paused</source>
         <translation>متوقف مؤقتًا</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="729"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="731"/>
         <source>Delete this message? It will only be removed for you; the other person&apos;s own copy is not affected.</source>
         <translation>حذف هذه الرسالة؟ ستُزال لديك فقط؛ ولا تتأثر نسخة الشخص الآخر.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="1657"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1662"/>
         <source>%n participant(s)</source>
         <extracomment>A participant fills a seat: a player&apos;s place in a game or session.</extracomment>
         <translation>
@@ -7519,73 +7951,73 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1693"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2186"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2562"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1698"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2191"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2590"/>
         <source>Resume</source>
         <translation>استئناف</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1761"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1766"/>
         <source>Continue</source>
         <extracomment>Accepting a host&apos;s offer to continue the session this side lost.</extracomment>
         <translation>متابعة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1774"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1779"/>
         <source>End</source>
         <extracomment>Declining a host&apos;s offer to continue the session this side lost: it ends for everybody. A button: the verb.</extracomment>
         <translation>إنهاء</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2001"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2253"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2006"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2258"/>
         <source>Reduced for Bluetooth</source>
         <extracomment>Refers to a photo or image.</extracomment>
         <translation>مخفّضة الحجم من أجل Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2171"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2622"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2176"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2650"/>
         <source>Paused by %1</source>
         <extracomment>%1 is the person at the other end who paused this transfer.</extracomment>
         <translation>متوقف مؤقتًا من %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2369"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2563"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2397"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2591"/>
         <source>Try again</source>
         <translation>حاول مرة أخرى</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2383"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2411"/>
         <source>Send the changed file</source>
         <extracomment>Under a sent file whose original was edited after it was sent: sends the file as it is now, as a new message.</extracomment>
         <translation>إرسال الملف المعدَّل</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2546"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2574"/>
         <source>%1%</source>
         <extracomment>a percentage; put the sign where your language writes it</extracomment>
         <translation>%1%</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2563"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2591"/>
         <source>Download now</source>
         <translation>تنزيل الآن</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2564"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2592"/>
         <source>Play</source>
         <translation>تشغيل</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2621"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2649"/>
         <source>Waiting for %1</source>
         <translation>بانتظار %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="2741"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2769"/>
         <source>Delivered to %n</source>
         <extracomment>The footer of your own BEEP, at the bubble&apos;s leading edge: %n people have it.</extracomment>
         <translation>
@@ -7598,13 +8030,13 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2785"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2813"/>
         <source>edited</source>
         <extracomment>Beside a message&apos;s time when its sender changed its text.</extracomment>
         <translation>معدّلة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2812"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2840"/>
         <source>not saved</source>
         <translation>غير محفوظة</translation>
     </message>
@@ -8216,28 +8648,28 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>MiniAppSessionScreen</name>
     <message>
-        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="171"/>
+        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="172"/>
         <source>%1 is open in your browser.</source>
         <translation>%1 مفتوح في متصفحك.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="172"/>
+        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="173"/>
         <source>%1 could not be opened in your browser.</source>
         <translation>تعذّر فتح %1 في متصفحك.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="186"/>
+        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="187"/>
         <source>To use Mini Apps inside BeeBEEP, install the Microsoft Edge WebView2&#xa0;Runtime.</source>
         <extracomment>&quot;Microsoft Edge WebView2 Runtime&quot; is Microsoft&apos;s product name: keep it as it is, with the no-break space (&#xa0;) that keeps &quot;WebView2 Runtime&quot; on one line.</extracomment>
         <translation>لاستخدام Mini Apps داخل BeeBEEP، ثبّت Microsoft Edge WebView2&#xa0;Runtime.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="188"/>
+        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="189"/>
         <source>To use Mini Apps inside BeeBEEP, install the beebeep-webview package.</source>
         <translation>لاستخدام Mini Apps داخل BeeBEEP، ثبّت الحزمة beebeep-webview.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="196"/>
+        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="197"/>
         <source>Open again</source>
         <translation>فتح مرة أخرى</translation>
     </message>
@@ -8582,40 +9014,40 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>NetworkQuestion</name>
     <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="196"/>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="197"/>
         <location filename="../src/qml/screens/FirstRunScreen.qml" line="392"/>
         <source>Back</source>
         <translation>رجوع</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="326"/>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="327"/>
         <source>Where are you using BeeBEEP?</source>
         <translation>أين تستخدم BeeBEEP؟</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="338"/>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="339"/>
         <source>BeeBEEP found a new network: help it decide how to treat the people it meets here.</source>
         <translation>وجد BeeBEEP شبكة جديدة: ساعده على تقرير كيفية التعامل مع من يلتقي بهم هنا.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="368"/>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="369"/>
         <source>Somewhere you trust</source>
         <extracomment>The network question&apos;s first place: a network where the people met are trusted (private).</extracomment>
         <translation>في مكان تثق به</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="370"/>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="371"/>
         <source>Home, the office, a friend&apos;s place</source>
         <extracomment>Examples under &quot;Somewhere you trust&quot;.</extracomment>
         <translation>المنزل، المكتب، بيت صديق</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="381"/>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="382"/>
         <source>In a public place</source>
         <translation>في مكان عام</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="382"/>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="383"/>
         <source>A cafe, a hotel, an airport, a school</source>
         <translation>مقهى، فندق، مطار، مدرسة</translation>
     </message>
@@ -8633,12 +9065,12 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>NetworkQuestionScreen</name>
     <message>
-        <location filename="../src/qml/screens/NetworkQuestionScreen.qml" line="67"/>
+        <location filename="../src/qml/screens/NetworkQuestionScreen.qml" line="99"/>
         <source>Network %1 of %2</source>
         <translation>الشبكة %1 من %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/NetworkQuestionScreen.qml" line="109"/>
+        <location filename="../src/qml/screens/NetworkQuestionScreen.qml" line="142"/>
         <source>New network</source>
         <translation>شبكة جديدة</translation>
     </message>
@@ -8756,47 +9188,47 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>NotificationController</name>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="89"/>
+        <location filename="../src/ui/NotificationController.cpp" line="92"/>
         <source>%1 made a move: resume the game to see it.</source>
         <translation>قام %1 بحركة: استأنف اللعبة لرؤيتها.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="341"/>
+        <location filename="../src/ui/NotificationController.cpp" line="404"/>
         <source>You were mentioned in %1</source>
         <comment>the chat&apos;s name</comment>
         <translation>تمت الإشارة إليك في %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="445"/>
+        <location filename="../src/ui/NotificationController.cpp" line="509"/>
         <source>Reacted %1 to your message</source>
         <translation>تفاعل بـ %1 على رسالتك</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="446"/>
+        <location filename="../src/ui/NotificationController.cpp" line="510"/>
         <source>%1 reacted %2 to your message</source>
         <comment>reactor name, then their emoji</comment>
         <translation>تفاعل %1 بـ %2 على رسالتك</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="462"/>
+        <location filename="../src/ui/NotificationController.cpp" line="526"/>
         <source>%1 mentioned you in %2</source>
         <comment>sender name, then the group&apos;s name</comment>
         <translation>أشار إليك %1 في %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="463"/>
+        <location filename="../src/ui/NotificationController.cpp" line="527"/>
         <source>%1 replied to you in %2</source>
         <comment>sender name, then the group&apos;s name</comment>
         <translation>ردّ %1 عليك في %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="479"/>
+        <location filename="../src/ui/NotificationController.cpp" line="543"/>
         <source>%1 - %2</source>
         <extracomment>A notification&apos;s title for a host&apos;s offer to continue a session this side lost: %1 is the host, %2 the app (&quot;Giulia - Briscola&quot;).</extracomment>
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="481"/>
+        <location filename="../src/ui/NotificationController.cpp" line="545"/>
         <source>%1 - Session</source>
         <extracomment>A notification&apos;s title for a host&apos;s offer to continue a session this side lost, its app not here: %1 is the host.</extracomment>
         <translation>%1 - جلسة</translation>
@@ -8866,7 +9298,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>%1 مع %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginActionsModel.cpp" line="266"/>
+        <location filename="../src/ui/PluginActionsModel.cpp" line="267"/>
         <source>%1 · %2</source>
         <comment>plugin name · mode name</comment>
         <translation>%1 · %2</translation>
@@ -8964,58 +9396,58 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>PluginHost</name>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="1233"/>
+        <location filename="../src/core/PluginHost.cpp" line="1243"/>
         <source>%1 did not start: the other invitations came to nothing.</source>
         <translation>لم يبدأ %1: لم تُجدِ الدعوات الأخرى.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="1939"/>
+        <location filename="../src/core/PluginHost.cpp" line="1950"/>
         <source>%1 ended.</source>
         <translation>انتهى %1.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="1289"/>
-        <location filename="../src/core/PluginHost.cpp" line="2613"/>
+        <location filename="../src/core/PluginHost.cpp" line="1299"/>
+        <location filename="../src/core/PluginHost.cpp" line="2625"/>
         <source>%1 started.</source>
         <translation>بدأ %1.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="1150"/>
+        <location filename="../src/core/PluginHost.cpp" line="1160"/>
         <source>%1 is offline and cannot join %2 now.</source>
         <extracomment>%1 is the person who had accepted the invitation, %2 the shared app.</extracomment>
         <translation>%1 غير متصل ولا يستطيع الانضمام إلى %2 الآن.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="2678"/>
+        <location filename="../src/core/PluginHost.cpp" line="2690"/>
         <source>%1 did not start: %2.</source>
         <translation>لم يبدأ %1: %2.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="2681"/>
-        <location filename="../src/core/PluginHost.cpp" line="2781"/>
+        <location filename="../src/core/PluginHost.cpp" line="2693"/>
+        <location filename="../src/core/PluginHost.cpp" line="2793"/>
         <source>%1 ended by %2.</source>
         <translation>أنهى %2 %1.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="2712"/>
-        <location filename="../src/core/PluginHost.cpp" line="2900"/>
+        <location filename="../src/core/PluginHost.cpp" line="2724"/>
+        <location filename="../src/core/PluginHost.cpp" line="2912"/>
         <source>%1 left: the session ended.</source>
         <extracomment>A session&apos;s line in the chat when a participant lost it (its app closed, its link gone): %1 is who left.</extracomment>
         <translation>غادر %1: انتهت الجلسة.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="2819"/>
+        <location filename="../src/core/PluginHost.cpp" line="2831"/>
         <source>The session ended: no answer from %1.</source>
         <extracomment>The host&apos;s line in the chat when a guest offered to continue a session never answered: %1 is the guest.</extracomment>
         <translation>انتهت الجلسة: لا رد من %1.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="3246"/>
+        <location filename="../src/core/PluginHost.cpp" line="3258"/>
         <source>The invitation to %1 sent to %2 expired.</source>
         <translation>انتهت صلاحية الدعوة إلى %1 المرسلة إلى %2.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="3363"/>
+        <location filename="../src/core/PluginHost.cpp" line="3375"/>
         <source>You joined the group %1 for the Mini App.</source>
         <translation>انضممت إلى المجموعة %1 من أجل Mini App.</translation>
     </message>
@@ -9118,116 +9550,121 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>PluginLoader</name>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="221"/>
+        <location filename="../src/core/PluginLoader.cpp" line="237"/>
         <source>The plugin in %1 was not loaded: its manifest cannot be read (%2).</source>
         <translation>لم تُحمَّل الإضافة الموجودة في %1: تعذّرت قراءة manifest الخاص بها (%2).</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="228"/>
-        <location filename="../src/core/PluginLoader.cpp" line="368"/>
+        <location filename="../src/core/PluginLoader.cpp" line="244"/>
+        <location filename="../src/core/PluginLoader.cpp" line="384"/>
         <source>The Mini App %1 needs a newer BeeBEEP: update BeeBEEP to use it.</source>
         <translation>تحتاج Mini App ‏%1 إلى BeeBEEP أحدث: حدّث BeeBEEP لاستخدامها.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="331"/>
+        <location filename="../src/core/PluginLoader.cpp" line="347"/>
         <source>The Mini App %1 was not loaded: its manifest cannot be read.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>لم تُحمَّل Mini App ‏%1: تعذّرت قراءة manifest الخاص بها.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="345"/>
+        <location filename="../src/core/PluginLoader.cpp" line="361"/>
         <source>The Mini App %1 was not loaded: its id is reserved for BeeBEEP&apos;s own, and it is not signed with BeeBEEP&apos;s plugin key.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are. &apos;BeeBEEP&apos;s own&apos; means BeeBEEP&apos;s own plugins.</extracomment>
         <translation>لم تُحمَّل Mini App ‏%1: معرّفها (id) محجوز لإضافات BeeBEEP نفسها، وهي غير موقّعة بمفتاح إضافات BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="348"/>
+        <location filename="../src/core/PluginLoader.cpp" line="364"/>
         <source>The Mini App %1 was not loaded: it is not signed with BeeBEEP&apos;s plugin key.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>لم تُحمَّل Mini App ‏%1: غير موقّعة بمفتاح إضافات BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="356"/>
+        <location filename="../src/core/PluginLoader.cpp" line="372"/>
         <source>The Mini App %1 was not loaded: its manifest cannot be read (%2).</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>لم تُحمَّل Mini App ‏%1: تعذّرت قراءة manifest الخاص بها (%2).</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="363"/>
+        <location filename="../src/core/PluginLoader.cpp" line="379"/>
         <source>The Mini App %1 was not loaded: its manifest changed while it was being read.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>لم تُحمَّل Mini App ‏%1: تغيّر manifest الخاص بها أثناء قراءته.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="409"/>
-        <location filename="../src/core/PluginLoader.cpp" line="464"/>
+        <location filename="../src/core/PluginLoader.cpp" line="425"/>
+        <location filename="../src/core/PluginLoader.cpp" line="480"/>
         <source>The Mini App %1 was not loaded: BeeBEEP refused to register it.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>لم تُحمَّل Mini App ‏%1: رفض BeeBEEP تسجيلها.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="762"/>
+        <location filename="../src/core/PluginLoader.cpp" line="778"/>
         <source>The plugin %1 was not loaded: its library %2 is missing.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>لم تُحمَّل الإضافة %1: المكتبة (library) %2 الخاصة بها مفقودة.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="773"/>
+        <location filename="../src/core/PluginLoader.cpp" line="789"/>
         <source>The plugin %1 was not loaded: its id is reserved for BeeBEEP&apos;s own, and it is not signed with BeeBEEP&apos;s plugin key.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are. &apos;BeeBEEP&apos;s own&apos; means BeeBEEP&apos;s own plugins.</extracomment>
         <translation>لم تُحمَّل الإضافة %1: معرّفها (id) محجوز لإضافات BeeBEEP نفسها، وهي غير موقّعة بمفتاح إضافات BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="775"/>
+        <location filename="../src/core/PluginLoader.cpp" line="791"/>
         <source>The plugin %1 was not loaded: it is not signed with BeeBEEP&apos;s plugin key.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>لم تُحمَّل الإضافة %1: غير موقّعة بمفتاح إضافات BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="799"/>
+        <location filename="../src/core/PluginLoader.cpp" line="815"/>
         <source>The plugin %1 was not loaded: %2 is not a Qt plugin.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>لم تُحمَّل الإضافة %1: %2 ليست إضافة Qt.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="803"/>
+        <location filename="../src/core/PluginLoader.cpp" line="819"/>
         <source>The plugin %1 was not loaded: it was built for another version of the BeeBEEP plugin interface.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>لم تُحمَّل الإضافة %1: بُنيت لإصدار آخر من واجهة إضافات BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="563"/>
-        <location filename="../src/core/PluginLoader.cpp" line="809"/>
+        <location filename="../src/core/PluginLoader.cpp" line="579"/>
+        <location filename="../src/core/PluginLoader.cpp" line="825"/>
         <source>The plugin %1 was not loaded: its manifest does not match what the library declares.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>لم تُحمَّل الإضافة %1: لا يطابق manifest الخاص بها ما تصرّح به المكتبة (library).</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="265"/>
-        <location filename="../src/core/PluginLoader.cpp" line="791"/>
+        <location filename="../src/core/PluginLoader.cpp" line="229"/>
+        <source>The plugin in %1 was not loaded: it, or a folder above it, can be changed by another account of this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="281"/>
+        <location filename="../src/core/PluginLoader.cpp" line="807"/>
         <source>The plugin %1 was not loaded: %2</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>لم تُحمَّل الإضافة %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="297"/>
+        <location filename="../src/core/PluginLoader.cpp" line="313"/>
         <source>The plugin %1 was not loaded: its id is reserved for BeeBEEP&apos;s own, which is never an external app.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are. &apos;BeeBEEP&apos;s own&apos; means BeeBEEP&apos;s own plugins.</extracomment>
         <translation>لم تُحمَّل الإضافة %1: معرّفها (id) محجوز لإضافات BeeBEEP نفسها، التي لا تكون تطبيقًا خارجيًا أبدًا.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="510"/>
+        <location filename="../src/core/PluginLoader.cpp" line="526"/>
         <source>A built-in plugin was not loaded: its manifest cannot be read (%1).</source>
         <translation>لم تُحمَّل إضافة مدمجة: تعذّرت قراءة manifest الخاص بها (%1).</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="529"/>
+        <location filename="../src/core/PluginLoader.cpp" line="545"/>
         <source>The built-in plugin %1 was not loaded: it is not a BeeBEEP plugin.</source>
         <translation>لم تُحمَّل الإضافة المدمجة %1: ليست إضافة BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="304"/>
-        <location filename="../src/core/PluginLoader.cpp" line="570"/>
+        <location filename="../src/core/PluginLoader.cpp" line="320"/>
+        <location filename="../src/core/PluginLoader.cpp" line="586"/>
         <source>The plugin %1 was not loaded: BeeBEEP refused to register it.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>لم تُحمَّل الإضافة %1: رفض BeeBEEP تسجيلها.</translation>
@@ -9530,6 +9967,89 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
 </context>
 <context>
+    <name>PresenceText</name>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="39"/>
+        <source>Busy</source>
+        <extracomment>A contact&apos;s presence status, set by the person: do not disturb now.</extracomment>
+        <translation type="unfinished">مشغول</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="42"/>
+        <source>In a call</source>
+        <extracomment>A contact&apos;s presence status while one of BeeBEEP&apos;s calls is on.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="45"/>
+        <source>Away</source>
+        <extracomment>A contact&apos;s presence status, set by BeeBEEP: nobody has used their computer for a while, or its screen is locked.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="48"/>
+        <source>Other status</source>
+        <extracomment>A contact&apos;s presence status that a newer BeeBEEP sent and this one cannot name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="95"/>
+        <source>%1: busy</source>
+        <extracomment>Above the message box of a private chat while the contact is busy; %1 is the contact&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="98"/>
+        <source>%1 is in a call</source>
+        <extracomment>Above the message box of a private chat while the contact is in a call; %1 is the contact&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="109"/>
+        <source>Busy until %1</source>
+        <extracomment>Your own presence status; %1 is the time of day it ends, as the system writes it (&quot;18:30&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="115"/>
+        <source>Available</source>
+        <extracomment>Your own presence status when nothing else is set: the default.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="123"/>
+        <source>Never</source>
+        <extracomment>When your computer shows you as away by itself: never.</extracomment>
+        <translation type="unfinished">أبدًا</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/PresenceText.js" line="125"/>
+        <source>After %n minute(s)</source>
+        <extracomment>When your computer shows you as away by itself: after %n minutes nobody used it.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/PresenceText.js" line="132"/>
+        <source>Busy for %n hour(s)</source>
+        <extracomment>A choice of your status menu: busy, ending by itself after %n hours.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>PresetMessageEditScreen</name>
     <message>
         <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="79"/>
@@ -9768,6 +10288,27 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
 </context>
 <context>
+    <name>QCocoaMenuItem</name>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="35"/>
+        <source>Setting</source>
+        <extracomment>The start of this language&apos;s Settings... menu item: Qt moves an item that starts so into the macOS application menu.</extracomment>
+        <translation>الإعدادات</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="37"/>
+        <source>Quit</source>
+        <extracomment>This language&apos;s Quit menu item, or its start: Qt moves an item that starts so into the macOS application menu.</extracomment>
+        <translation>إنهاء</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="39"/>
+        <source>About</source>
+        <extracomment>The start of this language&apos;s About BeeBEEP menu item -- or its end, where the name comes first.</extracomment>
+        <translation>حول</translation>
+    </message>
+</context>
+<context>
     <name>RecipientPicker</name>
     <message>
         <location filename="../src/qml/components/RecipientPicker.qml" line="85"/>
@@ -9865,85 +10406,114 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>RingController</name>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="220"/>
+        <location filename="../src/ui/RingController.cpp" line="224"/>
         <source>Ringing</source>
         <extracomment>The ring&apos;s own page and window, under who rings and the mode; three dots that breathe follow it.</extracomment>
         <translation>جارٍ الرنين</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="222"/>
+        <location filename="../src/ui/RingController.cpp" line="226"/>
         <source>%1 is calling: %2</source>
         <extracomment>%1 is who rings, %2 the mode (&quot;Voice call&quot;).</extracomment>
         <translation>%1 يتصل: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="225"/>
+        <location filename="../src/ui/RingController.cpp" line="229"/>
         <source>%1 - %2</source>
         <extracomment>A window&apos;s title: a person&apos;s name - the service (&quot;Alessandra - Voice call&quot;).</extracomment>
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="415"/>
+        <location filename="../src/ui/RingController.cpp" line="419"/>
         <source>Too late: %1 is no longer calling</source>
         <extracomment>An answer to a ring that came too late; %1 is who rang.</extracomment>
         <translation>فات الأوان: لم يعد %1 يتصل</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="420"/>
+        <location filename="../src/ui/RingController.cpp" line="424"/>
         <source>Could not answer %1</source>
         <extracomment>%1 is who rang: the answer could not be sent.</extracomment>
         <translation>تعذّر الرد على %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="442"/>
+        <location filename="../src/ui/RingController.cpp" line="446"/>
         <source>You are already calling %1</source>
         <extracomment>A second ring refused while the first rings there; %1 is who is being called.</extracomment>
         <translation>أنت تتصل بـ %1 بالفعل</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="499"/>
+        <location filename="../src/ui/RingController.cpp" line="509"/>
         <source>Could not call %1</source>
         <extracomment>%1 is who could not be rung.</extracomment>
         <translation>تعذّر الاتصال بـ %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="502"/>
+        <location filename="../src/ui/RingController.cpp" line="512"/>
         <source>Could not call %1: %2</source>
         <extracomment>%1 is who could not be rung, %2 why (&quot;Offline&quot;, &quot;You are already in a session&quot;).</extracomment>
         <translation>تعذّر الاتصال بـ %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="570"/>
+        <location filename="../src/ui/RingController.cpp" line="580"/>
         <source>Calling %1...</source>
         <extracomment>The caller&apos;s strip while it rings there; %1 is who is called.</extracomment>
         <translation>جارٍ الاتصال بـ %1...</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="573"/>
+        <location filename="../src/ui/RingController.cpp" line="583"/>
         <source>%1 is not reachable now: they will see that you called</source>
         <extracomment>The pager: %1 was away, and will see a missed-call line when back.</extracomment>
         <translation>%1 غير متاح الآن: سيرى أنك اتصلت</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="575"/>
+        <location filename="../src/ui/RingController.cpp" line="585"/>
         <source>%1 declined</source>
         <translation>رفض %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="577"/>
+        <location filename="../src/ui/RingController.cpp" line="587"/>
         <source>%1 is busy</source>
         <translation>%1 مشغول</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="580"/>
+        <location filename="../src/ui/RingController.cpp" line="590"/>
         <source>%1 does not have %2</source>
         <extracomment>%1 does not have the plugin %2, or has its kind turned off.</extracomment>
         <translation>%1 ليس لديه %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="581"/>
+        <location filename="../src/ui/RingController.cpp" line="593"/>
+        <source>%1 has no microphone</source>
+        <extracomment>The caller&apos;s strip: %1&apos;s computer lists no microphone, so it answered by itself without ringing.</extracomment>
+        <translation>لا يوجد ميكروفون لدى %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="594"/>
         <source>No answer from %1</source>
         <translation>لا رد من %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="623"/>
+        <source>The call ended: your microphone could not start</source>
+        <extracomment>A call ended at once: this computer&apos;s microphone did not start.</extracomment>
+        <translation>انتهت المكالمة: تعذّر تشغيل الميكروفون لديك</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="632"/>
+        <source>The call ended: a microphone could not start</source>
+        <translation>انتهت المكالمة: تعذّر تشغيل أحد الميكروفونات</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="634"/>
+        <source>The call ended: %1&apos;s microphone could not start</source>
+        <extracomment>A call ended at once: %1&apos;s microphone did not start.</extracomment>
+        <translation>انتهت المكالمة: تعذّر تشغيل ميكروفون %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="640"/>
+        <source>No microphone found: connect one to call</source>
+        <extracomment>The call button&apos;s reason, said by its tooltip, a screen reader and a tap: no microphone is connected.</extracomment>
+        <translation>لم يُعثر على ميكروفون: وصّل ميكروفونًا لتتصل</translation>
     </message>
 </context>
 <context>
@@ -10051,18 +10621,18 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>ScreenShareSession</name>
     <message>
-        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="539"/>
-        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="541"/>
+        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="551"/>
+        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="553"/>
         <source>Screen sharing</source>
         <translation>مشاركة الشاشة</translation>
     </message>
     <message>
-        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="539"/>
+        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="551"/>
         <source>%1&apos;s computer does not allow BeeBEEP to record the screen: nothing was shared</source>
         <translation>كمبيوتر %1 لا يسمح لـ BeeBEEP بتسجيل الشاشة: لم تتم مشاركة أي شيء</translation>
     </message>
     <message>
-        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="541"/>
+        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="553"/>
         <source>%1&apos;s screen could not be captured: the sharing ended</source>
         <translation>تعذّر التقاط شاشة %1: انتهت المشاركة</translation>
     </message>
@@ -10188,20 +10758,45 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>ScreenshotTaker</name>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="153"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="156"/>
         <source>The screen could not be captured.</source>
         <translation>تعذّر التقاط الشاشة.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="164"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="167"/>
         <source>The window could not be captured.</source>
         <translation>تعذّر التقاط النافذة.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="178"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="181"/>
         <source>Screenshot %1</source>
         <extracomment>The file name of a screenshot sent in a chat, what the receiver sees; %1 the date and time.</extracomment>
         <translation>لقطة شاشة %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="215"/>
+        <source>The picture could not be pasted.</source>
+        <extracomment>What the composer says when a picture pasted from the clipboard cannot be held for sending.</extracomment>
+        <translation>تعذّر لصق الصورة.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="232"/>
+        <source>Too many pictures wait to be sent: send or remove one first.</source>
+        <extracomment>What the composer says when a picture is pasted while the most pictures it holds already wait for Send.</extracomment>
+        <translation>صور كثيرة جدًا تنتظر الإرسال: أرسل واحدة أو أزلها أولًا.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="236"/>
+        <source>Pasted image %1</source>
+        <extracomment>The file name of a picture pasted into a chat, what the receiver sees; %1 the date and time.</extracomment>
+        <translation>صورة ملصقة %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="280"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="286"/>
+        <source>Blocked by the administrator</source>
+        <extracomment>Under a menu entry an administrator turned off (the composer&apos;s Screenshot, Paste image).</extracomment>
+        <translation>محظور من المسؤول</translation>
     </message>
 </context>
 <context>
@@ -10806,7 +11401,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>ServiceHost</name>
     <message>
-        <location filename="../src/core/ServiceHost.cpp" line="3127"/>
+        <location filename="../src/core/ServiceHost.cpp" line="3206"/>
         <source>Disk space recovered: everything held in memory has been saved.</source>
         <translation>تم استرداد مساحة القرص: حُفظ كل ما كان في الذاكرة.</translation>
     </message>
@@ -10976,118 +11571,127 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="94"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="210"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="207"/>
         <source>Open settings</source>
         <translation>فتح الإعدادات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="106"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="112"/>
-        <source>Closing the window minimizes to the system tray instead of quitting</source>
-        <translation>إغلاق النافذة يصغّرها إلى منطقة الإعلام بدلًا من الإنهاء</translation>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="107"/>
+        <source>When the window is closed</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="108"/>
-        <source>This desktop has no system tray: closing minimizes the window instead.</source>
-        <translation>لا توجد منطقة إعلام في سطح المكتب هذا: إغلاق النافذة يصغّرها بدلًا من ذلك.</translation>
+        <source>Minimize it</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="122"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="109"/>
+        <source>Quit BeeBEEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="110"/>
+        <source>Hide it in the tray</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="119"/>
         <source>Keyboard shortcuts</source>
         <translation>اختصارات لوحة المفاتيح</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="124"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="121"/>
         <source>On</source>
         <translation>قيد التشغيل</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="126"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="123"/>
         <source>Off</source>
         <extracomment>The state of the keyboard shortcuts: the subject is plural.</extracomment>
         <translation>متوقفة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="161"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="168"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="158"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="165"/>
         <source>Run in the background</source>
         <translation>التشغيل في الخلفية</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="163"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="160"/>
         <source>Get messages even with the screen locked and other apps open. BeeBEEP shows it in a notification, and uses a little more battery.</source>
         <translation>استقبل الرسائل حتى مع قفل الشاشة وفتح تطبيقات أخرى. يعرض BeeBEEP ذلك في إشعار، ويستهلك قدرًا أكبر قليلًا من البطارية.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="164"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="161"/>
         <source>Turn it on to get messages even with the screen locked: otherwise the phone may pause BeeBEEP, and messages wait until you open it.</source>
         <translation>شغّله لاستقبال الرسائل حتى مع قفل الشاشة: وإلا فقد يوقف الهاتف BeeBEEP مؤقتًا، وتنتظر الرسائل حتى تفتحه.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="185"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="182"/>
         <source>Battery use</source>
         <translation>استخدام البطارية</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="188"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="185"/>
         <source>Restricted: messages wait until you open BeeBEEP. To get them with the screen locked, set its battery use to Unrestricted in Android&apos;s settings for BeeBEEP.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>مقيَّد: تنتظر الرسائل حتى تفتح BeeBEEP. لاستقبالها مع قفل الشاشة، اضبط استخدام البطارية على غير مقيَّد في إعدادات Android الخاصة بـ BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="191"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="188"/>
         <source>Unrestricted: messages arrive even with the screen locked.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>غير مقيَّد: تصل الرسائل حتى مع قفل الشاشة.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="194"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="191"/>
         <source>Optimized: while the phone sleeps, messages may arrive late. Allow gets them at once.</source>
         <extracomment>Names the button &apos;Allow&apos;: use exactly that button&apos;s translation. The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>محسَّن: أثناء سكون الهاتف قد تصل الرسائل متأخرة. اضغط سماح لتصلك فورًا.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="210"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="207"/>
         <source>Allow</source>
         <translation>سماح</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="219"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="216"/>
         <source>Apps put to sleep</source>
         <translation>التطبيقات في وضع السكون</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="220"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="217"/>
         <source>Some phones put apps to sleep when you do not open them for a few days. In your phone&apos;s battery settings, let BeeBEEP stay active.</source>
         <translation>تضع بعض الهواتف التطبيقات في وضع السكون عندما لا تفتحها لبضعة أيام. في إعدادات البطارية بهاتفك، دع BeeBEEP نشطًا.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="234"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="231"/>
         <source>Open app info</source>
         <translation>فتح معلومات التطبيق</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="244"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="241"/>
         <source>Good to know</source>
         <translation>من المفيد أن تعرف</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="250"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="247"/>
         <source>After a restart of the phone</source>
         <translation>بعد إعادة تشغيل الهاتف</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="251"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="248"/>
         <source>BeeBEEP runs again once you open it.</source>
         <translation>يعمل BeeBEEP مجددًا بمجرد أن تفتحه.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="258"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="255"/>
         <source>Closing BeeBEEP</source>
         <translation>إغلاق BeeBEEP</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="260"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="257"/>
         <source>Swiping BeeBEEP away from the recent apps quits it, as Quit in its notification does.</source>
         <extracomment>Names the button &apos;Quit&apos;: use exactly that button&apos;s translation.</extracomment>
         <translation>سحب BeeBEEP من التطبيقات الأخيرة ينهيه، كما يفعل &quot;إنهاء&quot; في إشعاره.</translation>
@@ -11149,173 +11753,245 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>SettingsNetworkScreen</name>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="55"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="58"/>
         <source>Network</source>
         <translation>الشبكة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="81"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="84"/>
         <source>Custom (managed)</source>
         <extracomment>&apos;Managed&apos; means set by the administrator.</extracomment>
         <translation>مخصص (مُدار)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="84"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="87"/>
         <source>Normal</source>
         <translation>عادي</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="85"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="88"/>
         <source>High</source>
         <translation>مرتفع</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="86"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="89"/>
         <source>Max</source>
         <translation>أقصى</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="95"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="109"/>
+        <source>%1 still reaches others from this computer, but they cannot start a contact with you, and someone blocked like you cannot be seen.</source>
+        <extracomment>Settings &gt; Network&apos;s firewall card, while Windows Firewall blocks the program: why the list of users can still be full.</extracomment>
+        <translation>لا يزال %1 يصل إلى الآخرين من هذا الكمبيوتر، لكنهم لا يستطيعون بدء اتصال بك، ولا يظهر من هو محظور مثلك.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="118"/>
         <source>For everyone</source>
         <translation>للجميع</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="96"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="119"/>
         <source>Only for my contacts</source>
         <translation>لجهات اتصالي فقط</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="97"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="120"/>
         <source>Never</source>
         <translation>أبدًا</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="146"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="196"/>
+        <source>Windows Firewall is blocking %1: other devices cannot connect to this computer</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation>يحظر جدار حماية Windows تطبيق %1: لا تستطيع الأجهزة الأخرى الاتصال بهذا الكمبيوتر</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="198"/>
+        <source>Another security program may be keeping other devices from connecting to %1</source>
+        <translation>قد يمنع برنامج أمان آخر الأجهزة الأخرى من الاتصال بـ %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="200"/>
+        <source>This computer&apos;s firewall is set by its administrator: other devices may not be able to connect to %1</source>
+        <translation>جدار حماية هذا الكمبيوتر يحدده المسؤول: قد لا تستطيع الأجهزة الأخرى الاتصال بـ %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="210"/>
+        <source>Windows&apos; rules say %1 is blocked, yet devices on this network connected to it: the warning is set aside.</source>
+        <extracomment>Settings &gt; Network, when Windows&apos; rules say the program is blocked but devices on the network did connect to it. Windows is the operating system&apos;s name.</extracomment>
+        <translation>تقول قواعد Windows إن %1 محظور، ومع ذلك اتصلت به أجهزة على هذه الشبكة: وُضع التحذير جانبًا.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="212"/>
+        <source>A security program or a policy may keep devices out, yet devices on this network connected to %1: the warning is set aside.</source>
+        <extracomment>Settings &gt; Network, when another security program or an administrator&apos;s policy may keep devices out, but devices on the network did connect.</extracomment>
+        <translation>قد يمنع برنامج أمان أو سياسة ما الأجهزة، ومع ذلك اتصلت أجهزة على هذه الشبكة بـ %1: وُضع التحذير جانبًا.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="221"/>
+        <source>In Allowed apps, choose Change settings and allow %1. Windows asks for an administrator to change it.</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation>في التطبيقات المسموح بها، اختر تغيير الإعدادات ثم اسمح لـ %1. يطلب Windows مسؤولًا لتغييره.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="224"/>
+        <source>Allow %1 in that program.</source>
+        <translation>اسمح لـ %1 في ذلك البرنامج.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="227"/>
+        <source>Ask whoever manages this computer.</source>
+        <translation>اسأل من يدير هذا الكمبيوتر.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="241"/>
+        <source>Open Allowed apps</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation>فتح التطبيقات المسموح بها</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="243"/>
+        <source>Open Windows Security</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation>فتح أمن Windows</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="260"/>
+        <source>Show the firewall&apos;s warning on top</source>
+        <translation>إظهار تحذير جدار الحماية في الأعلى</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="279"/>
         <source>Listening port</source>
         <translation>منفذ الاستماع</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="147"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="280"/>
         <source>not started yet</source>
         <translation>لم يبدأ بعد</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="155"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="288"/>
         <source>This device&apos;s addresses</source>
         <translation>عناوين هذا الجهاز</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="156"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="289"/>
         <source>No reachable network address found yet.</source>
         <translation>لم يُعثر على عنوان شبكة يمكن الوصول إليه بعد.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="165"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="298"/>
         <source>Relay messages for others</source>
         <translation>تمرير الرسائل للآخرين</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="176"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="309"/>
         <source>Network effort</source>
         <translation>جهد الشبكة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="188"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="195"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="321"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="328"/>
         <source>Talk to BeeBEEP 5.x users</source>
         <translation>التحدث مع مستخدمي BeeBEEP 5.x</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="205"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="210"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="338"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="343"/>
         <source>Find other devices with Bonjour</source>
         <translation>العثور على أجهزة أخرى عبر Bonjour</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="279"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="412"/>
         <source>A password shared by every BeeBEEP on this network. Leave off if this network has no such password.</source>
         <translation>كلمة مرور يشترك فيها كل BeeBEEP على هذه الشبكة. اتركها متوقفة إن لم تكن لهذه الشبكة كلمة مرور كهذه.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="357"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="455"/>
+        <source>BeeBEEP 5.x sends a hash of this password that can be attacked. To protect it fully, update every BeeBEEP 5.x on this network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="506"/>
         <source>Applying reconnects you to the network: the people you&apos;re currently talking to will briefly drop and reconnect.</source>
         <translation>يؤدي التطبيق إلى إعادة اتصالك بالشبكة: سينقطع من تتحدث معهم حاليًا لحظة ثم يعودون للاتصال.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="191"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="324"/>
         <source>Some people on this network still use BeeBEEP 5.x, which is less secure. Update every BeeBEEP on this network as soon as you can.</source>
         <translation>لا يزال بعض الأشخاص على هذه الشبكة يستخدمون BeeBEEP 5.x، وهو أقل أمانًا. حدّث كل BeeBEEP على هذه الشبكة في أقرب وقت ممكن.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="192"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="325"/>
         <source>Older BeeBEEP versions use weaker encryption. Changing this restarts the network.</source>
         <translation>إصدارات BeeBEEP الأقدم تستخدم تشفيرًا أضعف. تغيير هذا يعيد تشغيل الشبكة.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="207"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="340"/>
         <source>Also look for other devices through Bonjour (mDNS), for networks where the broadcast does not reach.</source>
         <extracomment>Technical wording: mDNS is the name of a protocol.</extracomment>
         <translation>البحث أيضًا عن أجهزة أخرى عبر Bonjour (mDNS)، للشبكات التي لا يصلها البث.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="225"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="234"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="358"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="367"/>
         <source>Bluetooth always on</source>
         <translation>Bluetooth قيد التشغيل دائمًا</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="227"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="360"/>
         <source>Experimental</source>
         <extracomment>Beside the &quot;Bluetooth always on&quot; option on a computer, where Bluetooth is off until turned on and not final yet.</extracomment>
         <translation>تجريبي</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="229"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="362"/>
         <source>While BeeBEEP is open, your contacts nearby see you and can write to you without Wi-Fi. Turn it off if Wi-Fi gets slow.</source>
         <translation>أثناء فتح BeeBEEP، ترى جهات اتصالك القريبة وجودك ويمكنها مراسلتك دون Wi-Fi. أوقفه إن أصبحت شبكة Wi-Fi بطيئة.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="231"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="364"/>
         <source>Starts once BeeBEEP may use Bluetooth.</source>
         <translation>يبدأ بمجرد أن يُسمح لـ BeeBEEP باستخدام Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="254"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="387"/>
         <source>Allow Bluetooth</source>
         <translation>السماح بـ Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="264"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="269"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="397"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="402"/>
         <source>Prefer IPv6 over IPv4</source>
         <translation>تفضيل IPv6 على IPv4</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="266"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="399"/>
         <source>Applies to the next connection. The IPv6 announcement at startup follows only at the next start.</source>
         <extracomment>Technical wording: IPv6 is the name of a protocol.</extracomment>
         <translation>يسري على الاتصال التالي. أما إعلان IPv6 عند البدء فيتبعه في التشغيل التالي فقط.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="278"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="284"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="411"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="417"/>
         <source>Use network password</source>
         <translation>استخدام كلمة مرور الشبكة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="295"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="296"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="428"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="429"/>
         <source>Network password</source>
         <translation>كلمة مرور الشبكة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="334"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="483"/>
         <source>Restore</source>
         <extracomment>The button that restores the default value.</extracomment>
         <translation>استعادة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="343"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="492"/>
         <source>Apply</source>
         <translation>تطبيق</translation>
     </message>
@@ -11328,57 +12004,107 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>الإشعارات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="56"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="59"/>
+        <source>macOS does not let BeeBEEP show notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="60"/>
         <source>Android does not let BeeBEEP show notifications</source>
         <translation>لا يسمح Android لـ BeeBEEP بعرض الإشعارات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="57"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="61"/>
+        <source>New messages show only in the chat list, and the Dock shows no unread count.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="62"/>
         <source>New messages show only in the chat list, and BeeBEEP running in the background only in Android&apos;s list of active apps.</source>
         <translation>تظهر الرسائل الجديدة في قائمة المحادثات فقط، ويظهر BeeBEEP العامل في الخلفية في قائمة التطبيقات النشطة في Android فقط.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="72"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="77"/>
         <source>Open settings</source>
         <translation>فتح الإعدادات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="85"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="89"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="93"/>
+        <source>Notifications and badges in macOS settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="94"/>
+        <source>Banners, sounds and the unread count on the Dock are chosen there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="109"/>
+        <source>Open macOS settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="122"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="126"/>
         <source>Show notifications</source>
         <translation>عرض الإشعارات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="86"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="123"/>
         <source>When off, new messages only show up in the chat list with their unread count. A single chat can be muted from the bell at its top.</source>
         <translation>عند الإيقاف، تظهر الرسائل الجديدة في قائمة المحادثات فقط مع عدد غير المقروء. يمكن كتم محادثة واحدة من الجرس في أعلاها.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="100"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="110"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="137"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="147"/>
         <source>Play a sound</source>
         <translation>تشغيل صوت</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="104"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="141"/>
         <source>Each notification sounds as Android&apos;s settings set it for its kind, unless do not disturb is on.</source>
         <extracomment>&apos;Do not disturb&apos; is the system&apos;s own mode (Android Do Not Disturb, iOS Focus): use the system&apos;s word.</extracomment>
         <translation>يصدر كل إشعار صوتًا كما تحدده إعدادات Android لنوعه، إلا إذا كان وضع عدم الإزعاج مفعّلًا.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="106"/>
-        <source>BeeBEEP&apos;s own beep with each notification, unless your system&apos;s do not disturb is on.</source>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="143"/>
+        <source>A sound with each notification, unless your system&apos;s do not disturb is on.</source>
         <extracomment>&apos;Do not disturb&apos; is the system&apos;s own mode (Android Do Not Disturb, iOS Focus): use the system&apos;s word.</extracomment>
-        <translation>صوت beep الخاص بـ BeeBEEP مع كل إشعار، إلا إذا كان وضع عدم الإزعاج في نظامك مفعّلًا.</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="122"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="127"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="160"/>
+        <source>Sound of new messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="161"/>
+        <source>BeeBEEP 5.x</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="162"/>
+        <source>Your own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="163"/>
+        <source>The system&apos;s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="164"/>
+        <source>BeeBEEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="175"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="180"/>
         <source>Flash the window</source>
         <translation>وميض النافذة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="123"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="176"/>
         <source>With each notification, the taskbar button flashes while BeeBEEP is not in front, until you open it.</source>
         <translation>مع كل إشعار، يومض زر شريط المهام بينما BeeBEEP ليس في المقدمة، حتى تفتحه.</translation>
     </message>
@@ -11482,71 +12208,87 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>SettingsPrivacyScreen</name>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="38"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="39"/>
         <source>Privacy</source>
         <translation>الخصوصية</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="61"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="62"/>
         <source>%1 · %2</source>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="76"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="77"/>
         <source>Profile details</source>
         <translation>تفاصيل الملف الشخصي</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="71"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="77"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="90"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="72"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="78"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="114"/>
         <source>Contacts</source>
         <translation>جهات الاتصال</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="77"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="78"/>
         <source>Everyone</source>
         <translation>الجميع</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="87"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="111"/>
         <source>Who can recognize me over Bluetooth</source>
         <translation>من يمكنه التعرّف عليّ عبر Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="88"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="89"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="112"/>
         <source>Nobody</source>
         <translation>لا أحد</translation>
     </message>
     <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="88"/>
+        <source>Who sees my status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="89"/>
+        <source>My contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="100"/>
+        <source>Away when not in use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="113"/>
         <source>Contacts and group members</source>
         <translation>جهات الاتصال وأعضاء المجموعات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="100"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="104"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="124"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="128"/>
         <source>Group invitations only from contacts</source>
         <translation>دعوات المجموعات من جهات الاتصال فقط</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="101"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="125"/>
         <source>Invitations from people who are not your contacts are discarded without being shown.</source>
         <translation>تُهمل الدعوات من أشخاص ليسوا من جهات اتصالك دون عرضها.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="115"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="119"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="139"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="143"/>
         <source>Accept group invitations from contacts</source>
         <translation>قبول دعوات المجموعات من جهات الاتصال</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="116"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="140"/>
         <source>You join without being asked; you can leave any group at any time.</source>
         <translation>تنضم دون أن يُطلب منك؛ ويمكنك مغادرة أي مجموعة في أي وقت.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="134"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="158"/>
         <source>Remove contacts not seen for %n day(s)</source>
         <translation>
             <numerusform>إزالة جهات الاتصال التي لم تظهر منذ لا أيام</numerusform>
@@ -11558,23 +12300,23 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="135"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="159"/>
         <source>Counted in the days BeeBEEP was used on this device. Their messages stay.</source>
         <translation>تُحتسب بأيام استخدام BeeBEEP على هذا الجهاز. تبقى رسائلهم.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="176"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="261"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="200"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="285"/>
         <source>Days of use:</source>
         <translation>أيام الاستخدام:</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="190"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="214"/>
         <source>Days of use before removal</source>
         <translation>أيام الاستخدام قبل الإزالة</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="224"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="248"/>
         <source>Remove members of new groups not seen for %n day(s)</source>
         <translation>
             <numerusform>إزالة أعضاء المجموعات الجديدة الذين لم يظهروا منذ لا أيام</numerusform>
@@ -11586,151 +12328,156 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="249"/>
         <source>Each group keeps its own number; its admins change it in the group&apos;s details.</source>
         <translation>تحتفظ كل مجموعة برقمها الخاص؛ ويغيّره مشرفوها في تفاصيل المجموعة.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="275"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="299"/>
         <source>Days of use before a member of a new group is removed</source>
         <translation>أيام الاستخدام قبل إزالة عضو في مجموعة جديدة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="305"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="329"/>
         <source>Networks</source>
         <translation>الشبكات</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="324"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="348"/>
         <source>Nearby over Bluetooth</source>
         <extracomment>A Privacy card: BEEP over Bluetooth from people and businesses that are not contacts.</extracomment>
         <translation>قريب عبر Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="332"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="356"/>
         <source>Hear people nearby over Bluetooth</source>
         <translation>استمع إلى الأشخاص القريبين عبر Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="333"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="357"/>
         <source>BEEPs from people who are not your contacts. Your device passes them on too. A contact&apos;s BEEP and a call for help always reach you.</source>
         <translation>رسائل BEEP من أشخاص ليسوا من جهات اتصالك. يمرّرها جهازك أيضًا. تصلك دائمًا رسالة BEEP من جهة اتصال وطلب المساعدة.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="349"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="373"/>
         <source>Show announcements from businesses</source>
         <translation>عرض أخبار الأنشطة التجارية</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="350"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="374"/>
         <source>Offers and news from businesses nearby, shown in BEEP. Your device passes them on too.</source>
         <translation>عروض وأخبار من أنشطة تجارية قريبة، تُعرض في BEEP. يمرّرها جهازك أيضًا.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="366"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="390"/>
         <source>How far your BEEPs travel over Bluetooth</source>
         <translation>إلى أي مدى تصل رسائل BEEP الخاصة بك عبر Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="367"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="391"/>
         <source>A call for help always travels as far as it can.</source>
         <translation>يصل طلب المساعدة دائمًا إلى أبعد مدى ممكن.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="368"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="392"/>
         <source>Near</source>
         <translation>قريب</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="369"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="393"/>
         <source>Far</source>
         <translation>بعيد</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="370"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="394"/>
         <source>Normal</source>
         <translation>عادي</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="371"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="386"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="395"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="410"/>
         <source>Custom</source>
         <translation>مخصص</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="382"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="406"/>
         <source>Earlier BEEPs over Bluetooth</source>
         <translation>رسائل BEEP السابقة عبر Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="383"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="407"/>
         <source>BEEPs you missed in the last quarter of an hour, handed over when you meet someone.</source>
         <translation>رسائل BEEP التي فاتتك في الربع ساعة الأخيرة، تُسلَّم عند لقاء شخص ما.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="384"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="396"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="408"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="420"/>
         <source>None</source>
         <translation>لا شيء</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="395"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="419"/>
         <source>Blocked businesses</source>
         <translation>الأنشطة التجارية المحظورة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="411"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="435"/>
         <source>Circles</source>
         <translation>الدوائر</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="441"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="503"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="450"/>
+        <source>Not used: only your first ten circles count.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="468"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="530"/>
         <source>Remove %1</source>
         <translation>إزالة %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="454"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="481"/>
         <source>You are not in any circle</source>
         <translation>لست في أي دائرة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="462"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="489"/>
         <source>Add a circle</source>
         <translation>إضافة دائرة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="475"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="502"/>
         <source>Use circles on public networks too</source>
         <translation>استخدام الدوائر في الشبكات العامة أيضًا</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="476"/>
-        <source>Your circles&apos; names are sent there too, where anyone on the network can read them.</source>
-        <translation>تُرسل أسماء دوائرك إلى هناك أيضًا، حيث يستطيع أي شخص على الشبكة قراءتها.</translation>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="503"/>
+        <source>Anyone on those networks who knows a circle&apos;s name can tell whether you are in it.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="506"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="533"/>
         <source>Remove</source>
         <translation>إزالة</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="507"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="534"/>
         <source>Remove the circle %1</source>
         <translation>إزالة الدائرة %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="518"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="545"/>
         <source>You will no longer see the people who share only this circle with you.</source>
         <translation>لن ترى بعد الآن الأشخاص الذين لا يشاركونك إلا هذه الدائرة.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="519"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="546"/>
         <source>It is your last circle: you will see only the people who have none.</source>
         <translation>هذه دائرتك الأخيرة: سترى فقط الأشخاص الذين ليست لديهم دوائر.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="535"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="562"/>
         <source>You see only the people who share a circle with you. With no circles you see those who have none.</source>
         <translation>ترى فقط الأشخاص الذين يشاركونك دائرة. وبلا دوائر، ترى من ليست لديهم دوائر.</translation>
     </message>
@@ -11824,28 +12571,27 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>الأمان</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="51"/>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="55"/>
         <source>Accept new security keys automatically</source>
         <translation>قبول مفاتيح الأمان الجديدة تلقائيًا</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="52"/>
+        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="56"/>
         <source>A contact&apos;s security key changes when BeeBEEP is reinstalled. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
         <translation>يتغيّر مفتاح الأمان لجهة الاتصال عند إعادة تثبيت BeeBEEP. أوقف هذا لتؤكّد كل مفتاح جديد بنفسك: وإلى أن تفعل، لا يمكن تسليم الرسائل مع جهة الاتصال تلك التي تمر عبر مستخدمين آخرين. لا تُستبدل أبدًا تلقائيًا مفاتيح جهات الاتصال التي تم التحقق منها شخصيًا.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="70"/>
+        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="75"/>
         <source>Always delete data securely</source>
         <translation>حذف البيانات بأمان دائمًا</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="71"/>
+        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="76"/>
         <source>Deleted messages and files are overwritten in BeeBEEP&apos;s databases, not only removed. It applies to what you delete from now on.</source>
         <translation>يُكتب فوق الرسائل والملفات المحذوفة في قواعد بيانات BeeBEEP، ولا تُزال فقط. ينطبق هذا على ما تحذفه من الآن فصاعدًا.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="90"/>
+        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="95"/>
         <source>Show this notice at start</source>
         <translation>عرض هذا التنبيه عند البدء</translation>
     </message>
@@ -11929,20 +12675,20 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>Shell</name>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1030"/>
+        <location filename="../src/qml/Shell.qml" line="1059"/>
         <source>Chats</source>
         <extracomment>A title or section name: the noun.</extracomment>
         <translation>محادثات</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1032"/>
+        <location filename="../src/qml/Shell.qml" line="1061"/>
         <source>Users</source>
         <translation>المستخدمون</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1022"/>
-        <location filename="../src/qml/Shell.qml" line="1652"/>
-        <location filename="../src/qml/Shell.qml" line="1789"/>
+        <location filename="../src/qml/Shell.qml" line="1051"/>
+        <location filename="../src/qml/Shell.qml" line="1704"/>
+        <location filename="../src/qml/Shell.qml" line="1821"/>
         <source>Settings</source>
         <translation>الإعدادات</translation>
     </message>
@@ -11991,7 +12737,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="834"/>
+        <location filename="../src/qml/Shell.qml" line="863"/>
         <source>%n network(s) set. Change them in Settings &gt; Networks.</source>
         <extracomment>Names the setting &apos;Networks&apos; in Settings: use exactly that setting&apos;s translation.</extracomment>
         <translation>
@@ -12004,7 +12750,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="914"/>
+        <location filename="../src/qml/Shell.qml" line="943"/>
         <source>%n plugin(s) could not be loaded</source>
         <translation>
             <numerusform>كل الإضافات تعمل</numerusform>
@@ -12016,286 +12762,288 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2411"/>
+        <location filename="../src/qml/Shell.qml" line="1879"/>
+        <source>%1 moved to the new BeeBEEP: confirm it is really %1</source>
+        <extracomment>%1 is a colleague&apos;s name: they moved from BeeBEEP 5.x to the new BeeBEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/Shell.qml" line="1881"/>
+        <source>%n colleague(s) moved to the new BeeBEEP: confirm each one</source>
+        <extracomment>%n is how many colleagues moved from BeeBEEP 5.x to the new BeeBEEP.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2475"/>
         <source>%1 - File already sent</source>
         <extracomment>The question&apos;s title: %1 the person or the group, the name first.</extracomment>
         <translation>%1 - الملف مُرسل من قبل</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2429"/>
+        <location filename="../src/qml/Shell.qml" line="2493"/>
         <source>You have already sent &quot;%2&quot; to %1 and it has not arrived yet. Send it again?</source>
         <extracomment>%1 the person or the group, %2 the file&apos;s name (several, separated by commas, when the same action holds several).</extracomment>
         <translation>سبق أن أرسلت &quot;%2&quot; إلى %1 ولم يصل بعد. هل تريد إرساله مرة أخرى؟</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2417"/>
+        <location filename="../src/qml/Shell.qml" line="2481"/>
         <source>Yes, cancel the previous one</source>
         <extracomment>Sends this one and cancels the earlier send.</extracomment>
         <translation>نعم، ألغِ السابق</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2412"/>
+        <location filename="../src/qml/Shell.qml" line="2476"/>
         <source>No, cancel this one</source>
         <translation>لا، ألغِ هذا</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1020"/>
-        <location filename="../src/qml/Shell.qml" line="1024"/>
+        <location filename="../src/qml/Shell.qml" line="1049"/>
+        <location filename="../src/qml/Shell.qml" line="1053"/>
         <source>You</source>
         <translation>أنت</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1034"/>
+        <location filename="../src/qml/Shell.qml" line="1063"/>
         <source>Apps</source>
         <translation>التطبيقات</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1035"/>
+        <location filename="../src/qml/Shell.qml" line="1064"/>
         <source>Choose a tool or a Mini App</source>
         <translation>اختيار أداة أو Mini App</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1479"/>
+        <location filename="../src/qml/Shell.qml" line="1514"/>
         <source>Offline: no usable network connection</source>
         <translation>غير متصل: لا يوجد اتصال شبكة صالح للاستخدام</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1451"/>
+        <location filename="../src/qml/Shell.qml" line="1484"/>
         <source>Not connected: %1 could not read the network password from the keyring. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <translation>غير متصل: تعذّر على %1 قراءة كلمة مرور الشبكة من سلسلة المفاتيح. افتح قفل سلسلة المفاتيح (أو اسمح لـ %1 باستخدامها)، ثم أعد تشغيل %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1454"/>
+        <location filename="../src/qml/Shell.qml" line="1487"/>
         <source>Not connected: BeeBEEP could not open a network port, so nobody can find you. Restart BeeBEEP.</source>
         <translation>غير متصل: تعذّر على BeeBEEP فتح منفذ شبكة، لذلك لا يستطيع أحد العثور عليك. أعد تشغيل BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1500"/>
+        <location filename="../src/qml/Shell.qml" line="1537"/>
         <source>Cannot write to the data folder: your data may not be saved</source>
         <translation>تعذّرت الكتابة في مجلد البيانات: قد لا تُحفظ بياناتك</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1545"/>
+        <location filename="../src/qml/Shell.qml" line="1586"/>
         <source>%1 could not save the database password in the keyring and does not open your data. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <extracomment>The &apos;database password&apos; is the key BeeBEEP keeps in the keyring, not a password the person typed.</extracomment>
         <translation>تعذّر على %1 حفظ كلمة مرور قاعدة البيانات في سلسلة المفاتيح ولا يفتح بياناتك. افتح قفل سلسلة المفاتيح (أو اسمح لـ %1 باستخدامها)، ثم أعد تشغيل %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1568"/>
+        <location filename="../src/qml/Shell.qml" line="1611"/>
         <source>%1 could not read the database password from the keyring and does not open your data. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <extracomment>The &apos;database password&apos; is the key BeeBEEP keeps in the keyring, not a password the person typed.</extracomment>
         <translation>تعذّر على %1 قراءة كلمة مرور قاعدة البيانات من سلسلة المفاتيح ولا يفتح بياناتك. افتح قفل سلسلة المفاتيح (أو اسمح لـ %1 باستخدامها)، ثم أعد تشغيل %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1587"/>
+        <location filename="../src/qml/Shell.qml" line="1635"/>
         <source>Low disk space: new messages are kept in memory until space is freed</source>
         <translation>مساحة القرص منخفضة: تُحفظ الرسائل الجديدة في الذاكرة إلى أن تتوفر مساحة</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1846"/>
+        <location filename="../src/qml/Shell.qml" line="1908"/>
         <source>It says %1</source>
         <translation>تشير إلى %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1716"/>
-        <source>Windows Firewall is blocking %1: other devices cannot connect to this computer</source>
-        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
-        <translation>يحظر جدار حماية Windows تطبيق %1: لا تستطيع الأجهزة الأخرى الاتصال بهذا الكمبيوتر</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1718"/>
-        <source>Another security program may be keeping other devices from connecting to %1</source>
-        <translation>قد يمنع برنامج أمان آخر الأجهزة الأخرى من الاتصال بـ %1</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1720"/>
-        <source>This computer&apos;s firewall is set by its administrator: other devices may not be able to connect to %1</source>
-        <translation>جدار حماية هذا الكمبيوتر يحدده المسؤول: قد لا تستطيع الأجهزة الأخرى الاتصال بـ %1</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1730"/>
-        <source>In Allowed apps, choose Change settings and allow %1. Windows asks for an administrator to change it.</source>
-        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
-        <translation>في التطبيقات المسموح بها، اختر تغيير الإعدادات ثم اسمح لـ %1. يطلب Windows مسؤولًا لتغييره.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1732"/>
-        <source>Allow %1 in that program.</source>
-        <translation>اسمح لـ %1 في ذلك البرنامج.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1734"/>
-        <source>Ask whoever manages this computer.</source>
-        <translation>اسأل من يدير هذا الكمبيوتر.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1747"/>
-        <source>Open Allowed apps</source>
-        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
-        <translation>فتح التطبيقات المسموح بها</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1749"/>
-        <source>Open Windows Security</source>
-        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
-        <translation>فتح أمن Windows</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1799"/>
+        <location filename="../src/qml/Shell.qml" line="1831"/>
         <source>Turn on</source>
         <translation>تشغيل</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1800"/>
+        <location filename="../src/qml/Shell.qml" line="1832"/>
         <source>Turn on Bluetooth</source>
         <translation>تشغيل Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1809"/>
+        <location filename="../src/qml/Shell.qml" line="1841"/>
         <source>Try again</source>
         <translation>حاول مرة أخرى</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1816"/>
+        <location filename="../src/qml/Shell.qml" line="1848"/>
         <source>Don&apos;t use Bluetooth</source>
         <translation>عدم استخدام Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1392"/>
+        <location filename="../src/qml/Shell.qml" line="1423"/>
         <source>Your profile is open on another device</source>
         <extracomment>Here the profile is the same thing as the identity.</extracomment>
         <translation>ملفك الشخصي مفتوح على جهاز آخر</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1397"/>
+        <location filename="../src/qml/Shell.qml" line="1428"/>
         <source>BeeBEEP on another device (%1) is using your profile with a different security key. If it is you, keep BeeBEEP open on one device at a time; if it is not, tell whoever manages your network.</source>
         <translation>يستخدم BeeBEEP على جهاز آخر (%1) ملفك الشخصي بمفتاح أمان مختلف. إن كنت أنت، فاترك BeeBEEP مفتوحًا على جهاز واحد في كل مرة؛ وإن لم تكن أنت، فأخبر من يدير شبكتك.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1414"/>
+        <location filename="../src/qml/Shell.qml" line="1445"/>
         <source>Use a separate identity on this device</source>
         <extracomment>Here the identity is the same thing as the profile.</extracomment>
         <translation>استخدام هوية منفصلة على هذا الجهاز</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1414"/>
+        <location filename="../src/qml/Shell.qml" line="1445"/>
         <source>Use a separate identity on this computer</source>
         <translation>استخدام هوية منفصلة على هذا الكمبيوتر</translation>
     </message>
     <message>
+        <location filename="../src/qml/components/NoticeBar.qml" line="173"/>
+        <location filename="../src/qml/components/TopBanner.qml" line="205"/>
         <location filename="../src/qml/Shell.qml" line="114"/>
         <source>Close</source>
-        <extracomment>The notice&apos;s other button.</extracomment>
+        <extracomment>The cross on a bar on top of the window: hides it until it comes again or the next start. One string for every bar&apos;s cross.
+----------
+The notice&apos;s other button.</extracomment>
         <translation>إغلاق</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2103"/>
+        <location filename="../src/qml/Shell.qml" line="2167"/>
         <source>BeeBEEP 5.x - Users on this network</source>
         <translation>BeeBEEP 5.x - المستخدمون على هذه الشبكة</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1985"/>
-        <location filename="../src/qml/Shell.qml" line="2111"/>
+        <location filename="../src/qml/Shell.qml" line="2049"/>
+        <location filename="../src/qml/Shell.qml" line="2175"/>
         <source>Don&apos;t show this again</source>
         <translation>عدم الإظهار مرة أخرى</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1675"/>
+        <location filename="../src/qml/Shell.qml" line="1729"/>
         <source>Connection problems: nobody on this network is answering; messages wait to be sent</source>
         <translation>مشكلة في الاتصال: لا أحد على هذه الشبكة يرد؛ الرسائل بانتظار الإرسال</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2019"/>
+        <location filename="../src/qml/Shell.qml" line="2083"/>
         <source>%1 closed unexpectedly last time. Do you want to tell us what happened?</source>
         <extracomment>The bar on top after a run that did not end; %1 is the application&apos;s name.</extracomment>
         <translation>أُغلق %1 بشكل غير متوقع في المرة الأخيرة. هل تريد إخبارنا بما حدث؟</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2026"/>
+        <location filename="../src/qml/Shell.qml" line="2090"/>
         <source>Send</source>
         <translation>إرسال</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2176"/>
+        <location filename="../src/qml/Shell.qml" line="2240"/>
         <source>BeeBEEP %1 is available</source>
         <extracomment>The bar on top when a newer version is out; %1 is the version, e.g. &quot;6.0.1&quot;.</extracomment>
         <translation>BeeBEEP %1 متاح</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2183"/>
+        <location filename="../src/qml/Shell.qml" line="2247"/>
         <source>Download</source>
         <extracomment>Opens the download page of the newer version in the browser.</extracomment>
         <translation>تنزيل</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2040"/>
-        <location filename="../src/qml/Shell.qml" line="2191"/>
+        <location filename="../src/qml/Shell.qml" line="2104"/>
+        <location filename="../src/qml/Shell.qml" line="2255"/>
         <source>Not now</source>
         <extracomment>Hides the bar of a newer version until a later one is out.</extracomment>
         <translation>ليس الآن</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1445"/>
+        <location filename="../src/qml/Shell.qml" line="1478"/>
         <source>Another program is using UDP port %1, so %2 cannot find people on this network by itself, nor be found. Add them with &quot;Add a user by address&quot;.</source>
         <translation>برنامج آخر يستخدم منفذ UDP رقم %1، لذلك لا يستطيع %2 العثور على الأشخاص على هذه الشبكة من تلقاء نفسه، ولا يمكن العثور عليه. أضفهم بـ &quot;إضافة مستخدم بالعنوان&quot;.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1453"/>
+        <location filename="../src/qml/Shell.qml" line="1486"/>
         <source>Not connected: the network password is not stored on this device. Type it again in Settings &gt; Network.</source>
         <translation>غير متصل: كلمة مرور الشبكة غير محفوظة على هذا الجهاز. اكتبها مجددًا في الإعدادات &gt; الشبكة.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1523"/>
+        <location filename="../src/qml/Shell.qml" line="1562"/>
         <source>Your settings cannot be saved: %1 is read-only.</source>
         <extracomment>A banner on top: the settings file (%1, as the system writes it) cannot be written, so changed settings are lost at the next start.</extracomment>
         <translation>تعذّر حفظ إعداداتك: %1 للقراءة فقط.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1615"/>
+        <location filename="../src/qml/Shell.qml" line="1665"/>
         <source>Voice messages and picture previews cannot be saved right now. Messages still work. Check the free space and the data folder, then restart %1.</source>
         <translation>لا يمكن حاليًا حفظ الرسائل الصوتية ومعاينات الصور. تعمل الرسائل كالمعتاد. تحقق من المساحة الفارغة ومن مجلد البيانات، ثم أعد تشغيل %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1645"/>
+        <location filename="../src/qml/Shell.qml" line="1697"/>
         <source>%1 cannot reach this network. If macOS asked and was refused, allow %1 in System Settings &gt; Privacy &amp; Security &gt; Local Network.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>لا يستطيع %1 الوصول إلى هذه الشبكة. إذا سأل macOS ورُفض، فاسمح بـ %1 في إعدادات النظام &gt; الخصوصية والأمن &gt; الشبكة المحلية.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1396"/>
+        <location filename="../src/qml/Shell.qml" line="1427"/>
         <source>BeeBEEP is open with your profile on another device too. Quit BeeBEEP on the one you no longer use.</source>
         <extracomment>A copy of this installation, with the same profile and key, is running on another device at the same time.</extracomment>
         <translation>BeeBEEP مفتوح بملفك الشخصي على جهاز آخر أيضًا. أنهِ BeeBEEP على الجهاز الذي لم تعد تستخدمه.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1447"/>
+        <location filename="../src/qml/Shell.qml" line="1480"/>
         <source>Not connected: the encryption library failed while applying the network password. Restart BeeBEEP; if it happens again, report the problem.</source>
         <translation>غير متصل: فشلت مكتبة التشفير أثناء تطبيق كلمة مرور الشبكة. أعد تشغيل BeeBEEP؛ وإن تكرر ذلك، أبلغ عن المشكلة.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1449"/>
+        <location filename="../src/qml/Shell.qml" line="1482"/>
         <source>Not connected yet: there is not enough free memory to apply the network password. BeeBEEP tries again by itself.</source>
         <translation>غير متصل بعد: لا توجد ذاكرة حرة كافية لتطبيق كلمة مرور الشبكة. يحاول BeeBEEP مرة أخرى تلقائيًا.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1821"/>
+        <location filename="../src/qml/Shell.qml" line="1634"/>
+        <source>Low disk space: some of your messages could not be kept. Free some space now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1770"/>
+        <source>Windows Firewall blocks incoming connections</source>
+        <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains. Windows Firewall is the operating system&apos;s own name: use what that system shows in this language.</extracomment>
+        <translation>يحظر جدار حماية Windows الاتصالات الواردة</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1773"/>
+        <source>Another security program may be keeping other devices from connecting</source>
+        <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains.</extracomment>
+        <translation>قد يمنع برنامج أمان آخر الأجهزة الأخرى من الاتصال</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1776"/>
+        <source>The administrator&apos;s firewall may be keeping other devices from connecting</source>
+        <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains.</extracomment>
+        <translation>قد يمنع جدار حماية المسؤول الأجهزة الأخرى من الاتصال</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1853"/>
         <source>Bluetooth is off for BeeBEEP. Turn it on in Find or add users and Settings &gt; Network.</source>
         <extracomment>After the Bluetooth bar&apos;s &quot;Don&apos;t use Bluetooth&quot;, which turned off two switches: the search&apos;s Bluetooth switch, on the &quot;Find or add users&quot; screen, and &quot;Bluetooth always on&quot;, in Settings &gt; Network. Two lines at most on a phone.</extracomment>
         <translation>تم إيقاف Bluetooth لـ BeeBEEP. شغّله في البحث عن مستخدمين أو إضافتهم وفي الإعدادات &gt; الشبكة.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1845"/>
+        <location filename="../src/qml/Shell.qml" line="1907"/>
         <source>Your device&apos;s clock looks wrong</source>
         <translation>ساعة جهازك تبدو خاطئة</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1898"/>
+        <location filename="../src/qml/Shell.qml" line="1962"/>
         <source>%1 is now public</source>
         <extracomment>%1 is a network&apos;s name.</extracomment>
         <translation>أصبحت %1 عامة الآن</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="1899"/>
+        <location filename="../src/qml/Shell.qml" line="1963"/>
         <source>%n person(s) became your contacts on this network. Keep them as contacts?</source>
         <translation>
             <numerusform>لم يصبح أحد جهة اتصال لك على هذه الشبكة. هل تبقيهم جهات اتصال؟</numerusform>
@@ -12307,27 +13055,27 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1905"/>
+        <location filename="../src/qml/Shell.qml" line="1969"/>
         <source>Keep them</source>
         <translation>إبقاؤهم</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1914"/>
+        <location filename="../src/qml/Shell.qml" line="1978"/>
         <source>Remove them</source>
         <translation>إزالتهم</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1947"/>
+        <location filename="../src/qml/Shell.qml" line="2011"/>
         <source>This portable copy keeps its key with its data: whoever copies this folder can read your messages.</source>
         <translation>تحتفظ هذه النسخة المحمولة بمفتاحها مع بياناتها: من ينسخ هذا المجلد يستطيع قراءة رسائلك.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1948"/>
+        <location filename="../src/qml/Shell.qml" line="2012"/>
         <source>This folder cannot be made private: other users of this computer may be able to read it.</source>
         <translation>لا يمكن جعل هذا المجلد خاصًا: قد يستطيع مستخدمون آخرون لهذا الكمبيوتر قراءته.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="2071"/>
+        <location filename="../src/qml/Shell.qml" line="2135"/>
         <source>%n computer(s) on this network use(s) a different network password.</source>
         <extracomment>The notice on top while computers on this private network run BeeBEEP under another network password; their addresses are the title.</extracomment>
         <translation>
@@ -12340,101 +13088,101 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2105"/>
+        <location filename="../src/qml/Shell.qml" line="2169"/>
         <source>Some people on this network still use BeeBEEP 5.x, which is less secure. Update every BeeBEEP on this network as soon as you can.</source>
         <translation>لا يزال بعض الأشخاص على هذه الشبكة يستخدمون BeeBEEP 5.x، وهو أقل أمانًا. حدّث كل BeeBEEP على هذه الشبكة في أقرب وقت ممكن.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2147"/>
+        <location filename="../src/qml/Shell.qml" line="2211"/>
         <source>Some options in this computer&apos;s beebeep.rc are not used by this version of BeeBEEP. Your administrator can update it.</source>
         <translation>بعض الخيارات في beebeep.rc على هذا الكمبيوتر لا يستخدمها هذا الإصدار من BeeBEEP. يستطيع مسؤولك تحديثه.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2440"/>
+        <location filename="../src/qml/Shell.qml" line="2504"/>
         <source>Use a separate identity?</source>
         <translation>استخدام هوية منفصلة؟</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2443"/>
+        <location filename="../src/qml/Shell.qml" line="2507"/>
         <source>Use a separate identity</source>
         <translation>استخدام هوية منفصلة</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2452"/>
+        <location filename="../src/qml/Shell.qml" line="2516"/>
         <source>BeeBEEP will start again as a new person on this device. Your contacts will see a new contact and must add you again or link you to the contact they had. Your chats here stay, but they no longer reach the identity you had.</source>
         <translation>سيبدأ BeeBEEP من جديد كشخص جديد على هذا الجهاز. سترى جهات اتصالك جهة اتصال جديدة، وعليها إضافتك مرة أخرى أو ربطك بجهة الاتصال التي كانت لديها. تبقى محادثاتك هنا، لكنها لا تصل بعد الآن إلى الهوية التي كانت لك.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2453"/>
+        <location filename="../src/qml/Shell.qml" line="2517"/>
         <source>BeeBEEP will start again as a new person on this computer. Your contacts will see a new contact and must add you again or link you to the contact they had. Your chats here stay, but they no longer reach the identity you had.</source>
         <translation>سيبدأ BeeBEEP من جديد كشخص جديد على هذا الكمبيوتر. سترى جهات اتصالك جهة اتصال جديدة، وعليها إضافتك مرة أخرى أو ربطك بجهة الاتصال التي كانت لديها. تبقى محادثاتك هنا، لكنها لا تصل بعد الآن إلى الهوية التي كانت لك.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2476"/>
+        <location filename="../src/qml/Shell.qml" line="2540"/>
         <source>%1 - Open file?</source>
         <extracomment>%1 is the file&apos;s name, or the other computer&apos;s, or the web site&apos;s.</extracomment>
         <translation>%1 - فتح الملف؟</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2477"/>
+        <location filename="../src/qml/Shell.qml" line="2541"/>
         <source>%1 - Open link?</source>
         <translation>%1 - فتح الرابط؟</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2478"/>
+        <location filename="../src/qml/Shell.qml" line="2542"/>
         <source>%1 - Open in browser?</source>
         <translation>%1 - فتح في المتصفح؟</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2482"/>
+        <location filename="../src/qml/Shell.qml" line="2546"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>فتح</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2493"/>
+        <location filename="../src/qml/Shell.qml" line="2557"/>
         <source>This file can run programs on your computer. Open it only if you trust %1.</source>
         <extracomment>%1 is who sent the file.</extracomment>
         <translation>يمكن لهذا الملف تشغيل برامج على كمبيوترك. افتحه فقط إذا كنت تثق بـ %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2496"/>
+        <location filename="../src/qml/Shell.qml" line="2560"/>
         <source>This link points to another computer (%1). Opening it may send your sign-in to that computer.</source>
         <extracomment>%1 is the other computer&apos;s name.</extracomment>
         <translation>يشير هذا الرابط إلى كمبيوتر آخر (%1). قد يؤدي فتحه إلى إرسال بيانات تسجيل دخولك إلى ذلك الكمبيوتر.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2498"/>
+        <location filename="../src/qml/Shell.qml" line="2562"/>
         <source>%1 sent this link to get %2.</source>
         <extracomment>%1 is who sent the invitation, %2 the app it is for.</extracomment>
         <translation>أرسل %1 هذا الرابط للحصول على %2.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2534"/>
+        <location filename="../src/qml/Shell.qml" line="2598"/>
         <source>The network password could not be saved in the data folder. Check the free space and that the folder can be written to, then try again.</source>
         <extracomment>A snackbar: the network password just typed in Settings &gt; Network was refused by the data folder&apos;s store; nothing changed.</extracomment>
         <translation>تعذّر حفظ كلمة مرور الشبكة في مجلد البيانات. تحقق من المساحة الفارغة ومن إمكانية الكتابة في المجلد، ثم حاول مرة أخرى.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2609"/>
-        <location filename="../src/qml/Shell.qml" line="2619"/>
+        <location filename="../src/qml/Shell.qml" line="2673"/>
+        <location filename="../src/qml/Shell.qml" line="2683"/>
         <source>Saved: %1</source>
         <extracomment>%1 is the file&apos;s name.</extracomment>
         <translation>تم الحفظ: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1031"/>
+        <location filename="../src/qml/Shell.qml" line="1060"/>
         <source>Select a chat to start messaging</source>
         <translation>اختر محادثة لبدء المراسلة</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NoticeBar.qml" line="183"/>
+        <location filename="../src/qml/components/NoticeBar.qml" line="203"/>
         <source>OK</source>
         <translation>حسنًا</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="57"/>
-        <location filename="../src/qml/Shell.qml" line="2146"/>
+        <location filename="../src/qml/Shell.qml" line="2210"/>
         <source>The configuration in beebeep.rc is not up to date</source>
         <extracomment>The notice on top when the administrator&apos;s beebeep.rc, written for BeeBEEP 5.x, sets options this version does not use. Also Settings &gt; Help&apos;s row.</extracomment>
         <translation>التهيئة في beebeep.rc غير محدّثة</translation>
@@ -12571,17 +13319,17 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>StagedAttachmentStrip</name>
     <message>
-        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="47"/>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="49"/>
         <source>Attachments to send</source>
         <translation>مرفقات للإرسال</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="84"/>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="86"/>
         <source>Video %1</source>
         <translation>فيديو %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="147"/>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="187"/>
         <source>Remove %1</source>
         <translation>إزالة %1</translation>
     </message>
@@ -12602,6 +13350,45 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <location filename="../src/qml/components/StartAtLoginRow.qml" line="42"/>
         <source>It starts minimized and receives your messages.</source>
         <translation>يبدأ مصغّرًا ويستقبل رسائلك.</translation>
+    </message>
+</context>
+<context>
+    <name>StatusShareScreen</name>
+    <message>
+        <location filename="../src/qml/screens/StatusShareScreen.qml" line="49"/>
+        <source>Who sees my status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/StatusShareScreen.qml" line="78"/>
+        <source>Whether you are busy or in a call:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/StatusShareScreen.qml" line="78"/>
+        <source>Whether you are busy, in a call or away:</source>
+        <extracomment>The sentence ends with a colon: the choice follows on its own line.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/StatusShareScreen.qml" line="88"/>
+        <source>My contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/StatusShareScreen.qml" line="89"/>
+        <source>People who count as your contacts where you meet them.</source>
+        <translation type="unfinished">الأشخاص الذين يُعدّون من جهات اتصالك حيث تلتقيهم.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/StatusShareScreen.qml" line="98"/>
+        <source>Nobody</source>
+        <translation type="unfinished">لا أحد</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/StatusShareScreen.qml" line="99"/>
+        <source>You always look available.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -12794,8 +13581,8 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>ThirdPartyComponents</name>
     <message>
-        <location filename="../src/ui/ThirdPartyComponents.cpp" line="149"/>
-        <location filename="../src/ui/ThirdPartyComponents.cpp" line="187"/>
+        <location filename="../src/ui/ThirdPartyComponents.cpp" line="150"/>
+        <location filename="../src/ui/ThirdPartyComponents.cpp" line="188"/>
         <source>Public domain</source>
         <translation>ملكية عامة</translation>
     </message>
@@ -13360,7 +14147,7 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
 <context>
     <name>UserListModel</name>
     <message>
-        <location filename="../src/ui/UserListModel.cpp" line="57"/>
+        <location filename="../src/ui/UserListModel.cpp" line="58"/>
         <source>Connecting…</source>
         <translation>جارٍ الاتصال…</translation>
     </message>
@@ -13497,20 +14284,25 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
 <context>
     <name>YouScreen</name>
     <message>
-        <location filename="../src/qml/screens/YouScreen.qml" line="55"/>
+        <location filename="../src/qml/screens/YouScreen.qml" line="56"/>
         <source>You</source>
         <translation>أنت</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/YouScreen.qml" line="90"/>
+        <location filename="../src/qml/screens/YouScreen.qml" line="91"/>
         <source>Your profile, %1</source>
         <extracomment>The You tab&apos;s first row, read by a screen reader; %1 is the local user&apos;s display name.</extracomment>
         <translation>ملفك الشخصي، %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/YouScreen.qml" line="142"/>
+        <location filename="../src/qml/screens/YouScreen.qml" line="143"/>
         <source>No reachable network address found yet.</source>
         <translation>لم يُعثر على عنوان شبكة يمكن الوصول إليه بعد.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/YouScreen.qml" line="187"/>
+        <source>My status</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 </TS>

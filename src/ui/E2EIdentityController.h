@@ -91,7 +91,10 @@ public:
    * link being a radio near, not a meeting -- and `presented`, true when a
    * direct link's handshake proved the other key, over the network or
    * Bluetooth (Core::TrustSource::Handshake, Bluetooth): someone presented
-   * this identity with it, which a report relayed by a third peer cannot say.
+   * this identity with it, which a report relayed by a third peer cannot say --
+   * and, for `unconfirmed`, `movedToNew`: the key is the first one of a
+   * colleague known as a 5.x user, who now uses the new BeeBEEP (or someone
+   * presenting their identity), confirmed or refused (refuseKeyChange()).
    *
    * **Deliberately no fourth kind**: a proven different key is
    * the `mismatch` or `rejected` bar with `presented`, whose text says so;
@@ -125,11 +128,19 @@ public:
    */
   Q_INVOKABLE void confirmKeyChange( VNumber user_id );
 
+  /**
+   * @brief The person says user_id's first key is not theirs ("Not <name>") -- see Core::refuseE2EKeyChange().
+   * @param user_id The 5.x user whose first key to refuse; a no-op unless its entry is `movedToNew`.
+   */
+  Q_INVOKABLE void refuseKeyChange( VNumber user_id );
+
 signals:
   /** @brief Emitted whenever warningsByUserId() changes. */
   void warningsChanged();
 
 private:
+  /** @brief Whether user_id's unconfirmed key is the first one of a 5.x user (Core::isFirstKeyToConfirm()): "moved to the new BeeBEEP". */
+  [[nodiscard]] bool isMovedToNew( VNumber user_id ) const;
   void onMismatchDetected( VNumber user_id, const QByteArray& new_key, int source );
   void onUpdateRejected( VNumber user_id, bool presented );
   void onKeyChanged( VNumber user_id );

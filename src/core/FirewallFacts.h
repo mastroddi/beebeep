@@ -28,6 +28,7 @@
 #include <QList>
 #include <QMetaType>
 #include <QString>
+#include <QStringList>
 
 /**
  * @struct FirewallFacts
@@ -40,8 +41,12 @@
  * tests run everywhere, on facts a test writes by hand.
  *
  * **Only the rules that can concern us**: the inbound rules that name this
- * program, and the inbound rules that name no program but cover one of
- * our ports -- never the whole rule set (hundreds of rules).
+ * program, the inbound rules that name no program but cover one of our
+ * ports, and the enabled allow rules for every program on every port (the
+ * catch-alls) -- never the whole rule set (hundreds of rules). A rule
+ * naming another file of this program's name only adds its path to
+ * otherCopyPaths: it decides nothing for this file, but it is a row of the
+ * same name in "Allowed apps".
  */
 struct FirewallFacts
 {
@@ -88,6 +93,7 @@ struct FirewallFacts
     Profile profile{ Profile::Public };
     bool enabled{ true };               /**< The firewall is on for this profile. */
     bool blockAllInbound{ false };      /**< "Block all incoming connections", allow rules included. */
+    bool blockAllByPolicy{ false };     /**< That block set by a group policy ("Do not allow exceptions"), not by the person's own switch. */
     bool defaultInboundBlocks{ true };  /**< What happens to inbound traffic no rule covers: blocked (the default) or allowed. */
     bool notificationsDisabled{ false }; /**< No prompt is ever shown on this profile: a program with no rule is just blocked. */
   };
@@ -105,7 +111,8 @@ struct FirewallFacts
     int profiles{ 0 };                 /**< Profile bits; every bit set for "all profiles". */
     Protocol protocol{ Protocol::Any };
     QString localPorts;                /**< As Windows writes it: empty or "*" for every port, else "6475" or "6475,7000-7010". */
-    bool namesProgram{ false };        /**< The rule names this program; false: a rule for our ports with no program. */
+    bool namesProgram{ false };        /**< The rule names this program; false: a rule for our ports with no program, or a catch-all. */
+    bool isCatchAll{ false };          /**< An allow rule with no program, no service and no port list: it lets every program in, as far as its unread conditions (remote addresses, interfaces) allow. */
   };
 
   bool isRead{ false };                /**< False when the firewall could not be read at all (COM refused, not Windows). */
@@ -113,6 +120,9 @@ struct FirewallFacts
   QList<RuleFacts> rules;
   int thirdPartyProducts{ 0 };         /**< Firewalls other than Windows' own registered with the system. */
   LocalPolicy localPolicy{ LocalPolicy::LocalRulesDecide };
+  bool isAdministrator{ false };       /**< This account can change the firewall itself (Windows asks only for a confirmation); false: Windows asks for an administrator's password. */
+  QStringList otherCopyPaths;          /**< The other files of this program's name that inbound rules name, each once: rows of the same name in "Allowed apps". */
+  int lanProfiles{ 0 };                /**< Profile bits of the networks BeeBEEP looks for peers on, as their system category maps; 0 when not known. Set by the watcher, not the probe. */
 
   /** @brief One line for the log: every profile's facts and every rule read, so a support question can be answered from it. */
   [[nodiscard]] QString summary() const;
@@ -131,8 +141,9 @@ struct FirewallFacts
    */
   [[nodiscard]] bool hasInstallerRule() const;
 
-  /** @return True when an enabled block rule was read: the prompt was refused or cancelled, rather than never shown. */
-  [[nodiscard]] bool hasEnabledBlockRule() const;
+  /** @brief The profile bits a network of this system category is on: a private network may be a domain's, an unclassified one is public. */
+  [[nodiscard]] static int profilesOfCategory( bool is_private ) noexcept;
+
 };
 
 Q_DECLARE_METATYPE( FirewallFacts )

@@ -41,6 +41,9 @@
 #include "RunMarker.h"
 #include "SecurityManager.h"
 #include "ShutdownSignalHandler.h"
+#if defined( Q_OS_MACOS )
+#include "QuitAppleEventHandler.h"
+#endif
 #include "SingleInstanceGuard.h"
 #include "SystemEventWindow.h"
 #include "SystemPowerWatcher.h"
@@ -92,7 +95,7 @@ public:
    * @param argv Raw argument vector.
    * @param executable_name Shown in the usage and version lines, e.g. "beebeep".
    * @param application_version The release, e.g. BEEBEEP_VERSION_STRING.
-   * @param commit_hash The full commit hash, BEEBEEP_GIT_COMMIT (`core` never includes Version.h).
+   * @param commit_hash The build's CommitStamp::of() (`core` never includes Version.h).
    * @return The exit code to return from main() right away, or nullopt to carry on.
    */
   [[nodiscard]] static std::optional<int> handleImmediateOptions( int argc, char* argv[], const QString& executable_name, const QString& application_version,
@@ -334,12 +337,44 @@ public:
   CoreBootstrap( CoreBootstrap&& ) = delete;
   CoreBootstrap& operator=( CoreBootstrap&& ) = delete;
 
+  /** @brief How start() ended: what main() does with what the start wrote to standard error depends on it (showsStartOutput()). */
+  enum class StartOutcome
+  {
+    Refused,            ///< The start could not go on (a damaged file, a bad option): what it said is the reason.
+    Started,            ///< Everything is running.
+    AlreadyRunningHere, ///< Another instance on this computer owns the data folder; asked to raise its window, this one exits 0.
+    HeldElsewhere       ///< Another computer's lock holds the data folder; main() explains it in a window of its own.
+  };
+
   /**
    * @brief Claims the data folder, installs signal handling and logging, then starts CoreServices and the optional console.
    * @return The exit code to return from main() right away (another instance owns the data folder, an
-   * unusable console option), or nullopt once everything is running.
+   * unusable console option), or nullopt once everything is running. startOutcome() says which.
    */
   [[nodiscard]] std::optional<int> start();
+
+  /** @brief How the last start() ended; Refused before any. */
+  [[nodiscard]] StartOutcome startOutcome() const noexcept { return m_startOutcome; }
+
+  /**
+   * @brief Whether a start that ended so shows what it wrote to standard error to the person (a box on the desktop).
+   *
+   * **Only a refusal does**: a second launch that hands over to the running
+   * instance ends as intended, and a box of its start's lines would read as
+   * a failure; another computer's lock has a window of its own.
+   */
+  [[nodiscard]] static bool showsStartOutput( StartOutcome outcome ) noexcept { return outcome == StartOutcome::Refused; }
+
+  /**
+   * @brief Whether a start that finds another instance running on this computer asks it to raise its window.
+   *
+   * **Not a start the person did not ask for**: the login entry's start
+   * (`--started-at-login`) must not steal the focus, even when it finds
+   * BeeBEEP running -- an earlier macOS launch agent ran its entry the moment
+   * start at login was turned on; a start by hand still brings the running
+   * window forward.
+   */
+  [[nodiscard]] static bool asksTheRunningInstanceToRaise( const CommandLineArguments& arguments ) noexcept { return !arguments.startedAtLogin; }
 
   /**
    * @brief Runs the event loop, first honoring a SIGINT/SIGTERM that arrived during startup.
@@ -370,7 +405,7 @@ public:
    */
   void setDefaultDisplayName( const QString& display_name );
 
-  /** @brief The commit this binary was built from, BEEBEEP_GIT_COMMIT (`core` never includes Version.h): what the run marker records. Before start(). */
+  /** @brief The commit this binary was built from, CommitStamp::of() (`core` never includes Version.h): what the log's first line and the run marker record. Before start(). */
   void setCommitHash( const QString& commit_hash );
 
   /** @brief A line said at start before anything else, into the log file too: what the caller did to the process before start(). Before start(). */
@@ -533,6 +568,14 @@ private:
   void onSessionEnding();
 
   /**
+   * @brief The system asked the quit (a signal; on macOS a logout, a restart or a shutdown): CoreServices hears it first, then the event loop ends.
+   *
+   * **No housekeeping**: the person did not ask by name, so the close only
+   * closes the files. The one place both sources reach.
+   */
+  void onQuitAskedBySystem();
+
+  /**
    * @brief The power watcher's hold: the system is about to sleep -- Core goes offline, and the sleep waits for the first Bye.
    *
    * At most `suspendByeBudgetMsecs`: the network writes the Bye on its own
@@ -576,6 +619,7 @@ private:
 
   QString m_executableName;
   bool m_headless = false;
+  StartOutcome m_startOutcome = StartOutcome::Refused; /**< See startOutcome(): set by start(), Refused until it reaches an outcome of its own. */
   std::unique_ptr<DataFolderMove> mp_dataFolderMove; /**< The default folder's move on Apple, run by the constructor, reported by start() once the log exists. */
   bool m_dataFolderPrivate = true; /**< PrivateFolder::make()'s answer for the data folder, at start(); told to Core once it exists. */
   bool m_isPortable = false;       /**< The data folder in force is PortableMode::detect()'s: no --data-folder, no policy's DataFolder/Path. */
@@ -644,6 +688,10 @@ private:
   std::unique_ptr<SystemEventWindow> mp_systemEventWindow;
 #endif
   std::unique_ptr<ShutdownSignalHandler> mp_shutdownSignalHandler;
+#if defined( Q_OS_MACOS )
+  /** @brief loginwindow's quit, told from the person's by its reason (onQuitAskedBySystem()); inert without an AppKit application. */
+  std::unique_ptr<QuitAppleEventHandler> mp_quitAppleEventHandler;
+#endif
   /** @brief The OS's sleep and resume, on the main thread where the OS delivers them (an IOKit run-loop source on macOS); its hold says the Bye (holdSleepForTheBye()). Destroyed after mp_coreServices. */
   std::unique_ptr<SystemPowerWatcher> mp_systemPowerWatcher;
   /** @brief Core's diagnostics numbers as last told (Core::diagnosticsConfigChanged()): the budgets of the waits made on this thread. */

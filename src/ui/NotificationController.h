@@ -36,6 +36,7 @@
 #include <optional>
 #include <QSet>
 #include <QString>
+#include <QUrl>
 #include <QUuid>
 
 class ChatMessage;
@@ -127,6 +128,8 @@ class NotificationController : public QObject
   Q_PROPERTY( bool notificationsEnabled READ notificationsEnabled WRITE setNotificationsEnabled NOTIFY notificationsEnabledChanged )
   Q_PROPERTY( bool notificationSoundEnabled READ notificationSoundEnabled WRITE setNotificationSoundEnabled NOTIFY notificationSoundEnabledChanged )
   Q_PROPERTY( bool windowAlertEnabled READ windowAlertEnabled WRITE setWindowAlertEnabled NOTIFY windowAlertEnabledChanged )
+  Q_PROPERTY( QString beepSound READ beepSound WRITE setBeepSound NOTIFY beepSoundChanged )
+  Q_PROPERTY( bool systemSoundAvailable READ isSystemSoundAvailable NOTIFY systemSoundAvailableChanged )
   Q_PROPERTY( VNumber currentChatId READ currentChatId NOTIFY currentChatIdChanged )
 
 public:
@@ -166,6 +169,25 @@ public:
    * @param enabled False to keep every notification silent.
    */
   void setNotificationSoundEnabled( bool enabled );
+
+  /** @brief The sound of a new message -- Core::beepSound(): "beebeep", "beebeep5", "own" or "system". */
+  [[nodiscard]] QString beepSound() const;
+
+  /** @brief Chooses value -- posted to Core::setBeepSound(); any value but "own" deletes the own copy there. */
+  void setBeepSound( const QString& value );
+
+  /** @brief Whether "The system's sound" can be offered: the desktop notifier can carry it now. */
+  [[nodiscard]] bool isSystemSoundAvailable() const noexcept;
+
+  /**
+   * @brief Takes the WAV at file as the own sound of a new message, if BeepFileCheck allows it: copied by Core, then chosen.
+   * @param file The file the person picked.
+   * @return False at once for a file that cannot be a beep; a copy that then fails emits ownBeepFileRefused().
+   */
+  Q_INVOKABLE bool chooseOwnBeepFile( const QUrl& file );
+
+  /** @brief Plays the chosen sound once, whatever the switch, the system's quiet and the last beep say: the Play button. */
+  Q_INVOKABLE void previewBeep();
 
   /** @brief Whether a notification also flashes the window -- Core::windowAlertEnabled(), persisted there. */
   [[nodiscard]] bool windowAlertEnabled() const noexcept;
@@ -245,6 +267,8 @@ public:
   Q_INVOKABLE void notifyApp( const QString& key, const QString& title, const QString& text );
   /** @brief The notice of key is over (its banner closed): taken back where the backend can, and shown again by the next notifyApp(). */
   Q_INVOKABLE void withdrawApp( const QString& key );
+  /** @brief True while a notifyApp() notice is shown and not withdrawn: what the tray's "!" says (AppBadge). */
+  [[nodiscard]] bool hasAppAttention() const noexcept { return !m_appNotices.isEmpty(); }
   /**
    * @brief A notice that the window is being put away while BeeBEEP keeps running: shown by the system at once, or said to be the window's to say.
    *
@@ -340,7 +364,14 @@ signals:
   void pluginNoticeWithdrawn( const QString& session_id );
   void notificationsEnabledChanged();
   void notificationSoundEnabledChanged();
+  void beepSoundChanged();
+  void systemSoundAvailableChanged();
+  /** @brief chooseOwnBeepFile()'s file passed the check but Core could not copy it. */
+  void ownBeepFileRefused();
   void windowAlertEnabledChanged();
+
+  /** @brief hasAppAttention() changed: the first notice about BeeBEEP itself shown, or the last one withdrawn. */
+  void appAttentionChanged();
 
   /** @brief A notification arrived while Qt says the window is not active: Main.qml calls the window's alert() -- see this class's own header comment. */
   void windowAlertRequested();
@@ -451,6 +482,12 @@ private:
     bool withSound{ true };
   };
 
+  /**
+   * @brief Whether the notification shown next carries the system's own sound instead of BeeBEEP's beep: the person
+   *        chose it and the notifier can; where it cannot, said once and BeeBEEP's beep plays.
+   */
+  [[nodiscard]] bool usesSystemSound();
+
   /** @brief The notice message would give, by this class's rules -- none for a chat that is quiet unless calls_me, the one on screen, an own message -- with or without its sound. */
   [[nodiscard]] std::optional<HeldNotification> noticeFor( const ChatMessage& message, bool calls_me );
 
@@ -461,6 +498,7 @@ private:
   WindowAlertInterface* mp_windowAlert{ nullptr };
   SystemQuietProbe* mp_quietProbe{ nullptr };
   bool m_windowActive{ true };
+  bool m_systemSoundFallbackSaid{ false };
   VNumber m_currentChatId{ ID_INVALID };
   QUuid m_currentSessionId;                     /**< The plugin session whose screen is seen; null when none. */
   QHash<QString, QUuid> m_appNotices;            /**< notifyApp()'s notices shown (or held while it rings) and not withdrawn, by key. */

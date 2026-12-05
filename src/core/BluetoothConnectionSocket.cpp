@@ -25,8 +25,7 @@
 #include "BluetoothConnectionSocket.h"
 #include "FrameLimits.h"
 #include "SecretBytes.h"
-#include "NoiseCipherState.h"
-#include "HkdfSha256.h"
+#include "LinkConfirmationKey.h"
 #include "BluetoothHelloPayload.h"
 #include "HelloPayload.h"
 #include "LinkStaticKeyInterface.h"
@@ -151,7 +150,7 @@ bool BluetoothConnectionSocket::sendHandshakeMessage( const QByteArray& payload 
 {
   if( !mp_handshake )
     return false;
-  BluetoothHandshakeFrame handshake_frame;
+  HandshakeFrame handshake_frame;
   handshake_frame.pattern = mp_handshake->pattern();
   handshake_frame.messageIndex = mp_handshake->nextMessageIndex();
   // The Message frame's own bytes before its data, hashed before the Noise message as the reader will: no data, so
@@ -547,7 +546,7 @@ void BluetoothConnectionSocket::handleFrame( const QByteArray& frame )
 void BluetoothConnectionSocket::processHandshakeFrame( const Message& hello, const QByteArray& hello_bytes )
 {
   bool ok = false;
-  const BluetoothHandshakeFrame frame = BluetoothHandshakeFrame::fromByteArray( hello.data(), &ok );
+  const HandshakeFrame frame = HandshakeFrame::fromByteArray( hello.data(), &ok );
   if( !ok )
   {
     qCWarning( lcNetwork ) << qPrintable( objectName() ) << "received a malformed handshake message over this Bluetooth link";
@@ -689,11 +688,8 @@ void BluetoothConnectionSocket::completeHandshake()
     return;
   }
   // The Identity proof's key: both directions' keys bound to the handshake hash.
-  QByteArray ikm = dialer_to_acceptor + acceptor_to_dialer;
-  QByteArray info( c_confirmationLabel, static_cast<qsizetype>( sizeof( c_confirmationLabel ) ) );
-  info += mp_handshake->handshakeHash();
-  const bool derived = HkdfSha256::derive( ikm, info, NoiseCipherState::c_keySize, m_linkConfirmationKey );
-  SecretBytes::wipe( ikm );
+  const bool derived = LinkConfirmationKey::derive( c_confirmationLabel, dialer_to_acceptor, acceptor_to_dialer, mp_handshake->handshakeHash(),
+                                                    m_linkConfirmationKey );
   if( derived )
     m_frameSeal.start( m_isCompressed, m_isEncrypted,
                        m_isDialer ? dialer_to_acceptor : acceptor_to_dialer,

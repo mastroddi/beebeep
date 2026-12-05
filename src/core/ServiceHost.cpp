@@ -26,6 +26,8 @@
 #include "ProcessRunId.h"
 #include "HandedFutureWatcher.h"
 #include "PluginHost.h"
+#include "BeepFileCheck.h"
+#include "BeepSoundNames.h"
 #include "BlueZMtuSource.h"
 #include "BluetoothAdapterWatch.h"
 #include "BluetoothAdvertiser.h"
@@ -66,9 +68,31 @@
 #include <QtConcurrent/QtConcurrentRun>
 
 #include <algorithm>
+#include <new>
 
 namespace
 {
+
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+/**
+ * The WAV a 5.x gets for note; empty when there is no converter, no note, or no memory to make it.
+ * **The last guard**: a pool's job that throws ends the process, so a std::bad_alloc is caught here and the 5.x refused.
+ */
+QByteArray legacyWavOf( const LegacyVoiceConverterInterface* converter, const QByteArray& note, const QUuid& message_id )
+{
+  if( !converter || note.isEmpty() )
+    return QByteArray();
+  try
+  {
+    return converter->toLegacyWav( note );
+  }
+  catch( const std::bad_alloc& )
+  {
+    qCWarning( lcServiceHost ) << "ServiceHost: no memory to make the WAV of the voice note of message" << qPrintable( message_id.toString( QUuid::WithoutBraces ) );
+    return QByteArray();
+  }
+}
+#endif
 
 /** A console read of the file transfers answered later than this logs its queue wait and its total: what a burst of writes costs a read. */
 constexpr qint64 c_slowDatabaseAnswerMsecs = 1000;
@@ -250,6 +274,11 @@ ServiceHost::ServiceHost( Core& core, SecurityManager& security_manager, SecretS
   , m_databaseBackend( std::move( database_backend ) )
 {
   setObjectName( "ServiceHost" );
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  mp_legacyVoicePool = std::make_shared<QThreadPool>();
+  mp_legacyVoicePool->setObjectName( QStringLiteral( "LegacyVoicePool" ) );
+  mp_legacyVoicePool->setMaxThreadCount( 1 );
+#endif
 
   m_networkKeysRetryTimer.setSingleShot( true );
   connect( &m_networkKeysRetryTimer, &QTimer::timeout, this, &ServiceHost::retryNetworkStart );
@@ -417,9 +446,11 @@ bool ServiceHost::start( const QString& database_path, quint16 listen_port, quin
     QList<ChatMessageReceiptUpdate> expired_copies;
     QSet<QByteArray> vault_hashes_still_named;
     QSet<QByteArray> attachment_hashes_still_named;
-    task_runner->executeLifecycleTask( [ task_runner, &opened, database_path, database_password, database_left_closed, deletes_securely ]( DatabaseInterface* db )
+    const DatabaseConfig hold_config = m_core.databaseConfig();
+    task_runner->executeLifecycleTask( [ task_runner, &opened, database_path, database_password, database_left_closed, deletes_securely, hold_config ]( DatabaseInterface* db )
     {
       db->setSecureDelete( deletes_securely ); // kept for the open: one PRAGMA, nothing more at start
+      db->setLowDiskHoldBounds( hold_config.lowDiskHoldOwnMax, hold_config.lowDiskHoldPerSender );
       opened = !database_left_closed && db->open( database_path, database_password );
       task_runner->setBackendOpened( opened ); // the one test every later task and write passes
     } );
@@ -678,11 +709,7 @@ LegacyImportReport ServiceHost::importLegacyInstallation( const QString& folder 
   const LegacyInstallationLocations own_locations = m_legacyOwnLocations.value_or( LegacyInstallationImporter::defaultLocations() );
   LegacyInstallationLocations locations = own_locations;
   if( !folder.isEmpty() )
-  {
-    locations = LegacyInstallationLocations();
-    locations.applicationDir = folder;
-    locations.accountName = LocalIdentity::detectOsAccount().accountName;
-  }
+    locations = LegacyInstallationImporter::locationsForFolder( folder, own_locations );
   const QString settings_file_path = LegacyInstallationImporter::findSettingsFile( locations );
   if( settings_file_path.isEmpty() )
   {
@@ -692,7 +719,7 @@ LegacyImportReport ServiceHost::importLegacyInstallation( const QString& folder 
 
   bool read_ok = false;
   const QString rc_file_path = LegacyInstallationImporter::findRcFile( locations, QFileInfo( settings_file_path ).absolutePath() );
-  const LegacyInstallation installation = LegacyInstallationImporter::read( settings_file_path, &read_ok, rc_file_path );
+  const LegacyInstallation installation = LegacyInstallationImporter::read( settings_file_path, &read_ok, rc_file_path, locations.rcPathsTrusted );
   if( !read_ok )
   {
     report.error = QStringLiteral( "could not read %1" ).arg( settings_file_path );
@@ -739,6 +766,23 @@ LegacyImportReport ServiceHost::importLegacyInstallation( const QString& folder 
                                                        : QString();
   if( !old_download_folder.isEmpty() && m_core.isDownloadFolderDefault() && m_core.setDownloadFolder( old_download_folder ) )
     report.downloadFolderImported = old_download_folder;
+
+  // The sound of a new message, only one the person chose in 5.x: 5.x writes
+  // its own beep.wav's path even when nobody chose, so that one stays
+  // BeeBEEP's (its louder successor), never "beebeep5". Only from this
+  // machine's own installation, and only while nothing was chosen here.
+  if( own_installation && !installation.beepFilePath.isEmpty() && m_core.beepSound() == BeepSoundNames::c_beeBeep )
+  {
+    QFile beep_file( installation.beepFilePath );
+    const QByteArray beep_bytes = beep_file.open( QIODevice::ReadOnly ) ? beep_file.read( BeepFileCheck::c_largestBytes + 1 ) : QByteArray();
+    QString beep_refusal;
+    if( beep_bytes.isEmpty() || BeepFileCheck::isBeeBeep5Beep( beep_bytes ) )
+      qCDebug( lcServiceHost ) << qPrintable( objectName() ) << "5.x played its own beep (or its file is gone): the sound of a new message stays BeeBEEP's";
+    else if( m_core.setOwnBeepFile( installation.beepFilePath, &beep_refusal ) )
+      qCInfo( lcServiceHost ) << qPrintable( objectName() ) << "took 5.x's own sound of a new message";
+    else
+      qCInfo( lcServiceHost ) << qPrintable( objectName() ) << "left 5.x's sound of a new message:" << beep_refusal;
+  }
 
   // The preset messages, merged after the ones here.
   report.presetMessagesAdded = m_core.presetMessages().appendImported( installation.presetMessages, &report.presetMessagesAlreadyKnown,
@@ -894,6 +938,10 @@ void ServiceHost::startNetworkThread()
   mp_networkManager->setKeepaliveConfig( m_core.keepaliveConfig() );
   connect( &m_core, &Core::keepaliveConfigChanged, mp_networkManager, &NetworkManager::setKeepaliveConfig );
   connect( &m_core, &Core::dialConfigChanged, mp_networkManager, &NetworkManager::setDialConfig );
+  // The link limits are read on the network thread at each resolved link.
+  qRegisterMetaType<NetworkLimitsConfig>();
+  mp_networkManager->setNetworkLimitsConfig( m_core.networkLimitsConfig() );
+  connect( &m_core, &Core::networkLimitsConfigChanged, mp_networkManager, &NetworkManager::setNetworkLimitsConfig );
 
   // The joined networks key the dialer's prefix memory, and a change of them
   // makes it forget what it learned. The list travels by value in a queued
@@ -905,24 +953,16 @@ void ServiceHost::startNetworkThread()
   mp_networkManager->setCircleNetworkRule( m_core.networkClassifier().circleNetworkRule() );
   connect( &m_core, &Core::circleNetworkRuleChanged, mp_networkManager, &NetworkManager::setCircleNetworkRule );
 
-  // The lease: the network thread signs its own datagrams with its own copy
-  // of the signing key -- derived again here from the E2E identity, never
-  // shared across threads with Core's -- and counts them from this start's
-  // counter, the one settings write per start.
+  // The lease: the network thread makes its own anonymous ids, one per
+  // network, and tells Core their public halves to bind on its links;
+  // Core tells it back whose each id it heard is.
   qRegisterMetaType<AnnounceConfig>();
   qRegisterMetaType<LocalAnnounce>();
   qRegisterMetaType<CircleList>();
-  const E2EIdentityKeyExchange* e2e_identity = m_core.e2eIdentity();
-  if( e2e_identity != nullptr )
-  {
-    bool signing_identity_ok = false;
-    SigningIdentity signing_identity = m_signingKeyDerivation( *e2e_identity, &signing_identity_ok );
-    if( signing_identity_ok )
-      mp_networkManager->setAnnounceIdentity( std::make_unique<SigningIdentity>( std::move( signing_identity ) ), e2e_identity->publicKey(),
-                                              m_core.takeAnnounceCounter() );
-    else
-      qCWarning( lcServiceHost ) << qPrintable( objectName() ) << "could not derive a signing key -- this node will announce nothing";
-  }
+  qRegisterMetaType<QList<OwnAnnounceScope>>();
+  qRegisterMetaType<QHash<QByteArray, QUuid>>();
+  connect( mp_networkManager, &NetworkManager::ownAnnounceIdsChanged, &m_core, &Core::onOwnAnnounceIdsChanged );
+  connect( &m_core, &Core::announceBindingsChanged, mp_networkManager, &NetworkManager::setAnnounceBindings );
   mp_networkManager->setAnnounceConfig( m_core.announceConfig() );
   mp_networkManager->setLocalAnnounce( m_core.localAnnounce() );
   connect( &m_core, &Core::announceConfigChanged, mp_networkManager, &NetworkManager::setAnnounceConfig );
@@ -1021,8 +1061,6 @@ void ServiceHost::wireCoreAndNetworkManager()
   connect( &m_core, &Core::identityResolved, mp_networkManager, &NetworkManager::resolveIdentity );
   connect( &m_core, &Core::identityInUseRefused, mp_networkManager, &NetworkManager::refuseIdentityInUse );
   connect( mp_networkManager, &NetworkManager::identityInUseSeen, &m_core, &Core::onIdentityInUseSeen );
-  connect( mp_networkManager, &NetworkManager::ownIdentityAnnounced, &m_core, &Core::onOwnIdentityAnnounced );
-  connect( &m_core, &Core::identityInUseShown, mp_networkManager, &NetworkManager::setIdentityInUseShown );
   connect( mp_networkManager, &NetworkManager::peerConnected, &m_core, &Core::onPeerConnected );
   // The one start problem that comes and goes with the network up: a retry that binds the discovery port clears it.
   connect( mp_networkManager, &NetworkManager::discoveryPortBusyChanged, &m_core, [ this ]( bool busy, quint16 port )
@@ -1048,6 +1086,7 @@ void ServiceHost::wireCoreAndNetworkManager()
   connect( mp_networkManager, &NetworkManager::addressClaimVoided, &m_core, &Core::onAddressClaimVoided );
   connect( mp_networkManager, &NetworkManager::dialEndedWithoutHandshake, &m_core, &Core::onDialEndedWithoutHandshake );
   connect( mp_networkManager, &NetworkManager::dialFailedOnTheWire, &m_core, &Core::onDialFailedOnTheWire );
+  connect( mp_networkManager, &NetworkManager::inboundLinkUp, &m_core, &Core::onInboundLinkUp );
   connect( mp_networkManager, &NetworkManager::manualDialGaveUp, &m_core, &Core::onManualDialGaveUp );
   connect( mp_networkManager, &NetworkManager::linkRttMeasured, &m_core, &Core::onPeerLinkRttMeasured );
   connect( mp_networkManager, &NetworkManager::linkNotResponding, &m_core, &Core::onPeerLinkNotResponding );
@@ -1129,6 +1168,7 @@ void ServiceHost::wireCoreAndNetworkManager()
   connect( mp_networkManager, &NetworkManager::legacyIdentityResolutionRequested, &m_core, &Core::onLegacyIdentityResolutionRequested );
   connect( &m_core, &Core::legacyIdentityResolved, mp_networkManager, &NetworkManager::resolveLegacyIdentity );
   connect( mp_networkManager, &NetworkManager::legacyPeerConnected, &m_core, &Core::onLegacyPeerConnected );
+  connect( mp_networkManager, &NetworkManager::legacyPeerDisconnected, &m_core, &Core::onLegacyPeerDisconnected );
   connect( mp_networkManager, &NetworkManager::legacyKnownPeersLoaded, &m_core, &Core::onLegacyKnownPeersLoaded );
   connect( mp_networkManager, &NetworkManager::legacyKnownAddressesLoaded, &m_core, &Core::onLegacyKnownAddressesLoaded );
   connect( &m_core, &Core::legacyConnectRequested, mp_networkManager, &NetworkManager::connectToLegacyAddress );
@@ -1153,7 +1193,8 @@ void ServiceHost::wireCoreAndNetworkManager()
     if( !task_runner || !network_manager )
       return;
     const std::shared_ptr<const LegacyVoiceConverterInterface> converter = convert_to_wav ? mp_legacyVoiceConverter : nullptr;
-    QMetaObject::invokeMethod( task_runner, [ task_runner, network_manager, message_id, peer_uuid, content_hash, convert_to_wav, converter ]()
+    const std::shared_ptr<QThreadPool> pool = mp_legacyVoicePool;
+    QMetaObject::invokeMethod( task_runner, [ task_runner, network_manager, message_id, peer_uuid, content_hash, convert_to_wav, converter, pool ]()
     {
       QByteArray bytes;
       task_runner->executeCacheTask( [ &bytes, &content_hash ]( DatabaseCache* cache_db ) { bytes = cache_db->loadPlayableVoice( content_hash ); } );
@@ -1164,9 +1205,9 @@ void ServiceHost::wireCoreAndNetworkManager()
         return;
       }
       // The engine checks the WAV against the SHA-256 its offer promised: no converter, or none made, is a refusal.
-      QThreadPool::globalInstance()->start( [ network_manager, message_id, peer_uuid, converter, note = std::move( bytes ) ]()
+      pool->start( [ network_manager, message_id, peer_uuid, converter, note = std::move( bytes ) ]()
       {
-        const QByteArray wav = converter && !note.isEmpty() ? converter->toLegacyWav( note ) : QByteArray();
+        const QByteArray wav = legacyWavOf( converter.get(), note, message_id );
         if( network_manager )
           QMetaObject::invokeMethod( network_manager, &NetworkManager::grantLegacyFileUploadBytes, Qt::QueuedConnection, message_id, peer_uuid, wav );
       } );
@@ -1922,19 +1963,19 @@ void ServiceHost::wireCoreAndDatabase()
   // shape as chatReadMarkRequested()/readCursorCheckRequested() above,
   // since Core has real work left to do with the result, not just
   // relaying it to a UI listener.
-  connect( &m_core, &Core::fileTransferDedupCheckRequested, this, [ this ]( const QUuid& message_id, const QByteArray& content_hash )
+  connect( &m_core, &Core::fileTransferDedupCheckRequested, this, [ this ]( const QUuid& message_id, const QByteArray& content_hash, const QUuid& sender_uuid )
   {
     if( !mp_databaseTaskRunner )
       return;
 
     DatabaseTaskRunner* task_runner = mp_databaseTaskRunner;
-    QMetaObject::invokeMethod( task_runner, [ this, task_runner, message_id, content_hash ]()
+    QMetaObject::invokeMethod( task_runner, [ this, task_runner, message_id, content_hash, sender_uuid ]()
     {
       // Runs on the database thread from here on.
       FileTransferRecord existing_completed_record;
-      task_runner->executeTask( [ &existing_completed_record, content_hash ]( DatabaseInterface* db )
+      task_runner->executeTask( [ &existing_completed_record, content_hash, sender_uuid ]( DatabaseInterface* db )
       {
-        existing_completed_record = db->findCompletedFileTransferByContentHash( content_hash );
+        existing_completed_record = db->findCompletedFileTransferByContentHash( content_hash, sender_uuid );
       } );
       QMetaObject::invokeMethod( &m_core, &Core::onFileTransferDedupCheckCompleted, Qt::QueuedConnection, message_id, existing_completed_record );
     }, Qt::QueuedConnection );
@@ -2183,11 +2224,25 @@ void ServiceHost::wireCoreAndDatabase()
   {
     const QPointer<Core> core = &m_core;
     const std::shared_ptr<const LegacyVoiceConverterInterface> converter = mp_legacyVoiceConverter;
-    QThreadPool::globalInstance()->start( [ core, converter, message_id, wav ]()
+    // **Deliberately one at a time**: a 5.x's note is taken without a click, and several at once would each hold
+    // their WAV and their Opus together.
+    mp_legacyVoicePool->start( [ core, converter, message_id, wav ]()
     {
       QByteArray waveform;
       qint64 duration_ms = 0;
-      const QByteArray note = converter ? converter->fromLegacyWav( wav, &waveform, &duration_ms ) : QByteArray();
+      QByteArray note;
+      try
+      {
+        note = converter ? converter->fromLegacyWav( wav, &waveform, &duration_ms ) : QByteArray();
+      }
+      catch( const std::bad_alloc& )
+      {
+        // The last guard: a pool's job that throws ends the process. The note is kept as it came.
+        qCWarning( lcServiceHost ) << "ServiceHost: no memory to convert the 5.x's voice note of message" << qPrintable( message_id.toString( QUuid::WithoutBraces ) )
+                            << "-- kept as it came";
+        note.clear();
+        waveform.clear();
+      }
       const bool converted = !note.isEmpty();
       if( core )
         QMetaObject::invokeMethod( core, &Core::onLegacyVoiceConverted, Qt::QueuedConnection, message_id, converted ? note : wav, converted, waveform, duration_ms );
@@ -2205,13 +2260,21 @@ void ServiceHost::wireCoreAndDatabase()
       QMetaObject::invokeMethod( core, &Core::onLegacyVoiceFactsReady, Qt::QueuedConnection, message_id, qint64( 0 ), QByteArray() );
       return;
     }
-    QMetaObject::invokeMethod( task_runner, [ task_runner, core, converter, message_id, content_hash ]()
+    const std::shared_ptr<QThreadPool> pool = mp_legacyVoicePool;
+    QMetaObject::invokeMethod( task_runner, [ task_runner, core, converter, message_id, content_hash, pool ]()
     {
       QByteArray note;
       task_runner->executeCacheTask( [ &note, &content_hash ]( DatabaseCache* cache_db ) { note = cache_db->loadPlayableVoice( content_hash ); } );
-      QThreadPool::globalInstance()->start( [ core, converter, message_id, note = std::move( note ) ]()
+      pool->start( [ core, converter, message_id, note = std::move( note ) ]()
       {
-        const QByteArray wav = note.isEmpty() ? QByteArray() : converter->toLegacyWav( note );
+        // A note longer than a 5.x shows goes as an ordinary file: told by a size of -1, nothing decoded.
+        if( !note.isEmpty() && converter->isTooLongForALegacyVoiceNote( note ) )
+        {
+          if( core )
+            QMetaObject::invokeMethod( core, &Core::onLegacyVoiceFactsReady, Qt::QueuedConnection, message_id, Core::c_legacyVoiceTooLong, QByteArray() );
+          return;
+        }
+        const QByteArray wav = legacyWavOf( converter.get(), note, message_id );
         const QByteArray wav_sha256 = wav.isEmpty() ? QByteArray() : QCryptographicHash::hash( wav, QCryptographicHash::Sha256 );
         if( core )
           QMetaObject::invokeMethod( core, &Core::onLegacyVoiceFactsReady, Qt::QueuedConnection, message_id, static_cast<qint64>( wav.size() ), wav_sha256 );
@@ -2521,10 +2584,16 @@ void ServiceHost::wireCoreAndDatabase()
     mp_databaseTaskRunner->setSlowTaskLogMsecs( database_config.databaseSlowTaskLogMsecs );
     mp_databaseTaskRunner->setDeleteLogMsecs( database_config.deleteLogMsecs );
     const bool synchronous_normal = database_config.databaseSynchronousNormal != 0;
+    const int hold_own_max = database_config.lowDiskHoldOwnMax;
+    const int hold_per_sender = database_config.lowDiskHoldPerSender;
     DatabaseTaskRunner* task_runner = mp_databaseTaskRunner;
-    QMetaObject::invokeMethod( task_runner, [ task_runner, synchronous_normal ]()
+    QMetaObject::invokeMethod( task_runner, [ task_runner, synchronous_normal, hold_own_max, hold_per_sender ]()
     {
-      task_runner->executeTask( [ synchronous_normal ]( DatabaseInterface* db ) { db->setSynchronousNormal( synchronous_normal ); } );
+      task_runner->executeTask( [ synchronous_normal, hold_own_max, hold_per_sender ]( DatabaseInterface* db )
+      {
+        db->setSynchronousNormal( synchronous_normal );
+        db->setLowDiskHoldBounds( hold_own_max, hold_per_sender );
+      } );
     }, Qt::QueuedConnection );
   } );
 
@@ -2910,14 +2979,24 @@ void ServiceHost::wireCoreAndDatabase()
     } ), Qt::QueuedConnection );
   } );
 
-  // A contact's old identity linked to her new one (Core::linkContact()):
-  // the old private chat's rows join the new chat, in one transaction. On
-  // the database thread ahead of any history the models ask for after
-  // chatMerged(), so what they read is the merged chat.
+  // A contact's old identity linked to her new one (Core::linkContact()),
+  // or a chat associated with a contact (Core::associateChat()): the old
+  // private chat's rows join the new chat, in one transaction. On the
+  // database thread ahead of any history the models ask for after
+  // chatMerged(), so what they read is the merged chat. The archives of
+  // 5.x history linked to the old user go with them: an archive is linked
+  // by its user's uuid, and would stay on a chat now empty, hidden with
+  // its user.
   connect( &m_core, &Core::chatMergeRequested, this, [ this ]( VNumber from_chat_id, VNumber to_chat_id )
   {
     if( !mp_databaseTaskRunner )
       return; // fired while the database thread isn't running
+
+    // A private chat's id is its user's.
+    const User from_user = m_core.userManager().findUser( from_chat_id );
+    const User to_user = m_core.userManager().findUser( to_chat_id );
+    if( from_user.isValid() && to_user.isValid() )
+      m_chatArchiveService.relinkUser( from_user.privateUuid(), to_user.privateUuid() );
 
     DatabaseTaskRunner* task_runner = mp_databaseTaskRunner;
     QMetaObject::invokeMethod( task_runner, [ task_runner, from_chat_id, to_chat_id ]()

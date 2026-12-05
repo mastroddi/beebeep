@@ -76,6 +76,18 @@ struct DatabaseConfig
    * written whatever its time. 0: every delete -- a tester's setting.
    */
   int deleteLogMsecs{ 100 };
+
+  /**
+   * Under low disk, the user's own messages held in memory at most: they have no other copy and are never pushed out
+   * by anyone else's; past this many their oldest goes, said in the log and on the low-disk banner.
+   */
+  int lowDiskHoldOwnMax{ 5000 };
+
+  /**
+   * ...and each sender's incoming messages held at most: past it that sender's oldest goes, never anyone else's. An
+   * incoming message lost there comes back: its sender has no receipt for it and sends it again.
+   */
+  int lowDiskHoldPerSender{ 50 };
 };
 
 #endif // MM_DATABASECONFIG_H

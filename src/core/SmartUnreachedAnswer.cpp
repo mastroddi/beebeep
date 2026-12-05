@@ -33,9 +33,9 @@ void SmartUnreachedAnswer::setConfig( int first_secs, int max_secs, qint64 forge
   m_forgetMsecs = std::max<qint64>( forget_msecs, 1 );
 }
 
-void SmartUnreachedAnswer::noteHeard( const QUuid& uuid, const NetworkAddress& address, bool new_here, qint64 now_msecs )
+void SmartUnreachedAnswer::noteHeard( const QByteArray& id, const NetworkAddress& address, bool new_here, qint64 now_msecs )
 {
-  Entry& entry = m_entries[ uuid ];
+  Entry& entry = m_entries[ id ];
   entry.address = address;
   entry.lastHeardMsecs = now_msecs;
   if( new_here )
@@ -59,9 +59,9 @@ void SmartUnreachedAnswer::noteDialFailed( const NetworkAddress& address )
   }
 }
 
-void SmartUnreachedAnswer::noteLinked( const QUuid& uuid )
+void SmartUnreachedAnswer::noteLinked( const QByteArray& id )
 {
-  const auto it = m_entries.find( uuid );
+  const auto it = m_entries.find( id );
   if( it == m_entries.end() )
     return;
   it->unreached = false;
@@ -69,16 +69,16 @@ void SmartUnreachedAnswer::noteLinked( const QUuid& uuid )
   it->nextAtMsecs = 0;
 }
 
-void SmartUnreachedAnswer::forget( const QUuid& uuid )
+void SmartUnreachedAnswer::forget( const QByteArray& id )
 {
-  m_entries.remove( uuid );
+  m_entries.remove( id );
 }
 
-bool SmartUnreachedAnswer::answersNow( const QUuid& uuid, qint64 now_msecs )
+bool SmartUnreachedAnswer::answersNow( const QByteArray& id, qint64 now_msecs )
 {
   if( m_firstMsecs <= 0 )
     return false;
-  const auto it = m_entries.find( uuid );
+  const auto it = m_entries.find( id );
   if( it == m_entries.end() || !it->unreached || now_msecs < it->nextAtMsecs )
     return false;
 
@@ -98,5 +98,5 @@ void SmartUnreachedAnswer::dropOld( qint64 now_msecs )
   if( now_msecs - m_lastSweepMsecs < m_forgetMsecs )
     return;
   m_lastSweepMsecs = now_msecs;
-  m_entries.removeIf( [ this, now_msecs ]( const QHash<QUuid, Entry>::iterator& it ) { return now_msecs - it->lastHeardMsecs > m_forgetMsecs; } );
+  m_entries.removeIf( [ this, now_msecs ]( const QHash<QByteArray, Entry>::iterator& it ) { return now_msecs - it->lastHeardMsecs > m_forgetMsecs; } );
 }

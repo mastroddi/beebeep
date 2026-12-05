@@ -48,6 +48,12 @@ Rectangle
   /** How "Allowed apps" names this program, for the sentence that sends the person there. */
   property string rowName: Qt.application.name
 
+  /** Why "blocked" is, from the facts read (FirstContactController.firewallWhy): said before the way out. */
+  property string why: ""
+
+  /** The way out when it is not Allowed apps (FirstContactController.firewallWayOut): Windows Security's own switch. */
+  property string wayOut: ""
+
   /** True when this verdict has something to say. */
   readonly property bool hasMessage: message.length > 0
 
@@ -71,8 +77,13 @@ Rectangle
     switch( verdict )
     {
     case "blocked":
-      //: The operating system's own words: use what that system shows in this language.
-      return qsTr( "In Allowed apps, choose Change settings and allow %1. Windows asks for an administrator to change it." ).arg( rowName )
+    {
+      const way_out = wayOut.length > 0
+        ? wayOut
+        //: The operating system's own words: use what that system shows in this language.
+        : qsTr( "In Allowed apps, choose Change settings and allow %1. Windows asks for an administrator to change it." ).arg( rowName )
+      return why.length > 0 ? why + " " + way_out : way_out
+    }
     case "thirdParty":
       return qsTr( "Allow %1 in that program." ).arg( Qt.application.name )
     case "policy":
@@ -86,6 +97,9 @@ Rectangle
     switch( verdict )
     {
     case "blocked":
+      if( wayOut.length > 0 )
+        //: The operating system's own words: use what that system shows in this language.
+        return qsTr( "Open Windows Security" )
       //: The operating system's own words: use what that system shows in this language.
       return qsTr( "Open Allowed apps" )
     case "thirdParty":

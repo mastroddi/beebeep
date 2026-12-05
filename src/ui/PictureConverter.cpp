@@ -24,6 +24,7 @@
 #include "PictureConverter.h"
 #include "Log.h"
 #include "LogText.h"
+#include "SafePictureReader.h"
 
 #include <QBuffer>
 #include <QImage>
@@ -36,6 +37,7 @@ namespace PictureConverter
 QByteArray toWebp( const QString& file_path )
 {
   QImageReader reader( file_path );
+  SafePictureReader::prepare( reader );
   reader.setAutoTransform( true );
   const QImage image = reader.read();
   if( image.isNull() )

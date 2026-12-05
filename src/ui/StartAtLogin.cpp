@@ -112,6 +112,20 @@ void StartAtLogin::setOn( bool on )
   emit onChanged(); // a failure too: the switch the person moved goes back to what the system says
 }
 
+bool StartAtLogin::isStartKnown() const noexcept
+{
+  return m_startFacts.startKnown;
+}
+
+void StartAtLogin::learnStart( bool started_at_login )
+{
+  if( m_startFacts.startKnown )
+    return;
+  m_startFacts.startedAtLogin = started_at_login;
+  m_startFacts.startKnown = true;
+  emit startKnownChanged();
+}
+
 QString StartAtLogin::windowAtStart( bool tray_available, bool needs_the_person ) const
 {
   const SmartStartWindow::Way way = SmartStartWindow::choose( { .startedAtLogin = m_startFacts.startedAtLogin, .trayAvailable = tray_available,

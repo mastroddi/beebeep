@@ -86,12 +86,13 @@ QVariantMap ChatArchiveListModel::archiveForChat( VNumber chat_id ) const
 {
   if( chat_id == ID_INVALID )
     return {};
+  int latest = -1;
   for( int row = 0; row < count(); ++row )
   {
-    if( m_linkedChatIds.value( row, ID_INVALID ) == chat_id )
-      return toMap( row );
+    if( m_linkedChatIds.value( row, ID_INVALID ) == chat_id && ( latest < 0 || m_archives.at( latest ).lastAt < m_archives.at( row ).lastAt ) )
+      latest = row;
   }
-  return {};
+  return latest < 0 ? QVariantMap() : toMap( latest );
 }
 
 QVariantMap ChatArchiveListModel::archiveAsMap( const QString& archive_id ) const

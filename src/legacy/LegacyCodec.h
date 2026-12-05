@@ -69,6 +69,14 @@ inline constexpr quint64 c_bridgeProtocolVersion = 100;
 inline constexpr quint64 c_minimumProtocolVersion = 90;
 
 /**
+ * The protocol version the bridge answers a pre-native BeeBEEP 6 with (see
+ * isPreNativeNewGeneration()): below c_bridgeProtocolVersion, so that peer's
+ * own bridge, which refuses a HELLO at c_bridgeProtocolVersion or above,
+ * takes us for a 5.x.
+ */
+inline constexpr quint64 c_preNativeAnswerProtocolVersion = c_bridgeProtocolVersion - 1;
+
+/**
  * The two values sub-field 15 of a Refused BEE-FILE can carry: the user
  * turned the file down, or local policy did it for them. A 5.8.6 peer sends
  * neither -- an absent reason means the user declined.
@@ -138,6 +146,36 @@ inline constexpr int c_bridgeDatastreamVersion = 18;
  * @param ok Set to false, and a default LegacyHello returned, if message is not a HELLO or those minimums are not met.
  */
 [[nodiscard]] LegacyHello helloFromMessage( const LegacyMessage& message, bool* ok = nullptr );
+
+/**
+ * @brief Whether app_version, as a HELLO or a native profile carries it ("5.99.0-4669"), names a BeeBEEP 6 that cannot link natively with this one: below the first version that speaks today's native protocol (today the 5.99.0 beta).
+ *
+ * **Deliberately general**: a BeeBEEP 6 below that version meets this one
+ * only through this bridge, as 5.x and 5.x, never through compatibility
+ * code in the native protocol. Today it is the 5.99.0 beta, whose native wire
+ * changed in place in 5.99.1 (its use removed at 6.0.0); a native protocol
+ * break after 6.0.0 raises the one constant, and the door stays.
+ */
+[[nodiscard]] bool isPreNativeVersion( const QString& app_version );
+
+/**
+ * @brief Whether hello comes from a pre-native BeeBEEP 6: a bridge HELLO (protocol c_bridgeProtocolVersion or above) whose appVersion isPreNativeVersion().
+ *
+ * Such a peer is admitted as a 5.x, never as the new generation it claims
+ * to be: see asOldGenerationHello().
+ */
+[[nodiscard]] bool isPreNativeNewGeneration( const LegacyHello& hello );
+
+/**
+ * @brief hello with its user hash made an old generation's: a uuid-shaped hash becomes 64 hex digits of its own.
+ *
+ * **Deliberately never the uuid it names**: a 5.x HELLO proves no
+ * identity, so a pre-native BeeBEEP 6 gets the uuid any 5.x gets -- from
+ * the account it announces, else from this hash -- and never takes the
+ * native identity its hash claims. The same hash every time for the same
+ * peer, so its uuid stays the same across links.
+ */
+[[nodiscard]] LegacyHello asOldGenerationHello( const LegacyHello& hello );
 
 /**
  * @brief Our circles as a HELLO's workgroups field: the names joined by `", "`, as the old client joins its list.

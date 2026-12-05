@@ -197,6 +197,9 @@ QtObject
   /** warningColor where it is words: at least 4.5:1 on the page and on a card, which the fill's light value is not. */
   property color warningTextColor: dark ? "#F2A93B" : "#965C00"
 
+  /** A glyph drawn on warningColor -- the contact mark of someone Away: dark in both themes, where white would not read on the light fill. */
+  property color textOnWarningColor: dark ? "#0F1418" : "#14202B"
+
   /** A failed/error state -- MessageBubble.qml's "transfer failed" label, Shell.qml's offline banner. */
   property color dangerColor: dark ? "#EF6B6B" : "#BE3939"
 

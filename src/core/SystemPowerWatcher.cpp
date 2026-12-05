@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "SystemPowerWatcher.h"
+#include "MainThreadStage.h"
 #include "Log.h"
 
 void SystemPowerWatcher::setSuspendHold( std::function<void()> hold )
@@ -234,6 +235,7 @@ void SystemPowerWatcher::takeSleepInhibitor()
   QDBusMessage call = QDBusMessage::createMethodCall( c_logindService, QStringLiteral( "/org/freedesktop/login1" ),
                                                       QStringLiteral( "org.freedesktop.login1.Manager" ), QStringLiteral( "Inhibit" ) );
   call << QStringLiteral( "sleep" ) << QStringLiteral( "BeeBEEP" ) << QStringLiteral( "telling the network it is leaving" ) << QStringLiteral( "delay" );
+  const MainThreadStage stage( "asking logind for the sleep inhibitor" ); // a blocking call, bounded by its timeout
   const QDBusMessage reply = QDBusConnection::systemBus().call( call, QDBus::Block, c_inhibitCallTimeoutMsecs );
   if( reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty() )
     m_sleepInhibitor = reply.arguments().constFirst().value<QDBusUnixFileDescriptor>();

@@ -90,6 +90,36 @@ bool LegacyManager::snapshotDirectoryInto( const QString& target_path )
   return database->snapshotInto( target_path );
 }
 
+qsizetype LegacyManager::notReadyFrom( const QHostAddress& host ) const
+{
+  const qsizetype connections = std::ranges::count_if( m_connections, [ &host ]( const LegacyConnection* connection )
+  {
+    return !connection->isReadyForUse() && NetworkAddress::normalizedHostAddress( connection->networkAddress().hostAddress() ) == host;
+  } );
+  return connections + ( mp_fileTransferServer ? mp_fileTransferServer->pendingFrom( host ) : 0 );
+}
+
+qsizetype LegacyManager::notReadyInboundCount() const
+{
+  const qsizetype connections = std::ranges::count_if( m_connections, []( const LegacyConnection* connection )
+  {
+    return connection->isServerSocket() && !connection->isReadyForUse();
+  } );
+  return connections + ( mp_fileTransferServer ? mp_fileTransferServer->pendingCount() : 0 );
+}
+
+void LegacyManager::setCirclesCountFrom( std::function<bool( const QHostAddress& local_address )> counts )
+{
+  m_config.circlesCountFrom = std::move( counts );
+}
+
+void LegacyManager::setFileTransferAdmission( LegacyFileTransferServer::Admission admission )
+{
+  m_fileTransferAdmission = std::move( admission );
+  if( mp_fileTransferServer )
+    mp_fileTransferServer->setAdmission( m_fileTransferAdmission );
+}
+
 void LegacyManager::setFileTransferDownloadFolder( const QString& download_folder_path )
 {
   m_fileTransferDownloadFolderPath = download_folder_path;
@@ -105,6 +135,7 @@ void LegacyManager::startFileTransfer()
     config.socketConfig = m_config;
     config.downloadFolderPath = m_fileTransferDownloadFolderPath;
     mp_fileTransferServer = new LegacyFileTransferServer( config, this );
+    mp_fileTransferServer->setAdmission( m_fileTransferAdmission );
     connect( mp_fileTransferServer, &LegacyFileTransferServer::transferStateChanged, this, &LegacyManager::fileTransferStateChanged );
     connect( mp_fileTransferServer, &LegacyFileTransferServer::transferProgress, this, &LegacyManager::fileTransferProgress );
     connect( mp_fileTransferServer, &LegacyFileTransferServer::transferCompleted, this, &LegacyManager::fileTransferCompleted );
@@ -388,7 +419,12 @@ void LegacyManager::onConnectionClosed()
   if( !connection )
     return;
 
-  qCDebug( lcNetwork ) << qPrintable( objectName() ) << "legacy connection to" << qPrintable( connection->networkAddress().toString() ) << "closed";
+  // The socket's own reason when it has one: a dial that never connected says why (refused, no route, a system's permission).
+  if( connection->error() != QAbstractSocket::UnknownSocketError )
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "legacy connection to" << qPrintable( connection->networkAddress().toString() ) << "closed --"
+                         << qPrintable( connection->errorString() ) << ( connection->isHandshakeCompleted() ? "" : "(before the handshake)" );
+  else
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "legacy connection to" << qPrintable( connection->networkAddress().toString() ) << "closed";
   const NetworkAddress network_address = connection->networkAddress();
   if( connection->isRefusedOutOfSight() )
   {
@@ -406,6 +442,8 @@ void LegacyManager::onConnectionClosed()
     closeAndForget( connection, true );
     if( was_dialed )
       emit outboundRefusedForPassword( network_address );
+    else
+      emit inboundRefusedForPassword( network_address );
     return;
   }
 

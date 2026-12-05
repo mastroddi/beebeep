@@ -79,6 +79,8 @@ AbstractButton
    * its own (a warning notice gives its warning words' colour). Pressed, a faint tint of it.
    */
   property color outlinedColor: theme.accentColor
+  /** How the word is cut when the button is narrower than it: a name in the word keeps both its ends with Text.ElideMiddle. */
+  property int textElide: Text.ElideRight
 
   /**
    * A wide button's icon: the size Fusion's own Button gives it, as the
@@ -154,7 +156,7 @@ AbstractButton
         text: action_button.text
         font: action_button.font
         color: action_button.foregroundColor
-        elide: Text.ElideRight
+        elide: action_button.textElide
       }
     }
   }

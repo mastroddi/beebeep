@@ -312,6 +312,7 @@ Item
           id: legacy_notice_note
           personName: contact_detail_screen.name
           version: contact_detail_screen.fields.legacyVersion || ""
+          preNative: contact_detail_screen.fields.legacyPreNative === true
         }
 
         NoticeBar

@@ -127,8 +127,8 @@ constexpr LegacyRcKey c_keys[]{
   { "Chat", "CloseOnSendingMessage", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "0" },
   { "Chat", "DisableTabInEditBox", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "User", "RecognitionMethod", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "0" },
-  { "User", "AutoAwayStatus", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "false" },
-  { "User", "UserAwayTimeout", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "10" },
+  { "User", "AutoAwayStatus", LegacyRcKey::Verdict::Used, LegacyRcKey::Translation::PresenceAwayOn, "false" },
+  { "User", "UserAwayTimeout", LegacyRcKey::Verdict::Used, LegacyRcKey::Translation::PresenceAwayTimeout, "10" },
   { "User", "SaveUsers", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "true" },
   { "User", "MaxStatusDescriptionInList", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "10" },
   { "User", "PresetMessages", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, nullptr },
@@ -312,6 +312,9 @@ const RcKey* newKey( LegacyRcKey::Translation translation ) noexcept
     return &RcKeys::c_updatesCheck;
   case LegacyRcKey::Translation::FileTransferAllowedExtensions:
     return &RcKeys::c_fileTransferAllowedExtensions;
+  case LegacyRcKey::Translation::PresenceAwayOn:
+  case LegacyRcKey::Translation::PresenceAwayTimeout:
+    return &RcKeys::c_presenceAwayAfterMinutes;
   }
   return nullptr;
 }

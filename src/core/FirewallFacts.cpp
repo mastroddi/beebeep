@@ -26,11 +26,13 @@
 
 #include <algorithm>
 
+#include <QDir>
 #include <QStringList>
 
 namespace
 {
   constexpr auto c_installerRuleGroup = "BeeBEEP"; // the group beebeep.iss and beebeep.wxs write
+  constexpr qsizetype c_otherCopiesLogged = 3;
 
 [[nodiscard]] QString profileName( FirewallFacts::Profile profile )
 {
@@ -73,6 +75,24 @@ namespace
   return QStringLiteral( "?" );
 }
 
+/** @brief A path for the log with the account's own folder written as the variable Windows has for it, so a log passed on names no account. */
+[[nodiscard]] QString pathForTheLog( const QString& path )
+{
+  const QString home = QDir::toNativeSeparators( QDir::homePath() );
+  if( !home.isEmpty() && path.startsWith( home + QDir::separator(), Qt::CaseInsensitive ) )
+    return QStringLiteral( "%USERPROFILE%" ) + path.mid( home.size() );
+  return path;
+}
+
+[[nodiscard]] QString ruleKind( const FirewallFacts::RuleFacts& rule )
+{
+  if( rule.namesProgram )
+    return QStringLiteral( " (this program)" );
+  if( rule.isCatchAll )
+    return QStringLiteral( " (every program)" );
+  return QStringLiteral( " (our port)" );
+}
+
 } // namespace
 
 QString FirewallFacts::summary() const
@@ -85,7 +105,7 @@ QString FirewallFacts::summary() const
   {
     parts.append( QStringLiteral( "%1: %2%3, default inbound %4%5" )
                     .arg( profileName( facts.profile ), facts.enabled ? QStringLiteral( "on" ) : QStringLiteral( "off" ),
-                          facts.blockAllInbound ? QStringLiteral( ", block all inbound" ) : QString(),
+                          facts.blockAllInbound ? ( facts.blockAllByPolicy ? QStringLiteral( ", block all inbound (a policy's)" ) : QStringLiteral( ", block all inbound" ) ) : QString(),
                           facts.defaultInboundBlocks ? QStringLiteral( "block" ) : QStringLiteral( "allow" ),
                           facts.notificationsDisabled ? QStringLiteral( ", no prompts" ) : QString() ) );
   }
@@ -98,11 +118,19 @@ QString FirewallFacts::summary() const
                     .arg( rule.name, rule.allow ? QStringLiteral( "allow" ) : QStringLiteral( "block" ),
                           rule.enabled ? QString() : QStringLiteral( "(disabled) " ), profileMaskNames( rule.profiles ),
                           protocolName( rule.protocol ), rule.localPorts.isEmpty() ? QStringLiteral( "*" ) : rule.localPorts,
-                          rule.namesProgram ? QStringLiteral( " (this program)" ) : QStringLiteral( " (our port)" ) ) );
+                          ruleKind( rule ) ) );
   }
   if( rules.isEmpty() )
     parts.append( QStringLiteral( "no rule for us" ) );
 
+  // A developer's machine names dozens: the first few say what kind they are.
+  for( qsizetype i = 0; i < otherCopyPaths.size() && i < c_otherCopiesLogged; ++i )
+    parts.append( QStringLiteral( "a rule for another copy \"%1\"" ).arg( pathForTheLog( otherCopyPaths.at( i ) ) ) );
+  if( otherCopyPaths.size() > c_otherCopiesLogged )
+    parts.append( QStringLiteral( "%1 more other copies" ).arg( otherCopyPaths.size() - c_otherCopiesLogged ) );
+  if( lanProfiles != 0 )
+    parts.append( QStringLiteral( "our networks on %1" ).arg( profileMaskNames( lanProfiles ) ) );
+  parts.append( isAdministrator ? QStringLiteral( "an administrator" ) : QStringLiteral( "not an administrator" ) );
   parts.append( QStringLiteral( "third-party firewalls %1" ).arg( thirdPartyProducts ) );
   switch( localPolicy )
   {
@@ -142,7 +170,10 @@ QString FirewallFacts::currentProfileNames() const
   return names.join( QStringLiteral( ", " ) ) + QStringLiteral( " and " ) + last;
 }
 
-bool FirewallFacts::hasEnabledBlockRule() const
+int FirewallFacts::profilesOfCategory( bool is_private ) noexcept
 {
-  return std::ranges::any_of( rules, []( const RuleFacts& rule ) { return rule.enabled && !rule.allow; } );
+  // Windows' network list folds a domain's network into the private kind:
+  // its profile may be either. A network not classified yet is public, as
+  // Windows treats one while it identifies it.
+  return is_private ? ( static_cast<int>( Profile::Domain ) | static_cast<int>( Profile::Private ) ) : static_cast<int>( Profile::Public );
 }

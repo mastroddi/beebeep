@@ -31,6 +31,7 @@
 #include "FileTransferState.h"
 #include "LegacyConnectionSocketConfig.h"
 #include "LegacyDirectory.h"
+#include "LegacyFileTransferServer.h"
 #include "KnownAddressRetention.h"
 #include "Message.h"
 #include "NetworkAddress.h"
@@ -43,7 +44,6 @@
 #include <QUuid>
 
 class LegacyConnection;
-class LegacyFileTransferServer;
 
 /**
  * @class LegacyManager
@@ -217,6 +217,21 @@ public:
 
   [[nodiscard]] inline int connectionCount() const noexcept { return static_cast<int>( m_connections.size() ); }
 
+  /**
+   * @brief 5.x connections with host (dialed or accepted) whose handshake or identity is not done, and requests on the
+   *        file port from host not taken yet: what the per-host handshake cap counts.
+   * @param host A normalized address (NetworkAddress::normalizedHostAddress()).
+   */
+  [[nodiscard]] qsizetype notReadyFrom( const QHostAddress& host ) const;
+  /** @brief Accepted 5.x connections not ready, and requests on the file port not taken yet, from every host together. */
+  [[nodiscard]] qsizetype notReadyInboundCount() const;
+
+  /** @brief LegacyConnectionSocketConfig::circlesCountFrom for every connection made from now on. */
+  void setCirclesCountFrom( std::function<bool( const QHostAddress& local_address )> counts );
+
+  /** @brief The file port's door (LegacyFileTransferServer::setAdmission()), kept for a server made later. */
+  void setFileTransferAdmission( LegacyFileTransferServer::Admission admission );
+
 public slots:
   /** @brief Core's answer to identityResolutionRequested(): ID_INVALID refuses the connection. */
   void resolveIdentity( LegacyConnection* connection, VNumber user_id );
@@ -268,9 +283,13 @@ signals:
    *
    * **Deliberately not outboundHandshakeRefused()**: the peer answered as a
    * 5.x, so it is one -- its address stays saved in the directory and is
-   * not tried natively. A 5.x refused when it dials in emits nothing.
+   * not tried natively. A 5.x refused when it dials in emits
+   * inboundRefusedForPassword() instead.
    */
   void outboundRefusedForPassword( const NetworkAddress& network_address );
+
+  /** @brief A 5.x dialed in with another network password's hash in its HELLO, and was refused; network_address is where it dialed from. */
+  void inboundRefusedForPassword( const NetworkAddress& network_address );
 
   /**
    * @brief A link with an old peer ended out of sight, or never began: not a failure, nothing is forgotten or retried.
@@ -305,6 +324,7 @@ private:
   QString m_fileTransferDownloadFolderPath;
   bool m_installationHere{ false };
   LegacyFileTransferServer* mp_fileTransferServer{ nullptr };
+  LegacyFileTransferServer::Admission m_fileTransferAdmission;
   QList<LegacyConnection*> m_connections;
 };
 

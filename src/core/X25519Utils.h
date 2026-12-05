@@ -31,16 +31,15 @@
  * @namespace X25519Utils
  * @brief Raw OpenSSL EVP X25519 primitives, shared by every key-agreement class in this codebase.
  *
- * Extracted out of ConnectionSocketKeyExchange
- * once E2EIdentityKeyExchange needed the exact same key generation/ECDH
- * math, but for a persistent identity keypair instead of a per-connection
- * ephemeral one. Deliberately bare: no hashing, no persistence, no
+ * Shared by the link handshakes' ephemeral keys (NoiseHandshake) and
+ * E2EIdentityKeyExchange's persistent identity keypair: the same key
+ * generation and ECDH math for both. Deliberately bare: no hashing, no persistence, no
  * lifetime/reuse policy -- computeSharedSecret() returns the raw ECDH
  * output exactly as OpenSSL derives it, still not uniformly random and
  * still unsafe to use directly as a cipher key. Every caller is
  * responsible for feeding it to a KDF first
- * (ConnectionSocketKeyExchange::generateSessionKey() mixes three into one
- * HKDF, E2EIdentityKeyExchange::computeSharedSecretWith() hashes one with
+ * (NoiseHandshake mixes each into its chaining key,
+ * E2EIdentityKeyExchange::computeSharedSecretWith() hashes one with
  * SHA-256) -- keeping that policy decision out of
  * this layer on purpose, the same way the two callers' own key lifetimes
  * (one connection vs. one installation) stay entirely their own concern.

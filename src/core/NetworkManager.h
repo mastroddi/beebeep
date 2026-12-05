@@ -33,6 +33,8 @@
 #include "ConnectionTestWayBack.h"
 #include "ConnectionSocketConfigStore.h"
 #include "DialConfig.h"
+#include "NetworkLimitsConfig.h"
+#include "OpenFileLimit.h"
 #include "DialEndFacts.h"
 #include "KeepaliveConfig.h"
 #include "KeepaliveSchedule.h"
@@ -42,8 +44,10 @@
 #include "HostEndpoint.h"
 #include "HostToContact.h"
 #include "JoinedNetwork.h"
+#include "OwnAnnounceScope.h"
 #include "KnownAddressRetention.h"
 #include "IdentityInUseKind.h"
+#include "DiscoverySilence.h"
 #include "ListedHostsPolicy.h"
 #include "LocalAnnounce.h"
 #include "NetworkBroadcaster.h"
@@ -56,6 +60,7 @@
 #include "PresenceAnnouncer.h"
 #include "SmartDialer.h"
 #include "SmartHelloRefusals.h"
+#include "SmartLegacyBeep.h"
 #include "SmartLocalNetworkReach.h"
 #include "SmartOtherPasswordHosts.h"
 #include "SmartNewcomerDials.h"
@@ -288,14 +293,6 @@ public:
    * @param distance How far the unicast run looks: Near is our own /24.
    */
   void requestBroadcast( SearchDistance distance = SearchDistance::Near );
-
-  /**
-   * @brief Hands over what the Announce is signed with, before start() (and before the manager moves to its thread).
-   * @param signing_identity This node's own copy, derived from the E2E identity by ServiceHost; nothing is announced without one.
-   * @param e2e_public_key The E2E public key every Announce carries.
-   * @param counter This start's counter (Core::takeAnnounceCounter(), the one settings write per start).
-   */
-  void setAnnounceIdentity( std::unique_ptr<SigningIdentity> signing_identity, const QByteArray& e2e_public_key, const AnnounceCounter& counter );
 
   /**
    * @brief Reports whether start() has succeeded and stop() has not been called since.
@@ -552,28 +549,20 @@ public slots:
    * values it has already been handed (see the deduplication in this
    * method's own implementation).
    *
+   * **Two limits refuse a resolved link** with a Bye (LinkByeReason::
+   * LinkLimitReached): one not proving its user's pinned key, past
+   * `maxOtherKeyLinksPerUser` such links of that user; one not always
+   * admitted, past maxIdentifiedLinks() identified links in all.
+   *
    * @param connection The exact Connection* previously carried by identityResolutionRequested().
    * @param user_id The resolved numeric identity for that connection's peer, or ID_INVALID to reject it.
+   * @param proves_pinned_key Whether the link proves the key pinned for user_id: never counted against its ceiling.
+   * @param always_admitted Whether the link proves the pin of a Contact or of a Verified person: never refused by the total (Core::isAlwaysAdmitted()).
    */
-  void resolveIdentity( Connection* connection, VNumber user_id );
+  void resolveIdentity( Connection* connection, VNumber user_id, bool proves_pinned_key = true, bool always_admitted = true );
 
   /** @brief Answers a pending identityResolutionRequested() for a peer presenting this installation's identity under another key, or a copy of it under another run id: a Bye saying so, then identityInUseSeen() with where it is. */
   void refuseIdentityInUse( Connection* connection, const QByteArray& token, IdentityInUseKind kind = IdentityInUseKind::OtherKey );
-
-  /**
-   * @brief PresenceAnnouncer::ownUuidHeard(): an Announce of this installation's uuid, from announced_address.
-   *
-   * Our own looped back when it comes from one of this machine's addresses
-   * and names our listening port -- nothing to do. Anything else is a copy
-   * of this installation running there: dialed once per address and port
-   * in this run, and the handshake decides (the run id: a copy is refused
-   * with a Bye saying so, on both sides). **Bounded**: at most
-   * DialConfig::copyHeardDialsMax distinct addresses in a run; past it a
-   * copy heard is counted and logged once, never dialed -- our signed
-   * Announce replayed from addresses of someone's choosing dials nowhere
-   * new. Never the counter memory or a peer table: a copy shares our counters.
-   */
-  void onOwnUuidHeard( const NetworkAddress& announced_address );
 
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   /** @brief resolveIdentity()'s counterpart for a LegacyConnection, answering legacyIdentityResolutionRequested(). */
@@ -762,8 +751,8 @@ public slots:
   /** @brief Takes what the Announce says of the local profile (Core::localAnnounceChanged()); a change is announced at once, through the cooldown. */
   void setLocalAnnounce( const LocalAnnounce& local_announce );
 
-  /** @brief Core::identityInUseShown(): passed to the announcer, which checks our uuid under another key only while it is (PresenceAnnouncer::setIdentityInUseShown()). */
-  void setIdentityInUseShown( bool shown );
+  /** @brief Who is behind each Announce id our linked peers told us (Core::announceBindingsChanged()): a dial of a bound id is aimed at its uuid. */
+  void setAnnounceBindings( const QHash<QByteArray, QUuid>& bindings );
 
   /** @brief The Announce start burst again (Core::presenceRestartRequested(): a resume, the network back). A change of our own addresses does the same, from setJoinedNetworks(). */
   /**
@@ -822,6 +811,19 @@ public slots:
   [[nodiscard]] inline bool isDark() const noexcept;
 
   /** @brief Whether the TCP listener accepts now: false before start(), after stop(), and while dark (isDark()). */
+  /**
+   * @brief Whether an Announce from host, sent from source_port and heard on our socket of arrival_port, is answered by unicast to its source.
+   *
+   * A datagram's source is whatever its sender writes: answering any would aim
+   * every BeeBEEP's answer wherever a forger says. So a source is answered
+   * only on a network we joined, and there only from the port it arrived on
+   * (each discovery socket sends from the port it listens on); or, at its
+   * own port, when a hosts-to-contact line names it -- an address, a name by
+   * its latest lookup, a subnet -- since a listed host may sit behind a NAT
+   * that rewrites its port.
+   */
+  [[nodiscard]] bool answersAnnounceFrom( const QHostAddress& host, quint16 source_port, quint16 arrival_port ) const;
+
   [[nodiscard]] bool isListening() const;
 
   /**
@@ -829,6 +831,15 @@ public slots:
    * @param dial_config The new values, already validated (DialConfigStore::clampAndWarn()).
    */
   void setDialConfig( const DialConfig& dial_config );
+
+  /**
+   * @brief Takes the link limits in force (Core::networkLimitsConfigChanged()), for the links resolved after this call.
+   * @param limits_config The new values, already validated (NetworkLimitsConfigStore::clampAndWarn()).
+   */
+  void setNetworkLimitsConfig( const NetworkLimitsConfig& limits_config );
+
+  /** @brief The identified links this node holds at most: `maxIdentifiedLinks`, or with 0 a quarter of the open-file limit (OpenFileLimit). */
+  [[nodiscard]] int maxIdentifiedLinks() const noexcept;
 
   /**
    * @brief Takes the keepalive parameters in force (Core::keepaliveConfigChanged()), for the schedule of the next tick on.
@@ -899,15 +910,16 @@ signals:
    * @param connection Opaque token identifying which connection this is for; only meaningful when passed back to resolveIdentity().
    * @param local_address This side's address on the link: where circles count is known before the link is reported up, its first messages included.
    * @param peer_run_id The run id the peer's Hello carried (Connection::peerRunId()), empty from a build before it.
+   * @param peer_address The address the peer's link comes from: whose pace a new identity spends (SmartNewIdentityPace).
    */
   void identityResolutionRequested( const QUuid& peer_uuid, const QByteArray& peer_static_key, Connection* connection, const QHostAddress& local_address,
-                                    const QByteArray& peer_run_id );
+                                    const QByteArray& peer_run_id, const QHostAddress& peer_address );
 
   /** @brief Another installation presents this identity at where (its address): refused here with its token, or told by its Bye (token empty); kind says whether under another key or as a copy of this one. */
   void identityInUseSeen( const QByteArray& token, const QString& where, IdentityInUseKind kind );
 
-  /** @brief PresenceAnnouncer::ownIdentityAnnounced(), passed on: our identity announced by another installation, with the T it declares (Core::onOwnIdentityAnnounced()). */
-  void ownIdentityAnnounced( IdentityInUseKind kind, quint32 validity_secs );
+  /** @brief PresenceAnnouncer::ownIdsChanged(), passed on: our Announce ids now, per scope, for Core to tell on its links. */
+  void ownAnnounceIdsChanged( const QList<OwnAnnounceScope>& scopes );
 
   /**
    * @brief Emitted for every application Message received from any now-identified peer.
@@ -967,6 +979,18 @@ signals:
    */
   void linkUp( VNumber user_id, const PeerLink& link );
 
+  /**
+   * @brief A peer of a network we joined opened a link to us and its handshake completed: what a firewall said would not get in did.
+   *
+   * Only for an accepted TCP link whose peer is on one of our joined
+   * subnets and is not this machine (loopback, our own addresses): what
+   * FirewallWatcher::noteInboundLink() takes as a fact against a verdict
+   * that keeps peers out. Emitted with every such link, after linkUp().
+   * @param peer_host The peer's address on the link.
+   * @param local_host Ours on the link.
+   */
+  void inboundLinkUp( const QHostAddress& peer_host, const QHostAddress& local_host );
+
   /** @brief probeLinksAtWake() is done: asked links were Pinged, closed of them closed for silence. */
   void backgroundWakeProbesSettled( int asked, int closed );
 
@@ -976,11 +1000,11 @@ signals:
   /** @brief A link previously reported by linkUp() is gone -- emitted before peerDisconnected() when it was the peer's last one. */
   void linkDown( VNumber user_id, quint64 link_id );
 
-  /** @brief An Announce passed every check of this thread, renewals included -- for Core's lease table, which compares its keys with the pins. */
+  /** @brief An Announce passed every check of this thread, renewals included -- for Core's lease table, which knows whose its id is when a link told. */
   void announceHeard( const HeardAnnounce& heard );
 
-  /** @brief A Bye verified under signing_key, one of the keys heard for uuid -- Core accepts it only when that key is the pinned one. */
-  void byeHeard( const QUuid& uuid, quint64 counter, const QByteArray& signing_key );
+  /** @brief A Bye verified under its own id -- Core reads it as a departure only for an id a link bound. */
+  void byeHeard( const QByteArray& id, quint64 counter );
 
   /**
    * @brief The computers that run BeeBEEP under another network password on a private network changed (SmartOtherPasswordHosts) -- for Core's state.
@@ -1026,7 +1050,7 @@ signals:
    *
    * The subset of dialEndedWithoutHandshake() that says something about
    * the other side: Core warns once per peer per start that it hears a
-   * peer it cannot connect to; the announcer answers that pair's renewals
+   * peer it cannot connect to; the announcer answers that id's renewals
    * (SmartUnreachedAnswer).
    * @param outcome dialOutcomeName() of how it ended.
    */
@@ -1235,6 +1259,8 @@ signals:
 
   /** @brief A legacy peer became ready as user_id at network_address, right before peerConnected() for it (which carries no address); meant for Core::onLegacyPeerConnected(). */
   void legacyPeerConnected( VNumber user_id, const NetworkAddress& network_address );
+  /** @brief The bridge's link to user_id went down, alongside the peerDisconnected() every link's end emits: meant for Core::onLegacyPeerDisconnected(). */
+  void legacyPeerDisconnected( VNumber user_id );
 
   /** @brief LegacyManager::savedOldGenerationPeersLoaded(), forwarded from start(); meant for Core::onLegacyKnownPeersLoaded(). */
   void legacyKnownPeersLoaded( const QList<QUuid>& user_uuids );
@@ -1258,10 +1284,10 @@ private:
 
 private slots:
   /** @brief A discovery datagram arrived on any discovery socket: handed to PresenceAnnouncer, unless `AcceptOnlyFromListed` drops it unread (setListedHostsPolicy()). */
-  void onDiscoveryDatagramReceived( const QByteArray& datagram, const QHostAddress& sender_address, quint16 sender_port, int interface_index,
-                                    const QHostAddress& destination_address );
+  void onDiscoveryDatagramReceived( const QByteArray& datagram, const QHostAddress& sender_address, quint16 sender_port, quint16 arrival_port,
+                                    int interface_index, const QHostAddress& destination_address );
   /** @brief Writes one of PresenceAnnouncer's datagrams to every active discovery transport; under `AnnounceOnlyToListed`, to none. */
-  void onDiscoveryDatagramReady( const QByteArray& datagram, const QByteArray& with_circles );
+  void onDiscoveryDatagramReady( const QHash<int, QByteArray>& per_interface );
   /** @brief Every "new here" Announce also goes to each `udp` host to contact (m_announceTargets); with the legacy bridge, the old `BEE-BEEP` datagram goes out next to it. */
   void onNewHereAnnounced();
   /** @brief Fills in the class of the interface an accepted Announce arrived on, and passes it on as announceHeard(). */
@@ -1291,6 +1317,16 @@ private slots:
    * left waiting for its next search. A 5.x dialing in is never held.
    */
   void onLegacyOutboundRefusedForPassword( const NetworkAddress& network_address );
+
+  /**
+   * @brief A 5.x dialed in under another network password and was refused: counted, and its host logged once a run.
+   *
+   * **Deliberately once per host**: a 5.x dials whoever it hears, and our
+   * old datagram goes every `legacyBeepPeriodSecs` where a 5.x is a fact,
+   * so one under another password dials in every period, from a new port
+   * each time.
+   */
+  void onLegacyInboundRefusedForPassword( const NetworkAddress& network_address );
 
   /** @brief Whether a legacy dial to network_address may leave now as far as an earlier password refusal there goes (onLegacyOutboundRefusedForPassword()); via_discovery: the dial answers a datagram. */
   [[nodiscard]] bool mayDialAfterLegacyPasswordRefusal( const NetworkAddress& network_address, bool via_discovery );
@@ -1373,6 +1409,23 @@ private slots:
   void onConnectionProbeAnswered();
 
 private:
+  /** @brief Which link limit refuses a resolved link -- see resolveIdentity(). */
+  enum class LinkLimit
+  {
+    None,            /**< Taken. */
+    OtherKeyCeiling, /**< Past `maxOtherKeyLinksPerUser` links of its user not proving the pinned key. */
+    Total            /**< Past maxIdentifiedLinks(). */
+  };
+
+  /**
+   * @brief Which link limit refuses a resolved link, if any -- see resolveIdentity().
+   * @param connection The link being resolved, not yet ready.
+   * @param user_id Its resolved user.
+   * @param proves_pinned_key As resolveIdentity() took it.
+   * @param always_admitted As resolveIdentity() took it.
+   */
+  [[nodiscard]] LinkLimit linkLimitRefusal( const Connection* connection, VNumber user_id, bool proves_pinned_key, bool always_admitted ) const;
+
   /**
    * @brief Proposes retiring the links RedundantLinkSelector picks among links -- all of them ready and to the same peer: every link on an already-used path but the lowest id, then the worst beyond c_maxLinksPerPeer.
    *
@@ -1408,6 +1461,14 @@ private:
 
   /** @brief A link to user_id other than excluded that sendMessage() may choose first -- see isUsable(). */
   [[nodiscard]] Connection* usableConnectionTo( VNumber user_id, const Connection* excluded ) const;
+  /**
+   * @brief A usable link other than connection, to its user, proving the same static key: what retiring connection leaves of that installation.
+   *
+   * **Deliberately not usableConnectionTo()**: a link of another key under
+   * the same uuid -- another installation, or an impostor -- is no link to
+   * this one, so a retire never leaves only such a link behind.
+   */
+  [[nodiscard]] Connection* usableLinkOfSameKey( const Connection* connection ) const;
 
   /** @brief True for a link sendMessage() may choose first: ready, not closing, not being retired, no Bye received. */
   [[nodiscard]] bool isUsable( const Connection* connection ) const;
@@ -1449,6 +1510,16 @@ private:
 
   /** @brief True while some ready connection to user_id is not a losing duplicate -- the peer stays announced, see onConnectionClosed(). */
   [[nodiscard]] bool hasAnnouncedConnectionTo( VNumber user_id ) const;
+
+  /**
+   * @brief True for a ready connection that announces its peer: not a losing duplicate, nor a link retired with its Bye.
+   *
+   * **Deliberately a link closePeerLinks() is closing still counts**:
+   * nothing more leaves on it, but its peer is still there until it
+   * ends, and its end is the peer's peerDisconnected() when it is the
+   * last -- never the silent end of a losing duplicate.
+   */
+  [[nodiscard]] bool announcesItsPeer( const Connection* connection ) const;
 
   /** @brief Drops connection from every per-link bookkeeping set, once it leaves m_connections. */
   void forgetConnectionState( Connection* connection );
@@ -1563,6 +1634,8 @@ private:
   Connection* createConnection();
   /** True for an address on a network we joined (or loopback, or IPv6 link-local), and for any while no network is known yet: what a discovery dial may reach. */
   [[nodiscard]] bool isOnJoinedNetwork( const QHostAddress& address ) const;
+  /** True for an address on one of our joined subnets that is not this machine's: never while no network is known, never loopback. What inboundLinkUp() asks of a peer. */
+  [[nodiscard]] bool isOtherHostOnJoinedNetwork( const QHostAddress& address ) const;
   /** A discovery dial toward an identity not linked here, not answering a unicast Announce of ours: true when the newcomer budget has room, and it takes one. */
   [[nodiscard]] bool isNewcomerDialAllowed( const NetworkAddress& network_address, const QUuid& peer_uuid );
   /** The config a connection made now takes: the store's snapshot when one is set, else the manager's own -- see setConnectionConfigStore(). */
@@ -1586,6 +1659,17 @@ private:
   /** Tells Core whether the local network is refused, by either road, once per change. */
   void publishLocalNetworkState();
   void acceptNativeDescriptor( qintptr socket_descriptor );
+  /**
+   * @brief What the per-host handshake cap counts for host: native connections not ready for use (except one), the
+   *        sniffer's waiting descriptors, and the bridge's 5.x connections and file-port requests not ready.
+   */
+  [[nodiscard]] qsizetype handshakingFrom( const QHostAddress& host, const Connection* except = nullptr ) const;
+  /** @brief What inboundNotReadyMax counts: accepted connections not ready for use (except one), at every door together. */
+  [[nodiscard]] qsizetype inboundNotReady( const Connection* except = nullptr ) const;
+  /** @brief The 5.x file port's door: why a connection from host is refused (blocked, not listed, a cap), empty to admit it. */
+  [[nodiscard]] QString legacyFilePortRefusal( const QHostAddress& host, quint16 port ) const;
+  /** @brief After the switch, the rule or the joined networks changed: Bonjour's registration withheld or not, and the networks kept silent logged once per change. */
+  void applyDiscoverySilence();
   void setupConnection( Connection* connection );
   /**
    * @brief Lets a connection go once this manager has forgotten it: aborted and deleted, or lingering until its Bye is read (ConnectionSocket::closeConnection()).
@@ -1686,10 +1770,40 @@ private:
    * native only (onDiscoveryUnicastReady() straight from the announcer):
    * an old peer dials on its own broadcast, and is never a newcomer here.
    */
-  void announceRoundUnicast( const QHostAddress& address, quint16 port );
+  void announceRoundUnicast( const QHostAddress& address, quint16 port, bool with_old_datagram );
 
   /** @brief True when the old `BEE-BEEP` rides beside each round's unicast Announce: the bridge on, LegacyManager::isOldGenerationHere(), and the round opened by a person's search (m_roundAsked), never a start's; also what each run's target costs (SmartUnicastAnnounce::setDatagramsPerTarget()). */
   [[nodiscard]] bool legacyRidesRoundUnicast() const;
+
+  /**
+   * @brief The one place the old `BEE-BEEP` goes out from a round or a period: by broadcast (and multicast), and where a 5.x is a fact to each host to contact.
+   * @param repeated True for the period's (SmartLegacyBeep), which goes only where a 5.x is a fact; false for a round's, whose broadcast goes as always.
+   *
+   * A 5.x broadcasts only when it starts, and dials only whom it hears: one
+   * that starts after us under our network password (never dialed by us,
+   * withholdsLegacyDialTo()) links only if our datagram comes again. Nothing
+   * while dark, stopped, or with discovery off; the broadcast never under
+   * AnnounceOnlyToListed, the unicast only to a host that policy allows.
+   */
+  void sendLegacyBeep( bool repeated );
+
+  /** @brief The old datagram by unicast to target, where a 5.x is a fact: IPv4 only (a 5.x listens on IPv4), behind the administrator's list. */
+  void sendLegacyBeepTo( const NetworkAddress& target );
+
+  /** @brief Writes one `BEE-BEEP` to address:port and counts it. */
+  void writeLegacyBeepUnicast( const QHostAddress& address, quint16 port );
+
+  /** @brief True when a subnet line's run carries the old `BEE-BEEP` at any round, a start's included: the bridge on and LegacyManager::isOldGenerationHere() (never a datagram only heard). */
+  [[nodiscard]] bool legacySweepsSubnetLines() const;
+
+  /** @brief What each unicast run's target costs the pace: 2 while the old datagram rides it (legacyRidesRoundUnicast(), or a subnet line's run going under legacySweepsSubnetLines()), else 1. */
+  [[nodiscard]] int unicastDatagramsPerTarget() const;
+
+  /** @brief A subnet line's directed broadcast: the last address of its IPv4 subnet (`a.b.c.255` for a /24). */
+  [[nodiscard]] static QHostAddress subnetLineBroadcast( const HostToContact& subnet_line );
+
+  /** @brief True where a 5.x is a fact for the old datagram's repeats: LegacyManager::isOldGenerationHere(), or a 5.x datagram heard this run (SmartLegacyBeep). */
+  [[nodiscard]] bool isOldGenerationHereForTheBeep() const;
 
   /** @brief Sends our last Announce to every target m_unicastAnnounce says is due, then re-arms m_unicastAnnounceTimer. */
   void dispatchUnicastAnnounces();
@@ -1858,7 +1972,12 @@ private:
 
   bool m_isDiscoveryEnabled{ true }; /**< See setDiscoveryEnabled(). */
 
+  NetworkLimitsConfig m_networkLimitsConfig; /**< See setNetworkLimitsConfig(). */
+  int m_maxIdentifiedLinks{ OpenFileLimit::automaticMaxIdentifiedLinks( OpenFileLimit::softLimit() ) }; /**< See maxIdentifiedLinks(). */
+  QSet<Connection*> m_otherKeyLinks; /**< Ready links not proving their user's pinned key: what `maxOtherKeyLinksPerUser` counts. */
+  quint64 m_linkLimitRefusals{ 0 }; /**< Links refused by a link limit since start: the first and every hundredth are warned about. */
   QSet<Connection*> m_closingConnections; /**< Already sent a duplicate-connection or retired-link Bye, awaiting its own async close -- excluded from further duplicate resolution so a losing connection is never re-sent Bye, and can never be mistaken for the survivor, while it lingers in m_connections. Its close never emits peerDisconnected(). */
+  QSet<Connection*> m_closingPeerLinks; /**< Links closePeerLinks() sent its Bye on: in m_closingConnections too, so nothing more leaves on them, yet never losing duplicates -- they keep their peer announced until they end, and the last to end tells it offline. */
   QSet<Connection*> m_retiringConnections; /**< Links being retired by LinkRetire, proposed by either side: still open and delivering, chosen by sendMessage() only when no other link to that peer is usable. */
   QHash<Connection*, int> m_retireAckWaitTicks; /**< Links this side proposed to retire, with the ticks spent so far waiting for LinkRetireAck -- see proposeRetiringRedundantLinks(). */
   int m_tickCount{ 0 }; /**< Ticks since construction, pacing probeRttOnPeersWithSeveralLinks(). */
@@ -1877,6 +1996,9 @@ private:
   QElapsedTimer m_localNetworkClock; /**< The monotonic clock m_localNetworkReach reads. */
   bool m_isLocalNetworkRefusedPublished{ false }; /**< What localNetworkUnreachableChanged() said last. */
   ListedHostsPolicy m_listedHosts; /**< See setListedHostsPolicy(); its name lookups are noted by lookUpHost(), forgotten by stop(). */
+  ListedHostsPolicy m_contactedHosts; /**< Every hosts-to-contact line, the user's and the administrator's, for its matching only (answersAnnounceFrom()); its name lookups noted with m_listedHosts'. */
+  DiscoverySilence m_discoverySilence;    /**< The administrator's AnnounceOnlyOnPrivateNetworks: where Announces, Byes and Bonjour may go (applyDiscoverySilence()). */
+  QStringList m_silencedNetworksLogged; /**< The networks last logged as kept silent: the line is written once per change. */
   QList<NetworkAddress> m_announceTargets; /**< The `udp` hosts to contact, looked up in this round: every Announce that asks to be dialed goes to each (onNewHereAnnounced()). */
   CircleNetworkRule m_circleNetworkRule;   /**< Where circles count (setCircleNetworkRule()): the variant each discovery target hears. */
   mutable QHash<QHostAddress, bool> m_circlesCountFromSource; /**< A memo, so mutable: this round's answers of m_circleNetworkRule by source address (CircleNetworkRule::countsTowards()): emptied at each round and with the rule. */
@@ -1891,8 +2013,6 @@ private:
   SearchDistance m_runningSearchDistance{ SearchDistance::Near }; /**< The distance of the own-subnet run in progress: a farther search adds only what lies beyond it (startOwnSubnetRun()). */
   int m_subnetLinesMaxNetworks{ AnnounceConfig().subnetLinesMaxNetworks }; /**< `announceSubnetLinesMaxNetworks` (setAnnounceConfig()). */
   bool m_subnetLinesReported{ false }; /**< What the subnet lines cover was logged, once per network thread. */
-  QSet<QString> m_copyAddressesDialed;  /**< The addresses (NetworkAddress::toString()) a copy of this installation was heard at and dialed, this run: onOwnUuidHeard(). */
-  bool m_copyHeardOverCapLogged{ false }; /**< onOwnUuidHeard() said once that the cap was reached. */
   QSet<QString> m_unicastAnnouncedAddresses; /**< Peers (NetworkAddress::toString()) whose last Announce worth a dial was sent to one of our own addresses, recorded on the dial's Connection by startDial(). */
   QHash<QString, QString> m_hostNamesByAddress; /**< A looked-up address (NetworkAddress::toString()) and the name it came from, recorded on the dial's Connection by startDial(). A few entries, one per name ever dialed. */
   quint64 m_hostLookupRound{ 0 }; /**< Bumped by stop(): see lookUpHost(). */
@@ -1921,6 +2041,8 @@ private:
   QSet<QString> m_legacyDatagramsDuringNativeDial; /**< Addresses whose 5.x datagram came while a native dial there was in flight: dialed the old way if that dial ends without a handshake. */
   QSet<QString> m_legacyDialSkipsLogged;        /**< "address|cause" already logged by logLegacyDialSkippedOnce(); bounded, emptied when full. */
   QElapsedTimer m_legacyDialClock;              /**< The monotonic clock m_legacyPasswordRefusedDialAt reads. */
+  SmartLegacyBeep m_legacyBeep;                 /**< When the old datagram goes again, and whether a 5.x datagram was heard this run (sendLegacyBeep()). */
+  QSet<QString> m_legacyInboundRefusedLogged;   /**< Hosts whose dial in under another password was logged this run (onLegacyInboundRefusedForPassword()); bounded, emptied by stop(). */
 
   void attemptLegacyConnectionTo( const NetworkAddress& network_address, bool via_discovery, const CircleList& last_declared = CircleList() );
 #endif

@@ -76,7 +76,8 @@ QByteArray GossipPayload::toByteArray() const
   {
     stream << entry.userUuid;
     WireString::writeAddress( stream, entry.address.hostAddress() );
-    stream << entry.address.hostPort() << entry.e2ePublicKey << entry.withdrawn;
+    const quint8 flags = ( entry.withdrawn ? 0x01 : 0x00 ) | ( entry.withdrawn && entry.outOfSight ? 0x02 : 0x00 );
+    stream << entry.address.hostPort() << entry.e2ePublicKey << flags;
   }
 
   return bytes;
@@ -121,8 +122,10 @@ GossipPayload GossipPayload::fromByteArray( const QByteArray& bytes, bool* ok )
 
     stream >> entry.userUuid;
     host_address = WireString::readAddress( stream );
-    stream >> host_port >> entry.e2ePublicKey;
-    entry.withdrawn = WireFlags::readFirstBit( stream );
+    quint8 flags = 0;
+    stream >> host_port >> entry.e2ePublicKey >> flags;
+    entry.withdrawn = ( flags & 0x01 ) != 0;
+    entry.outOfSight = entry.withdrawn && ( flags & 0x02 ) != 0; // the other bits a later build's
 
     if( stream.status() != QDataStream::Ok )
       return GossipPayload();

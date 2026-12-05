@@ -66,6 +66,7 @@ struct LegacyInstallation
   QList<LegacyGroupRecord> refusedGroups; ///< `[User] RefusedChats`: groups the user left; uuid left null, hasLeft set.
 
   QString downloadFolderPath; ///< `[Gui] DownloadDirectory`: where the old client put received files; empty when never set.
+  QString beepFilePath; ///< `[Gui] BeepFilePath`: the sound 5.x played for a new message -- its own beep.wav unless the person chose another; empty when never written.
   QList<PresetMessage> presetMessages; ///< `[User] PresetMessages`, sorted by label; no ids yet (PresetMessageList mints them).
 
   // Workgroups, each read as the old client did: the old beebeep.rc's value

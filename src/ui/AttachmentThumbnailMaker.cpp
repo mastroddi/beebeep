@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "AttachmentThumbnailMaker.h"
+#include "SafePictureReader.h"
 
 #include <QBuffer>
 #include <QImage>
@@ -67,6 +68,7 @@ QByteArray fromReader( QImageReader& reader )
 QByteArray fromFile( const QString& file_path )
 {
   QImageReader reader( file_path );
+  SafePictureReader::prepare( reader );
   return fromReader( reader );
 }
 
@@ -76,6 +78,7 @@ QByteArray fromBytes( const QByteArray& picture_bytes )
   buffer.setData( picture_bytes );
   buffer.open( QIODevice::ReadOnly );
   QImageReader reader( &buffer );
+  SafePictureReader::prepare( reader );
   return fromReader( reader );
 }
 

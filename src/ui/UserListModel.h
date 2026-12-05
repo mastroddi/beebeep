@@ -118,6 +118,7 @@ public:
     IsInvitableAsNewContactRole, /**< Core::isInvitableAsNewContact(): a peer met directly, not a Contact, whom an invitation to a group makes one -- "Becomes your contact". */
     IsGroupCandidateRole,   /**< IsAddableToGroupRole or IsInvitableAsNewContactRole: whoever the invitation page's "All" pill lists. */
     IsOverBluetoothRole,    /**< Online with Bluetooth its primary link (Core::isOverBluetooth()) -- "Online via Bluetooth" and the avatar's Bluetooth badge. Patched in place on Core::userTransportChanged(). */
+    PresenceRole,           /**< ShownPresence::keyOf(): "" (nothing shown), "busy", "inCall" or "other" -- only on a contact that counts. Follows userUpdated() (each status and its end). */
     IsNearbyRole,           /**< Recognised one Bluetooth hop away (Core::isNearby()) -- "Nearby over Bluetooth" when neither online nor reached through a relay; a hint, never the "Online" pill. Patched in place on Core::nearbyHeard()/nearbyLost(). */
   };
 

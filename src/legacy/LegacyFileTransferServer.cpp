@@ -27,8 +27,10 @@
 #include "FileTransferDestination.h"
 #include "LegacyCodec.h"
 #include "LegacyDatabase.h"
+#include "LegacyInboundSniffer.h"
 #include "Log.h"
 #include "LogText.h"
+#include "NetworkAddress.h"
 
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -124,6 +126,7 @@ void LegacyFileTransferServer::stop()
 
   const QList<LegacyFileTransferPeer*> peers = m_peers;
   m_peers.clear();
+  m_inboundHosts.clear();
   for( LegacyFileTransferPeer* peer : peers )
   {
     disconnect( peer, nullptr, this, nullptr );
@@ -298,6 +301,8 @@ bool LegacyFileTransferServer::startDownload( const QUuid& message_id, const QUu
   if( started.info.isVoiceMessage() )
   {
     LegacyFileTransferPeer* peer = createPeer();
+    if( m_preNativePeers.contains( peer_uuid ) )
+      peer->setPeerKnownPreNative();
     peer->startDownloadInMemory( message_id, peer_uuid, NetworkAddress( started.peerHost, started.info.hostPort ), started.info,
                                  ChatMessageAttachment::c_maxLegacyVoiceMessageBytes );
     emit transferStateChanged( message_id, peer_uuid, FileTransferRecord::Direction::Receive, FileTransferState::Requesting );
@@ -316,10 +321,20 @@ bool LegacyFileTransferServer::startDownload( const QUuid& message_id, const QUu
   }
 
   LegacyFileTransferPeer* peer = createPeer();
+  if( m_preNativePeers.contains( peer_uuid ) )
+    peer->setPeerKnownPreNative();
   peer->startDownload( message_id, peer_uuid, NetworkAddress( started.peerHost, started.info.hostPort ), started.info, started.localPath,
                        qMax( qint64( 0 ), requested_offset ) );
   emit transferStateChanged( message_id, peer_uuid, FileTransferRecord::Direction::Receive, FileTransferState::Requesting );
   return true;
+}
+
+void LegacyFileTransferServer::setPeerPreNative( const QUuid& peer_uuid, bool pre_native )
+{
+  if( pre_native )
+    m_preNativePeers.insert( peer_uuid );
+  else
+    m_preNativePeers.remove( peer_uuid );
 }
 
 void LegacyFileTransferServer::settleReceivedInMemory( const QUuid& message_id, const QUuid& peer_uuid, bool kept )
@@ -399,8 +414,39 @@ void LegacyFileTransferServer::onTickEvent()
 
 void LegacyFileTransferServer::incomingConnection( qintptr socket_descriptor )
 {
+  // **Through the main port's door**: nobody blocked or unlisted is served, and a host's waiting requests count in the
+  // same handshake caps as its other connections. Refused before a peer, a timer or a key exchange is made.
+  const QPair<QHostAddress, quint16> from = LegacyInboundSniffer::peerAddressOf( socket_descriptor );
+  const QHostAddress host = NetworkAddress::normalizedHostAddress( from.first );
+  if( m_admission )
+  {
+    const QString refusal = from.first.isNull() ? QStringLiteral( "its address could not be read" ) : m_admission( host, from.second );
+    if( !refusal.isEmpty() )
+    {
+      qCDebug( lcNetwork ) << qPrintable( objectName() ) << "refusing a connection to the file port from" << qPrintable( from.first.toString() ) << "--" << qPrintable( refusal );
+      LegacyInboundSniffer::closeDescriptor( socket_descriptor );
+      return;
+    }
+  }
   LegacyFileTransferPeer* peer = createPeer();
+  m_inboundHosts.insert( peer, host );
   peer->startUpload( socket_descriptor );
+}
+
+qsizetype LegacyFileTransferServer::pendingFrom( const QHostAddress& host ) const
+{
+  qsizetype pending = 0;
+  for( auto it = m_inboundHosts.cbegin(); it != m_inboundHosts.cend(); ++it )
+  {
+    if( it.key()->state() == LegacyFileTransferPeer::State::Request && it.value() == host )
+      ++pending;
+  }
+  return pending;
+}
+
+qsizetype LegacyFileTransferServer::pendingCount() const
+{
+  return std::ranges::count_if( m_inboundHosts.keys(), []( const LegacyFileTransferPeer* peer ) { return peer->state() == LegacyFileTransferPeer::State::Request; } );
 }
 
 QString LegacyFileTransferServer::keyFor( const QUuid& message_id, const QUuid& peer_uuid, FileTransferRecord::Direction direction )
@@ -519,6 +565,7 @@ LegacyFileTransferPeer* LegacyFileTransferServer::createPeer()
 void LegacyFileTransferServer::dropPeer( LegacyFileTransferPeer* peer )
 {
   m_peers.removeAll( peer );
+  m_inboundHosts.remove( peer );
   peer->deleteLater();
 }
 

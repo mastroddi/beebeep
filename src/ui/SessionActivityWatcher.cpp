@@ -37,7 +37,9 @@ SessionActivityWatcher::SessionActivityWatcher( SessionActivityProbe& probe, QOb
    m_probe( probe )
 {
   setObjectName( QStringLiteral( "SessionActivityWatcher" ) );
+  m_probeSettled = m_probe.isSettled();
   connect( &m_probe, &SessionActivityProbe::activeChanged, this, &SessionActivityWatcher::onProbeActiveChanged );
+  connect( &m_probe, &SessionActivityProbe::settled, this, &SessionActivityWatcher::onProbeSettled );
   if( !m_probe.isActive() )
     onProbeActiveChanged();
 }
@@ -66,7 +68,7 @@ int SessionActivityWatcher::putAwayCount() const noexcept
 
 void SessionActivityWatcher::whenActive( QObject* context, std::function<void()> act )
 {
-  if( m_sessionActive )
+  if( m_sessionActive && m_probeSettled )
   {
     act();
     return;
@@ -112,17 +114,30 @@ void SessionActivityWatcher::onProbeActiveChanged()
     putAwayWindows();
   qCDebug( lcUi ) << qPrintable( objectName() ) << ( m_sessionActive ? "session active again (" : "session inactive (" ) << qPrintable( reason )
                   << ( m_sessionActive ? "): windows given back" : "): windows put away, nothing drawn until the return" );
-  if( m_sessionActive )
-  {
-    const auto waiting_acts = std::exchange( m_waitingActs, {} );
-    for( const auto& [ context, act ] : waiting_acts )
-    {
-      if( context )
-        act();
-    }
-  }
+  if( m_sessionActive && m_probeSettled )
+    runWaitingActs();
   emit sessionActivityChanged( m_sessionActive, reason );
   emit sessionActiveChanged();
+}
+
+void SessionActivityWatcher::onProbeSettled()
+{
+  if( m_probeSettled )
+    return;
+  m_probeSettled = true;
+  qCDebug( lcUi ) << qPrintable( objectName() ) << "the session's first answer:" << ( m_sessionActive ? "active" : "inactive -- windows wait for the return" );
+  if( m_sessionActive )
+    runWaitingActs();
+}
+
+void SessionActivityWatcher::runWaitingActs()
+{
+  const auto waiting_acts = std::exchange( m_waitingActs, {} );
+  for( const auto& [ context, act ] : waiting_acts )
+  {
+    if( context )
+      act();
+  }
 }
 
 void SessionActivityWatcher::putAwayWindows()

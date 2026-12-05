@@ -69,6 +69,29 @@ CircleRefusal CircleList::check( const QString& text ) const
   return CircleRefusal::None;
 }
 
+CircleRefusal CircleList::checkNew( const QString& text ) const
+{
+  const CircleRefusal refusal = check( text );
+  if( refusal != CircleRefusal::None )
+    return refusal;
+  return m_names.size() >= c_maxCount ? CircleRefusal::ListFull : CircleRefusal::None;
+}
+
+CircleRefusal CircleList::addNew( const QString& text )
+{
+  const CircleRefusal refusal = checkNew( text );
+  if( refusal == CircleRefusal::None )
+    m_names.append( CircleName::fromText( text ) );
+  return refusal;
+}
+
+CircleList CircleList::announced() const
+{
+  CircleList first;
+  first.m_names = m_names.mid( 0, c_maxCount );
+  return first;
+}
+
 bool CircleList::remove( const QString& text )
 {
   const QString key = CircleName::keyOf( text );

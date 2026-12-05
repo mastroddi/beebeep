@@ -26,6 +26,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../components/PresenceText.js" as PresenceText
 
 // Settings > Privacy: who sees the profile details, group
 // invitations, the contacts not seen for a while, the networks that decide
@@ -77,6 +78,29 @@ SettingsPage
       value: appController.profileShareContactsOnly ? qsTr( "Contacts" ) : qsTr( "Everyone" )
       navigates: true
       onClicked: privacy_page.StackView.view.push( Qt.resolvedUrl( "ShareModeScreen.qml" ) )
+    }
+
+    // Who is told our Busy and In a call: contacts or nobody, never everyone.
+    SettingsRow
+    {
+      objectName: "statusShareRow"
+      iconName: "clock"
+      title: qsTr( "Who sees my status" )
+      value: appController.statusSharedWithContacts ? qsTr( "My contacts" ) : qsTr( "Nobody" )
+      navigates: true
+      onClicked: privacy_page.StackView.view.push( Qt.resolvedUrl( "StatusShareScreen.qml" ) )
+    }
+
+    // A computer left alone says Away by itself; a phone never does, so the row is not there.
+    SettingsRow
+    {
+      objectName: "awayAfterRow"
+      visible: appController.awayByItself
+      iconName: "clock"
+      title: qsTr( "Away when not in use" )
+      value: PresenceText.awayAfter( appController.awayAfterMinutes )
+      navigates: true
+      onClicked: privacy_page.StackView.view.push( Qt.resolvedUrl( "AwayAfterScreen.qml" ) )
     }
 
     // Whose phone or computer nearby can tell this device is theirs, with no connection.
@@ -417,10 +441,13 @@ SettingsPage
       SettingsRow
       {
         required property string modelData
+        required property int index
 
         objectName: "circleRow"
         iconName: "circle"
         title: modelData
+        // Past the tenth: kept and shown, never announced -- said in words, never by colour alone.
+        subtitle: index >= circlesController.announcedCount ? qsTr( "Not used: only your first ten circles count." ) : ""
         lockedByAdministrator: circlesController.locked
         // The icon keeps its 44-px target, overhanging the row's own
         // margins: the row stays as tall as "Add a circle" under it.
@@ -465,7 +492,7 @@ SettingsPage
     }
 
     // Circles count on private networks only, unless the person (or the administrator's rc) says every network:
-    // the names then go out where anyone on the network reads them, which the caption says.
+    // their tokens then go out there too, and whoever knows a circle's name can test them, which the caption says.
     SettingsRow
     {
       id: circles_on_every_network_row
@@ -473,7 +500,7 @@ SettingsPage
       iconName: "globe"
       lockedByAdministrator: circlesController.onEveryNetworkLocked
       title: qsTr( "Use circles on public networks too" )
-      subtitle: qsTr( "Your circles' names are sent there too, where anyone on the network can read them." )
+      subtitle: qsTr( "Anyone on those networks who knows a circle's name can tell whether you are in it." )
       trailing: ToggleSwitch
       {
         objectName: "circlesOnEveryNetworkSwitch"

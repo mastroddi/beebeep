@@ -26,6 +26,7 @@
 #define MM_CORE_H
 
 #include "SetAsideEntry.h"
+#include "FirstKeyToConfirm.h"
 #include "BackupExport.h"
 #include "BackupExportResult.h"
 #include "BackupRestoreResult.h"
@@ -59,7 +60,10 @@
 #include "ChatTextSearch.h"
 #include "CircleRefusal.h"
 #include "CircleSight.h"
+#include "AnnounceBindingTable.h"
+#include "CircleNameCount.h"
 #include "CirclesHeard.h"
+#include "OwnAnnounceScope.h"
 #include "CirclesPolicy.h"
 #include "PublicAnnouncementsPolicy.h"
 #include "CompactMessageIdCounter.h"
@@ -82,6 +86,7 @@
 #include "DefaultChatRefusal.h"
 #include "DiagnosticsConfig.h"
 #include "DialConfig.h"
+#include "NetworkLimitsConfig.h"
 #include "ConnectionTestConfig.h"
 #include "ConnectionTestRunner.h"
 #include "DialReason.h"
@@ -133,12 +138,15 @@
 #include "SmartPasswordProtection.h"
 #include "SmartDefaultChatPace.h"
 #include "SmartStrangerChatPace.h"
+#include "SmartNewIdentityPace.h"
 #include "StrangerChatConfig.h"
 #include "SmartHeardUnreached.h"
 #include "SmartLanFromBluetooth.h"
 #include "SmartMeshBeep.h"
 #include "SmartMeshRoute.h"
 #include "SmartOutbox.h"
+#include "SmartNewestPace.h"
+#include "PresenceStatus.h"
 #include "SmartMessageChange.h"
 #include "SmartPollRules.h"
 #include "SmartPeerCheck.h"
@@ -382,15 +390,21 @@ public:
    */
   CircleRefusal setCirclesOnEveryNetwork( bool on_every_network );
 
-  /** @brief What the installations heard on this network last announced of their circles and class -- the circles to offer when one is added. */
+  /** @brief The circles of the people we are linked with now, by their preferences, each with how many: what "Add a circle" offers -- never a name from an Announce, which carries only tokens. */
+  [[nodiscard]] QList<CircleNameCount> circlesOfLinkedPeers() const;
+
+  /** @brief What the Announces of bound ids last declared of their circles (tokens) and class, in sight or not; expired with their claims. */
   [[nodiscard]] inline const CirclesHeard& circlesHeard() const noexcept { return m_circlesHeard; }
+
+  /** @brief Whose each anonymous Announce id is, as linked peers proved it, and the stamps they told. */
+  [[nodiscard]] inline const AnnounceBindingTable& announceBindings() const noexcept { return m_announceBindings; }
 
   /**
    * @brief True when uuid is out of our sight (CircleSight) by what it declared lately: its Announce heard or the preferences of a link still up, the later.
    *
    * **The later of the two words**: what an Announce declared and what a
    * link's preferences declared, whichever arrived last
-   * (declaredSightFacts()) -- an Announce heard before a change must not
+   * (declaredInSight()) -- an Announce heard before a change must not
    * discard what the link admitted after it, nor stale preferences hide a
    * peer whose newer Announce came first.
    *
@@ -898,6 +912,8 @@ public:
 
   /** @brief True while the database holds its writes in memory for lack of disk space -- see reportLowDiskSpace(). */
   [[nodiscard]] bool isLowDiskSpace() const noexcept;
+  /** @brief True when, during this low-disk hold, some of the user's own messages not yet saved were lost (the hold's own bound passed); false again when the hold ends. */
+  [[nodiscard]] bool isLowDiskOwnMessagesLost() const noexcept;
 
   /**
    * @brief True once savedDataLoaded() was emitted in this run: the stored data has landed.
@@ -1334,6 +1350,15 @@ public:
    */
   void setDialConfig( const DialConfig& dial_config );
 
+  /** @brief How many identified links and new identities this node takes -- see NetworkLimitsConfig. */
+  [[nodiscard]] inline const NetworkLimitsConfig& networkLimitsConfig() const noexcept;
+
+  /**
+   * @brief Sets them: the new identities' pace here, the link limits announced to the network thread (networkLimitsConfigChanged()).
+   * @param limits_config The new values, already validated (NetworkLimitsConfigStore::clampAndWarn()).
+   */
+  void setNetworkLimitsConfig( const NetworkLimitsConfig& limits_config );
+
   /** @brief The numbers of the lease's sender and of the network thread's receiver -- see AnnounceConfig. */
   [[nodiscard]] inline const AnnounceConfig& announceConfig() const noexcept;
 
@@ -1696,23 +1721,10 @@ public:
   [[nodiscard]] LocalAnnounce localAnnounce() const;
 
   /**
-   * @brief The counter of one start of the network thread's sender.
-   *
-   * Reads `[Network] AnnounceEpoch`, builds the counter from it and the
-   * clock (ClockGuard, so floored at the build date), and writes the new
-   * high half back: **the one settings write per start of the sender**,
-   * never while it runs. ServiceHost calls it at every start of the
-   * network thread -- the application's, a password change's, a live
-   * restart's -- since a sequence restarted under the same high half would
-   * be ignored by every peer.
-   */
-  [[nodiscard]] AnnounceCounter takeAnnounceCounter();
-
-  /**
    * @brief The counter this installation's Bluetooth IK message 1s are stamped from, for one start of the Bluetooth thread.
    *
-   * takeAnnounceCounter()'s construction under its own key, `[Network]
-   * BluetoothHelloEpoch`: a contact answers a message 1 only with a stamp
+   * Built from `[Network] BluetoothHelloEpoch` and the clock (ClockGuard,
+   * so floored at the build date): a contact answers a message 1 only with a stamp
    * greater than the last one it accepted from us, so the stamps must grow
    * across our restarts and a clock set backwards. One settings write per
    * start, which a backup carries (never lowered by a restore).
@@ -1952,10 +1964,11 @@ public:
    * color applied), Consistent (a newer name and color only),
    * AddsSigningKey (the card's signing key pinned under the matching E2E
    * key, and a newer name and color), ReportsKey (another E2E key than
-   * an Unverified pin: applyE2EIdentityUpdate() with
-   * TrustSource::Introduced, then completed as an introduction if it
-   * replaced the pin), Discarded (another key than a Verified pin, or
-   * another signing key: counted, never a rename nor a re-pin). The card
+   * a pin gossip alone gave, isPinOnGossipAlone():
+   * applyE2EIdentityUpdate() with TrustSource::Introduced, then completed
+   * as an introduction if it replaced the pin), Discarded (another key
+   * than any other pin, or another signing key: counted, never a rename
+   * nor a re-pin). The card
    * is kept (User::identityCard()) whenever its keys are the pins. The
    * local user's own card and the introducer's are ignored. One
    * userUpdated() per card that changed something.
@@ -2029,6 +2042,73 @@ public:
    * @return False, and nothing done, for an unknown user or one with nothing to confirm.
    */
   bool confirmE2EKeyChange( VNumber user_id );
+
+  /**
+   * @brief Whether user_id's pinned key is a first key for a 5.x user that waits for the person: "moved to the new BeeBEEP".
+   *
+   * Unconfirmed (User::isE2eKeyChangeUnconfirmed()), never proven
+   * natively, and still known as a 5.x user (isLegacyPeer()): the state
+   * judgeProvenKey() leaves for SmartIdentityJudge's FirstPinToConfirm.
+   * The interface words the bar by it and refuseE2EKeyChange() takes only it.
+   */
+  [[nodiscard]] bool isFirstKeyToConfirm( VNumber user_id ) const;
+  /**
+   * @brief Whether only gossip ever spoke for user's E2E pin: the one pin an admin's card may take the place of.
+   *
+   * False with no pin, a Verified one, one an admin introduced, one whose
+   * identity proved itself natively (User::nativeProofAt()), and one on a
+   * row known as 5.x -- no report gives such a row a key, so its key came
+   * from a handshake the person was asked about.
+   */
+  [[nodiscard]] bool isPinOnGossipAlone( const User& user ) const;
+
+  /**
+   * @brief Whether a link of user proving proven_key is never refused by any link limit: it proves the pin of a Contact or of a Verified person.
+   *
+   * **Deliberately not any pin**: a relayed envelope proves the key of the
+   * row it mints, and a neighbour's cards make rows with keys it holds --
+   * a pin alone is something a stranger can make at the relay's pace.
+   * @param proven_key The key the link's handshake proved; empty proves nothing and is admitted (a fixture).
+   */
+  [[nodiscard]] bool isAlwaysAdmitted( const User& user, const QByteArray& proven_key ) const;
+
+  /** @brief Whether a link of user is a new identity for the pace of its host (SmartNewIdentityPace): no row, or a row neither a Contact's, nor ever proved natively, nor a 5.x user's. */
+  [[nodiscard]] bool isNewIdentity( const User& user ) const;
+
+  /**
+   * @brief The person says user_id's first key is not theirs ("Not <name>"): the key is dropped, refused from now on, and the row is a 5.x user's again.
+   *
+   * Only for isFirstKeyToConfirm(). The key goes to User::refusedE2eKeys()
+   * and leaves the pin; its links are closed (closePeerLinksRequested())
+   * and a handshake proving it is refused at resolution; what waited is
+   * released, so it leaves through the bridge to the 5.x client, the
+   * links to the refused key closed first; the chat says so once.
+   * @return False, and nothing done, for any other state.
+   */
+  bool refuseE2EKeyChange( VNumber user_id );
+
+  /**
+   * @brief Every first key that waits for the person (isFirstKeyToConfirm()), with when and where it showed up: the review's rows.
+   *
+   * Read from the rows on demand (a few at most); whether each colleague's
+   * BeeBEEP 5.x is online right now, and from where, comes from the
+   * bridge's live links. firstKeysToConfirmChanged() says when to read
+   * again. Empty without the bridge.
+   */
+  [[nodiscard]] QList<FirstKeyToConfirm> firstKeysToConfirm() const;
+
+  /**
+   * @brief "Confirm all": confirms every first key that waits, except one whose 5.x client is online right now from elsewhere (FirstKeyToConfirm::isFlagged()).
+   *
+   * Each confirmed as confirmE2EKeyChange() does. **A flagged row is left
+   * for the person**: a contradiction was found, and only they can tell a
+   * colleague on two computers from someone else.
+   * @return The users left out, flagged, in the order of firstKeysToConfirm().
+   */
+  QList<VNumber> confirmAllFirstKeys();
+
+  /** @brief Whether peer_static_key is one the person refused for peer_uuid: the handshake is refused and counted. */
+  [[nodiscard]] bool isRefusedKeyFor( const QUuid& peer_uuid, const QByteArray& peer_static_key );
 
   /**
    * @brief Whether message waits instead of leaving for user_id: its key was replaced unconfirmed and SmartKeyChangeHold holds the type.
@@ -2763,10 +2843,13 @@ public:
    * The first resident "this peer is legacy" fact in Core: filled by
    * onLegacyPeerConnected() and, for a peer still offline, by
    * onLegacyKnownPeersLoaded() (emitting legacyPeersChanged() when it adds
-   * one); cleared again by a native onPeerConnected() carrying a dialable
-   * address (the peer upgraded), or by a native identity proven over
-   * Bluetooth or a relay while the peer is not connected
-   * (noteNativeProofOfLegacyPeer()).
+   * one); cleared again at the identity's first native proof
+   * (noteNativeProof(), through closeLegacyLinkOf()), by a native
+   * onPeerConnected() carrying a dialable address for a row that has that
+   * proof (the peer upgraded), or by one proven over Bluetooth
+   * (noteNativeProofOfLegacyPeer()). A first key on such a row proves
+   * nothing until the person confirms it; once confirmed, a relay envelope
+   * sealed with it is a proof too.
    * Today's only consumer is sendChatMessageReaction(): a reaction is never
    * even enqueued for such a peer (the old protocol has no equivalent and
    * LegacyProtocolTranslator would only drop it later anyway).
@@ -2791,6 +2874,9 @@ public:
   /** @brief How long a 5.x's voice note received in memory waits for its conversion to Opus (onLegacyVoiceConverted()) before it is vaulted as it came. */
   static constexpr int c_legacyVoiceConversionTimeoutMs = 30000;
 
+  /** @brief onLegacyVoiceFactsReady()'s size for a note longer than a 5.x shows a voice note: it goes to the 5.x as an ordinary file. */
+  static constexpr qint64 c_legacyVoiceTooLong = -1;
+
   /** @brief c_legacyVoiceConversionTimeoutMs, shortened by a test that must see the bound reached. */
   void setLegacyVoiceConversionTimeoutMsecs( int timeout_ms ) noexcept { m_legacyVoiceConversionTimeoutMs = timeout_ms; }
 #endif
@@ -2808,6 +2894,15 @@ public:
    * @param user_id The peer.
    */
   [[nodiscard]] QString legacyPeerVersion( VNumber user_id ) const;
+
+  /**
+   * @brief Whether a peer on the bridge is a pre-native BeeBEEP 6 (today the 5.99.0 beta), met as a 5.x because it cannot link natively with this version.
+   *
+   * Read from legacyPeerVersion(), so only while it is connected; always
+   * false in a build without the bridge.
+   * @param user_id The peer.
+   */
+  [[nodiscard]] bool isLegacyPeerPreNative( VNumber user_id ) const;
 
   /**
    * @brief Returns the one message currently pinned in chat_id, or a null QUuid if nothing is pinned there.
@@ -2965,6 +3060,39 @@ public:
    * @param enabled False to keep every notification silent.
    */
   void setNotificationSoundEnabled( bool enabled );
+
+  /**
+   * @brief Which sound a new message plays -- `Notifications/BeepSound`: one of BeepSoundNames, the rc's default or
+   *        "beebeep" while the person has not chosen.
+   *
+   * Below notificationSoundEnabled(): off, no sound whatever this says. "own"
+   * always has its copy (ownBeepFilePath()): a setting of "own" whose copy is
+   * gone is rewritten at load (a restored backup carries the setting, never
+   * the file). "system" is the person's choice even where the system cannot
+   * sound now: the UI plays BeeBEEP's beep meanwhile.
+   */
+  [[nodiscard]] QString beepSound() const;
+
+  /**
+   * @brief Sets the sound of a new message to value, persisted; any value but "own" deletes the own copy.
+   * @param value One of BeepSoundNames; "own" only while its copy is there (setOwnBeepFile() makes it).
+   * @return False, with nothing changed, for an unknown value or "own" with no copy.
+   */
+  bool setBeepSound( const QString& value );
+
+  /**
+   * @brief Copies the WAV at source_path into the data folder as the own beep, replacing the last one, and chooses "own".
+   * @param source_path The person's file; BeepFileCheck decides whether it can be a beep.
+   * @param reason Set to why not, in English for the log; may be null.
+   * @return False, with nothing changed, when the file is refused or cannot be copied.
+   */
+  bool setOwnBeepFile( const QString& source_path, QString* reason = nullptr );
+
+  /** @brief Where the own beep's copy lives: `<data folder>/sounds/own-beep.wav`, there or not. */
+  [[nodiscard]] QString ownBeepFilePath() const;
+
+  /** @brief The rc's `[Notifications] BeepSound` (RcPolicy::beepSoundDefault()): the sound while the person has not chosen; nullopt "beebeep". Set before initializeLocalUser(). */
+  void setBeepSoundDefault( const std::optional<QString>& value );
 
   /**
    * @brief Whether a notification also flashes the window -- `Notifications/FlashWindow`, true unless the user turned it off.
@@ -3830,6 +3958,33 @@ public:
   [[nodiscard]] bool isRelayContact( VNumber user_id ) const;
 
   /**
+   * @brief Whether user_id shares this node's gossip: told who else is here, and told about to the others.
+   *
+   * isRelayContact() -- an effective Contact or a member of a shared custom
+   * group, never blocked. **A stranger gets none of it**: a peer list
+   * gives every reachable peer's uuid, address and key, so a stranger who
+   * dialed one person on a public network would otherwise learn who else is
+   * here and where. A Private network promotes every direct peer to
+   * Contact, so an office's gossip is unchanged. **The one exception is a
+   * node of class Relay itself**: the headless relay is infrastructure its
+   * operator set up to carry whatever passes, so it shares with every peer
+   * that is not blocked. Never the other way: a class a peer declares is
+   * its own word, and taking it would hand the list to anyone who claims
+   * it.
+   */
+  [[nodiscard]] bool isInGossipCircle( VNumber user_id ) const;
+
+  /**
+   * @brief After user_id's relationship changed while linked: the others told at once that it arrived or left this node's gossip, and every digest due again.
+   *
+   * Called where a relationship changes by an event (a decision by hand, a
+   * network's promotions reverted), never found by a scan: anything else
+   * that moves the circle (a group joined, a block) is picked up by the
+   * next periodic digest.
+   */
+  void refreshGossipCircleOf( VNumber user_id );
+
+  /**
    * @brief Returns whether `Privacy/ShareProfileWith` is `ContactsOnly` (true, the default) or `Everyone` (false).
    *
    * Governs the extended profile fields only; displayName, color and the
@@ -3847,6 +4002,27 @@ public:
    * shareModesChanged() follows a real change.
    */
   void setProfileShareContactsOnly( bool value );
+
+  /**
+   * @brief Whether `Privacy/ShareStatusWith` is `Contacts` (true, the default) or `Nobody` (false): who is told our presence status.
+   *
+   * **Deliberately no `Everyone`**: public networks are a goal, and "In a
+   * call" told to strangers in an airport is too much. A value written by
+   * hand that is neither counts as `Nobody`, the stricter reading. A bare
+   * Core with no `mp_settings` reports the default.
+   */
+  [[nodiscard]] bool isStatusSharedWithContacts() const;
+
+  /**
+   * @brief Sets `Privacy/ShareStatusWith` to `Contacts` (true) or `Nobody` (false), persisted if mp_settings is available.
+   *
+   * **The change is an event**: to `Nobody`, every peer told something
+   * other than Available hears one Available, as a Busy that ended, so
+   * nobody keeps a stale status; back to `Contacts`, the linked contacts
+   * are told as at a change of ours. shareModesChanged() follows a real
+   * change.
+   */
+  void setStatusSharedWithContacts( bool value );
 
   /**
    * @brief Whether a group invitation from someone who is not our Contact is dropped -- `Privacy/DropGroupInvitationsFromNonContacts`, false unless the user turned it on.
@@ -3889,7 +4065,7 @@ public:
   void setAcceptGroupInvitationsFromContacts( bool enabled );
 
   /**
-   * @brief Whether a changed E2E key for a contact not verified in person is pinned automatically -- `Security/AutoAcceptKeyChanges`, true unless the user turned it off.
+   * @brief Whether a changed E2E key for a contact not verified in person is pinned automatically -- `Security/AutoAcceptKeyChanges`, true unless the user turned it off; false while the rc locks it off (isAutoAcceptKeyChangesLocked()).
    *
    * A resident value, loaded once by initializeLocalUser() (not re-read
    * from mp_settings on every call like isProfileShareContactsOnly()):
@@ -3903,8 +4079,20 @@ public:
    *
    * Only decides what happens to key changes reported from now on; a
    * mismatch already waiting for the user stays waiting.
+   * @return False (nothing changed, nothing persisted) while the rc locks it off.
    */
-  void setAutoAcceptE2EKeyChanges( bool enabled );
+  bool setAutoAcceptE2EKeyChanges( bool enabled );
+
+  /** @brief True while the rc's `[Security] AutoAcceptKeyChanges=false` makes every changed key wait for the person: shown off with the administrator's mark, not editable. */
+  [[nodiscard]] inline bool isAutoAcceptKeyChangesLocked() const noexcept { return m_keyChangesWaitByPolicy; }
+
+  /**
+   * @brief The rc's rule (RcPolicy::keyChangesWaitForThePerson()); set before initializeLocalUser().
+   *
+   * **The person's own `Security/AutoAcceptKeyChanges` is kept**, never
+   * written while locked: it is theirs again when the rc line goes.
+   */
+  void setKeyChangesWaitByPolicy( bool wait );
 
   /**
    * @brief "Always delete data securely" -- the rc's `[Security] AlwaysDeleteSecurely` while it sets it, else `Security/AlwaysDeleteSecurely`, on unless chosen (the beta's default, decided again after its field reports).
@@ -3944,6 +4132,45 @@ public:
    * already waiting for Accept/Reject keeps waiting.
    */
   void setAutoAcceptMaxSizeMiB( int size_mib );
+
+  /**
+   * @brief Sets the person's own presence by hand: Busy for duration_secs (0 = until changed), or Available.
+   *
+   * InCall is never set here: BeeBEEP sets it while one of its calls is
+   * on, and Busy set by hand wins over it (ownPresenceStatus()). **Kept
+   * across a restart**: Busy and its end, a UTC time, in the settings
+   * (`Presence/Busy`, `Presence/BusyEndsAtUtc`), restored at start only if
+   * that end has not passed; "until changed" is restored as is. The person
+   * chose it. Told at once to every directly linked peer
+   * isToldOurPresence() admits; any other status is refused and logged.
+   */
+  void setOwnPresence( PresenceStatus status, qint64 duration_secs = 0 );
+
+  /** @brief What the others are told: Busy by hand, else InCall while one of our calls is on, else Available. */
+  [[nodiscard]] PresenceStatus ownPresenceStatus() const noexcept;
+
+  /** @brief When Busy by hand ends, UTC; invalid while not Busy by hand or Busy until changed. */
+  [[nodiscard]] QDateTime ownBusyEndsAtUtc() const;
+
+  /**
+   * @brief This computer left alone, or in use again: Away while idle and awayAfterMinutes() is not 0.
+   *
+   * Core knows no platform: the interface's idle watcher decides when the
+   * computer is idle (no input for awayAfterMinutes(), or the screen locked)
+   * and says it here. **Deliberately never set on a phone**: backgrounding
+   * is a phone's normal state. Busy by hand and In a call win over Away;
+   * **never kept across a restart**.
+   */
+  void setOwnIdle( bool idle );
+
+  /** @brief Minutes without input before Away, Presence/AwayAfterMinutes: 10 by default (5.8.6's), 0 never, at most 30. */
+  [[nodiscard]] int awayAfterMinutes() const;
+
+  /** @brief Sets awayAfterMinutes(), clamped to 0..30, persisted; told at once when it turns Away on or off. */
+  void setAwayAfterMinutes( int minutes );
+
+  /** @brief The rc's `[Presence] AwayAfterMinutes` (RcPolicy::awayAfterMinutesDefault()): the minutes while the person has not chosen; nullopt 10. Set before initializeLocalUser(). */
+  void setAwayAfterMinutesDefault( std::optional<int> minutes );
 
   /**
    * @brief The platform's default for autoAcceptMaxSizeMiB(): 20 MiB on Android/iOS, 100 MiB on desktop.
@@ -4269,6 +4496,12 @@ public:
 
   /** @brief See setSearchesBeyondOwnNetwork(). */
   [[nodiscard]] inline bool searchesBeyondOwnNetwork() const noexcept { return m_searchesBeyondOwnNetwork; }
+
+  /** @brief The administrator's `[Network] AnnounceOnlyOnPrivateNetworks`, kept only to be said (the Ask-for-help file); NetworkManager applies its own copy. */
+  inline void setAnnouncesOnlyOnPrivateNetworks( bool only_private ) noexcept { m_announcesOnlyOnPrivateNetworks = only_private; }
+
+  /** @brief See setAnnouncesOnlyOnPrivateNetworks(). */
+  [[nodiscard]] inline bool announcesOnlyOnPrivateNetworks() const noexcept { return m_announcesOnlyOnPrivateNetworks; }
 
   /**
    * @brief The files this start read its policy from -- the administrator's beebeep.rc, the beehosts.ini files -- for the support file.
@@ -4675,9 +4908,11 @@ public slots:
    * @param connection Opaque token, passed back unchanged to identityResolved().
    * @param local_address This side's address on the link (circlesCountWith() until the link itself is up); null where a manager gives none.
    * @param peer_run_id The run id the peer's Hello carried (empty from a build before it): our uuid and key under another run id is a copy of this installation (identityInUseKindOf()).
+   * @param peer_address Where the link comes from: an identity this node has not met spends from that host's pace (SmartNewIdentityPace), refused past it; null spends nothing (a fixture).
    */
   void onIdentityResolutionRequested( const QUuid& peer_uuid, const QByteArray& peer_static_key, Connection* connection,
-                                      const QHostAddress& local_address = QHostAddress(), const QByteArray& peer_run_id = QByteArray() );
+                                      const QHostAddress& local_address = QHostAddress(), const QByteArray& peer_run_id = QByteArray(),
+                                      const QHostAddress& peer_address = QHostAddress() );
 
   /**
    * @brief Bluetooth-transport counterpart of onIdentityResolutionRequested(), answering via bluetoothIdentityResolved() instead.
@@ -4720,18 +4955,8 @@ public slots:
    */
   void onIdentityInUseSeen( const QByteArray& token, const QString& where, IdentityInUseKind kind = IdentityInUseKind::OtherKey );
 
-  /**
-   * @brief Our identity announced by another installation (NetworkManager::ownIdentityAnnounced()): it is still in use, for the T declared.
-   *
-   * Keeps an identity-in-use already told alive for that T, clamped by
-   * our own bounds as the lease clamps a peer's (AnnounceConfig's
-   * validityMinSecs/validityMaxSecs); **never starts it**: our uuid under
-   * another key can be signed by anyone, only a link proves a key. Once
-   * nothing has been seen for its T, the tick ends it (expireIdentityInUse()).
-   * @param kind Another key, or a copy of this installation.
-   * @param validity_secs The T the Announce declares, as sent.
-   */
-  void onOwnIdentityAnnounced( IdentityInUseKind kind, quint32 validity_secs );
+  /** @brief Our ids now, per scope (NetworkManager::ownAnnounceIdsChanged()): every linked peer is told them again (postAnnounceBinding()). */
+  void onOwnAnnounceIdsChanged( const QList<OwnAnnounceScope>& scopes );
 
   /**
    * @brief Sets this process's run id, compared with a peer's to tell a copy of this installation from a self-connection.
@@ -4799,6 +5024,14 @@ public slots:
   void onLegacyPeerConnected( VNumber user_id, const NetworkAddress& network_address = NetworkAddress() );
 
   /**
+   * @brief The bridge's link to user_id went down: its BeeBEEP 5.x is no longer online from where it was.
+   *
+   * Only the review of first keys reads it (firstKeysToConfirm()); the
+   * user's own state follows onPeerDisconnected(), which comes too.
+   */
+  void onLegacyPeerDisconnected( VNumber user_id );
+
+  /**
    * @brief Knows the users the bridge last met as old-generation peers as legacy peers while they are offline (isLegacyPeer()).
    *
    * **Not under the dial's filters**: a blocked 5.x contact is still a 5.x
@@ -4858,7 +5091,7 @@ public slots:
    * Answers legacyVoiceFactsRequested(). An empty wav_sha256 is a note
    * that does not decode: it is offered as recorded. An answer for a wait
    * already given up (c_legacyVoiceFactsTimeoutMs) is ignored.
-   * @param wav_size The WAV's size in bytes.
+   * @param wav_size The WAV's size in bytes; c_legacyVoiceTooLong for a note longer than a 5.x shows, offered as an ordinary file.
    * @param wav_sha256 The WAV's SHA-256; empty when none could be made.
    */
   void onLegacyVoiceFactsReady( const QUuid& message_id, qint64 wav_size, const QByteArray& wav_sha256 );
@@ -5091,35 +5324,31 @@ public slots:
   void onOwnSubnetRunEnded( int addresses, int answered );
 
   /**
-   * @brief An Announce the network thread accepted (NetworkManager::announceHeard()): a Broadcast claim in the lease table.
+   * @brief An Announce the network thread accepted (NetworkManager::announceHeard()): a Broadcast claim in the lease table, for whoever its id is bound to.
    *
-   * **The pin first**: a uuid with a pinned E2E or signing key whose
-   * Announce carries another one is discarded (announcesKeyMismatch,
-   * one debug line) -- never a claim, never a rename (the continuity of
-   * a pinned identity). **No user row is created**: an unknown uuid's
-   * claims live in the table only, where they expire like any other
-   * claim; the dial the network thread already makes creates the user,
-   * and the handshake pins. An Announce whose keys equal both pins
-   * promotes to Contact on a private network
-   * (promoteToContactOnPrivateNetwork()), as a connection does. Nothing
-   * here touches User::Status.
+   * **Whose it is, only a link says** (onAnnounceBindingReceived()): an
+   * Announce names nobody. An id no link bound earned its dial on the
+   * network thread and nothing more here; it is kept a claim's time
+   * (c_unboundAnnouncesMax at most), so the link that binds it has its
+   * claim at once. **No user row is created**, and nothing here touches
+   * User::Status. While another installation of our identity is shown,
+   * an Announce from its host keeps that alive (keepIdentityInUseHeardFrom()).
    *
-   * **Sight after the pin, before the claim**: an Announce out of sight
-   * of our circles (CircleSight) earns no claim, and the claim its pair
+   * **Sight before the claim**: an Announce out of sight of our circles
+   * (CircleSight on its tokens) earns no claim, and the claim its id
    * held ends as at its Bye (announcesOutOfSight); either way what it
-   * declared goes to circlesHeard().
+   * declared is kept in m_circlesHeard.
    */
   void onAnnounceHeard( const HeardAnnounce& heard );
 
   /**
-   * @brief A Bye the network thread verified under signing_key (NetworkManager::byeHeard()): accepted only when that key is uuid's pinned signing key, or, with none pinned, a key its accepted Announces came under -- REACHABILITY 3.1 and 4.1.
+   * @brief A Bye the network thread verified under its own id (NetworkManager::byeHeard()): a departure only when a link bound that id.
    *
-   * Accepted, every Broadcast claim of that pair ends now and byeReceived()
-   * follows (then leaseExpired() if no claim is left). Another key:
-   * byesIgnoredOtherKey -- a forger who announced the uuid under its own
-   * key can sign a Bye the network thread verifies.
+   * Bound, its id's Broadcast claim ends now and byeReceived() follows
+   * (then leaseExpired() if no claim is left). Unbound, it withdrew a
+   * claim nobody named.
    */
-  void onByeHeard( const QUuid& uuid, quint64 counter, const QByteArray& signing_key );
+  void onByeHeard( const QByteArray& id, quint64 counter );
 
   /** @brief Nobody is at network_address any more (NetworkManager::addressClaimVoided()): its Broadcast claims are void until the next accepted Announce. */
   void onAddressClaimVoided( const NetworkAddress& network_address );
@@ -5128,6 +5357,8 @@ public slots:
   void onDialEndedWithoutHandshake( const NetworkAddress& network_address );
   /** @brief NetworkManager::dialFailedOnTheWire(): a peer heard at network_address and not reached is said once per run as a warning, naming a firewall on its side or a network keeping devices apart. */
   void onDialFailedOnTheWire( const NetworkAddress& network_address, const QString& outcome );
+  /** @brief NetworkManager::inboundLinkUp(): a peer of a joined network came in -- FirewallWatcher::noteInboundLink() with how many networks this machine is on. */
+  void onInboundLinkUp( const QHostAddress& peer_host, const QHostAddress& local_host );
 
   /** @brief Folds a round-trip sample from NetworkManager::linkRttMeasured() into the link's smoothed RTT; onTickEvent() then lets a clearly faster link of the same class take over as primary (PeerLinkTable::onTick()). */
   void onPeerLinkRttMeasured( VNumber user_id, quint64 link_id, int rtt_msecs );
@@ -5682,8 +5913,11 @@ public slots:
    * @brief Completes processIncomingAttachment()'s own async dedup round trip.
    *
    * For an ordinary file, by content hash: **already here** (a Completed
-   * Receive record whose file still exists at its saved path with the right
-   * size), the new record is created Completed, pointing at that file, and
+   * Receive record of the same sender whose file is still the file saved --
+   * its size, last change and id, SavedFileIdentity -- and, hashed again off
+   * this thread before the answer, still holds the same bytes;
+   * settleIncomingAttachment() ends it), the new record is created
+   * Completed, pointing at that file, and
    * the sender gets a Reject with Reason::AlreadyReceived, which it reads as
    * arrived. Another transfer of the content under way or undecided changes
    * nothing: every offer stands alone.
@@ -6169,8 +6403,10 @@ signals:
    * @brief Answers a pending identityResolutionRequested().
    * @param connection The exact Connection* previously carried by onIdentityResolutionRequested().
    * @param user_id The resolved numeric identity for that connection's peer, or ID_INVALID to reject it.
+   * @param proves_pinned_key Whether the link proves the key pinned for user_id before it: never counted against its user's ceiling of other keys' links.
+   * @param always_admitted Whether it also is a Contact's or a Verified person's (isAlwaysAdmitted()): never refused by the total of identified links.
    */
-  void identityResolved( Connection* connection, VNumber user_id );
+  void identityResolved( Connection* connection, VNumber user_id, bool proves_pinned_key = true, bool always_admitted = true );
 
   /**
    * @brief Bluetooth-transport counterpart of identityResolved(), answering a pending onBluetoothIdentityResolutionRequested().
@@ -6263,7 +6499,7 @@ signals:
   void legacyAccountAnnounced( const QUuid& peer_uuid, const QString& account_name, const QString& domain_name );
 
   /**
-   * @brief A peer known as a 5.x peer proved a native identity over Bluetooth or a relay (noteNativeProofOfLegacyPeer()), for the bridge's directory.
+   * @brief A peer known as a 5.x peer proved a native identity (noteNativeProofOfLegacyPeer()), for the bridge's directory.
    *
    * The directory then keeps it new-generation until a newer HELLO of the
    * old protocol. A direct handshake is not announced here: NetworkManager
@@ -6332,6 +6568,9 @@ signals:
    */
   void dialConfigChanged( const DialConfig& dial_config );
 
+  /** @brief The link limits changed (setNetworkLimitsConfig()), for the network thread, where NetworkManager applies them to the links resolved after it. */
+  void networkLimitsConfigChanged( const NetworkLimitsConfig& limits_config );
+
   /** @brief setMeshConfig() took new numbers -- carried by value to BluetoothManager::setMeshConfig() on its thread. */
   void meshConfigChanged( const MeshConfig& mesh_config );
 
@@ -6350,8 +6589,11 @@ signals:
   /** @brief The lease's numbers changed: the network thread's PresenceAnnouncer should take them. */
   void announceConfigChanged( const AnnounceConfig& announce_config );
 
-  /** @brief The display name, the profile or the avatar changed: the next Announce says so, sent at once. */
+  /** @brief The circles or the node's class changed: the next Announce says so, sent at once. */
   void localAnnounceChanged( const LocalAnnounce& local_announce );
+
+  /** @brief Who is behind each Announce id our linked peers proved theirs (AnnounceBindingTable): the network thread aims its dials by it. */
+  void announceBindingsChanged( const QHash<QByteArray, QUuid>& bindings );
 
   /** @brief The local circles or their lock changed. */
   void circlesChanged();
@@ -6598,7 +6840,8 @@ signals:
    * to be out of sight of our circles, or did not declare them in time: the
    * peer then knows why, and neither side takes the end for a failure.
    * @param user_id The peer.
-   * @param reason LinkByeReason::OutOfSight or LinkByeReason::SightNotDeclared.
+   * Also when the person says a key is not user_id's (refuseE2EKeyChange()).
+   * @param reason LinkByeReason::OutOfSight, LinkByeReason::SightNotDeclared, or LinkByeReason::IdentityNotProven for a refused key.
    */
   void closePeerLinksRequested( VNumber user_id, LinkByeReason reason );
 
@@ -6716,14 +6959,16 @@ signals:
    *
    * Emitted once per load, after every addition (onLegacyKnownPeersLoaded()),
    * so a view that caches the flag reads it again, and when a native
-   * identity proven over Bluetooth or a relay removes one
-   * (noteNativeProofOfLegacyPeer()). A peer marked as it connects is
+   * proof removes one (noteNativeProofOfLegacyPeer()). A peer marked as it connects is
    * followed by userConnected(), which the views already follow, and so is
    * one a direct native connection removes.
    * **Declared in every build, emitted only with the bridge**: the models
    * that follow it connect without an `#ifdef` of their own.
    */
   void legacyPeersChanged();
+
+  /** @brief What firstKeysToConfirm() returns changed: a key came to wait, was answered, or a 5.x client came or went for one. Emitted with the bridge only. */
+  void firstKeysToConfirmChanged();
 
   /**
    * @brief Requests NetworkManager to refuse both dialing out to and accepting from blocked_address from now on.
@@ -6843,6 +7088,19 @@ signals:
    */
   void userUpdated( VNumber user_id );
 
+  /** @brief ownPresenceStatus() changed, or Busy's end did: by hand, by its end, or by a call starting or ending. */
+  void ownPresenceStatusChanged();
+
+  /**
+   * @brief A peer's presence status as held here (User::peerPresence()) changed: received, run out, or cleared with its last link.
+   *
+   * Beside userUpdated(), which says any change: this one only the status, for the console's event.
+   */
+  void peerPresenceStatusChanged( VNumber user_id );
+
+  /** @brief awayAfterMinutes() changed: the idle watcher's deadline follows. */
+  void awayAfterMinutesChanged();
+
   /**
    * @brief Emitted when network_id stops being private (reclassified by the user or by the system) while user_count users are still Contacts it promoted.
    *
@@ -6906,9 +7164,6 @@ signals:
 
   /** @brief identityInUsePlace() or isIdentityInUseCopy() was set again: each time an installation is told and the rule lets it in, even with the same values; and when it ends, identityInUsePlace() then empty (expireIdentityInUse()). */
   void identityInUseChanged();
-
-  /** @brief Whether an identity in use is shown now: true when one is first told, false when it ends -- for the network thread, which checks our uuid under another key only meanwhile. */
-  void identityInUseShown( bool shown );
 
   /** @brief connection presents this installation's uuid under another key, or under our key from another run: NetworkManager closes it with a Bye saying so, and reports the place back (onIdentityInUseSeen()). */
   void identityInUseRefused( Connection* connection, const QByteArray& token, IdentityInUseKind kind );
@@ -7126,8 +7381,9 @@ signals:
    * incoming attachment is only ever checked once), the same "reuse an
    * existing domain id instead of inventing a transaction id" precedent
    * ChatMessageReceiptPayload's own class comment already established.
+   * @param sender_uuid The offering peer's privateUuid(): only its own rows are looked at; null for a voice note (the vault's reuse, from anyone).
    */
-  void fileTransferDedupCheckRequested( const QUuid& message_id, const QByteArray& content_hash );
+  void fileTransferDedupCheckRequested( const QUuid& message_id, const QByteArray& content_hash, const QUuid& sender_uuid );
 
   /**
    * @brief Requests ServiceHost to look up every Send row still open for content_hash, reporting back via onFileTransferSendDuplicateCheckCompleted() -- the check between hashing a file and offering it.
@@ -7628,6 +7884,12 @@ signals:
   void notificationSoundEnabledChanged( bool enabled );
 
   /**
+   * @brief Emitted whenever the sound of a new message changes: setBeepSound(), setOwnBeepFile() (a new own file, the value perhaps the same).
+   * @param value Its new value, one of BeepSoundNames.
+   */
+  void beepSoundChanged( const QString& value );
+
+  /**
    * @brief Emitted whenever setWindowAlertEnabled() actually changes the flash's switch.
    * @param enabled Its new value.
    */
@@ -7822,7 +8084,7 @@ signals:
   /** @brief Emitted by markVoicePlayed(): the local user started playing that voice note. */
   void chatMessageVoicePlayed( VNumber chat_id, const QUuid& message_uuid );
 
-  /** @brief A received voice note was converted on this installation (a 5.x's WAV kept as Opus): the row and an open conversation take converted's audio (ChatMessageAttachment::takeConvertedVoice()). */
+  /** @brief A 5.x's voice note was vaulted on this installation, as Opus or as it came: the row and an open conversation take converted's audio and the length measured here (ChatMessageAttachment::takeConvertedVoice()). */
   void chatMessageVoiceConverted( const QUuid& message_uuid, const ChatMessageAttachment& converted );
 
   /** @brief Emitted by writeCallLength(): the call that invitation started is msecs here (ChatMessage::c_callInterrupted while it runs). */
@@ -8131,6 +8393,8 @@ private:
    * @param message A Message already confirmed to be of Message::Type::UserPreferences.
    */
   void onUserPreferencesMessageReceived( VNumber user_id, const Message& message );
+  /** @brief Applies the preferences m_preferencesPace held whose window ended: at each tick. */
+  void applyDuePreferences();
 
   /**
    * @brief Offers user_id our preferences' digest and the one we hold of its, in place of our whole UserPreferences, the moment a link comes up.
@@ -8148,6 +8412,96 @@ private:
    * dropped, as a link's preferences are never relayed.
    */
   void onPreferencesExchangeReceived( VNumber user_id, const Message& message );
+
+  /**
+   * @brief Whether user_id is told our presence status: **the one place that decides who is told**.
+   *
+   * **A contact only** (effectiveRelationship()): a
+   * shared group gives nothing; never a blocked peer, never while its new
+   * key is not confirmed (User::isE2eKeyChangeUnconfirmed(): told at the
+   * confirmation, releaseKeyChangeHold()), and nobody at all while
+   * `Privacy/ShareStatusWith` is `Nobody` (isStatusSharedWithContacts()).
+   * "In a call" tells what the person is doing, and on a public network a
+   * direct link may be a stranger's. **What it gives away, deliberately**:
+   * a contact shown our Busy learns it is our contact -- the trade of
+   * WhatsApp's "last seen: my contacts"; a stranger learns nothing, since
+   * Available sends nothing.
+   */
+  [[nodiscard]] bool isToldOurPresence( VNumber user_id ) const;
+
+  /** @brief Sends user_id our presence status now, over its direct links: what ownPresenceStatus() says, Busy's remaining time with it. */
+  void tellPresence( VNumber user_id );
+
+  /** @brief Sends user_id one Available, as a Busy that ended, and forgets it was told otherwise; never to a blocked peer. */
+  void untellPresence( VNumber user_id );
+
+  /** @brief `Privacy/ShareStatusWith` changed: to Nobody, untellPresence() to everyone told; back to Contacts, the linked contacts told as at a link-up. */
+  void presenceSharingChanged();
+
+  /**
+   * @brief At a link-up, or when user_id becomes our contact: tells it our presence when it is not Available (silence means Available) and isToldOurPresence() admits it.
+   *
+   * Nothing for a peer that holds our current status already
+   * (m_toldPresenceOtherwise), so a second moment of the same link-up --
+   * the direct network judged after handleTransportUp() -- never tells twice.
+   */
+  void tellPresenceAtLinkUp( VNumber user_id );
+
+  /**
+   * @brief The one place a remote user's relationship is stored: sets it, its origin and its network on user, saves the row.
+   *
+   * Every other change of the row is the caller's, made on user before
+   * this call. **Becoming our contact is an event here**: a user that was
+   * not a Contact and now is hears our presence at once if it is on a
+   * direct link (tellPresenceAtLinkUp(): only when we are not Available,
+   * as isToldOurPresence() admits), unless it already holds our current
+   * status.
+   */
+  void storeRelationship( User& user, User::Relationship relationship, User::RelationshipOrigin origin, const QString& network_id );
+
+  /**
+   * @brief Tells every directly linked peer isToldOurPresence() admits that ownPresenceStatus() changed, when it did or when forced.
+   *
+   * Available goes only to those told otherwise before. Emits
+   * ownPresenceStatusChanged().
+   * @param force Tells even when the status is the same: a Busy whose end changed.
+   */
+  void ownPresenceMaybeChanged( bool force );
+
+  /** @brief Reads `Presence/Busy` and `Presence/BusyEndsAtUtc` at start: Busy back only if its end has not passed. */
+  void restoreOwnPresence( QSettings& settings );
+
+  /** @brief Reads `Notifications/BeepSound` at load: an unknown value as the default, "own" with no copy rewritten to it. */
+  void loadBeepSound( QSettings& settings );
+
+  /** @brief Whether one of our calls is on: an Active session of the call plugin; recomputed at each session start, end or suspension. */
+  void onPluginSessionsChanged();
+
+  /**
+   * @brief Reads user_id's PresenceStatus: paced per peer, then applied (applyPresenceStatus()).
+   *
+   * Taken only over a direct link: a relayed one is dropped, as our own
+   * is never relayed. A malformed one is logged and dropped.
+   */
+  void onPresenceStatusReceived( VNumber user_id, const Message& message );
+
+  /**
+   * @brief Applies one PresenceStatus of user_id: shown as PresenceStatusPayload::shown(), ended after its remaining time (at most 24 h).
+   *
+   * A status older than the one shown, by the sender's own clock, is
+   * ignored; an unknown sender's is dropped. **Kept, never dropped, while
+   * it cannot be shown yet** (m_presenceWaiting): a sender not Online yet
+   * -- the frames a link carries before its identity resolves reach Core
+   * ahead of the link-up -- or one whose new key is not confirmed; applied
+   * at the link-up and at the confirmation (applyWaitingPresence()).
+   */
+  void applyPresenceStatus( VNumber user_id, const QByteArray& bytes );
+
+  /** @brief Applies the status kept for user_id while it could not be shown (m_presenceWaiting), if any. */
+  void applyWaitingPresence( VNumber user_id );
+
+  /** @brief At each tick: the statuses the pace held whose window ended, the peers' statuses whose time ran out, and our own Busy at its end. */
+  void applyDuePresence();
 
   /**
    * @brief Decodes a Message::Type::UserIdentityRequest payload and answers with the local displayName/color if actually newer.
@@ -8300,8 +8654,9 @@ private:
    * @param user_id The peer to pin new_key against.
    * @param new_key Raw X25519 public key to pin.
    * @param trust_level The resulting User::trustLevel() -- Unverified from every caller in this build: a Bluetooth link proves a radio near, not who; Verified waits for a check two people make together.
+   * @param to_confirm True for a first key the person must confirm (a 5.x user's): held and suspended as a replaced key is.
    */
-  void pinE2EIdentity( VNumber user_id, const QByteArray& new_key, User::TrustLevel trust_level );
+  void pinE2EIdentity( VNumber user_id, const QByteArray& new_key, User::TrustLevel trust_level, bool to_confirm = false );
 
   /**
    * @brief Sets User::nativeProofAt() the first time user_id's identity proves itself natively, then closeLegacyLinkOf() it.
@@ -8329,13 +8684,14 @@ private:
   [[nodiscard]] static QByteArray identityInUseTokenOf( const QByteArray& peer_static_key, const QByteArray& peer_run_id, IdentityInUseKind kind );
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   /**
-   * @brief True when a BeeBEEP 5 HELLO presenting peer_uuid must be refused: that identity has proven itself natively (User::nativeProofAt()).
+   * @brief True when a BeeBEEP 5 HELLO presenting peer_uuid must be refused: that identity has proven itself natively (User::nativeProofAt()), or its row holds a key and was never known as 5.x (isLegacyPeer()).
    *
    * A 5.x HELLO carries no key, so taking it would let anyone who types the
-   * uuid, or the account and domain it is derived from, speak as an identity
-   * that proves itself natively. **Not "a pinned key"**: gossip or an
-   * identity card can pin one for a 5.x colleague's uuid, and that would
-   * lock the colleague out. **Deliberately refused, not mapped
+   * uuid, or the account and domain it is derived from, speak as a
+   * new-generation identity -- one met directly, or one known only by a key
+   * a report carried (gossip, an identity card, a relay). **A key on a row
+   * known as 5.x does not refuse**: such a report cannot lock a 5.x
+   * colleague out of the bridge. **Deliberately refused, not mapped
    * to a separate unverified contact**: one person, one row. The cost is
    * accepted: someone who moved to 6.x and runs a 5.x client again with
    * the same account is refused there.
@@ -8427,17 +8783,6 @@ private:
 
   /** @brief Counts, logs and signals leaseExpired() for each uuid that lost its last claim; never touches User::Status. */
   void noteLeasesGone( const QList<QUuid>& uuids );
-
-  /**
-   * @brief Keeps counter as the user's Announce floor when it is above the stored one, or replaces it while the floor is open.
-   *
-   * Only for a user with both keys pinned: before the pins a counter is a
-   * pair's, which a forger chooses. One row write per call that changes
-   * something, and the callers are rare events: a new start of the peer
-   * (its counter's high half moved), its Bye, its last claim gone, or the
-   * first Announce after an authenticated link opened the floor.
-   */
-  void raiseAnnounceCounterFloor( const QUuid& uuid, quint64 counter );
 
   /** @brief Logs and signals nearbyLost() for each uuid whose Nearby claim ended. */
   void noteNearbyLost( const QList<QUuid>& uuids );
@@ -8666,16 +9011,38 @@ private:
   void postAvatarRequest( const User& user );
 
   /**
-   * @brief An Announce of a linked peer whose keys are pinned carried a version newer than ours: noted for askAnnouncedChanges() on the next tick.
+   * @brief A linked peer's binding told a version newer than ours: noted for askAnnouncedChanges() on the next tick.
    *
-   * **Once per announced version**, compared with the one the lease
-   * table held before this Announce: a responder that refuses (we are
-   * not its Contact, or it blocked us) is not asked again every renewal.
-   * This is how a push lost in flight reaches us within one renewal
-   * period; the push itself stays as well.
+   * **Once per told version**, compared with the one its previous binding
+   * told: a responder that refuses (we are not its Contact, or it blocked
+   * us) is not asked again every binding. This is how a push lost in
+   * flight reaches us at the next binding; the push itself stays as well.
    */
-  void requestAnnouncedChanges( const User& user, const AnnouncePayload& announce, const QDateTime& previous_profile_version, const QDateTime& previous_avatar_version );
+  void noteAnnouncedChanges( const User& user, const QDateTime& previous_profile_version, const QDateTime& previous_avatar_version );
 
+  /** @brief onAnnounceHeard() for an id a link bound to uuid: sight, the claim, the heard pace. */
+  void onBoundAnnounceHeard( const QUuid& uuid, const HeardAnnounce& heard, qint64 now_msecs );
+
+  /** @brief An AnnounceBinding from user_id: its ids bound to it when every one is proved, its stamps kept, an Announce of them heard before taken now. */
+  void onAnnounceBindingReceived( VNumber user_id, const Message& message );
+
+  /** @brief Tells user_id our Announce ids -- all of them to a person of our circle (isRelayContact()), only its link's network's current one to anybody else -- and our stamps. */
+  void postAnnounceBinding( VNumber user_id );
+
+  /** @brief postAnnounceBinding() to every linked peer: our ids or stamps changed. */
+  void postAnnounceBindingsToLinkedPeers();
+
+  /** @brief The scope of our ids user_id's network link runs over: its interface's, or the unicast runs' across a router; empty with no network link. */
+  [[nodiscard]] QString announceScopeOfLink( VNumber user_id ) const;
+
+  /** @brief user_id is no longer linked: its ids stay bound for a claim's time, then go (AnnounceBindingTable::release()). */
+  void releaseAnnounceBinding( VNumber user_id );
+
+  /** @brief An Announce from a host where another installation of our identity was refused keeps that warning alive for its T; never starts it. */
+  void keepIdentityInUseHeardFrom( const HeardAnnounce& heard, qint64 now_msecs );
+
+  /** @brief Drops from the noted and due announced changes of user_id what the connect-time requests just asked for. */
+  void dropAnnouncedChangesAskedAtConnect( VNumber user_id );
   /** @brief On the tick: the requests requestAnnouncedChanges() noted during the previous tick, for each peer still linked whose announced version is still newer than ours -- **deliberately at least a whole tick later**, so the peer's own push, which usually lands first, costs no second request and answer. */
   void askAnnouncedChanges();
 
@@ -9836,7 +10203,11 @@ private:
    * peer through the bridge, a build from before signing keys existed)
    * and is proven: a direct link, or a relay envelope end-to-end
    * encrypted by its origin, never a plaintext envelope, whose origin
-   * is only its own claim.
+   * is only its own claim. **Never while the sender's key change waits
+   * for confirmation** (User::isE2eKeyChangeUnconfirmed()): an accepted
+   * key keeps the link usable, never the authority of the person it may
+   * not be -- and a signature by such a signer counts for nothing either
+   * (groupAspectAuthorities()).
    */
   [[nodiscard]] bool senderRuleHoldsFor( VNumber sender_user_id ) const;
 
@@ -10103,6 +10474,7 @@ private:
   PublicAnnouncementsPolicy m_publicAnnouncementsPolicy;
   bool m_circlesOnEveryNetwork{ false }; /**< The user's own `[Circles] OnEveryNetwork`; the rc's wins (circlesOnEveryNetwork()). */
   bool m_searchesBeyondOwnNetwork{ true }; /**< See setSearchesBeyondOwnNetwork(). */
+  bool m_announcesOnlyOnPrivateNetworks{ false }; /**< See setAnnouncesOnlyOnPrivateNetworks(). */
   QString m_rcFilePath;              /**< See setPolicyFilePaths(). */
   QStringList m_hostsFilePaths;     /**< See setPolicyFilePaths(). */
 
@@ -10133,6 +10505,7 @@ private:
 
   /** See autoAcceptsE2EKeyChanges(). */
   bool m_autoAcceptE2EKeyChanges = true;
+  bool m_keyChangesWaitByPolicy{ false }; /**< See isAutoAcceptKeyChangesLocked(). */
   bool m_deletesSecurely{ true }; /**< See deletesSecurely(): on for the beta. */
   std::optional<bool> m_secureDeletePolicy;
   /** See pendingE2eKey(): the other key last reported for a user, with its source; erased where the flag clears, read only while the user stays pending. */
@@ -10214,6 +10587,7 @@ private:
 
   /** See reportLowDiskSpace()/isLowDiskSpace(). */
   bool m_lowDiskSpace = false;
+  bool m_lowDiskOwnMessagesLost = false; ///< See isLowDiskOwnMessagesLost(); emitted as lowDiskSpaceChanged().
   bool m_savedDataLoaded = false; ///< See isSavedDataLoaded(): set by the first connection to savedDataLoaded()
 
   /** See reportCacheUnavailable()/isCacheUnavailable(). */
@@ -10228,6 +10602,7 @@ private:
   std::unique_ptr<E2EIdentityKeyExchange> mp_e2eIdentity;
   /** The keys, and the places a Bye named, identityInUseElsewhere() was emitted for this session. */
   QSet<QByteArray> m_identityInUseKeys;   /**< The tokens (identityInUseTokenOf()) told. */
+  QSet<QString> m_identityInUseHosts;     /**< The hosts it was refused at: their Announces keep it alive (keepIdentityInUseHeardFrom()). */
   QSet<QString> m_identityInUsePlaces;
   QString m_identityInUseLastPlace;              /**< See identityInUsePlace(). */
   bool m_identityInUseIsCopy = false;            /**< See isIdentityInUseCopy(). */
@@ -10634,7 +11009,7 @@ private:
   void releaseJoinEventAwaitingIdentity( VNumber peer_id );
 
   /**
-   * @brief Posts one single-entry gossip event about peer_id (its arrival, a new address, its withdrawal) to every other network-reachable peer owed it (SmartGossipAudience decides who is owed it) and not known to be out of its sight.
+   * @brief Posts one single-entry gossip event about peer_id (its arrival, a new address, its withdrawal) to every other network-reachable peer in the gossip circle (isInGossipCircle()) and owed it (SmartGossipAudience decides who is owed it), not known to be out of its sight.
    * @param payload_bytes The GossipPayload, already serialized: the same bytes for every recipient.
    */
   void postGossipEventAbout( VNumber peer_id, const QByteArray& payload_bytes );
@@ -10650,6 +11025,31 @@ private:
    * @param peer_id The peer this node is no longer directly connected to.
    */
   void gossipWithdrawnPeerToOthers( VNumber peer_id );
+
+  /**
+   * @brief Tells each pair of linked peers what this hop knows of their sight of each other, when subject_id's circles change.
+   *
+   * Two peers that are not linked cannot tell their sight of each other:
+   * an Announce names no circle, only tokens no one can read back. A hop
+   * linked to both knows both declarations. Called with each new
+   * declaration of subject_id's circles on its link (previous_facts the
+   * one before it, none at a link's first): a pair that just came into
+   * sight -- or that this hop once told was out of it -- gets an ordinary
+   * entry about each other; a pair that just fell out of sight, or that
+   * shares a group of ours, gets a withdrawn entry marked out of sight
+   * (GossipEntry::outOfSight). **Deliberately never a new name**: the out
+   * of sight word goes only about a peer the receiver already knows, and
+   * says only "you two share no circle", what the tokens already say.
+   * @param subject_id The linked peer whose circles were just declared.
+   * @param previous_facts What subject_id declared before, on a link still up; none at a link's first.
+   */
+  void gossipSightOf( VNumber subject_id, const std::optional<CircleSight::Facts>& previous_facts );
+  /** @brief gossipSightOf()'s group half: every pair of members of group_id linked to us and out of sight of each other is told so, once. Called at each groupUpdated(). */
+  void gossipSightWithinGroup( VNumber group_id );
+  /** @brief Sends recipient_id one entry about subject_id: ordinary (in sight, forgetting it was told otherwise) or withdrawn out of sight (once: m_outOfSightTold). */
+  void postSightEntry( VNumber recipient_id, VNumber subject_id, bool out_of_sight );
+  /** @brief Whether one and other are both members of a CustomGroup we hold. */
+  [[nodiscard]] bool shareACustomGroup( VNumber one, VNumber other ) const;
 
   /**
    * @brief Emits sendMessageRequested() or sendBluetoothMessageRequested() for recipient_id, on its primary link's transport (primaryLinkIsBluetooth()).
@@ -10720,8 +11120,17 @@ private:
    */
   void askStalledDownloadsAgain();
 
-  /** @brief A link to peer_id came up: its downloads whose asks were spent (askStalledDownloadsAgain()) may ask again. */
+  /** @brief A link to peer_id came up: its downloads may ask again, and those set aside by their stall resume. */
   void restartStallAsksOf( VNumber peer_id );
+
+  /**
+   * @brief A download whose stall asks are spent: Paused, held by nobody, its file closed, its slot given back.
+   *
+   * Never failed: restartStallAsksOf() resumes it at its peer's next
+   * link-up, a reconnect or a restart resumes it as any row nobody holds,
+   * and its person may resume or cancel it.
+   */
+  void setStalledDownloadAside( const QUuid& message_id );
 
   /**
    * @brief Ends a download whose bytes are worth nothing: Failed, its file closed and removed, its checkpoint back to 0.
@@ -11182,7 +11591,7 @@ private:
    * Called by onPeerConnected() when a native connection with a real address
    * clears the legacy mark -- the moment the "5.x" tags go, so the line and
    * the tags never disagree; also by noteNativeProofOfLegacyPeer(), for the
-   * same mark cleared over Bluetooth or a relay. **Said once per return, not
+   * same mark cleared by a native proof. **Said once per return, not
    * once ever**: after a restart the mark does not come back (the bridge's
    * directory turned the record new-generation at that proof), so the line
    * is said again only after the peer's 5.x client connected through the
@@ -11193,11 +11602,12 @@ private:
   void noteLegacyPeerUpgraded( VNumber user_id );
 
   /**
-   * @brief A native identity of user_id was proven over Bluetooth or a relay: if it is known as a 5.x peer, it is one no longer.
+   * @brief A native identity of user_id was proven: if it is known as a 5.x peer, it is one no longer.
    *
-   * Called by onBluetoothIdentityResolutionRequested() and by
-   * deliverRelayEnvelopeHere() once an end-to-end sealed envelope opens
-   * (sealed with the origin's own key, which no 5.x client has). Removes
+   * Called by closeLegacyLinkOf() at the identity's first native proof, and
+   * by onBluetoothIdentityResolutionRequested() for an identity that has
+   * one. A relay envelope reaches it through the first proof
+   * (deliverRelayEnvelopeHere(), only for a key the person confirmed). Removes
    * the mark, tells the bridge's directory (legacyPeerProvenNative()),
    * emits legacyPeersChanged() and says the upgrade in the private chat
    * (noteLegacyPeerUpgraded()). No live bridge connection is left to
@@ -11206,6 +11616,16 @@ private:
    * runPeerConnected() too.
    */
   void noteNativeProofOfLegacyPeer( VNumber user_id );
+
+  /**
+   * @brief Keeps where user_id's first key to confirm showed up: the first direct link proving it, by onPeerLinkUp().
+   *
+   * Only while isFirstKeyToConfirm() and no place is kept yet, and only for
+   * a link proving the pinned key: a host for a network link, "nearby" for
+   * Bluetooth. **Never overwritten**: the first place is what the person
+   * judges. A relay gives none, as it brings no link.
+   */
+  void notePlaceOfFirstKeyToConfirm( VNumber user_id, const PeerLink& link );
 
   /**
    * @brief The identity of user_id proved itself natively: every BeeBEEP 5 connection presenting it is closed, its bridge offers forgotten, the mark cleared.
@@ -11299,14 +11719,14 @@ private:
   /** @brief Our own side of CircleSight: the local circles and node class. */
   [[nodiscard]] CircleSight::Facts localSightFacts() const;
 
-  /** @brief What uuid last declared of its circles and class -- see isKnownOutOfSight(); none for a peer that never declared them to us. */
+  /** @brief What uuid's preferences declared of its circles and class on a link still up -- the names, which an Announce never carries; none otherwise. */
   [[nodiscard]] std::optional<CircleSight::Facts> lastDeclaredSightFacts( const QUuid& uuid ) const;
 
-  /** @brief What user's preferences declared on a direct link still up; none otherwise -- one of declaredSightFacts()'s two sources. */
+  /** @brief What user's preferences declared on a direct link still up; none otherwise -- one of declaredInSight()'s two sources. */
   [[nodiscard]] std::optional<CircleSight::Facts> linkDeclaredSightFacts( const User& user ) const;
 
   /**
-   * @brief What the peer user, of uuid, declared last: its Announce heard or its link's preferences, **whichever arrived later**; none when neither.
+   * @brief Whether the peer user, of uuid, is in our sight by what it declared last: its Announce heard (tokens) or its link's preferences, **whichever arrived later**; none when neither.
    *
    * Neither is always the fresher: a change goes out at once in the
    * Announce and through the outbox in the preferences, so either may
@@ -11315,7 +11735,7 @@ private:
    * @param user The row of uuid, or an invalid User when it has none.
    * @param uuid The peer.
    */
-  [[nodiscard]] std::optional<CircleSight::Facts> declaredSightFacts( const User& user, const QUuid& uuid ) const;
+  [[nodiscard]] std::optional<bool> declaredInSight( const User& user, const QUuid& uuid ) const;
 
   /**
    * @brief True when one and other both declared their circles to us and are out of each other's sight: two peers our gossip never introduces.
@@ -11987,6 +12407,17 @@ private:
    */
   [[nodiscard]] bool hasFreeFileTransferSlot() const;
 
+  /** @brief `FileTransfer/MaxConcurrent`, the cap hasFreeFileTransferSlot() counts against. */
+  [[nodiscard]] int maxConcurrentFileTransfers() const;
+
+  /**
+   * @brief True if a download from peer_id may start now: a slot is free and that peer's downloads hold fewer than max( 1, cap - 1 ).
+   *
+   * What every download's activation asks, and the queue's promotion:
+   * one peer never holds every slot, so the others' transfers go on.
+   */
+  [[nodiscard]] bool hasFreeReceiveSlotFor( VNumber peer_id ) const;
+
   /**
    * @brief Defers a transfer's own activation until a concurrency slot frees.
    *
@@ -12301,6 +12732,15 @@ private:
   void processIncomingAttachment( const ChatMessage& chat_message );
 
   /**
+   * @brief The end of onFileTransferDedupCheckCompleted(): the new record, Completed on the file already here or Offered.
+   *
+   * Takes the message out of m_pendingIncomingAttachmentChecks; nothing
+   * when it is gone (deleted while its saved file was hashed again).
+   * @param already_here True only once the saved file was hashed again and held the same bytes.
+   */
+  void settleIncomingAttachment( const QUuid& message_id, const FileTransferRecord& existing_completed_record, bool already_here );
+
+  /**
    * @brief This installation's own data folder -- the directory the settings and beebeep.db live in.
    *
    * Factored out of sendFile()'s own original inline computation once
@@ -12385,6 +12825,9 @@ private:
    * link a person's row asks for at worst is one its scan resumes anyway.
    */
   QSet<PeerTransferKey> m_transfersPausedByLostLink;
+
+  /** The rows of m_pausedFileTransferKeys setStalledDownloadAside() paused: resumed by restartStallAsksOf(); a key gone from there is dropped there. */
+  QSet<PeerTransferKey> m_downloadsSetAsideByStall;
 
   /**
    * @brief The row reads a peer's final acks and stray chunks need, grouped into one database task per peer.
@@ -12685,6 +13128,11 @@ private:
   /** Connected peers whose join event waits for the end of their identity exchange -- see pushConnectTimeGossip(), releaseJoinEventAwaitingIdentity(). Dropped with the peer's network link. */
   QSet<VNumber> m_joinEventsAwaitingIdentity;
 
+  /** As a hop: the pairs (recipient, subject's uuid) this hop told are out of sight of each other -- gossipSightOf(). An entry goes when the pair is told it is in sight again; **kept across either one's absence**, or a word the recipient still holds could never be taken back. At most c_maxOutOfSightTold. */
+  QSet<std::pair<VNumber, QUuid>> m_outOfSightTold;
+  /** As a receiver: the peers a hop linked to both said share no circle with us (GossipEntry::outOfSight), until an ordinary entry about them comes. The last word on sight when neither a link nor an Announce has one -- declaredInSight(). In memory only, at most c_maxOutOfSightTold. */
+  QSet<QUuid> m_outOfSightToldByHop;
+
   /**
    * @struct RememberedPeerList
    * @brief The uuid set of the last authoritative peer list one sender gave us, and that set's own digest.
@@ -12762,16 +13210,6 @@ private:
   /** "Heard, not reached" -- see askAboutHeardUnreached(). */
   SmartHeardUnreached m_heardUnreached;
   QSet<QUuid> m_unreachableWarned; /**< Peers heard and not reached already said in the log this run (onDialFailedOnTheWire()). */
-  /**
-   * @brief Pinned identities whose stored Announce floor an authenticated link opened (onPeerLinkUp()): no floor checked until their next Announce, which replaces it.
-   *
-   * **Deliberately in memory only**: a floor a wrong clock once raised
-   * must not hide its peer for good, and a replay cannot authenticate; a
-   * restart before that Announce leaves the stored floor, and the next
-   * link opens it again.
-   */
-  QSet<QUuid> m_announceFloorOpen;
-
   /**
    * The one monotonic clock behind every gossip deadline: the quiet signal
    * and the two rate limits. **Monotonic and not the wall clock**: a
@@ -12923,6 +13361,35 @@ private:
    * and with the row, so bounded by the rows.
    */
   QHash<VNumber, qint64> m_peerPreferencesOnTheirWay;
+  /** How often a peer's preferences are applied (KeepaliveConfig::preferencesPaceCount, preferencesPaceWindowMsecs). */
+  SmartNewestPace m_preferencesPace;
+  /** True while applyDuePreferences() applies one the pace held: it is not paced again. */
+  bool m_applyingPacedPreferences{ false };
+  /** How often a peer's presence status is applied (KeepaliveConfig::presencePaceCount, presencePaceWindowMsecs). */
+  SmartNewestPace m_presencePace;
+  /** The person's own presence set by hand: Available or Busy -- see setOwnPresence(). */
+  PresenceStatus m_ownPresenceByHand{ PresenceStatus::Available };
+  /** Busy's end, UTC; invalid for "until changed" or while Available. */
+  QDateTime m_ownBusyEndsAtUtc;
+  /** True while one of our calls is on -- see onPluginSessionsChanged(). */
+  bool m_inCall{ false };
+  /** True while this computer is left alone -- see setOwnIdle(). */
+  bool m_ownIdle{ false };
+  /** awayAfterMinutes() as last read or set: what ownPresenceStatus(), noexcept, reads; the value itself with no settings. */
+  int m_awayAfterMinutesCached{ 10 };
+  /** The minutes while the person has not chosen: the rc's, else 10 -- see setAwayAfterMinutesDefault(). */
+  int m_awayAfterMinutesDefault{ 10 };
+  /** The status last told, to see a change; and when it was set, UTC msecs by our clock, the payload's setAtMsecs. */
+  PresenceStatus m_ownPresenceTold{ PresenceStatus::Available };
+  qint64 m_ownPresenceSetAtMsecs{ 0 };
+  /** The linked peers told something other than Available: they hear Available when it comes back. Forgotten with the last link. */
+  QSet<VNumber> m_toldPresenceOtherwise;
+  /**
+   * A peer's newest status not yet shown, with when it was kept (Core's monotonic clock): one per peer. Kept for an
+   * unconfirmed key, it lives with the link; kept for a sender not Online yet, only the identity's own wait
+   * (NetworkDefaults::c_identityWaitMsecs) -- a link that never came up says nothing at the next one.
+   */
+  QHash<VNumber, std::pair<QByteArray, qint64>> m_presenceWaiting;
   /** See setHoldsPeersUntilJudged(). */
   bool m_holdsPeersUntilJudged{ false };
   /** The peers held until their circles are judged -- see setHoldsPeersUntilJudged(); one entry per linked peer at most. */
@@ -12961,13 +13428,34 @@ private:
   qint64 m_ownMeshPresenceAtMsecs{ 0 };
   /** Counts the rotations: the window SmartPresenceSlots moves over who does not fit. */
   quint64 m_ownBluetoothPresenceRotation{ 0 };
-  /** What every Announce accepted against the pins declared of its circles, in sight or not -- see circlesHeard(); expired with the claims. */
+  /** What every Announce of a bound id declared of its circles (tokens), in sight or not; expired with the claims. */
   CirclesHeard m_circlesHeard;
+  /** Whose each Announce id is, as linked peers proved it, and the stamps they told: onAnnounceBindingReceived(). */
+  AnnounceBindingTable m_announceBindings;
+  /** Our own ids per scope, from the network thread (onOwnAnnounceIdsChanged()), and when they came: the next ones' delays count from then. */
+  QList<OwnAnnounceScope> m_ownAnnounceScopes;
+  qint64 m_ownAnnounceScopesAtMsecs{ 0 };
+  /**
+   * @struct UnboundAnnounce
+   * @brief An Announce of an id no link bound yet, kept until its claim would end.
+   */
+  struct UnboundAnnounce
+  {
+    HeardAnnounce heard;
+    qint64 expiresAtMsecs{ 0 };
+  };
+  /** The most Announces of unbound ids kept at once: past it a new one is only dialed, as before any link. */
+  static constexpr int c_unboundAnnouncesMax = 1024;
+  /** Announces heard before a link said whose: onAnnounceBindingReceived() takes them; expired with the claims. */
+  QHash<QByteArray, UnboundAnnounce> m_unboundAnnounces;
   /** User rows with a live Broadcast claim, as last signalled by heardInBroadcastChanged() -- one per user row at most, removed with the claim or the row. */
   QSet<VNumber> m_heardInBroadcast;
   /** Linked users that announced a newer profile / avatar during this tick, and during the previous one (due now) -- askAnnouncedChanges(); two generations, each emptied every tick, so bounded by the rows. */
   QHash<VNumber, quint8> m_announcedChangesNoted;
   QHash<VNumber, quint8> m_announcedChangesDue;
+  /** Linked users whose profile / avatar the connect-time requests asked for, until the link's first binding or the answer: what they asked is not noted again. Emptied at the disconnection, so bounded by the rows. */
+  QSet<VNumber> m_profileAskedAtConnect;
+  QSet<VNumber> m_avatarAskedAtConnect;
 
   /** The tunable numbers of the chat with all contacts -- see defaultChatConfig(). */
   DefaultChatConfig m_defaultChatConfig;
@@ -13017,6 +13505,12 @@ private:
   StrangerChatConfig m_strangerChatConfig;
   /** How fast a non-contact may write in its private chat with us, two buckets per sender; reads m_monotonicClock. */
   SmartStrangerChatPace m_strangerChatPace;
+  /** How many identified links and new identities this node takes -- see networkLimitsConfig(). */
+  NetworkLimitsConfig m_networkLimitsConfig;
+  /** How many identities this node has no row for one host may bring, a bucket per host; reads m_monotonicClock. */
+  SmartNewIdentityPace m_newIdentityPace;
+  /** New identities refused by m_newIdentityPace since start: the first and every hundredth are warned about. */
+  quint64 m_newIdentityRefusals{ 0 };
 
   /**
    * When each still-tracked message of the room was sent, on
@@ -13264,6 +13758,10 @@ private:
 
   /** See notificationSoundEnabled(). */
   bool m_notificationSoundEnabled = true;
+  /** See beepSound(): the value read at load or last set, always one of BeepSoundNames. */
+  QString m_beepSound;
+  /** See setBeepSoundDefault(). */
+  QString m_beepSoundDefault;
 
   /** See windowAlertEnabled(). */
   bool m_windowAlertEnabled = true;
@@ -13279,6 +13777,8 @@ private:
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   /** Peers currently known to be reached through the legacy 5.x bridge -- see isLegacyPeer(). In-memory only; rebuilt from the bridge's saved addresses and live bridge connections. */
   VNumberSet m_legacyPeerIds;
+  /** The host each live bridge link of a user comes from (empty when not known), for the review of first keys: in memory only, true only while the link is up. */
+  QHash<VNumber, QString> m_legacyLinkHosts;
 #endif
 
   /**
@@ -13384,6 +13884,7 @@ inline const GossipConfig& Core::gossipConfig() const noexcept { return m_gossip
 inline const KeepaliveConfig& Core::keepaliveConfig() const noexcept { return m_keepaliveConfig; }
 inline const OutboxConfig& Core::outboxConfig() const noexcept { return m_outboxConfig; }
 inline const DialConfig& Core::dialConfig() const noexcept { return m_dialConfig; }
+inline const NetworkLimitsConfig& Core::networkLimitsConfig() const noexcept { return m_networkLimitsConfig; }
 inline const AnnounceConfig& Core::announceConfig() const noexcept { return m_announceConfig; }
 inline const ReachabilityLeaseTable& Core::leases() const noexcept { return m_leases; }
 inline bool Core::isBluetoothAlwaysOn() const noexcept { return m_bluetoothAlwaysOn; }

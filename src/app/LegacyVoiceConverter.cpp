@@ -26,28 +26,29 @@
 #include "ChatMessageAttachment.h"
 #include "VoiceNoteTranscoder.h"
 #include "VoiceWaveformBuilder.h"
+#include "WavReader.h"
 
 QByteArray LegacyVoiceConverter::toLegacyWav( const QByteArray& note ) const
 {
   return VoiceNoteTranscoder::oggOpusToWav( note );
 }
 
+bool LegacyVoiceConverter::isTooLongForALegacyVoiceNote( const QByteArray& note ) const
+{
+  return VoiceNoteTranscoder::isLongerThanALegacyNote( note );
+}
+
 QByteArray LegacyVoiceConverter::fromLegacyWav( const QByteArray& wav, QByteArray* waveform, qint64* duration_ms ) const
 {
+  // The length from the bytes there, converted or not: never the 5.x's word for it.
+  if( duration_ms )
+    *duration_ms = WavReader( wav ).durationMs();
   VoiceWaveformBuilder builder( ChatMessageAttachment::c_maxVoiceWaveformBars );
-  qint64 frames = 0;
-  int rate = 0;
-  const QByteArray note = VoiceNoteTranscoder::wavToOggOpus( wav, [ &builder, &frames, &rate ]( std::span<const float> samples, int sample_rate )
+  const QByteArray note = VoiceNoteTranscoder::wavToOggOpus( wav, [ &builder ]( std::span<const float> samples, int sample_rate )
   {
     builder.addSamples( samples, sample_rate );
-    frames = static_cast<qint64>( samples.size() );
-    rate = sample_rate;
   } );
-  if( note.isEmpty() )
-    return note;
-  if( waveform )
+  if( !note.isEmpty() && waveform )
     *waveform = builder.build();
-  if( duration_ms && rate > 0 )
-    *duration_ms = frames * 1000 / rate;
   return note;
 }

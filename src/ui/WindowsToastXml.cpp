@@ -68,7 +68,7 @@ QString WindowsToastXml::xmlSafe( const QString& text )
   return safe;
 }
 
-QString WindowsToastXml::build( const QString& title, const QString& text, const QString& launch_argument )
+QString WindowsToastXml::build( const QString& title, const QString& text, const QString& launch_argument, bool system_sound )
 {
   QString xml;
   QXmlStreamWriter writer( &xml );
@@ -81,9 +81,12 @@ QString WindowsToastXml::build( const QString& title, const QString& text, const
   writer.writeTextElement( QStringLiteral( "text" ), xmlSafe( text ) );
   writer.writeEndElement(); // binding
   writer.writeEndElement(); // visual
-  writer.writeStartElement( QStringLiteral( "audio" ) );
-  writer.writeAttribute( QStringLiteral( "silent" ), QStringLiteral( "true" ) );
-  writer.writeEndElement(); // audio
+  if( !system_sound ) // without an audio element Windows plays the toast's default sound
+  {
+    writer.writeStartElement( QStringLiteral( "audio" ) );
+    writer.writeAttribute( QStringLiteral( "silent" ), QStringLiteral( "true" ) );
+    writer.writeEndElement(); // audio
+  }
   writer.writeEndElement(); // toast
   return xml;
 }

@@ -69,7 +69,7 @@ public:
   enum class Acquisition
   {
     Acquired,      ///< This process owns the folder: its lock is held and, where it could bind, its socket listens.
-    OwnedHere,     ///< A live process on this computer owns it: asked to raise its window.
+    OwnedHere,     ///< A live process on this computer owns it: asked to raise its window, when tryAcquire() was told to.
     OwnedElsewhere ///< The lock names another computer (a folder on a stick or a share): holderHost() says which.
   };
 
@@ -107,8 +107,10 @@ public:
    * folder meet.
    * @param data_folder_path The resolved data folder this process is about to open: its lock file and its socket's name come from it.
    * @param take_over The person's answer that the computer the lock names no longer has the folder open: its lock is removed and taken.
+   * @param ask_to_raise Whether an owner on this computer is asked to raise its window; without, OwnedHere still comes back and the
+   * owner is left as it is.
    */
-  [[nodiscard]] Acquisition tryAcquire( const QString& data_folder_path, bool take_over = false );
+  [[nodiscard]] Acquisition tryAcquire( const QString& data_folder_path, bool take_over = false, bool ask_to_raise = true );
 
   /** @brief The computer whose lock refused the folder (OwnedElsewhere), as the lock file names it. */
   [[nodiscard]] QString holderHost() const { return m_holderHost; }

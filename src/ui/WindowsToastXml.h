@@ -50,8 +50,12 @@ class WindowsToastXml
 public:
   WindowsToastXml() = delete;
 
-  /** @brief The toast's XML for this title, text and click argument. */
-  [[nodiscard]] static QString build( const QString& title, const QString& text, const QString& launch_argument );
+  /**
+   * @brief The toast's XML for this title, text and click argument.
+   * @param system_sound False: `<audio silent="true"/>`, BeeBEEP's beep is the one; true: no audio element, the toast's
+   *        default sound.
+   */
+  [[nodiscard]] static QString build( const QString& title, const QString& text, const QString& launch_argument, bool system_sound = false );
 
   /** @brief text without the characters XML 1.0 forbids. */
   [[nodiscard]] static QString xmlSafe( const QString& text );

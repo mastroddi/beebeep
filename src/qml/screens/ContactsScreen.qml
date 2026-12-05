@@ -122,9 +122,11 @@ Item
     contacts_screen.StackView.view.showDetail( Qt.resolvedUrl( "ContactDetailScreen.qml" ), { userId: user_id } )
   }
 
-  function openChat( user_id, display_name, color_hex, avatar_version )
+  // staged_urls (optional): files dropped on the contact, waiting in the chat's strip.
+  function openChat( user_id, display_name, color_hex, avatar_version, staged_urls )
   {
-    contacts_screen.StackView.view.openConversation( { chatId: user_id, chatTitle: display_name, chatColorHex: color_hex, chatAvatarVersion: avatar_version } )
+    contacts_screen.StackView.view.openConversation( { chatId: user_id, chatTitle: display_name, chatColorHex: color_hex, chatAvatarVersion: avatar_version,
+                                                       stagedUrls: staged_urls } )
   }
 
   // The rows' one context menu: whoever it was opened on.
@@ -416,6 +418,7 @@ Item
         // The chat opens in the Chats tab, whichever width (Shell.openConversation()).
         onClicked: contacts_screen.openChat( model.userId, model.displayName, model.colorHex, model.avatarVersion )
         onDetailsRequested: contacts_screen.showDetails( model.userId )
+        onFilesDropped: ( urls ) => contacts_screen.openChat( model.userId, model.displayName, model.colorHex, model.avatarVersion, urls )
         onContextMenuRequested: function( x, y )
         {
           row_menu.user = { userId: model.userId, displayName: model.displayName, colorHex: model.colorHex, avatarVersion: model.avatarVersion }

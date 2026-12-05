@@ -104,6 +104,12 @@ public:
    */
   [[nodiscard]] bool saveUser( const LegacyUserRecord& record );
 
+  /**
+   * @brief Writes records and deletes the rows of removed in one transaction: a peer's whole member list is one write.
+   * @return True if every row was written and deleted; false, and nothing changed, otherwise.
+   */
+  [[nodiscard]] bool saveUsers( const QList<LegacyUserRecord>& records, const QList<QUuid>& removed );
+
   // Groups
 
   /** @return Every stored group; empty on a closed database or a failed query. */

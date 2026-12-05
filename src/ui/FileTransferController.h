@@ -38,6 +38,7 @@
 #include <QString>
 #include <QStringList>
 #include <QUrl>
+#include <QVariantList>
 #include <QUuid>
 
 #include <functional>
@@ -77,6 +78,7 @@ class FileTransferController : public QObject
 {
   Q_OBJECT
   Q_PROPERTY( bool convertUnreadablePictures READ convertsUnreadablePictures WRITE setConvertUnreadablePictures NOTIFY convertUnreadablePicturesChanged )
+  Q_PROPERTY( int maxStagedFiles READ maxStagedFiles CONSTANT )
 
 public:
   /**
@@ -151,10 +153,29 @@ public:
   [[nodiscard]] Q_INVOKABLE QString dropRefusal( VNumber chat_id, const QList<QUrl>& urls ) const;
 
   /**
-   * @brief Sends every dropped file to chat_id, one sendFile() each, in the order dropped -- nothing at all when dropRefusal() refuses them.
-   * @return How many offers were asked of Core.
+   * @brief The most files that wait in a chat's strip at once: thirty.
+   *
+   * **Deliberately the gallery's one pick** (MediaPicker::c_maxItems,
+   * WhatsApp's own limit): a pick that works today is never cut by the
+   * strip it lands in. Pictures held in memory keep their own lower bound,
+   * ScreenshotTaker::c_maxHeld, for the memory they take.
    */
-  Q_INVOKABLE int sendDroppedFiles( VNumber chat_id, const QList<QUrl>& urls );
+  static constexpr int c_maxStagedFiles = 30;
+  [[nodiscard]] int maxStagedFiles() const noexcept { return c_maxStagedFiles; }
+
+  /**
+   * @brief What of urls may wait in a chat's strip, in their order: `{ path, name, url, picture }` for each file on this computer the administrator's file types allow.
+   *
+   * A drop, a paste of files and "Send a file" all stage through it, once
+   * dropRefusal() has let them through: a refused file never enters the
+   * strip. `picture` says whether the strip can draw it (an image type Qt
+   * reads, by its extension: nothing of the file is read here); else the
+   * strip shows a file's card.
+   */
+  [[nodiscard]] Q_INVOKABLE QVariantList stageableFiles( const QList<QUrl>& urls ) const;
+
+  /** @brief Whether the administrator's file types let file_name be sent and received here: the one rule, read from the state Core published. */
+  [[nodiscard]] bool allowsFileType( const QString& file_name ) const;
 
   /**
    * @brief What the administrator's file types say of the first of urls they refuse, translated; empty when they refuse none.
@@ -164,6 +185,14 @@ public:
    * interface's own.
    */
   [[nodiscard]] Q_INVOKABLE QString fileTypeRefusal( const QList<QUrl>& urls ) const;
+
+  /**
+   * @brief Why a picture pasted into chat_id could not wait in its strip: dropRefusal()'s "defaultChat" or "noRecipients", "blocked" when the administrator's file types refuse every format a held picture can take (ScreenshotTaker::heldExtension() empty) -- or an empty string when it can.
+   *
+   * At the paste: a picture never waits in the strip for a Send that Core
+   * would refuse.
+   */
+  [[nodiscard]] Q_INVOKABLE QString pastedImageRefusal( VNumber chat_id ) const;
 
   /** @brief "PDF files cannot be transferred on this computer." for file_name, translated: a received file's bubble when this computer refused its type. */
   [[nodiscard]] Q_INVOKABLE QString fileTypeRefusalOf( const QString& file_name ) const;
@@ -240,8 +269,14 @@ public:
    */
   Q_INVOKABLE void sendHeldScreenshot( VNumber chat_id, const QString& token );
 
-  /** @brief The taker whose held screenshots sendHeldScreenshot() sends; not owned, must outlive this. */
-  void setScreenshotTaker( ScreenshotTaker* taker ) noexcept { mp_screenshotTaker = taker; }
+  /**
+   * @brief The taker whose held screenshots sendHeldScreenshot() sends; not owned, must outlive this.
+   *
+   * It is handed allowsFileType() as its rule (ScreenshotTaker::setFileTypeRule()):
+   * the format of a picture held in memory follows the administrator's types
+   * from the one rule, never a copy of it.
+   */
+  void setScreenshotTaker( ScreenshotTaker* taker );
 
   /** @brief The recorder whose held notes sendVoiceMessage() sends; not owned, must outlive this. */
   void setVoiceRecorder( VoiceRecorder* recorder ) noexcept { mp_voiceRecorder = recorder; }
@@ -295,6 +330,9 @@ signals:
   void convertUnreadablePicturesChanged();
 
 private:
+  /** @brief Why nothing can be sent to chat_id at all, dropRefusal()'s first codes ("defaultChat", "noRecipients"); empty when something can. */
+  [[nodiscard]] QString chatRefusal( VNumber chat_id ) const;
+
   /** @brief Asks Core to offer bytes as file_name, a text or a code made here; the answer said by sentAsFile(). */
   void offerCreatedText( VNumber chat_id, const QString& file_name, const QByteArray& bytes, VaultKind vault_kind, const QString& kind );
 

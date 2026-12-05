@@ -48,6 +48,12 @@ const QStringList c_screenSaverPaths{ QStringLiteral( "/org/freedesktop/ScreenSa
 /** @brief How long a `Lock` with nothing else confirming it holds the session inactive. */
 constexpr int c_lockConfirmMsecs = 5000;
 
+/**
+ * @brief The longest wait for logind's first answer before the probe counts as settled on what it has: a bus that never
+ * answers must not keep the first window away for good.
+ */
+constexpr int c_firstReadMsecs = 2000;
+
 /** @brief An X display without its screen number: ":0.0" and ":0" are one display. */
 QString withoutScreen( const QString& x_display )
 {
@@ -86,6 +92,11 @@ FreedesktopSessionProbe::FreedesktopSessionProbe( const QDBusConnection& system_
 
   if( m_systemBus.isConnected() )
   {
+    m_settled = false;
+    m_firstReadTimer.setSingleShot( true );
+    m_firstReadTimer.setInterval( c_firstReadMsecs );
+    connect( &m_firstReadTimer, &QTimer::timeout, this, [ this ]() { settle( "no answer from logind in time" ); } );
+    m_firstReadTimer.start();
     findSession();
     return;
   }
@@ -101,6 +112,21 @@ bool FreedesktopSessionProbe::isActive() const
 QString FreedesktopSessionProbe::reason() const
 {
   return m_reason;
+}
+
+bool FreedesktopSessionProbe::isSettled() const
+{
+  return m_settled;
+}
+
+void FreedesktopSessionProbe::settle( const char* why )
+{
+  m_firstReadTimer.stop();
+  if( m_settled )
+    return;
+  m_settled = true;
+  qCDebug( lcUi ) << qPrintable( objectName() ) << "settled:" << why << "-- the session is" << ( m_active ? "active" : "inactive" );
+  emit settled();
 }
 
 void FreedesktopSessionProbe::setLockConfirmMsecs( int msecs )
@@ -161,10 +187,12 @@ void FreedesktopSessionProbe::onSessionFirstRead( const QVariantMap& properties 
     m_followed = false;
     qCDebug( lcUi ) << qPrintable( objectName() ) << "follows nothing: logind's session is" << properties.value( c_typeProperty ).toString()
                     << properties.value( c_displayProperty ).toString() << "but this process draws on" << m_platformName << m_xDisplay;
+    settle( "logind's session is not the one drawn on" );
     return;
   }
   m_followed = true;
   takeSessionProperties( properties );
+  settle( "logind's first read" );
 }
 
 void FreedesktopSessionProbe::findSession()
@@ -181,6 +209,7 @@ void FreedesktopSessionProbe::findSession()
     {
       m_followed = true;
       qCDebug( lcUi ) << qPrintable( objectName() ) << "finds no logind session:" << qPrintable( reply.error().message() ) << "-- only the screen saver is followed";
+      settle( "no logind session" );
       return;
     }
     followSession( reply.value().path() );
@@ -214,6 +243,7 @@ void FreedesktopSessionProbe::readSession()
     if( reply.isError() )
     {
       qCDebug( lcUi ) << qPrintable( objectName() ) << "cannot read logind's session:" << qPrintable( reply.error().message() );
+      settle( "logind's session unreadable" );
       return;
     }
     if( m_sessionRead )

@@ -41,9 +41,14 @@ QtObject
   required property string personName
   /** The version the peer announced on its current connection, or empty when none is known now. */
   property string version
+  /** Whether the peer is a pre-native BeeBEEP 6, the 5.99.0 beta, met as a 5.x (Core::isLegacyPeerPreNative(), legacyPreNative). */
+  property bool preNative: false
 
   /** version when known, "5.x" otherwise: a name, not a phrase, never translated. */
   readonly property string versionText: version.length > 0 ? version : "5.x"
-  readonly property string text: qsTr( "%1 uses BeeBEEP %2: messages, files and voice messages travel with that version's weaker encryption." )
-                                 .arg( personName ).arg( versionText )
+  readonly property string text: preNative
+                                 ? qsTr( "%1 uses the BeeBEEP %2 beta: messages, files and voice messages travel with BeeBEEP 5.x's weaker encryption until %1 updates BeeBEEP." )
+                                   .arg( personName ).arg( versionText )
+                                 : qsTr( "%1 uses BeeBEEP %2: messages, files and voice messages travel with that version's weaker encryption." )
+                                   .arg( personName ).arg( versionText )
 }

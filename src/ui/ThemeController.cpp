@@ -27,6 +27,7 @@
 #include "ColorContrast.h"
 #include "Log.h"
 #include "LogText.h"
+#include "PrivateFolder.h"
 #include "QuickStyleFont.h"
 #include "SystemColorSchemeInterface.h"
 
@@ -91,6 +92,11 @@ ThemeController::ThemeController( const QDir& themes_dir, QSettings& settings, S
     connect( QGuiApplication::styleHints()->accessibility(), &QAccessibilityHints::motionPreferenceChanged, this, &ThemeController::applyReducedMotion );
 }
 
+void ThemeController::setOnlyOursRoot( const QString& root )
+{
+  m_onlyOursRoot = root;
+}
+
 void ThemeController::publishTo( QQmlApplicationEngine& engine )
 {
   mp_engine = &engine;
@@ -111,7 +117,12 @@ void ThemeController::publishTo( QQmlApplicationEngine& engine )
 void ThemeController::loadTheme()
 {
   const QString disk_path = m_themesDir.filePath( QLatin1String( c_customThemeFileName ) );
-  if( QFile::exists( disk_path ) )
+  if( QFile::exists( disk_path ) && !m_onlyOursRoot.isEmpty() && !PrivateFolder::isOnlyOurs( disk_path, m_onlyOursRoot ) )
+  {
+    qCWarning( lcUi ) << qPrintable( objectName() ) << "not loading" << qPrintable( LogText::ownPath( disk_path ) )
+                      << "-- it, or a folder above it, is not this user's alone -- using the compiled-in theme";
+  }
+  else if( QFile::exists( disk_path ) )
   {
     QString error;
     mp_theme = createThemeObject( *mp_engine, QUrl::fromLocalFile( disk_path ), &error );

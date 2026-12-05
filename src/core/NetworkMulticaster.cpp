@@ -160,19 +160,16 @@ void NetworkMulticaster::stopMulticasting()
   m_socketV6.close();
 }
 
-bool NetworkMulticaster::writeDatagram( const QByteArray& datagram, const QByteArray& with_circles, const std::function<bool( int )>& circles_count_on )
+bool NetworkMulticaster::writeDatagram( const std::function<QByteArray( int interface_index )>& datagram_for )
 {
-  if( !isActive() && !isActiveV6() )
+  if( ( !isActive() && !isActiveV6() ) || !datagram_for )
     return false;
 
-  const bool per_interface = !with_circles.isEmpty() && circles_count_on;
-  if( isActive() && !per_interface )
-    m_socket.writeDatagram( datagram, m_groupAddress, m_multicastPort );
-  else if( isActive() )
+  if( isActive() )
   {
     // One write per interface with an IPv4 address, out through it: each
-    // network hears the variant its class asks for, not the one the
-    // system's default multicast route would carry everywhere.
+    // network hears its own datagram, not the one the system's default
+    // multicast route would carry everywhere.
     const QList<QNetworkInterface> interfaces = QNetworkInterface::allInterfaces();
     for( const QNetworkInterface& iface : interfaces )
     {
@@ -182,8 +179,11 @@ bool NetworkMulticaster::writeDatagram( const QByteArray& datagram, const QByteA
       const bool has_ipv4 = std::ranges::any_of( entries, []( const QNetworkAddressEntry& entry ) { return entry.ip().protocol() == QAbstractSocket::IPv4Protocol; } );
       if( !has_ipv4 )
         continue;
+      const QByteArray chosen = datagram_for( iface.index() );
+      if( chosen.isEmpty() )
+        continue;
       m_socket.setMulticastInterface( iface );
-      m_socket.writeDatagram( circles_count_on( iface.index() ) ? with_circles : datagram, m_groupAddress, m_multicastPort );
+      m_socket.writeDatagram( chosen, m_groupAddress, m_multicastPort );
     }
     m_socket.setMulticastInterface( QNetworkInterface() );
   }
@@ -192,7 +192,10 @@ bool NetworkMulticaster::writeDatagram( const QByteArray& datagram, const QByteA
   // per interface the IPv6 side joined.
   for( const QNetworkInterface& iface : m_joinedInterfacesV6 )
   {
-    QNetworkDatagram network_datagram( per_interface && circles_count_on( iface.index() ) ? with_circles : datagram, m_groupAddressV6, m_multicastPort );
+    const QByteArray chosen = datagram_for( iface.index() );
+    if( chosen.isEmpty() )
+      continue;
+    QNetworkDatagram network_datagram( chosen, m_groupAddressV6, m_multicastPort );
     network_datagram.setInterfaceIndex( iface.index() );
     m_socketV6.writeDatagram( network_datagram );
   }

@@ -75,13 +75,17 @@ QImage asRgb32( const QImage& image )
   return image.format() == QImage::Format_RGB32 ? image : image.convertToFormat( QImage::Format_RGB32 );
 }
 
-QImage decodeFile( const QByteArray& bytes, const char* format )
+QImage decodeFile( const QByteArray& bytes, const char* format, const QSize& expected )
 {
   QBuffer buffer;
   buffer.setData( bytes );
   buffer.open( QIODevice::ReadOnly );
   QImageReader reader( &buffer, format );
   reader.setAutoTransform( false );
+  // **The header's size first**: a tile that says it is larger than its place is refused before a pixel is allocated.
+  const QSize said = reader.size();
+  if( said.isValid() && said != expected )
+    return QImage();
   return reader.read();
 }
 
@@ -135,16 +139,16 @@ QImage ScreenShareImageCodec::decode( ScreenShareCodec codec, const QByteArray& 
   switch( codec )
   {
   case ScreenShareCodec::Jpeg:
-    image = decodeFile( bytes, "jpeg" );
+    image = decodeFile( bytes, "jpeg", expected );
     break;
   case ScreenShareCodec::Png:
-    image = decodeFile( bytes, "png" );
+    image = decodeFile( bytes, "png", expected );
     break;
   case ScreenShareCodec::IndexedZlib:
     image = decodeIndexed( bytes, expected );
     break;
   case ScreenShareCodec::Webp:
-    image = decodeFile( bytes, "webp" );
+    image = decodeFile( bytes, "webp", expected );
     break;
   case ScreenShareCodec::NumCodecs:
     return QImage();

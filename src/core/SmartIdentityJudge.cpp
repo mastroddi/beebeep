@@ -27,8 +27,11 @@
 
 SmartIdentityJudge::Verdict SmartIdentityJudge::judge( const Facts& facts ) noexcept
 {
+  // **A first key for a 5.x user is the person's to confirm**: their uuid
+  // is derived from an account and a domain anyone can type, so the first
+  // native client to present it may be anyone -- the setting never decides.
   if( facts.pinnedKey.isEmpty() )
-    return Verdict::FirstPin;
+    return facts.knownAsLegacyUser ? Verdict::FirstPinToConfirm : Verdict::FirstPin;
 
   if( facts.provenKey == facts.pinnedKey )
     return Verdict::Proven;
@@ -56,7 +59,7 @@ SmartIdentityJudge::CardVerdict SmartIdentityJudge::judgeCard( const CardFacts& 
     return CardVerdict::Introduce;
 
   if( facts.cardE2EKey != facts.pinnedE2EKey )
-    return facts.pinnedIsVerified ? CardVerdict::Discarded : CardVerdict::ReportsKey;
+    return facts.pinnedOnGossipAlone && !facts.pinnedIsVerified ? CardVerdict::ReportsKey : CardVerdict::Discarded;
 
   if( facts.pinnedSigningKey.isEmpty() )
     return CardVerdict::AddsSigningKey;
@@ -78,6 +81,7 @@ QString SmartIdentityJudge::verdictName( Verdict verdict )
   case Verdict::Rejected:        return QStringLiteral( "Rejected" );
   case Verdict::ChangedAccepted: return QStringLiteral( "ChangedAccepted" );
   case Verdict::Mismatch:        return QStringLiteral( "Mismatch" );
+  case Verdict::FirstPinToConfirm: return QStringLiteral( "FirstPinToConfirm" );
   }
   return QString();
 }

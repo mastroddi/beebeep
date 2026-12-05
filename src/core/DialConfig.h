@@ -84,7 +84,6 @@ struct DialConfig
   int newcomerDialsPerSecond{ 5 };      /**< Newcomer dials added per second: a flood of fresh identities gets this many dials, not one per datagram. 0: only the burst. */
   int newcomerDialsInFlightMax{ 50 };   /**< Discovery dials started and not yet ended, at most, for a newcomer to be dialed. */    /**< N is the peak of online peers seen within this window, not the current count: after a switch reboot everybody is offline and everybody announces at once -- the very crowd the jitter is for. */
   int networkKeysRetryMsecs{ 30000 };    /**< The network not started for want of memory to derive the network password's keys (NetworkStartProblem::PasswordKeysMemory): the start is tried again after this long, until it starts, the password is turned off or the network stops. */
-  int copyHeardDialsMax{ 4 };            /**< Distinct addresses a copy of this installation is dialed at, once each, per run (an Announce under our own signing key with a counter above ours; never our own loopback). Past it a copy heard is counted and never dialed, so a real copy's Announce replayed from addresses of someone's choosing dials nowhere new. 0: never. */
 
   // The saved addresses (KnownAddressRetention)
   int knownAddressNetworksPerUserMax{ 4 }; /**< Networks (an IPv4 /24, an IPv6 /64) whose last address of a peer is kept, at most: the most recent ones. A row the person typed does not count. */

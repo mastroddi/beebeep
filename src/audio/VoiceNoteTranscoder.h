@@ -53,13 +53,38 @@ public:
   static constexpr int c_legacyWavSampleRate = 16000;
 
   /**
+   * @brief The longest WAV wavToOggOpus() takes, in seconds: the most a BeeBEEP 5.x lets a person set for a voice note.
+   *
+   * **Deliberately a security limit, not a setting**: a 5.x's note is
+   * accepted without a click, and its WAV, up to 64 MiB, may hold hours of
+   * 8 kHz samples. Read from the header, before any sample is decoded.
+   */
+  static constexpr int c_maxLegacyVoiceSeconds = 900;
+
+  /** @brief How many decoded samples past its last granule position a note may hold: two of Opus's longest frames, 120 ms each, of end padding. */
+  static constexpr qint64 c_endPaddingSamples = 2 * 5760;
+
+  /**
    * @brief Decodes ogg_bytes and returns the WAV, all in memory: neither the note nor the WAV is ever a file.
    * @param ogg_bytes The voice note, Ogg/Opus, whole.
    * @param sample_rate The WAV's rate in Hz; the decoded 48 kHz is resampled to it.
    * @param error_string Set to why it failed, when it fails.
-   * @return The 16-bit mono WAV; empty if the bytes are not Ogg/Opus or do not decode.
+   * @return The 16-bit mono WAV; empty if the bytes are not Ogg/Opus or do not decode, if the note plays longer than
+   *         c_maxLegacyVoiceSeconds, or if it holds more than its last granule position says.
+   *
+   * **A packet at a time**: decoded, resampled and written as the pages
+   * are walked, never whole in memory as samples; the bytes are the same
+   * as from one whole decode (the 5.x's offer promises their SHA-256).
    */
   [[nodiscard]] static QByteArray oggOpusToWav( const QByteArray& ogg_bytes, int sample_rate = c_legacyWavSampleRate, QString* error_string = nullptr );
+
+  /**
+   * @brief Whether ogg_bytes plays longer than c_maxLegacyVoiceSeconds, from its last granule position: nothing decoded.
+   *
+   * Such a note goes to a 5.x as an ordinary file, never as a voice note.
+   * False for a note that says no length: oggOpusToWav() bounds that one as it decodes.
+   */
+  [[nodiscard]] static bool isLongerThanALegacyNote( const QByteArray& ogg_bytes );
 
   /** @brief Called with the decoded mono samples of a WAV, at its own rate, before they are encoded. */
   using SampleObserver = std::function<void( std::span<const float> mono_samples, int sample_rate )>;

@@ -54,7 +54,6 @@ constexpr ParameterBinding c_bindings[] = {
   { "newcomerDialBurst",                  &DialConfig::newcomerDialBurst,           1 },
   { "newcomerDialsPerSecond",             &DialConfig::newcomerDialsPerSecond,      0 },
   { "newcomerDialsInFlightMax",           &DialConfig::newcomerDialsInFlightMax,    1 },
-  { "copyHeardDialsMax",                  &DialConfig::copyHeardDialsMax,           0 },
   { "networkKeysRetryMsecs",              &DialConfig::networkKeysRetryMsecs,       1000 },
   { "dialRefillPerSecond",                &DialConfig::refillPerSecond,             1 },
   { "dialMaxInFlight",                    &DialConfig::maxInFlight,                 1 },

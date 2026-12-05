@@ -152,6 +152,7 @@ Rectangle
       Accessible.description: in_call_bar.session.duration || ""
       Accessible.onPressAction: in_call_bar.opened()
       Keys.onReturnPressed: in_call_bar.opened()
+      Keys.onEnterPressed: in_call_bar.opened()
       Keys.onSpacePressed: in_call_bar.opened()
 
       Column

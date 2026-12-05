@@ -67,7 +67,9 @@ constexpr ParameterBinding c_bindings[] = {
   // Zero is a meaning here: every task is logged. A log level, so not a Debug build's only.
   { "databaseSlowTaskLogMsecs", &DatabaseConfig::databaseSlowTaskLogMsecs, 0, 600000, false },
   // Zero is a meaning here too: every delete is written. A log level, so not a Debug build's only.
-  { "deleteLogMsecs", &DatabaseConfig::deleteLogMsecs, 0, 600000, false }
+  { "deleteLogMsecs", &DatabaseConfig::deleteLogMsecs, 0, 600000, false },
+  { "lowDiskHoldOwnMax", &DatabaseConfig::lowDiskHoldOwnMax, 1, 100000, false },
+  { "lowDiskHoldPerSender", &DatabaseConfig::lowDiskHoldPerSender, 1, 500, false }
 };
 
 /** @brief The binding named name, or nullptr. */

@@ -151,6 +151,7 @@ class AppController : public QObject
   Q_PROPERTY( bool downloadFolderIsDefault READ isDownloadFolderDefault NOTIFY downloadFolderChanged )
   Q_PROPERTY( bool preferIPv6 READ preferIPv6 NOTIFY preferIPv6Changed )
   Q_PROPERTY( bool autoAcceptKeyChanges READ autoAcceptKeyChanges NOTIFY autoAcceptKeyChangesChanged )
+  Q_PROPERTY( bool autoAcceptKeyChangesLocked READ isAutoAcceptKeyChangesLocked CONSTANT )
   Q_PROPERTY( bool deletesSecurely READ deletesSecurely NOTIFY secureDeleteChanged )
   Q_PROPERTY( bool secureDeleteLocked READ isSecureDeleteLocked NOTIFY secureDeleteChanged )
   Q_PROPERTY( bool dropGroupInvitationsFromNonContacts READ dropGroupInvitationsFromNonContacts NOTIFY dropGroupInvitationsFromNonContactsChanged )
@@ -163,6 +164,13 @@ class AppController : public QObject
   Q_PROPERTY( int autoAcceptMaxSizeMiB READ autoAcceptMaxSizeMiB NOTIFY autoAcceptMaxSizeMiBChanged )
   Q_PROPERTY( int defaultAutoAcceptMaxSizeMiB READ defaultAutoAcceptMaxSizeMiB CONSTANT )
   Q_PROPERTY( bool profileShareContactsOnly READ profileShareContactsOnly NOTIFY shareModesChanged )
+  Q_PROPERTY( bool statusSharedWithContacts READ statusSharedWithContacts NOTIFY shareModesChanged )
+  Q_PROPERTY( QString ownPresence READ ownPresence NOTIFY ownPresenceChanged )
+  Q_PROPERTY( QDateTime ownBusyEndsAt READ ownBusyEndsAt NOTIFY ownPresenceChanged )
+  Q_PROPERTY( QList<int> busyHoursChoices READ busyHoursChoices CONSTANT )
+  Q_PROPERTY( int awayAfterMinutes READ awayAfterMinutes NOTIFY awayAfterMinutesChanged )
+  Q_PROPERTY( QList<int> awayAfterMinutesChoices READ awayAfterMinutesChoices NOTIFY awayAfterMinutesChanged )
+  Q_PROPERTY( bool awayByItself READ awayByItself CONSTANT )
   Q_PROPERTY( QStringList contactsOnlyProfileFields READ contactsOnlyProfileFields CONSTANT )
   Q_PROPERTY( bool databaseUnavailable READ isDatabaseUnavailable NOTIFY databaseAvailabilityChanged )
   // TextRules' limits, so QML fields and the composer never restate a
@@ -204,6 +212,7 @@ class AppController : public QObject
   Q_PROPERTY( QString settingsFile READ settingsFile NOTIFY settingsFileAccessChanged )
   Q_PROPERTY( QVariantList archiveEntries READ archiveEntries NOTIFY archiveEntriesChanged )
   Q_PROPERTY( bool lowDiskSpace READ isLowDiskSpace NOTIFY lowDiskSpaceChanged )
+  Q_PROPERTY( bool lowDiskOwnMessagesLost READ isLowDiskOwnMessagesLost NOTIFY lowDiskSpaceChanged )
   /** beecache.db did not open this start: voice notes and previews cannot be kept -- Shell.qml's bar on top. */
   Q_PROPERTY( bool cacheUnavailable READ isCacheUnavailable NOTIFY cacheAvailabilityChanged )
   /** A newer BeeBEEP known this run ("6.0.1"), "" while none -- Settings > About's row. */
@@ -504,6 +513,9 @@ public:
   /** @brief Whether a changed E2E key of a contact not verified in person is accepted automatically -- see Core::autoAcceptsE2EKeyChanges(). */
   [[nodiscard]] bool autoAcceptKeyChanges() const;
 
+  /** @brief True while the administrator's rc makes every changed key wait for the person -- see Core::isAutoAcceptKeyChangesLocked(); set before the interface starts, so constant. */
+  [[nodiscard]] bool isAutoAcceptKeyChangesLocked() const;
+
   /** @brief "Always delete data securely" -- Core::deletesSecurely() (`[Security] AlwaysDeleteSecurely`, or the rc's). */
   [[nodiscard]] bool deletesSecurely() const;
 
@@ -538,6 +550,36 @@ public:
 
   /** @brief Whether the extended profile goes to contacts only -- see Core::isProfileShareContactsOnly(). */
   [[nodiscard]] bool profileShareContactsOnly() const;
+
+  /** @brief Whether our presence status goes to contacts (true) or nobody -- see Core::isStatusSharedWithContacts(). */
+  [[nodiscard]] bool statusSharedWithContacts() const;
+
+  /** @brief Our own presence as ShownPresence::keyOf() names it: "" (Available), "busy" or "inCall". */
+  [[nodiscard]] QString ownPresence() const;
+
+  /** @brief When our Busy ends, in local time; invalid unless Busy with an end. */
+  [[nodiscard]] QDateTime ownBusyEndsAt() const;
+
+  /**
+   * @brief The hours a Busy may last, as the menu offers them: the only lengths setBusyForHours() takes.
+   *
+   * **Deliberately hours only, never "until changed"**: a
+   * forgotten Busy always ends by itself.
+   */
+  [[nodiscard]] static QList<int> busyHoursChoices();
+
+  /** @brief Core's awayAfterMinutes(): minutes without input before Away, 0 never. */
+  [[nodiscard]] int awayAfterMinutes() const;
+
+  /**
+   * @brief The minutes the page offers: 0 (Never), 5, 10, 15, 30, and the current value if it is none of them (an administrator's 7).
+   *
+   * The only values updateAwayAfterMinutes() takes.
+   */
+  [[nodiscard]] QList<int> awayAfterMinutesChoices() const;
+
+  /** @brief True on a computer: Away by itself. **Never on a phone**: backgrounding is its normal state, so its row is hidden there. */
+  [[nodiscard]] static bool awayByItself();
 
 
   /**
@@ -660,6 +702,8 @@ public:
 
   /** @brief True while the database holds its writes in memory for lack of disk space -- see Core::isLowDiskSpace(). Shell.qml's banner on top while true. */
   [[nodiscard]] bool isLowDiskSpace() const;
+  /** @brief Core::isLowDiskOwnMessagesLost(): the low-disk banner says the user's own messages were lost. */
+  [[nodiscard]] bool isLowDiskOwnMessagesLost() const;
 
   /** @brief True while voice notes and pictures' previews cannot be kept this start -- see Core::isCacheUnavailable(). */
   [[nodiscard]] bool isCacheUnavailable() const;
@@ -1057,6 +1101,18 @@ public:
    */
   Q_INVOKABLE void updateShareMode( bool contacts_only );
 
+  /** @brief Sets who sees our presence status -- Core::setStatusSharedWithContacts(); shareModesChanged() follows. */
+  Q_INVOKABLE void updateStatusShare( bool contacts );
+
+  /** @brief Busy for hours, one of busyHoursChoices(); any other number is refused, nothing set. */
+  Q_INVOKABLE void setBusyForHours( int hours );
+
+  /** @brief Available again: Busy ends now. */
+  Q_INVOKABLE void setAvailable();
+
+  /** @brief Sets Core's awayAfterMinutes(), one of awayAfterMinutesChoices(); any other number is refused, nothing set. */
+  Q_INVOKABLE void updateAwayAfterMinutes( int minutes );
+
   /**
    * @brief Sets png_bytes, the crop screen's square (AvatarCropper::crop()), as the local user's own new avatar -- see Core::updateLocalAvatar().
    *
@@ -1217,6 +1273,12 @@ signals:
 
   /** @brief Emitted by updateShareMode() when it actually changed a value. */
   void shareModesChanged();
+
+  /** @brief Relays Core::ownPresenceStatusChanged(): ownPresence() or ownBusyEndsAt() changed. */
+  void ownPresenceChanged();
+
+  /** @brief Relays Core::awayAfterMinutesChanged(). */
+  void awayAfterMinutesChanged();
 
   /** @brief Relays Core::databaseAvailabilityChanged(). */
   void databaseAvailabilityChanged();

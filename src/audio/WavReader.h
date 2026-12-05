@@ -53,13 +53,45 @@ public:
   static constexpr int c_maxChannels = 8;
 
   /**
-   * @brief Decodes bytes into mono samples in [-1, 1], each frame the mean of its channels.
+   * @brief Reads the stream's header only: its format and where its samples are. No sample is decoded, nothing is allocated.
+   * @param bytes The whole stream, shared, never copied.
+   */
+  explicit WavReader( const QByteArray& bytes );
+
+  /** @brief True when the bytes are a WAVE stream this reader takes, whole. */
+  [[nodiscard]] bool isValid() const noexcept { return m_valid; }
+  /** @brief The stream's rate in Hz; 0 when not valid. */
+  [[nodiscard]] int sampleRate() const noexcept { return m_rate; }
+  /** @brief The frames the bytes hold (one sample of each channel), counted from the bytes there, never from a size field alone; 0 when not valid. */
+  [[nodiscard]] qint64 frameCount() const noexcept { return m_frames; }
+  /** @brief How long the stream plays, from frameCount(); 0 when not valid. */
+  [[nodiscard]] qint64 durationMs() const noexcept { return m_rate > 0 ? m_frames * 1000 / m_rate : 0; }
+
+  /**
+   * @brief Decodes count frames from first_frame into mono samples in [-1, 1], each frame the mean of its channels.
+   * @param out Replaced by the samples; fewer than count past the end, none when not valid.
+   */
+  void readMono( qint64 first_frame, qint64 count, std::vector<float>& out ) const;
+
+  /**
+   * @brief Decodes bytes whole into mono samples in [-1, 1], each frame the mean of its channels.
    * @param bytes The whole stream.
    * @param sample_rate Set to the stream's rate in Hz.
    * @param ok Set to false if the bytes are not a WAVE stream this reader takes, or are cut short.
    * @return The samples; empty on failure, and for a stream with no samples.
    */
   [[nodiscard]] static std::vector<float> readMono( const QByteArray& bytes, int* sample_rate, bool* ok = nullptr );
+
+private:
+  QByteArray m_bytes;
+  bool m_valid = false;
+  quint16 m_format = 0;
+  int m_channels = 0;
+  int m_rate = 0;
+  int m_bits = 0;
+  int m_blockAlign = 0;
+  qsizetype m_dataOffset = 0;
+  qint64 m_frames = 0;
 };
 
 #endif // MM_WAVREADER_H

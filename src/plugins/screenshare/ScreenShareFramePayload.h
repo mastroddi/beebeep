@@ -81,6 +81,23 @@ public:
   [[nodiscard]] quint16 width() const noexcept { return m_width; }
   [[nodiscard]] quint16 height() const noexcept { return m_height; }
   void setSize( quint16 width, quint16 height ) noexcept { m_width = width; m_height = height; }
+
+  /**
+   * @brief The largest side a shared picture may have: three 4K screens side by side (11520) fit.
+   *
+   * **Deliberately a security limit, not a setting**: a viewer allocates
+   * the sharer's size, and 65535 x 65535 is 17 GB. c_maxPicturePixels is the
+   * real bound; this one keeps a thin, absurd strip out too.
+   */
+  static constexpr int c_maxPictureSide = 16384;
+  /** @brief The most pixels a shared picture may have: an 8K screen with room, 8192 x 4608, about 151 MB as RGB32. */
+  static constexpr qint64 c_maxPicturePixels = qint64( 8192 ) * 4608;
+  /** @brief Whether a picture of width x height may be shown: neither side empty nor past c_maxPictureSide, the pixels within c_maxPicturePixels. */
+  [[nodiscard]] static bool isPlausibleSize( int width, int height ) noexcept
+  {
+    return width > 0 && height > 0 && width <= c_maxPictureSide && height <= c_maxPictureSide
+           && qint64( width ) * height <= c_maxPicturePixels;
+  }
   /** @brief The pointer on the shared screen, in its pixels; -1, -1 while it is elsewhere. */
   [[nodiscard]] qint16 cursorX() const noexcept { return m_cursorX; }
   [[nodiscard]] qint16 cursorY() const noexcept { return m_cursorY; }

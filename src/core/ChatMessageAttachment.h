@@ -31,6 +31,8 @@
 #include <QMetaType>
 #include <QString>
 
+#include <algorithm>
+
 /**
  * @struct ChatMessageAttachment
  * @brief The file, if any, carried by a ChatMessage.
@@ -122,7 +124,11 @@ struct ChatMessageAttachment
   bool reducedForBluetooth{ false };
 
   /**
-   * @brief This voice note now holds converted's audio: its name, MIME type, size and waveform, and its length when the note had none.
+   * @brief This voice note now holds converted's audio: its name, size and length, its MIME type and waveform when it has them.
+   *
+   * **The length is always converted's**, 0 included: on a 5.x's note it
+   * is what this side measured from the bytes, and the 5.x's own word for
+   * it is never shown (a WAV may say anything).
    *
    * **Its content hash is kept**: on a note received from a 5.x it is the
    * row's identity, which a later offer of the same note is matched by and
@@ -131,12 +137,12 @@ struct ChatMessageAttachment
   void takeConvertedVoice( const ChatMessageAttachment& converted )
   {
     fileName = converted.fileName;
-    mimeType = converted.mimeType;
+    if( !converted.mimeType.isEmpty() )
+      mimeType = converted.mimeType;
     fileSize = converted.fileSize;
     if( !converted.waveform.isEmpty() )
       waveform = converted.waveform.left( c_maxVoiceWaveformBars );
-    if( durationMs <= 0 && converted.durationMs > 0 )
-      durationMs = converted.durationMs;
+    durationMs = std::max<qint64>( 0, converted.durationMs );
   }
 };
 

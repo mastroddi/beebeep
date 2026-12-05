@@ -31,13 +31,13 @@
  * @class E2EIdentityKeyExchange
  * @brief This installation's persistent identity: its root secret, the X25519 keypair derived from it, and the end-to-end key agreement built on it.
  *
- * The persistent sibling of ConnectionSocketKeyExchange: that class
- * generates a fresh keypair per TCP connection and
- * talks to exactly one peer for that connection's lifetime; this class
+ * The persistent sibling of a link handshake's ephemeral key
+ * (NoiseHandshake): that one is fresh per link and
+ * meets exactly one peer for that link's lifetime; this class
  * holds one fixed identity for the whole life of the installation (loaded
  * or generated once by E2EIdentityStore, never regenerated) and can
  * compute a shared secret with any number of different peers over that
- * lifetime, one call at a time -- unlike ConnectionSocketKeyExchange, it
+ * lifetime, one call at a time -- unlike a handshake, it
  * never caches "the current shared key" as instance state, since there is
  * no single current peer.
  *
@@ -108,8 +108,8 @@ public:
    * @brief Computes the raw, unhashed X25519 output with one peer's public key.
    *
    * **Only for a caller that feeds it to a KDF itself**: the link
-   * handshake mixes this output with two others into one HKDF
-   * (ConnectionSocketKeyExchange::generateSessionKey()), where hashing
+   * handshake mixes this output into Noise's chaining key
+   * (NoiseHandshake), where hashing
    * each one first would only add a step. Everything else wants
    * computeSharedSecretWith().
    *

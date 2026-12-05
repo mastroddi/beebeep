@@ -54,6 +54,7 @@ const char* linkByeReasonName( LinkByeReason reason ) noexcept
   case LinkByeReason::ConnectionIdle:                return "ConnectionIdle";
   case LinkByeReason::IdentityInUse:                 return "IdentityInUse";
   case LinkByeReason::TooMuchBeforeIdentity:         return "TooMuchBeforeIdentity";
+  case LinkByeReason::LinkLimitReached:              return "LinkLimitReached";
   case LinkByeReason::NotAnswered:                   return "NotAnswered";
   case LinkByeReason::NumLinkByeReasons:             break;
   }

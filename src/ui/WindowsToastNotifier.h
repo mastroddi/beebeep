@@ -103,6 +103,9 @@ public:
   /** @brief False after a toast; the fallback's answer after a notification it showed. */
   [[nodiscard]] bool playsItsOwnSound() const noexcept override;
 
+  /** @brief True unless the last notification went to the fallback: a toast plays its default sound when asked. */
+  [[nodiscard]] bool canPlaySystemSound() const noexcept override;
+
   /**
    * @brief True only when our shortcut is there and Windows' own setting for our id lets its toasts through.
    *

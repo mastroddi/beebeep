@@ -30,6 +30,7 @@
 #include "CoreClient.h"
 #include "Log.h"
 #include "LogText.h"
+#include "SafePictureReader.h"
 #include "VoicePlaybackController.h"
 
 #include <QBuffer>
@@ -270,7 +271,7 @@ QByteArray ChatArchiveEntryModel::exportedPng( const QString& hash_hex, QHash<QS
   if( done != exported_pngs.constEnd() )
     return done.value();
   QByteArray png;
-  const QImage image = QImage::fromData( m_thumbnailBytes.value( hash_hex ) );
+  const QImage image = SafePictureReader::fromData( m_thumbnailBytes.value( hash_hex ) );
   if( !image.isNull() )
   {
     QBuffer buffer( &png );
@@ -361,7 +362,7 @@ void ChatArchiveEntryModel::onContentLoaded( const QUuid& archive_id, const Chat
   for( auto it = thumbnails.cbegin(); it != thumbnails.cend(); ++it )
   {
     const QString hash_hex = QString::fromLatin1( it.key().toHex() );
-    const QImage image = QImage::fromData( it.value() );
+    const QImage image = SafePictureReader::fromData( it.value() );
     if( image.isNull() )
       continue;
     m_imageCache.retain( hash_hex, image );

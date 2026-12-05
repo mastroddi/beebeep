@@ -44,15 +44,20 @@ SettingsPage
     // anyone -- a neutral note in that chat is all that shows. Turning
     // it off is for users who want to confirm every new key themselves
     // (ConversationScreen.qml's warning bar). Contacts verified in
-    // person are protected either way.
+    // person are protected either way. An administrator's rc may turn it
+    // off for everyone, never on: the row then shows off, with the mark.
     SettingsRow
     {
+      id: auto_accept_keys_row
+      objectName: "autoAcceptKeysRow"
       iconName: "shield"
+      lockedByAdministrator: appController.autoAcceptKeyChangesLocked
       title: qsTr( "Accept new security keys automatically" )
       subtitle: qsTr( "A contact's security key changes when BeeBEEP is reinstalled. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can't be delivered. Keys of contacts verified in person are never replaced automatically." )
       trailing: ToggleSwitch
       {
-        Accessible.name: qsTr( "Accept new security keys automatically" ) // the row's title: the switch has no text of its own
+        objectName: "autoAcceptKeysSwitch"
+        Accessible.name: auto_accept_keys_row.title // the row's title: the switch has no text of its own
         checked: appController.autoAcceptKeyChanges
         onToggled: appController.updateAutoAcceptKeyChanges( checked )
       }

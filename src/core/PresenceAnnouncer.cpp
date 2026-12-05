@@ -22,10 +22,14 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+
+
 #include "PresenceAnnouncer.h"
+#include "AnnounceBindingPayload.h"
 #include "AnnouncePayload.h"
 #include "ByePayload.h"
 #include "CircleSight.h"
+#include "CircleToken.h"
 #include "Log.h"
 #include "NetworkDiscoveryProtocol.h"
 #include "NetworkStats.h"
@@ -34,26 +38,33 @@
 #include <QThread>
 
 #include <algorithm>
+#include <limits>
 
 namespace
 {
 
-/** Signature checks per tick for our uuid announced under another key, apart from the new peers' budget: one keeps a warning alive. */
-constexpr int c_otherKeyVerifiesPerTick = 1;
+/** The scope key of a joined network's interface: a network change on the same interface is another scope, so another id. */
+QString interfaceScope( const JoinedNetwork& network )
+{
+  return QStringLiteral( "if:%1:%2" ).arg( network.interfaceIndex ).arg( network.networkId );
+}
 
 } // anonymous namespace
-#include <limits>
 
 PresenceAnnouncer::PresenceAnnouncer( const QUuid& local_uuid, SmartAnnounceSchedule::MonotonicClock clock, SmartAnnounceSchedule::RandomBelow random,
-                                      QObject* parent )
+                                      SmartAnnounceIdSchedule::IdFactory id_factory, QObject* parent )
   : QObject( parent ),
     m_localUuid( local_uuid ),
     m_clock( clock ),
-    m_schedule( AnnounceConfig(), clock, std::move( random ) )
+    m_schedule( AnnounceConfig(), clock, random ),
+    m_ids( clock, random, std::move( id_factory ) )
 {
   setObjectName( "PresenceAnnouncer" );
   const AnnounceConfig defaults;
   m_unreachedAnswer.setConfig( defaults.unreachedAnswerSecs, defaults.unreachedAnswerMaxSecs, static_cast<qint64>( defaults.validityMaxSecs ) * 1000 );
+  m_answerBudget.setLimits( defaults.answersPerSource, static_cast<qint64>( defaults.answerSourceWindowSecs ) * 1000, defaults.answerSourcesMax );
+  m_ids.setPeriod( defaults.idPeriodSecs, defaults.renewalJitterMinPercent );
+  m_ids.setScopes( { SmartAnnounceIdSchedule::unicastScope() } );
 
   // Plain value members: parented so that moveToThread() takes them along.
   m_byeRepeatTimer.setParent( this );
@@ -65,26 +76,15 @@ PresenceAnnouncer::PresenceAnnouncer( const QUuid& local_uuid, SmartAnnounceSche
   connect( &m_byeRepeatTimer, &QTimer::timeout, this, [ this ]()
   {
     // A restart() inside the repeat's wait has already announced us again: a late Bye would withdraw it.
-    if( m_schedule.isRunning() || m_departureDatagram.isEmpty() )
+    if( m_schedule.isRunning() || m_departureDatagrams.isEmpty() )
       return;
-    emit datagramReady( m_departureDatagram, QByteArray() );
+    emit datagramReady( m_departureDatagrams );
     if( mp_networkStats != Q_NULLPTR )
       mp_networkStats->noteByeSent();
   } );
 }
 
 PresenceAnnouncer::~PresenceAnnouncer() = default;
-
-void PresenceAnnouncer::setSigningIdentity( std::unique_ptr<SigningIdentity> signing_identity, const QByteArray& e2e_public_key )
-{
-  mp_signingIdentity = std::move( signing_identity );
-  m_e2ePublicKey = e2e_public_key;
-}
-
-void PresenceAnnouncer::setCounter( const AnnounceCounter& counter )
-{
-  m_counter = counter;
-}
 
 void PresenceAnnouncer::setNetworkStats( NetworkStats* p_network_stats ) noexcept
 {
@@ -99,32 +99,29 @@ void PresenceAnnouncer::start( quint16 listen_port, const DiscoveryDatagramKey& 
   m_isStarted = true;
   m_isDeparted = false;
   m_verifiesLeftThisTick = m_config.maxNewPeerVerifiesPerTick;
+  m_ids.renewAll(); // a new start is a new id everywhere
+  noteOwnIds();
 
-  if( !canSign() )
-  {
-    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "has no signing identity or counter -- it hears announcements but sends none";
-    return;
-  }
-
-  qCDebug( lcNetwork ) << qPrintable( objectName() ) << "starts announcing TCP port" << m_listenPort << ( m_key.isValid() ? "sealed" : "in clear" );
+  qCDebug( lcNetwork ) << qPrintable( objectName() ) << "starts announcing TCP port" << m_listenPort << ( m_key.isValid() ? "sealed" : "in clear" )
+                       << "under" << m_ids.scopes().size() << "anonymous id(s)";
   m_schedule.start();
   service();
 }
 
 void PresenceAnnouncer::stop()
 {
-  if( m_isStarted && canSign() && m_schedule.isRunning() )
+  if( m_isStarted && m_schedule.isRunning() )
   {
-    const QByteArray bye = buildBye();
-    if( !bye.isEmpty() )
+    const QHash<int, QByteArray> byes = buildByes();
+    if( !byes.isEmpty() )
     {
-      emit datagramReady( bye, QByteArray() );
+      emit datagramReady( byes );
       if( mp_networkStats != Q_NULLPTR )
         mp_networkStats->noteByeSent();
       if( m_config.byeRepeatMsecs > 0 )
       {
         QThread::msleep( static_cast<unsigned long>( m_config.byeRepeatMsecs ) );
-        emit datagramReady( bye, QByteArray() );
+        emit datagramReady( byes );
         if( mp_networkStats != Q_NULLPTR )
           mp_networkStats->noteByeSent();
       }
@@ -136,18 +133,87 @@ void PresenceAnnouncer::stop()
   m_schedule.stop();
   m_dueTimer.stop();
   m_byeRepeatTimer.stop();
-  m_departureDatagram.clear();
-  m_lastAnnounceDatagram.clear();
-  m_lastAnnounceWithCircles.clear();
+  m_departureDatagrams.clear();
+  m_lastAnnounces.clear();
+  m_lastUnicastAnnounce.clear();
+  m_lastUnicastWithCircles.clear();
   m_memory.clear();
   m_heardPeers = 0;
   m_pendingAnswers.clear();
+  m_answerBudget.clear();
   m_key = DiscoveryDatagramKey();
 }
 
 bool PresenceAnnouncer::isAnnouncing() const noexcept
 {
   return m_isStarted && m_schedule.isRunning();
+}
+
+void PresenceAnnouncer::setJoinedNetworks( const QList<JoinedNetwork>& joined_networks )
+{
+  QHash<int, QString> scope_of_interface;
+  QStringList scopes{ SmartAnnounceIdSchedule::unicastScope() };
+  for( const JoinedNetwork& network : joined_networks )
+  {
+    if( network.interfaceIndex <= 0 || scope_of_interface.contains( network.interfaceIndex ) )
+      continue;
+    scope_of_interface.insert( network.interfaceIndex, interfaceScope( network ) );
+    scopes.append( interfaceScope( network ) );
+  }
+  m_scopeOfInterface = scope_of_interface;
+  if( !m_ids.setScopes( scopes ) )
+    return;
+  // **Every id is new**, not only the changed scope's: a network change is a moment a listener could tie the old ids to the new.
+  m_lastAnnounces.clear();
+  qCDebug( lcNetwork ) << qPrintable( objectName() ) << "announces under" << scopes.size() << "new anonymous id(s) -- the joined networks changed";
+  noteOwnIds();
+}
+
+void PresenceAnnouncer::setBindings( const QHash<QByteArray, QUuid>& bindings )
+{
+  m_bindings = bindings;
+}
+
+QList<OwnAnnounceScope> PresenceAnnouncer::ownScopes() const
+{
+  QList<OwnAnnounceScope> scopes;
+  for( const QString& scope : m_ids.scopes() )
+  {
+    OwnAnnounceScope own;
+    own.scope = scope;
+    own.interfaceIndex = m_scopeOfInterface.key( scope, 0 );
+    if( const AnnounceId* current = m_ids.current( scope ); current != nullptr )
+    {
+      own.currentId = current->id();
+      own.currentProof = AnnounceBindingPayload::proofOf( current->signingIdentity(), m_localUuid );
+    }
+    if( const AnnounceId* next = m_ids.next( scope ); next != nullptr )
+    {
+      own.nextId = next->id();
+      own.nextProof = AnnounceBindingPayload::proofOf( next->signingIdentity(), m_localUuid );
+    }
+    own.nextTakesOverInSecs = static_cast<quint32>( std::max<qint64>( 0, m_ids.msecsUntilRotation( scope ) ) / 1000 );
+    scopes.append( own );
+  }
+  return scopes;
+}
+
+void PresenceAnnouncer::noteOwnIds()
+{
+  const qint64 now_msecs = m_clock();
+  // The ids no longer current or next start their way out; ours now are marked as live.
+  for( auto it = m_ownIds.begin(); it != m_ownIds.end(); ++it )
+  {
+    if( it.value() == 0 )
+      it.value() = now_msecs;
+  }
+  const QList<OwnAnnounceScope> scopes = ownScopes();
+  for( const OwnAnnounceScope& scope : scopes )
+  {
+    m_ownIds.insert( scope.currentId, 0 );
+    m_ownIds.insert( scope.nextId, 0 );
+  }
+  emit ownIdsChanged( scopes );
 }
 
 void PresenceAnnouncer::noteDialFailed( const NetworkAddress& network_address )
@@ -157,14 +223,25 @@ void PresenceAnnouncer::noteDialFailed( const NetworkAddress& network_address )
 
 void PresenceAnnouncer::noteLinked( const QUuid& uuid )
 {
-  m_unreachedAnswer.noteLinked( uuid );
+  for( auto it = m_bindings.cbegin(); it != m_bindings.cend(); ++it )
+  {
+    if( it.value() == uuid )
+      m_unreachedAnswer.noteLinked( it.key() );
+  }
+}
+
+void PresenceAnnouncer::setAnswerAdmission( AnswerAdmission admission )
+{
+  m_answerAdmission = std::move( admission );
 }
 
 void PresenceAnnouncer::setConfig( const AnnounceConfig& config )
 {
   m_config = config;
   m_schedule.setConfig( config );
+  m_ids.setPeriod( config.idPeriodSecs, config.renewalJitterMinPercent );
   m_unreachedAnswer.setConfig( config.unreachedAnswerSecs, config.unreachedAnswerMaxSecs, static_cast<qint64>( config.validityMaxSecs ) * 1000 );
+  m_answerBudget.setLimits( config.answersPerSource, static_cast<qint64>( config.answerSourceWindowSecs ) * 1000, config.answerSourcesMax );
   m_verifiesLeftThisTick = std::min( m_verifiesLeftThisTick, m_config.maxNewPeerVerifiesPerTick );
   service();
 }
@@ -173,13 +250,11 @@ void PresenceAnnouncer::setLocalAnnounce( const LocalAnnounce& local_announce )
 {
   if( local_announce == m_localAnnounce )
     return;
-  const bool sight_changed = local_announce.circles != m_localAnnounce.circles || local_announce.nodeClass != m_localAnnounce.nodeClass;
   m_localAnnounce = local_announce;
-  if( sight_changed )
-    m_memory.judgeSightAgain( CircleSight::Facts{ m_localAnnounce.circles, m_localAnnounce.nodeClass },
-                              [ this ]( int interface_index ) { return m_circleNetworkRule.countsOnInterface( interface_index ); } );
+  m_memory.judgeSightAgain( CircleSight::Facts{ m_localAnnounce.circles, m_localAnnounce.nodeClass },
+                            [ this ]( int interface_index ) { return m_circleNetworkRule.countsOnInterface( interface_index ); } );
   // Informs, asks nobody to dial: not "new here". Quiet while departed: the return announces it anyway.
-  if( m_isStarted && canSign() && m_schedule.isRunning() )
+  if( isAnnouncing() )
   {
     m_schedule.requestImmediate( false );
     service();
@@ -189,24 +264,27 @@ void PresenceAnnouncer::setLocalAnnounce( const LocalAnnounce& local_announce )
 void PresenceAnnouncer::setCircleNetworkRule( const CircleNetworkRule& rule )
 {
   m_circleNetworkRule = rule;
-  // A network that turned Private judges its pairs by circles from now on.
+  // A network that turned Private judges its ids by circles from now on.
   m_memory.judgeSightAgain( CircleSight::Facts{ m_localAnnounce.circles, m_localAnnounce.nodeClass },
                             [ this ]( int interface_index ) { return m_circleNetworkRule.countsOnInterface( interface_index ); } );
 }
 
 void PresenceAnnouncer::restart()
 {
-  if( !m_isStarted || !canSign() )
+  if( !m_isStarted )
     return;
   m_isDeparted = false;
-  m_departureDatagram.clear();
+  m_departureDatagrams.clear();
+  m_ids.renewAll(); // a wake-up or the network back: maybe another place, so new ids
+  m_lastAnnounces.clear();
+  noteOwnIds();
   m_schedule.start();
   service();
 }
 
 bool PresenceAnnouncer::requestAnnounce()
 {
-  if( !m_isStarted || !canSign() )
+  if( !m_isStarted )
     return false;
 
   // After a depart() the schedule is quiet: a request is a return.
@@ -223,18 +301,18 @@ bool PresenceAnnouncer::requestAnnounce()
 
 void PresenceAnnouncer::depart()
 {
-  if( !m_isStarted || !canSign() || !m_schedule.isRunning() )
+  if( !isAnnouncing() )
     return;
 
   m_isDeparted = true;
   m_schedule.stop();
   m_dueTimer.stop();
   m_pendingAnswers.clear();
-  m_departureDatagram = buildBye();
-  if( m_departureDatagram.isEmpty() )
+  m_departureDatagrams = buildByes();
+  if( m_departureDatagrams.isEmpty() )
     return;
 
-  emit datagramReady( m_departureDatagram, QByteArray() );
+  emit datagramReady( m_departureDatagrams );
   if( mp_networkStats != Q_NULLPTR )
     mp_networkStats->noteByeSent();
   if( m_config.byeRepeatMsecs > 0 )
@@ -247,15 +325,17 @@ void PresenceAnnouncer::onTickEvent()
     return;
 
   m_verifiesLeftThisTick = m_config.maxNewPeerVerifiesPerTick;
-  m_otherKeyVerifiesLeftThisTick = c_otherKeyVerifiesPerTick;
   const qint64 now_msecs = m_clock();
   m_memory.prune( now_msecs );
   m_heardPeers = m_memory.heardPeers( now_msecs );
+  // An id of ours stays worth dropping while an echo of it may still arrive: as long as the longest claim.
+  const qint64 forget_msecs = static_cast<qint64>( m_config.validityMaxSecs ) * 1000;
+  m_ownIds.removeIf( [ now_msecs, forget_msecs ]( const auto& item ) { return item.value() != 0 && now_msecs - item.value() > forget_msecs; } );
   service();
 }
 
-void PresenceAnnouncer::onDatagramReceived( const QByteArray& datagram, const QHostAddress& sender_address, quint16 sender_port, int interface_index,
-                                            const QHostAddress& destination_address )
+void PresenceAnnouncer::onDatagramReceived( const QByteArray& datagram, const QHostAddress& sender_address, quint16 sender_port, quint16 arrival_port,
+                                            int interface_index, const QHostAddress& destination_address )
 {
   if( !m_isStarted || m_isDeparted )
     return;
@@ -280,7 +360,7 @@ void PresenceAnnouncer::onDatagramReceived( const QByteArray& datagram, const QH
   switch( kind )
   {
   case DiscoveryDatagramKind::Announce:
-    onAnnounceReceived( payload, sender_address, sender_port, interface_index, destination_address );
+    onAnnounceReceived( payload, sender_address, sender_port, arrival_port, interface_index, destination_address );
     break;
   case DiscoveryDatagramKind::Bye:
     onByeReceived( payload );
@@ -329,24 +409,21 @@ bool PresenceAnnouncer::isOfOtherPassword( const QByteArray& datagram, Discovery
   return false;
 }
 
-bool PresenceAnnouncer::canSign() const noexcept
-{
-  return mp_signingIdentity != nullptr && mp_signingIdentity->isValid() && m_counter.has_value() && m_e2ePublicKey.size() > 0;
-}
-
 void PresenceAnnouncer::service()
 {
   if( !m_isStarted )
     return;
 
   const qint64 now_msecs = m_clock();
-  if( canSign() )
+  if( m_ids.rotateDue() )
   {
-    while( const std::optional<SmartAnnounceSchedule::Due> due = m_schedule.takeDue( m_heardPeers ) )
-      sendAnnounce( *due );
-    if( mp_networkStats != Q_NULLPTR )
-      mp_networkStats->noteAnnounceSchedule( m_schedule.periodMsecs(), m_heardPeers );
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "rotates an anonymous id at the end of its period";
+    noteOwnIds();
   }
+  while( const std::optional<SmartAnnounceSchedule::Due> due = m_schedule.takeDue( m_heardPeers ) )
+    sendAnnounce( *due );
+  if( mp_networkStats != Q_NULLPTR )
+    mp_networkStats->noteAnnounceSchedule( m_schedule.periodMsecs(), m_heardPeers );
 
   // The due answers leave the list first and are sent after the loop: no emit while it is being walked.
   QList<PendingAnswer> due_answers;
@@ -362,91 +439,117 @@ void PresenceAnnouncer::service()
     due_answers.append( *it );
     it = m_pendingAnswers.erase( it );
   }
-  if( !m_lastAnnounceDatagram.isEmpty() )
+  for( const PendingAnswer& answer : std::as_const( due_answers ) )
   {
-    for( const PendingAnswer& answer : std::as_const( due_answers ) )
-    {
-      emit unicastReady( lastAnnounceDatagram( answer.withCircles ), answer.address, answer.port );
-      if( mp_networkStats != Q_NULLPTR )
-        mp_networkStats->noteBootstrapAnswerSent();
-    }
+    const QByteArray datagram = answerDatagram( answer );
+    if( datagram.isEmpty() )
+      continue;
+    emit unicastReady( datagram, answer.address, answer.port );
+    if( mp_networkStats != Q_NULLPTR )
+      mp_networkStats->noteBootstrapAnswerSent();
   }
 
-  // One timer for both: whichever is due first.
+  // One timer for all three: whichever is due first.
   qint64 wait_msecs = m_schedule.msecsUntilDue();
   if( next_answer_msecs >= 0 )
     wait_msecs = wait_msecs < 0 ? next_answer_msecs : std::min( wait_msecs, next_answer_msecs );
+  if( const qint64 rotation_msecs = m_ids.msecsUntilNextRotation(); rotation_msecs >= 0 && isAnnouncing() )
+    wait_msecs = wait_msecs < 0 ? rotation_msecs : std::min( wait_msecs, rotation_msecs );
   if( wait_msecs < 0 )
     m_dueTimer.stop();
   else
     m_dueTimer.start( static_cast<int>( std::min<qint64>( wait_msecs, std::numeric_limits<int>::max() ) ) );
 }
 
+QByteArray PresenceAnnouncer::answerDatagram( const PendingAnswer& answer ) const
+{
+  const QByteArray on_interface = m_lastAnnounces.value( answer.interfaceIndex );
+  if( !on_interface.isEmpty() )
+    return on_interface;
+  return lastAnnounceDatagram( m_circleNetworkRule.countsOnInterface( answer.interfaceIndex ) );
+}
+
+QByteArray PresenceAnnouncer::framedAnnounce( const QString& scope, AnnouncePayload& announce, bool with_tokens )
+{
+  AnnounceId* id = m_ids.current( scope );
+  if( id == nullptr || !id->isValid() )
+    return QByteArray();
+  announce.setCircleTokens( with_tokens ? CircleToken::ofAll( m_localAnnounce.circles, id->id() ) : QList<QByteArray>() );
+  announce.setCounter( id->next() );
+  if( !announce.sign( id->signingIdentity() ) )
+  {
+    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "could not sign its Announce -- not sent";
+    return QByteArray();
+  }
+  const QByteArray datagram = NetworkDiscoveryProtocol::packDatagram( DiscoveryDatagramKind::Announce, announce.toByteArray(), m_key );
+  if( datagram.isEmpty() )
+    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "could not frame its Announce -- not sent";
+  return datagram;
+}
+
 void PresenceAnnouncer::sendAnnounce( const SmartAnnounceSchedule::Due& due )
 {
   AnnouncePayload announce;
-  announce.setUuid( m_localUuid );
   announce.setListenPort( m_listenPort );
-  announce.setDisplayName( m_localAnnounce.displayName );
-  announce.setE2EPublicKey( m_e2ePublicKey );
-  announce.setNodeClass( m_localAnnounce.nodeClass );
-  announce.setProfileVersion( m_localAnnounce.profileVersion );
-  announce.setAvatarVersion( m_localAnnounce.avatarVersion );
   announce.setValiditySecs( due.validitySecs );
   announce.setNewHere( due.newHere );
-  // **Two variants when we have circles**: without them for every network
-  // where circles do not count, with them for the Private ones and a VPN
-  // (CircleNetworkRule) -- circles organise offices, they are not for
-  // airports. **The one with circles takes the later counter**: a receiver
-  // on both networks drops whichever arrives second, and only the one
-  // without circles can be the loser.
-  const auto framed = [ this, &announce ]() -> QByteArray
+  announce.setRelay( m_localAnnounce.nodeClass == NodeClass::Relay );
+  const bool has_circles = !m_localAnnounce.circles.isEmpty();
+
+  // **One datagram per interface, under its own scope's id**: tokens only
+  // toward a network where circles count (CircleNetworkRule) -- circles
+  // organise offices, they are not for airports.
+  QHash<int, QByteArray> per_interface;
+  for( auto it = m_scopeOfInterface.cbegin(); it != m_scopeOfInterface.cend(); ++it )
   {
-    announce.setCounter( m_counter->next() );
-    if( !announce.sign( *mp_signingIdentity ) )
-    {
-      qCWarning( lcNetwork ) << qPrintable( objectName() ) << "could not sign its Announce -- not sent";
-      return QByteArray();
-    }
-    const QByteArray datagram = NetworkDiscoveryProtocol::packDatagram( DiscoveryDatagramKind::Announce, announce.toByteArray(), m_key );
-    if( datagram.isEmpty() )
-      qCWarning( lcNetwork ) << qPrintable( objectName() ) << "could not frame its Announce -- not sent";
-    return datagram;
-  };
-  const QByteArray datagram = framed();
-  if( datagram.isEmpty() )
-    return;
-  QByteArray with_circles;
-  if( !m_localAnnounce.circles.isEmpty() )
-  {
-    announce.setCircles( m_localAnnounce.circles );
-    with_circles = framed();
-    if( with_circles.isEmpty() )
-      return;
+    const QByteArray datagram = framedAnnounce( it.value(), announce, has_circles && m_circleNetworkRule.countsOnInterface( it.key() ) );
+    if( !datagram.isEmpty() )
+      per_interface.insert( it.key(), datagram );
   }
 
-  m_lastAnnounceDatagram = datagram;
-  m_lastAnnounceWithCircles = with_circles;
-  emit datagramReady( datagram, with_circles );
+  // The unicast runs' two variants. **The one with tokens takes the later
+  // counter**: a receiver that gets both drops whichever arrives second, and
+  // only the one without can be the loser.
+  const QString unicast = SmartAnnounceIdSchedule::unicastScope();
+  const QByteArray unicast_datagram = framedAnnounce( unicast, announce, false );
+  const QByteArray unicast_with_circles = has_circles ? framedAnnounce( unicast, announce, true ) : QByteArray();
+  if( per_interface.isEmpty() && unicast_datagram.isEmpty() )
+    return;
+
+  m_lastAnnounces = per_interface;
+  m_lastUnicastAnnounce = unicast_datagram;
+  m_lastUnicastWithCircles = unicast_with_circles;
+  if( !per_interface.isEmpty() )
+    emit datagramReady( per_interface );
   if( mp_networkStats != Q_NULLPTR )
     mp_networkStats->noteAnnounceSent();
   if( due.newHere )
     emit newHereAnnounced();
 }
 
-QByteArray PresenceAnnouncer::buildBye()
+QHash<int, QByteArray> PresenceAnnouncer::buildByes()
 {
-  ByePayload bye( m_localUuid, m_counter->next() );
-  if( !bye.sign( *mp_signingIdentity ) )
+  QHash<int, QByteArray> byes;
+  for( auto it = m_scopeOfInterface.cbegin(); it != m_scopeOfInterface.cend(); ++it )
   {
-    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "could not sign its Bye -- not sent";
-    return {};
+    AnnounceId* id = m_ids.current( it.value() );
+    if( id == nullptr || !id->isValid() )
+      continue;
+    ByePayload bye( id->next() );
+    if( !bye.sign( id->signingIdentity() ) )
+    {
+      qCWarning( lcNetwork ) << qPrintable( objectName() ) << "could not sign its Bye -- not sent";
+      continue;
+    }
+    const QByteArray datagram = NetworkDiscoveryProtocol::packDatagram( DiscoveryDatagramKind::Bye, bye.toByteArray(), m_key );
+    if( !datagram.isEmpty() )
+      byes.insert( it.key(), datagram );
   }
-  return NetworkDiscoveryProtocol::packDatagram( DiscoveryDatagramKind::Bye, bye.toByteArray(), m_key );
+  return byes;
 }
 
-void PresenceAnnouncer::onAnnounceReceived( const QByteArray& payload, const QHostAddress& sender_address, quint16 sender_port, int interface_index,
-                                            const QHostAddress& destination_address )
+void PresenceAnnouncer::onAnnounceReceived( const QByteArray& payload, const QHostAddress& sender_address, quint16 sender_port, quint16 arrival_port,
+                                            int interface_index, const QHostAddress& destination_address )
 {
   bool decoded = false;
   const AnnouncePayload announce = AnnouncePayload::fromByteArray( payload, &decoded );
@@ -457,32 +560,28 @@ void PresenceAnnouncer::onAnnounceReceived( const QByteArray& payload, const QHo
     return;
   }
 
-  if( announce.uuid() == m_localUuid )
-  {
-    onOwnUuidAnnounced( announce, sender_address );
-    return;
-  }
+  const QByteArray& id = announce.id();
+  if( m_ownIds.contains( id ) )
+    return; // ours, looped back or echoed through another interface
 
-  const QByteArray& signing_key = announce.signingPublicKey();
-  if( m_memory.isStale( announce.uuid(), signing_key, announce.counter() ) )
+  if( m_memory.isStale( id, announce.counter() ) )
   {
     if( mp_networkStats != Q_NULLPTR )
       mp_networkStats->noteAnnounceStale();
     return;
   }
 
-  // **A known pair is always verified**: a budget or a "failed once this
-  // tick" mark on it would let one forged datagram per tick, carrying the
-  // victim's public uuid and key, shadow the victim's real renewals.
-  const bool known_pair = m_memory.isKnown( announce.uuid(), signing_key );
-  if( !known_pair && !spendVerify() )
+  // **A known id is always verified**: a budget or a "failed once this
+  // tick" mark on it would let one replayed datagram per tick shadow the
+  // id's real renewals.
+  if( !m_memory.isKnown( id ) && !spendVerify() )
   {
     if( mp_networkStats != Q_NULLPTR )
       mp_networkStats->noteAnnounceRejected();
     return;
   }
 
-  if( !announce.verifySelf() )
+  if( !announce.verify() )
   {
     qCDebug( lcNetwork ) << qPrintable( objectName() ) << "drops an Announce whose signature does not verify, from" << qPrintable( sender_address.toString() );
     if( mp_networkStats != Q_NULLPTR )
@@ -491,32 +590,31 @@ void PresenceAnnouncer::onAnnounceReceived( const QByteArray& payload, const QHo
   }
 
   const qint64 now_msecs = m_clock();
-  const DiscoveryPeerMemory::Heard heard = m_memory.noteAnnounce( announce.uuid(), signing_key, announce.counter(), interface_index, announce.validitySecs(),
-                                                                  now_msecs, m_config.validityMinSecs, m_config.validityMaxSecs );
+  const DiscoveryPeerMemory::Heard heard = m_memory.noteAnnounce( id, announce.counter(), interface_index, announce.validitySecs(), now_msecs,
+                                                                  m_config.validityMinSecs, m_config.validityMaxSecs );
   if( mp_networkStats != Q_NULLPTR )
     mp_networkStats->noteAnnounceHeard();
 
   // Heard where circles do not count: in sight whatever either side's circles, and answered without ours.
-  const CircleSight::Facts declared{ announce.circles(), announce.nodeClass() };
   const bool circles_count = m_circleNetworkRule.countsOnInterface( interface_index );
-  const bool in_sight = !circles_count || CircleSight::inSight( CircleSight::Facts{ m_localAnnounce.circles, m_localAnnounce.nodeClass }, declared );
-  const bool came_into_sight = m_memory.noteSight( announce.uuid(), signing_key, declared, in_sight );
+  const CircleSight::Facts local{ m_localAnnounce.circles, m_localAnnounce.nodeClass };
+  const bool in_sight = !circles_count || CircleSight::inSight( local, CircleSight::heard( local.circles, announce.circleTokens(), id, announce.isRelay() ) );
+  const bool came_into_sight = m_memory.noteSight( id, announce.circleTokens(), announce.isRelay(), in_sight );
 
-  m_unreachedAnswer.noteHeard( announce.uuid(), NetworkAddress( sender_address, announce.listenPort() ), announce.isNewHere(), now_msecs );
+  m_unreachedAnswer.noteHeard( id, NetworkAddress( sender_address, announce.listenPort() ), announce.isNewHere(), now_msecs );
   const bool answers_newcomer = SmartAnnounceSchedule::answersNewcomer( announce.isNewHere(), heard );
-  // A renewal of a pair our dial never reached: answered too, at most once
+  // A renewal of an id our dial never reached: answered too, at most once
   // an interval, so a side whose firewall drops every dial in still hears us.
-  const bool answers_unreached = !answers_newcomer && in_sight && m_unreachedAnswer.answersNow( announce.uuid(), now_msecs );
-  if( in_sight && ( answers_newcomer || answers_unreached ) && canSign() && m_schedule.isRunning() )
+  const bool answers_unreached = !answers_newcomer && in_sight && m_unreachedAnswer.answersNow( id, now_msecs );
+  if( in_sight && ( answers_newcomer || answers_unreached ) && isAnnouncing() && admitsAnswer( id, sender_address, sender_port, arrival_port, now_msecs ) )
   {
-    cancelAnswer( announce.uuid(), signing_key ); // one per pair: a newer start replaces it
+    cancelAnswer( id ); // one per id: a newer start replaces it
     PendingAnswer answer;
-    answer.uuid = announce.uuid();
-    answer.signingKey = signing_key;
+    answer.id = id;
     answer.address = sender_address;
     answer.port = sender_port;
     answer.dueAtMsecs = now_msecs + m_schedule.bootstrapDelayMsecs( answers_newcomer ? m_heardPeers : m_unreachedAnswer.unreachedCount() );
-    answer.withCircles = circles_count;
+    answer.interfaceIndex = interface_index;
     m_pendingAnswers.append( answer );
     if( answers_unreached )
     {
@@ -543,7 +641,7 @@ void PresenceAnnouncer::onAnnounceReceived( const QByteArray& payload, const QHo
   emit announceAccepted( accepted );
 
   if( in_sight && ( dials || came_into_sight ) )
-    emit peerAnnounced( accepted.address, destination_address, announce.uuid() );
+    emit peerAnnounced( accepted.address, destination_address, m_bindings.value( id ) );
 }
 
 void PresenceAnnouncer::onByeReceived( const QByteArray& payload )
@@ -557,78 +655,67 @@ void PresenceAnnouncer::onByeReceived( const QByteArray& payload )
     return;
   }
 
-  if( bye.uuid() == m_localUuid )
+  if( m_ownIds.contains( bye.id() ) )
     return;
 
-  // Only a key whose last counter is below the Bye's: a repeat, a replay,
-  // or a uuid never heard costs no verify at all.
-  const QList<QByteArray> candidate_keys = m_memory.byeCandidateKeys( bye.uuid(), bye.counter() );
-  if( candidate_keys.isEmpty() )
+  // An id never heard, a repeat or a replay costs no verify at all: there is nothing to withdraw.
+  if( !m_memory.isKnown( bye.id() ) || m_memory.isStale( bye.id(), bye.counter() ) )
   {
     if( mp_networkStats != Q_NULLPTR )
       mp_networkStats->noteAnnounceStale();
     return;
   }
 
-  for( const QByteArray& signing_key : candidate_keys )
-  {
-    if( !spendVerify() )
-      break;
-    if( !bye.verify( signing_key ) )
-      continue;
-
-    m_memory.noteBye( bye.uuid(), signing_key, bye.counter() );
-    cancelAnswer( bye.uuid(), signing_key );
-    m_unreachedAnswer.forget( bye.uuid() );
-    if( mp_networkStats != Q_NULLPTR )
-      mp_networkStats->noteByeHeard();
-    emit byeAccepted( bye.uuid(), bye.counter(), signing_key );
-    return;
-  }
-
-  if( mp_networkStats != Q_NULLPTR )
-    mp_networkStats->noteAnnounceRejected();
-}
-
-void PresenceAnnouncer::onOwnUuidAnnounced( const AnnouncePayload& announce, const QHostAddress& sender_address )
-{
-  // Cheapest first, and the signature last: what passes is signed by our own
-  // key with a counter we never sent, so a copy of this installation sent it.
-  if( mp_signingIdentity == nullptr || !m_counter.has_value() )
-    return;
-  if( announce.signingPublicKey() != mp_signingIdentity->publicKey() )
-  {
-    // Our uuid under another key: anyone can sign with a key of their own, so it only keeps alive what a link told --
-    // checked only while that is shown, from its own budget, never the newcomers'.
-    if( !m_identityInUseShown || m_otherKeyVerifiesLeftThisTick <= 0 )
-      return;
-    --m_otherKeyVerifiesLeftThisTick;
-    if( announce.verifySelf() )
-      emit ownIdentityAnnounced( true, announce.validitySecs() );
-    return;
-  }
-  // **This run's floor, not only what we sent**: before our first Announce
-  // (a start waiting for its keys) last() is 0, and an Announce of ours from
-  // an earlier run, replayed, would pass; the high half of this run is above
-  // every counter an earlier run signed, and below a copy's started later.
-  const quint64 ours = std::max( m_counter->last(), static_cast<quint64>( m_counter->high() ) << 32 );
-  if( announce.counter() <= ours )
-    return; // ours looped back or echoed, a replay of ours from this run or an earlier one, or a copy started before us: that one dials us
-  if( !spendVerify() || !announce.verifySelf() )
+  if( !bye.verify() )
   {
     if( mp_networkStats != Q_NULLPTR )
       mp_networkStats->noteAnnounceRejected();
     return;
   }
-  emit ownIdentityAnnounced( false, announce.validitySecs() );
-  emit ownUuidHeard( NetworkAddress( sender_address, announce.listenPort() ) );
+
+  m_memory.noteBye( bye.id(), bye.counter() );
+  cancelAnswer( bye.id() );
+  m_unreachedAnswer.forget( bye.id() );
+  if( mp_networkStats != Q_NULLPTR )
+    mp_networkStats->noteByeHeard();
+  emit byeAccepted( bye.id(), bye.counter() );
 }
 
-void PresenceAnnouncer::setIdentityInUseShown( bool shown ) noexcept
+bool PresenceAnnouncer::admitsAnswer( const QByteArray& id, const QHostAddress& address, quint16 port, quint16 arrival_port, qint64 now_msecs )
 {
-  m_identityInUseShown = shown;
-  if( shown )
-    m_otherKeyVerifiesLeftThisTick = c_otherKeyVerifiesPerTick; // the first one at once, not at the next tick
+  // A datagram's source is whatever its sender writes, and answering it aims our datagram there.
+  if( m_answerAdmission && !m_answerAdmission( address, port, arrival_port ) )
+  {
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "does not answer" << qPrintable( NetworkAddress( address, port ).toString() )
+                         << "-- not on our networks at the port it came in on, nor a host to contact";
+    return false;
+  }
+  // **The answer is our Announce, whichever id asked**: one already waiting for that endpoint (another id's,
+  // the same id's own start's) answers this one too.
+  if( std::ranges::any_of( m_pendingAnswers, [ & ]( const PendingAnswer& waiting )
+  {
+    return waiting.address == address && waiting.port == port && waiting.id != id;
+  } ) )
+    return false;
+  const bool replaces_own = std::ranges::any_of( m_pendingAnswers, [ & ]( const PendingAnswer& waiting )
+  {
+    return waiting.id == id;
+  } );
+  if( replaces_own )
+    return true; // its budget was counted when it was first decided
+  if( m_pendingAnswers.size() >= m_config.answersPendingMax )
+  {
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "does not answer" << qPrintable( address.toString() ) << "--" << m_pendingAnswers.size()
+                         << "answers already waiting";
+    return false;
+  }
+  if( !m_answerBudget.takes( address, now_msecs ) )
+  {
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "does not answer" << qPrintable( address.toString() ) << "-- its"
+                         << m_config.answersPerSource << "answers of the window already given";
+    return false;
+  }
+  return true;
 }
 
 bool PresenceAnnouncer::spendVerify() noexcept
@@ -639,7 +726,7 @@ bool PresenceAnnouncer::spendVerify() noexcept
   return true;
 }
 
-void PresenceAnnouncer::cancelAnswer( const QUuid& uuid, const QByteArray& signing_key )
+void PresenceAnnouncer::cancelAnswer( const QByteArray& id )
 {
-  m_pendingAnswers.removeIf( [ &uuid, &signing_key ]( const PendingAnswer& answer ) { return answer.uuid == uuid && answer.signingKey == signing_key; } );
+  m_pendingAnswers.removeIf( [ &id ]( const PendingAnswer& answer ) { return answer.id == id; } );
 }

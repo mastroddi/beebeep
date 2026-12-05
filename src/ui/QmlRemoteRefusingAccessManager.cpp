@@ -36,6 +36,10 @@ int QmlRemoteRefusingAccessManager::refusedCount() noexcept
 
 QNetworkReply* QmlRemoteRefusingAccessManager::createRequest( Operation operation, const QNetworkRequest& request, QIODevice* outgoing_data )
 {
+  // A data: URL carries its bytes in itself: nothing leaves the process, and the base class decodes it.
+  if( request.url().scheme() == QLatin1String( "data" ) )
+    return QNetworkAccessManager::createRequest( operation, request, outgoing_data );
+
   ++s_refusedCount;
   qCWarning( lcUi ) << "QML network access refused:" << qPrintable( request.url().toDisplayString( QUrl::RemoveUserInfo | QUrl::RemoveQuery ) );
   return QNetworkAccessManager::createRequest( operation, QNetworkRequest( QUrl( QStringLiteral( "about:blank" ) ) ), outgoing_data );

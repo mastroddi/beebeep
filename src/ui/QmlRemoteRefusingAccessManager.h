@@ -31,7 +31,7 @@
 
 /**
  * @class QmlRemoteRefusingAccessManager
- * @brief The QML engine's network access: every request is refused, logged at warning, counted.
+ * @brief The QML engine's network access: every request but a data: URL is refused, logged at warning, counted.
  *
  * Nothing of BeeBEEP's QML loads anything from a network: its images come
  * from qrc, our image providers or local files, which never reach a network
@@ -39,6 +39,11 @@
  * names a remote image -- a peer learning when and from where its name was
  * looked at. Refused by turning it into one for "about:blank", which no
  * scheme handler answers.
+ *
+ * **Deliberately lets a data: URL through**: its bytes are in the URL
+ * itself, so nothing is fetched and nobody learns anything -- and the QML
+ * engine sends some of them here (a model's thumbnail given as a data:
+ * URL), where a refusal left the image blank.
  *
  * **Deliberately not the defence**: a Text's inline image with a
  * file://host or //host source is opened as a local file, and no Qt hook

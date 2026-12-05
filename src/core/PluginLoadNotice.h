@@ -57,6 +57,7 @@ struct PluginLoadNotice
     Shadowed = 7,           /**< A second copy of an id already loaded from an earlier root or form, skipped with a warning: never a notice to the user, only listed (PluginHost::skippedPlugins(), list_plugins). */
     SdkTooNew = 8,          /**< A mini-app bundle written for a newer command set than this BeeBEEP offers a page (MiniAppManifest::c_supportedSdk): refused with "update BeeBEEP", never run half-way. */
     ReservedId = 9,         /**< An id under BeeBEEP's own prefix (PluginId::c_reservedPrefix) without BeeBEEP's signature: refused even where [Plugins] AllowUnsigned lets other unsigned plugins in. */
+    NotOurs = 10,           /**< A data folder's plugin whose folder, a file in it or a folder above it is not this user's alone (PrivateFolder::isTreeOnlyOurs()): another account of the computer could have written it. */
     NumReasons              /**< Sentinel one past the last real reason -- range check only. */
   };
 

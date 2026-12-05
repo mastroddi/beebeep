@@ -35,12 +35,14 @@
 #include "LegacyFileTransferRecord.h"
 
 #include <QHash>
+#include <QSet>
 #include <QHostAddress>
 #include <QList>
 #include <QPointer>
 #include <QTcpServer>
 #include <QUuid>
 
+#include <functional>
 #include <optional>
 
 class LegacyDatabase;
@@ -192,6 +194,14 @@ public:
   bool startDownload( const QUuid& message_id, const QUuid& peer_uuid, qint64 requested_offset );
 
   /**
+   * @brief Whether the peer is a pre-native BeeBEEP 6 met as a 5.x (LegacyCodec::isPreNativeNewGeneration()), said by
+   * its chat connection once its HELLO is accepted: a download dialed to it then announces the 5.x protocol it admits.
+   *
+   * **Deliberately in memory only**: no download starts without the peer's chat connection, which says it again.
+   */
+  void setPeerPreNative( const QUuid& peer_uuid, bool pre_native );
+
+  /**
    * @brief Answers transferReceivedInMemory(): kept, the last chunk is confirmed and the transfer completes (transferCompleted(), no path); not kept, it fails.
    *
    * Nothing happens when the download is no longer running (dropped
@@ -223,6 +233,21 @@ public:
   void onTickEvent();
 
   [[nodiscard]] int activeTransfers() const noexcept { return m_peers.size(); }
+
+  /**
+   * @brief Asked for each connection to the file port before a peer is made for it: an empty answer admits it, any other
+   *        says why it is closed at once.
+   *
+   * The owner gives the same door as the main port's: the block list, the administrator's list and the handshake
+   * caps, counted together with pendingFrom() and pendingCount(). None set admits every connection.
+   */
+  using Admission = std::function<QString( const QHostAddress& host, quint16 port )>;
+  void setAdmission( Admission admission ) { m_admission = std::move( admission ); }
+
+  /** @brief Connections to the file port from host whose upload request is not taken yet: what a handshake cap counts. */
+  [[nodiscard]] qsizetype pendingFrom( const QHostAddress& host ) const;
+  /** @brief The same, from every host together. A transfer under way counts in neither. */
+  [[nodiscard]] qsizetype pendingCount() const;
   [[nodiscard]] int recordCount() const noexcept { return m_records.size(); }
 
 signals:
@@ -273,6 +298,9 @@ private:
   LegacyDatabase* mp_database{ nullptr };
   QHash<QString, LegacyFileTransferRecord> m_records;
   QList<LegacyFileTransferPeer*> m_peers;
+  QSet<QUuid> m_preNativePeers; ///< setPeerPreNative(): the peers a download dials as a 5.x.
+  QHash<LegacyFileTransferPeer*, QHostAddress> m_inboundHosts; ///< The peers made by incomingConnection(), by the normalized address they came from.
+  Admission m_admission;
   QHash<QString, QPointer<LegacyFileTransferPeer>> m_peersAwaitingBytes; ///< By keyFor() of the Send record: granted when grantUploadBytes() answers.
   quint64 m_nextFileId{ 0 };
 };

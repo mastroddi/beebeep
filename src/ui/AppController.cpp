@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "AppController.h"
+#include "ShownPresence.h"
 #include "SmartPasswordProtection.h"
 #include "AvatarImagePreparer.h"
 #include "BirthDateRules.h"
@@ -146,6 +147,8 @@ AppController::AppController( CoreClient& client, const QLocale& language_locale
   connect( &m_client, &CoreClient::preferIPv6Changed, this, &AppController::preferIPv6Changed );
   connect( &m_client, &CoreClient::minimumPasswordProtectionChanged, this, &AppController::networkPasswordSettingsChanged );
   connect( &m_client, &CoreClient::shareModesChanged, this, &AppController::shareModesChanged );
+  connect( &m_client, &CoreClient::ownPresenceStatusChanged, this, &AppController::ownPresenceChanged );
+  connect( &m_client, &CoreClient::awayAfterMinutesChanged, this, &AppController::awayAfterMinutesChanged );
   connect( &m_client, &CoreClient::inactiveUserDaysChanged, this, &AppController::inactiveUserDaysChanged );
   connect( &m_client, &CoreClient::groupMemberDaysChanged, this, &AppController::groupMemberDaysChanged );
   // One notice per sweep, never one per person: hidden or erased, they left the lists.
@@ -680,6 +683,11 @@ bool AppController::autoAcceptKeyChanges() const
   return m_client.state().app().autoAcceptsE2EKeyChanges();
 }
 
+bool AppController::isAutoAcceptKeyChangesLocked() const
+{
+  return m_client.state().app().isAutoAcceptKeyChangesLocked();
+}
+
 bool AppController::dropGroupInvitationsFromNonContacts() const
 {
   return m_client.state().app().dropsGroupInvitationsFromNonContacts();
@@ -728,6 +736,54 @@ int AppController::defaultAutoAcceptMaxSizeMiB() noexcept
 bool AppController::profileShareContactsOnly() const
 {
   return m_client.state().settings().isProfileShareContactsOnly();
+}
+
+bool AppController::statusSharedWithContacts() const
+{
+  return m_client.state().settings().isStatusSharedWithContacts();
+}
+
+QString AppController::ownPresence() const
+{
+  return ShownPresence::keyOf( m_client.state().settings().ownPresenceStatus() );
+}
+
+QDateTime AppController::ownBusyEndsAt() const
+{
+  const QDateTime& end = m_client.state().settings().ownBusyEndsAtUtc();
+  return end.isValid() ? end.toLocalTime() : QDateTime();
+}
+
+QList<int> AppController::busyHoursChoices()
+{
+  return { 1, 2, 4, 8 };
+}
+
+int AppController::awayAfterMinutes() const
+{
+  return m_client.state().settings().awayAfterMinutes();
+}
+
+QList<int> AppController::awayAfterMinutesChoices() const
+{
+  QList<int> choices = { 5, 10, 15, 30 };
+  const int current = awayAfterMinutes();
+  if( current > 0 && !choices.contains( current ) )
+  {
+    choices.append( current );
+    std::ranges::sort( choices );
+  }
+  choices.prepend( 0 );
+  return choices;
+}
+
+bool AppController::awayByItself()
+{
+#if defined( Q_OS_ANDROID ) || defined( Q_OS_IOS )
+  return false;
+#else
+  return true;
+#endif
 }
 
 QStringList AppController::contactsOnlyProfileFields()
@@ -895,6 +951,11 @@ int AppController::networkStartProblemPort() const
 QString AppController::dataFolder() const
 {
   return QDir::toNativeSeparators( m_client.state().app().dataFolderChecked() );
+}
+
+bool AppController::isLowDiskOwnMessagesLost() const
+{
+  return m_client.state().app().isLowDiskOwnMessagesLost();
 }
 
 bool AppController::isLowDiskSpace() const
@@ -1454,6 +1515,36 @@ void AppController::updateShareMode( bool contacts_only )
   // Without settings (a bare Core) nothing is kept. shareModesChanged()
   // follows Core's own signal, which a console change raises too.
   m_client.setProfileShareContactsOnly( contacts_only );
+}
+
+void AppController::updateStatusShare( bool contacts )
+{
+  m_client.setStatusSharedWithContacts( contacts );
+}
+
+void AppController::setBusyForHours( int hours )
+{
+  if( !busyHoursChoices().contains( hours ) )
+  {
+    qCWarning( lcUi ) << qPrintable( objectName() ) << "refuses a Busy of" << hours << "hours -- not one the menu offers";
+    return;
+  }
+  m_client.setOwnPresence( PresenceStatus::Busy, static_cast<qint64>( hours ) * 3600 );
+}
+
+void AppController::setAvailable()
+{
+  m_client.setOwnPresence( PresenceStatus::Available, 0 );
+}
+
+void AppController::updateAwayAfterMinutes( int minutes )
+{
+  if( !awayAfterMinutesChoices().contains( minutes ) )
+  {
+    qCWarning( lcUi ) << qPrintable( objectName() ) << "refusing" << minutes << "minutes before Away: not a choice of its page";
+    return;
+  }
+  m_client.setAwayAfterMinutes( minutes );
 }
 
 void AppController::updateAvatar( const QByteArray& png_bytes )

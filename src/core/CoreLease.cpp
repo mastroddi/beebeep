@@ -26,7 +26,8 @@
 // the links, and their expiry.
 
 #include "Core.h"
-#include "Ed25519Utils.h"
+#include "AnnounceBindingPayload.h"
+#include "SmartAnnounceIdSchedule.h"
 #include "Log.h"
 #include "LogText.h"
 #include "UserPreferencesPayload.h"
@@ -49,61 +50,33 @@ constexpr quint8 c_announcedAvatar = 0x02;
 void Core::onAnnounceHeard( const HeardAnnounce& heard )
 {
   const AnnouncePayload& announce = heard.announce;
-  const User user = m_userManager.findUserByUuid( announce.uuid() );
+  const qint64 now_msecs = m_monotonicClock.elapsed();
+  keepIdentityInUseHeardFrom( heard, now_msecs );
+
+  // **Whose it is, only a link can say**: an Announce names nobody. An id no
+  // link bound earned its dial on the network thread and nothing more here;
+  // it is kept a claim's time, so a link that binds it soon has it at once.
+  const QUuid uuid = m_announceBindings.uuidOf( announce.id() );
+  if( uuid.isNull() )
+  {
+    if( m_unboundAnnounces.contains( announce.id() ) || m_unboundAnnounces.size() < c_unboundAnnouncesMax )
+      m_unboundAnnounces.insert( announce.id(), UnboundAnnounce{ heard, ReachabilityLeaseTable::broadcastExpiryMsecs( heard, m_announceConfig, now_msecs ) } );
+    return;
+  }
+  m_unboundAnnounces.remove( announce.id() );
+  onBoundAnnounceHeard( uuid, heard, now_msecs );
+}
+
+void Core::onBoundAnnounceHeard( const QUuid& uuid, const HeardAnnounce& heard, qint64 now_msecs )
+{
+  const AnnouncePayload& announce = heard.announce;
+  const User user = m_userManager.findUserByUuid( uuid );
   if( user.isValid() && user.isLocal() )
     return;
 
-  // The pin first (key continuity): the network thread verified the signature
-  // under the key the Announce carries, which anyone can make for any uuid.
-  // Only an Announce whose keys are one identity's (the E2E key the signing
-  // key's conversion) and the pinned ones is this user's.
-  const QByteArray& pinned_e2e_key = user.e2ePublicKey();
-  const QByteArray& pinned_signing_key = user.signingPublicKey();
-  // Two causes, said apart: a pair that is no identity's (an older build's
-  // keys, a forgery) is not a pin overridden, and a log that says "pinned"
-  // for a user never seen sends the reader after a pin that does not exist.
-  if( !Ed25519Utils::isIdentityPair( announce.e2ePublicKey(), announce.signingPublicKey() ) )
-  {
-    m_networkStats.noteAnnounceKeyMismatch();
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "discards an Announce of" << qPrintable( announce.uuid().toString( QUuid::WithoutBraces ) )
-                       << "from" << qPrintable( heard.address.toString() ) << "whose two keys are not one identity's -- an older build's, or forged";
-    return;
-  }
-  if( ( !pinned_e2e_key.isEmpty() && pinned_e2e_key != announce.e2ePublicKey() )
-      || ( !pinned_signing_key.isEmpty() && pinned_signing_key != announce.signingPublicKey() ) )
-  {
-    m_networkStats.noteAnnounceKeyMismatch();
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "discards an Announce of" << qPrintable( announce.uuid().toString( QUuid::WithoutBraces ) )
-                       << "from" << qPrintable( heard.address.toString() ) << "carrying a key other than the pinned one";
-    return;
-  }
-
-  // The floor kept in the row, before sight: the network thread forgets a
-  // counter fifteen minutes after its last claim, and this side at a
-  // restart, so an Announce a pinned peer once sent would be fresh again --
-  // a false presence, or, from a time it was out of our sight, its links
-  // closed. Not while an authenticated link opened it (onPeerLinkUp()).
-  const bool keys_pinned = !pinned_e2e_key.isEmpty() && !pinned_signing_key.isEmpty();
-  if( keys_pinned && announce.counter() <= user.announceCounterFloor() && !m_announceFloorOpen.contains( announce.uuid() ) )
-  {
-    m_networkStats.noteAnnounceStale();
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "ignores an Announce of user id" << user.id() << "from" << qPrintable( heard.address.toString() )
-                       << "at or below the counter kept for it -- a replay";
-    return;
-  }
-  // A new start of the peer (its counter's high half moved), or the first
-  // Announce after the floor was opened, is kept: rare enough for a row
-  // write, and an Announce accepted is one a replay may not repeat.
-  const auto keep_floor = [ this, &user, &announce, keys_pinned ]()
-  {
-    if( keys_pinned && ( m_announceFloorOpen.contains( announce.uuid() ) || ( announce.counter() >> 32 ) != ( user.announceCounterFloor() >> 32 ) ) )
-      raiseAnnounceCounterFloor( announce.uuid(), announce.counter() );
-  };
-
   const bool is_known = user.isValid();
-  const qint64 now_msecs = m_monotonicClock.elapsed();
-  const CircleSight::Facts declared{ announce.circles(), announce.nodeClass() };
   const qint64 declared_until_msecs = ReachabilityLeaseTable::broadcastExpiryMsecs( heard, m_announceConfig, now_msecs );
+  const CirclesHeard::Heard declared{ announce.id(), announce.circleTokens(), announce.isRelay(), ++m_sightDeclarationsArrived };
   // **Circles count only where the rule says** (a Private network, a VPN):
   // heard anywhere else, neither side has circles -- in sight, and nothing
   // noted among the circles heard on this network.
@@ -111,33 +84,32 @@ void Core::onAnnounceHeard( const HeardAnnounce& heard )
 
   // Sight next: out of it, the two installations do not exist for each
   // other -- no claim, so nothing counts it, asks a route for it or shows
-  // it heard, and what its pair claimed ends as at its Bye. What it
-  // declared is still worth keeping: the circles on this network, and the
-  // dials asked for by anything but this Announce.
-  if( circles_count && !CircleSight::inSight( localSightFacts(), declared ) )
+  // it heard, and what its id claimed ends as at its Bye. What it
+  // declared is still worth keeping: the dials asked for by anything but
+  // this Announce.
+  if( circles_count && !declared.isInSightOf( localSightFacts() ) )
   {
-    const bool was_known_out_of_sight = isKnownOutOfSight( announce.uuid() );
+    const bool was_known_out_of_sight = isKnownOutOfSight( uuid );
     bool lease_gone = false;
-    if( m_leases.noteOutOfSight( announce, &lease_gone ) == ReachabilityLeaseTable::Noted::Stale )
+    if( m_leases.noteOutOfSight( uuid, announce.id(), announce.counter(), &lease_gone ) == ReachabilityLeaseTable::Noted::Stale )
     {
       m_networkStats.noteAnnounceStale();
       return;
     }
-    keep_floor();
-    m_circlesHeard.note( announce.uuid(), declared, announce.e2ePublicKey(), declared_until_msecs, ++m_sightDeclarationsArrived );
+    m_circlesHeard.note( uuid, declared, declared_until_msecs );
     m_networkStats.noteAnnounceOutOfSight();
     // A flip only when the verdict changed: it may have been out already.
-    const bool flipped_out = is_known && !was_known_out_of_sight && isKnownOutOfSight( announce.uuid() );
+    const bool flipped_out = is_known && !was_known_out_of_sight && isKnownOutOfSight( uuid );
     if( flipped_out )
       emit userSightChanged( user.id() );
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "hears" << qPrintable( announce.uuid().toString( QUuid::WithoutBraces ) )
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "hears" << qPrintable( uuid.toString( QUuid::WithoutBraces ) )
                        << "from" << qPrintable( heard.address.toString() ) << "out of sight of our circles -- no claim";
-    if( !isHeardFirstHand( announce.uuid() ) )
-      m_heardUnreached.forget( announce.uuid() );
+    if( !isHeardFirstHand( uuid ) )
+      m_heardUnreached.forget( uuid );
     if( is_known )
       refreshHeardInBroadcast( user );
     if( lease_gone )
-      noteLeasesGone( { announce.uuid() } );
+      noteLeasesGone( { uuid } );
     // Its links too, if it has any: it changed its circles, or we judged a
     // link of it before its Announce said this -- this word is the latest.
     if( is_known && ( isLinkedPeer( user.id() ) || m_pendingSight.isWaiting( user.id() ) ) )
@@ -148,56 +120,77 @@ void Core::onAnnounceHeard( const HeardAnnounce& heard )
     return;
   }
 
-  const QDateTime previous_profile_version = m_leases.announcedProfileVersion( announce.uuid() );
-  const QDateTime previous_avatar_version = m_leases.announcedAvatarVersion( announce.uuid() );
-  if( m_leases.noteAnnounce( heard, is_known, keys_pinned, m_announceConfig, now_msecs ) == ReachabilityLeaseTable::Noted::Stale )
+  if( m_leases.noteAnnounce( uuid, heard, is_known, m_announceConfig, now_msecs ) == ReachabilityLeaseTable::Noted::Stale )
   {
     m_networkStats.noteAnnounceStale();
     return;
   }
-  keep_floor();
   // In sight now: a flip only if it was out of sight -- most Announces repeat the last one.
   const bool was_out_of_sight = is_known && isUserKnownOutOfSight( user.id() );
   if( circles_count )
-    m_circlesHeard.note( announce.uuid(), declared, announce.e2ePublicKey(), declared_until_msecs, ++m_sightDeclarationsArrived );
+    m_circlesHeard.note( uuid, declared, declared_until_msecs );
   if( was_out_of_sight && !isUserKnownOutOfSight( user.id() ) )
     emit userSightChanged( user.id() );
-  // Its own start's attempt: SmartHeardUnreached's entry, reset by a new one.
-  m_heardUnreached.noteHeard( announce.uuid(), static_cast<quint32>( announce.counter() >> 32 ), now_msecs );
+  // A link of it waiting to be judged: this word admits it, as at its link-up (awaitSight()).
+  if( is_known && circles_count && m_pendingSight.isWaiting( user.id() ) )
+    admitPeer( user.id() );
+  // One attempt per id: a new id is a new start, a new network or a new period.
+  m_heardUnreached.noteHeard( uuid, static_cast<quint32>( qHash( announce.id() ) ), now_msecs );
   if( is_known )
+  {
     refreshHeardInBroadcast( user );
-  if( keys_pinned && m_peerLinks.hasLinks( user.id() ) )
-    requestAnnouncedChanges( user, announce, previous_profile_version, previous_avatar_version );
-  if( is_known )
     askLinkForTransfersPausedByItsLoss( user, heard.address );
+  }
 
-  // A colleague whose keys we pinned, heard first-hand --
-  // promoteToContactOnPrivateNetwork()'s own network test is what
-  // "first-hand" means (a source inside a joined private network). An
-  // unknown peer is promoted by the dial that follows. Only a peer not a
-  // Contact yet: re-tagging a Contact with the network it is heard on now
-  // is the connection's job -- every renewal of a peer on two private
-  // networks would otherwise rewrite its row. **Never on keys only
-  // introduced**: an admin's word is not our handshake, and the dial that
-  // follows promotes her.
+  // A colleague whose keys we pinned, heard first-hand -- its id bound by
+  // a link, so the Announce is its own as surely as one under its pinned
+  // key was. promoteToContactOnPrivateNetwork()'s own network test is what
+  // "first-hand" means (a source inside a joined private network). Only a
+  // peer not a Contact yet: re-tagging a Contact with the network it is
+  // heard on now is the connection's job -- every renewal of a peer on two
+  // private networks would otherwise rewrite its row. **Never on keys only
+  // introduced**: an admin's word is not our handshake.
+  const bool keys_pinned = is_known && !user.e2ePublicKey().isEmpty() && !user.signingPublicKey().isEmpty();
   if( keys_pinned && user.introducedBy().isNull() && user.relationship() != User::Contact )
     promoteToContactOnPrivateNetwork( user.id(), heard.address.hostAddress() );
 }
 
-void Core::requestAnnouncedChanges( const User& user, const AnnouncePayload& announce, const QDateTime& previous_profile_version,
-                                    const QDateTime& previous_avatar_version )
+void Core::noteAnnouncedChanges( const User& user, const QDateTime& previous_profile_version, const QDateTime& previous_avatar_version )
 {
   // Noted here, asked at least one whole tick later (askAnnouncedChanges()):
   // the peer's own push of the change (CoreUser's loops) left with this
-  // Announce and usually lands first -- asking at once would cost every
-  // linked peer one more request and answer per change.
-  const QDateTime& profile_version = announce.profileVersion();
-  if( profile_version.isValid() && profile_version != previous_profile_version && profile_version > user.profile().lastModified() )
+  // binding and usually lands first -- asking at once would cost every
+  // linked peer one more request and answer per change. **The link's first
+  // binding arrives after our connect-time requests**: what they asked
+  // already names the version we hold, and the answer brings the newer one,
+  // so it is not asked twice.
+  const bool profile_asked = m_profileAskedAtConnect.remove( user.id() );
+  const bool avatar_asked = m_avatarAskedAtConnect.remove( user.id() );
+  const QDateTime profile_version = m_announceBindings.profileVersion( user.privateUuid() );
+  if( !profile_asked && profile_version.isValid() && profile_version != previous_profile_version && profile_version > user.profile().lastModified() )
     m_announcedChangesNoted[ user.id() ] |= c_announcedProfile;
 
-  const QDateTime& avatar_version = announce.avatarVersion();
-  if( avatar_version.isValid() && avatar_version != previous_avatar_version && avatar_version > user.avatar().lastModified() )
+  const QDateTime avatar_version = m_announceBindings.avatarVersion( user.privateUuid() );
+  if( !avatar_asked && avatar_version.isValid() && avatar_version != previous_avatar_version && avatar_version > user.avatar().lastModified() )
     m_announcedChangesNoted[ user.id() ] |= c_announcedAvatar;
+}
+
+void Core::dropAnnouncedChangesAskedAtConnect( VNumber user_id )
+{
+  quint8 asked = 0;
+  if( m_profileAskedAtConnect.contains( user_id ) )
+    asked |= c_announcedProfile;
+  if( m_avatarAskedAtConnect.contains( user_id ) )
+    asked |= c_announcedAvatar;
+  for( QHash<VNumber, quint8>* generation : { &m_announcedChangesNoted, &m_announcedChangesDue } )
+  {
+    const auto it = generation->find( user_id );
+    if( it == generation->end() )
+      continue;
+    *it &= static_cast<quint8>( ~asked );
+    if( *it == 0 )
+      generation->erase( it );
+  }
 }
 
 void Core::askAnnouncedChanges()
@@ -213,14 +206,14 @@ void Core::askAnnouncedChanges()
 
     const auto still_newer = [ this, &user ]( quint8 kind )
     {
-      return kind == c_announcedProfile ? m_leases.announcedProfileVersion( user.privateUuid() ) > user.profile().lastModified()
-                                        : m_leases.announcedAvatarVersion( user.privateUuid() ) > user.avatar().lastModified();
+      return kind == c_announcedProfile ? m_announceBindings.profileVersion( user.privateUuid() ) > user.profile().lastModified()
+                                        : m_announceBindings.avatarVersion( user.privateUuid() ) > user.avatar().lastModified();
     };
     for( const quint8 kind : { c_announcedProfile, c_announcedAvatar } )
     {
       if( ( it.value() & kind ) == 0 || !still_newer( kind ) )
-        continue; // not announced, or the push already brought it
-      qCDebug( lcCore ) << qPrintable( objectName() ) << "user id" << user.id() << "announced a newer" << ( kind == c_announcedProfile ? "profile" : "avatar" ) << "-- asking for it";
+        continue; // not told, or the push already brought it
+      qCDebug( lcCore ) << qPrintable( objectName() ) << "user id" << user.id() << "told a newer" << ( kind == c_announcedProfile ? "profile" : "avatar" ) << "-- asking for it";
       m_networkStats.noteAnnouncedVersionRequest();
       if( kind == c_announcedProfile )
       {
@@ -233,38 +226,18 @@ void Core::askAnnouncedChanges()
   }
 }
 
-void Core::onByeHeard( const QUuid& uuid, quint64 counter, const QByteArray& signing_key )
+void Core::onByeHeard( const QByteArray& id, quint64 counter )
 {
+  m_unboundAnnounces.remove( id );
+  // Only a bound id is somebody's departure: an unbound one withdrew a claim nobody named.
+  const QUuid uuid = m_announceBindings.uuidOf( id );
+  if( uuid.isNull() )
+    return;
   const User user = m_userManager.findUserByUuid( uuid );
   if( user.isValid() && user.isLocal() )
     return;
 
-  // The network thread verified it under some key heard for that uuid;
-  // only the pinned one may withdraw the claims, or, with none pinned, the
-  // one whose conversion is the pinned E2E key -- the arithmetic proves
-  // it the owner's -- or, with nothing pinned, a key whose Announces we
-  // accepted.
-  const QByteArray& pinned_signing_key = user.signingPublicKey();
-  const QByteArray& pinned_e2e_key = user.e2ePublicKey();
-  const bool accepted = !pinned_signing_key.isEmpty() ? signing_key == pinned_signing_key
-                        : !pinned_e2e_key.isEmpty()   ? Ed25519Utils::isIdentityPair( pinned_e2e_key, signing_key )
-                                                      : m_leases.hasPair( uuid, signing_key );
-  if( !accepted )
-  {
-    m_networkStats.noteByeIgnoredOtherKey();
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "ignores a Bye of" << qPrintable( uuid.toString( QUuid::WithoutBraces ) ) << "signed by a key other than the pinned one";
-    return;
-  }
-
-  // A Bye at or below the floor kept is an old one replayed: the claims it would end are a live session's.
-  if( !pinned_signing_key.isEmpty() && counter <= user.announceCounterFloor() && !m_announceFloorOpen.contains( uuid ) )
-  {
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "ignores a Bye of user id" << user.id() << "at or below the counter kept for it -- a replay";
-    return;
-  }
-
-  const bool lease_gone = m_leases.noteBye( uuid, signing_key, counter );
-  raiseAnnounceCounterFloor( uuid, counter ); // nothing of that session can be replayed after it
+  const bool lease_gone = m_leases.noteBye( uuid, id, counter );
   const bool was_out_of_sight = user.isValid() && isUserKnownOutOfSight( user.id() );
   m_circlesHeard.forget( uuid ); // gone from this network: its circles with it
   if( user.isValid() && isUserKnownOutOfSight( user.id() ) != was_out_of_sight )
@@ -316,6 +289,11 @@ void Core::onDialFailedOnTheWire( const NetworkAddress& network_address, const Q
   }
 }
 
+void Core::onInboundLinkUp( const QHostAddress& peer_host, const QHostAddress& local_host )
+{
+  m_firewallWatcher.noteInboundLink( peer_host.toString(), local_host.toString(), static_cast<int>( m_networkClassifier.joinedNetworks().size() ) );
+}
+
 void Core::askAboutHeardUnreached( qint64 now_msecs )
 {
   if( m_heardUnreached.size() == 0 || m_networkReachableUsers.isEmpty() || hasOutstandingPeerListRequest( now_msecs ) )
@@ -329,26 +307,9 @@ void Core::askAboutHeardUnreached( qint64 now_msecs )
   // One a tick: the list it brings usually answers the other due ones too.
   const QUuid& uuid = due.first();
   const User user = m_userManager.findUserByUuid( uuid );
-  // The claim that counts, as isHeardFirstHand() says: the pinned key's
-  // when one is pinned, so a forged Announce of the same uuid from another
-  // interface cannot choose whom we ask.
   int subject_interface = 0;
-  if( user.isValid() && !user.signingPublicKey().isEmpty() )
-  {
-    if( const std::optional<LeaseClaim> claim = m_leases.broadcastClaimUnder( uuid, user.signingPublicKey() ); claim.has_value() )
-      subject_interface = claim->interfaceIndex;
-  }
-  else
-  {
-    for( const LeaseClaim& claim : m_leases.claims( uuid ) )
-    {
-      if( claim.source == LeaseClaim::Source::Broadcast )
-      {
-        subject_interface = claim.interfaceIndex;
-        break;
-      }
-    }
-  }
+  if( const std::optional<LeaseClaim> claim = m_leases.latestBroadcastClaim( uuid ); claim.has_value() )
+    subject_interface = claim->interfaceIndex;
 
   QList<SmartHeardUnreached::Target> targets;
   for( VNumber peer_id : std::as_const( m_networkReachableUsers ) )
@@ -381,18 +342,15 @@ void Core::askAboutHeardUnreached( qint64 now_msecs )
 QSet<int> Core::heardInterfacesOf( VNumber user_id ) const
 {
   const User user = m_userManager.findUser( user_id );
-  if( !user.isValid() || user.signingPublicKey().isEmpty() )
+  if( !user.isValid() )
     return {};
 
-  const std::optional<LeaseClaim> claim = m_leases.broadcastClaimUnder( user.privateUuid(), user.signingPublicKey() );
+  const std::optional<LeaseClaim> claim = m_leases.latestBroadcastClaim( user.privateUuid() );
   return claim.has_value() ? QSet<int>{ claim->interfaceIndex } : QSet<int>{};
 }
 
 bool Core::isHeardFirstHand( const QUuid& uuid ) const
 {
-  const User user = m_userManager.findUserByUuid( uuid );
-  if( user.isValid() && !user.signingPublicKey().isEmpty() )
-    return m_leases.hasBroadcastClaimUnder( uuid, user.signingPublicKey() );
   return m_leases.hasBroadcastClaim( uuid );
 }
 
@@ -403,16 +361,21 @@ CircleSight::Facts Core::localSightFacts() const
 
 std::optional<CircleSight::Facts> Core::lastDeclaredSightFacts( const QUuid& uuid ) const
 {
-  return declaredSightFacts( m_userManager.findUserByUuid( uuid ), uuid );
+  return linkDeclaredSightFacts( m_userManager.findUserByUuid( uuid ) );
 }
 
-std::optional<CircleSight::Facts> Core::declaredSightFacts( const User& user, const QUuid& uuid ) const
+std::optional<bool> Core::declaredInSight( const User& user, const QUuid& uuid ) const
 {
   const std::optional<CircleSight::Facts> on_link = linkDeclaredSightFacts( user );
-  const std::optional<CircleSight::Facts> heard = m_circlesHeard.factsOf( uuid, user.e2ePublicKey() ); // an invalid row pins nothing
-  if( !on_link.has_value() || !heard.has_value() )
-    return on_link.has_value() ? on_link : heard;
-  return m_circlesDeclaredOnLink.value( user.id() ) >= m_circlesHeard.notedAtOf( uuid, user.e2ePublicKey() ).value_or( 0 ) ? on_link : heard;
+  const std::optional<CirclesHeard::Heard> heard = m_circlesHeard.heardOf( uuid );
+  const CircleSight::Facts mine = localSightFacts();
+  if( on_link.has_value() && ( !heard.has_value() || m_circlesDeclaredOnLink.value( user.id() ) >= heard->notedAt ) )
+    return CircleSight::inSight( mine, *on_link );
+  if( heard.has_value() )
+    return heard->isInSightOf( mine );
+  if( m_outOfSightToldByHop.contains( uuid ) )
+    return false; // a hop linked to both said so: neither a link nor an Announce of it tells us
+  return std::nullopt;
 }
 
 std::optional<CircleSight::Facts> Core::linkDeclaredSightFacts( const User& user ) const
@@ -428,8 +391,8 @@ std::optional<CircleSight::Facts> Core::linkDeclaredSightFacts( const User& user
 
 bool Core::isKnownOutOfSight( const QUuid& uuid ) const
 {
-  const std::optional<CircleSight::Facts> declared = lastDeclaredSightFacts( uuid );
-  return declared.has_value() && !CircleSight::inSight( localSightFacts(), *declared );
+  const std::optional<bool> in_sight = declaredInSight( m_userManager.findUserByUuid( uuid ), uuid );
+  return in_sight.has_value() && !*in_sight;
 }
 
 bool Core::isUserKnownOutOfSight( VNumber user_id ) const
@@ -441,8 +404,8 @@ bool Core::isUserKnownOutOfSight( VNumber user_id ) const
     return false;
   // As isKnownOutOfSight(), from the row in hand: no search by uuid, which
   // would make a pass over every user quadratic.
-  const std::optional<CircleSight::Facts> declared = declaredSightFacts( user, user.privateUuid() );
-  return declared.has_value() && !CircleSight::inSight( localSightFacts(), *declared );
+  const std::optional<bool> in_sight = declaredInSight( user, user.privateUuid() );
+  return in_sight.has_value() && !*in_sight;
 }
 
 QList<std::pair<VNumber, VNumber>> Core::groupMembersOutOfSightOfEachOther( VNumber group_id ) const
@@ -511,15 +474,14 @@ void Core::awaitSight( VNumber user_id )
   if( m_pendingSight.takePreferencesToSend( user_id ) )
     offerPreferences( user_id ); // its digest of ours decides whether they go whole
 
-  // Its Announce, if one was heard, judges it now; else its preferences
-  // will. **Only one heard under the key its handshake just pinned**: an
-  // Announce anyone forged for a uuid never met, under a pair of its own,
-  // would otherwise close that installation's first link for good.
+  // Its Announce, if one of its bound ids was heard, judges it now; else
+  // its preferences will. Only a link binds an id, so nobody else's
+  // Announce can close this one.
   const User user = m_userManager.findUser( user_id );
-  const std::optional<CircleSight::Facts> heard = m_circlesHeard.factsOf( user.privateUuid(), user.e2ePublicKey() );
+  const std::optional<CirclesHeard::Heard> heard = m_circlesHeard.heardOf( user.privateUuid() );
   if( !heard.has_value() )
     return;
-  if( CircleSight::inSight( localSightFacts(), *heard ) )
+  if( heard->isInSightOf( localSightFacts() ) )
     admitPeer( user_id );
   else
     closeLinksForSight( user_id, LinkByeReason::OutOfSight );
@@ -695,8 +657,7 @@ void Core::judgeSightAgain()
   QSet<QUuid> out_of_sight;
   for( const QUuid& uuid : m_circlesHeard.uuids() )
   {
-    const std::optional<CircleSight::Facts> declared = lastDeclaredSightFacts( uuid ); // its link's word, when one declared
-    if( declared.has_value() && !CircleSight::inSight( mine, *declared ) )
+    if( isKnownOutOfSight( uuid ) ) // its link's word, when one declared later
       out_of_sight.insert( uuid );
   }
   if( !out_of_sight.isEmpty() )
@@ -769,12 +730,14 @@ void Core::expireLeases()
   {
     // What it had announced decided its verdict until now, unless its link declared later: then the link still does.
     const User user = m_userManager.findUserByUuid( expired.uuid );
-    const bool link_decided = user.isValid() && linkDeclaredSightFacts( user ).has_value() && m_circlesDeclaredOnLink.value( user.id() ) >= expired.notedAt;
-    const bool decided_nothing = !user.e2ePublicKey().isEmpty() && expired.e2eKey != user.e2ePublicKey(); // heard under another key than the pinned one
-    if( user.isValid() && !link_decided && !decided_nothing && isUserKnownOutOfSight( user.id() ) != !CircleSight::inSight( mine, expired.facts ) )
+    const bool link_decided = user.isValid() && linkDeclaredSightFacts( user ).has_value() && m_circlesDeclaredOnLink.value( user.id() ) >= expired.heard.notedAt;
+    if( user.isValid() && !link_decided && isUserKnownOutOfSight( user.id() ) != !expired.heard.isInSightOf( mine ) )
       emit userSightChanged( user.id() );
   }
   noteLeasesDropped( m_leases.expire( now_msecs ), true );
+  m_unboundAnnounces.removeIf( [ now_msecs ]( const auto& item ) { return item.value().expiresAtMsecs <= now_msecs; } );
+  if( m_announceBindings.expire( now_msecs ) )
+    emit announceBindingsChanged( m_announceBindings.bindings() );
 }
 
 void Core::keepLeaseInterfaces( const QList<JoinedNetwork>& joined_networks )
@@ -818,13 +781,10 @@ bool Core::refreshHeardInBroadcast( const User& user )
   if( !user.isValid() || user.isLocal() )
     return false;
 
-  // **Heard means heard under the pinned signing key**: any key can carry
-  // a uuid and its public E2E key in an Announce, so a claim of another
-  // pair must neither keep the heard pace nor hold back the probe on
-  // silence. No signing key pinned: never heard -- the formula's pace, as
-  // before the lease existed, the same rule as onByeHeard().
-  const QByteArray& pinned_signing_key = user.signingPublicKey();
-  const bool is_heard = !pinned_signing_key.isEmpty() && m_leases.hasBroadcastClaimUnder( user.privateUuid(), pinned_signing_key );
+  // Heard means a Broadcast claim of one of its ids: only a link binds an id
+  // to it, so nobody else's Announce keeps the heard pace or holds back the
+  // probe on silence.
+  const bool is_heard = m_leases.hasBroadcastClaim( user.privateUuid() );
   if( is_heard == m_heardInBroadcast.contains( user.id() ) )
     return false;
 
@@ -851,25 +811,166 @@ void Core::noteLeasesGone( const QList<QUuid>& uuids )
     const User user = m_userManager.findUserByUuid( uuid );
     const VNumber user_id = user.isValid() ? user.id() : ID_INVALID;
     m_networkStats.noteLeaseExpired();
-    // Silent here from now on: the last counter accepted is what a replay would have to beat, after a restart too.
-    if( const quint64 last_counter = m_leases.lastCounter( uuid ); last_counter > 0 )
-      raiseAnnounceCounterFloor( uuid, last_counter );
     qCDebug( lcCore ) << qPrintable( objectName() ) << "no claim left for" << qPrintable( uuid.toString( QUuid::WithoutBraces ) ) << "(user id" << user_id << ")";
     emit leaseExpired( uuid, user_id );
   }
 }
 
-void Core::raiseAnnounceCounterFloor( const QUuid& uuid, quint64 counter )
+void Core::onOwnAnnounceIdsChanged( const QList<OwnAnnounceScope>& scopes )
 {
-  User user = m_userManager.findUserByUuid( uuid );
-  if( !user.isValid() || user.e2ePublicKey().isEmpty() || user.signingPublicKey().isEmpty() )
+  m_ownAnnounceScopes = scopes;
+  m_ownAnnounceScopesAtMsecs = m_monotonicClock.elapsed();
+  postAnnounceBindingsToLinkedPeers();
+}
+
+void Core::postAnnounceBindingsToLinkedPeers()
+{
+  const QSet<VNumber> linked = m_networkReachableUsers | m_bluetoothReachableUsers;
+  for( VNumber user_id : linked )
+    postAnnounceBinding( user_id );
+}
+
+QString Core::announceScopeOfLink( VNumber user_id ) const
+{
+  // The network the link runs over: its interface's scope when the peer is
+  // on that network, the unicast runs' when it is reached across a router
+  // (it heard the unicast Announce, if any).
+  for( const PeerLink& link : m_peerLinks.links( user_id ) )
+  {
+    if( link.isBluetooth() || link.localAddress.isNull() )
+      continue;
+    for( const JoinedNetwork& network : m_networkClassifier.joinedNetworks() )
+    {
+      for( const QNetworkAddressEntry& entry : network.addressEntries )
+      {
+        if( NetworkAddress::normalizedHostAddress( entry.ip() ) != link.localAddress )
+          continue;
+        if( !link.remoteAddress.hostAddress().isInSubnet( entry.ip(), entry.prefixLength() ) )
+          return SmartAnnounceIdSchedule::unicastScope();
+        for( const OwnAnnounceScope& scope : m_ownAnnounceScopes )
+        {
+          if( scope.interfaceIndex == network.interfaceIndex )
+            return scope.scope;
+        }
+      }
+    }
+    return SmartAnnounceIdSchedule::unicastScope();
+  }
+  return QString();
+}
+
+void Core::postAnnounceBinding( VNumber user_id )
+{
+  if( m_ownAnnounceScopes.isEmpty() )
     return;
-  // **Deliberately lowered only once the floor was opened**: by an
-  // authenticated link, which no replay makes. Otherwise it only grows.
-  const bool was_open = m_announceFloorOpen.remove( uuid );
-  if( counter == user.announceCounterFloor() || ( !was_open && counter < user.announceCounterFloor() ) )
+  const User user = m_userManager.findUser( user_id );
+  if( !user.isValid() || user.isLocal() )
     return;
-  user.setAnnounceCounterFloor( counter );
-  m_userManager.setUser( user );
-  emit userSaveRequested( user.id() );
+
+  const qint64 elapsed_secs = ( m_monotonicClock.elapsed() - m_ownAnnounceScopesAtMsecs ) / 1000;
+  const auto current_of = []( const OwnAnnounceScope& scope ) { return AnnounceBindingEntry{ scope.currentId, 0, scope.currentProof }; };
+  QList<AnnounceBindingEntry> entries;
+  // **Scoped by who it is**: a person of our circle gets every id and the
+  // next ones; anybody else only the id of the network its link runs over,
+  // never another network's (which would tie the two to one device) nor a
+  // next one (which would let it follow us after the link ends).
+  if( isRelayContact( user_id ) )
+  {
+    for( const OwnAnnounceScope& scope : std::as_const( m_ownAnnounceScopes ) )
+    {
+      entries.append( current_of( scope ) );
+      const qint64 takes_over_secs = std::max<qint64>( 0, static_cast<qint64>( scope.nextTakesOverInSecs ) - elapsed_secs );
+      entries.append( AnnounceBindingEntry{ scope.nextId, static_cast<quint32>( std::max<qint64>( 1, takes_over_secs ) ), scope.nextProof } );
+    }
+  }
+  else
+  {
+    const QString link_scope = announceScopeOfLink( user_id );
+    const auto own = std::ranges::find( m_ownAnnounceScopes, link_scope, &OwnAnnounceScope::scope );
+    if( own != m_ownAnnounceScopes.cend() )
+      entries.append( current_of( *own ) );
+  }
+
+  AnnounceBindingPayload payload;
+  payload.setEntries( entries ); // past c_maxEntries the ones after are not written
+  payload.setProfileVersion( m_userManager.localUser().profile().lastModified() );
+  payload.setAvatarVersion( m_userManager.localUser().avatar().lastModified() );
+  sendToReachablePeer( user_id, Message( Message::Type::AnnounceBinding, payload.toByteArray() ) );
+}
+
+void Core::onAnnounceBindingReceived( VNumber user_id, const Message& message )
+{
+  bool ok = false;
+  const AnnounceBindingPayload payload = AnnounceBindingPayload::fromByteArray( message.data(), &ok );
+  if( !ok )
+  {
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "ignoring a malformed AnnounceBinding from user id" << user_id;
+    return;
+  }
+  const User user = m_userManager.findUser( user_id );
+  if( !user.isValid() || user.isLocal() )
+    return;
+  const QUuid uuid = user.privateUuid();
+
+  // **Every id proved, or none taken**: an id already bound to this peer
+  // was proved before and costs nothing; one proof that fails ends the
+  // message, so a peer that lies costs one verify.
+  QList<QByteArray> ids;
+  for( const AnnounceBindingEntry& entry : payload.entries() )
+  {
+    if( m_announceBindings.uuidOf( entry.id ) != uuid && !AnnounceBindingPayload::provesOwner( entry, uuid ) )
+    {
+      qCDebug( lcCore ) << qPrintable( objectName() ) << "ignoring an AnnounceBinding from user id" << user_id << "-- an id it does not prove its own";
+      return;
+    }
+    ids.append( entry.id );
+  }
+
+  const QDateTime previous_profile_version = m_announceBindings.profileVersion( uuid );
+  const QDateTime previous_avatar_version = m_announceBindings.avatarVersion( uuid );
+  if( m_announceBindings.bind( uuid, ids, payload.profileVersion(), payload.avatarVersion() ) )
+    emit announceBindingsChanged( m_announceBindings.bindings() );
+
+  // An Announce of one of them heard before the link said whose: its claim now, not at its next renewal.
+  const qint64 now_msecs = m_monotonicClock.elapsed();
+  for( const QByteArray& id : std::as_const( ids ) )
+  {
+    const auto kept = m_unboundAnnounces.constFind( id );
+    if( kept == m_unboundAnnounces.cend() )
+      continue;
+    const UnboundAnnounce unbound = *kept;
+    m_unboundAnnounces.erase( kept );
+    if( unbound.expiresAtMsecs > now_msecs )
+      onBoundAnnounceHeard( uuid, unbound.heard, now_msecs );
+  }
+  if( m_peerLinks.hasLinks( user_id ) )
+    noteAnnouncedChanges( user, previous_profile_version, previous_avatar_version );
+}
+
+void Core::releaseAnnounceBinding( VNumber user_id )
+{
+  if( isLinkedPeer( user_id ) )
+    return;
+  const User user = m_userManager.findUser( user_id );
+  if( !user.isValid() )
+    return;
+  // As long as a claim of its ids may still be heard: the longest validity, stretched off a wire.
+  const qint64 keep_msecs = static_cast<qint64>( m_announceConfig.validityMaxSecs ) * 1000 * std::max( 100, m_announceConfig.leaseWirelessStretchPercent ) / 100;
+  m_announceBindings.release( user.privateUuid(), m_monotonicClock.elapsed() + keep_msecs );
+}
+
+QList<CircleNameCount> Core::circlesOfLinkedPeers() const
+{
+  QList<CircleList> lists;
+  const QSet<VNumber> linked = m_networkReachableUsers | m_bluetoothReachableUsers;
+  for( VNumber user_id : linked )
+  {
+    // Somebody we are connected with: never one being judged or closed for sight.
+    if( m_pendingSight.contains( user_id ) || isUserKnownOutOfSight( user_id ) )
+      continue;
+    const User user = m_userManager.findUser( user_id );
+    if( user.isValid() && !user.preferences().circles().isEmpty() )
+      lists.append( user.preferences().circles() );
+  }
+  return CircleNameCount::countAll( lists );
 }

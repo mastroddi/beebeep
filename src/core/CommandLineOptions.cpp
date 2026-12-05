@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "CommandLineOptions.h"
+#include "CommitStamp.h"
 #include "Message.h"
 
 #include <algorithm>
@@ -77,7 +78,6 @@ constexpr const char* c_qtOptions[] = { "platform", "platformpluginpath", "platf
                                         "geometry", "name", "title", "visual", "ncols", "cmap", "im", "inputstyle", "nograb", "dograb", "sync",
                                         "dialogs", "fontengine" };
 // git's own short form: enough to name a commit in a support mail.
-constexpr qsizetype c_shownCommitHashLength = 7;
 
 /** @brief The first "--name=value" value for prefix, or a null QString if the flag wasn't given. */
 QString argumentValue( const QStringList& arguments, const QString& prefix )
@@ -376,7 +376,7 @@ QString versionText( const QString& executable_name, const QString& application_
   return QStringLiteral( "%1 %2 (network format %3, commit %4)" )
     .arg( executable_name, application_version )
     .arg( Message::networkFormatVersion() )
-    .arg( commit_hash.left( c_shownCommitHashLength ) );
+    .arg( CommitStamp::shortened( commit_hash ) );
 }
 
 } // namespace CommandLineOptions

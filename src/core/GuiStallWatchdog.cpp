@@ -24,10 +24,14 @@
 
 #include "GuiStallWatchdog.h"
 #include "Log.h"
+#include "MainThreadBacktrace.h"
+#include "MainThreadStage.h"
 #include "NetworkStats.h"
 #include "ThreadHandOff.h"
 
+#include <QCoreApplication>
 #include <QDeadlineTimer>
+#include <QThread>
 
 #include <algorithm>
 
@@ -36,6 +40,17 @@ namespace
 
 /** What the shared answer holds while the probe has not run. */
 constexpr qint64 c_pending = -1;
+
+/**
+ * @brief A stall this long has the main thread write its backtrace, once per stall.
+ *
+ * **Deliberately well past the stall's own threshold**: an ordinary hiccup of a second or two never gets a signal; a
+ * main thread still not answering after this is stuck somewhere worth naming.
+ */
+constexpr qint64 c_backtraceStallMsecs = 5000;
+
+/** @brief How long the check waits for that backtrace: written in a few milliseconds unless the main thread is in an uninterruptible call. */
+constexpr int c_backtraceWaitMsecs = 1000;
 
 /** @brief Now on the monotonic clock, in milliseconds: the same clock on every thread, never stepped by a change of the wall clock. */
 qint64 monotonicNowMsecs() noexcept
@@ -87,6 +102,7 @@ void GuiStallWatchdog::stop()
   if( m_inStall )
   {
     m_inStall = false;
+    m_backtraceAsked = false;
     m_stats.noteGuiStallOngoing( 0 );
     qCDebug( lcApp ) << qPrintable( objectName() ) << "paused during a stall of" << monotonicNowMsecs() - m_postedAtMsecs << "ms -- not counted";
   }
@@ -108,7 +124,15 @@ void GuiStallWatchdog::onCheck()
     if( !m_inStall )
     {
       m_inStall = true;
-      qCWarning( lcApp ) << qPrintable( objectName() ) << "the main thread has not answered for" << overdue_msecs << "ms -- a stall";
+      mp_stallStage = MainThreadStage::currentForLog();
+      qCWarning( lcApp ) << qPrintable( objectName() ) << "the main thread has not answered for" << overdue_msecs << "ms -- a stall, in" << mp_stallStage;
+    }
+    if( !m_backtraceAsked && overdue_msecs > c_backtraceStallMsecs && watchesTheMainThread() && MainThreadBacktrace::isInstalled() )
+    {
+      m_backtraceAsked = true;
+      const bool traced = MainThreadBacktrace::writeNow( c_backtraceWaitMsecs );
+      qCWarning( lcApp ) << qPrintable( objectName() ) << "the main thread still has not answered after" << overdue_msecs << "ms, in"
+                         << MainThreadStage::currentForLog() << ( traced ? "-- its backtrace just above" : "-- its backtrace could not be written" );
     }
     return;
   }
@@ -119,10 +143,19 @@ void GuiStallWatchdog::onCheck()
   {
     m_inStall = false;
     m_stats.noteGuiStallEnded( duration_msecs );
-    qCWarning( lcApp ) << qPrintable( objectName() ) << "the main thread answered again after a stall of" << duration_msecs << "ms";
+    qCWarning( lcApp ) << qPrintable( objectName() ) << "the main thread answered again after a stall of" << duration_msecs << "ms, in"
+                       << ( mp_stallStage != nullptr ? mp_stallStage : MainThreadStage::currentForLog() );
+    mp_stallStage = nullptr;
+    m_backtraceAsked = false;
     emit stallEnded( duration_msecs );
   }
   postProbe( now_msecs );
+}
+
+bool GuiStallWatchdog::watchesTheMainThread() const
+{
+  const QCoreApplication* application = QCoreApplication::instance();
+  return application != nullptr && m_watched.thread() == application->thread();
 }
 
 void GuiStallWatchdog::postProbe( qint64 now_msecs )

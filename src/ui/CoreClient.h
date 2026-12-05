@@ -44,7 +44,7 @@
 #include "ChatTextFormat.h"
 #include "ChatTextSearch.h"
 #include "CircleList.h"
-#include "CirclesHeard.h"
+#include "CircleNameCount.h"
 #include "CorePublication.h"
 #include "BackupExport.h"
 #include "BackupExportResult.h"
@@ -55,6 +55,7 @@
 #include "DefaultChatRefusal.h"
 #include "EffortLevel.h"
 #include "FileTransferControlPayload.h"
+#include "FirstKeyToConfirm.h"
 #include "FileTransferRecord.h"
 #include "GroupAcceptance.h"
 #include "GroupInvitation.h"
@@ -220,6 +221,12 @@ public:
   void acknowledgeE2EIdentityMismatch( VNumber user_id, const QByteArray& new_key, TrustSource source, QObject* context, std::function<void()> then );
   /** @brief The person confirms user_id's new key: Core::confirmE2EKeyChange(), what waited for it leaves. */
   void confirmE2EKeyChange( VNumber user_id );
+  /** @brief The person says user_id's first key is not theirs: Core::refuseE2EKeyChange(), the key refused and the 5.x user back. */
+  void refuseE2EKeyChange( VNumber user_id );
+  /** @brief Gets Core::firstKeysToConfirm(): the 5.x colleagues whose first key waits, with when and where it showed up. */
+  void askFirstKeysToConfirm( QObject* context, std::function<void( QList<FirstKeyToConfirm> )> then );
+  /** @brief "Confirm all": Core::confirmAllFirstKeys(), every waiting first key confirmed but a flagged one. Posted. */
+  void confirmAllFirstKeys();
   /** @brief Dials endpoint by hand; then gets Core's answer, false while the network is not started. */
   void connectToHost( const HostEndpoint& endpoint, QObject* context, std::function<void( bool )> then );
   /**
@@ -233,8 +240,8 @@ public:
   void removeCircle( const QString& text );
   /** @brief Core::setCirclesOnEveryNetwork(); the administrator's refusal is said in the log. */
   void setCirclesOnEveryNetwork( bool on_every_network );
-  /** @brief Core::circlesHeard()'s names() for then: the circles on this network as they are now, the most announced first. */
-  void askHeardCircles( QObject* context, std::function<void( QList<CirclesHeard::Name> )> then );
+  /** @brief Core::circlesOfLinkedPeers() for then: the circles of the people linked now, the most named first. */
+  void askHeardCircles( QObject* context, std::function<void( QList<CircleNameCount> )> then );
   /** @brief SupportFacts::fromCore() for then: what the support file says, gathered on Core's thread; then reads the files off it. */
   void askSupportFacts( QObject* context, std::function<void( SupportFacts )> then );
   /** @brief Who is reached through a relay at host (Core::relayedUserAt(), ID_INVALID for none) and whether host is on one of our networks, for then. */
@@ -344,6 +351,14 @@ public:
   void unblockVenue( const QByteArray& venue_key );
   void setPreferIPv6( bool prefer_ipv6 );
   void setProfileShareContactsOnly( bool value );
+  /** @brief Core::setStatusSharedWithContacts(). */
+  void setStatusSharedWithContacts( bool value );
+  /** @brief Core::setOwnPresence(). */
+  void setOwnPresence( PresenceStatus status, qint64 duration_secs );
+  /** @brief Core::setOwnIdle(): IdleWatcher's verdict. */
+  void setOwnIdle( bool idle );
+  /** @brief Core::setAwayAfterMinutes(). */
+  void setAwayAfterMinutes( int minutes );
   /** @brief Core::setAutoAcceptE2EKeyChanges() unless already so; then gets whether it changed. */
   void setAutoAcceptE2EKeyChanges( bool enabled, QObject* context, std::function<void( bool )> then );
   /** @brief Core::setDropGroupInvitationsFromNonContacts() unless already so; then gets whether it changed. */
@@ -353,6 +368,10 @@ public:
   void setInactiveUserDays( int days );
   void setNotificationsEnabled( bool enabled );
   void setNotificationSoundEnabled( bool enabled );
+  /** @brief Core::setBeepSound(). */
+  void setBeepSound( const QString& value );
+  /** @brief Core::setOwnBeepFile(); then gets whether the file was taken. */
+  void setOwnBeepFile( const QString& source_path, QObject* context, std::function<void( bool )> then );
   void setWindowAlertEnabled( bool enabled );
   void setGroupMemberDays( int days );
   /** @brief Core::setAutoAcceptMaxSizeMiB(); then gets whether the value, clamped, changed. */
@@ -593,6 +612,7 @@ signals:
   void userTransportChanged( VNumber user_id );
   void defaultChatReachChanged( int reach );
   void legacyPeersChanged(); /**< Never emitted in a build without the 5.x bridge. */
+  void firstKeysToConfirmChanged(); /**< Core::firstKeysToConfirmChanged(); never emitted in a build without the 5.x bridge. */
   void circlesChanged();
   void networkCategoryChanged( const QString& network_id, NetworkCategory previous_category, NetworkCategory category ); /**< NetworkClassifier::categoryChanged(): a network is classified differently. */
   void joinedNetworksChanged();  /**< NetworkClassifier::joinedNetworksChanged(). */
@@ -672,9 +692,15 @@ signals:
   /** @brief Core::minimumPasswordProtectionChanged(), the settings rebuilt first. */
   void minimumPasswordProtectionChanged();
   void shareModesChanged();
+  /** @brief Core::ownPresenceStatusChanged(), the settings rebuilt first. */
+  void ownPresenceStatusChanged();
+  /** @brief Core::awayAfterMinutesChanged(), the settings rebuilt first. */
+  void awayAfterMinutesChanged();
   void legacyBridgeEnabledChanged( bool enabled ); /**< Never emitted in a build without the 5.x bridge. */
   void notificationsEnabledChanged( bool enabled );
   void notificationSoundEnabledChanged( bool enabled );
+  /** @brief Core::beepSoundChanged(), the settings rebuilt first. */
+  void beepSoundChanged();
   void windowAlertEnabledChanged( bool enabled );
 
   // The file transfers and voice notes: CoreClientTransfers.cpp. Each as Core's signal of the same name.

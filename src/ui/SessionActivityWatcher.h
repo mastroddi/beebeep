@@ -104,7 +104,13 @@ public:
   [[nodiscard]] int putAwayCount() const noexcept;
 
   /**
-   * @brief Runs act at once while the session is active; otherwise at the return, after the windows are given back, in the order asked.
+   * @brief Runs act at once while the session is active and the probe settled; otherwise at the return (or the probe's first answer),
+   * after the windows are given back, in the order asked.
+   *
+   * **Deliberately settled too** (the probe's isSettled()): a start on a
+   * session already away must not make its first window on the probe's
+   * default of "active" before the system has answered -- the window's
+   * first GL request would wait for good.
    *
    * For what opens or raises a top-level window from C++ (the main
    * window's load, a later launch's raise). act captures nothing that may
@@ -128,6 +134,12 @@ private:
   /** @brief The probe changed: puts the windows away or gives them back, then tells. */
   void onProbeActiveChanged();
 
+  /** @brief The probe's first answer is known: the acts waiting for it run if the session is active. */
+  void onProbeSettled();
+
+  /** @brief Runs whenActive()'s waiting acts, in the order asked, those whose context still exists. */
+  void runWaitingActs();
+
   /** @brief Hides every visible QQuickWindow and starts swallowing new exposes. */
   void putAwayWindows();
 
@@ -145,6 +157,7 @@ private:
 
   SessionActivityProbe& m_probe;
   bool m_sessionActive{ true };
+  bool m_probeSettled{ true };
   QList<QPointer<QQuickWindow>> m_putAway; ///< in the order they went; a destroyed one turns null
   /** whenActive()'s acts waiting for the return, in the order asked, each with the context whose end drops it. */
   QList<std::pair<QPointer<QObject>, std::function<void()>>> m_waitingActs;

@@ -94,6 +94,7 @@ public:
   virtual void setDeleteTaskLog( DeleteTaskLog* log ) override;
   [[nodiscard]] virtual DeleteMeasure beginDelete( DeleteTaskLog::Kind kind ) override;
   virtual void setSecureDelete( bool on ) override;
+  void setLowDiskHoldBounds( int own_max, int per_sender ) override;
   virtual void settleOwedCheckpoint() override;
   virtual bool snapshotInto( const QString& target_path ) override;
   virtual QSet<QByteArray> loadVaultContentHashes() override;
@@ -321,7 +322,7 @@ public:
    * @param content_hash The SHA-256 digest to look for.
    * @return A matching Completed record; a default-constructed one (state() == FileTransferState::None) if none is found or on error.
    */
-  virtual FileTransferRecord findCompletedFileTransferByContentHash( const QByteArray& content_hash ) override;
+  virtual FileTransferRecord findCompletedFileTransferByContentHash( const QByteArray& content_hash, const QUuid& sender_uuid ) override;
   virtual QList<FileTransferRecord> findUnfinishedSendFileTransfersInChatByContentHash( const QByteArray& content_hash, VNumber chat_id ) override;
 
   /**
@@ -595,7 +596,7 @@ private:
   bool updateDegradedTierAndCheck();
 
   /**
-   * @brief Inserts message_id into m_pendingChatMessages/m_pendingChatMessageOrder, evicting the oldest entry first if this would exceed the cap.
+   * @brief Inserts message_id into m_pendingChatMessages/m_pendingChatMessageOrder, first evicting what a bound asks: the user's own past m_lowDiskHoldOwnMax, a sender's past m_lowDiskHoldPerSender, the incoming past c_maxPendingChatMessages (the largest holder's oldest). Evictions are left in m_lastEvictedFromHold.
    *
    * A re-queue of an already-pending uuid replaces its stored ChatMessage
    * in place and does not move its position in the eviction order -- it
@@ -697,6 +698,10 @@ private:
 
   /** m_pendingChatMessages' own FIFO order: eviction, and the order a flush writes them in -- a re-update does not move its entry. */
   QList<QUuid> m_pendingChatMessageOrder;
+  int m_lowDiskHoldOwnMax{ 5000 };     ///< setLowDiskHoldBounds(): the user's own messages held at most.
+  int m_lowDiskHoldPerSender{ 50 };    ///< ...and each sender's.
+  QList<QUuid> m_lastEvictedFromHold;  ///< What the last enqueuePendingChatMessage() pushed out, for its save's outcome.
+  bool m_lastOwnEvictedFromHold{ false };
 
   /** Changes to stored messages accepted while writes are held, in the order they came -- see runOperation(). */
   QList<DatabaseHeldOperation> m_heldOperations;

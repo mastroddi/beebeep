@@ -26,6 +26,7 @@
 #define MM_BLUETOOTHCONNECTION_H
 
 #include "BluetoothConnectionSocket.h"
+#include "LinkMessageGate.h"
 #include "CoreTypes.h"
 
 #include <QElapsedTimer>
@@ -164,6 +165,8 @@ private slots:
 private:
   /** @brief Announces this side's uuid with its proof. */
   void sendIdentity();
+  /** @brief Hands message to Core unless this link has had its share of it (m_messageGate). */
+  void deliver( const Message& message );
 
   QUuid m_localPrivateUuid;
   QUuid m_peerUuid;
@@ -173,6 +176,7 @@ private:
   QList<Message> m_pendingMessages;
   qint64 m_pendingBytes{ 0 }; /**< The bytes of m_pendingMessages, bounded by the config's pendingBytesBeforeIdentityMax. */
   QElapsedTimer m_handshakeCompletedTimer;
+  LinkMessageGate m_messageGate; ///< What this link lets through once only (a second PreferencesExchange is dropped).
 };
 
 // Inline Functions

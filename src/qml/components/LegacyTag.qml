@@ -44,6 +44,8 @@ Rectangle
   required property string personName
   /** The version the peer announced on its current connection, or empty when none is known now. */
   property string version
+  /** Whether the peer is a pre-native BeeBEEP 6 met as a 5.x: LegacyPeerNote's preNative. */
+  property bool preNative: false
 
   readonly property string explanation: legacy_tag_note.text
 
@@ -52,6 +54,7 @@ Rectangle
     id: legacy_tag_note
     personName: legacy_tag.personName
     version: legacy_tag.version
+    preNative: legacy_tag.preNative
   }
 
   implicitWidth: legacy_tag_label.implicitWidth + 12

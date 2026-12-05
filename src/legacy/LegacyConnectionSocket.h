@@ -118,6 +118,15 @@ public:
   /** @brief Dials network_address and sends the question HELLO once connected. */
   void connectToNetworkAddress( const NetworkAddress& network_address );
 
+  /**
+   * @brief Before connectToNetworkAddress(): the peer is known to be a pre-native BeeBEEP 6, so our HELLO, spoken
+   * first, announces the 5.x protocol it admits (LegacyCodec::c_preNativeAnswerProtocolVersion).
+   *
+   * **Deliberately told, never guessed**: a dial has no HELLO of the peer's to judge by, so the one who knows (the
+   * chat connection that met it) says so.
+   */
+  inline void setPeerKnownPreNative() noexcept { m_isPeerPreNative = true; }
+
   /** @brief Adopts an already-accepted inbound connection and waits for the peer's HELLO. */
   void initSocket( qintptr socket_descriptor );
 
@@ -170,6 +179,10 @@ public:
 
   /** @return True once the peer's HELLO, a 5.x's in every other respect, was refused because it carries another network password's hash. */
   [[nodiscard]] inline bool isRefusedForPassword() const noexcept { return m_isRefusedForPassword; }
+
+  /** @return True once the peer's HELLO showed a pre-native BeeBEEP 6 (LegacyCodec::isPreNativeNewGeneration()), admitted as a 5.x. */
+  [[nodiscard]] inline bool isPeerPreNative() const noexcept { return m_isPeerPreNative; }
+
   /**
    * @brief Whether the peer ever sent a byte: read already, or waiting in the socket's buffer.
    *
@@ -205,10 +218,33 @@ protected slots:
   /** @brief LowDelayOption and KeepAliveOption, once the socket exists (on connected(), after setSocketDescriptor()): Qt drops an option set before -- ConnectionSocket::applySocketOptions(). */
   void applySocketOptions();
   void onReadyRead();
-  void sendHello();
+  /**
+   * @brief Sends our HELLO: first where we dialed (peer_hello null), as the answer where the peer dialed us.
+   * @param peer_hello The HELLO the peer sent first, where it dialed us; the workgroups we name come from it
+   *        (workgroupsToName()).
+   */
+  void sendHello( const LegacyHello* peer_hello );
   void onBytesWritten( qint64 bytes_written );
 
 private:
+  /**
+   * @brief The workgroups our HELLO names: the one place that decides them.
+   *
+   * Where circles count from this link's end (a Private network), all of ours. Where they do not, none -- **except
+   * to a 5.x that dialed us**: it spoke first, so our answer names the workgroups its own HELLO named that are also
+   * ours, as we spell them. That is all its AcceptConnectionsOnlyFromWorkgroups check needs to keep the link, and
+   * it tells the 5.x nothing it did not say first: a circle's name keys the Announce's circle tokens, so one never
+   * goes to whoever merely dials. **Deliberately not to a 5.x we dialed**: we speak first, knowing nothing of its
+   * workgroups.
+   * @param ours Our circles.
+   * @param circles_count Whether circles count from this link's own end.
+   * @param peer_hello The HELLO the peer sent first, where it dialed us; null where we dialed.
+   */
+  /** @brief Whether circles count from this link's own end (LegacyConnectionSocketConfig::circlesCountFrom; none set: they do). */
+  [[nodiscard]] bool circlesCount() const;
+
+  [[nodiscard]] static QString workgroupsToName( const CircleList& ours, bool circles_count, const LegacyHello* peer_hello );
+
   /** @brief Outcome of trying to take one frame off the socket. */
   enum class FrameRead
   {
@@ -221,7 +257,8 @@ private:
   [[nodiscard]] bool writeFrame( const QByteArray& payload );
   void handleFrame( const QByteArray& payload );
   void processHello( const QByteArray& payload );
-  void refuse( const char* reason );
+  /** @brief Aborts the handshake; logs why unless logged is false (a refusal its owner says, once). */
+  void refuse( const char* reason, bool logged = true );
   bool sendControl( LegacyMessage::Type type, quint64 id );
   void sendPing();
   [[nodiscard]] bool checkHandshakeTimeout();
@@ -240,6 +277,7 @@ private:
   bool m_isAborted{ false };
   bool m_isRefusedOutOfSight{ false };
   bool m_isRefusedForPassword{ false };
+  bool m_isPeerPreNative{ false }; /**< The peer is a pre-native BeeBEEP 6, admitted as a 5.x: LegacyCodec::isPreNativeNewGeneration(). */
   bool m_receivedAnyByte{ false };
   bool m_isRawFrameMode{ false };
   bool m_suppressActivityOnNextWrite{ false }; /**< Set just before writing a ping, so onBytesWritten() does not count it as activity. */

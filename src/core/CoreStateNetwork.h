@@ -74,8 +74,26 @@ public:
   /** @brief FirewallWatcher::verdict(). */
   [[nodiscard]] inline FirewallWatcher::Verdict firewallVerdict() const noexcept;
 
+  /** @brief FirewallWatcher::reason(). */
+  [[nodiscard]] inline FirewallWatcher::Reason firewallReason() const noexcept;
+
+  /** @brief FirewallWatcher::isCertain(). */
+  [[nodiscard]] inline bool firewallIsCertain() const noexcept;
+
   /** @brief FirewallWatcher::allowedAppsFileName(). */
   [[nodiscard]] inline const QString& firewallAllowedAppsFileName() const noexcept;
+
+  /** @brief FirewallWatcher::programPath(), native separators. */
+  [[nodiscard]] inline const QString& firewallProgramPath() const noexcept;
+
+  /** @brief The facts' isAdministrator: false also while nothing was read. */
+  [[nodiscard]] inline bool firewallIsAdministrator() const noexcept;
+
+  /** @brief The facts' otherCopyPaths: rows of the same name in "Allowed apps" for other files. */
+  [[nodiscard]] inline const QStringList& firewallOtherCopyPaths() const noexcept;
+
+  /** @brief FirewallWatcher::isDisproved(): a peer that came in set the verdict aside. */
+  [[nodiscard]] inline bool isFirewallDisproved() const noexcept;
 
   /** @brief Core::announceConfig(). */
   [[nodiscard]] inline const AnnounceConfig& announceConfig() const noexcept;
@@ -113,8 +131,12 @@ public:
 private:
   QList<JoinedNetwork> m_joinedNetworks;
   QList<NetworkClassification> m_classifications;
-  FirewallWatcher::Verdict m_firewallVerdict{ FirewallWatcher::Verdict::Unknown };
+  FirewallWatcher::Judgement m_firewallJudgement;
   QString m_firewallAllowedAppsFileName;
+  QString m_firewallProgramPath;
+  bool m_firewallIsAdministrator{ false };
+  QStringList m_firewallOtherCopyPaths;
+  bool m_firewallDisproved{ false };
   AnnounceConfig m_announceConfig;
   SearchDistance m_searchDistance{ SearchDistance::Near };
   int m_unansweredRunAddresses{ 0 };
@@ -129,8 +151,14 @@ private:
 
 inline const QList<JoinedNetwork>& CoreStateNetwork::joinedNetworks() const noexcept { return m_joinedNetworks; }
 inline const QList<NetworkClassification>& CoreStateNetwork::classifications() const noexcept { return m_classifications; }
-inline FirewallWatcher::Verdict CoreStateNetwork::firewallVerdict() const noexcept { return m_firewallVerdict; }
+inline FirewallWatcher::Verdict CoreStateNetwork::firewallVerdict() const noexcept { return m_firewallJudgement.verdict; }
+inline FirewallWatcher::Reason CoreStateNetwork::firewallReason() const noexcept { return m_firewallJudgement.reason; }
+inline bool CoreStateNetwork::firewallIsCertain() const noexcept { return m_firewallJudgement.isCertain; }
 inline const QString& CoreStateNetwork::firewallAllowedAppsFileName() const noexcept { return m_firewallAllowedAppsFileName; }
+inline const QString& CoreStateNetwork::firewallProgramPath() const noexcept { return m_firewallProgramPath; }
+inline bool CoreStateNetwork::firewallIsAdministrator() const noexcept { return m_firewallIsAdministrator; }
+inline const QStringList& CoreStateNetwork::firewallOtherCopyPaths() const noexcept { return m_firewallOtherCopyPaths; }
+inline bool CoreStateNetwork::isFirewallDisproved() const noexcept { return m_firewallDisproved; }
 inline const AnnounceConfig& CoreStateNetwork::announceConfig() const noexcept { return m_announceConfig; }
 inline SearchDistance CoreStateNetwork::searchDistance() const noexcept { return m_searchDistance; }
 inline int CoreStateNetwork::unansweredRunAddresses() const noexcept { return m_unansweredRunAddresses; }

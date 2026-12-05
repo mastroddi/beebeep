@@ -26,6 +26,7 @@
 #include "PingPong.h"
 #include "FrameLimits.h"
 #include "HelloPayload.h"
+#include "SecretBytes.h"
 #include "LinkStaticKeyInterface.h"
 #include "LinkEncryptionRule.h"
 #include "Log.h"
@@ -124,9 +125,11 @@ void ConnectionSocket::initSocket( qintptr socket_descriptor )
   m_frameSeal.stop();
   m_linkId = 0; // the dialer names the link, see processHello()
   m_discardBytesRemaining = 0;
-  m_helloSent.clear();
   m_peerStaticKey.clear();
-  m_keys.create();
+  m_peerRunId.clear();
+  SecretBytes::wipe( m_linkConfirmationKey );
+  m_linkConfirmationKey.clear();
+  mp_handshake = std::make_unique<LinkHandshake>( false, m_staticKey );
 
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "accepted inbound connection from" << qPrintable( m_networkAddress.toString() )
            << "on our own listening port" << m_localListenPort;
@@ -158,9 +161,11 @@ void ConnectionSocket::connectToNetworkAddress( const NetworkAddress& network_ad
   while( m_linkId == 0 )
     m_linkId = QRandomGenerator::global()->generate64();
   m_discardBytesRemaining = 0;
-  m_helloSent.clear();
   m_peerStaticKey.clear();
-  m_keys.create();
+  m_peerRunId.clear();
+  SecretBytes::wipe( m_linkConfirmationKey );
+  m_linkConfirmationKey.clear();
+  mp_handshake = std::make_unique<LinkHandshake>( true, m_staticKey );
 
   // The connect's own bound (5 s), on a timer of its own rather than the
   // 1 s tick; the handshake after it keeps the tick-driven
@@ -195,7 +200,7 @@ void ConnectionSocket::abortConnection( bool may_linger )
     startLinger();
   }
   dropSendQueue();
-  m_keys.reset();
+  mp_handshake.reset();
   m_frameSeal.stop();
   m_isHandshakeCompleted = false;
   if( m_isLingering && !may_linger )
@@ -229,7 +234,7 @@ void ConnectionSocket::closeConnection()
     emit disconnected();
   }
   dropSendQueue();
-  m_keys.reset();
+  mp_handshake.reset();
   m_frameSeal.stop();
   // A lingering link stays what it was until its end: the owner, told by
   // disconnected(), still reads a link that was ready for use as one.
@@ -556,48 +561,73 @@ void ConnectionSocket::applyKernelUnsentLowat()
 
 void ConnectionSocket::sendHello()
 {
-  HelloIntent intent = localIntent( LinkEncryptionRule::effective( m_config.encryptionPolicy ), m_config.compressionPolicy, m_localListenPort );
-  intent.linkId = m_linkId;
-  intent.runId = m_config.runId;
-  const QByteArray payload = packHello( intent, m_keys.publicKey(), m_staticKey.publicKey() );
+  // The dialer opens the handshake once connected; its first message is in clear and names the link.
+  if( mp_handshake && !m_isHelloSent && sendHandshakeMessage( localHelloPayload() ) )
+    m_isHelloSent = true;
+}
 
-  // The frame whole, as this side writes it: the transcript binds every byte of it, the header included.
-  const QByteArray hello_frame = Message( Message::Type::Hello, payload ).toByteArray();
+LinkHelloPayload ConnectionSocket::localHelloPayload() const
+{
+  HelloIntent intent = localIntent( LinkEncryptionRule::effective( m_config.encryptionPolicy ), m_config.compressionPolicy );
+  switch( mp_handshake ? mp_handshake->nextMessageIndex() : 0 )
+  {
+  case 1: // the dialer's, in clear: the link it names, nothing that ties it to one installation
+    intent.linkId = m_linkId;
+    break;
+  case 2: // the acceptor's, encrypted: the link's echo
+    intent.linkId = m_linkId;
+    intent.runId = m_config.runId;
+    break;
+  case 3: // the dialer's, encrypted: where to dial it back
+    intent.listenPort = m_localListenPort;
+    intent.runId = m_config.runId;
+    break;
+  default:
+    break;
+  }
+  return LinkHelloPayload( intent );
+}
+
+bool ConnectionSocket::sendHandshakeMessage( const LinkHelloPayload& payload )
+{
+  const QByteArray hello_frame = mp_handshake ? mp_handshake->writeMessage( payload ) : QByteArray();
+  if( hello_frame.isEmpty() )
+  {
+    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "unable to write a handshake message for" << qPrintable( m_networkAddress.toString() );
+    emit abortRequest();
+    return false;
+  }
 
   QByteArray frame;
-
   if( m_config.helloSeal.isValid() )
   {
     frame = m_config.helloSeal.seal( localSealRole(), hello_frame );
     if( frame.isEmpty() )
     {
-      qCWarning( lcNetwork ) << qPrintable( objectName() ) << "unable to seal HELLO for" << qPrintable( m_networkAddress.toString() );
+      qCWarning( lcNetwork ) << qPrintable( objectName() ) << "unable to seal a handshake message for" << qPrintable( m_networkAddress.toString() );
       emit abortRequest();
-      return;
+      return false;
     }
   }
   else if( m_config.requiresHelloSeal() )
   {
-    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "has a network password but no key for it -- refusing to send the HELLO to"
+    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "has a network password but no key for it -- refusing to send a handshake message to"
                             << qPrintable( m_networkAddress.toString() ) << "in clear";
     emit abortRequest();
-    return;
+    return false;
   }
   else
   {
     frame = hello_frame;
   }
 
-  if( sendFrame( frame, Message::Type::Hello ) )
+  if( !sendFrame( frame, Message::Type::Hello ) )
   {
-    m_isHelloSent = true;
-    m_helloSent = hello_frame;
-  }
-  else
-  {
-    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "unable to send HELLO to" << qPrintable( m_networkAddress.toString() );
+    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "unable to send a handshake message to" << qPrintable( m_networkAddress.toString() );
     emit abortRequest();
+    return false;
   }
+  return true;
 }
 
 void ConnectionSocket::scheduleClose()
@@ -972,48 +1002,80 @@ void ConnectionSocket::handleFrame( const QByteArray& frame )
 
 void ConnectionSocket::processHello( const Message& hello, const QByteArray& hello_frame )
 {
-  HelloIntent peer_intent;
-  QByteArray peer_public_key;
-  QByteArray peer_static_key;
-
-  // A development build older than the static key fails here, on purpose:
-  // see unpackHello()'s own comment on why this is no downgrade path.
-  if( !unpackHello( hello.data(), peer_intent, peer_public_key, peer_static_key ) )
+  Q_UNUSED( hello ) // handleFrame() decoded it to tell a Hello from a Bye; the handshake reads the frame whole, its header bound
+  if( !mp_handshake )
   {
-    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "received a malformed HELLO payload from" << qPrintable( m_networkAddress.toString() );
     sendBye( LinkByeReason::HelloMalformed );
     emit abortRequest();
     return;
   }
 
-  if( peer_static_key.size() != LinkStaticKeyInterface::c_publicKeySize )
+  const int message_index = mp_handshake->nextMessageIndex();
+  LinkHandshake::Refusal refusal = LinkHandshake::Refusal::None;
+  const LinkHelloPayload peer_payload = mp_handshake->readMessage( hello_frame, &refusal );
+  if( refusal != LinkHandshake::Refusal::None )
   {
-    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "received a HELLO with a static key of" << peer_static_key.size()
-                            << "bytes from" << qPrintable( m_networkAddress.toString() );
-    sendBye( LinkByeReason::NoIdentityKey );
+    // An older build's two-Hello form, another transport's pattern, a message out of turn, or one changed on the way:
+    // never a downgrade, always this Bye.
+    const LinkByeReason reason = refusal == LinkHandshake::Refusal::DoesNotOpen ? LinkByeReason::KeyExchangeFailed : LinkByeReason::HelloMalformed;
+    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "refuses handshake message" << message_index << "from" << qPrintable( m_networkAddress.toString() )
+                            << "--" << linkByeReasonName( reason );
+    sendBye( reason );
     emit abortRequest();
     return;
   }
+  const HelloIntent& peer_intent = peer_payload.intent();
 
-  if( isServerSocket() ? peer_intent.linkId == 0 : peer_intent.linkId != m_linkId )
+  switch( message_index )
   {
-    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "received a HELLO with link id" << peer_intent.linkId << "from" << qPrintable( m_networkAddress.toString() )
-                            << ( isServerSocket() ? "-- a dialer must name the link" : "-- not the link id this side sent" );
-    sendBye( LinkByeReason::InvalidLinkId );
+  case 1: // the acceptor reads the dialer's opening: the link it names, its wishes
+    if( peer_intent.linkId == 0 )
+    {
+      qCWarning( lcNetwork ) << qPrintable( objectName() ) << "received a handshake from" << qPrintable( m_networkAddress.toString() ) << "naming no link";
+      sendBye( LinkByeReason::InvalidLinkId );
+      emit abortRequest();
+      return;
+    }
+    if( !negotiate( peer_intent ) )
+      return;
+    m_linkId = peer_intent.linkId;
+    if( sendHandshakeMessage( localHelloPayload() ) )
+      m_isHelloSent = true;
+    return;
+  case 2: // the dialer reads the acceptor's answer: the echo, its wishes and run id, its static key proven
+    if( peer_intent.linkId != m_linkId )
+    {
+      qCWarning( lcNetwork ) << qPrintable( objectName() ) << "received a handshake answer with link id" << peer_intent.linkId << "from"
+                              << qPrintable( m_networkAddress.toString() ) << "-- not the link id this side sent";
+      sendBye( LinkByeReason::InvalidLinkId );
+      emit abortRequest();
+      return;
+    }
+    if( !negotiate( peer_intent ) )
+      return;
+    m_peerRunId = peer_intent.runId;
+    if( !sendHandshakeMessage( localHelloPayload() ) )
+      return;
+    completeHandshake();
+    return;
+  case 3: // the acceptor reads the dialer's last: its static key proven, its listen port and run id
+    // An inbound connection's port is the peer's ephemeral source port: the
+    // host stays the socket's own, unspoofable; only the port is replaced by
+    // the one the peer listens on.
+    if( peer_intent.listenPort != 0 )
+      m_networkAddress.setHostPort( peer_intent.listenPort );
+    m_peerRunId = peer_intent.runId;
+    completeHandshake();
+    return;
+  default:
+    sendBye( LinkByeReason::HelloMalformed );
     emit abortRequest();
     return;
   }
+}
 
-  // An inbound-accepted connection's own m_networkAddress was set from the
-  // raw socket's peer address:port (initSocket()) -- the port there is the
-  // peer's ephemeral outbound source port, not a port anyone could dial it
-  // back on. The peer's HELLO now tells us its real listening port; keep
-  // the already-known, unspoofable host address from the socket itself and
-  // replace only the port. An outbound-dialed connection's m_networkAddress
-  // is already the real dialed address and is left untouched.
-  if( isServerSocket() && peer_intent.listenPort != 0 )
-    m_networkAddress.setHostPort( peer_intent.listenPort );
-
+bool ConnectionSocket::negotiate( const HelloIntent& peer_intent )
+{
   const EncryptionPolicy encryption_policy = LinkEncryptionRule::effective( m_config.encryptionPolicy );
   const bool encryption_ok = negotiatePolicyAxis( encryption_policy == EncryptionPolicy::Forbidden,
                                                    encryption_policy == EncryptionPolicy::Required,
@@ -1023,34 +1085,22 @@ void ConnectionSocket::processHello( const Message& hello, const QByteArray& hel
                                                     m_config.compressionPolicy == CompressionPolicy::Required,
                                                     peer_intent.wantCompression, peer_intent.requireCompression,
                                                     m_isCompressed );
+  if( encryption_ok && compression_ok )
+    return true;
 
-  if( !encryption_ok || !compression_ok )
-  {
-    const LinkByeReason reason = !encryption_ok ? LinkByeReason::EncryptionPolicyIncompatible : LinkByeReason::CompressionPolicyIncompatible;
-    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "closes the link with" << qPrintable( m_networkAddress.toString() ) << "--" << linkByeReasonName( reason );
-    // Said beside the code, for the peer's log: the one refusal every older build may meet.
-    sendBye( reason, !encryption_ok && encryption_policy == EncryptionPolicy::Required ? QStringLiteral( "this BeeBEEP requires encryption" ) : QString() );
-    emit abortRequest();
-    return;
-  }
+  const LinkByeReason reason = !encryption_ok ? LinkByeReason::EncryptionPolicyIncompatible : LinkByeReason::CompressionPolicyIncompatible;
+  qCWarning( lcNetwork ) << qPrintable( objectName() ) << "closes the link with" << qPrintable( m_networkAddress.toString() ) << "--" << linkByeReasonName( reason );
+  // Said beside the code, for the peer's log: the one refusal every older build may meet.
+  sendBye( reason, !encryption_ok && encryption_policy == EncryptionPolicy::Required ? QStringLiteral( "this BeeBEEP requires encryption" ) : QString() );
+  emit abortRequest();
+  return false;
+}
 
-  // The dialer's Hello names the link; the accepting side takes that id
-  // before answering, so its own Hello echoes it.
-  if( isServerSocket() )
-    m_linkId = peer_intent.linkId;
-
-  // Answer with our own HELLO before deriving: the session key is bound to
-  // both Hellos, so the accepting side needs its own bytes first. A socket
-  // that never received one (the dialer) sent it on connect.
-  if( !m_isHelloSent )
-    sendHello();
-  if( !m_isHelloSent )
-    return; // sendHello() already asked for the abort
-
-  const bool is_dialer = !isServerSocket();
-  if( !m_keys.generateSessionKey( is_dialer ? ConnectionSocketKeyExchange::Role::Dialer : ConnectionSocketKeyExchange::Role::Acceptor,
-                                  m_staticKey, peer_public_key, peer_static_key,
-                                  m_helloSent, hello_frame ) )
+void ConnectionSocket::completeHandshake()
+{
+  QByteArray dialer_to_acceptor;
+  QByteArray acceptor_to_dialer;
+  if( !mp_handshake || !mp_handshake->isComplete() || !mp_handshake->finish( dialer_to_acceptor, acceptor_to_dialer, m_linkConfirmationKey ) )
   {
     qCWarning( lcNetwork ) << qPrintable( objectName() ) << "key exchange failed with" << qPrintable( m_networkAddress.toString() );
     sendBye( LinkByeReason::KeyExchangeFailed );
@@ -1058,14 +1108,21 @@ void ConnectionSocket::processHello( const Message& hello, const QByteArray& hel
     return;
   }
 
+  const bool is_dialer = !isServerSocket();
   m_frameSeal.start( m_isCompressed, m_isEncrypted,
-                     is_dialer ? m_keys.dialerToAcceptorKey() : m_keys.acceptorToDialerKey(),
-                     is_dialer ? m_keys.acceptorToDialerKey() : m_keys.dialerToAcceptorKey() );
-  m_peerStaticKey = peer_static_key;
-  m_peerRunId = peer_intent.runId;
+                     is_dialer ? dialer_to_acceptor : acceptor_to_dialer,
+                     is_dialer ? acceptor_to_dialer : dialer_to_acceptor );
+  SecretBytes::wipe( dialer_to_acceptor );
+  SecretBytes::wipe( acceptor_to_dialer );
+  m_peerStaticKey = mp_handshake->remoteStaticKey();
+  mp_handshake.reset();
   m_checkConnectionTimeout = false;
   m_isHandshakeCompleted = true;
-  setReadBufferSize( 0 ); // past the handshake every frame is read as it comes, its own cap the frame's
+  // **Deliberately bounded after the handshake too**: unbounded, Qt reads all
+  // the kernel holds whatever this thread has handled, and what a peer
+  // streams piles up here. One frame of the largest size and its prefix
+  // always fit; past that the kernel's window closes on the sender.
+  setReadBufferSize( FrameLimits::c_maxFrameBytes + FrameLimits::c_lengthPrefixBytes );
 
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "handshake completed with" << qPrintable( m_networkAddress.toString() )
            << "encrypted:" << m_isEncrypted << "compressed:" << m_isCompressed << "link id:" << m_linkId;

@@ -23,19 +23,21 @@
 //////////////////////////////////////////////////////////////////////
 import QtQuick
 import QtQuick.Controls
+import "LocalPicture.js" as LocalPicture
 
 // The strip above the composer that holds what Send will send besides the
 // text: a picture taken with "Screenshot", the photos and videos picked
-// from the gallery, a pasted or dropped image later -- generic, which is why
-// it is a strip and not a sheet with its own Send. Each
-// one shows its picture (a video its first frame, marked with a play sign)
-// and its name, with a remove button; nothing leaves until Send.
+// from the gallery, a pasted picture, the files dropped, pasted or chosen
+// with "Send a file" -- generic, which is why it is a strip and not a sheet
+// with its own Send. Each one shows its picture (a video its first frame,
+// marked with a play sign) or, for a file that is no picture, a file's card
+// with its type, and its name, with a remove button; nothing leaves until Send.
 // ConversationScreen holds the list (stagedFiles) and acts on the signal.
 Rectangle
 {
   id: staged_strip
 
-  /** What waits: {path, name, url, thumbnailUrl, video} each -- url the file's, made from the path for every platform; thumbnailUrl a video's picture, empty otherwise. */
+  /** What waits: {path, name, url, thumbnailPath, thumbnailUrl, video, picture, held} each -- url the file's, made from the path for every platform; thumbnailPath a video's picture, empty otherwise; picture false for a file the strip cannot draw; held a screenshot in memory, drawn from its url. */
   property var files: []
 
   signal removeRequested( int index )
@@ -83,19 +85,57 @@ Rectangle
       Accessible.role: Accessible.ListItem
       Accessible.name: modelData.video === true ? qsTr( "Video %1" ).arg( modelData.name ) : modelData.name
 
+      readonly property bool isPicture: staged_item.modelData.picture !== false
+
       Image
       {
         id: thumbnail
+        objectName: "stagedAttachmentPicture"
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: 4
         height: parent.height - name_label.height - 12
-        source: staged_item.modelData.thumbnailUrl || staged_item.modelData.url
+        visible: staged_item.isPicture
+        // A file that is no picture is never read as one; a file of this device only through the picture reader.
+        source: !staged_item.isPicture ? ""
+          : staged_item.modelData.held === true ? staged_item.modelData.url
+          : LocalPicture.urlFor( staged_item.modelData.thumbnailPath || staged_item.modelData.path )
         sourceSize.width: 300
         fillMode: Image.PreserveAspectFit
         asynchronous: true
         Accessible.ignored: true
+      }
+
+      // A file that is no picture: its card, the file's icon and its type -- never a broken picture.
+      Column
+      {
+        objectName: "stagedAttachmentFileCard"
+        visible: !staged_item.isPicture
+        anchors.centerIn: thumbnail
+        spacing: 4
+
+        Icon
+        {
+          anchors.horizontalCenter: parent.horizontalCenter
+          name: "file"
+          size: 32
+          color: theme.textSecondaryColor
+          Accessible.ignored: true
+        }
+
+        PlainLabel
+        {
+          anchors.horizontalCenter: parent.horizontalCenter
+          readonly property int dot: staged_item.modelData.name.lastIndexOf( "." )
+          // fits: an extension of a few letters, cut at eight
+          text: dot > 0 ? staged_item.modelData.name.substring( dot + 1, dot + 9 ).toUpperCase() : ""
+          visible: text.length > 0
+          font.pointSize: theme.fontSizeCaption
+          font.bold: true
+          color: theme.textSecondaryColor
+          Accessible.ignored: true
+        }
       }
 
       // A video: the play sign over its picture, so it never reads as a

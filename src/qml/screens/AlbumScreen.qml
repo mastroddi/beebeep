@@ -49,6 +49,11 @@ Item
   // An album of one, a screenshot this side sent with no file: shown from
   // the vault, saved from there with "Save as...".
   readonly property bool isLoneVaultPicture: album_screen.items.length === 1 && !!album_screen.items[ 0 ].vaultImageUrl
+  // FileTransferState's values, as MessageBubble.qml mirrors them.
+  readonly property int transferStateOffered: 1
+  readonly property int transferStateRequesting: 3
+  readonly property int transferStateTransferring: 4
+  readonly property int transferStatePaused: 5
 
   /** Shows message at the foot for a moment and says it to a screen reader. */
   function showNotice( message )
@@ -62,8 +67,18 @@ Item
   {
     if( !album_screen.albumId )
       return
+    // **Deliberately kept where it was**: a new list rebuilds the view at its
+    // top, and a photo tapped far down would leave sight as its download starts.
+    const first_shown = album_list.indexAt( 0, album_list.contentY )
+    const first_item = first_shown >= 0 ? album_list.itemAtIndex( first_shown ) : null
+    const into_first = first_item ? album_list.contentY - first_item.y : 0
     album_screen.items = chatMessageListModel.albumAllItems( album_screen.albumId )
     album_screen.countText = chatMessageListModel.albumCountText( album_screen.albumId )
+    if( first_shown > 0 || into_first > 0 )
+    {
+      album_list.positionViewAtIndex( first_shown, ListView.Beginning )
+      album_list.contentY += into_first
+    }
   }
 
   function localFileUrl( local_path )
@@ -123,6 +138,7 @@ Item
     ListView
     {
       id: album_list
+      objectName: "albumScreenList"
       Layout.fillWidth: true
       Layout.fillHeight: true
       clip: true
@@ -136,6 +152,12 @@ Item
 
         required property var modelData
         readonly property bool isVideo: !!modelData.isVideo
+        // Not accepted yet: a tap accepts it, as its tile in the chat does --
+        // the photos behind the chat's "+N" have no other way in.
+        readonly property bool waitsForAcceptance: !modelData.isOwn && modelData.transferState === album_screen.transferStateOffered
+        readonly property bool transfers: modelData.transferState === album_screen.transferStateRequesting
+                                          || modelData.transferState === album_screen.transferStateTransferring
+                                          || modelData.transferState === album_screen.transferStatePaused
 
         width: ListView.view.width
         height: Math.max( theme.touchTargetSize, thumbnail.status === Image.Ready && thumbnail.implicitWidth > 0
@@ -158,7 +180,9 @@ Item
 
         function open()
         {
-          if( !!album_item.modelData.openPath )
+          if( album_item.waitsForAcceptance )
+            fileTransferController.acceptFileTransfer( album_item.modelData.messageUuid )
+          else if( !!album_item.modelData.openPath )
             attachmentOpener.openFile( album_item.modelData.openPath, album_item.modelData.senderName || "" )
         }
 
@@ -177,10 +201,35 @@ Item
         Icon
         {
           anchors.centerIn: parent
-          visible: album_item.isVideo
+          visible: album_item.isVideo && !album_item.waitsForAcceptance
           name: "play"
           size: 48
           color: "#FFFFFF"
+          Accessible.ignored: true
+        }
+
+        // Not accepted yet: the download glyph; a tap accepts this one.
+        Icon
+        {
+          objectName: "albumScreenItemDownload"
+          anchors.centerIn: parent
+          visible: album_item.waitsForAcceptance
+          name: "arrow-down"
+          size: 48
+          color: "#FFFFFF"
+          Accessible.ignored: true
+        }
+
+        // Its own progress, along the bottom.
+        Rectangle
+        {
+          objectName: "albumScreenItemProgress"
+          visible: album_item.transfers
+          anchors.left: parent.left
+          anchors.bottom: parent.bottom
+          height: 4
+          width: parent.width * ( album_item.modelData.totalBytes > 0 ? album_item.modelData.bytesTransferred / album_item.modelData.totalBytes : 0 )
+          color: theme.accentColor
           Accessible.ignored: true
         }
 

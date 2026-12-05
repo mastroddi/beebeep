@@ -63,7 +63,12 @@ struct AnnounceConfig
 
   // The receiver on the network thread
   int maxNewPeerVerifiesPerTick{ 200 }; /**< Signatures verified per tick for an Announce whose (uuid, signing key) pair is not yet known -- a flood of fresh uuids cannot own the network thread. Above the bootstrap spread, so a newcomer's answers are never dropped by it. */
+  int answersPerSource{ 4 };          /**< A "new here" (or unreached) Announce is answered by unicast to its source: one source address gets at most this many answers a window, and one waiting at a time -- a forger minting a pair per datagram from one address gets one. */
+  int answerSourceWindowSecs{ 60 };   /**< ...the window, in seconds. */
+  int answersPendingMax{ 64 };        /**< Answers waiting for their spread at once, every source together: more are not answered. */
+  int answerSourcesMax{ 1024 };       /**< Source addresses remembered for that budget at once; past it, a new source waits until one's window ends. */
   int validityMinSecs{ 30 };          /**< A peer's declared T is clamped by OUR bounds, never trusted as sent: at least this... */
+  int idPeriodSecs{ 3600 };           /**< The longest an anonymous Announce id lives before the next takes over (SmartAnnounceIdSchedule), jittered like the renewals; a start and a change of the joined networks renew it at once. Never below validityMaxSecs: a peer's claim under the old id ends before the id after the next is made. */
   int validityMaxSecs{ 900 };         /**< ...and at most this (15 min), which also bounds how long the network thread remembers a peer heard. */
 
   // Unicast Announces on a first contact (SmartUnicastAnnounce)
@@ -76,6 +81,9 @@ struct AnnounceConfig
   int searchMediumNetworks{ 4 };      /**< The aligned /24s a search at the Medium distance announces to: ours and the nearest around it, across our prefix unless the administrator forbids it (~1 000 addresses, ~2 min at the default pace). Never fewer than ownSubnetRadius. */
   int searchFarNetworks{ 16 };        /**< The same at the Far distance (~4 000 addresses, ~7 min). Never fewer than searchMediumNetworks. */
   int ownSubnetRunAnswerWaitMsecs{ 5000 }; /**< After a search's own-subnet run sent its last address, how long its answers are waited for before the run is said finished, answered or not (NetworkManager::ownSubnetRunEnded()). 0: at once. */
+
+  // The old datagram (the legacy bridge)
+  int legacyBeepPeriodSecs{ 60 };     /**< Where a 5.x is a fact (an old installation here, a 5.x linked once, or a 5.x datagram heard this run), the old `BEE-BEEP` goes again every this many seconds, by broadcast and to the hosts to contact, each wait jittered like the renewals (renewalJitterMinPercent): a 5.x dials whoever it hears, and hears only datagrams. 0: never; otherwise 10 to 3600. */
 
   // Core's lease table
   int leaseWirelessStretchPercent{ 133 }; /**< A claim heard on an interface that is not wired (Wi-Fi, or a kind that cannot be told) lives this % of its clamped T: x4/3, for the losses of a radio. 100 turns it off. */

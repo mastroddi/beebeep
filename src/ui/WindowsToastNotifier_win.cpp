@@ -121,7 +121,7 @@ void WindowsToastNotifier::show( const QString& title, const QString& text, VNum
   try
   {
     winrt::Windows::Data::Xml::Dom::XmlDocument document;
-    document.LoadXml( WindowsToastXml::build( title, text, ToastLaunchArgument::build( chat_id, message_uuid ) ).toStdWString() );
+    document.LoadXml( WindowsToastXml::build( title, text, ToastLaunchArgument::build( chat_id, message_uuid ), systemSoundForNext() ).toStdWString() );
     Private::KeptToast kept;
     kept.toast = notifications::ToastNotification( document );
     kept.messageUuid = message_uuid;
@@ -176,6 +176,11 @@ void WindowsToastNotifier::show( const QString& title, const QString& text, VNum
 bool WindowsToastNotifier::playsItsOwnSound() const noexcept
 {
   return m_lastWentToFallback && mp_fallback && mp_fallback->playsItsOwnSound();
+}
+
+bool WindowsToastNotifier::canPlaySystemSound() const noexcept
+{
+  return !m_lastWentToFallback; // the toast's default sound; the tray's balloon has none of its own
 }
 
 QString WindowsToastNotifier::toastTag( const QUuid& message_uuid )

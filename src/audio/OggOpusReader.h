@@ -27,6 +27,9 @@
 
 #include "OggOpusStream.h"
 
+#include <QByteArray>
+
+#include <functional>
 #include <vector>
 
 /**
@@ -40,8 +43,28 @@
 class OggOpusReader
 {
 public:
+  /** @brief Takes one audio packet, in stream order; false stops the walk. */
+  using PacketHandler = std::function<bool( const QByteArray& packet )>;
+
   /**
-   * @brief Reads the stream out of a whole file's bytes.
+   * @brief Walks the stream a packet at a time: nothing is kept but its header fields.
+   *
+   * **Deliberately no packet list**: a note's packets go to on_packet as
+   * they come out of the pages and are dropped, so 24 MiB of tiny packets
+   * never become millions of QByteArrays at once. Without on_packet it
+   * reads only what decoding starts from: the header fields and the last
+   * granule position, so a note's length is known before a sample is decoded.
+   * @param bytes The whole Ogg file as stored; untrusted, read page by page.
+   * @param header Set to the header fields and finalGranulePosition (as far as the walk went); its packets stay empty.
+   * @param on_packet Each audio packet; empty: none is wanted.
+   * @return False if no OpusHead opens the stream or the pages end before its comment header.
+   */
+  [[nodiscard]] static bool walk( const QByteArray& bytes, OggOpusStream& header, const PacketHandler& on_packet = {} );
+
+  /**
+   * @brief Reads the stream out of a whole file's bytes, every packet kept: for a note known to be small (the tests' own).
+   *
+   * A peer's note goes through walk(), never here.
    * @param bytes The whole Ogg file as stored; untrusted, read page by page.
    * @param ok Set to false if no OpusHead opens the stream or the pages end before its comment header.
    * @return The stream; default-constructed on failure.

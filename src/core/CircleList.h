@@ -64,6 +64,18 @@ public:
   /** @brief The most the wire form may take, count and lengths included. */
   static constexpr int c_maxWireBytes = 320;
 
+  /**
+   * @brief The most circles a person may join, whatever their length: addNew()'s bound.
+   *
+   * **Deliberately a count beside the bytes**: an Announce carries one
+   * CircleToken per circle, so ten short names cost what ten long ones do.
+   * **Deliberately only for a new circle**: a list kept from before the
+   * bound (a profile, an rc, a peer's) is read whole by add(); only its
+   * first ten are announced (announced()), the rest are kept and shown,
+   * never dropped.
+   */
+  static constexpr int c_maxCount = 10;
+
   CircleList() = default;
 
   /** @brief True when there are no circles. */
@@ -84,6 +96,18 @@ public:
 
   /** @brief Why add( text ) would refuse it, or CircleRefusal::None; the list is not changed. */
   [[nodiscard]] CircleRefusal check( const QString& text ) const;
+
+  /**
+   * @brief add() for a circle a person or the console joins: ListFull once the list holds c_maxCount, however short the name.
+   * @return CircleRefusal::None when added, else why not.
+   */
+  CircleRefusal addNew( const QString& text );
+
+  /** @brief Why addNew( text ) would refuse it, or CircleRefusal::None; the list is not changed. */
+  [[nodiscard]] CircleRefusal checkNew( const QString& text ) const;
+
+  /** @brief The first c_maxCount circles: those an Announce carries a token for, and that decide sight. */
+  [[nodiscard]] CircleList announced() const;
 
   /** @brief Removes the circle whose key is text's; false when there was none. */
   bool remove( const QString& text );

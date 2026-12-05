@@ -26,6 +26,8 @@
 #include "ChatMessagePreview.h"
 #include "CoreStatePreviewSource.h"
 
+#include "BeepFileCheck.h"
+#include "BeepSoundNames.h"
 #include "ChatMessage.h"
 #include "CoreClient.h"
 #include "DesktopNotifier.h"
@@ -69,6 +71,7 @@ NotificationController::NotificationController( CoreClient& client, QObject* par
   } );
   connect( &m_client, &CoreClient::notificationsEnabledChanged, this, &NotificationController::notificationsEnabledChanged );
   connect( &m_client, &CoreClient::notificationSoundEnabledChanged, this, &NotificationController::notificationSoundEnabledChanged );
+  connect( &m_client, &CoreClient::beepSoundChanged, this, &NotificationController::beepSoundChanged );
   connect( &m_client, &CoreClient::windowAlertEnabledChanged, this, &NotificationController::windowAlertEnabledChanged );
 
   // A plugin's notify(), and a move that waits for a session not
@@ -119,6 +122,8 @@ void NotificationController::notifyApp( const QString& key, const QString& title
     return; // the banner that asks it is the notice
   const QUuid notice_id = QUuid::createUuid();
   m_appNotices.insert( key, notice_id );
+  if( m_appNotices.size() == 1 )
+    emit appAttentionChanged();
   qCDebug( lcUi ) << qPrintable( objectName() ) << "notifies" << key << "on the desktop";
   showOnDesktop( ChatNotice{ .title = title, .text = text, .messageUuid = notice_id }, false );
 }
@@ -128,6 +133,8 @@ void NotificationController::withdrawApp( const QString& key )
   const QUuid notice_id = m_appNotices.take( key );
   if( notice_id.isNull() )
     return;
+  if( m_appNotices.isEmpty() )
+    emit appAttentionChanged();
   m_heldNotifications.removeIf( [ &notice_id ]( const HeldNotification& held ) { return held.notice.messageUuid == notice_id; } );
   if( mp_desktopNotifier )
     mp_desktopNotifier->withdraw( notice_id );
@@ -245,7 +252,63 @@ void NotificationController::setDesktopNotifier( DesktopNotifier* notifier )
   mp_desktopNotifier = notifier;
 
   if( notifier )
+  {
     connect( notifier, &DesktopNotifier::clicked, this, &NotificationController::chatOpenRequested );
+    connect( notifier, &DesktopNotifier::systemSoundAvailabilityChanged, this, &NotificationController::systemSoundAvailableChanged );
+  }
+  emit systemSoundAvailableChanged();
+}
+
+QString NotificationController::beepSound() const
+{
+  return m_client.state().settings().beepSound();
+}
+
+void NotificationController::setBeepSound( const QString& value )
+{
+  m_client.setBeepSound( value );
+}
+
+bool NotificationController::isSystemSoundAvailable() const noexcept
+{
+  return mp_desktopNotifier && mp_desktopNotifier->canPlaySystemSound();
+}
+
+bool NotificationController::usesSystemSound()
+{
+  if( beepSound() != BeepSoundNames::c_system )
+    return false;
+  if( isSystemSoundAvailable() )
+    return true;
+  if( !m_systemSoundFallbackSaid )
+  {
+    m_systemSoundFallbackSaid = true;
+    qCInfo( lcUi ) << qPrintable( objectName() ) << "the system cannot sound with a notification here now -- BeeBEEP's beep plays instead";
+  }
+  return false;
+}
+
+bool NotificationController::chooseOwnBeepFile( const QUrl& file )
+{
+  const QString file_path = file.isLocalFile() ? file.toLocalFile() : file.toString();
+  QString reason;
+  if( !BeepFileCheck::isPlayableWavFile( file_path, &reason ) )
+  {
+    qCInfo( lcUi ) << qPrintable( objectName() ) << "refuses a sound of a new message:" << reason;
+    return false;
+  }
+  m_client.setOwnBeepFile( file_path, this, [ this ]( bool taken )
+  {
+    if( !taken )
+      emit ownBeepFileRefused();
+  } );
+  return true;
+}
+
+void NotificationController::previewBeep()
+{
+  if( mp_notificationSound )
+    mp_notificationSound->preview();
 }
 
 void NotificationController::setNotificationSound( NotificationSound* sound )
@@ -361,7 +424,8 @@ void NotificationController::catchUpFrom( const QHash<VNumber, int>& unread_befo
     showOnDesktopNow( notification.notice, true, notification.withSound && !beep, false );
     beep = beep || notification.withSound;
   }
-  if( beep && m_client.state().settings().notificationSoundEnabled() && mp_notificationSound && !mp_desktopNotifier->playsItsOwnSound() )
+  if( beep && m_client.state().settings().notificationSoundEnabled() && mp_notificationSound && !mp_desktopNotifier->playsItsOwnSound()
+      && !usesSystemSound() )
     mp_notificationSound->play();
 }
 
@@ -542,11 +606,14 @@ void NotificationController::showOnDesktop( const ChatNotice& notice, bool is_ch
 void NotificationController::showOnDesktopNow( ChatNotice notice, bool is_chat_message, bool with_sound, bool beeps )
 {
   notice.silent = !with_sound || !m_client.state().settings().notificationSoundEnabled();
+  // The system's own sound goes with the notification itself; one that is silent stays so.
+  mp_desktopNotifier->setSystemSoundForNext( !notice.silent && usesSystemSound() );
   if( is_chat_message )
     mp_desktopNotifier->showChatMessage( notice );
   else
     mp_desktopNotifier->show( notice.title, notice.text, notice.chatId, notice.messageUuid );
-  if( beeps && with_sound && mp_notificationSound && !mp_desktopNotifier->playsItsOwnSound() )
+  mp_desktopNotifier->setSystemSoundForNext( false );
+  if( beeps && with_sound && mp_notificationSound && !mp_desktopNotifier->playsItsOwnSound() && !usesSystemSound() )
     mp_notificationSound->play();
 }
 

@@ -146,11 +146,12 @@ void printUsage( const QString& executable_name );
  * The network format version (Message's leading byte, 100 on) says which
  * frame fields a build writes; any build from 100 on reads any other's
  * frames, the fields it knows, so an admin comparing two nodes sees it
- * next to the release. The commit, its first seven characters, answers
- * "which build are you on" in a support mail.
+ * next to the release. The commit, its first seven characters and "+dirty"
+ * for a build from uncommitted changes, answers "which build are you on" in
+ * a support mail.
  * @param executable_name The program's name as the line shows it (beebeep, beebeep-relay).
  * @param application_version The release (Version.txt with the build number).
- * @param commit_hash The full hash (BEEBEEP_GIT_COMMIT, passed down by main()), or "unknown".
+ * @param commit_hash The build's CommitStamp (passed down by main()): shown shortened, "+dirty" kept.
  */
 [[nodiscard]] QString versionText( const QString& executable_name, const QString& application_version, const QString& commit_hash );
 

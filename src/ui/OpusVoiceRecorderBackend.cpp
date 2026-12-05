@@ -23,10 +23,13 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "OpusVoiceRecorderBackend.h"
+#include "BoundedThreadStop.h"
 #include "ChatMessageAttachment.h"
 #include "Log.h"
+#include "MainThreadStage.h"
 #include "QtAudioCaptureBackend.h"
 #include "ThreadHandOff.h"
+#include "ThreadsLeftRunning.h"
 #include "VoiceRecorderObserverInterface.h"
 
 #include <QCoreApplication>
@@ -35,6 +38,7 @@
 
 OpusVoiceRecorderBackend::OpusVoiceRecorderBackend( OpusVoiceRecordingWorker::CaptureFactory capture_factory, InputAvailability input_available, QObject* parent )
  : QObject( parent ),
+   mp_thread( std::make_unique<QThread>() ),
    m_inputAvailable( std::move( input_available ) )
 {
   setObjectName( QStringLiteral( "OpusVoiceRecorderBackend" ) );
@@ -56,20 +60,22 @@ OpusVoiceRecorderBackend::OpusVoiceRecorderBackend( OpusVoiceRecordingWorker::Ca
   // A note is a file sealed whole: its per-frame sizes never show on the wire, so the bits may go where the voice needs them.
   config.vbr = true;
   mp_worker = new OpusVoiceRecordingWorker( std::move( capture_factory ), config, ChatMessageAttachment::c_maxVoiceWaveformBars );
-  mp_worker->moveToThread( &m_thread );
-  connect( &m_thread, &QThread::finished, mp_worker, &QObject::deleteLater );
+  mp_worker->moveToThread( mp_thread.get() );
+  connect( mp_thread.get(), &QThread::finished, mp_worker, &QObject::deleteLater );
   connect( mp_worker, &OpusVoiceRecordingWorker::durationChanged, this, &OpusVoiceRecorderBackend::onWorkerDurationChanged );
   connect( mp_worker, &OpusVoiceRecordingWorker::levelChanged, this, &OpusVoiceRecorderBackend::onWorkerLevelChanged );
   connect( mp_worker, &OpusVoiceRecordingWorker::finished, this, &OpusVoiceRecorderBackend::onWorkerFinished );
   connect( mp_worker, &OpusVoiceRecordingWorker::failed, this, &OpusVoiceRecorderBackend::onWorkerFailed );
-  m_thread.setObjectName( QStringLiteral( "VoiceRecordingThread" ) );
-  m_thread.start();
+  mp_thread->setObjectName( QStringLiteral( "VoiceRecordingThread" ) );
+  mp_thread->start();
 }
 
 OpusVoiceRecorderBackend::~OpusVoiceRecorderBackend()
 {
-  m_thread.quit();
-  m_thread.wait();
+  const MainThreadStage stage( "ending the voice recorder" );
+  // The worker talks to this object by signals only: nothing of it is left to cut before the thread may be left running.
+  if( BoundedThreadStop::stopWithin( mp_thread, c_threadStopMsecs, lcUi(), "OpusVoiceRecorderBackend" ) == BoundedThreadStop::Outcome::LeftRunning )
+    ThreadsLeftRunning::note();
 }
 
 void OpusVoiceRecorderBackend::setObserver( VoiceRecorderObserverInterface* observer )

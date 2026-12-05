@@ -68,11 +68,34 @@ namespace LegacyInstallationImporter
 /** @return This machine's locations: the executable's folder, the standard folders, the usual installation folders per platform. */
 [[nodiscard]] LegacyInstallationLocations defaultLocations();
 
+/**
+ * @brief The locations searched for a folder the person chose: that folder, and the account's name from own_locations.
+ *
+ * **Deliberately a folder handed over is believed about itself, not about
+ * other places**: its `beebeep.rc` may name a data folder
+ * (`DataFolderPath`) and a backup folder (`BackupFolderPath`) anywhere,
+ * and on Windows a `//host/share` there is opened over the network, which
+ * signs in to that host with the account's credentials before anything is
+ * read. Those two keys are believed only from this machine's own `beebeep.rc`
+ * -- one in own_locations' executable folder or installation folders,
+ * written by whoever installed BeeBEEP 5.x, a share included -- so
+ * rcPathsTrusted is false for any other folder. A folder copied from
+ * another computer is imported by choosing the folder that holds its
+ * `beebeep.ini`.
+ * @param folder The folder chosen: the old executable's or its data folder.
+ * @param own_locations This machine's locations (defaultLocations()).
+ */
+[[nodiscard]] LegacyInstallationLocations locationsForFolder( const QString& folder, const LegacyInstallationLocations& own_locations );
+
 /** @return Every folder that may hold an old `beebeep.ini`, most likely first, without duplicates. */
 [[nodiscard]] QStringList candidateDataFolders( const LegacyInstallationLocations& locations );
 
 /**
  * @brief The data folders an old `beebeep.rc` points at, by the old `Settings::searchDataFolder()` rules.
+ *
+ * With locations.rcPathsTrusted false, `DataFolderPath` is not followed:
+ * the rc's own folder is the root, and one warning names the key, never
+ * its value.
  * @return Empty when the file does not exist or sets no data folder rule.
  */
 [[nodiscard]] QStringList dataFoldersFromRcFile( const QString& rc_file_path, const LegacyInstallationLocations& locations );
@@ -96,9 +119,11 @@ namespace LegacyInstallationImporter
  * @param settings_file_path The old `beebeep.ini` (isLegacySettingsFile()).
  * @param ok Set to false when the file is not an old settings file.
  * @param rc_file_path The old `beebeep.rc` (findRcFile()), whose workgroup keys come before the user's; empty for none.
+ * @param rc_paths_trusted LegacyInstallationLocations::rcPathsTrusted: false leaves the rc's `BackupFolderPath` unread (one warning names the key).
  * @return Everything read; a default LegacyInstallation on failure. A malformed contact or group is skipped, never fatal.
  */
-[[nodiscard]] LegacyInstallation read( const QString& settings_file_path, bool* ok = nullptr, const QString& rc_file_path = QString() );
+[[nodiscard]] LegacyInstallation read( const QString& settings_file_path, bool* ok = nullptr, const QString& rc_file_path = QString(),
+                                       bool rc_paths_trusted = true );
 
 /**
  * @brief Turns what read() found into what the new client stores (LegacyImport).

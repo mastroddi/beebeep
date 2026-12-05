@@ -1258,6 +1258,8 @@ private:
     FileSizeType totalBytes{ 0 };
     QString localPath;
     QString sourcePath; /**< Send side: the original the person chose (FileTransferRecord::sourcePath), what a click opens first. */
+    qint64 savedModifiedMsecs{ 0 }; /**< Receive side: FileTransferRecord::savedModifiedMsecs, 0 when not known. */
+    QString savedFileId; /**< Receive side: FileTransferRecord::savedFileId, empty when not known. */
     std::optional<VaultKind> vaultKind; /**< FileTransferRecord::vaultKind: made by BeeBEEP and kept in the vault. */
     FileTransferHold heldBy{ FileTransferHold::None };
     std::optional<FileTransferControlPayload::Reason> rejectReason; /**< Why it was rejected: the recipient's reason on the Send side, this installation's own on the Receive side (FileTransferRecord::rejectReason). */

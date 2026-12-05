@@ -26,6 +26,7 @@
 #ifndef MM_SCREENSHAREVIEWCONTROLLER_H
 #define MM_SCREENSHAREVIEWCONTROLLER_H
 
+#include "BoundedThreadStop.h"
 #include "ScreenShareFramePayload.h"
 
 #include <QHash>
@@ -33,6 +34,9 @@
 #include <QObject>
 #include <QPoint>
 #include <QThread>
+
+#include <atomic>
+#include <memory>
 
 class ScreenShareDecodeWorker;
 
@@ -61,8 +65,30 @@ public:
   ScreenShareViewController( qint64 cache_bytes, bool threaded, QObject* parent = nullptr );
   ~ScreenShareViewController() override;
 
-  /** @brief Queues one part for the canvas, in arrival order. */
-  void submit( const ScreenShareFramePayload& part );
+  /** @brief The longest the end waits for the decoding thread: past it the thread is left running (BoundedThreadStop). */
+  static constexpr int c_decodeStopMsecs = 3000;
+
+  /**
+   * @brief Ends the decoding thread within c_decodeStopMsecs; nothing is decoded after it. Once: later calls are Ended.
+   *
+   * The worker talks to this object by signals only, so nothing is left to cut before its thread may be left running.
+   * @param category Where a thread left running is said: the session's.
+   * @return LeftRunning when the thread did not end in time: the caller reports it to the host.
+   */
+  [[nodiscard]] BoundedThreadStop::Outcome stopDecoding( const QLoggingCategory& category );
+
+  /** @brief The most parts queued for the decoder at once: past it a part is refused, and the session waits for a whole screen. */
+  static constexpr int c_maxPartsInFlight = 64;
+
+  /**
+   * @brief Queues one part for the canvas, in arrival order.
+   * @return False when c_maxPartsInFlight are waiting already: the part is dropped, counted in partsDropped().
+   */
+  [[nodiscard]] bool submit( const ScreenShareFramePayload& part );
+  /** @brief The parts submit() refused while the decoder was behind. */
+  [[nodiscard]] quint64 partsDropped() const noexcept { return m_partsDropped; }
+  /** @brief The thread the parts are decoded on; null inline. A test holds the decoder through it to fill the queue. */
+  [[nodiscard]] QThread* decodingThread() const noexcept { return mp_thread.get(); }
 
   /** @brief The newest frame's picture, Format_RGB32; null before the first frame is done. */
   [[nodiscard]] const QImage& picture() const noexcept { return m_picture; }
@@ -92,7 +118,7 @@ private:
                     quint64 cache_hits, int cached_tiles, const QHash<int, quint64>& operations_applied );
   void onPartFailed( quint32 frame_seq, const QString& reason );
 
-  QThread m_thread;
+  std::unique_ptr<QThread> mp_thread; ///< the decoding thread when threaded; released, never destroyed, if it outlives c_decodeStopMsecs
   ScreenShareDecodeWorker* mp_worker;
   bool m_threaded;
   QImage m_picture;
@@ -100,6 +126,9 @@ private:
   QImage m_cursorShape;
   QPoint m_cursorHotSpot;
   quint64 m_framesDecoded = 0;
+  quint64 m_partsDropped = 0;
+  /** Parts submitted and not applied yet; shared with the worker's connection, which may outlive this object on its thread. */
+  std::shared_ptr<std::atomic<int>> mp_partsInFlight = std::make_shared<std::atomic<int>>( 0 );
   quint64 m_decodeFailures = 0;
   quint64 m_cacheHits = 0;
   int m_cachedTiles = 0;

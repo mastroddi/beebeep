@@ -73,7 +73,7 @@ public:
   /**
    * @brief Creates the pipe; false with *error set when the name exists or Windows refuses.
    * @param pipe_name The whole name, starting with `\\.\pipe\`.
-   * @param error Left as it is on success; one text naming the pipe and what to do. Must not be null.
+   * @param error Left as it is on success; one text naming the pipe and what went wrong, to which the caller adds what to do. Must not be null.
    */
   [[nodiscard]] bool take( const QString& pipe_name, QString* error );
 

@@ -78,7 +78,8 @@ QVariantMap E2EIdentityController::warningsByUserId() const
   for( const VNumber user_id : m_unconfirmedKeys )
     warnings.insert( QString::number( user_id ), QVariantMap{ { QStringLiteral( "kind" ), QLatin1String( c_kindUnconfirmed ) },
                                                               { QStringLiteral( "inPerson" ), false },
-                                                              { QStringLiteral( "presented" ), false } } );
+                                                              { QStringLiteral( "presented" ), false },
+                                                              { QStringLiteral( "movedToNew" ), isMovedToNew( user_id ) } } );
 
   for( auto it = m_pendingMismatches.cbegin(); it != m_pendingMismatches.cend(); ++it )
   {
@@ -149,6 +150,23 @@ void E2EIdentityController::confirmKeyChange( VNumber user_id )
   qCDebug( lcUi ) << qPrintable( objectName() ) << "user confirmed the new E2E key of user id" << user_id;
   m_changedKeys.remove( user_id ); // the person answered it: the neutral note would only repeat it
   m_client.confirmE2EKeyChange( user_id ); // the bar goes with the userUpdated() that follows
+}
+
+void E2EIdentityController::refuseKeyChange( VNumber user_id )
+{
+  if( !m_unconfirmedKeys.contains( user_id ) || !isMovedToNew( user_id ) )
+    return;
+
+  qCDebug( lcUi ) << qPrintable( objectName() ) << "user said the first E2E key of user id" << user_id << "is not theirs";
+  m_changedKeys.remove( user_id );
+  m_client.refuseE2EKeyChange( user_id ); // the bar goes with the userUpdated() that follows
+}
+
+bool E2EIdentityController::isMovedToNew( VNumber user_id ) const
+{
+  // The state Core::isFirstKeyToConfirm() names, read from what the interface holds.
+  const User user = m_client.state().users().findUser( user_id );
+  return user.isE2eKeyChangeUnconfirmed() && !user.nativeProofAt().isValid() && m_client.state().users().facts( user_id ).legacy;
 }
 
 void E2EIdentityController::refreshUnconfirmedKeys()

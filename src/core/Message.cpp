@@ -234,6 +234,8 @@ bool Message::carriesTransmissionTime( Message::Type message_type ) noexcept
   case Message::Type::GroupRequest:
   case Message::Type::PreferencesExchange:
   case Message::Type::GroupNotMember:
+  case Message::Type::PresenceStatus:
+  case Message::Type::AnnounceBinding:
   case Message::Type::NumMessageTypes:
     return false;
   }
@@ -301,6 +303,8 @@ QString Message::typeName( Message::Type message_type )
   case Message::Type::GroupRequest: return QStringLiteral( "GroupRequest" );
   case Message::Type::PreferencesExchange: return QStringLiteral( "PreferencesExchange" );
   case Message::Type::GroupNotMember: return QStringLiteral( "GroupNotMember" );
+  case Message::Type::PresenceStatus: return QStringLiteral( "PresenceStatus" );
+  case Message::Type::AnnounceBinding: return QStringLiteral( "AnnounceBinding" );
   case Message::Type::LinkRetire: return QStringLiteral( "LinkRetire" );
   case Message::Type::LinkRetireAck: return QStringLiteral( "LinkRetireAck" );
   case Message::Type::PeerListDigest: return QStringLiteral( "PeerListDigest" );

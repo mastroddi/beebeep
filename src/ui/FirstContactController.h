@@ -91,6 +91,20 @@ class FirstContactController : public QObject
   Q_PROPERTY( QString firewallVerdict READ firewallVerdict NOTIFY firewallVerdictChanged )
   /** @brief The word for this program in Windows' "Allowed apps": its file's name, or the application's where the installer's rule is the row (or nothing was read). */
   Q_PROPERTY( QString firewallRowName READ firewallRowName NOTIFY firewallVerdictChanged )
+  /** @brief Why the verdict is "blocked": SmartFirewallJudge's reason word ("blockAll", "blockRule", "noRule", "ruleDisabled", "ruleOtherProfile", "oneProtocol"); empty for every other verdict. */
+  Q_PROPERTY( QString firewallReason READ firewallReason NOTIFY firewallVerdictChanged )
+  /** @brief False when "blocked" only may be blocking: on a profile none of our networks is on, or past an allow rule for every program. */
+  Q_PROPERTY( bool firewallCertain READ isFirewallCertain NOTIFY firewallVerdictChanged )
+  /** @brief True when this account can change the firewall with a confirmation; false: Windows asks for an administrator's password (also while nothing was read). */
+  Q_PROPERTY( bool firewallAdministrator READ isFirewallAdministrator NOTIFY firewallVerdictChanged )
+  /** @brief This program's full path as the firewall's rules name it, native separators: what "Details..." shows for its row. */
+  Q_PROPERTY( QString firewallProgramPath READ firewallProgramPath NOTIFY firewallVerdictChanged )
+  /** @brief How many other files of this program's name inbound rules name: more rows of the same name in "Allowed apps". */
+  Q_PROPERTY( int firewallOtherCopies READ firewallOtherCopies NOTIFY firewallVerdictChanged )
+  /** @brief Why "blocked" is, for the person: the sentences firewallWhyFor() makes of the facts; empty for every other verdict. */
+  Q_PROPERTY( QString firewallWhy READ firewallWhy NOTIFY firewallVerdictChanged )
+  /** @brief The way out when it is not Allowed apps ("Block all incoming connections": Windows Security's switch); empty: the usual one. */
+  Q_PROPERTY( QString firewallWayOut READ firewallWayOut NOTIFY firewallVerdictChanged )
   /** @brief The addresses the last finished own-subnet run asked when nobody answered; 0 otherwise (Core::unansweredRunAddresses()). */
   Q_PROPERTY( int unansweredRunAddresses READ unansweredRunAddresses NOTIFY unansweredRunAddressesChanged )
   /** @brief How far "Search again" looks: 0 Near, 1 Medium, 2 Far (SearchDistance); remembered, so the next search starts from it. */
@@ -123,6 +137,39 @@ public:
   [[nodiscard]] int discoveryPort() const noexcept;
   [[nodiscard]] QString firewallVerdict() const;
   [[nodiscard]] QString firewallRowName() const;
+  [[nodiscard]] QString firewallReason() const;
+  [[nodiscard]] bool isFirewallCertain() const;
+  [[nodiscard]] bool isFirewallAdministrator() const;
+  [[nodiscard]] QString firewallProgramPath() const;
+  [[nodiscard]] int firewallOtherCopies() const;
+  [[nodiscard]] QString firewallWhy() const;
+  [[nodiscard]] QString firewallWayOut() const;
+
+  /**
+   * @struct FirewallWhyFacts
+   * @brief What firewallWhyFor() words: the published facts, so that every case is a test row with no Core behind it.
+   */
+  struct FirewallWhyFacts
+  {
+    QString verdict;
+    QString reason;
+    bool isCertain{ true };
+    bool isAdministrator{ false };
+    int otherCopies{ 0 };
+    QString rowName;      /**< How "Allowed apps" names this program's row: the file's name, or the application's for the installer's rule. */
+    QString programPath;  /**< What "Details..." shows for this program's row. */
+  };
+
+  /**
+   * @brief The sentences on why the firewall blocks, in this order: how sure, the reason, who can change it, which row.
+   *
+   * Empty for every verdict but "blocked". The row's sentence only when
+   * Allowed apps lists other rows of the same file name, the one
+   * case where its name alone does not find it; the administrator's when
+   * this account is not one, since Windows then asks for another person's
+   * password.
+   */
+  [[nodiscard]] static QString firewallWhyFor( const FirewallWhyFacts& facts );
   /** @brief Core::unansweredRunAddresses(), as published. */
   [[nodiscard]] int unansweredRunAddresses() const;
   [[nodiscard]] int searchDistance() const;
@@ -139,9 +186,11 @@ public:
    * @brief Opens the system's window where the person can do something about the current verdict; false when there is none.
    *
    * Blocked: Windows' "Allowed apps" (it opens for anyone; changing a tick
-   * asks for an administrator). Another firewall: Windows Security's
-   * firewall page, which names it. An administrator's policy: nothing a
-   * person can open.
+   * asks for an administrator) -- but Windows Security's firewall page when
+   * "Block all incoming connections" is the reason, since no tick in
+   * "Allowed apps" lets anything in then. Another firewall: Windows
+   * Security's firewall page, which names it. An administrator's policy:
+   * nothing a person can open.
    */
   Q_INVOKABLE bool openFirewallSettings();
 
@@ -156,8 +205,8 @@ public:
     WindowsSecurity
   };
 
-  /** @brief The window for a verdict's word: the one choice openFirewallSettings() makes, testable without opening anything. */
-  [[nodiscard]] static FirewallWindow firewallWindowFor( const QString& verdict ) noexcept;
+  /** @brief The window for a verdict's word and its reason's: the one choice openFirewallSettings() makes, testable without opening anything. */
+  [[nodiscard]] static FirewallWindow firewallWindowFor( const QString& verdict, const QString& reason = QString() ) noexcept;
 
   /**
    * @brief The IPv4 addresses of networks, ranked: a cable first, then a Wi-Fi, then the rest, each group in networks' order.

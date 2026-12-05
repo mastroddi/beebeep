@@ -49,6 +49,7 @@ struct LegacyUserRecord
   QString userHash;
   bool isNewGeneration = false; ///< A user of the new client: its hash on the old wire is its uuid.
   QDateTime lastSeenAt;         ///< Last accepted HELLO from this user; invalid when only ever listed by another peer.
+  bool isListedOnly = false;    ///< Known only from another peer's member list: never heard from itself, nor seen as a native peer. LegacyDirectory keeps a bounded number of these.
 
   [[nodiscard]] bool operator==( const LegacyUserRecord& ) const = default;
 };

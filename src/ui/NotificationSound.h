@@ -49,6 +49,12 @@ class SystemQuietProbe;
  * less than the minimum interval old. **Coalesced**: a reconnect that
  * delivers fifty queued messages beeps once.
  *
+ * **The sound is the person's choice** (CoreStateSettings::beepSound()):
+ * BeeBEEP's beep, 5.x's, or the own WAV's copy, followed as it changes
+ * (sourceFor()). An own sound that does not load falls back to BeeBEEP's
+ * beep, said once a run; "system" plays BeeBEEP's here, since
+ * NotificationController calls play() only where the system cannot sound.
+ *
  * **Never QApplication::beep()**: without an audio output the beep stays
  * silent, with one log line -- the system's bell would ignore both the
  * setting and the quiet. **The playing is behind playSound()**, so a test
@@ -72,14 +78,25 @@ public:
    */
   NotificationSound( CoreClient& core_client, SystemQuietProbe* p_quiet_probe, qint64 minimum_interval_msecs = c_minimumIntervalMsecs, QObject* parent = nullptr );
 
-  /**
-   * @brief Loads source once, at start, so the first beep is not late.
-   * @param source The sound, e.g. "qrc:/sounds/beep.wav".
-   */
-  void load( const QUrl& source );
+  /** @brief BeeBEEP's own beep, the default and the fallback. */
+  static inline const QUrl c_beeBeepSource{ QStringLiteral( "qrc:/sounds/beep.wav" ) };
+  /** @brief BeeBEEP 5.x's quieter beep. */
+  static inline const QUrl c_beeBeep5Source{ QStringLiteral( "qrc:/sounds/beep5.wav" ) };
+
+  /** @brief The sound value plays: BeeBEEP's for "beebeep", "system" and anything unknown, 5.x's, or the own copy at own_file_path. */
+  [[nodiscard]] static QUrl sourceFor( const QString& value, const QString& own_file_path );
+
+  /** @brief Loads the chosen sound at start, so the first beep is not late, and follows the choice from then on. */
+  void load();
 
   /** @brief Beeps, unless the setting, the system's quiet or the last beep's interval say not to. */
   void play();
+
+  /** @brief Plays the chosen sound now, whatever the setting, the quiet and the interval: the person asked to hear it. */
+  void preview();
+
+  /** @brief The sound loaded now: the chosen one, or BeeBEEP's after a fallback; empty before load(). */
+  [[nodiscard]] QUrl source() const;
 
 protected:
   /** @brief Plays the loaded sound; nothing before load(). A test overrides it to count the beeps. */
@@ -89,12 +106,19 @@ private:
   /** @brief Logs once that the beep cannot sound here. */
   void reportUnavailable( const char* reason );
 
+  /** @brief Loads the sound the published choice names, unless it is the one loaded. */
+  void followChoice();
+
+  /** @brief The chosen sound did not load: BeeBEEP's beep instead, said once a run; BeeBEEP's own failing is reportUnavailable(). */
+  void onLoadFailed();
+
   CoreClient& m_coreClient;
   SystemQuietProbe* mp_quietProbe;
   const qint64 m_minimumIntervalMsecs;
   QElapsedTimer m_sinceLastBeep;
   QSoundEffect* mp_effect{ nullptr }; // a child, made by load()
   bool m_unavailableReported{ false };
+  bool m_fallbackReported{ false };
 };
 
 #endif // MM_NOTIFICATIONSOUND_H

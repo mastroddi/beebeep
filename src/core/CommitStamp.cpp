@@ -22,28 +22,32 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#ifndef MM_STARTATLOGINLAUNCHAGENT_H
-#define MM_STARTATLOGINLAUNCHAGENT_H
+#include "CommitStamp.h"
 
-#include "StartAtLoginStoreInterface.h"
-
-/**
- * @class StartAtLoginLaunchAgent
- * @brief macOS: the launch agent in the bundle, registered through SMAppService.
- *
- * **Deliberately an agent, not mainAppService**: only a property list can pass
- * --started-at-login. registeredExecutable() is empty: the agent is relative to the
- * bundle, so a moved application needs nothing written.
- */
-class StartAtLoginLaunchAgent : public StartAtLoginStoreInterface
+namespace
 {
-public:
-  [[nodiscard]] bool isOn() const override;
-  [[nodiscard]] QString registeredExecutable() const override;
-  [[nodiscard]] bool turnOn( const QString& executable ) override;
-  [[nodiscard]] bool turnOff() override;
-  [[nodiscard]] bool isHeldOffBySystem() const override;
-  void openSystemSettings() override;
-};
 
-#endif // MM_STARTATLOGINLAUNCHAGENT_H
+constexpr qsizetype c_shownCommitHashLength = 7;
+constexpr QLatin1StringView c_dirtySuffix( "+dirty" );
+constexpr QLatin1StringView c_unknown( "unknown" );
+
+} // anonymous namespace
+
+namespace CommitStamp
+{
+
+QString of( const QString& commit_hash, bool dirty )
+{
+  const QString hash = commit_hash.isEmpty() ? QString( c_unknown ) : commit_hash;
+  return dirty ? hash + c_dirtySuffix : hash;
+}
+
+QString shortened( const QString& stamp )
+{
+  const bool dirty = stamp.endsWith( c_dirtySuffix );
+  const QString hash = dirty ? stamp.chopped( c_dirtySuffix.size() ) : stamp;
+  const QString shown = hash.left( c_shownCommitHashLength );
+  return dirty ? shown + c_dirtySuffix : shown;
+}
+
+} // namespace CommitStamp

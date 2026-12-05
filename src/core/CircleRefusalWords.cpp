@@ -72,7 +72,7 @@ QString refusalText( CircleRefusal refusal )
   case CircleRefusal::AlreadyListed:
     return QStringLiteral( "the circle is already in the list" );
   case CircleRefusal::ListFull:
-    return QStringLiteral( "the list would pass 320 bytes on the wire" );
+    return QStringLiteral( "the list would pass ten circles or 320 bytes on the wire" );
   case CircleRefusal::Locked:
     return QStringLiteral( "set by the administrator" );
   case CircleRefusal::None:

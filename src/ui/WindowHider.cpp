@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "WindowHider.h"
+#include "CloseActionSetting.h"
 #include "Log.h"
 
 #include <QWindow>
@@ -49,4 +50,22 @@ void WindowHider::hide( QWindow* window ) const
     window->hide();
   else
     window->showMinimized();
+}
+
+bool WindowHider::closeWindow( QWindow* window, const QString& action ) const
+{
+  const CloseAction chosen = CloseActionSetting::fromName( action ).value_or( CloseActionSetting::defaultAction() );
+  qCDebug( lcUi ) << qPrintable( objectName() ) << "the window's close button:" << CloseActionSetting::nameOf( chosen );
+  switch( chosen )
+  {
+  case CloseAction::Quit:
+    return false;
+  case CloseAction::Minimize:
+    if( window != nullptr )
+      window->showMinimized();
+    return true;
+  default:
+    hide( window );
+    return true;
+  }
 }

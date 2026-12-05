@@ -143,8 +143,15 @@ if(_inside_git)
     set(BEEBEEP_BUILD_EPOCH_SECS "${_commit_epoch}")
   endif()
 
+  # **Deliberately not every file**: the pathspec comes from
+  # DirtyCheckPathspec.txt beside this script, the one the deploy scripts'
+  # refusal reads too; it leaves out the .qm lrelease rewrites in place
+  # while this runs, which made a fresh build of a clean tree "+dirty".
+  file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/DirtyCheckPathspec.txt" _dirty_pathspec REGEX "^[^#]")
+  list(TRANSFORM _dirty_pathspec STRIP)
+  list(FILTER _dirty_pathspec EXCLUDE REGEX "^$")
   execute_process(
-    COMMAND ${GIT_EXECUTABLE} status --porcelain -- .
+    COMMAND ${GIT_EXECUTABLE} status --porcelain -- ${_dirty_pathspec}
     WORKING_DIRECTORY ${SOURCE_DIR}
     OUTPUT_VARIABLE _dirty_status
     OUTPUT_STRIP_TRAILING_WHITESPACE

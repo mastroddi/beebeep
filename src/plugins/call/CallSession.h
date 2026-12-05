@@ -41,6 +41,8 @@
 #include <QUuid>
 #include <QVariantMap>
 
+#include <memory>
+
 class LiveChannel;
 class PluginHostInterface;
 class QTimer;
@@ -128,6 +130,11 @@ class CallSession : public QObject, public PluginSessionInterface
 public:
   /** @brief The deadline of a Hello, a Mute, a Hold: a state the far end must hear, worthless later. */
   static constexpr quint32 c_controlDeadlineMsecs = 3000;
+  /**
+   * @brief The longest the end of a call waits for its media thread, on Core's thread: past it the thread is left running
+   * (BoundedThreadStop) -- a device stuck there must not stop Core, its network and its deliveries, for good.
+   */
+  static constexpr int c_mediaStopMsecs = 3000;
   /** @brief How often a measured call (the synthetic devices) samples the lag of its own thread, the host's: a timer that should fire this often. */
   static constexpr int c_coreLagSampleMsecs = 10;
   /** @brief How many lag samples the statistics keep, the oldest dropped: 20 s at the sampling pace. */
@@ -284,7 +291,7 @@ private:
   PluginHostInterface* mp_host;
   CallConfig m_config;
   QUuid m_farEnd;
-  QThread m_mediaThread;
+  std::unique_ptr<QThread> mp_mediaThread; ///< made at startMedia(); released, never destroyed, if it outlives c_mediaStopMsecs
   CallMediaEngine* mp_engine = nullptr;
   QTimer* mp_noPathTimer;
   QTimer* mp_statsTimer;

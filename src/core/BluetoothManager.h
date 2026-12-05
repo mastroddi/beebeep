@@ -191,6 +191,8 @@ public:
 
   [[nodiscard]] bool isSearching() const noexcept;
   [[nodiscard]] int connectionCount() const noexcept;
+  /** @brief How many Message chunks came on a link never reported established (or already closed), each dropped with a warning: none on a backend that reports a link before its first chunk. */
+  [[nodiscard]] int chunksOnUnknownLinks() const noexcept;
 
   /** @brief Takes the Bluetooth numbers of config: live from the next window, sighting or dial. */
   void setMeshConfig( const MeshConfig& config );
@@ -738,6 +740,8 @@ private:
   CompactMeshRouter::Stats m_routerCounted; /**< The router's stats MeshStats has been given so far. */
   QSet<BluetoothLinkInterface*> m_meshSubscribed; /**< The links whose mesh pair is subscribed. */
   QHash<BluetoothLinkInterface*, int> m_writesLost; /**< Writes the stack lost on each link still up, for its line at close. */
+  QSet<BluetoothLinkInterface*> m_reportedLinks; /**< Every link from handleLinkEstablished() to handleLinkClosed(), whatever it is used for. */
+  int m_chunksOnUnknownLinks = 0; /**< See chunksOnUnknownLinks(). */
   QHash<BluetoothLinkInterface*, int> m_meshLinkIds; /**< The links in the mesh, with the router's id of each. */
   QHash<int, BluetoothLinkInterface*> m_meshLinks; /**< The same, by the router's id. */
   int m_lastMeshLinkId = 0;
@@ -752,6 +756,7 @@ private:
     quint64 serial{ 0 };        /**< Tells it from a later link at the same address, for its deadline. */
     bool holdsDials{ false };   /**< A new accepted link: no dial until it is claimed, at most bluetoothReadTimeoutMsecs after acceptedMsecs. */
     qint64 acceptedMsecs{ 0 };  /**< When it was kept bare. */
+    qint64 lastFreshMsecs{ 0 }; /**< An accepted link's last frame the router took as new; acceptedMsecs before any. */
   };
   QHash<BluetoothLinkInterface*, BareLink> m_bareLinks;
   /** @brief A start on an accepted bare link waiting for its central's subscription to the Message pair. **Deliberately bare camelCase fields**: a plain data holder. */

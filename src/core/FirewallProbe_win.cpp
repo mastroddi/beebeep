@@ -26,6 +26,10 @@
 #include "SmartFirewallJudge.h"
 
 #include <QDir>
+#include <QFileInfo>
+#include <QSettings>
+
+#include <algorithm>
 
 #include <windows.h> // before netfw.h, which needs its types
 
@@ -77,6 +81,33 @@ using Microsoft::WRL::ComPtr;
   }
 }
 
+/**
+ * @brief True when a group policy sets "Block all incoming connections" on this profile.
+ *
+ * The policy's own store, readable by every account: the profile's key
+ * under the firewall's policies with DoNotAllowExceptions 1 ("Do not allow
+ * exceptions"). The COM policy object says "inbound blocked" for the
+ * person's own switch as well, so only this tells the two apart.
+ */
+[[nodiscard]] bool isBlockAllSetByPolicy( FirewallFacts::Profile profile )
+{
+  QString key;
+  switch( profile )
+  {
+  case FirewallFacts::Profile::Domain:
+    key = QStringLiteral( "DomainProfile" );
+    break;
+  case FirewallFacts::Profile::Private:
+    key = QStringLiteral( "PrivateProfile" );
+    break;
+  case FirewallFacts::Profile::Public:
+    key = QStringLiteral( "PublicProfile" );
+    break;
+  }
+  const QSettings policies( QStringLiteral( "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\" ) + key, QSettings::Registry64Format );
+  return policies.value( QStringLiteral( "DoNotAllowExceptions" ), 0 ).toInt() == 1;
+}
+
 /** @brief The facts of one profile, read from the policy; a field that cannot be read keeps its default. */
 [[nodiscard]] FirewallFacts::ProfileFacts profileFacts( INetFwPolicy2* policy, FirewallFacts::Profile profile )
 {
@@ -94,19 +125,34 @@ using Microsoft::WRL::ComPtr;
   NET_FW_ACTION action = NET_FW_ACTION_BLOCK;
   if( SUCCEEDED( policy->get_DefaultInboundAction( type, &action ) ) )
     facts.defaultInboundBlocks = action == NET_FW_ACTION_BLOCK;
+  facts.blockAllByPolicy = facts.blockAllInbound && isBlockAllSetByPolicy( profile );
   return facts;
 }
 
+/** @return True when a rule's local port list is every port. */
+[[nodiscard]] bool isEveryPort( const QString& local_ports )
+{
+  const QString trimmed = local_ports.trimmed();
+  return trimmed.isEmpty() || trimmed == QLatin1String( "*" );
+}
+
 /**
- * @brief The inbound rules that name this program, and the ones that name no program but list one of our ports.
+ * @brief The inbound rules that name this program, the ones that name no program but list one of our ports, and the enabled allow rules for every program on every port.
  *
- * **A rule with no program and no port list is not ours**: it is a rule
- * for some service or for every program, and counting it would make
- * every machine look either open or blocked for reasons of its own.
+ * **A rule with no program and no port list is ours only as a catch-all**:
+ * an enabled allow rule with no service either, marked isCatchAll, which
+ * the judge never counts as ours. A block rule of that shape, or one for a
+ * service, is some service's own: counting it would make every machine
+ * look blocked for reasons of its own.
+ *
+ * A rule naming another file of this program's name adds that file's path
+ * to other_copy_paths, once.
  */
-[[nodiscard]] QList<FirewallFacts::RuleFacts> rulesFor( INetFwPolicy2* policy, const QString& program_path, quint16 tcp_port, quint16 udp_port )
+[[nodiscard]] QList<FirewallFacts::RuleFacts> rulesFor( INetFwPolicy2* policy, const QString& program_path, quint16 tcp_port, quint16 udp_port,
+                                                        QStringList& other_copy_paths )
 {
   QList<FirewallFacts::RuleFacts> found;
+  const QString program_file = QFileInfo( program_path ).fileName();
   ComPtr<INetFwRules> rules;
   if( FAILED( policy->get_Rules( &rules ) ) || !rules )
     return found;
@@ -141,12 +187,41 @@ using Microsoft::WRL::ComPtr;
         FirewallFacts::RuleFacts facts;
         facts.protocol = protocolOf( protocol );
         facts.localPorts = local_ports;
-        facts.namesProgram = !rule_program.isEmpty()
-                             && QDir::toNativeSeparators( expandedPath( rule_program ) ).compare( program_path, Qt::CaseInsensitive ) == 0;
-        const bool lists_our_port = rule_program.isEmpty() && !local_ports.isEmpty() && local_ports != QLatin1String( "*" )
+        const QString rule_path = rule_program.isEmpty() ? QString() : QDir::toNativeSeparators( expandedPath( rule_program ) );
+        facts.namesProgram = !rule_path.isEmpty() && rule_path.compare( program_path, Qt::CaseInsensitive ) == 0;
+        if( !rule_path.isEmpty() && !facts.namesProgram && QFileInfo( rule_path ).fileName().compare( program_file, Qt::CaseInsensitive ) == 0 )
+        {
+          const bool is_listed = std::ranges::any_of( other_copy_paths, [ &rule_path ]( const QString& path )
+                                                      { return path.compare( rule_path, Qt::CaseInsensitive ) == 0; } );
+          if( !is_listed )
+            other_copy_paths.append( rule_path );
+        }
+        const bool lists_our_port = rule_program.isEmpty() && !isEveryPort( local_ports )
                                     && ( SmartFirewallJudge::ruleCovers( facts, FirewallFacts::Protocol::Tcp, tcp_port )
                                          || SmartFirewallJudge::ruleCovers( facts, FirewallFacts::Protocol::Udp, udp_port ) );
-        if( facts.namesProgram || lists_our_port )
+        bool is_catch_all = false;
+        if( rule_program.isEmpty() && isEveryPort( local_ports ) && facts.protocol != FirewallFacts::Protocol::Other )
+        {
+          BSTR service = nullptr;
+          rule->get_ServiceName( &service );
+          NET_FW_ACTION action = NET_FW_ACTION_BLOCK;
+          rule->get_Action( &action );
+          VARIANT_BOOL enabled = VARIANT_FALSE;
+          rule->get_Enabled( &enabled );
+          // A Store app's rule names no program either: its package or its owner does, and it lets in that app alone.
+          BSTR package = nullptr;
+          BSTR owner = nullptr;
+          ComPtr<INetFwRule3> rule3;
+          if( SUCCEEDED( rule.As( &rule3 ) ) )
+          {
+            rule3->get_LocalAppPackageId( &package );
+            rule3->get_LocalUserOwner( &owner );
+          }
+          const bool is_an_apps = !takeBstr( package ).isEmpty() || !takeBstr( owner ).isEmpty();
+          is_catch_all = takeBstr( service ).isEmpty() && !is_an_apps && action == NET_FW_ACTION_ALLOW && enabled == VARIANT_TRUE;
+        }
+        facts.isCatchAll = is_catch_all;
+        if( facts.namesProgram || lists_our_port || is_catch_all )
         {
           BSTR name = nullptr;
           rule->get_Name( &name );
@@ -170,6 +245,39 @@ using Microsoft::WRL::ComPtr;
     VariantClear( &item );
   }
   return found;
+}
+
+/**
+ * @brief True when this account can change the firewall with a confirmation only, false when Windows asks for an administrator's password.
+ *
+ * **The account, not this process**: under UAC an administrator's
+ * processes run with a filtered token whose Administrators group is
+ * deny-only, so a membership check alone would call every administrator
+ * a standard user. A split token (limited or full) exists only for an
+ * administrator; with no split (UAC off, a standard user, the built-in
+ * Administrator) the membership check answers.
+ */
+[[nodiscard]] bool isAdministratorAccount()
+{
+  HANDLE token = nullptr;
+  if( !OpenProcessToken( GetCurrentProcess(), TOKEN_QUERY, &token ) )
+    return false;
+  TOKEN_ELEVATION_TYPE elevation_type = TokenElevationTypeDefault;
+  DWORD returned = 0;
+  const bool is_type_read = GetTokenInformation( token, TokenElevationType, &elevation_type, sizeof( elevation_type ), &returned );
+  CloseHandle( token );
+  if( is_type_read && elevation_type != TokenElevationTypeDefault )
+    return true;
+
+  SID_IDENTIFIER_AUTHORITY nt_authority = SECURITY_NT_AUTHORITY;
+  PSID administrators = nullptr;
+  if( !AllocateAndInitializeSid( &nt_authority, 2, SECURITY_BUILTIN_DOMAIN_RID, DOMAIN_ALIAS_RID_ADMINS, 0, 0, 0, 0, 0, 0, &administrators ) )
+    return false;
+  BOOL is_member = FALSE;
+  if( !CheckTokenMembership( nullptr, administrators, &is_member ) )
+    is_member = FALSE;
+  FreeSid( administrators );
+  return is_member == TRUE;
 }
 
 /** @brief How many firewalls other than Windows' own are registered; 0 when that cannot be read. */
@@ -219,8 +327,9 @@ FirewallFacts FirewallProbe::read( const QString& program_path, quint16 tcp_port
           else if( modify_state == NET_FW_MODIFY_STATE_INBOUND_BLOCKED )
             facts.localPolicy = FirewallFacts::LocalPolicy::InboundBlockedByPolicy;
         }
-        facts.rules = rulesFor( policy.Get(), QDir::toNativeSeparators( program_path ), tcp_port, udp_port );
+        facts.rules = rulesFor( policy.Get(), QDir::toNativeSeparators( program_path ), tcp_port, udp_port, facts.otherCopyPaths );
         facts.thirdPartyProducts = thirdPartyProducts();
+        facts.isAdministrator = isAdministratorAccount();
       }
     }
   } // every COM object released before the apartment goes

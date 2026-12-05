@@ -35,6 +35,8 @@
 #include <QStringList>
 #include <QTimer>
 
+#include <functional>
+
 class QImage;
 class QSettings;
 class ScreenshotBackendInterface;
@@ -94,6 +96,8 @@ class ScreenshotTaker : public QObject
   Q_PROPERTY( bool keepInPictures READ keepsInPictures WRITE setKeepInPictures NOTIFY keepInPicturesChanged )
   Q_PROPERTY( bool full READ isFull NOTIFY heldChanged )
   Q_PROPERTY( QString picturesFolder READ picturesFolderForDisplay NOTIFY picturesFolderChanged )
+  Q_PROPERTY( QString takeBlockedNote READ takeBlockedNote NOTIFY administratorChanged )
+  Q_PROPERTY( QString pasteBlockedNote READ pasteBlockedNote NOTIFY administratorChanged )
 public:
   /** @brief How often the hiding is checked. */
   static constexpr int c_defaultPollMsecs = 30;
@@ -120,6 +124,38 @@ public:
   Q_INVOKABLE void take( int screen_index = -1 );
   /** @brief Takes one picture of another program's window, an id ScreenshotSourceModel listed: nothing hidden, the window grabbed itself; taken() or failed() follows. */
   Q_INVOKABLE void takeWindow( const QString& window_id );
+  /**
+   * @brief Holds a picture pasted into the composer as a screenshot not kept in Pictures is held: in memory, under a token, held() or failed() following.
+   *
+   * Named "Pasted image <date> <time>", the screenshot's own form, so the
+   * receiver tells one from the other. **Deliberately never in the
+   * Pictures folder, whatever keepInPictures says**: that switch keeps the
+   * screenshots BeeBEEP takes, and a pasted picture is already the
+   * person's own wherever it was copied from. Counted in c_maxHeld; a null
+   * picture or a full taker is refused with failed() before this returns.
+   * Not busy, and on every platform: a phone's clipboard can hold a
+   * picture too.
+   * @return Whether the picture is being encoded: false when failed() was emitted.
+   */
+  Q_INVOKABLE bool holdPasted( const QImage& picture );
+  /** @brief The extension a held picture will carry, heldFormat()'s: ".webp", ".png", or empty when the administrator's file types refuse both. */
+  [[nodiscard]] Q_INVOKABLE QString heldExtension() const;
+
+  /**
+   * @brief The administrator's file types as the one rule that reads them (FileTransferController::allowsFileType()): file_name allowed or not.
+   *
+   * **The held format is decided here, from that rule** (heldFormat()):
+   * WebP while the types allow it, else PNG, else none -- a screenshot
+   * and a pasted picture are then blocked. Without a rule every type is
+   * allowed, as without a list.
+   */
+  void setFileTypeRule( std::function<bool( const QString& file_name )> allows );
+  /** @brief beebeep.rc's `[Screenshot] Enabled`: false turns the Screenshot entry off (takeBlockedNote()); a pasted picture is the file types' alone. True unless set. */
+  void setAllowedByAdministrator( bool allowed );
+  /** @brief "Blocked by the administrator" while the Screenshot entry is turned off -- by beebeep.rc, or by file types that refuse every held format; empty while it may be taken. */
+  [[nodiscard]] QString takeBlockedNote() const;
+  /** @brief "Blocked by the administrator" while the file types refuse every format a pasted picture could be held in; empty otherwise. */
+  [[nodiscard]] QString pasteBlockedNote() const;
   /** @brief Lets go a picture the user gave up: a held one by its token, or a file of the Pictures folder this taker wrote. */
   Q_INVOKABLE void discard( const QString& path_or_token );
 
@@ -158,6 +194,8 @@ signals:
   void held( const QString& token, const QString& name, const QSize& size );
   /** @brief A picture was held or let go: full may have changed. */
   void heldChanged();
+  /** @brief The administrator's rule or switch was given: the blocked notes may have changed. */
+  void administratorChanged();
   /** @brief No picture: what the user reads. */
   void failed( const QString& reason );
 
@@ -166,7 +204,13 @@ private:
   void grabNow();
   /** @brief Reserves the next "Screenshot <date>.png" in the Pictures folder, or a token in memory, and has picture written or encoded on the pool; or says failure. what names it in the log. */
   void save( const QImage& picture, const QString& error, const QString& what, const QString& failure );
+  /** @brief Has picture, named name (no extension), written to path on the pool -- or encoded into memory under a new token when path is empty; taken(), held() or failed() follows, in the order asked. */
+  void encodeOnPool( const QImage& picture, const QString& name, const QString& path, const QString& what, const QString& failure );
   void finish();
+  /** @brief The format a picture held in memory is written in: the preferred one (WebP) while a writer exists and the file types allow it, else "png" while they allow it, else empty. */
+  [[nodiscard]] QByteArray heldFormat() const;
+  /** @brief Whether the file types allow a file of extension (".png"). */
+  [[nodiscard]] bool allowsType( const QString& extension ) const;
 
   /** A picture's bytes for memory and the extension of their format. */
   struct Encoded
@@ -208,7 +252,9 @@ private:
   mutable QMutex m_heldMutex;  ///< m_held is read by the image provider on its own thread.
   QHash<QString, Held> m_held; ///< By token, in memory only.
   QList<Encoding> m_encoding;  ///< Interface thread only; the ones held in memory counted as held by isFull().
-  QByteArray m_heldFormat = QByteArrayLiteral( "webp" );
+  QByteArray m_heldFormat = QByteArrayLiteral( "webp" ); ///< The preferred one; heldFormat() decides.
+  std::function<bool( const QString& file_name )> m_allowsFileType;
+  bool m_allowedByAdministrator = true;
   QString m_picturesFolder;
   bool m_busy = false;
   int m_screen = 0;

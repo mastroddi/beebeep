@@ -123,8 +123,8 @@ public:
   /**
    * @brief Whether an accepted Announce is answered with ours in unicast (the bootstrap answer).
    *
-   * Only one flagged "new here" from a pair we did not know or a node that
-   * started again (a new high half of its counter): a node waking up while
+   * Only one flagged "new here" from an id we did not know or one back
+   * after its Bye: a node waking up while
    * we still hold its claim needs nothing from us, and after a switch
    * reboot every node flags "new here" at once -- answering all of them
    * would be N^2 unicasts on the domain.

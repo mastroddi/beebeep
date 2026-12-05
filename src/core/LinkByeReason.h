@@ -69,6 +69,7 @@ enum class LinkByeReason : quint8 {
   IdentityInUse = 20,                 /**< The peer presents this side's own identity under another key: another installation using it. */
   TooMuchBeforeIdentity = 21,         /**< More bytes arrived before the peer's identity was confirmed than this side holds for a peer it does not know yet. */
   NotAnswered = 22,                   /**< A Bluetooth handshake this side does not answer: an IK sealed to another key, or an XX while it does not search. **Deliberately one reason for both**: a prober learns nothing of why. */
+  LinkLimitReached = 23,              /**< This side holds as many links as it takes: of other keys under the peer's uuid, or in all. An older reader reads it as Unspecified, a plain Bye. */
   NumLinkByeReasons                   /**< Sentinel one past the last real reason; never itself a reason. */
 };
 

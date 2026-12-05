@@ -25,6 +25,7 @@
 #include "BluetoothPhotoReducer.h"
 #include "Log.h"
 #include "LogText.h"
+#include "SafePictureReader.h"
 
 #include <QBuffer>
 #include <QImage>
@@ -98,6 +99,7 @@ namespace BluetoothPhotoReducer
 QByteArray reduce( const QString& file_path, int longest_side, int smallest_side, qint64 target_bytes )
 {
   QImageReader reader( file_path );
+  SafePictureReader::prepare( reader );
   // The scaled size applies to the picture as stored, before its
   // orientation: one factor on both sides keeps the proportions either way.
   reader.setAutoTransform( true );

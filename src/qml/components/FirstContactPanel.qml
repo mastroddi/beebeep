@@ -209,6 +209,8 @@ Flickable
       Layout.fillWidth: true
       verdict: first_contact_panel.firewallVerdict
       rowName: firstContactController.firewallRowName
+      why: firstContactController.firewallWhy
+      wayOut: firstContactController.firewallWayOut
       visible: hasMessage && ( verdict === "blocked" || !first_contact_panel.looking )
       onActionRequested: firstContactController.openFirewallSettings()
     }

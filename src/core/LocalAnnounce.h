@@ -34,16 +34,13 @@
 
 /**
  * @struct LocalAnnounce
- * @brief What of the local profile, the local circles and the node's class this node's Announce carries.
+ * @brief What this node's Announce is made from: the local circles (as tokens) and the node's class.
  *
  * Kept by Core, handed to the network thread by value (Core::localAnnounceChanged())
  * whenever one of them changes, which sends an immediate Announce there.
  */
 struct LocalAnnounce
 {
-  QString displayName;
-  QDateTime profileVersion; /**< UserProfile::lastModified(). */
-  QDateTime avatarVersion;  /**< UserAvatar::lastModified(). */
   CircleList circles;       /**< Core::circles(). */
   NodeClass nodeClass{ NodeClass::Standard }; /**< Core::localNodeClass(). */
 

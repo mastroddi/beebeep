@@ -35,6 +35,7 @@
 #include "FrameLimits.h"
 #include "ChatMessagePayload.h"
 #include "DiskSpace.h"
+#include "DownloadOriginMark.h"
 #include "FileChunkAckPayload.h"
 #include "FileChunkPayload.h"
 #include "FileTransferControlPayload.h"
@@ -42,7 +43,9 @@
 #include "FileTransferPolicyWords.h"
 #include "FileTransferPreparationWords.h"
 #include "FileTransferPreparer.h"
+#include "SmartAutoAccept.h"
 #include "SmartForwardSource.h"
+#include "SavedFileIdentity.h"
 #include "HandedFutureWatcher.h"
 #include "FileTransferRequestPayload.h"
 #include "LinkCapability.h"
@@ -255,13 +258,32 @@ QString Core::fileTransferDestinationFolderPath() const
   return dataFolderPath() + QLatin1Char( '/' ) + QLatin1String( c_receivedFilesFolderName );
 }
 
-bool Core::hasFreeFileTransferSlot() const
+int Core::maxConcurrentFileTransfers() const
 {
-  const int max_concurrent = ( mp_settings != Q_NULLPTR )
+  return ( mp_settings != Q_NULLPTR )
     ? mp_settings->value( QLatin1String( c_maxConcurrentSettingsKey ), c_defaultMaxConcurrentFileTransfers ).toInt()
     : c_defaultMaxConcurrentFileTransfers;
+}
 
-  return ( m_activeSendTransfers.size() + m_activeReceiveTransfers.size() ) < max_concurrent;
+bool Core::hasFreeFileTransferSlot() const
+{
+  return ( m_activeSendTransfers.size() + m_activeReceiveTransfers.size() ) < maxConcurrentFileTransfers();
+}
+
+bool Core::hasFreeReceiveSlotFor( VNumber peer_id ) const
+{
+  if( !hasFreeFileTransferSlot() )
+    return false;
+  // **Deliberately one slot always left to the others**: a peer's downloads hold at most all but one, so one sender
+  // that answers nothing (voice notes come without a tap, from anyone) can never stop every other transfer.
+  const int per_peer = std::max( 1, maxConcurrentFileTransfers() - 1 );
+  int held = 0;
+  for( const ActiveReceiveTransfer& transfer : std::as_const( m_activeReceiveTransfers ) )
+  {
+    if( transfer.peerId == peer_id )
+      ++held;
+  }
+  return held < per_peer;
 }
 
 void Core::enqueueFileTransferActivation( const PeerTransferKey& key, VNumber peer_id,
@@ -292,11 +314,30 @@ void Core::promoteQueuedFileTransferIfSlotFree()
   if( m_queuedFileTransferOrder.isEmpty() || !hasFreeFileTransferSlot() )
     return;
 
-  const PeerTransferKey key = m_queuedFileTransferOrder.takeFirst();
-
-  const auto it = m_queuedFileTransferActivations.find( key );
+  // The first in order that may start: a download from a peer already holding its share waits, the next goes.
+  auto it = m_queuedFileTransferActivations.end();
+  PeerTransferKey key;
+  for( qsizetype index = 0; index < m_queuedFileTransferOrder.size(); )
+  {
+    const PeerTransferKey candidate = m_queuedFileTransferOrder.at( index );
+    const auto candidate_it = m_queuedFileTransferActivations.find( candidate );
+    if( candidate_it == m_queuedFileTransferActivations.end() )
+    {
+      m_queuedFileTransferOrder.removeAt( index ); // canceled/paused out of the queue since it was ordered
+      continue;
+    }
+    if( candidate_it.value().direction == FileTransferRecord::Direction::Receive && !hasFreeReceiveSlotFor( candidate_it.value().peerId ) )
+    {
+      ++index;
+      continue;
+    }
+    m_queuedFileTransferOrder.removeAt( index );
+    it = candidate_it;
+    key = candidate;
+    break;
+  }
   if( it == m_queuedFileTransferActivations.end() )
-    return; // canceled/paused out of the queue since it was ordered -- nothing to promote
+    return;
 
   const std::function<void()> activate = it.value().activate;
   m_queuedFileTransferActivations.erase( it );
@@ -1051,15 +1092,62 @@ void Core::processIncomingAttachment( const ChatMessage& chat_message )
   }
 
   m_pendingIncomingAttachmentChecks.insert( chat_message.messageUuid(), chat_message );
-  emit fileTransferDedupCheckRequested( chat_message.messageUuid(), attachment.contentHash );
+  // Only the sender's own rows: whether this person holds a file is never
+  // answered to anyone else. A voice note's vault reuse answers nobody and
+  // looks at every sender's.
+  const QUuid sender_uuid = attachment.isVoiceMessage ? QUuid() : m_userManager.findUser( chat_message.senderId() ).privateUuid();
+  emit fileTransferDedupCheckRequested( chat_message.messageUuid(), attachment.contentHash, sender_uuid );
 }
 
 void Core::onFileTransferDedupCheckCompleted( const QUuid& message_id, const FileTransferRecord& existing_completed_record )
 {
+  const auto pending = m_pendingIncomingAttachmentChecks.constFind( message_id );
+  if( pending == m_pendingIncomingAttachmentChecks.constEnd() )
+  {
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "ignoring a dedup check outcome for an untracked message" << message_id;
+    return;
+  }
+  const ChatMessageAttachment attachment = pending.value().attachment();
+  const User sender = m_userManager.findUser( pending.value().senderId() );
+
+  // **Hashed again before the answer**: an ordinary file from the same
+  // sender, still the file that was saved (its size, last change and id),
+  // is read once more off this thread, and only the same bytes answer
+  // AlreadyReceived -- the answer tells the sender this person holds the
+  // file, and a file id may be reused, a file written over in place may
+  // keep its last change.
+  const bool may_be_here = !attachment.isVoiceMessage && existing_completed_record.state == FileTransferState::Completed
+    && sender.isValid() && existing_completed_record.peerUuid == sender.privateUuid()
+    && SavedFileIdentity::isStillTheSavedFile( existing_completed_record.localPath, attachment.fileSize,
+                                               existing_completed_record.savedModifiedMsecs, existing_completed_record.savedFileId );
+  if( !may_be_here )
+  {
+    settleIncomingAttachment( message_id, existing_completed_record, false );
+    return;
+  }
+
+  auto* watcher = new QFutureWatcher<FileTransferPreparationResult>( this );
+  connect( watcher, &QFutureWatcher<FileTransferPreparationResult>::finished, this, [ this, watcher, message_id, existing_completed_record, attachment ]()
+  {
+    const FileTransferPreparationResult result = watcher->result();
+    watcher->deleteLater();
+    const bool same_bytes = result.ok && result.contentHash == attachment.contentHash
+      && SavedFileIdentity::isStillTheSavedFile( existing_completed_record.localPath, attachment.fileSize,
+                                                 existing_completed_record.savedModifiedMsecs, existing_completed_record.savedFileId );
+    if( !same_bytes )
+      qCDebug( lcCore ) << qPrintable( objectName() ) << "message" << message_id << "matches saved message" << existing_completed_record.messageId
+                         << "whose file no longer holds the same bytes -- offered as new";
+    settleIncomingAttachment( message_id, existing_completed_record, same_bytes );
+  } );
+  watcher->setFuture( QtConcurrent::run( &FileTransferPreparer::prepare, existing_completed_record.localPath ) );
+}
+
+void Core::settleIncomingAttachment( const QUuid& message_id, const FileTransferRecord& existing_completed_record, bool already_here )
+{
   const ChatMessage chat_message = m_pendingIncomingAttachmentChecks.take( message_id );
   if( !chat_message.isValid() )
   {
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "ignoring a dedup check outcome for an untracked message" << message_id;
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "message" << message_id << "was removed while its attachment was checked -- nothing to settle";
     return;
   }
 
@@ -1079,15 +1167,16 @@ void Core::onFileTransferDedupCheckCompleted( const QUuid& message_id, const Fil
 
   // **Every offer stands alone**: another transfer of this content, under
   // way or undecided, changes nothing, as each writes a partial of its own.
-  // Only an ordinary file already here, where it was saved, is not fetched
-  // again: this message opens it, and the sender learns it has arrived. A
-  // voice note lives in the encrypted vault and keeps the plain reuse below.
-  const bool already_received = !attachment.isVoiceMessage && existing_completed_record.state == FileTransferState::Completed
-    && QFileInfo( existing_completed_record.localPath ).isFile()
-    && QFileInfo( existing_completed_record.localPath ).size() == attachment.fileSize;
-  if( already_received )
+  // Only an ordinary file of the same sender already here, where it was
+  // saved, still itself and hashed again, is not fetched again: this
+  // message opens it, and the sender learns it has arrived. A voice note
+  // lives in the encrypted vault and keeps the plain reuse below.
+  if( already_here )
   {
     record.localPath = existing_completed_record.localPath;
+    // The bytes were just read again: this row knows the file as it is now, an older row's unknowns included.
+    record.savedModifiedMsecs = SavedFileIdentity::modifiedMsecsOf( existing_completed_record.localPath );
+    record.savedFileId = SavedFileIdentity::fileIdOf( existing_completed_record.localPath );
     record.bytesCheckpoint = attachment.fileSize;
     record.state = FileTransferState::Completed;
     emit fileTransferRecordChanged( record );
@@ -1120,28 +1209,32 @@ void Core::onFileTransferDedupCheckCompleted( const QUuid& message_id, const Fil
     qCDebug( lcCore ) << qPrintable( objectName() ) << "new" << ( attachment.isVoiceMessage ? "voice message" : "file" ) << "offer:" << qPrintable( LogText::file( message_id, attachment.fileName ) ) << "(" << attachment.fileSize
                        << "bytes) from user id" << chat_message.senderId() << "as message" << message_id;
 
-    // A voice note auto-downloads, deliberately skipping the
-    // Accept/Reject decision every other attachment kind requires --
-    // already passed the acceptsVoiceMessages() gate in
-    // processIncomingAttachment() before ever reaching this dedup
-    // callback, so there is nothing left for a human to decide. Any
-    // other file does too when its sender counts as a Contact right now
-    // and it fits autoAcceptMaxSizeMiB() -- a Discovered peer's file
-    // always waits, and so does a Contact's whose key change the person
-    // has not confirmed: nothing is accepted on that key's word alone,
-    // the offer waits for a tap. Reuses acceptFileTransfer() verbatim (same
-    // disk-space check, same concurrency-cap queuing) rather than
-    // duplicating its body -- the offer just recorded above already put
-    // this record exactly where that method expects to find it.
-    const bool within_size_limit = m_autoAcceptMaxSizeMiB == 0
-      || attachment.fileSize <= static_cast<FileSizeType>( m_autoAcceptMaxSizeMiB ) * 1024 * 1024;
+    // Downloaded with no tap or left for the person: SmartAutoAccept
+    // decides (a voice note, already through acceptsVoiceMessages(); a
+    // Contact's file within the limit and of a type that does not run).
+    // A Contact counts only while its key change is confirmed: nothing is
+    // accepted on an unconfirmed key's word alone. Reuses
+    // acceptFileTransfer() verbatim (same disk-space check, same
+    // concurrency-cap queuing): the offer just recorded above is where
+    // that method expects it.
     const bool from_contact = effectiveRelationship( chat_message.senderId() ) == User::Contact
                               && !m_userManager.findUser( chat_message.senderId() ).isE2eKeyChangeUnconfirmed();
-    if( attachment.isVoiceMessage || ( from_contact && within_size_limit ) )
+    switch( SmartAutoAccept::decide( attachment.fileName, static_cast<qint64>( attachment.fileSize ), attachment.isVoiceMessage, from_contact,
+                                     m_autoAcceptMaxSizeMiB ) )
+    {
+    case SmartAutoAccept::Decision::Download:
       acceptFileTransfer( message_id );
-    else if( from_contact )
+      break;
+    case SmartAutoAccept::Decision::WaitTooLarge:
       qCDebug( lcCore ) << qPrintable( objectName() ) << "not downloading message" << message_id << "automatically -- over the"
                          << m_autoAcceptMaxSizeMiB << "MiB limit";
+      break;
+    case SmartAutoAccept::Decision::WaitType:
+      qCDebug( lcCore ) << qPrintable( objectName() ) << "not downloading message" << message_id << "automatically -- a type that waits for a tap";
+      break;
+    case SmartAutoAccept::Decision::WaitStranger:
+      break;
+    }
   }
 
   emit fileTransferOfferReceived( message_id, chat_message.senderId(), attachment );
@@ -1210,7 +1303,7 @@ bool Core::acceptFileTransfer( const QUuid& message_id )
     return false;
   }
 
-  if( !hasFreeFileTransferSlot() )
+  if( !hasFreeReceiveSlotFor( sender_id ) )
   {
     // Accepted, not Requesting: this is exactly the state that
     // distinction exists for, a download the user has agreed to but
@@ -2089,6 +2182,17 @@ void Core::onFileTransferControlMessageReceived( VNumber sender_user_id, const M
   // lookup (shared across both directions).
   const PeerTransferKey key( control.messageId(), peer.privateUuid() );
 
+  // **Deliberately the receive side by its sender only**: the receive maps are keyed by message id alone, and a group's
+  // message id reaches every member, so any of them could otherwise pause or cancel someone else's download.
+  const auto is_from_its_sender = [ this, &peer, sender_user_id, &control ]( const QUuid& transfer_peer_uuid )
+  {
+    if( transfer_peer_uuid == peer.privateUuid() )
+      return true;
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "ignoring a FileTransferControl from user id" << sender_user_id
+                      << "for message" << control.messageId() << "-- that download is another peer's";
+    return false;
+  };
+
   switch( control.action() )
   {
   case FileTransferControlPayload::Action::Reject:
@@ -2131,7 +2235,8 @@ void Core::onFileTransferControlMessageReceived( VNumber sender_user_id, const M
       m_activeSendTransfers.erase( send_it );
       found = true;
     }
-    else if( const auto receive_it = m_activeReceiveTransfers.find( control.messageId() ); receive_it != m_activeReceiveTransfers.end() )
+    else if( const auto receive_it = m_activeReceiveTransfers.find( control.messageId() );
+             receive_it != m_activeReceiveTransfers.end() && is_from_its_sender( receive_it.value().peerUuid ) )
     {
       affected_direction = FileTransferRecord::Direction::Receive;
       emit closeReceiveFileRequested( control.messageId() );
@@ -2158,6 +2263,7 @@ void Core::onFileTransferControlMessageReceived( VNumber sender_user_id, const M
     {
       m_pausedFileTransferKeys.insert( key, affected_direction );
       m_transfersPausedByLostLink.remove( key );
+      m_downloadsSetAsideByStall.remove( key );
       emit fileTransferStateChanged( control.messageId(), peer.privateUuid(), affected_direction, FileTransferState::Paused, FileTransferHold::OtherPerson );
     }
     return;
@@ -2187,8 +2293,8 @@ void Core::onFileTransferControlMessageReceived( VNumber sender_user_id, const M
     qCDebug( lcCore ) << qPrintable( objectName() ) << "user id" << sender_user_id << "can no longer send the file of message" << control.messageId();
     if( const auto receive_it = m_activeReceiveTransfers.find( control.messageId() ); receive_it != m_activeReceiveTransfers.end() )
     {
-      if( receive_it.value().peerUuid != peer.privateUuid() )
-        return; // not this peer's file to end
+      if( !is_from_its_sender( receive_it.value().peerUuid ) )
+        return;
       emit closeReceiveFileRequested( control.messageId() );
       m_activeReceiveTransfers.erase( receive_it );
     }
@@ -2217,7 +2323,8 @@ void Core::onFileTransferControlMessageReceived( VNumber sender_user_id, const M
       affected_send = true;
     }
 
-    if( const auto receive_it = m_activeReceiveTransfers.find( control.messageId() ); receive_it != m_activeReceiveTransfers.end() )
+    if( const auto receive_it = m_activeReceiveTransfers.find( control.messageId() );
+        receive_it != m_activeReceiveTransfers.end() && is_from_its_sender( receive_it.value().peerUuid ) )
     {
       local_path_to_delete = receive_it.value().localPath; // closed and removed by the worker, below
       m_activeReceiveTransfers.erase( receive_it );
@@ -2233,8 +2340,12 @@ void Core::onFileTransferControlMessageReceived( VNumber sender_user_id, const M
       m_pausedFileTransferKeys.erase( paused_it );
     }
 
-    if( m_pendingIncomingFileOffers.remove( control.messageId() ) )
+    if( const auto offer_it = m_pendingIncomingFileOffers.find( control.messageId() );
+        offer_it != m_pendingIncomingFileOffers.end() && is_from_its_sender( offer_it.value().peerUuid ) )
+    {
+      m_pendingIncomingFileOffers.erase( offer_it );
       affected_receive = true;
+    }
 
     if( QueuedFileTransferActivation queued; takeQueuedFileTransferActivation( key, queued ) )
     {
@@ -2522,7 +2633,7 @@ void Core::onFileTransferResumeLookupCompleted( const FileTransferRecord& record
   // a message id already occupying a slot (this defensively re-runs for
   // one, see the "Replaces any leftover previous session" comment below)
   // needs no *new* slot.
-  if( !hasFreeFileTransferSlot() && !m_activeReceiveTransfers.contains( record.messageId ) )
+  if( !hasFreeReceiveSlotFor( peer_id ) && !m_activeReceiveTransfers.contains( record.messageId ) )
   {
     enqueueFileTransferActivation( PeerTransferKey( record.messageId, record.peerUuid ), peer_id, FileTransferRecord::Direction::Receive, record.localPath, activate );
 
@@ -2760,6 +2871,7 @@ void Core::askStalledDownloadsAgain()
   const qint64 now_msecs = m_monotonicClock.elapsed();
   const qint64 first_wait_msecs = std::max( 1, m_outboxConfig.fileTransferStallMsecs );
   const qint64 longest_wait_msecs = std::max<qint64>( first_wait_msecs, m_outboxConfig.fileTransferStallMaxMsecs );
+  QList<QUuid> spent;
   for( auto it = m_activeReceiveTransfers.begin(); it != m_activeReceiveTransfers.end(); ++it )
   {
     ActiveReceiveTransfer& transfer = it.value();
@@ -2781,19 +2893,16 @@ void Core::askStalledDownloadsAgain()
 
     // **Spent, never failed**: a sender holding the request behind its own
     // concurrency cap answers nothing until a slot frees, and a download
-    // waiting behind big files on a slow link is no fault. The asks stop;
-    // the download stays as it is, for its person to cancel, and asks again
-    // after its next link-up (restartStallAsksOf()) or its next chunk.
+    // waiting behind big files on a slow link is no fault. The asks stop and
+    // the download is set aside (setStalledDownloadAside()): Paused, its
+    // slot given back, resumed at its peer's next link-up or by its person.
     const int asks_max = std::max( 1, m_outboxConfig.fileTransferStallAsksMax );
     if( transfer.stallAsks >= asks_max )
     {
-      if( transfer.stallAsks == asks_max )
-      {
-        ++transfer.stallAsks; // said once
-        m_networkStats.noteFileTransferStallGivenUp();
-        qCDebug( lcCore ) << qPrintable( objectName() ) << "download" << it.key() << "from user id" << transfer.peerId << "asked" << asks_max
-                           << "times with no chunk -- asking no more until a link comes up";
-      }
+      m_networkStats.noteFileTransferStallGivenUp();
+      qCDebug( lcCore ) << qPrintable( objectName() ) << "download" << it.key() << "from user id" << transfer.peerId << "asked" << asks_max
+                         << "times with no chunk -- set aside until a link comes up, its slot given back";
+      spent.append( it.key() );
       continue;
     }
 
@@ -2807,6 +2916,24 @@ void Core::askStalledDownloadsAgain()
     transfer.stallWaitMsecs = std::min( wait_msecs * 2, longest_wait_msecs );
     ++transfer.stallAsks;
   }
+  for( const QUuid& message_id : std::as_const( spent ) )
+    setStalledDownloadAside( message_id );
+  if( !spent.isEmpty() )
+    promoteQueuedFileTransferIfSlotFree();
+}
+
+void Core::setStalledDownloadAside( const QUuid& message_id )
+{
+  const auto it = m_activeReceiveTransfers.find( message_id );
+  if( it == m_activeReceiveTransfers.end() )
+    return;
+  const PeerTransferKey key( message_id, it.value().peerUuid );
+  emit closeReceiveFileRequested( message_id );
+  m_activeReceiveTransfers.erase( it );
+  m_pausedFileTransferKeys.insert( key, FileTransferRecord::Direction::Receive );
+  m_downloadsSetAsideByStall.insert( key );
+  // Held by nobody, as a lost link's: it resumes by itself, and a restart resumes it at the peer's reconnect.
+  emit fileTransferStateChanged( message_id, key.second, FileTransferRecord::Direction::Receive, FileTransferState::Paused, FileTransferHold::None );
 }
 
 void Core::restartStallAsksOf( VNumber peer_id )
@@ -2815,6 +2942,30 @@ void Core::restartStallAsksOf( VNumber peer_id )
   {
     if( it.value().peerId == peer_id )
       it.value().stallAsks = 0;
+  }
+
+  const User peer = m_userManager.findUser( peer_id );
+  bool resumes = false;
+  for( auto it = m_downloadsSetAsideByStall.begin(); it != m_downloadsSetAsideByStall.end(); )
+  {
+    if( !m_pausedFileTransferKeys.contains( *it ) )
+    {
+      it = m_downloadsSetAsideByStall.erase( it ); // resumed, cancelled, failed: set aside no more
+      continue;
+    }
+    if( it->second == peer.privateUuid() )
+    {
+      resumes = true;
+      it = m_downloadsSetAsideByStall.erase( it );
+      continue;
+    }
+    ++it;
+  }
+  // The scan a reconnect runs: it resumes the rows nobody holds, and never one already streaming or queued.
+  if( resumes && peer.isValid() )
+  {
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "a link to user id" << peer_id << "came up -- resuming the downloads set aside by their stall";
+    emit fileTransferActiveRowsForPeerRequested( peer_id, peer.privateUuid() );
   }
 }
 
@@ -3324,12 +3475,16 @@ void Core::finishReceivedFile( const QUuid& message_id, const ActiveReceiveTrans
   }
 
   qCDebug( lcCore ) << qPrintable( objectName() ) << "message" << message_id << "received successfully -- saved to" << qPrintable( LogText::path( destination_path ) );
+  DownloadOriginMark::markFromOutside( destination_path ); // the one place a received file becomes itself
 
   FileTransferRecord record;
   record.messageId = message_id;
   record.peerUuid = transfer.peerUuid;
   record.direction = FileTransferRecord::Direction::Receive;
   record.localPath = destination_path;
+  // Taken after the mark: what tells this file from another put at its path since.
+  record.savedModifiedMsecs = SavedFileIdentity::modifiedMsecsOf( destination_path );
+  record.savedFileId = SavedFileIdentity::fileIdOf( destination_path );
   record.fileName = transfer.fileName;
   record.contentHash = transfer.expectedContentHash;
   record.fileSize = transfer.fileSize;
@@ -3654,6 +3809,18 @@ void Core::onLegacyVoiceFactsReady( const QUuid& message_id, qint64 wav_size, co
 {
   if( !m_pendingLegacyVoiceFacts.contains( message_id ) )
     return; // given up meanwhile: already offered as recorded
+  if( wav_size == c_legacyVoiceTooLong )
+  {
+    // **Never a voice note a 5.x cannot show**: past its 900 s the note goes as an ordinary file, its Ogg as recorded.
+    qCWarning( lcCore ) << qPrintable( objectName() ) << "the voice note of message" << qPrintable( message_id.toString( QUuid::WithoutBraces ) )
+                        << "plays longer than a 5.x shows -- offered to the 5.x as a file";
+    PendingLegacyVoiceFacts& pending = m_pendingLegacyVoiceFacts[ message_id ];
+    pending.attachment.isVoiceMessage = false;
+    pending.attachment.durationMs = 0;
+    pending.attachment.waveform.clear();
+    releaseLegacyVoiceFacts( message_id, 0, QByteArray() );
+    return;
+  }
   if( wav_sha256.isEmpty() )
     qCWarning( lcCore ) << qPrintable( objectName() ) << "the voice note of message" << qPrintable( message_id.toString( QUuid::WithoutBraces ) )
                         << "makes no WAV -- offered to the 5.x as recorded";
@@ -3746,6 +3913,12 @@ void Core::vaultLegacyVoice( const QUuid& message_id, const QByteArray& bytes, b
   else
   {
     qCDebug( lcCore ) << qPrintable( objectName() ) << "keeps the 5.x's voice note of message" << qPrintable( message_id.toString( QUuid::WithoutBraces ) ) << "as it came";
+    // **Its length is still what this side measured**, 0 when nothing was: never the 5.x's word, which no header backs.
+    ChatMessageAttachment kept;
+    kept.fileName = file_name;
+    kept.fileSize = bytes.size();
+    kept.durationMs = duration_ms;
+    m_legacyVoicesConverted.insert( message_id, kept );
   }
   // Under the row's identity, whatever the bytes: the vault key a 5.x's re-offer is matched by.
   emit voiceMessageCachePersistRequested( message_id, transfer.peerUuid, FileTransferRecord::Direction::Receive, transfer.expectedContentHash, file_name,

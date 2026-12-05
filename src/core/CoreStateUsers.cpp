@@ -86,6 +86,7 @@ UserFacts CoreStateUsers::factsOf( const Core& core, const User& user )
   facts.legacy = core.isLegacyPeer( user_id );
 #endif
   facts.legacyVersion = core.legacyPeerVersion( user_id );
+  facts.legacyPreNative = core.isLegacyPeerPreNative( user_id );
   facts.reportedRelayHop = core.announcedRelayHopFor( user_id );
   facts.nearby = core.isNearby( user_id );
   facts.overBluetooth = core.isOverBluetooth( user_id );
@@ -185,6 +186,7 @@ QStringList CoreStateUsers::factsDifferences( const CoreStateUsers& whole ) cons
     note( it.key(), a.notResponding != b.notResponding, "notResponding" );
     note( it.key(), a.legacy != b.legacy, "legacy" );
     note( it.key(), a.legacyVersion != b.legacyVersion, "legacyVersion" );
+    note( it.key(), a.legacyPreNative != b.legacyPreNative, "legacyPreNative" );
     note( it.key(), a.reportedRelayHop != b.reportedRelayHop, "reportedRelayHop" );
     note( it.key(), a.nearby != b.nearby, "nearby" );
     note( it.key(), a.hiddenUntilJudged != b.hiddenUntilJudged, "hiddenUntilJudged" );

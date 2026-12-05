@@ -41,7 +41,7 @@
  *   name, its value becomes `<removed>`. **Deliberately by name, not by a list of keys**: a key added later and named for what
  *   it is -- `Foo/ApiToken` -- is removed with no change here; a name caught too widely (a public key) costs a support reader
  *   nothing. The OS keyring is never read at all. **In JSON a number or a bool under such a name stays**: no secret of ours is
- *   one, and a counter as `announcesKeyMismatch` is what a support reader looks for. A settings file holds text only, so there
+ *   one, and a counter named for a key is what a support reader looks for. A settings file holds text only, so there
  *   every such value goes.
  * - **The profile's personal fields** -- first and last name, email, phone, birth date, location, the free text -- become
  *   `<set>` or `<empty>`: whether one is filled can matter to a problem, its content never does. The display name stays: the

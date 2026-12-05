@@ -33,9 +33,9 @@
 namespace
 {
 
-/** The pictures ever reduced, by canonical name: an SVG is drawn as a picture, its vectors lost, rather than wait for a network. */
+/** The pictures ever reduced, by canonical name: raster formats only -- a drawing (SVG) is a file, never decoded, and goes as it is. */
 constexpr const char* c_reducibleMimeTypes[] = { "image/jpeg", "image/png", "image/webp", "image/bmp", "image/tiff", "image/heif",
-                                                 "image/gif", "image/svg+xml", "image/svg+xml-compressed" };
+                                                 "image/gif" };
 
 /**
  * The pictures every build reads, never converted: a recipient's list that

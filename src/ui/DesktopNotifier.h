@@ -72,6 +72,21 @@ public:
   [[nodiscard]] virtual bool playsItsOwnSound() const noexcept = 0;
 
   /**
+   * @brief Whether the notifications shown can carry the system's own sound now, in place of BeeBEEP's beep.
+   *
+   * The person's choice "The system's sound" is offered only where true.
+   * **False by default**; a backend that changes its answer (a Linux
+   * notification server replaced) emits systemSoundAvailabilityChanged().
+   */
+  [[nodiscard]] virtual bool canPlaySystemSound() const noexcept { return false; }
+
+  /**
+   * @brief Whether the next show() or showChatMessage() carries the system's own sound; NotificationController sets it
+   *        around each one, false again after.
+   */
+  void setSystemSoundForNext( bool with_sound ) noexcept { m_systemSoundForNext = with_sound; }
+
+  /**
    * @brief Whether what show() raises now is handed to a system that will show it to the person.
    *
    * Asked only where a notice must reach the person or be said another way
@@ -125,6 +140,16 @@ public:
 signals:
   /** @brief The user clicked the notification just shown -- the UI layer responds by opening chat_id at message_uuid. */
   void clicked( VNumber chat_id, const QUuid& message_uuid );
+
+  /** @brief canPlaySystemSound() changed its answer. */
+  void systemSoundAvailabilityChanged();
+
+protected:
+  /** @brief setSystemSoundForNext()'s value, for show() to read: true only where canPlaySystemSound(). */
+  [[nodiscard]] bool systemSoundForNext() const noexcept { return m_systemSoundForNext && canPlaySystemSound(); }
+
+private:
+  bool m_systemSoundForNext{ false };
 
 };
 

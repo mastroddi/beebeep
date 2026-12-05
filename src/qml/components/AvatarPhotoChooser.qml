@@ -83,7 +83,7 @@ Item
       return
     }
     crop_loader.active = true
-    crop_loader.item.source = file_url
+    crop_loader.item.source = avatarCropper.pictureSource // the picture begin() took, through the picture reader
     crop_loader.item.open()
   }
 

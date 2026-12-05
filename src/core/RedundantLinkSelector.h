@@ -31,7 +31,7 @@
 
 /**
  * @class RedundantLinkSelector
- * @brief Decides which of one peer's links to retire: the other IP family's links on an interface where both families reach the peer, every link on an already-used path, then the worst links beyond the per-peer cap.
+ * @brief Decides which of one peer's links to retire: the other IP family's links on an interface where both families reach the peer, every link on an already-used path, then the worst links beyond the cap, counted per static key.
  *
  * **Pure, no sockets**: NetworkManager feeds it the PeerLink descriptions
  * of the links it may retire, so the rule is testable with made-up paths
@@ -55,9 +55,11 @@
  * other** (PeerLink::staticKey): two installations presenting one uuid --
  * a second machine with the same domain account, or someone presenting
  * another's identity -- are two peers on the path, and retiring the lower
- * id would drop the real peer's link half the time. **The cap below does
- * not know which key is the pinned one** (Core's fact, not
- * NetworkManager's). Among what is left, links are ranked by
+ * id would drop the real peer's link half the time. **Deliberately a cap
+ * per static key**: it does not know which key is the pinned one (Core's
+ * fact, not NetworkManager's), so one key's links never cost another key a
+ * place -- an impostor's links ranked better would otherwise push the real
+ * peer's out. Among each key's links left, they are ranked by
  * PeerLink::Class, then preferred family first, then link id, and only
  * the best max_links_per_peer stay.
  */
@@ -69,7 +71,7 @@ public:
   /**
    * @brief Returns the ids of the links in links that should be retired.
    * @param links The peer's links still in use (none already being retired), each with a distinct linkId.
-   * @param max_links_per_peer How many links may stay.
+   * @param max_links_per_peer How many links may stay for each static key the links proved.
    * @param prefer_ipv6 Whether IPv6 is the family kept where both reach the peer over one interface.
    */
   [[nodiscard]] static QList<quint64> linksToRetire( const QList<PeerLink>& links, int max_links_per_peer, bool prefer_ipv6 );

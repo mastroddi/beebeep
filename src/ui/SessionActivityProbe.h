@@ -54,9 +54,23 @@ public:
   /** @brief The fact behind isActive()'s last change, one English word for the log and the console (e.g. "screenSaver"); empty before any change. */
   [[nodiscard]] virtual QString reason() const = 0;
 
+  /**
+   * @brief Whether isActive() is the system's answer yet, not the default of before it.
+   *
+   * **Deliberately its own question**: isActive() is true until the system
+   * answers, so that nothing is hidden on a word never heard; a new window,
+   * though, must not be made on that default -- on a session already away
+   * its first GL request waits for good. True at once for a probe that
+   * answers synchronously, which is every one but a bus's.
+   */
+  [[nodiscard]] virtual bool isSettled() const { return true; }
+
 signals:
   /** @brief isActive() changed; reason() says why. */
   void activeChanged();
+
+  /** @brief isSettled() turned true; emitted once, after any activeChanged() of the same answer. */
+  void settled();
 
 };
 

@@ -28,6 +28,8 @@
 #include "Core.h"
 #include "NetworkClassifier.h"
 
+#include <QDir>
+
 #include <algorithm>
 
 CoreStateNetwork CoreStateNetwork::fromCore( const Core& core )
@@ -36,8 +38,13 @@ CoreStateNetwork CoreStateNetwork::fromCore( const Core& core )
   const NetworkClassifier& classifier = core.networkClassifier();
   network.m_joinedNetworks = classifier.joinedNetworks();
   network.m_classifications = classifier.classifications();
-  network.m_firewallVerdict = core.firewallWatcher().verdict();
-  network.m_firewallAllowedAppsFileName = core.firewallWatcher().allowedAppsFileName();
+  const FirewallWatcher& firewall = core.firewallWatcher();
+  network.m_firewallJudgement = { firewall.verdict(), firewall.reason(), firewall.isCertain() };
+  network.m_firewallAllowedAppsFileName = firewall.allowedAppsFileName();
+  network.m_firewallProgramPath = QDir::toNativeSeparators( firewall.programPath() );
+  network.m_firewallIsAdministrator = firewall.facts().isAdministrator;
+  network.m_firewallOtherCopyPaths = firewall.facts().otherCopyPaths;
+  network.m_firewallDisproved = firewall.isDisproved();
   network.m_announceConfig = core.announceConfig();
   network.m_searchDistance = core.searchDistance();
   network.m_unansweredRunAddresses = core.unansweredRunAddresses();
@@ -74,10 +81,18 @@ QStringList CoreStateNetwork::differences( const CoreStateNetwork& whole ) const
   std::sort( theirs.begin(), theirs.end(), by_id );
   if( mine != theirs )
     differences << QStringLiteral( "classifications" );
-  if( m_firewallVerdict != whole.m_firewallVerdict )
-    differences << QStringLiteral( "firewallVerdict" );
+  if( m_firewallJudgement != whole.m_firewallJudgement )
+    differences << QStringLiteral( "firewallJudgement" );
   if( m_firewallAllowedAppsFileName != whole.m_firewallAllowedAppsFileName )
     differences << QStringLiteral( "firewallAllowedAppsFileName" );
+  if( m_firewallProgramPath != whole.m_firewallProgramPath )
+    differences << QStringLiteral( "firewallProgramPath" );
+  if( m_firewallIsAdministrator != whole.m_firewallIsAdministrator )
+    differences << QStringLiteral( "firewallIsAdministrator" );
+  if( m_firewallOtherCopyPaths != whole.m_firewallOtherCopyPaths )
+    differences << QStringLiteral( "firewallOtherCopyPaths" );
+  if( m_firewallDisproved != whole.m_firewallDisproved )
+    differences << QStringLiteral( "firewallDisproved" );
   if( !( m_announceConfig == whole.m_announceConfig ) )
     differences << QStringLiteral( "announceConfig" );
   if( m_searchDistance != whole.m_searchDistance )

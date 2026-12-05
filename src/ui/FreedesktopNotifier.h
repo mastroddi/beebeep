@@ -73,11 +73,17 @@ public:
   /** @brief False: every notification carries the `suppress-sound` hint, and the tray fallback is silent on Linux. */
   [[nodiscard]] bool playsItsOwnSound() const noexcept override;
 
+  /** @brief True while the daemon's GetCapabilities() lists `sound`: asked at start and again whenever the daemon's name changes owner. */
+  [[nodiscard]] bool canPlaySystemSound() const noexcept override;
+
   /** @brief Asks the daemon to close every notification still shown for message_uuid (`CloseNotification()`). */
   void withdraw( const QUuid& message_uuid ) override;
 
-  /** @brief The hints every Notify() carries: the desktop entry, the category, and the request for silence. */
-  [[nodiscard]] static QVariantMap notificationHints();
+  /**
+   * @brief The hints a Notify() carries: the desktop entry, the category, and the request for silence -- or, with
+   *        system_sound, the theme's `message-new-instant` sound instead.
+   */
+  [[nodiscard]] static QVariantMap notificationHints( bool system_sound = false );
 
   /**
    * @brief text as the body Notify() is given: '&', '<' and '>' escaped when the daemon reads markup, as it is otherwise.
@@ -109,8 +115,11 @@ private slots:
   /** @brief The daemon closed notification_id (expired, dismissed, replaced): forgotten. */
   void onNotificationClosed( uint notification_id, uint reason );
 
-  /** @brief The daemon's GetCapabilities() answer: whether it reads markup in a body (`body-markup`). */
+  /** @brief The daemon's GetCapabilities() answer: whether it reads markup in a body (`body-markup`), whether it sounds (`sound`). */
   void onCapabilities( const QStringList& capabilities );
+
+  /** @brief Asks the daemon now on the bus for its capabilities (none there: it cannot sound). */
+  void askCapabilities();
 
 private:
   QDBusConnection m_bus;
@@ -119,6 +128,7 @@ private:
   QVariantMap m_iconHints;                          /**< ...and its image-path hint, when it names the cached logo. */
   QHash<uint, QPair<VNumber, QUuid>> m_targets;
   bool m_daemonReadsMarkup{ true }; /**< Until GetCapabilities() answers, as if it did: an escaped body is the safe guess. */
+  bool m_daemonSounds{ false };     /**< GetCapabilities() lists `sound`: until it answers, not. */
 };
 
 #endif // MM_FREEDESKTOPNOTIFIER_H

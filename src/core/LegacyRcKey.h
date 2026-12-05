@@ -56,7 +56,9 @@ struct LegacyRcKey
     CirclesNames,                  /**< `[Circles] Names`, the workgroups, where the filter is on. */
     CirclesFilter,                 /**< The workgroups' filter: false is `[Circles] Names` with none. */
     UpdatesCheck,                  /**< `[Updates] Check`: false is `off`, true `notify`. */
-    FileTransferAllowedExtensions  /**< `[FileTransfer] AllowedExtensions`, the same list. */
+    FileTransferAllowedExtensions, /**< `[FileTransfer] AllowedExtensions`, the same list. */
+    PresenceAwayOn,                /**< `[Presence] AwayAfterMinutes`: false is 0, true the timeout (5.x's 10 without one). */
+    PresenceAwayTimeout            /**< The minutes of `[Presence] AwayAfterMinutes`, with the switch on. */
   };
 
   const char* section;      /**< The 5.x section, as written. */

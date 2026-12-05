@@ -1,0 +1,40 @@
+# ######################################################################
+#
+# BeeBEEP
+#
+# Peer-to-peer (P2P) secure messenger for mobile and desktop platforms.
+#
+# Copyright (C) 2010-2026 Marco Mastroddi
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License version 3 as
+# published by the Free Software Foundation.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# General Public License for more details. You should have received a
+# copy of it along with this program (LICENSE); if not, see
+# <https://www.gnu.org/licenses/>.
+#
+# Author: Marco Mastroddi <https://www.marcomastroddi.com>
+#
+# ######################################################################
+#
+# The page GitHub shows before a new issue: no blank issue, and the
+# private road for a security problem first.
+#
+# ######################################################################
+
+blank_issues_enabled: false
+contact_links:
+  - name: A security problem
+    url: https://github.com/mastroddi/beebeep/security/advisories/new
+    about: Never in a public issue. Report it privately here, or by mail to bugs@beebeep.net.
+  - name: A log, a crash report or anything personal
+    url: https://www.beebeep.net/docs/report-a-problem/
+    about: Logs name people and addresses. Send them by mail to bugs@beebeep.net, never attached to an issue.
+  - name: Known issues
+    url: https://www.beebeep.net/docs/known-issues/
+    about: Problems already known in the current version, and what to do meanwhile.

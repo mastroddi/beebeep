@@ -155,6 +155,18 @@ struct FileTransferRecord
    * and any row from before it was kept: no check then.
    */
   qint64 sourceModifiedMsecs{ 0 };
+
+  /**
+   * Receive side, Completed: the saved file's last change (ms since the
+   * epoch, UTC) when it was renamed into its place. With savedFileId and
+   * fileSize it tells that file from another put at localPath since
+   * (SavedFileIdentity). 0 on any other row and on a row from before it
+   * was kept: not judged, the size alone.
+   */
+  qint64 savedModifiedMsecs{ 0 };
+
+  /** Receive side, Completed: the saved file's id on its volume (SavedFileIdentity::fileIdOf()); empty when not known, not judged. */
+  QString savedFileId;
 };
 
 Q_DECLARE_METATYPE( FileTransferRecord )

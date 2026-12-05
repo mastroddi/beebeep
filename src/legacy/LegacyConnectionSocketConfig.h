@@ -29,8 +29,11 @@
 #include "LegacyCodec.h"
 #include "LegacyHello.h"
 
+#include <QHostAddress>
 #include <QString>
 #include <QUuid>
+
+#include <functional>
 
 /**
  * @struct LegacyConnectionSocketConfig
@@ -58,6 +61,13 @@ struct LegacyConnectionSocketConfig
    * old wire does not say whether the peer filters by its own).
    */
   CircleList localCircles;
+  /**
+   * Whether circles count from this local address (CircleNetworkRule::countsFromLocalAddress(), the link's own end):
+   * where they do not, the HELLO names no workgroup, apart from those a 5.x that dialed us named first and we share
+   * (LegacyConnectionSocket::workgroupsToName()). Circles organise offices: on an airport's network nobody reads
+   * them. Empty (a bare engine in a test): they always count.
+   */
+  std::function<bool( const QHostAddress& local_address )> circlesCountFrom;
   /**
    * This installation's own uuid: its text form is localHello.userHash in
    * production, and the translator tells the local user apart in group member

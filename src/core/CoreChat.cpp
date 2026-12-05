@@ -2282,6 +2282,21 @@ VNumber Core::resolveIncomingChatId( VNumber sender_user_id, const QUuid& group_
 
 void Core::onChatMessageSaved( const QUuid& message_uuid, ChatMessageSaveOutcome outcome )
 {
+  // What this save pushed out of the low-disk hold: an incoming one is no longer tracked here (its sender sends it
+  // again, and that resend is taken anew); one of the user's own is lost, which the low-disk banner says.
+  for( const QUuid& evicted : std::as_const( outcome.evictedFromHold ) )
+  {
+    if( m_inbox.take( evicted ).isValid() )
+      qCDebug( lcCore ) << qPrintable( objectName() ) << "chat message" << qPrintable( evicted.toString( QUuid::WithoutBraces ) )
+                         << "left the low-disk hold -- its sender sends it again";
+  }
+  if( outcome.ownEvictedFromHold && !m_lowDiskOwnMessagesLost )
+  {
+    qCWarning( lcCore ) << qPrintable( objectName() ) << "the low-disk hold is past its bound for the user's own messages -- the oldest not yet saved are lost";
+    m_lowDiskOwnMessagesLost = true;
+    emit lowDiskSpaceChanged();
+  }
+
   ChatMessage chat_message = m_inbox.take( message_uuid );
   if( !chat_message.isValid() )
   {

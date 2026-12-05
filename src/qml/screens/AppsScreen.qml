@@ -370,7 +370,8 @@ Item
             title: qsTr( "Catalogue" )
             //: What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.
             subtitle: !catalogueController.fetchAllowed ? qsTr( "Turned off by your administrator." )
-                      : Qt.platform.os === "ios" ? qsTr( "Emoji and sticker packs to install" )
+                      // The same condition as the catalogue's own Mini Apps section: the row promises only what the list shows.
+                      : Qt.platform.os === "ios" || !pluginController.miniAppsAllowed ? qsTr( "Emoji and sticker packs to install" )
                       : qsTr( "Mini Apps, emoji and sticker packs to install" )
             navigates: catalogueController.fetchAllowed
             enabled: catalogueController.fetchAllowed

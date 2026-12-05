@@ -59,6 +59,7 @@
 #                           [--skip-build] [--only dmg|relay] [--openssl-dir DIR]
 #                           [--identity ID] [--notary-key-id ID --notary-issuer ID [--notary-key FILE]]
 #                           [--notary-profile NAME] [--no-notarize] [--unsigned-plugins]
+#                           [--allow-dirty]
 #
 # --arch: what the packages run on -- universal by default, both slices in
 # every binary, one image for every Mac (what WhatsApp
@@ -87,6 +88,10 @@
 # plugins are left without BeeBEEP's signature, and every normal
 # installation refuses them (no calls, no screen sharing). The packages go
 # into <out>/unsigned-plugins-NOT-FOR-DISTRIBUTION/.
+# --allow-dirty: a local trial from uncommitted changes, NEVER for
+# distribution. Without it a tree with uncommitted changes is refused: the
+# binary would hold code its commit does not (its start line and --version
+# say "+dirty").
 #
 # Defaults: build/deploy-macos-release (the Release configure, its own
 # directory), build/deploy-macos-packages (the packages), the static OpenSSL
@@ -122,6 +127,7 @@ NOTARY_KEY="${BEEBEEP_NOTARY_KEY:-}"
 NOTARY_CONF="$HOME/.config/beebeep/notary-api.conf"
 NOTARIZE=1
 UNSIGNED_PLUGINS=0
+ALLOW_DIRTY=0
 SIGNING_KEY="${BEEBEEP_PLUGIN_SIGNING_KEY:-$HOME/.config/beebeep/plugin-signing-key.pem}"
 SIGN_PLUGIN="$REPO_DIR/sdk/sign_plugin.sh"
 ENTITLEMENTS="$REPO_DIR/assets/macos/beebeep.entitlements"
@@ -142,7 +148,8 @@ while [ $# -gt 0 ]; do
     --notary-key) NOTARY_KEY="$2"; shift 2 ;;
     --no-notarize) NOTARIZE=0; shift ;;
     --unsigned-plugins) UNSIGNED_PLUGINS=1; shift ;;
-    -h|--help) sed -n '26,99p' "$0"; exit 0 ;;
+    --allow-dirty) ALLOW_DIRTY=1; shift ;;
+    -h|--help) sed -n '26,104p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -187,6 +194,20 @@ elif [ -x /usr/local/opt/openssl@3/bin/openssl ]; then
   PATH="/usr/local/opt/openssl@3/bin:$PATH"
 fi
 openssl version | grep -q '^OpenSSL 3' || die "openssl 3 is needed on PATH (brew install openssl@3)"
+
+# The dirty check's pathspec, shared with GenerateVersionInfo.cmake (a generated .qm is left out: the file says why).
+DIRTY_PATHSPEC=()
+while IFS= read -r spec_line || [ -n "$spec_line" ]; do
+  spec_line="${spec_line%$'\r'}"
+  case "$spec_line" in ''|'#'*) ;; *) DIRTY_PATHSPEC+=( "$spec_line" ) ;; esac
+done < "$REPO_DIR/cmake/DirtyCheckPathspec.txt"
+# **Deliberately before anything is built**: a package names its commit, and from a tree with uncommitted changes the
+# binary holds code that commit does not. Only --allow-dirty, for a trial never distributed, goes on.
+if command -v git > /dev/null && git -C "$REPO_DIR" ls-files --error-unmatch -- CMakeLists.txt > /dev/null 2>&1 \
+   && [ -n "$( git -C "$REPO_DIR" status --porcelain -- "${DIRTY_PATHSPEC[@]}" )" ]; then
+  [ "$ALLOW_DIRTY" -eq 1 ] || die "uncommitted changes in $REPO_DIR: the package would name a commit it is not (commit first, or --allow-dirty for a trial never distributed)"
+  log "WARNING: uncommitted changes -- a local trial, never for distribution (the binary says +dirty)"
+fi
 
 # Before anything is built: without the key the image could not carry its plugins.
 if [ "$UNSIGNED_PLUGINS" -eq 1 ]; then

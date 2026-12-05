@@ -72,13 +72,12 @@ float sampleAt( const uchar* bytes, quint16 format, int bits )
 
 } // namespace
 
-std::vector<float> WavReader::readMono( const QByteArray& bytes, int* sample_rate, bool* ok )
+WavReader::WavReader( const QByteArray& bytes )
+  : m_bytes( bytes )
 {
-  if( ok )
-    *ok = false;
   const auto* data = reinterpret_cast<const uchar*>( bytes.constData() );
   if( bytes.size() < c_riffHeaderSize || std::memcmp( data, "RIFF", 4 ) != 0 || std::memcmp( data + 8, "WAVE", 4 ) != 0 )
-    return {};
+    return;
 
   quint16 format = 0;
   int channels = 0;
@@ -97,7 +96,7 @@ std::vector<float> WavReader::readMono( const QByteArray& bytes, int* sample_rat
     if( std::memcmp( chunk, "fmt ", 4 ) == 0 )
     {
       if( declared_size < c_minFmtSize || static_cast<qsizetype>( declared_size ) > left )
-        return {};
+        return;
       format = qFromLittleEndian<quint16>( data + body );
       channels = qFromLittleEndian<quint16>( data + body + 2 );
       rate = static_cast<int>( std::min<quint32>( qFromLittleEndian<quint32>( data + body + 4 ), c_maxSampleRate + 1 ) );
@@ -106,48 +105,75 @@ std::vector<float> WavReader::readMono( const QByteArray& bytes, int* sample_rat
       if( format == c_formatExtensible )
       {
         if( declared_size < c_extensibleFmtSize )
-          return {};
+          return;
         format = qFromLittleEndian<quint16>( data + body + c_extensibleSubFormatOffset );
       }
       const bool pcm = format == c_formatPcm && ( bits == 8 || bits == 16 || bits == 24 || bits == 32 );
       const bool floating = format == c_formatFloat && bits == 32;
       if( ( !pcm && !floating ) || channels < 1 || channels > c_maxChannels || rate < c_minSampleRate || rate > c_maxSampleRate
           || block_align != channels * bits / 8 )
-        return {};
+        return;
       have_format = true;
     }
     else if( std::memcmp( chunk, "data", 4 ) == 0 )
     {
       if( !have_format )
-        return {};
+        return;
       qsizetype size = static_cast<qsizetype>( declared_size );
       if( declared_size == c_unfilledSizeZero || declared_size == c_unfilledSizeMax )
         size = left;
       else if( size > left )
-        return {};
-      const qsizetype frames = size / block_align;
-      const int sample_bytes = bits / 8;
-      std::vector<float> mono( static_cast<size_t>( frames ) );
-      for( qsizetype frame = 0; frame < frames; ++frame )
-      {
-        const uchar* at = data + body + frame * block_align;
-        float sum = 0.0f;
-        for( int channel = 0; channel < channels; ++channel )
-          sum += sampleAt( at + channel * sample_bytes, format, bits );
-        mono[static_cast<size_t>( frame )] = sum / static_cast<float>( channels );
-      }
-      if( sample_rate )
-        *sample_rate = rate;
-      if( ok )
-        *ok = true;
-      return mono;
+        return;
+      m_format = format;
+      m_channels = channels;
+      m_rate = rate;
+      m_bits = bits;
+      m_blockAlign = block_align;
+      m_dataOffset = body;
+      m_frames = size / block_align;
+      m_valid = true;
+      return;
     }
 
     // A chunk this reader does not need; its body is padded to an even size.
     const qsizetype padded = static_cast<qsizetype>( declared_size ) + ( declared_size & 1u );
     if( padded > left )
-      return {};
+      return;
     position = body + padded;
   }
-  return {};
+}
+
+void WavReader::readMono( qint64 first_frame, qint64 count, std::vector<float>& out ) const
+{
+  out.clear();
+  if( !m_valid || first_frame < 0 || count <= 0 || first_frame >= m_frames )
+    return;
+  const qint64 frames = std::min( count, m_frames - first_frame );
+  const auto* data = reinterpret_cast<const uchar*>( m_bytes.constData() ) + m_dataOffset;
+  const int sample_bytes = m_bits / 8;
+  out.resize( static_cast<size_t>( frames ) );
+  for( qint64 frame = 0; frame < frames; ++frame )
+  {
+    const uchar* at = data + ( first_frame + frame ) * m_blockAlign;
+    float sum = 0.0f;
+    for( int channel = 0; channel < m_channels; ++channel )
+      sum += sampleAt( at + channel * sample_bytes, m_format, m_bits );
+    out[static_cast<size_t>( frame )] = sum / static_cast<float>( m_channels );
+  }
+}
+
+std::vector<float> WavReader::readMono( const QByteArray& bytes, int* sample_rate, bool* ok )
+{
+  if( ok )
+    *ok = false;
+  const WavReader reader( bytes );
+  if( !reader.isValid() )
+    return {};
+  std::vector<float> mono;
+  reader.readMono( 0, reader.frameCount(), mono );
+  if( sample_rate )
+    *sample_rate = reader.sampleRate();
+  if( ok )
+    *ok = true;
+  return mono;
 }

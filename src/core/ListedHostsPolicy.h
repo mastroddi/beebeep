@@ -75,6 +75,8 @@ public:
   [[nodiscard]] inline bool announcesOnlyToListed() const noexcept { return m_policy.announceOnlyToListed; }
   /** @brief False under `[Network] SearchBeyondOwnNetwork=false`: a wider search stays inside our own prefix. */
   [[nodiscard]] inline bool searchesBeyondOwnNetwork() const noexcept { return m_policy.searchBeyondOwnNetwork; }
+  /** @brief True under `[Network] AnnounceOnlyOnPrivateNetworks` (DiscoverySilence). */
+  [[nodiscard]] inline bool announcesOnlyOnPrivateNetworks() const noexcept { return m_policy.announceOnlyOnPrivateNetworks; }
 
   /** @brief True when a direct link with address may be made or accepted. */
   [[nodiscard]] bool allowsLinkWith( const QHostAddress& address ) const;

@@ -45,8 +45,9 @@
  * Fed by what the network thread accepted (NetworkManager::announceHeard(),
  * byeHeard(), addressClaimVoided()) and by the links Core already tracks. A
  * plain container with mechanical rules, no choice in it -- so not a Smart
- * class: which keys are worth a claim is Core's decision, taken before
- * anything reaches here (the pin).
+ * class: whose an Announce is, is Core's knowledge, taken before anything
+ * reaches here (the binding a link told: an anonymous Announce names
+ * nobody).
  *
  * **Decides nothing the user sees**: a connection still means online. A
  * uuid losing its last claim is reported to the caller, which signals it
@@ -57,20 +58,17 @@
  * advertisements are still heard leaves them nearby, never without a claim
  * in between -- Online, then Nearby, then nothing at the claim's expiry.
  *
- * **Per (uuid, signing key) pair inside a uuid**, like the network thread's
- * DiscoveryPeerMemory: while a uuid has no pin, a forger announcing it under
- * its own key with a huge counter must not make the real peer's Announces
- * stale. Once Core passes an Announce as matching the pins (keys_pinned),
- * every other pair of that uuid is dropped: only the pin counts.
+ * **Per Announce id inside a uuid**: a peer announces under an id per
+ * network and a new one each period, so a uuid holds one pair per id it was
+ * heard under, each with its own counter and claim.
  *
  * **Bounded**: an entry for a uuid with no user row (is_known false) exists
  * only after the network thread's capped verify and is removed with its last
  * claim, at most AnnounceConfig::validityMaxSecs x the wireless stretch away
- * -- nothing beyond its claims is kept for it (no versions, no counter once
- * its claims are gone). An entry of a known user keeps its pairs' counters
- * and the announced versions for the session: at most one per user row
- * (forget() when the row goes), and inside it one pair once the keys are
- * pinned; before that a pair whose claim expired is pruned, all but one.
+ * -- nothing beyond its claims is kept for it (no counter once its claims
+ * are gone). An entry of a known user keeps its pairs' counters for the
+ * session: at most one per user row (forget() when the row goes), and inside
+ * it a pair whose claim ended is pruned, all but one.
  * Now is always an argument (Core's monotonic clock), never read here.
  */
 class ReachabilityLeaseTable
@@ -88,9 +86,9 @@ public:
    * @brief What a drop of Broadcast claims (expire(), voidAddress(), keepInterfaces()) did.
    *
    * **Two lists, not one**: a uuid that lost a Broadcast claim may still
-   * be heard under another pair, or still linked -- Core decides what
-   * "heard" means from the pin (Core::refreshHeardInBroadcast()), so it
-   * is told every uuid touched.
+   * be heard under another id, or still linked -- Core decides what
+   * "heard" means (Core::refreshHeardInBroadcast()), so it is told every
+   * uuid touched.
    */
   struct Dropped
   {
@@ -103,21 +101,21 @@ public:
   ReachabilityLeaseTable() = default;
 
   /**
-   * @brief Records an Announce Core has already checked against the pins.
+   * @brief Records an Announce of an id a link bound to uuid (Core's binding table).
    *
    * The claim expires at now + clamp( T, [validityMinSecs, validityMaxSecs] )
    * -- our bounds, never the sender's -- stretched by
    * wirelessStretchPercent when the interface it arrived on is not wired
    * (anything but Ethernet or Loopback, an unknown one included).
    *
+   * @param uuid Whose the Announce's id is.
    * @param heard The Announce the network thread accepted, with its source address and the interface it arrived on.
    * @param is_known The uuid has a user row: the entry outlives its claims.
-   * @param keys_pinned The Announce's keys equal the uuid's pinned ones: every other pair of the uuid is dropped, and (known only) its profile and avatar versions are kept -- Core skips requests on them, so never an unpinned pair's.
    * @param config The [Scaling] bounds: validityMinSecs, validityMaxSecs, wirelessStretchPercent.
    * @param now_msecs Monotonic milliseconds.
    * @return Accepted, or Stale for a repeat or a replay.
    */
-  Noted noteAnnounce( const HeardAnnounce& heard, bool is_known, bool keys_pinned, const AnnounceConfig& config, qint64 now_msecs );
+  Noted noteAnnounce( const QUuid& uuid, const HeardAnnounce& heard, bool is_known, const AnnounceConfig& config, qint64 now_msecs );
 
   /**
    * @brief Records an Announce Core judged out of sight (CircleSight): no claim, and the claim its pair held ends now.
@@ -128,11 +126,13 @@ public:
    * is added for a pair not in the table -- an installation out of sight
    * costs no entry.
    *
-   * @param announce The Announce, already checked against the pins.
+   * @param uuid Whose the Announce's id is.
+   * @param id The Announce's id.
+   * @param counter Its counter.
    * @param gone Optional: set true when its uuid had a claim before and has none now.
-   * @return Stale for a repeat or a replay of that pair, Accepted otherwise.
+   * @return Stale for a repeat or a replay of that id, Accepted otherwise.
    */
-  Noted noteOutOfSight( const AnnouncePayload& announce, bool* gone = nullptr );
+  Noted noteOutOfSight( const QUuid& uuid, const QByteArray& id, quint64 counter, bool* gone = nullptr );
 
   /**
    * @brief When a Broadcast claim heard now from heard expires: now + clamp( T, [validityMinSecs, validityMaxSecs] ), stretched off a wire.
@@ -145,14 +145,12 @@ public:
   /** @brief What a claim heard from heard is stretched by, in percent: 100 on a wire (Ethernet, loopback), leaseWirelessStretchPercent on anything else, an interface whose kind cannot be told included. */
   [[nodiscard]] static int stretchPercentFor( const HeardAnnounce& heard, const AnnounceConfig& config );
 
-  /** @brief Whether an Announce of uuid under signing_key was accepted and is still remembered -- how Core accepts the Bye of a uuid with no pinned signing key. */
-  [[nodiscard]] bool hasPair( const QUuid& uuid, const QByteArray& signing_key ) const;
 
   /**
-   * @brief Records a Bye Core accepted: every Broadcast claim of that pair expires now.
+   * @brief Records a Bye of an id bound to uuid: that id's Broadcast claim expires now.
    * @return True when uuid had a claim before and has none now.
    */
-  bool noteBye( const QUuid& uuid, const QByteArray& signing_key, quint64 counter );
+  bool noteBye( const QUuid& uuid, const QByteArray& id, quint64 counter );
 
   /**
    * @brief uuid's live links now, as Core's PeerLinkTable holds them: its Connection claims become exactly these.
@@ -248,26 +246,10 @@ public:
   /** @brief Whether uuid has a live Mesh claim -- their presence came over the Bluetooth mesh. */
   [[nodiscard]] bool hasMeshClaim( const QUuid& uuid ) const;
 
-  /** @brief Whether the pair (uuid, signing_key) has a live Broadcast claim -- heard under that key, which Core passes as the pinned one. */
-  [[nodiscard]] bool hasBroadcastClaimUnder( const QUuid& uuid, const QByteArray& signing_key ) const;
-
-  /** @brief The Broadcast claim of the pair (uuid, signing_key), if live -- where and on which of our interfaces it was heard under that key. */
-  [[nodiscard]] std::optional<LeaseClaim> broadcastClaimUnder( const QUuid& uuid, const QByteArray& signing_key ) const;
-
+  /** @brief uuid's live Broadcast claim that lasts longest, of whichever of its ids -- where and on which of our interfaces it was heard last. */
+  [[nodiscard]] std::optional<LeaseClaim> latestBroadcastClaim( const QUuid& uuid ) const;
   /** @brief Every uuid with a live Broadcast claim at address, of whichever pair -- whom an attempt there was for. */
   [[nodiscard]] QList<QUuid> uuidsHeardAt( const NetworkAddress& address ) const;
-
-  /** @brief The highest counter accepted from uuid this session, over its pairs; 0 for none. */
-  [[nodiscard]] quint64 lastCounter( const QUuid& uuid ) const;
-
-  /** @brief Whether an Announce of uuid was accepted while it was known, so the two versions below are its word, an invalid one included (no avatar). */
-  [[nodiscard]] bool hasAnnouncedVersions( const QUuid& uuid ) const;
-
-  /** @brief The profile version the last accepted Announce of a known uuid carried; invalid for an unknown uuid or none heard. */
-  [[nodiscard]] QDateTime announcedProfileVersion( const QUuid& uuid ) const;
-
-  /** @brief The avatar version the last accepted Announce of a known uuid carried; invalid for an unknown uuid or none heard. */
-  [[nodiscard]] QDateTime announcedAvatarVersion( const QUuid& uuid ) const;
 
   /** @brief Every uuid remembered, with claims or not. */
   [[nodiscard]] QList<QUuid> uuids() const;
@@ -275,11 +257,11 @@ public:
 private:
   /**
    * @struct Pair
-   * @brief What was heard from one (uuid, signing key) pair.
+   * @brief What was heard under one Announce id of the uuid.
    */
   struct Pair
   {
-    QByteArray signingKey;
+    QByteArray id;
     quint64 lastCounter{ 0 };
     std::optional<LeaseClaim> broadcastClaim; /**< Where its last accepted Announce was heard; one only -- see noteAnnounce(). */
   };
@@ -295,9 +277,6 @@ private:
     std::optional<LeaseClaim> nearbyClaim;
     std::optional<LeaseClaim> meshClaim;
     bool isKnown{ false };
-    QDateTime profileVersion; /**< Known only. */
-    QDateTime avatarVersion;  /**< Known only. */
-    bool hasVersions{ false }; /**< An Announce was accepted while known: the two versions above are what it said. */
 
     [[nodiscard]] bool hasClaims() const noexcept;
   };

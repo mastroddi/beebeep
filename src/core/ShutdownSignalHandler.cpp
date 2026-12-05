@@ -24,6 +24,8 @@
 
 #include "ShutdownSignalHandler.h"
 #include "Log.h"
+#include "MainThreadBacktrace.h"
+#include "MainThreadStage.h"
 
 #include <QSocketNotifier>
 
@@ -31,7 +33,9 @@
 
 #if defined( Q_OS_UNIX )
 #include <cerrno>
+#include <chrono>
 #include <csignal>
+#include <cstdlib>
 #include <cstring>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -64,6 +68,17 @@ namespace
 // process-wide OS state regardless -- see ShutdownSignalHandler's own class
 // comment for why this is an intentional exception to the no-singleton rule.
 int s_signalPipe[2] = { -1, -1 };
+int s_watchPipe[2] = { -1, -1 }; ///< The watchdog's own: it hears each signal even while the main thread is blocked
+
+/** @brief How long the main thread has to take a signal's request before the watchdog ends the process. */
+constexpr int c_quitTakeWaitMsecs = 10000;
+
+/** @brief How long the watchdog waits for the blocked main thread's backtrace before it ends the process anyway. */
+constexpr int c_backtraceWaitMsecs = 1000;
+
+/** @brief What the signal handler writes to the watchdog's pipe; the destructor writes c_watchStop. */
+constexpr char c_watchSignal = 1;
+constexpr char c_watchStop = 0;
 
 extern "C" void handlePosixSignal( int )
 {
@@ -79,6 +94,11 @@ extern "C" void handlePosixSignal( int )
   // holds a quit request, a closed one means the handler is being torn down.
   const ssize_t written = ::write( s_signalPipe[0], &one_byte, sizeof( one_byte ) );
   Q_UNUSED( written )
+  if( s_watchPipe[0] != -1 )
+  {
+    const ssize_t watch_written = ::write( s_watchPipe[0], &c_watchSignal, sizeof( c_watchSignal ) );
+    Q_UNUSED( watch_written )
+  }
   errno = saved_errno;
 }
 
@@ -162,6 +182,12 @@ ShutdownSignalHandler::ShutdownSignalHandler( SystemEventWindow* p_system_event_
   mp_notifier = new QSocketNotifier( s_signalPipe[1], QSocketNotifier::Read, this );
   connect( mp_notifier, &QSocketNotifier::activated, this, &ShutdownSignalHandler::onSignalPipeReadyRead );
 
+  m_quitTakeWaitMsecs.store( c_quitTakeWaitMsecs );
+  if( ::socketpair( AF_UNIX, SOCK_STREAM, 0, s_watchPipe ) == 0 )
+    m_watchdog = std::thread( [ this ]() { watchQuitTaken(); } );
+  else
+    qCWarning( lcApp ) << qPrintable( objectName() ) << "failed to create its watchdog's pipe:" << strerror( errno ) << "-- a blocked main thread keeps a signal waiting";
+
   struct sigaction action;
   memset( &action, 0, sizeof( action ) );
   action.sa_handler = &handlePosixSignal;
@@ -200,6 +226,17 @@ ShutdownSignalHandler::ShutdownSignalHandler( SystemEventWindow* p_system_event_
 ShutdownSignalHandler::~ShutdownSignalHandler()
 {
 #if defined( Q_OS_UNIX )
+  if( m_watchdog.joinable() )
+  {
+    {
+      std::lock_guard<std::mutex> lock( m_watchMutex );
+      m_watchStopping = true;
+    }
+    m_watchChanged.notify_all();
+    const ssize_t written = ::write( s_watchPipe[0], &c_watchStop, sizeof( c_watchStop ) );
+    Q_UNUSED( written )
+    m_watchdog.join();
+  }
   if( s_signalPipe[0] != -1 )
   {
     signal( SIGINT, SIG_DFL );
@@ -208,6 +245,13 @@ ShutdownSignalHandler::~ShutdownSignalHandler()
     ::close( s_signalPipe[1] );
     s_signalPipe[0] = -1;
     s_signalPipe[1] = -1;
+  }
+  if( s_watchPipe[0] != -1 )
+  {
+    ::close( s_watchPipe[0] );
+    ::close( s_watchPipe[1] );
+    s_watchPipe[0] = -1;
+    s_watchPipe[1] = -1;
   }
 #elif defined( Q_OS_WIN )
   {
@@ -235,6 +279,56 @@ bool ShutdownSignalHandler::signalArrived() const noexcept
   return m_signalReceived || g_signalArrived.load();
 }
 
+int ShutdownSignalHandler::quitTakeWaitMsecs() const noexcept
+{
+#if defined( Q_OS_UNIX )
+  return m_quitTakeWaitMsecs.load();
+#else
+  return 0;
+#endif
+}
+
+void ShutdownSignalHandler::setQuitTakeWaitMsecs( int msecs ) noexcept
+{
+#if defined( Q_OS_UNIX )
+  m_quitTakeWaitMsecs.store( msecs );
+#else
+  Q_UNUSED( msecs )
+#endif
+}
+
+#if defined( Q_OS_UNIX )
+void ShutdownSignalHandler::watchQuitTaken()
+{
+  for( ;; )
+  {
+    char one_byte = c_watchStop;
+    const ssize_t got = ::read( s_watchPipe[1], &one_byte, sizeof( one_byte ) );
+    if( got < 0 && errno == EINTR )
+      continue;
+    if( got != sizeof( one_byte ) || one_byte == c_watchStop )
+      return;
+
+    std::unique_lock<std::mutex> lock( m_watchMutex );
+    const int wait_msecs = m_quitTakeWaitMsecs.load();
+    if( m_watchChanged.wait_for( lock, std::chrono::milliseconds( wait_msecs ), [ this ]() { return m_quitTaken || m_watchStopping; } ) )
+    {
+      if( m_watchStopping )
+        return;
+      continue; // taken: the clean quit lasts as long as it needs
+    }
+    // **Deliberately _Exit, no teardown**: the main thread that would run it is the one not answering; the run's marker stays.
+    // The warning relies on the blocked main thread not holding the log handler's lock; the backtrace before it takes
+    // none, so where the main thread stands is written even if the warning then waits for good.
+    const bool traced = MainThreadBacktrace::writeNow( c_backtraceWaitMsecs );
+    qCWarning( lcApp ).nospace() << qPrintable( objectName() ) << ": SIGINT/SIGTERM not taken by the main thread within " << wait_msecs
+                                 << " ms, in " << MainThreadStage::currentForLog() << " -- it is blocked"
+                                 << ( traced ? " (its backtrace just above)" : "" ) << "; ending the process without a clean quit";
+    std::_Exit( EXIT_SUCCESS );
+  }
+}
+#endif
+
 void ShutdownSignalHandler::onSignalPipeReadyRead()
 {
 #if defined( Q_OS_UNIX )
@@ -243,6 +337,11 @@ void ShutdownSignalHandler::onSignalPipeReadyRead()
   char one_byte;
   if( ::read( s_signalPipe[1], &one_byte, sizeof( one_byte ) ) != sizeof( one_byte ) )
     qCWarning( lcApp ) << qPrintable( objectName() ) << "failed to read its signal pipe:" << strerror( errno );
+  {
+    std::lock_guard<std::mutex> lock( m_watchMutex );
+    m_quitTaken = true;
+  }
+  m_watchChanged.notify_all();
   requestQuit( "SIGINT/SIGTERM" );
 #endif
 }

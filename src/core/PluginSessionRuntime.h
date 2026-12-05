@@ -92,8 +92,9 @@ struct PluginSessionRuntime
   bool isLiveMode{ false };                             /**< The mode's pace is LiveTurnBased or RealTime and it seats more than one: what the one-live-session-per-plugin rule counts. */
   qint64 startedAtEpochMsecs{ 0 };                      /**< The wall clock when this runtime started, and */
   qint64 startedAtMonotonicMsecs{ 0 };                  /**< the host's monotonic clock then: the record's endedAtMsecs is the first plus what the second measured, so a clock corrected meanwhile never changes a length. */
-  std::unique_ptr<PluginSessionInterface> session;
+  /** The session's way to the host. **Declared before session, so gone after it**: a session's destructor may still call it (a thread left running, reported at the quit). */
   std::unique_ptr<PluginHostSessionEndpoint> endpoint;
+  std::unique_ptr<PluginSessionInterface> session;
   std::unique_ptr<PluginSessionStateWatch> stateWatch;  /**< The mirror of session's state object; null when it has none. Declared after session: gone before it. */
   QHash<QUuid, quint32> highestDeliveredFrom;          /**< Per sender, the highest sequence handed to the plugin. */
   QHash<QUuid, QSet<quint32>> recentlyDeliveredFrom;   /**< Per sender, the sequences handed over inside c_duplicateWindow of the highest: a lower one not in here arrived late, not twice. */

@@ -41,7 +41,10 @@ const QStringList c_liveBars = {
 // what loses data or messages, then what only informs. The connection's problems before the
 // clock: they hold messages now, while a wrong clock decides nothing by
 // itself. The local network refused before "nobody is answering": it is
-// that symptom's cause.
+// that symptom's cause. Colleagues who moved to the new BeeBEEP after every
+// connection problem: what they wrote waits for the person, but a
+// connection that holds every message comes first; one up all day still
+// counts them in its "+N", and closed it lets them through.
 const QStringList c_states = {
   QStringLiteral( "identityInUseBanner" ),
   QStringLiteral( "networkStartBanner" ),
@@ -56,6 +59,7 @@ const QStringList c_states = {
   QStringLiteral( "connectionProblemsBanner" ),
   QStringLiteral( "firewallBanner" ),
   QStringLiteral( "bluetoothBanner" ),
+  QStringLiteral( "firstKeysBanner" ),
   QStringLiteral( "clockBanner" ),
   QStringLiteral( "consoleBanner" ),
 };
@@ -114,7 +118,10 @@ bool SmartTopBars::setWanted( const QString& bar, bool wanted )
   if( wanted )
     m_wanted.append( bar );
   else
+  {
     m_wanted.removeAll( bar );
+    m_closed.removeAll( bar ); // a new occurrence, if it comes back, is said again
+  }
   if( moreStates() == 0 )
     m_statesUnfolded = false;
   const QStringList shown_now = shownBars();
@@ -131,18 +138,40 @@ bool SmartTopBars::isWanted( const QString& bar ) const
   return m_wanted.contains( bar );
 }
 
+bool SmartTopBars::close( const QString& bar )
+{
+  if( !c_states.contains( bar ) && !c_notices.contains( bar ) )
+  {
+    qCWarning( lcUi ) << qPrintable( objectName() ) << "refuses to close a bar that is no state nor notice:" << bar;
+    return false;
+  }
+  if( !m_wanted.contains( bar ) || m_closed.contains( bar ) )
+    return true;
+  m_closed.append( bar );
+  if( moreStates() == 0 )
+    m_statesUnfolded = false;
+  qCDebug( lcUi ) << qPrintable( objectName() ) << "closes" << bar << "until its condition ends; shows" << shownBars();
+  emit changed();
+  return true;
+}
+
+bool SmartTopBars::isClosed( const QString& bar ) const
+{
+  return m_closed.contains( bar );
+}
+
 QStringList SmartTopBars::shownBars() const
 {
-  QStringList shown = wantedOf( Kind::Live );
-  const QStringList states = wantedOf( Kind::State );
+  QStringList shown = openOf( Kind::Live );
+  const QStringList states = openOf( Kind::State );
   shown += m_statesUnfolded ? states : states.mid( 0, 1 );
-  shown += wantedOf( Kind::Notice ).mid( 0, 1 );
+  shown += openOf( Kind::Notice ).mid( 0, 1 );
   return shown;
 }
 
 QString SmartTopBars::shownState() const
 {
-  const QStringList states = wantedOf( Kind::State );
+  const QStringList states = openOf( Kind::State );
   return states.isEmpty() ? QString() : states.first();
 }
 
@@ -150,7 +179,7 @@ int SmartTopBars::moreStates() const noexcept
 {
   int in_force = 0;
   for( const QString& bar : c_states )
-    in_force += m_wanted.contains( bar ) ? 1 : 0;
+    in_force += m_wanted.contains( bar ) && !m_closed.contains( bar ) ? 1 : 0;
   return in_force > 1 ? in_force - 1 : 0;
 }
 
@@ -164,16 +193,16 @@ void SmartTopBars::toggleStates()
 
 bool SmartTopBars::roomForTip() const
 {
-  return m_wanted.isEmpty();
+  return m_wanted.size() == m_closed.size(); // every closed bar is wanted
 }
 
-QStringList SmartTopBars::wantedOf( Kind kind ) const
+QStringList SmartTopBars::openOf( Kind kind ) const
 {
-  QStringList wanted;
+  QStringList open;
   for( const QString& bar : barsOf( kind ) )
   {
-    if( m_wanted.contains( bar ) )
-      wanted.append( bar );
+    if( m_wanted.contains( bar ) && !m_closed.contains( bar ) )
+      open.append( bar );
   }
-  return wanted;
+  return open;
 }

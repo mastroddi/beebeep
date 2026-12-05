@@ -27,7 +27,7 @@
 
 #include "LinkFrameSeal.h"
 #include "BluetoothConnectionSocketConfig.h"
-#include "BluetoothHandshakeFrame.h"
+#include "HandshakeFrame.h"
 #include "HelloPayload.h"
 #include "NoiseHandshake.h"
 #include "BluetoothLinkInterface.h"
@@ -57,9 +57,9 @@ class SecurityManager;
  * key ever travels in clear, IK answers nobody but the holder of the key
  * it was sealed to, and an acceptor answers XX only while it searches
  * (Config::answersStrangers). Each handshake message is a Hello whose
- * data is a BluetoothHandshakeFrame, its payload a BluetoothHelloPayload,
+ * data is a HandshakeFrame, its payload a BluetoothHelloPayload,
  * sealed whole by the network password's HelloSeal when there is one.
- * The TCP handshake (ConnectionSocketKeyExchange) is not this one.
+ * The TCP handshake (LinkHandshake) runs the same NoiseHandshake, XX only, under its own prologue.
  *
  * The one real structural difference from ConnectionSocket: byte I/O is
  * injected (BluetoothLinkInterface), not inherited from a socket base class,
@@ -98,7 +98,7 @@ public:
   /**
    * @brief Constructs the socket, bound to an already-established GATT link for its entire lifetime.
    * @param security_manager Shared crypto engine, same instance TCP connections use. Not owned; must outlive this instance.
-   * @param static_key This installation's static key, announced in the Hello and mixed into the session key (ConnectionSocketKeyExchange). Not owned; must outlive this instance.
+   * @param static_key This installation's static key, proven to the peer by the Noise handshake. Not owned; must outlive this instance.
    * @param link Where outgoing chunks are actually written. Not owned; must outlive this instance.
    * @param config Per-connection policy; defaults to encryption and compression both desired, no network password.
    * @param parent Optional QObject parent.

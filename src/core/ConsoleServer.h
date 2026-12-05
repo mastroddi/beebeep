@@ -565,7 +565,7 @@ private:
   /** @brief The local circles and their lock (Core::circles(), Core::isCirclesLocked()). */
   [[nodiscard]] QJsonObject handleGetCircles();
 
-  /** @brief The circles announced on this network (Core::circlesHeard()), each with how many installations announce it and whether it is one of ours. */
+  /** @brief The circles of the people linked now (Core::circlesOfLinkedPeers()), each with how many of them name it and whether it is one of ours. */
   [[nodiscard]] QJsonObject handleCirclesHeard() const;
 
   /**
@@ -589,6 +589,8 @@ private:
    * process itself, local-machine-only by construction" threat model.
    */
   [[nodiscard]] QJsonObject handleSetAvatar( const QJsonObject& request );
+  /** @brief set_beep_file: Core::setOwnBeepFile() with filePath, its refusal's reason in the error. */
+  [[nodiscard]] QJsonObject handleSetBeepFile( const QJsonObject& request );
 
   /**
    * @brief Same merge-then-call shape as handleSetPreferences(), for the pre-shared network password: optional `useNetworkPassword` (bool)/`password` (string), via Core::updateNetworkPassword().
@@ -1205,7 +1207,7 @@ private:
   [[nodiscard]] QJsonObject handleHelp( const QJsonObject& request, QLocalSocket* socket ) const;
 
   /**
-   * @brief Sets a named runtime parameter -- "notifications"/"notificationsEnabled"/"notificationSound"/"autoAcceptKeyChanges"/"dropGroupInvitationsFromNonContacts"/"acceptGroupInvitationsFromContacts" (on/off), "shareProfileWith" (everyone/contactsonly), "autoAcceptMaxSizeMiB" (a whole number, 0 for no limit), "inactiveUserDays" (a whole number of active days, 0 for never).
+   * @brief Sets a named runtime parameter -- "notifications"/"notificationsEnabled"/"notificationSound"/"autoAcceptKeyChanges"/"dropGroupInvitationsFromNonContacts"/"acceptGroupInvitationsFromContacts" (on/off), "shareProfileWith" (everyone/contactsonly), "shareStatusWith" (contacts/nobody), "autoAcceptMaxSizeMiB" (a whole number, 0 for no limit), "inactiveUserDays" (a whole number of active days, 0 for never).
    *
    * "notifications" reuses handleSubscribe()/handleUnsubscribe()
    * directly rather than duplicating their m_subscribedClients
@@ -1219,6 +1221,9 @@ private:
    * naming which was wrong.
    */
   [[nodiscard]] QJsonObject handleSet( const QJsonObject& request, QLocalSocket* socket );
+
+  /** @brief set_status: available, busy for some minutes, or away as an idle watcher says it. */
+  [[nodiscard]] QJsonObject handleSetStatus( const QJsonObject& request );
 
   /**
    * @brief Gives socket the scope of the role whose password request carries, capped; replies `{scope, capped}`.

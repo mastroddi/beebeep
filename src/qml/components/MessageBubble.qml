@@ -1462,6 +1462,7 @@ Item
                                         .arg( fields.badgeTitle ).arg( fields.isOwn ? qsTr( "outgoing" ) : qsTr( "incoming" ) ).arg( subtitle ) : ""
             Accessible.onPressAction: call_badge_block.activate()
             Keys.onReturnPressed: call_badge_block.activate()
+            Keys.onEnterPressed: call_badge_block.activate()
             Keys.onSpacePressed: call_badge_block.activate()
 
             Rectangle

@@ -39,7 +39,10 @@ import QtQuick.Layouts
 // it is the topmost item of the window it takes the top safe-area inset
 // itself: anything below it reads zero there, so the inset is taken once.
 // While other states are folded behind it, a "+N" chip at its end unfolds
-// them (MoreStatesChip.qml, made only then).
+// them (MoreStatesChip.qml, made only then). A closable banner has a cross
+// at its far end, "Close" to a screen reader, reached by Tab after the
+// banner: the banner is then at least a finger high, the cross's target
+// that whole height, and the words stay centred clear of it.
 Rectangle
 {
   id: top_banner
@@ -54,13 +57,19 @@ Rectangle
   property bool clickable: false
   /** The states folded behind this one: the "+N" chip's N; 0, no chip. */
   property int moreStates: 0
+  /** A cross at the far end: pressing it emits closed(), and the caller hides the banner. */
+  property bool closable: false
 
   signal activated()
+  /** The cross was pressed: the caller closes the banner. */
+  signal closed()
 
   readonly property real topInset: SafeArea.margins.top
 
   Layout.fillWidth: true
-  Layout.preferredHeight: content_row.implicitHeight + 8 + topInset
+  // The strip under the safe area: its words, or the cross's finger-high target if taller.
+  readonly property real stripHeight: Math.max( content_row.implicitHeight + 8, closable ? theme.touchTargetSize : 0 )
+  Layout.preferredHeight: stripHeight + topInset
   color: danger ? theme.dangerColor
        : ( activeFocus ? theme.warningBannerBorderColor : theme.warningBannerColor )
   activeFocusOnTab: clickable
@@ -110,9 +119,10 @@ Rectangle
     id: content_row
     z: 1 // over the banner's own click: the chip takes its press, the words let theirs through
     anchors.top: parent.top
-    anchors.topMargin: 4 + top_banner.topInset
+    anchors.topMargin: ( top_banner.stripHeight - implicitHeight ) / 2 + top_banner.topInset
     anchors.horizontalCenter: parent.horizontalCenter
-    width: Math.min( implicitWidth, parent.width - 24 )
+    // Centred whatever the cross: the same room kept on both sides.
+    width: Math.min( implicitWidth, parent.width - 24 - ( top_banner.closable ? 2 * close_button.width : 0 ) )
     spacing: 8
 
     Icon
@@ -176,5 +186,23 @@ Rectangle
     enabled: top_banner.clickable
     cursorShape: Qt.PointingHandCursor
     onClicked: top_banner.activated()
+  }
+
+  IconButton
+  {
+    id: close_button
+    objectName: "topBannerCloseButton"
+    z: 2 // over the banner's own click
+    visible: top_banner.closable
+    anchors.right: parent.right
+    anchors.top: parent.top
+    anchors.topMargin: top_banner.topInset
+    height: top_banner.stripHeight
+    name: "close"
+    subtle: true
+    color: top_banner.foregroundColor
+    //: The cross on a bar on top of the window: hides it until it comes again or the next start. One string for every bar's cross.
+    text: qsTranslate( "Shell", "Close" )
+    onClicked: top_banner.closed()
   }
 }

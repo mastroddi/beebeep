@@ -61,7 +61,8 @@ bool BonjourDiscoverer::start( quint16 listen_port )
   m_retryDelayMs = m_firstRetryDelayMs;
   m_backend.setObserver( this );
 
-  if( !registerService() )
+  // Withheld, browsing alone says whether Bonjour is here.
+  if( !m_isRegistrationWithheld && !registerService() )
   {
     qCDebug( lcNetwork ) << qPrintable( objectName() ) << "Bonjour is not available here";
     m_backend.setObserver( nullptr );
@@ -70,7 +71,10 @@ bool BonjourDiscoverer::start( quint16 listen_port )
 
   if( !m_backend.startBrowsing() )
   {
-    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "unable to browse for Bonjour services";
+    if( m_isRegistrationWithheld )
+      qCDebug( lcNetwork ) << qPrintable( objectName() ) << "Bonjour is not available here";
+    else
+      qCWarning( lcNetwork ) << qPrintable( objectName() ) << "unable to browse for Bonjour services";
     m_backend.unregisterService();
     m_backend.setObserver( nullptr );
     return false;
@@ -208,7 +212,7 @@ void BonjourDiscoverer::retryLostRequests()
   if( !m_isActive )
     return;
 
-  if( m_isRegistrationLost && registerService() )
+  if( m_isRegistrationLost && ( m_isRegistrationWithheld || registerService() ) )
     m_isRegistrationLost = false;
   if( m_isBrowsingLost && m_backend.startBrowsing() )
     m_isBrowsingLost = false;
@@ -225,4 +229,28 @@ void BonjourDiscoverer::retryLostRequests()
     return;
   }
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "publishing" << qPrintable( m_requestedInstanceName ) << "and browsing again";
+}
+
+void BonjourDiscoverer::setRegistrationWithheld( bool withheld )
+{
+  if( withheld == m_isRegistrationWithheld )
+    return;
+  m_isRegistrationWithheld = withheld;
+  if( !m_isActive )
+    return; // start() reads it
+
+  if( withheld )
+  {
+    m_isRegistrationLost = false;
+    m_backend.unregisterService();
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "withdraws its registration -- browsing only";
+    return;
+  }
+  if( !registerService() )
+  {
+    m_isRegistrationLost = true;
+    m_retryTimer.start( m_retryDelayMs );
+    return;
+  }
+  qCDebug( lcNetwork ) << qPrintable( objectName() ) << "publishing" << qPrintable( m_requestedInstanceName ) << "again";
 }

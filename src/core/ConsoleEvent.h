@@ -131,6 +131,8 @@ enum class ConsoleEvent : quint8
   CatalogueInstalled,
   SettingsFileUnwritable,
   SettingsFileWritableAgain,
+  PresenceStatusChanged,
+  OwnPresenceStatusChanged,
   NumConsoleEvents
 };
 

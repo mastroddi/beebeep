@@ -141,6 +141,7 @@ bool ConsoleSocketPlace::take( const QString& console_name, QString* error )
   mp_firstInstance = std::make_unique<FirstPipeInstance>();
   if( !mp_firstInstance->take( console_name.startsWith( pipe_prefix ) ? console_name : pipe_prefix + console_name, error ) )
   {
+    *error += QStringLiteral( " -- stop it, or give another --console-name" );
     mp_firstInstance.reset();
     mp_lock.reset();
     return false;

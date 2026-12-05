@@ -70,7 +70,7 @@ QByteArray pack( const QByteArray& bytes, bool try_deflate, bool* deflated )
   if( try_deflate && bytes.size() >= c_minCompressedBytes && bytes.size() <= std::numeric_limits<uInt>::max() / 2 )
   {
     const QByteArray stream = deflateRaw( bytes );
-    if( !stream.isEmpty() && stream.size() < bytes.size() )
+    if( !stream.isEmpty() && stream.size() < bytes.size() && bytes.size() <= maxInflatedBytes( stream.size() ) )
     {
       if( deflated != nullptr )
         *deflated = true;
@@ -95,7 +95,7 @@ QByteArray unpack( const QByteArray& packed, bool* ok )
     return packed.mid( 1 );
 
   case static_cast<quint8>( FrameEncoding::Deflate ):
-    return BoundedInflate::inflateRaw( packed.mid( 1 ), FrameLimits::c_maxUncompressedBytes, ok );
+    return BoundedInflate::inflateRaw( packed.mid( 1 ), maxInflatedBytes( packed.size() - 1 ), ok );
 
   default:
     return QByteArray();

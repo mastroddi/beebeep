@@ -78,7 +78,8 @@ public:
     Proven,          /**< The link proves the pinned key: nothing to pin. */
     Rejected,        /**< A different key over the network for a key verified in person: ignored, the warning shown. */
     ChangedAccepted, /**< A different key, accepted automatically: re-pinned, the Contact suspended. */
-    Mismatch         /**< A different key waiting for the user: the pin stays, the change is pending, the warning shown. */
+    Mismatch,        /**< A different key waiting for the user: the pin stays, the change is pending, the warning shown. */
+    FirstPinToConfirm /**< A first key for someone known only as a 5.x user: pinned unconfirmed, whatever the setting; no native proof until the person confirms. */
   };
 
   /** @brief The facts Core states about one link's handshake. */
@@ -90,6 +91,7 @@ public:
     bool overBluetooth{ false };           /**< The link is a Bluetooth LE one: a radio near, never proof of who. */
     bool pinnedKeyProvenByLiveLink{ false }; /**< Another live direct link of the same uuid proves the pinned key right now. */
     bool autoAcceptKeyChanges{ true };     /**< Core::autoAcceptsE2EKeyChanges(). */
+    bool knownAsLegacyUser{ false };       /**< The uuid is known here as a 5.x user (Core::isLegacyPeer()): anyone who knows its account and domain can present it. */
   };
 
   /**
@@ -102,8 +104,8 @@ public:
    * | K | S | K, S | Consistent |
    * | K | none | K, its pair | AddsSigningKey |
    * | K | S | K, S' | Discarded |
-   * | K (not Verified) | -- | K' | ReportsKey |
-   * | K (Verified) | -- | K' | Discarded |
+   * | K (gossip alone) | -- | K' | ReportsKey |
+   * | K (any other) | -- | K' | Discarded |
    *
    * **The pair first**: a card's E2E key must be its signing key's
    * conversion (Ed25519Utils::isIdentityPair()). The E2E key is public, so
@@ -112,23 +114,26 @@ public:
    * proved by arithmetic, and a missing one is added under any pin,
    * Verified included -- it is the verified key's own.
    *
-   * **A different E2E key is a key report of source Introduced**: above
-   * gossip, below a handshake and Bluetooth, through
+   * **A different E2E key is a key report of source Introduced only over
+   * a pin gossip alone gave**: an introduction is above gossip and below
+   * a handshake, so it may take the place of anyone's word, through
    * Core::applyE2EIdentityUpdate()'s key-report flow -- replaced with
-   * auto-accept on, pending with it off, never over a pin a live link
-   * proves. So a gossiping Mallory does not beat an admin's card, and a
-   * reinstalled introduced member heals when an admin signs her new
-   * keys. A pin verified in person takes nothing from a card but a newer
-   * name and color and the signing key its own E2E key proves. A
-   * different signing key under the same E2E key cannot be its pair.
+   * auto-accept on, pending with it off -- and a gossiping Mallory does
+   * not beat an admin's card. **Never over anything more**: a pin a
+   * handshake proved, one an admin introduced, one the person accepted or
+   * verified is discarded, or an admin's card could hand a member's
+   * messages to a key the admin made. A pin verified in person takes
+   * nothing from a card but a newer name and color and the signing key
+   * its own E2E key proves. A different signing key under the same E2E
+   * key cannot be its pair.
    */
   enum class CardVerdict
   {
     Introduce,      /**< Nothing pinned for the uuid: pin both keys, introduced by the snapshot's signer. */
     Consistent,     /**< Both keys equal the pins: only a newer name and color apply. */
     AddsSigningKey, /**< The E2E key equals a pin with no signing key, and the card's keys are one identity's: its signing key is pinned, and a newer name and color apply. */
-    ReportsKey,     /**< Another E2E key than an Unverified pin: a key report of source Introduced. */
-    Discarded       /**< Keys that are not one identity's, another key than a Verified pin, or another signing key under the pinned E2E key: nothing applies, counted. */
+    ReportsKey,     /**< Another E2E key than a pin gossip alone gave: a key report of source Introduced. */
+    Discarded       /**< Keys that are not one identity's, another key than a pin resting on more than gossip, or another signing key under the pinned E2E key: nothing applies, counted. */
   };
 
   /** @brief The facts Core states about one card: what is pinned for its uuid, and what the card carries. */
@@ -137,6 +142,7 @@ public:
     QByteArray pinnedE2EKey;     /**< The E2E key pinned for the card's uuid; empty when none is (an unknown uuid, or a placeholder). */
     QByteArray pinnedSigningKey; /**< The signing key pinned for it; empty when none is. */
     bool pinnedIsVerified{ false }; /**< Whether the E2E pin was verified in person (User::Verified). */
+    bool pinnedOnGossipAlone{ false }; /**< Whether only gossip ever spoke for the E2E pin (Core::isPinOnGossipAlone()). */
     QByteArray cardE2EKey;       /**< The card's E2E key. */
     QByteArray cardSigningKey;   /**< The card's signing key. */
     bool cardKeysArePair{ false }; /**< Ed25519Utils::isIdentityPair( cardE2EKey, cardSigningKey ). */

@@ -94,7 +94,7 @@ Item
         {
           objectName: "heardSection"
           Layout.fillWidth: true
-          title: qsTr( "On this network" )
+          title: qsTr( "Among people you're connected with" )
 
           Repeater
           {
@@ -120,7 +120,7 @@ Item
           {
             objectName: "nothingHeardRow"
             visible: add_circle_screen.heard.length === 0
-            title: qsTr( "No other circle heard on this network yet." )
+            title: qsTr( "None of the people you're connected with has another circle yet." )
           }
         }
 

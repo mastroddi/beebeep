@@ -25,6 +25,7 @@
 
 #include "ScreenShareSession.h"
 #include "PluginHostInterface.h"
+#include "BoundedThreadStop.h"
 #include "ScreenShareCodec.h"
 #include "ScreenShareEncodeWorker.h"
 #include "ScreenShareFraming.h"
@@ -62,6 +63,8 @@ ScreenShareSession::ScreenShareSession( PluginHostInterface* host, const ScreenS
 ScreenShareSession::~ScreenShareSession()
 {
   stopEncoder();
+  if( mp_view && mp_view->stopDecoding( mp_host->logCategory() ) == BoundedThreadStop::Outcome::LeftRunning )
+    mp_host->noteThreadLeftRunning();
 }
 
 std::unique_ptr<ScreenShareSourceInterface> ScreenShareSession::defaultSource( const ScreenShareConfig& config, const Clock& clock )
@@ -140,10 +143,11 @@ bool ScreenShareSession::startCapture( std::unique_ptr<ScreenShareSourceInterfac
   mp_encoder = new ScreenShareEncodeWorker( m_config, QRandomGenerator::global()->generate64(), std::move( source ), m_encoderClock );
   if( m_encodingThreaded )
   {
-    m_encodeThread.setObjectName( QStringLiteral( "ScreenShareEncode" ) );
-    mp_encoder->moveToThread( &m_encodeThread );
-    connect( &m_encodeThread, &QThread::finished, mp_encoder, &QObject::deleteLater );
-    m_encodeThread.start();
+    mp_encodeThread = std::make_unique<QThread>();
+    mp_encodeThread->setObjectName( QStringLiteral( "ScreenShareEncode" ) );
+    mp_encoder->moveToThread( mp_encodeThread.get() );
+    connect( mp_encodeThread.get(), &QThread::finished, mp_encoder, &QObject::deleteLater );
+    mp_encodeThread->start();
   }
   else
   {
@@ -163,9 +167,11 @@ void ScreenShareSession::stopEncoder()
     return;
   if( m_encodingThreaded )
   {
-    // The worker (and the source with it) goes with the thread's end: nothing is encoded after this.
-    m_encodeThread.quit();
-    m_encodeThread.wait();
+    // The worker (and the source with it) goes with the thread's end: nothing is encoded after this. **Within a deadline**:
+    // a capture stuck in the system must not stop this thread -- Core's -- for good. The worker owns its source and talks
+    // to this object by signals only: nothing of it is left to cut.
+    if( BoundedThreadStop::stopWithin( mp_encodeThread, c_encodeStopMsecs, mp_host->logCategory(), "ScreenShareSession" ) == BoundedThreadStop::Outcome::LeftRunning )
+      mp_host->noteThreadLeftRunning();
   }
   else
   {
@@ -519,6 +525,12 @@ void ScreenShareSession::onControlReceived( const QUuid& from, quint32 sequence,
   switch( control.kind() )
   {
   case ScreenShareControlPayload::Kind::Offer:
+    // A capture with no frame yet offers 0 x 0, its size coming with the keyframe: only a size past the ceiling stops.
+    if( control.width() > 0 && control.height() > 0 && !ScreenShareFramePayload::isPlausibleSize( control.width(), control.height() ) )
+    {
+      stopAsTooLarge( control.width(), control.height() );
+      return;
+    }
     m_width = control.width();
     m_height = control.height();
     m_title = control.title();
@@ -599,6 +611,11 @@ void ScreenShareSession::onFrameReceived( const QUuid& from, const QByteArray& p
     ++m_partsBeforeKeyframe;
   if( part.hasFlag( ScreenShareFramePayload::KeepAlive ) )
     ++m_keepAlivesReceived;
+  if( !ScreenShareFramePayload::isPlausibleSize( part.width(), part.height() ) )
+  {
+    stopAsTooLarge( part.width(), part.height() );
+    return;
+  }
   if( part.width() != m_width || part.height() != m_height )
   {
     m_width = part.width();
@@ -611,8 +628,8 @@ void ScreenShareSession::onFrameReceived( const QUuid& from, const QByteArray& p
     if( last_part && mp_view )
       m_pendingAcks.insert( part.frameSeq(), m_bytesReceived );
     emit framePartReceived( part );
-    if( mp_view )
-      mp_view->submit( part );
+    if( mp_view && !mp_view->submit( part ) )
+      requestKeyframe(); // the decoder is behind: nothing more drawn until a whole screen comes
   }
   // A kind this build does not know, or JPEG bytes without their tables: the picture has a hole.
   if( draws && ( part.skippedOperations() > 0 || part.hasFlag( ScreenShareFramePayload::JpegTablesOmitted ) ) )
@@ -681,6 +698,18 @@ QString ScreenShareSession::pictureHash() const
   for( int y = 0; y < picture.height(); ++y )
     hash.addData( QByteArrayView( reinterpret_cast<const char*>( picture.constScanLine( y ) ), static_cast<qsizetype>( picture.width() ) * 4 ) );
   return QString::fromLatin1( hash.result().toHex() );
+}
+
+void ScreenShareSession::stopAsTooLarge( int width, int height )
+{
+  // **Deliberately the end, never a keyframe asked again**: a sharer that sends a picture larger than any screen
+  // would send it again; the viewer stops at once, having allocated nothing.
+  qCWarning( mp_host->logCategory() ) << qPrintable( objectName() ) << "the sharer's picture of" << width << "x" << height
+                                      << "is larger than any screen -- stopping";
+  m_hasStopReason = true;
+  m_stopReason = ScreenShareControlPayload::StopReason::TooLarge;
+  sendControl( m_sharerId, ScreenShareControlPayload::stop( m_stopReason ), SendPriority::Chat );
+  endLater( PluginSessionControlPayload::Reason::Error );
 }
 
 void ScreenShareSession::requestKeyframe()
@@ -1009,6 +1038,7 @@ QString ScreenShareSession::stopReasonWord( ScreenShareControlPayload::StopReaso
   case ScreenShareControlPayload::StopReason::CaptureFailed: return QStringLiteral( "captureFailed" );
   case ScreenShareControlPayload::StopReason::AckTimeout: return QStringLiteral( "ackTimeout" );
   case ScreenShareControlPayload::StopReason::CaptureRefused: return QStringLiteral( "captureRefused" );
+  case ScreenShareControlPayload::StopReason::TooLarge: return QStringLiteral( "tooLarge" );
   case ScreenShareControlPayload::StopReason::NumStopReasons: break;
   }
   return QString();

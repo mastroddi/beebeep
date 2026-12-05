@@ -23,82 +23,32 @@
 //////////////////////////////////////////////////////////////////////
 
 
+
 #include "CirclesHeard.h"
 
-#include <QMap>
+bool CirclesHeard::Heard::isInSightOf( const CircleSight::Facts& local ) const
+{
+  return CircleSight::inSight( local, CircleSight::heard( local.circles, circleTokens, id, relay ) );
+}
 
-#include <algorithm>
-
-void CirclesHeard::note( const QUuid& uuid, const CircleSight::Facts& facts, const QByteArray& e2e_key, qint64 expires_at_msecs, qint64 noted_at )
+void CirclesHeard::note( const QUuid& uuid, const Heard& heard, qint64 expires_at_msecs )
 {
   Entry& entry = m_entries[ uuid ];
-  entry.facts = facts;
-  entry.e2eKey = e2e_key;
+  entry.heard = heard;
   entry.expiresAtMsecs = expires_at_msecs;
-  entry.notedAt = noted_at;
 }
 
-const CirclesHeard::Entry* CirclesHeard::entryUnder( const QUuid& uuid, const QByteArray& pinned_e2e_key ) const
+std::optional<CirclesHeard::Heard> CirclesHeard::heardOf( const QUuid& uuid ) const
 {
   const auto entry = m_entries.constFind( uuid );
-  if( entry == m_entries.cend() || ( !pinned_e2e_key.isEmpty() && entry->e2eKey != pinned_e2e_key ) )
-    return Q_NULLPTR;
-  return &entry.value();
-}
-
-std::optional<qint64> CirclesHeard::notedAtOf( const QUuid& uuid, const QByteArray& pinned_e2e_key ) const
-{
-  const Entry* entry = entryUnder( uuid, pinned_e2e_key );
-  if( entry == Q_NULLPTR )
+  if( entry == m_entries.cend() )
     return std::nullopt;
-  return entry->notedAt;
-}
-
-std::optional<CircleSight::Facts> CirclesHeard::factsOf( const QUuid& uuid, const QByteArray& pinned_e2e_key ) const
-{
-  const Entry* entry = entryUnder( uuid, pinned_e2e_key );
-  if( entry == Q_NULLPTR )
-    return std::nullopt;
-  return entry->facts;
+  return entry->heard;
 }
 
 QList<QUuid> CirclesHeard::uuids() const
 {
   return m_entries.keys();
-}
-
-QList<CirclesHeard::Name> CirclesHeard::names() const
-{
-  // key -> spelling -> installations writing it so
-  QHash<QString, QMap<QString, int>> spellings;
-  for( const Entry& entry : m_entries )
-  {
-    for( const CircleName& name : entry.facts.circles.names() )
-      ++spellings[ name.key() ][ name.text() ];
-  }
-
-  QList<Name> result;
-  result.reserve( spellings.size() );
-  for( const QMap<QString, int>& by_spelling : std::as_const( spellings ) )
-  {
-    Name name;
-    int most_written = 0;
-    for( auto it = by_spelling.cbegin(); it != by_spelling.cend(); ++it )
-    {
-      name.count += it.value();
-      if( it.value() > most_written ) // in QString order: the first of two as common wins
-      {
-        most_written = it.value();
-        name.text = it.key();
-      }
-    }
-    result.append( name );
-  }
-  std::ranges::sort( result, []( const Name& one, const Name& other )
-  {
-    return one.count != other.count ? one.count > other.count : one.text < other.text;
-  } );
-  return result;
 }
 
 QList<CirclesHeard::Expired> CirclesHeard::expire( qint64 now_msecs )
@@ -108,7 +58,7 @@ QList<CirclesHeard::Expired> CirclesHeard::expire( qint64 now_msecs )
   {
     if( it->expiresAtMsecs > now_msecs )
       return false;
-    expired.append( Expired{ it.key(), it->facts, it->notedAt, it->e2eKey } );
+    expired.append( Expired{ it.key(), it->heard } );
     return true;
   } );
   return expired;

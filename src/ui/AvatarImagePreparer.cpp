@@ -24,6 +24,7 @@
 
 #include "AvatarImagePreparer.h"
 #include "PngImage.h"
+#include "SafePictureReader.h"
 
 #include <QBuffer>
 #include <QImageReader>
@@ -34,6 +35,7 @@ namespace AvatarImagePreparer
 QByteArray pngFromFile( const QString& file_path )
 {
   QImageReader reader( file_path );
+  SafePictureReader::prepare( reader );
   reader.setAutoTransform( true );
   return pngFromImage( reader.read() );
 }

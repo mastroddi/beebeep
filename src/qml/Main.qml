@@ -184,19 +184,35 @@ ThemedWindow
     themeController.watchWindow( main_window ) // its width is the theme's windowClass, a tablet's sizes
     if( !main_window.isMobile )
     {
-      Qt.callLater( function()
-      {
-        if( !windowGeometryController.restoreWindowGeometry( main_window, "MainWindow" ) )
-          windowGeometryController.centerWindow( main_window );
-        // Windowed, at the geometry just set; started at login it stays out of the way (startAtLogin).
-        const way = startAtLogin.windowAtStart( windowHider.isTrayAvailable(), !main_window.shell_visible )
-        if( way === "minimized" )
-          main_window.showMinimized();
-        else if( way === "open" )
-          main_window.show();
-        windowGeometryController.watchWindow( main_window, "MainWindow" );
-      } );
+      Qt.callLater( main_window.placeAtStart );
     }
+  }
+
+  property bool placedAtStart: false
+
+  // Once: at the geometry saved, then windowed as the start asks -- started at login it stays out of the way
+  // (startAtLogin). **It waits for the start to be known**: on macOS the system says so only once launching
+  // has finished, after this window's first queued call.
+  function placeAtStart()
+  {
+    if( main_window.placedAtStart || !startAtLogin.startKnown )
+      return;
+    main_window.placedAtStart = true;
+    if( !windowGeometryController.restoreWindowGeometry( main_window, "MainWindow" ) )
+      windowGeometryController.centerWindow( main_window );
+    const way = startAtLogin.windowAtStart( windowHider.isTrayAvailable(), !main_window.shell_visible )
+    if( way === "minimized" )
+      main_window.showMinimized();
+    else if( way === "open" )
+      main_window.show();
+    windowGeometryController.watchWindow( main_window, "MainWindow" );
+  }
+
+  Connections
+  {
+    target: startAtLogin
+    enabled: !main_window.isMobile && !main_window.placedAtStart
+    function onStartKnownChanged() { main_window.placeAtStart() }
   }
 
   // ---------------------------------------------------------------------------
@@ -212,37 +228,33 @@ ThemedWindow
       {
         windowGeometryController.saveWindowGeometry( main_window, "MainWindow" );
 
-        // The window's own close button puts the window away instead of
-        // quitting while the Settings preference is on (the default; always on
-        // macOS, where the application stays in the Dock): to the tray, or
-        // minimized where the desktop has none (windowHider). The first time it
+        // The window's own close button does what Settings > General says
+        // (closeActionSetting: Minimize by default on Windows, HideInTray
+        // elsewhere, always HideInTray on macOS, where the application stays
+        // in the Dock); windowHider does it and logs it. The first time it
         // goes to the tray, the person is told BeeBEEP is still running
         // (trayHideNotice, once): by the system's notifications, or -- where
-        // the system cannot show them -- by this window before it goes. These
-        // context properties exist only on this same desktop-only branch
-        // (Main.cpp), so it's safe to reference them here.
-        if( systemTrayController.minimizeToTrayEnabled )
+        // the system cannot show them -- by this window before it goes.
+        // These context properties exist only on this same desktop-only
+        // branch (Main.cpp), so it's safe to reference them here.
+        const close_action = closeActionSetting.action;
+        if( close_action !== "Quit" )
         {
           close.accepted = false;
           if( put_away_notice_dialog.opened )
             return;
-          if( trayHideNotice.windowClosedAway( windowHider.isTrayAvailable() ) )
+          if( close_action === "HideInTray" && trayHideNotice.windowClosedAway( windowHider.isTrayAvailable() ) )
           {
             put_away_notice_dialog.heading = trayHideNotice.noticeTitle;
             put_away_notice_text.text = trayHideNotice.noticeText;
             put_away_notice_dialog.open();
-          }
-          else
-          {
-            windowHider.hide( main_window );
+            return;
           }
         }
         // Closed for good while it rings: the ring window goes first, or it would be the last window left open
         // and BeeBEEP would not quit -- and once the ring ended, nothing would be left to quit from.
-        else if( ring_window_loader.item )
-        {
+        if( !windowHider.closeWindow( main_window, close_action ) && ring_window_loader.item )
           ring_window_loader.item.close()
-        }
       }
     }
   }

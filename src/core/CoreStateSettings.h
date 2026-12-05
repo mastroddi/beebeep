@@ -27,9 +27,11 @@
 
 #include "BluetoothRecognisedBy.h"
 #include "FileTransferPolicy.h"
+#include "PresenceStatus.h"
 #include "SearchMechanisms.h"
 
 #include <QByteArray>
+#include <QDateTime>
 #include <QList>
 #include <QPair>
 #include <QString>
@@ -137,12 +139,30 @@ public:
   /** @brief Core::isProfileShareContactsOnly(). */
   [[nodiscard]] inline bool isProfileShareContactsOnly() const noexcept;
 
+  /** @brief Core::isStatusSharedWithContacts(). */
+  [[nodiscard]] inline bool isStatusSharedWithContacts() const noexcept;
+
+  /** @brief Core::ownPresenceStatus(). */
+  [[nodiscard]] inline PresenceStatus ownPresenceStatus() const noexcept;
+
+  /** @brief Core::ownBusyEndsAtUtc(): invalid unless Busy with an end. */
+  [[nodiscard]] inline const QDateTime& ownBusyEndsAtUtc() const noexcept;
+
+  /** @brief Core::awayAfterMinutes(): 0 never Away. */
+  [[nodiscard]] inline int awayAfterMinutes() const noexcept;
+
 
   /** @brief Core::notificationsEnabled(). */
   [[nodiscard]] inline bool notificationsEnabled() const noexcept;
 
   /** @brief Core::notificationSoundEnabled(). */
   [[nodiscard]] inline bool notificationSoundEnabled() const noexcept;
+
+  /** @brief Core::beepSound(): one of BeepSoundNames. */
+  [[nodiscard]] inline const QString& beepSound() const noexcept;
+
+  /** @brief Core::ownBeepFilePath(): where the own beep's copy is, there or not. */
+  [[nodiscard]] inline const QString& ownBeepFilePath() const noexcept;
 
   /** @brief Core::windowAlertEnabled(). */
   [[nodiscard]] inline bool windowAlertEnabled() const noexcept;
@@ -176,8 +196,14 @@ private:
   QList<QPair<QByteArray, QString>> m_blockedVenues;
   bool m_preferIPv6{ false };
   bool m_profileShareContactsOnly{ true };
+  bool m_statusSharedWithContacts{ true };
+  PresenceStatus m_ownPresenceStatus{ PresenceStatus::Available };
+  QDateTime m_ownBusyEndsAtUtc;
+  int m_awayAfterMinutes{ 10 };
   bool m_notificationsEnabled{ true };
   bool m_notificationSoundEnabled{ true };
+  QString m_beepSound;
+  QString m_ownBeepFilePath;
   bool m_windowAlertEnabled{ true };
   FileTransferPolicy m_fileTransferPolicy;
 };
@@ -207,8 +233,14 @@ inline bool CoreStateSettings::isEarlierBeepsLocked() const noexcept { return m_
 inline const QList<QPair<QByteArray, QString>>& CoreStateSettings::blockedVenues() const noexcept { return m_blockedVenues; }
 inline bool CoreStateSettings::preferIPv6() const noexcept { return m_preferIPv6; }
 inline bool CoreStateSettings::isProfileShareContactsOnly() const noexcept { return m_profileShareContactsOnly; }
+inline bool CoreStateSettings::isStatusSharedWithContacts() const noexcept { return m_statusSharedWithContacts; }
+inline PresenceStatus CoreStateSettings::ownPresenceStatus() const noexcept { return m_ownPresenceStatus; }
+inline const QDateTime& CoreStateSettings::ownBusyEndsAtUtc() const noexcept { return m_ownBusyEndsAtUtc; }
+inline int CoreStateSettings::awayAfterMinutes() const noexcept { return m_awayAfterMinutes; }
 inline bool CoreStateSettings::notificationsEnabled() const noexcept { return m_notificationsEnabled; }
 inline bool CoreStateSettings::notificationSoundEnabled() const noexcept { return m_notificationSoundEnabled; }
+inline const QString& CoreStateSettings::beepSound() const noexcept { return m_beepSound; }
+inline const QString& CoreStateSettings::ownBeepFilePath() const noexcept { return m_ownBeepFilePath; }
 inline bool CoreStateSettings::windowAlertEnabled() const noexcept { return m_windowAlertEnabled; }
 inline const FileTransferPolicy& CoreStateSettings::fileTransferPolicy() const noexcept { return m_fileTransferPolicy; }
 

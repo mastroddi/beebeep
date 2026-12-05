@@ -53,6 +53,7 @@
 #include "DefaultChatConfigStore.h"
 #include "DiagnosticsConfigStore.h"
 #include "DialConfigStore.h"
+#include "NetworkLimitsConfigStore.h"
 #include "GossipConfigStore.h"
 #include "KeepaliveConfigStore.h"
 #include "E2EIdentityStore.h"
@@ -83,6 +84,10 @@
 #include "WakeConfigStore.h"
 #include "UpdateConfigStore.h"
 
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  #include "LegacyCodec.h"
+#endif
+
 #include <QDateTime>
 #include <QDebug>
 #include <QVersionNumber>
@@ -109,6 +114,11 @@ constexpr auto c_groupMemberDaysSettingsKey = "Cleanup/GroupMemberDays";
 constexpr auto c_shareProfileWithSettingsKey = "Privacy/ShareProfileWith";
 constexpr auto c_shareModeContactsOnly = "ContactsOnly";
 constexpr auto c_shareModeEveryone = "Everyone";
+
+/** Local-only, never UserPreferences: who is told our presence status (isStatusSharedWithContacts()). */
+constexpr auto c_shareStatusWithSettingsKey = "Privacy/ShareStatusWith";
+constexpr auto c_shareStatusContacts = "Contacts";
+constexpr auto c_shareStatusNobody = "Nobody";
 
 /** Local-only preference, never synced -- see notificationsEnabled(). */
 constexpr auto c_notificationsEnabledSettingsKey = "Notifications/Enabled";
@@ -199,6 +209,7 @@ void Core::initializeLocalUser( QSettings& settings, SecretStoreInterface& secre
   m_archivedChatIds.remove( ID_LOCAL_USER );
   m_notificationsEnabled = settings.value( QLatin1String( c_notificationsEnabledSettingsKey ), true ).toBool();
   m_notificationSoundEnabled = settings.value( QLatin1String( c_notificationSoundSettingsKey ), true ).toBool();
+  loadBeepSound( settings );
   m_windowAlertEnabled = settings.value( QLatin1String( c_windowAlertSettingsKey ), true ).toBool();
   m_autoAcceptE2EKeyChanges = settings.value( QLatin1String( c_autoAcceptE2EKeyChangesSettingsKey ), true ).toBool();
   m_deletesSecurely = settings.value( QLatin1String( c_alwaysDeleteSecurelySettingsKey ), true ).toBool(); // on for the beta, to be tried in the field
@@ -209,6 +220,7 @@ void Core::initializeLocalUser( QSettings& settings, SecretStoreInterface& secre
   loadUpdateSettings( settings );
   m_autoAcceptMaxSizeMiB = std::clamp( settings.value( QLatin1String( c_autoAcceptMaxSizeMiBSettingsKey ), defaultAutoAcceptMaxSizeMiB() ).toInt(),
                                        0, c_maxAutoAcceptMaxSizeMiB );
+  restoreOwnPresence( settings );
 
   // No number of the scaling code is a literal: the `[Scaling]` section
   // overrides GossipConfig's own defaults, and --param=/set_parameter
@@ -217,6 +229,7 @@ void Core::initializeLocalUser( QSettings& settings, SecretStoreInterface& secre
   KeepaliveConfigStore::load( settings, m_keepaliveConfig, m_outboxConfig );
   setKeepaliveConfig( m_keepaliveConfig, m_outboxConfig ); // announce them: the sockets are built elsewhere
   setDialConfig( DialConfigStore::load( settings ) ); // announced the same way: the dialer lives on the network thread
+  setNetworkLimitsConfig( NetworkLimitsConfigStore::load( settings ) ); // and so are the link limits
   setAnnounceConfig( AnnounceConfigStore::load( settings ) ); // and so is the lease's sender
   setDefaultChatConfig( DefaultChatConfigStore::load( settings ) );
   setStrangerChatConfig( StrangerChatConfigStore::load( settings ) );
@@ -410,7 +423,7 @@ bool Core::updateLocalProfile( const UserProfile& new_profile )
   }
 
   qCDebug( lcCore ) << qPrintable( objectName() ) << "local profile updated and re-announced to every online peer (the full profile to authorized ones, the identity to the others)";
-  emit localAnnounceChanged( localAnnounce() ); // a new profile version: the next Announce, at once, says so
+  postAnnounceBindingsToLinkedPeers(); // a new profile version: every linked peer is told at once
   emit userUpdated( ID_LOCAL_USER );
   return true;
 }
@@ -625,7 +638,7 @@ bool Core::updateLocalAvatar( const QByteArray& png_bytes )
   broadcastToOnlinePeers( Message( Message::Type::UserAvatar, payload.toByteArray() ) );
 
   qCDebug( lcCore ) << qPrintable( objectName() ) << "local avatar updated and re-announced to every online peer";
-  emit localAnnounceChanged( localAnnounce() );
+  postAnnounceBindingsToLinkedPeers(); // a new avatar version: every linked peer is told at once
   emit userUpdated( ID_LOCAL_USER );
   return true;
 }
@@ -634,9 +647,6 @@ LocalAnnounce Core::localAnnounce() const
 {
   const User& local_user = m_userManager.localUser();
   LocalAnnounce local_announce;
-  local_announce.displayName = local_user.profile().displayName();
-  local_announce.profileVersion = local_user.profile().lastModified();
-  local_announce.avatarVersion = local_user.avatar().lastModified();
   local_announce.circles = local_user.preferences().circles();
   local_announce.nodeClass = m_localNodeClass;
   return local_announce;
@@ -867,6 +877,17 @@ void Core::onPreferencesExchangeReceived( VNumber user_id, const Message& messag
     m_peerPreferencesOnTheirWay.insert( user_id, m_monotonicClock.elapsed() + m_keepaliveConfig.circlesHoldWaitMsecs );
 }
 
+void Core::applyDuePreferences()
+{
+  const QList<QPair<VNumber, QByteArray>> due = m_preferencesPace.takeDue( m_monotonicClock.elapsed() );
+  for( const QPair<VNumber, QByteArray>& waiting : due )
+  {
+    m_applyingPacedPreferences = true;
+    onUserPreferencesMessageReceived( waiting.first, Message( Message::Type::UserPreferences, waiting.second ) );
+    m_applyingPacedPreferences = false;
+  }
+}
+
 bool Core::knowsPreferencesOf( VNumber user_id ) const
 {
   const User user = m_userManager.findUser( user_id );
@@ -875,6 +896,32 @@ bool Core::knowsPreferencesOf( VNumber user_id ) const
 
 void Core::onUserPreferencesMessageReceived( VNumber user_id, const Message& message )
 {
+  // **What decides goes at once**: a peer held for its circles, its first preferences, or the ones an exchange said
+  // are on their way. Anything else is a repeat, or a change of a peer already judged.
+  const bool decides = m_pendingSight.isWaiting( user_id ) || m_firstPreferencesAwaited.contains( user_id ) || m_peerPreferencesOnTheirWay.contains( user_id );
+  if( !decides )
+  {
+    // The same bytes again change nothing -- no decode, no save, no redraw -- while they are still the peer's last
+    // word on its circles. **Not after an Announce of it heard since**: the last word decides, and the same
+    // preferences then say their circles again (declaredSightFacts()).
+    const auto kept = m_peerPreferencesBytes.constFind( user_id );
+    if( kept != m_peerPreferencesBytes.constEnd() && *kept == message.data() )
+    {
+      const User user = m_userManager.findUser( user_id );
+      const bool still_last_word = !circlesCountWith( user_id )
+                                   || ( m_circlesDeclaredOnLink.contains( user_id )
+                                        && m_circlesDeclaredOnLink.value( user_id ) >= m_circlesHeard.heardOf( user.privateUuid() ).value_or( CirclesHeard::Heard() ).notedAt );
+      if( user.isValid() && still_last_word )
+        return;
+    }
+    // A leading-and-trailing pace: the first few in the window at once, then only the newest, at the window's end.
+    if( !m_applyingPacedPreferences && !m_preferencesPace.admits( user_id, message.data(), m_monotonicClock.elapsed() ) )
+    {
+      qCDebug( lcCore ) << qPrintable( objectName() ) << "holds the preferences of user id" << user_id << "for the end of its window -- the newest only";
+      return;
+    }
+  }
+
   bool ok = false;
   const UserPreferencesPayload preferences_data = UserPreferencesPayload::fromByteArray( message.data(), &ok );
   if( !ok )
@@ -889,6 +936,7 @@ void Core::onUserPreferencesMessageReceived( VNumber user_id, const Message& mes
 
   m_peerPreferencesBytes.insert( user_id, message.data() ); // what the next link's exchange compares
   m_peerPreferencesOnTheirWay.remove( user_id );
+  const std::optional<CircleSight::Facts> previous_facts = linkDeclaredSightFacts( user ); // before this declaration
   user.setPreferences( preferences_data.preferences() );
   m_firstPreferencesAwaited.remove( user_id );
   const bool was_held = m_pendingSight.isWaiting( user_id );
@@ -938,6 +986,8 @@ void Core::onUserPreferencesMessageReceived( VNumber user_id, const Message& mes
 
   updateDefaultGroupMembership( user );
   emit userUpdated( user_id );
+  if( circles_count )
+    gossipSightOf( user_id, previous_facts ); // two of our peers not linked to each other learn what we see of them
   nudgeIfPeerIsNewer( user );
   sendLanEndpointsIfDue( user_id ); // what it understands is known now
 
@@ -1030,6 +1080,14 @@ void Core::applySigningKey( VNumber user_id, const UserIdentityPayload& identity
   if( !isIdentityProven( user_id ) )
   {
     qCDebug( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) ) << "sent a signing key with no link proving its pinned E2E key -- ignored";
+    return;
+  }
+  // **A key change nobody confirmed signs for no one**: whoever holds the
+  // new key may have guessed the uuid, and a signing key from its own seed
+  // would let it sign as that person. Asked again at the confirmation.
+  if( user.isE2eKeyChangeUnconfirmed() )
+  {
+    qCDebug( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) ) << "sent a signing key while its key change waits for confirmation -- ignored";
     return;
   }
 
@@ -1442,10 +1500,21 @@ void Core::applyIdentityCard( const QByteArray& card_bytes, VNumber introducer_i
   facts.pinnedE2EKey = user.e2ePublicKey();
   facts.pinnedSigningKey = user.signingPublicKey();
   facts.pinnedIsVerified = user.trustLevel() == User::Verified;
+  facts.pinnedOnGossipAlone = isPinOnGossipAlone( user );
   facts.cardE2EKey = card.e2ePublicKey();
   facts.cardSigningKey = card.signingPublicKey();
   facts.cardKeysArePair = Ed25519Utils::isIdentityPair( card.e2ePublicKey(), card.signingPublicKey() );
   SmartIdentityJudge::CardVerdict verdict = SmartIdentityJudge::judgeCard( facts );
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  // A card never gives a 5.x user a key (applyE2EIdentityUpdate() says why): only a handshake does, for the person to confirm.
+  if( user.e2ePublicKey().isEmpty() && isLegacyPeer( user_id ) )
+  {
+    m_networkStats.noteIdentityCardDiscarded();
+    qCDebug( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) ) << "is known as a 5.x user -- a card for it from"
+                       << qPrintable( userLogLabel( m_userManager.findUser( introducer_id ) ) ) << "is discarded";
+    return;
+  }
+#endif
 
   // At gossip level (the fallback: the members counted by their sender, no
   // signature we could check vouches for the keys): the card reports an E2E key
@@ -1484,10 +1553,10 @@ void Core::applyIdentityCard( const QByteArray& card_bytes, VNumber introducer_i
 
   if( verdict == SmartIdentityJudge::CardVerdict::ReportsKey )
   {
-    // A key report like any other, of source Introduced: the flow of a
-    // key report decides -- replaced with auto-accept on, pending with
-    // it off, never over a pin a live link proves. Only a replacement
-    // goes on to complete the pin with the card.
+    // Over a pin gossip alone gave, a key report of source Introduced:
+    // the flow of a key report decides -- replaced with auto-accept on,
+    // pending with it off, never over a pin a live link proves. Only a
+    // replacement goes on to complete the pin with the card.
     qCDebug( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) ) << "was introduced by" << qPrintable( userLogLabel( introducer ) )
                        << "with another E2E key -- a key report";
     applyE2EIdentityUpdate( user_id, card.e2ePublicKey(), Core::TrustSource::Introduced );
@@ -1689,6 +1758,17 @@ void Core::applyE2EIdentityUpdate( VNumber user_id, const QByteArray& new_key, C
 
   if( user.e2ePublicKey().isEmpty() )
   {
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+    // **A report never gives a 5.x user a key**: anyone can report one for
+    // a uuid derived from an account and a domain, and it would take the
+    // colleague's place. Only a handshake does, for the person to confirm.
+    if( isLegacyPeer( user_id ) )
+    {
+      qCDebug( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) )
+                         << "is known as a 5.x user -- a reported E2E key is not pinned";
+      return;
+    }
+#endif
     // TOFU: nothing to compare against, no acknowledgment needed.
     // Unverified over any transport: a radio near proves no one.
     pinE2EIdentity( user_id, new_key, User::Unverified );
@@ -1704,13 +1784,24 @@ void Core::applyE2EIdentityUpdate( VNumber user_id, const QByteArray& new_key, C
   // silent and wait for a Confirm that hands their queue to the reporter.
   // A changed key comes from its holder: a handshake (judgeProvenKey()),
   // its own identity sealed under this pin (OwnIdentity), an admin's
-  // card (Introduced). Silent: a report says nothing about anyone
-  // presenting anything, so no bar.
+  // card (Introduced) over a pin gossip alone gave. Silent: a report
+  // says nothing about anyone presenting anything, so no bar.
   if( source == Core::TrustSource::NetworkGossip )
   {
     m_networkStats.notePinKeptAgainstGossip();
     qCDebug( lcCore ) << qPrintable( objectName() ) << "not applying a gossiped E2E key for user id" << user_id
                        << "-- gossip gives a first key, never another one" << new_key.toHex().left( 16 ).constData();
+    return;
+  }
+
+  // **An introduction never replaces a pin resting on more than gossip**:
+  // a handshake's, an admin's, the person's own -- or an admin's card
+  // could hand a member's messages to a key the admin made.
+  if( source == Core::TrustSource::Introduced && !isPinOnGossipAlone( user ) )
+  {
+    m_networkStats.noteIdentityCardDiscarded();
+    qCWarning( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) )
+                        << "-- an introduced E2E key is not applied over a pin resting on more than gossip" << new_key.toHex().left( 16 ).constData();
     return;
   }
 
@@ -1734,7 +1825,7 @@ void Core::applyE2EIdentityUpdate( VNumber user_id, const QByteArray& new_key, C
   // and never on a radio's word: another key over Bluetooth waits for the
   // person, whatever the setting says (a recorded presence replayed near
   // this device would otherwise take the pin unasked).
-  if( !pin_is_verified && !incoming_is_bluetooth && m_autoAcceptE2EKeyChanges )
+  if( !pin_is_verified && !incoming_is_bluetooth && autoAcceptsE2EKeyChanges() )
   {
     qCDebug( lcCore ) << qPrintable( objectName() ) << "E2E identity changed for user id" << user_id << "-- accepted automatically";
     pinE2EIdentity( user_id, new_key, User::Unverified );
@@ -1797,7 +1888,10 @@ void Core::judgeProvenKey( VNumber user_id, const QByteArray& proven_key, bool o
   facts.provenKey = proven_key;
   facts.overBluetooth = over_bluetooth;
   facts.pinnedKeyProvenByLiveLink = isIdentityProven( user_id );
-  facts.autoAcceptKeyChanges = m_autoAcceptE2EKeyChanges;
+  facts.autoAcceptKeyChanges = autoAcceptsE2EKeyChanges();
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  facts.knownAsLegacyUser = isLegacyPeer( user_id ) && !user.nativeProofAt().isValid();
+#endif
   const SmartIdentityJudge::Verdict verdict = SmartIdentityJudge::judge( facts );
 
   const Core::TrustSource source = over_bluetooth ? Core::TrustSource::Bluetooth : Core::TrustSource::Handshake;
@@ -1827,9 +1921,18 @@ void Core::judgeProvenKey( VNumber user_id, const QByteArray& proven_key, bool o
     pinE2EIdentity( user_id, proven_key, trust_level );
     noteNativeProof( user_id );
     break;
+  case SmartIdentityJudge::Verdict::FirstPinToConfirm:
+    // Pinned, held until the person confirms, and no native proof: the 5.x
+    // link stays, so the real 5.x client is never locked out by a guess.
+    qCWarning( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) ) << "known as a 5.x user, proved a first key over"
+                         << ( over_bluetooth ? "Bluetooth" : "the network" ) << proven_key.toHex().left( 16 ).constData()
+                         << "-- pinned unconfirmed: the person confirms it is them";
+    pinE2EIdentity( user_id, proven_key, trust_level, true );
+    break;
   case SmartIdentityJudge::Verdict::Proven:
     m_networkStats.noteLinkProven();
-    noteNativeProof( user_id );
+    if( !user.isE2eKeyChangeUnconfirmed() ) // a key still to confirm proves no one yet: Confirm gives the proof
+      noteNativeProof( user_id );
     if( user.isE2eKeyChangePending() || !user.introducedBy().isNull() )
     {
       // The pinned key's holder is back: a change another key left
@@ -1910,13 +2013,16 @@ void Core::refreshLinkDisputes( VNumber user_id )
   }
 }
 
-void Core::pinE2EIdentity( VNumber user_id, const QByteArray& new_key, User::TrustLevel trust_level )
+void Core::pinE2EIdentity( VNumber user_id, const QByteArray& new_key, User::TrustLevel trust_level, bool to_confirm )
 {
   User user = m_userManager.findUser( user_id );
   if( !user.isValid() || !X25519Utils::isPublicKeySized( new_key ) )
     return;
+  const bool was_first_key_to_confirm = isFirstKeyToConfirm( user_id );
 
   const bool key_replaced = !user.e2ePublicKey().isEmpty() && user.e2ePublicKey() != new_key;
+  // A replaced key, or a first one the person must confirm: either may be someone who guessed the uuid.
+  const bool needs_confirmation = key_replaced || to_confirm;
 
   // Key-change suspension: a Contact's new key does not inherit its
   // permissions unless the peer is right here on a private network, or the key
@@ -1925,7 +2031,7 @@ void Core::pinE2EIdentity( VNumber user_id, const QByteArray& new_key, User::Tru
   const bool was_suspended = user.isContactSuspendedByKeyChange();
   if( trust_level == User::Verified )
     user.setContactSuspendedByKeyChange( false );
-  else if( key_replaced && user.relationship() == User::Contact && !isDirectlyOnPrivateNetwork( user_id ) )
+  else if( needs_confirmation && user.relationship() == User::Contact && !isDirectlyOnPrivateNetwork( user_id ) )
     user.setContactSuspendedByKeyChange( true );
 
   user.setE2ePublicKey( new_key );
@@ -1941,10 +2047,22 @@ void Core::pinE2EIdentity( VNumber user_id, const QByteArray& new_key, User::Tru
   const bool was_unconfirmed = user.isE2eKeyChangeUnconfirmed();
   if( trust_level == User::Verified )
     user.setE2eKeyChangeUnconfirmed( false );
-  else if( key_replaced )
+  else if( needs_confirmation )
     user.setE2eKeyChangeUnconfirmed( true );
   user.setIntroducedBy( QUuid() ); // every pin here speaks for the key itself: no longer "introduced by" (applyIdentityCard() pins its own)
+  // A first key to confirm keeps when it came; its place comes with its
+  // first direct link (onPeerLinkUp()). Every pin starts that over.
+  user.clearKeyToConfirm();
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  const bool is_first_key_to_confirm = user.isE2eKeyChangeUnconfirmed() && !user.nativeProofAt().isValid() && isLegacyPeer( user_id );
+  if( is_first_key_to_confirm )
+    user.setKeyToConfirmSince( m_clockGuard.now() );
+#else
+  const bool is_first_key_to_confirm = false;
+#endif
   m_userManager.setUser( user );
+  if( was_first_key_to_confirm || is_first_key_to_confirm )
+    emit firstKeysToConfirmChanged();
   refreshLinkDisputes( user_id ); // the dispute follows the pin
   if( key_replaced )
     forgetNearby( user ); // the old key's presences are someone else's now
@@ -2078,15 +2196,28 @@ void Core::setAcceptGroupInvitationsFromContacts( bool enabled )
 
 bool Core::autoAcceptsE2EKeyChanges() const noexcept
 {
-  return m_autoAcceptE2EKeyChanges;
+  return !m_keyChangesWaitByPolicy && m_autoAcceptE2EKeyChanges;
 }
 
-void Core::setAutoAcceptE2EKeyChanges( bool enabled )
+bool Core::setAutoAcceptE2EKeyChanges( bool enabled )
 {
+  if( m_keyChangesWaitByPolicy )
+  {
+    qCInfo( lcCore ) << qPrintable( objectName() ) << "automatic acceptance of changed keys left off: the administrator's beebeep.rc sets [Security] AutoAcceptKeyChanges";
+    return false;
+  }
   m_autoAcceptE2EKeyChanges = enabled;
 
   if( mp_settings )
     mp_settings->setValue( QLatin1String( c_autoAcceptE2EKeyChangesSettingsKey ), enabled );
+  return true;
+}
+
+void Core::setKeyChangesWaitByPolicy( bool wait )
+{
+  m_keyChangesWaitByPolicy = wait;
+  if( wait )
+    qCInfo( lcCore ) << qPrintable( objectName() ) << "every changed key waits for the person: the administrator's beebeep.rc sets [Security] AutoAcceptKeyChanges=false";
 }
 
 bool Core::deletesSecurely() const noexcept
@@ -2154,11 +2285,149 @@ bool Core::confirmE2EKeyChange( VNumber user_id )
   if( !user.isValid() || !user.isE2eKeyChangeUnconfirmed() )
     return false;
 
+  const bool was_first_key_to_confirm = isFirstKeyToConfirm( user_id );
   user.setE2eKeyChangeUnconfirmed( false );
+  user.clearKeyToConfirm();
   m_userManager.setUser( user );
+  if( was_first_key_to_confirm )
+    emit firstKeysToConfirmChanged();
   qCDebug( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) ) << "new E2E key confirmed -- what waited for it leaves";
   emit userUpdated( user_id );
   releaseKeyChangeHold( user );
+  // Its signing key was refused while unconfirmed: asked now, over a link proving the key.
+  if( user.signingPublicKey().isEmpty() && isIdentityProven( user_id ) )
+    postIdentityRequest( user );
+  // A first key confirmed while a link proves it: the identity proved itself natively now.
+  if( !user.nativeProofAt().isValid() && isIdentityProven( user_id ) )
+    noteNativeProof( user_id );
+  return true;
+}
+
+bool Core::isAlwaysAdmitted( const User& user, const QByteArray& proven_key ) const
+{
+  if( proven_key.isEmpty() )
+    return true; // a fixture proves no key: nothing to judge
+  if( !user.isValid() || user.e2ePublicKey().isEmpty() || user.e2ePublicKey() != proven_key )
+    return false;
+  return effectiveRelationship( user.id() ) == User::Contact || user.trustLevel() == User::Verified;
+}
+
+bool Core::isNewIdentity( const User& user ) const
+{
+  if( !user.isValid() )
+    return true;
+  if( effectiveRelationship( user.id() ) == User::Contact || user.nativeProofAt().isValid() )
+    return false;
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  if( isLegacyPeer( user.id() ) )
+    return false; // met over the old protocol: a colleague upgrading, not a stranger
+#endif
+  return true;
+}
+
+bool Core::isPinOnGossipAlone( const User& user ) const
+{
+  if( user.e2ePublicKey().isEmpty() || user.trustLevel() == User::Verified || !user.introducedBy().isNull() || user.nativeProofAt().isValid() )
+    return false;
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  if( isLegacyPeer( user.id() ) )
+    return false; // no report gives a 5.x row a key: this one came from a handshake the person was asked about
+#endif
+  return true;
+}
+
+bool Core::isFirstKeyToConfirm( VNumber user_id ) const
+{
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  const User user = m_userManager.findUser( user_id );
+  return user.isValid() && user.isE2eKeyChangeUnconfirmed() && !user.nativeProofAt().isValid() && isLegacyPeer( user_id );
+#else
+  Q_UNUSED( user_id )
+  return false;
+#endif
+}
+
+QList<FirstKeyToConfirm> Core::firstKeysToConfirm() const
+{
+  QList<FirstKeyToConfirm> pending;
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  for( const User& user : m_userManager.remoteUsers() )
+  {
+    if( !isFirstKeyToConfirm( user.id() ) )
+      continue;
+    FirstKeyToConfirm entry;
+    entry.userId = user.id();
+    entry.since = user.keyToConfirmSince();
+    entry.fromHost = user.keyToConfirmFrom();
+    entry.overBluetooth = user.isKeyToConfirmOverBluetooth();
+    if( const auto host = m_legacyLinkHosts.constFind( user.id() ); host != m_legacyLinkHosts.constEnd() )
+    {
+      entry.legacyOnline = true;
+      entry.legacyOnlineFrom = host.value();
+    }
+    pending.append( entry );
+  }
+  std::ranges::stable_sort( pending, []( const FirstKeyToConfirm& a, const FirstKeyToConfirm& b ) { return a.since < b.since; } ); // the oldest first, as they came
+#endif
+  return pending;
+}
+
+QList<VNumber> Core::confirmAllFirstKeys()
+{
+  QList<VNumber> left_out;
+  for( const FirstKeyToConfirm& entry : firstKeysToConfirm() )
+  {
+    if( entry.isFlagged() )
+    {
+      qCDebug( lcCore ) << qPrintable( objectName() ) << "confirm all leaves user id" << entry.userId
+                         << "for the person: its BeeBEEP 5.x is online from" << ( entry.legacyOnlineFrom.isEmpty() ? QStringLiteral( "an unknown address" ) : entry.legacyOnlineFrom );
+      left_out.append( entry.userId );
+      continue;
+    }
+    (void)confirmE2EKeyChange( entry.userId );
+  }
+  return left_out;
+}
+
+bool Core::refuseE2EKeyChange( VNumber user_id )
+{
+  if( !isFirstKeyToConfirm( user_id ) )
+    return false;
+
+  User user = m_userManager.findUser( user_id );
+  const QByteArray refused_key = user.e2ePublicKey();
+  user.addRefusedE2eKey( refused_key );
+  user.setE2ePublicKey( QByteArray() );
+  user.setSigningPublicKey( QByteArray() );
+  user.setIdentityCard( QByteArray() );
+  user.setE2eKeyChangeUnconfirmed( false );
+  user.setContactSuspendedByKeyChange( false ); // the colleague's own standing, as before the key came
+  user.clearKeyToConfirm();
+  m_userManager.setUser( user );
+  emit firstKeysToConfirmChanged();
+  m_networkStats.noteLinkKeyMismatch();
+  qCWarning( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) ) << "the person says key" << refused_key.toHex().left( 16 ).constData()
+                       << "is not theirs -- refused from now on, its links closed, the 5.x user again";
+
+  // Closed before anything held leaves: the queued close reaches the network thread first, so nothing goes to the refused key.
+  emit closePeerLinksRequested( user_id, LinkByeReason::IdentityNotProven );
+  emit userUpdated( user_id );
+  addSystemLine( user_id, tr( "You said this was not %1. Messages keep going to %1's BeeBEEP 5.x. If %1 did move to the new BeeBEEP, talk in person." )
+                            .arg( TextRules::nameOrFallback( user.profile().displayName(), user.privateUuid() ) ) );
+  releaseKeyChangeHold( user );
+  return true;
+}
+
+bool Core::isRefusedKeyFor( const QUuid& peer_uuid, const QByteArray& peer_static_key )
+{
+  if( peer_static_key.isEmpty() )
+    return false;
+  const User user = m_userManager.findUserByUuid( peer_uuid );
+  if( !user.isValid() || !user.refusedE2eKeys().contains( peer_static_key ) )
+    return false;
+  m_networkStats.noteLinkKeyMismatch();
+  qCWarning( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) ) << "a handshake proves key" << peer_static_key.toHex().left( 16 ).constData()
+                       << "the person said is not theirs -- refused";
   return true;
 }
 
@@ -2177,6 +2446,10 @@ void Core::releaseKeyChangeHold( const User& user )
   const QList<Message> requests = m_requestsHeldForKeyChange.take( user.id() );
   for( const Message& request : requests )
     onFileTransferRequestMessageReceived( user.id(), request );
+  // Presence both ways: ours told now, as at a link-up; its own, kept meanwhile, shown now.
+  if( m_networkReachableUsers.contains( user.id() ) || m_bluetoothReachableUsers.contains( user.id() ) )
+    tellPresenceAtLinkUp( user.id() );
+  applyWaitingPresence( user.id() );
 }
 
 void Core::onUserProfileRequestReceived( VNumber user_id, const Message& message )
@@ -2432,12 +2705,9 @@ bool Core::setUserRelationship( VNumber user_id, User::Relationship relationship
   const User::Relationship previous_relationship = user.relationship();
   const User::RelationshipOrigin previous_origin = user.relationshipOrigin();
   const bool was_suspended = user.isContactSuspendedByKeyChange();
-  user.setRelationship( relationship );
-  user.setRelationshipOrigin( User::Manual );
-  user.setRelationshipNetworkId( QString() );
   // Deciding by hand is also the user's answer to a key change.
   user.setContactSuspendedByKeyChange( false );
-  m_userManager.setUser( user );
+  storeRelationship( user, relationship, User::Manual, QString() );
 
   qCDebug( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) ) << "set by hand to"
                      << relationshipLogText( relationship ) << "-- was" << relationshipLogText( previous_relationship )
@@ -2446,8 +2716,21 @@ bool Core::setUserRelationship( VNumber user_id, User::Relationship relationship
   // A slot given or taken now, not at the next rotation.
   if( m_bluetoothAlwaysOn && ( previous_relationship == User::Contact ) != ( relationship == User::Contact ) )
     rotateOwnBluetoothPresence();
+  refreshGossipCircleOf( user_id );
   emit userUpdated( user_id );
   return true;
+}
+
+void Core::storeRelationship( User& user, User::Relationship relationship, User::RelationshipOrigin origin, const QString& network_id )
+{
+  const bool becomes_contact = relationship == User::Contact && m_userManager.findUser( user.id() ).relationship() != User::Contact;
+  user.setRelationship( relationship );
+  user.setRelationshipOrigin( origin );
+  user.setRelationshipNetworkId( network_id );
+  m_userManager.setUser( user );
+
+  if( becomes_contact && ( m_networkReachableUsers.contains( user.id() ) || m_bluetoothReachableUsers.contains( user.id() ) ) )
+    tellPresenceAtLinkUp( user.id() );
 }
 
 bool Core::linkContact( VNumber new_id, VNumber old_id )
@@ -2470,20 +2753,14 @@ bool Core::linkContact( VNumber new_id, VNumber old_id )
   // in the groups and the quotes, and it comes back like anyone hidden if it connects again.
   const bool was_favorite = old_user.isFavorite();
   old_user.setFavorite( false );
-  old_user.setRelationship( User::Discovered );
-  old_user.setRelationshipOrigin( User::Manual ); // no private network makes it a Contact again by itself
-  old_user.setRelationshipNetworkId( QString() );
   old_user.setContactSuspendedByKeyChange( false );
   old_user.setHiddenSinceActiveDay( m_activeDayCalendar.today() );
-  m_userManager.setUser( old_user );
+  storeRelationship( old_user, User::Discovered, User::Manual, QString() ); // Manual: no private network makes it a Contact again by itself
 
   const bool was_contact = new_user.relationship() == User::Contact;
-  new_user.setRelationship( User::Contact );
-  new_user.setRelationshipOrigin( User::Manual );
-  new_user.setRelationshipNetworkId( QString() );
   new_user.setContactSuspendedByKeyChange( false );
   new_user.setFavorite( new_user.isFavorite() || was_favorite );
-  m_userManager.setUser( new_user );
+  storeRelationship( new_user, User::Contact, User::Manual, QString() );
 
   qCDebug( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( old_user ) ) << "linked to" << qPrintable( userLogLabel( new_user ) )
                      << "-- the old one hidden" << ( was_favorite ? "(favourite moved)" : "" );
@@ -2613,17 +2890,17 @@ int Core::revertNetworkPromotions( const QString& network_id )
   for( VNumber user_id : promoted )
   {
     User user = m_userManager.findUser( user_id );
-    user.setRelationship( User::Discovered );
-    user.setRelationshipOrigin( User::Undecided );
-    user.setRelationshipNetworkId( QString() );
     user.setContactSuspendedByKeyChange( false );
-    m_userManager.setUser( user );
+    storeRelationship( user, User::Discovered, User::Undecided, QString() );
     qCDebug( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) )
                        << "demoted to Discovered -- its promotion by network" << m_networkClassifier.classification( network_id ).name << "was reverted";
   }
 
   for( VNumber user_id : promoted )
+  {
+    refreshGossipCircleOf( user_id );
     emit userUpdated( user_id );
+  }
 
   return static_cast<int>( promoted.size() );
 }
@@ -2642,10 +2919,7 @@ void Core::promoteToContactOnPrivateNetwork( VNumber user_id, const QHostAddress
     return; // already promoted by this very network
 
   const bool newly_promoted = user.relationship() != User::Contact;
-  user.setRelationship( User::Contact );
-  user.setRelationshipOrigin( User::PrivateNetwork );
-  user.setRelationshipNetworkId( network_id );
-  m_userManager.setUser( user );
+  storeRelationship( user, User::Contact, User::PrivateNetwork, network_id );
 
   qCDebug( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) )
                      << ( newly_promoted ? "promoted to Contact by private network" : "still a Contact, now tagged with private network" ) << m_networkClassifier.classification( network_id ).name;
@@ -2747,6 +3021,25 @@ void Core::setProfileShareContactsOnly( bool value )
 
   mp_settings->setValue( QLatin1String( c_shareProfileWithSettingsKey ),
     value ? QLatin1String( c_shareModeContactsOnly ) : QLatin1String( c_shareModeEveryone ) );
+  emit shareModesChanged();
+}
+
+bool Core::isStatusSharedWithContacts() const
+{
+  if( !mp_settings || !mp_settings->contains( QLatin1String( c_shareStatusWithSettingsKey ) ) )
+    return true;
+  return mp_settings->value( QLatin1String( c_shareStatusWithSettingsKey ) ).toString() == QLatin1String( c_shareStatusContacts );
+}
+
+void Core::setStatusSharedWithContacts( bool value )
+{
+  if( !mp_settings || isStatusSharedWithContacts() == value )
+    return;
+
+  mp_settings->setValue( QLatin1String( c_shareStatusWithSettingsKey ),
+    value ? QLatin1String( c_shareStatusContacts ) : QLatin1String( c_shareStatusNobody ) );
+  qCDebug( lcCore ) << qPrintable( objectName() ) << "our presence status is now shared with" << ( value ? "contacts" : "nobody" );
+  presenceSharingChanged();
   emit shareModesChanged();
 }
 
@@ -3114,6 +3407,16 @@ QString Core::legacyPeerVersion( VNumber user_id ) const
 #else
   Q_UNUSED( user_id )
   return QString();
+#endif
+}
+
+bool Core::isLegacyPeerPreNative( VNumber user_id ) const
+{
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  return LegacyCodec::isPreNativeVersion( legacyPeerVersion( user_id ) );
+#else
+  Q_UNUSED( user_id )
+  return false;
 #endif
 }
 

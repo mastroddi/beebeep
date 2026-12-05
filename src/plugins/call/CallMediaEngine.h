@@ -33,6 +33,7 @@
 
 #include <QHash>
 #include <QList>
+#include <QMutex>
 #include <QObject>
 #include <QVariantMap>
 
@@ -162,6 +163,16 @@ public slots:
   void stop();
   /** @brief Where encoded frames go and whose receiver this is, before start(); nullptr after stop() (CallSession clears it, waiting, before the channel closes). */
   void setChannel( LiveChannel* channel );
+  /**
+   * @brief From any thread: the channel is never touched again, as if setChannel( nullptr ) had run.
+   *
+   * For a session that gave up waiting for this thread (a device that never answered) and leaves it running: the channel
+   * closes with the session, and this engine, still alive, must not reach it once the device answers. **Once it returns,
+   * no use of the channel is in flight and none starts**: every use runs under m_channelMutex, which this takes too.
+   * **Deliberately cannot block on a stuck engine**: the engine holds the lock only around a call into the channel, never
+   * around a device's -- the one place an engine gets stuck.
+   */
+  void abandonChannel();
   void setMuted( bool muted );
   void setOnHold( bool on_hold );
   /** @brief The encoder's bitrate and protected loss, as SmartCallBitrate decided on Core's thread; from the next frame on. */
@@ -228,6 +239,8 @@ private:
   /** @brief The device started again with buffer_msecs, found moving rate_percent of real time; failed() if it does not start. */
   void growDeviceBuffer( bool microphone, int buffer_msecs, double rate_percent );
   /** @brief The ring into the jitter buffer, each frame at its socket's arrival, a frame older than the buffer's maximum skipped: as frames arrive, and at every playout tick. */
+  /** @brief Runs use with the channel under m_channelMutex, unless there is none or it was abandoned; whether use ran. */
+  bool withChannel( const std::function<void( LiveChannel& )>& use );
   void drainInbox();
   /** @brief Tells the processor the echo's delay as far as it is measured: the playout ring's fill (one tick before any) and half of each device's batch (of its buffer before any). */
   void updateStreamDelay();
@@ -270,7 +283,9 @@ private:
   CallFrameRing m_inbox{ c_inboxFrames }; ///< The channel's thread pushes, this thread drains: the state the two share, with m_drainPosted
   std::atomic<bool> m_drainPosted{ false }; ///< A drain is queued on this thread: the channel's thread posts one, not one per frame
   QUuid m_farEnd;                          ///< Immutable once the receiver is set
-  LiveChannel* mp_channel = nullptr;       ///< This thread's only
+  mutable QMutex m_channelMutex;           ///< Held around every use of mp_channel and by abandonChannel(): never around a device call
+  LiveChannel* mp_channel = nullptr;       ///< Under m_channelMutex
+  bool m_channelAbandoned = false;         ///< Under m_channelMutex: abandonChannel() was called, the channel is never used again
   int m_inboxStale = 0;                    ///< Frames drained older than the jitter buffer's maximum, skipped: this thread's only
   QList<double> m_outboundHopMsecs;        ///< Time spent in LiveChannel::send() on this thread: the handoff to the channel's thread
   QList<double> m_inboundHopMsecs;         ///< The socket's read to the jitter buffer: the ring's wait and this thread's queue

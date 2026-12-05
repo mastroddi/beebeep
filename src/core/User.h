@@ -27,6 +27,7 @@
 
 #include "CoreTypes.h"
 #include "NetworkAddress.h"
+#include "PeerPresence.h"
 #include "UserAvatar.h"
 #include "UserPreferences.h"
 #include "UserProfile.h"
@@ -126,6 +127,11 @@ public:
   [[nodiscard]] inline int status() const noexcept;
   /** @brief Sets online/offline status flag. */
   inline void setStatus( int status ) noexcept;
+
+  /** @brief The peer's presence status as shown here (Busy, In a call...): session-only, never in toJsonObject(), cleared with the last link. */
+  [[nodiscard]] inline const PeerPresence& peerPresence() const noexcept;
+  /** @brief Sets peerPresence(). */
+  inline void setPeerPresence( const PeerPresence& presence ) noexcept;
 
   /** @brief Returns IP address and port endpoint. */
   [[nodiscard]] inline const NetworkAddress& networkAddress() const noexcept;
@@ -329,22 +335,9 @@ public:
    * (trustLevel(), isContactSuspendedByKeyChange()).
    */
   [[nodiscard]] inline const QByteArray& signingPublicKey() const noexcept;
-  /** @brief Sets the pinned signing public key -- Core decides when (see signingPublicKey()); another key clears announceCounterFloor(). */
+  /** @brief Sets the pinned signing public key -- Core decides when (see signingPublicKey()). */
   inline void setSigningPublicKey( const QByteArray& key );
 
-  /**
-   * @brief The last discovery counter accepted under the pinned signing key and kept here; 0 when none.
-   *
-   * An Announce or a Bye of this peer at or below it is a replay, after a
-   * restart too: the receiver's memory of counters is otherwise per
-   * session. **Kept only under both pins** and written on rare events
-   * only (a new start of the peer, its Bye, its last claim gone); Core
-   * decides when. It belongs to the signing key: a different key starts
-   * again from 0.
-   */
-  [[nodiscard]] inline quint64 announceCounterFloor() const noexcept;
-  /** @brief Sets announceCounterFloor() -- Core decides when, and whether it may go down. */
-  inline void setAnnounceCounterFloor( quint64 counter ) noexcept;
 
   /**
    * @brief The uuid of the admin whose signed group snapshot introduced this peer's keys; null when they were not pinned that way.
@@ -446,6 +439,52 @@ public:
   [[nodiscard]] inline quint64 bluetoothHelloStamp() const noexcept;
   /** @brief Raises bluetoothHelloStamp() to stamp; a lower one leaves it. */
   inline void raiseBluetoothHelloStamp( quint64 stamp ) noexcept;
+
+  /**
+   * @brief The keys the person said are not this person's, newest last: a handshake proving one of them is refused.
+   *
+   * Filled by Core::refuseE2EKeyChange() ("Not <name>") for a 5.x
+   * user's first key. **At most c_maxRefusedE2eKeys**, the oldest dropped:
+   * a few are enough for an impostor who tries again, and the row stays
+   * small. Local-only, never on the wire.
+   */
+  [[nodiscard]] inline const QList<QByteArray>& refusedE2eKeys() const noexcept;
+  /** @brief Adds key to refusedE2eKeys(), once, dropping the oldest past the limit. */
+  void addRefusedE2eKey( const QByteArray& key );
+  /** @brief How many refused keys a row keeps. */
+  static constexpr int c_maxRefusedE2eKeys = 4;
+
+  /**
+   * @brief When a first key the person must confirm was pinned (Core::isFirstKeyToConfirm()); invalid when none waits.
+   *
+   * With keyToConfirmFrom() and isKeyToConfirmOverBluetooth(), what the
+   * review of those keys shows the person to judge by: when and where the
+   * key first showed up. Set by Core::pinE2EIdentity() for such a key;
+   * cleared, with the place, by every other pin, by "It's <name>" and by
+   * "Not <name>" (clearKeyToConfirm()). **Deliberately kept with the
+   * row**: the waiting key is, so after a restart the review still says
+   * when and where. Local-only, never on the wire.
+   */
+  [[nodiscard]] inline const QDateTime& keyToConfirmSince() const noexcept;
+  /** @brief Sets keyToConfirmSince(). */
+  inline void setKeyToConfirmSince( const QDateTime& since ) noexcept;
+  /**
+   * @brief The host address of the first direct network link that proved the key to confirm; empty when not known or over Bluetooth.
+   *
+   * Taken once, from the first direct link up while the key waits, and
+   * never overwritten: the place the key first showed up is what the
+   * person judges. **Never from a relay**: a key reached only through
+   * others leaves it empty until a direct or Bluetooth link comes.
+   */
+  [[nodiscard]] inline const QString& keyToConfirmFrom() const noexcept;
+  /** @brief Sets keyToConfirmFrom(). */
+  inline void setKeyToConfirmFrom( const QString& host ) noexcept;
+  /** @brief Whether the first direct link that proved the key to confirm was over Bluetooth, nearby. */
+  [[nodiscard]] inline bool isKeyToConfirmOverBluetooth() const noexcept;
+  /** @brief Sets isKeyToConfirmOverBluetooth(). */
+  inline void setKeyToConfirmOverBluetooth( bool over_bluetooth ) noexcept;
+  /** @brief Clears keyToConfirmSince(), keyToConfirmFrom() and isKeyToConfirmOverBluetooth(): no key waits, nothing of its place is kept. */
+  inline void clearKeyToConfirm() noexcept;
 
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   /**
@@ -549,6 +588,7 @@ private:
 
   NetworkAddress m_networkAddress;
   int m_status{ User::Offline };
+  PeerPresence m_peerPresence;
   QDateTime m_lastConnection;
   int m_lastSeenActiveDay{ 0 };
   int m_hiddenSinceActiveDay{ 0 };
@@ -567,7 +607,6 @@ private:
 
   QByteArray m_e2ePublicKey;
   QByteArray m_signingPublicKey;
-  quint64 m_announceCounterFloor{ 0 };
   QUuid m_introducedBy;
   QByteArray m_identityCard;
   TrustLevel m_trustLevel{ User::Unverified };
@@ -575,6 +614,10 @@ private:
   bool m_e2eKeyChangeUnconfirmed{ false };
   QDateTime m_nativeProofAt;
   quint64 m_bluetoothHelloStamp{ 0 };
+  QList<QByteArray> m_refusedE2eKeys;
+  QDateTime m_keyToConfirmSince;
+  QString m_keyToConfirmFrom;
+  bool m_keyToConfirmOverBluetooth{ false };
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   bool m_isLegacy{ false };
 #endif
@@ -606,6 +649,8 @@ inline void User::setAvatar( const UserAvatar& avatar ) { m_avatar = avatar; }
 // Status & Address
 inline int User::status() const noexcept { return m_status; }
 inline void User::setStatus( int status ) noexcept { m_status = status; }
+inline const PeerPresence& User::peerPresence() const noexcept { return m_peerPresence; }
+inline void User::setPeerPresence( const PeerPresence& presence ) noexcept { m_peerPresence = presence; }
 inline const NetworkAddress& User::networkAddress() const noexcept { return m_networkAddress; }
 inline void User::setNetworkAddress( const NetworkAddress& addr ) { m_networkAddress = addr; }
 inline const QDateTime& User::lastConnection() const noexcept { return m_lastConnection; }
@@ -645,14 +690,7 @@ inline void User::addKeptApartFrom( const QUuid& contact_uuid )
 }
 inline const QByteArray& User::e2ePublicKey() const noexcept { return m_e2ePublicKey; }
 inline const QByteArray& User::signingPublicKey() const noexcept { return m_signingPublicKey; }
-inline void User::setSigningPublicKey( const QByteArray& key )
-{
-  if( key != m_signingPublicKey )
-    m_announceCounterFloor = 0; // the floor counted another key's Announces
-  m_signingPublicKey = key;
-}
-inline quint64 User::announceCounterFloor() const noexcept { return m_announceCounterFloor; }
-inline void User::setAnnounceCounterFloor( quint64 counter ) noexcept { m_announceCounterFloor = counter; }
+inline void User::setSigningPublicKey( const QByteArray& key ) { m_signingPublicKey = key; }
 inline const QUuid& User::introducedBy() const noexcept { return m_introducedBy; }
 inline void User::setIntroducedBy( const QUuid& introducer_uuid ) noexcept { m_introducedBy = introducer_uuid; }
 inline const QByteArray& User::identityCard() const noexcept { return m_identityCard; }
@@ -665,6 +703,19 @@ inline const QDateTime& User::nativeProofAt() const noexcept { return m_nativePr
 inline void User::setNativeProofAt( const QDateTime& proof_at ) noexcept { m_nativeProofAt = proof_at; }
 inline quint64 User::bluetoothHelloStamp() const noexcept { return m_bluetoothHelloStamp; }
 inline void User::raiseBluetoothHelloStamp( quint64 stamp ) noexcept { m_bluetoothHelloStamp = std::max( m_bluetoothHelloStamp, stamp ); }
+inline const QList<QByteArray>& User::refusedE2eKeys() const noexcept { return m_refusedE2eKeys; }
+inline const QDateTime& User::keyToConfirmSince() const noexcept { return m_keyToConfirmSince; }
+inline void User::setKeyToConfirmSince( const QDateTime& since ) noexcept { m_keyToConfirmSince = since; }
+inline const QString& User::keyToConfirmFrom() const noexcept { return m_keyToConfirmFrom; }
+inline void User::setKeyToConfirmFrom( const QString& host ) noexcept { m_keyToConfirmFrom = host; }
+inline bool User::isKeyToConfirmOverBluetooth() const noexcept { return m_keyToConfirmOverBluetooth; }
+inline void User::setKeyToConfirmOverBluetooth( bool over_bluetooth ) noexcept { m_keyToConfirmOverBluetooth = over_bluetooth; }
+inline void User::clearKeyToConfirm() noexcept
+{
+  m_keyToConfirmSince = QDateTime();
+  m_keyToConfirmFrom.clear();
+  m_keyToConfirmOverBluetooth = false;
+}
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
 inline bool User::isLegacy() const noexcept { return m_isLegacy; }
 inline void User::setLegacy( bool legacy ) noexcept { m_isLegacy = legacy; }

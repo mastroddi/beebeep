@@ -26,6 +26,16 @@
 # Exit immediately if a command exits with a non-zero status
 set -e
 
+# --windows-only: the Windows .ico and nothing else, so a run on one system
+# leaves every other platform's committed output as it is.
+WINDOWS_ONLY=0
+for arg in "$@"; do
+    case "$arg" in
+        --windows-only) WINDOWS_ONLY=1 ;;
+        *) echo "Usage: $0 [--windows-only]"; exit 1 ;;
+    esac
+done
+
 # ==============================================================================
 # INSTALLATION OF DEPENDENCIES
 # ==============================================================================
@@ -39,7 +49,7 @@ install_dependencies() {
                 MISSING+=("imagemagick")
             fi
         elif [ "$tool" = "png2icns" ]; then
-            if ! command -v png2icns &> /dev/null; then
+            if [ "$WINDOWS_ONLY" -eq 0 ] && ! command -v png2icns &> /dev/null; then
                 MISSING+=("libicns-utils")
             fi
         else
@@ -66,7 +76,7 @@ install_dependencies
 # SCRIPT LOGIC
 # ==============================================================================
 #
-# Platform app icons from the flat logo. Inkscape
+# Platform app icons from the logo (section 1 says which rendering where). Inkscape
 # rasterizes the SVGs (ImageMagick's own SVG reader drops clip paths and
 # masks); ImageMagick composites and builds the .ico; png2icns builds the
 # .icns.
@@ -78,6 +88,8 @@ ICONS_DIR="$PROJECT_ROOT/assets/icons"
 GENERATED_DIR="$ICONS_DIR/generated"
 ANDROID_RES="$PROJECT_ROOT/assets/android/res"
 FLAT_SVG="$ICONS_DIR/beebeep-flat.svg"
+# The rich bee for a light or any ground: Windows' large icons.
+RICH_SVG="$ICONS_DIR/beebeep.svg"
 MONO_SVG="$ICONS_DIR/beebeep-mono.svg"
 # The rich bee for a dark ground: the splash's, drawn again by the iOS launch screen.
 DARK_SVG="$ICONS_DIR/beebeep-dark.svg"
@@ -91,7 +103,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-for svg in "$FLAT_SVG" "$MONO_SVG" "$DARK_SVG"; do
+for svg in "$FLAT_SVG" "$RICH_SVG" "$MONO_SVG" "$DARK_SVG"; do
     if [ ! -f "$svg" ]; then echo "Error: $svg not found"; exit 1; fi
 done
 
@@ -140,14 +152,22 @@ padded() {
 
 echo "Generating app icons for all platforms..."
 
-# 1. Windows .ico -- every size the shell asks for, transparent.
+# 1. Windows .ico -- every size the shell asks for, transparent. The flat bee
+#    up to 32 px (lists and small views), where the
+#    rich bee's gloss turns to mush; the rich logo from 48 px (the desktop,
+#    the Start menu's large icons, Explorer's large views).
 mkdir -p "$GENERATED_DIR/windows"
 ICO_PNGS=()
 for size in 16 24 32 48 64 128 256; do
-    render "$FLAT_SVG" "$size" "$WORK_DIR/ico_$size.png"
+    if [ "$size" -le 32 ]; then ico_svg="$FLAT_SVG"; else ico_svg="$RICH_SVG"; fi
+    render "$ico_svg" "$size" "$WORK_DIR/ico_$size.png"
     ICO_PNGS+=("$WORK_DIR/ico_$size.png")
 done
 $MAGICK_CMD "${ICO_PNGS[@]}" "$GENERATED_DIR/windows/beebeep.ico"
+if [ "$WINDOWS_ONLY" -eq 1 ]; then
+    echo "Done: $GENERATED_DIR/windows/beebeep.ico (--windows-only)"
+    exit 0
+fi
 
 # 2. macOS .icns -- the iOS icon's ground and bee in macOS's own rounded square: an
 #    icon without that shape is put by macOS 26 in a grey frame of the system's.

@@ -43,6 +43,11 @@ QStringList CirclesController::circles() const
   return m_coreClient.state().users().circles().texts();
 }
 
+int CirclesController::announcedCount() const
+{
+  return static_cast<int>( m_coreClient.state().users().circles().announced().size() );
+}
+
 bool CirclesController::isLocked() const noexcept
 {
   return m_coreClient.state().users().isCirclesLocked();
@@ -68,11 +73,11 @@ void CirclesController::setOnEveryNetwork( bool on_every_network )
 
 void CirclesController::askHeardCircles()
 {
-  m_coreClient.askHeardCircles( this, [ this ]( const QList<CirclesHeard::Name>& names )
+  m_coreClient.askHeardCircles( this, [ this ]( const QList<CircleNameCount>& names )
   {
     const CircleList& mine = m_coreClient.state().users().circles();
     QVariantList heard;
-    for( const CirclesHeard::Name& name : names )
+    for( const CircleNameCount& name : names )
     {
       if( mine.contains( name.text ) )
         continue; // ours are on the card already
@@ -101,7 +106,7 @@ bool CirclesController::canAdd( const QString& text ) const
 bool CirclesController::add( const QString& text )
 {
   CircleList circles = m_coreClient.state().users().circles();
-  if( isLocked() || circles.add( text ) != CircleRefusal::None )
+  if( isLocked() || circles.addNew( text ) != CircleRefusal::None )
     return false;
 
   qCDebug( lcUi ) << qPrintable( objectName() ) << "adds a circle";
@@ -122,7 +127,7 @@ bool CirclesController::remove( const QString& text )
 
 CircleRefusal CirclesController::refusalReason( const QString& text ) const
 {
-  return isLocked() ? CircleRefusal::Locked : m_coreClient.state().users().circles().check( text );
+  return isLocked() ? CircleRefusal::Locked : m_coreClient.state().users().circles().checkNew( text );
 }
 
 QString CirclesController::sentenceFor( CircleRefusal refusal, const QString& text )

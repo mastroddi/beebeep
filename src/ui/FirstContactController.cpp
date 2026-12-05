@@ -35,6 +35,7 @@
 #include <QCoreApplication>
 #include <QDesktopServices>
 #include <QProcess>
+#include <QStringList>
 #include <QUrl>
 
 #include <algorithm>
@@ -144,6 +145,86 @@ QString FirstContactController::firewallRowName() const
   return file_name.isEmpty() ? QCoreApplication::applicationName() : file_name;
 }
 
+QString FirstContactController::firewallReason() const
+{
+  return SmartFirewallJudge::reasonName( m_coreClient.state().network().firewallReason() );
+}
+
+bool FirstContactController::isFirewallCertain() const
+{
+  return m_coreClient.state().network().firewallIsCertain();
+}
+
+bool FirstContactController::isFirewallAdministrator() const
+{
+  return m_coreClient.state().network().firewallIsAdministrator();
+}
+
+QString FirstContactController::firewallProgramPath() const
+{
+  return m_coreClient.state().network().firewallProgramPath();
+}
+
+int FirstContactController::firewallOtherCopies() const
+{
+  return static_cast<int>( m_coreClient.state().network().firewallOtherCopyPaths().size() );
+}
+
+QString FirstContactController::firewallWhy() const
+{
+  const CoreStateNetwork& network = m_coreClient.state().network();
+  FirewallWhyFacts facts;
+  facts.verdict = firewallVerdict();
+  facts.reason = firewallReason();
+  facts.isCertain = network.firewallIsCertain();
+  facts.isAdministrator = network.firewallIsAdministrator();
+  facts.otherCopies = static_cast<int>( network.firewallOtherCopyPaths().size() );
+  facts.rowName = firewallRowName();
+  facts.programPath = network.firewallProgramPath();
+  return firewallWhyFor( facts );
+}
+
+QString FirstContactController::firewallWayOut() const
+{
+  if( firewallVerdict() == QLatin1String( "blocked" ) && firewallReason() == QLatin1String( "blockAll" ) )
+    //: The operating system's own words for Windows Security's page and switch: use what that system shows in this language.
+    return tr( "In Windows Security, open Firewall & network protection, choose this network and turn off Block all incoming connections." );
+  return QString();
+}
+
+QString FirstContactController::firewallWhyFor( const FirewallWhyFacts& facts )
+{
+  if( facts.verdict != QLatin1String( "blocked" ) )
+    return QString();
+
+  QStringList sentences;
+  if( !facts.isCertain )
+    sentences << tr( "This may concern another network of this computer only, such as a VPN: devices on this network may still get through." );
+
+  if( facts.reason == QLatin1String( "blockAll" ) )
+    //: "Block all incoming connections" and "Allowed apps" are the operating system's own words: use what that system shows in this language.
+    sentences << tr( "\"Block all incoming connections\" is on for this network, so no app in Allowed apps gets through." );
+  else if( facts.reason == QLatin1String( "blockRule" ) )
+    sentences << tr( "A rule in Windows Firewall blocks %1: its question was refused, or a security program added the rule." ).arg( QCoreApplication::applicationName() );
+  else if( facts.reason == QLatin1String( "ruleDisabled" ) )
+    //: %1 is the row's name in Windows' Allowed apps; Private and Public are its columns, in the operating system's own words.
+    sentences << tr( "The %1 row in Allowed apps is there but not ticked: tick it for Private and Public." ).arg( facts.rowName );
+  else if( facts.reason == QLatin1String( "ruleOtherProfile" ) )
+    //: %1 is the row's name in Windows' Allowed apps; Private and Public are its columns, in the operating system's own words.
+    sentences << tr( "The %1 row in Allowed apps is ticked for another kind of network only: tick both Private and Public." ).arg( facts.rowName );
+  else if( facts.reason == QLatin1String( "noRule" ) )
+    sentences << tr( "No rule lets this copy of %1 in: it may run from another folder than the installed one." ).arg( QCoreApplication::applicationName() );
+  else if( facts.reason == QLatin1String( "oneProtocol" ) )
+    sentences << tr( "Only part of what %1 needs gets through: its rule must allow every protocol." ).arg( QCoreApplication::applicationName() );
+
+  if( !facts.isAdministrator )
+    sentences << tr( "Only an administrator of this computer can change it: Windows will ask for their password." );
+  if( facts.otherCopies > 0 && facts.reason != QLatin1String( "blockAll" ) && facts.rowName != QCoreApplication::applicationName() )
+    //: Details... is the operating system's own button in Allowed apps; %1 is a file name, %2 its full path.
+    sentences << tr( "Allowed apps lists more than one %1: choose the one whose Details... show %2." ).arg( facts.rowName, facts.programPath );
+  return sentences.join( QLatin1Char( ' ' ) );
+}
+
 int FirstContactController::searchDistance() const
 {
   return static_cast<int>( m_coreClient.state().network().searchDistance() );
@@ -170,7 +251,7 @@ void FirstContactController::restart()
 
 bool FirstContactController::openFirewallSettings()
 {
-  switch( firewallWindowFor( firewallVerdict() ) )
+  switch( firewallWindowFor( firewallVerdict(), firewallReason() ) )
   {
   case FirewallWindow::AllowedApps:
 #if defined( Q_OS_WIN )
@@ -189,10 +270,10 @@ bool FirstContactController::openFirewallSettings()
   return false;
 }
 
-FirstContactController::FirewallWindow FirstContactController::firewallWindowFor( const QString& verdict ) noexcept
+FirstContactController::FirewallWindow FirstContactController::firewallWindowFor( const QString& verdict, const QString& reason ) noexcept
 {
   if( verdict == QLatin1String( "blocked" ) )
-    return FirewallWindow::AllowedApps;
+    return reason == QLatin1String( "blockAll" ) ? FirewallWindow::WindowsSecurity : FirewallWindow::AllowedApps;
   if( verdict == QLatin1String( "thirdParty" ) )
     return FirewallWindow::WindowsSecurity;
   return FirewallWindow::None;

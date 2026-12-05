@@ -29,6 +29,7 @@ import QtQuick.Layouts
 import "../components"
 import "../components/NameListText.js" as NameListText
 import "../components/DateTimeFormat.js" as DateTimeFormat
+import "../components/PresenceText.js" as PresenceText
 
 // Pushed onto Shell.qml's StackView by ChatsScreen.qml/ContactsScreen.qml
 // with chatId/chatTitle properties. Header + message list (see
@@ -222,8 +223,15 @@ Item
     }
   }
 
-  /** What Send will send besides the text, in the strip above the composer (StagedAttachmentStrip.qml): {path, name, url, thumbnailPath, thumbnailUrl, video} each -- a thumbnail for a video only. */
+  /**
+   * What Send will send besides the text, in the strip above the composer (StagedAttachmentStrip.qml):
+   * {path, name, url, thumbnailPath, thumbnailUrl, video, picture, origin, held} each -- a thumbnail for a video only.
+   * origin says whose the file is, so a removal lets go only what BeeBEEP made: "taker" (a screenshot kept in
+   * Pictures), "held" (a picture in memory), "media" (the gallery's copy) -- never "person", a file of the person's own.
+   */
   property var stagedFiles: []
+  /** The strip holds FileTransferController::c_maxStagedFiles: nothing more waits until one is sent or removed. */
+  readonly property bool stripFull: conversation_screen.stagedFiles.length >= fileTransferController.maxStagedFiles
   /** How many screenshots this screen asked for and has not had yet: the pictures that come are its own, in the order asked (the next may be taken while one is encoded). */
   property int screenshotsRequested: 0
   /** This screen opened the gallery: what is picked is its own. */
@@ -244,12 +252,15 @@ Item
   }
   // A picture put in the strip as if it had just been taken: what a screenshot of the strip shows.
   property string stagedFileAsked: ""
-  onStagedFileAskedChanged: if( conversation_screen.stagedFileAsked.length > 0 ) { conversation_screen.stageFile( conversation_screen.stagedFileAsked ); conversation_screen.stagedFileAsked = "" }
+  onStagedFileAskedChanged: if( conversation_screen.stagedFileAsked.length > 0 ) { conversation_screen.stageFile( conversation_screen.stagedFileAsked, "", false, "taker" ); conversation_screen.stagedFileAsked = "" }
 
-  function stageFile( path, thumbnail_path, video )
+  // One more file in the strip, its owner's origin with it; false when the strip is full (said by the caller).
+  function stageFile( path, thumbnail_path, video, origin, picture )
   {
     if( conversation_screen.stagedFiles.some( file => file.path === path ) )
-      return // the same picture once
+      return true // the same file once
+    if( conversation_screen.stripFull )
+      return false
     const thumbnail = thumbnail_path || ""
     conversation_screen.stagedFiles = conversation_screen.stagedFiles.concat( [ {
       path: path,
@@ -257,11 +268,48 @@ Item
       url: conversation_screen.localFileUrl( path ),
       thumbnailPath: thumbnail,
       thumbnailUrl: thumbnail.length > 0 ? conversation_screen.localFileUrl( thumbnail ) : "",
-      video: video === true
+      video: video === true,
+      picture: picture !== false,
+      origin: origin
     } ] )
+    return true
   }
 
-  // A screenshot held in memory (ScreenshotTaker::held()): no file, its token stands for its path, the strip draws it from image://staged.
+  /** "Too many files wait to be sent": said at the "+" when the strip is full. */
+  function stripFullRefused()
+  {
+    //: Said at the composer's "+" when the strip above it holds the most files that may wait for Send.
+    composer_actions_menu.notify( qsTr( "Too many files wait to be sent: send or remove one first." ) )
+  }
+
+  // Files of the person's own -- a drop on this chat or on its row, a paste of files, "Send a file" on a computer --
+  // wait in the strip until Send, as WhatsApp and Telegram show them first: a wrong drop never leaves by itself.
+  // Refused as a drop is: nowhere to send, a folder, a file not on this computer, every type refused, said at the "+";
+  // of a mixed drop the refused types are said and the rest waits.
+  function stageFiles( urls )
+  {
+    const refusal = fileTransferController.dropRefusal( conversation_screen.chatId, urls )
+    if( refusal.length > 0 )
+    {
+      conversation_screen.pasteRefused( refusal, fileTransferController.fileTypeRefusal( urls ) )
+      return
+    }
+    const files = fileTransferController.stageableFiles( urls )
+    if( files.length < urls.length )
+      composer_actions_menu.notify( fileTransferController.fileTypeRefusal( urls ) )
+    for( const file of files )
+    {
+      if( !conversation_screen.stageFile( file.path, "", false, "person", file.picture ) )
+      {
+        conversation_screen.stripFullRefused()
+        break
+      }
+    }
+    conversation_screen.focusComposer()
+  }
+
+  // A screenshot or a pasted picture held in memory (ScreenshotTaker::held()): no file, its token stands for its path,
+  // the strip draws it from image://staged. Its name said: the focus stays in the field, the strip is elsewhere.
   function stageHeldScreenshot( token, name )
   {
     conversation_screen.stagedFiles = conversation_screen.stagedFiles.concat( [ {
@@ -271,19 +319,67 @@ Item
       thumbnailPath: "",
       thumbnailUrl: "",
       video: false,
+      picture: true,
+      origin: "held",
       held: true
     } ] )
+    message_text_area.Accessible.announce( name, Accessible.Polite )
   }
 
-  // A file the strip no longer needs: each owner removes its own files only.
+  // The composer's paste -- Ctrl+V (Cmd+V), and the field's "Paste" or "Paste image" -- for what the field cannot paste
+  // itself: what the clipboard holds decides (ClipboardController::pasteKind()). Files wait in the strip as a drop's do;
+  // a picture waits there as a screenshot held in memory, never on disk; text is left to the field. False: the field's.
+  function pasteFromClipboard()
+  {
+    const kind = clipboardController.pasteKind()
+    if( kind === "files" )
+      conversation_screen.stageFiles( clipboardController.fileUrls() )
+    else if( kind === "image" )
+      conversation_screen.pasteImage()
+    else
+      return false
+    return true
+  }
+
+  // A refusal of a paste or a drop said at the "+", as a screenshot's failure is, in a drop's words.
+  function pasteRefused( code, file_type_words )
+  {
+    composer_actions_menu.notify( code === "fileType" ? file_type_words
+                                  : code === "blocked" ? screenshotTaker.pasteBlockedNote
+                                  : conversation_drop_area.refusalText( code ) )
+  }
+
+  // Asked as a screenshot is: held() stages it in the order asked, failed() says why not.
+  function pasteImage()
+  {
+    const refusal = fileTransferController.pastedImageRefusal( conversation_screen.chatId )
+    if( refusal.length > 0 )
+    {
+      conversation_screen.pasteRefused( refusal, "" )
+      return
+    }
+    if( conversation_screen.stripFull )
+    {
+      conversation_screen.stripFullRefused()
+      return
+    }
+    ++conversation_screen.screenshotsRequested
+    screenshotTaker.holdPasted( clipboardController.image() )
+  }
+
+  // A file the strip no longer needs: its owner lets go of what it made, and a file of the person's own is never touched.
   function discardStagedFile( file )
   {
-    screenshotTaker.discard( file.path )
-    mediaPicker.discard( file.path )
-    mediaPicker.discard( file.thumbnailPath )
+    if( file.origin === "taker" || file.origin === "held" )
+      screenshotTaker.discard( file.path )
+    else if( file.origin === "media" )
+    {
+      mediaPicker.discard( file.path )
+      mediaPicker.discard( file.thumbnailPath )
+    }
   }
 
-  // Removed from the strip: a picture of the screen, a copy from the gallery, is not kept.
+  // Removed from the strip: a picture of the screen, a copy from the gallery, is not kept; the person's own file stays.
   function unstageFile( index )
   {
     const file = conversation_screen.stagedFiles[ index ]
@@ -304,7 +400,7 @@ Item
     {
       if( file.held === true )
         fileTransferController.sendHeldScreenshot( conversation_screen.chatId, file.path ) // from memory into the vault
-      else
+      else if( file.origin === "media" )
         mediaPicker.discard( file.thumbnailPath )
     }
     conversation_screen.stagedFiles = []
@@ -346,8 +442,18 @@ Item
     {
       if( !conversation_screen.mediaRequested )
         return
+      let full = false
       for( const item of items )
-        conversation_screen.stageFile( item.path, item.thumbnail, item.video )
+      {
+        if( full || !conversation_screen.stageFile( item.path, item.thumbnail, item.video, "media", true ) )
+        {
+          full = true
+          mediaPicker.discard( item.path ) // the copy made for a strip that has no room
+          mediaPicker.discard( item.thumbnail )
+        }
+      }
+      if( full )
+        conversation_screen.stripFullRefused()
       conversation_screen.focusComposer()
     }
     function onFailed( reason )
@@ -370,7 +476,11 @@ Item
       if( conversation_screen.screenshotsRequested === 0 )
         return
       --conversation_screen.screenshotsRequested
-      conversation_screen.stageFile( path )
+      if( !conversation_screen.stageFile( path, "", false, "taker", true ) )
+      {
+        screenshotTaker.discard( path )
+        conversation_screen.stripFullRefused()
+      }
       conversation_screen.focusComposer()
     }
     function onHeld( token, name, size )
@@ -381,7 +491,13 @@ Item
         return
       }
       --conversation_screen.screenshotsRequested
-      conversation_screen.stageHeldScreenshot( token, name )
+      if( conversation_screen.stripFull )
+      {
+        screenshotTaker.discard( token )
+        conversation_screen.stripFullRefused()
+      }
+      else
+        conversation_screen.stageHeldScreenshot( token, name )
       conversation_screen.focusComposer()
     }
     function onFailed( reason )
@@ -731,9 +847,17 @@ Item
   // Heard nearby over Bluetooth, not online: the badge outlined, the
   // subtitle after a Bluetooth glyph in the accent. Refreshed with the subtitle.
   property bool headerNearby: false
+  // A private chat's contact Busy, in a call or in a status this BeeBEEP cannot
+  // name (ShownPresence's key, "" otherwise): its word in place of "Online",
+  // red for the first two, and the line above the composer. Refreshed with the subtitle.
+  property string headerPresence: ""
+  // That contact's name, for the line above the composer.
+  property string headerPresenceName: ""
   // The version that peer announced on its current connection, for the
   // header tag's tooltip and the note; empty when none is known now.
   property string legacyVersion
+  // That peer is the 5.99.0 beta met as a 5.x: the note asks it to update.
+  property bool legacyPreNative: false
   // The Contact BeeBEEP suggests this chat's new identity may be, and its
   // name: the line above the messages asks. Refreshed with the subtitle.
   property var linkSuggestionId: 0
@@ -757,8 +881,11 @@ Item
   {
     conversation_screen.isLegacyPeer = false
     conversation_screen.legacyVersion = ""
+    conversation_screen.legacyPreNative = false
     conversation_screen.headerOverBluetooth = false
     conversation_screen.headerNearby = false
+    conversation_screen.headerPresence = ""
+    conversation_screen.headerPresenceName = ""
     conversation_screen.linkSuggestionId = 0
     conversation_screen.linkSuggestionName = ""
     if( conversation_screen.isDefaultChat )
@@ -781,6 +908,7 @@ Item
     conversation_screen.showHeaderIdentity( user.displayName, user.colorHex, user.avatarVersion )
     conversation_screen.isLegacyPeer = user.isLegacy === true
     conversation_screen.legacyVersion = user.legacyVersion || ""
+    conversation_screen.legacyPreNative = user.legacyPreNative === true
     conversation_screen.linkSuggestionId = user.linkSuggestionId || 0
     conversation_screen.linkSuggestionName = user.linkSuggestionName || ""
     if( Object.keys( user ).length === 0 )
@@ -788,8 +916,12 @@ Item
     else if( user.isOnline )
     {
       conversation_screen.headerOverBluetooth = user.overBluetooth === true
+      conversation_screen.headerPresence = user.notResponding ? "" : ( user.presence || "" )
+      conversation_screen.headerPresenceName = user.displayName
       //: A user's status when they are online and only Bluetooth connects you, no Wi-Fi or network.
-      conversation_screen.headerSubtitleText = user.notResponding ? qsTr( "Not responding" ) : user.overBluetooth ? qsTr( "Online via Bluetooth" ) : qsTr( "Online" )
+      conversation_screen.headerSubtitleText = user.notResponding ? qsTr( "Not responding" )
+                                             : conversation_screen.headerPresence.length > 0 ? PresenceText.word( conversation_screen.headerPresence )
+                                             : user.overBluetooth ? qsTr( "Online via Bluetooth" ) : qsTr( "Online" )
     }
     else if( user.relayName )
       //: A user's status when only another BeeBEEP passes our messages on: %1 is the name of whoever runs that BeeBEEP.
@@ -2141,6 +2273,7 @@ Item
                   visible: conversation_screen.isLegacyPeer
                   personName: conversation_screen.chatTitle
                   version: conversation_screen.legacyVersion
+                  preNative: conversation_screen.legacyPreNative
                 }
 
                 Item { Layout.fillWidth: true }
@@ -2172,7 +2305,10 @@ Item
                   elide: Text.ElideRight
                   font.pointSize: theme.fontSizeCaption
                   font.weight: conversation_screen.headerNearby ? Font.Medium : Font.Normal
-                  color: conversation_screen.headerNearby ? theme.accentColor : theme.textSecondaryColor
+                  // The status's colour only while the line is its word: someone typing says so in the usual colour.
+                  color: conversation_screen.headerNearby ? theme.accentColor
+                       : conversation_screen.typingBannerText().length === 0 ? PresenceText.wordColor( conversation_screen.headerPresence, theme )
+                       : theme.textSecondaryColor
                   Accessible.ignored: true
                 }
               }
@@ -2746,7 +2882,10 @@ Item
           {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: e2e_warning_bar.kind === "unconfirmed"
+            text: e2e_warning_bar.kind === "unconfirmed" && e2e_warning_bar.warning.movedToNew
+              //: A colleague known as a BeeBEEP 5.x user now presents a new-generation identity; %1 is their name. Anyone who knows their account could present it.
+              ? qsTr( "%1 moved to the new BeeBEEP. Messages to %1 wait until you confirm it is really %1; if it is not, they keep going to %1's BeeBEEP 5.x." ).arg( conversation_screen.chatTitle )
+              : e2e_warning_bar.kind === "unconfirmed"
               ? qsTr( "%1's security key has changed. Messages to %1 wait until you confirm." ).arg( conversation_screen.chatTitle )
               : e2e_warning_bar.kind === "changed"
               ? qsTr( "%1's security key has changed." ).arg( conversation_screen.chatTitle )
@@ -2759,7 +2898,7 @@ Item
                     : e2e_warning_bar.kind === "mismatch" && e2e_warning_bar.warning.presented
                       ? qsTr( "Someone presented %1's identity with another security key. Messages in this chat may come from them. Update the key only if you're sure %1 reinstalled BeeBEEP, for example because %1 told you in person." ).arg( conversation_screen.chatTitle )
                       : e2e_warning_bar.kind === "mismatch"
-                        ? qsTr( "%1's security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can't be delivered. Ask %1 in the chat to confirm it's really them." ).arg( conversation_screen.chatTitle )
+                        ? qsTr( "%1's security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can't be delivered. Ask %1 in the chat to confirm it's really %1." ).arg( conversation_screen.chatTitle )
                         : ""
           }
         }
@@ -2769,6 +2908,7 @@ Item
         // instead of pushing past the right edge.
         Flow
         {
+          id: e2e_warning_buttons
           Layout.fillWidth: true
           layoutDirection: Qt.RightToLeft
           spacing: 8
@@ -2778,8 +2918,24 @@ Item
             objectName: "confirmKeyButton"
             visible: e2e_warning_bar.kind === "unconfirmed"
             iconName: "check"
-            text: qsTr( "Confirm" )
+            // The name in the word, never a pronoun; a long one cut in its middle, the button at most the bar's width.
+            //: The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague's name.
+            text: !!e2e_warning_bar.warning && e2e_warning_bar.warning.movedToNew ? qsTr( "It's %1" ).arg( conversation_screen.chatTitle ) : qsTr( "Confirm" )
+            width: Math.min( implicitWidth, e2e_warning_buttons.width )
+            textElide: Text.ElideMiddle
             onClicked: e2eIdentityController.confirmKeyChange( conversation_screen.chatId )
+          }
+
+          ActionButton
+          {
+            objectName: "refuseKeyButton"
+            visible: e2e_warning_bar.kind === "unconfirmed" && e2e_warning_bar.warning.movedToNew === true
+            iconName: "close"
+            //: The person says it is not the colleague: messages keep going to the colleague's BeeBEEP 5.x; %1 is the colleague's name.
+            text: qsTr( "Not %1" ).arg( conversation_screen.chatTitle )
+            width: Math.min( implicitWidth, e2e_warning_buttons.width )
+            textElide: Text.ElideMiddle
+            onClicked: e2eIdentityController.refuseKeyChange( conversation_screen.chatId )
           }
 
           ActionButton
@@ -3178,6 +3334,7 @@ Item
             id: legacy_chip_note
             personName: conversation_screen.chatTitle
             version: conversation_screen.legacyVersion
+            preNative: conversation_screen.legacyPreNative
           }
         }
 
@@ -3870,6 +4027,40 @@ Item
       }
     }
 
+    // The contact Busy or in a call, above the composer: "Laura: busy", the
+    // mark's glyph beside it in red. Words, glyph and colour together.
+    RowLayout
+    {
+      objectName: "presenceLine"
+      Layout.fillWidth: true
+      Layout.leftMargin: 12
+      Layout.rightMargin: 12
+      Layout.topMargin: 6
+      Layout.bottomMargin: 6
+      visible: presence_line_text.text.length > 0 && !conversation_screen.isDefaultChat && !conversation_screen.isCustomGroup
+      spacing: 6
+
+      Icon
+      {
+        Layout.alignment: Qt.AlignTop
+        name: PresenceText.markIcon( conversation_screen.headerPresence )
+        size: 16
+        color: theme.dangerColor
+      }
+
+      PlainLabel
+      {
+        id: presence_line_text
+        objectName: "presenceLineText"
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        color: theme.dangerColor
+        text: PresenceText.chatBarLine( conversation_screen.headerPresence, conversation_screen.headerPresenceName )
+        Accessible.role: Accessible.StaticText
+        Accessible.name: text
+      }
+    }
+
     // Own messages still waiting to be sent, and why, in one sentence: the
     // facts and the one reason are ChatMessageListModel::waitingLine()'s,
     // the words are here. A clock beside it, never a colour alone.
@@ -4484,7 +4675,10 @@ Item
         canSendFile: !conversation_screen.isDefaultChat
         // A group or a private chat, never BEEP; never a BeeBEEP 5 peer's private chat, which reads a poll as text and cannot vote.
         canSendPoll: !conversation_screen.isDefaultChat && !conversation_screen.isLegacyPeer
-        canTakeScreenshot: screenshotTaker.available && !screenshotTaker.busy && !screenshotTaker.full && !conversation_screen.isDefaultChat
+        canTakeScreenshot: screenshotTaker.available && !screenshotTaker.busy && !screenshotTaker.full && !conversation_screen.stripFull
+                           && !conversation_screen.isDefaultChat && screenshotTaker.takeBlockedNote.length === 0
+        // Turned off by the administrator, the entry stays, its note the reason (a press says it too).
+        screenshotNote: screenshotTaker.available && !conversation_screen.isDefaultChat ? screenshotTaker.takeBlockedNote : ""
         canPickMedia: mediaPicker.available && !mediaPicker.busy && !conversation_screen.isDefaultChat
         // A desktop, where code is pasted; never BEEP, the room of one short line.
         canSendCode: conversation_screen.isDesktop && !conversation_screen.isDefaultChat
@@ -4538,7 +4732,14 @@ Item
         // The home folder at first, whatever folder the process started in (started from a menu,
         // that was the home folder by chance); afterwards wherever the person last went.
         Component.onCompleted: attachment_file_dialog.currentFolder = appController.homeFolderUrl
-        onAccepted: fileTransferController.sendFile( conversation_screen.chatId, selectedFile )
+        // A computer's file waits in the strip as a drop's does; a phone's picker gives what the strip cannot always read (a content URL).
+        onAccepted:
+        {
+          if( conversation_screen.isDesktop )
+            conversation_screen.stageFiles( [ selectedFile ] )
+          else
+            fileTransferController.sendFile( conversation_screen.chatId, selectedFile )
+        }
       }
 
       // Desktop only: Android/iOS already have the system keyboard's
@@ -4800,7 +5001,9 @@ Item
               event.accepted = false
             }
 
-            Keys.onReturnPressed: ( event ) =>
+            // The main Enter (Key_Return) and a number pad's (Key_Enter) alike: each sends, with Shift each
+            // starts a new line.
+            function onEnter( event )
             {
               if( mention_picker.opened )
               {
@@ -4816,22 +5019,36 @@ Item
               send_row.sendCurrentText()
               event.accepted = true
             }
+            Keys.onReturnPressed: ( event ) => message_text_area.onEnter( event )
+            Keys.onEnterPressed: ( event ) => message_text_area.onEnter( event )
+
+            // Ctrl+V (Cmd+V, Shift+Insert): before the field's own paste (Keys run before the item), a picture or
+            // files are the screen's; anything else is left to the field, which pastes text as ever.
+            Keys.onPressed: ( event ) =>
+            {
+              event.accepted = event.matches( StandardKey.Paste ) && conversation_screen.pasteFromClipboard()
+            }
 
             // A long-press on the message input field opens a context menu
-            // with 'Incolla', only when the clipboard actually has something.
+            // with "Paste" -- "Paste image" for a picture -- only when the
+            // clipboard actually has something to paste.
             // Two TapHandlers, not one MouseArea: a TapHandler keeps its
             // passive grab until its own gesture is recognized, so neither
             // one interferes with message_text_area's own normal
             // left-click-to-position-caret/touch-to-select handling -- an
             // ordinary MouseArea sitting on top would exclusively grab every
-            // press, breaking that. hasText() is checked before popup() is
+            // press, breaking that. pasteKind() is checked before popup() is
             // even called, rather than via the MenuItem's own visible
             // property, so a clipboard with nothing useful in it never shows
             // an empty menu at all.
             function maybeOpenPasteMenu()
             {
-              if( clipboardController.hasText() )
-                conversation_screen.popup( "paste", message_text_area ).popup()
+              const kind = clipboardController.pasteKind()
+              if( kind.length === 0 )
+                return
+              const menu = conversation_screen.popup( "paste", message_text_area )
+              menu.pastesImage = kind === "image"
+              menu.popup()
             }
 
             TapHandler
@@ -4855,11 +5072,23 @@ Item
               Menu
               {
                 id: paste_menu
+                /** The clipboard holds a picture to paste, read as the menu opens. */
+                property bool pastesImage: false
 
-                MenuItem
+                // A picture the administrator's file types block: the entry stays, its note the reason.
+                CardMenuItem
                 {
-                  text: qsTr( "Paste" )
-                  onTriggered: message_text_area.paste()
+                  objectName: "pasteMenuItem"
+                  text: paste_menu.pastesImage ? qsTr( "Paste image" ) : qsTr( "Paste" ) // plain: our own two words
+                  note: paste_menu.pastesImage ? screenshotTaker.pasteBlockedNote : ""
+                  muted: note.length > 0
+                  onTriggered:
+                  {
+                    if( muted )
+                      composer_actions_menu.notify( note ) // the menu is closing: the "+" says it
+                    else if( !conversation_screen.pasteFromClipboard() )
+                      message_text_area.paste()
+                  }
                 }
               }
             }
@@ -5022,12 +5251,14 @@ Item
     }
   }
 
-  // Files dragged from the desktop onto the open chat are sent to it
+  // Files dragged from the desktop onto the open chat wait in its strip until Send
   // (FileDropArea.qml; desktop only, refused where attaching leads nowhere).
   FileDropArea
   {
+    id: conversation_drop_area
     anchors.fill: parent
     chatId: conversation_screen.chatId
     chatTitle: conversation_screen.chatTitle
+    onFilesDropped: ( urls ) => conversation_screen.stageFiles( urls )
   }
 }

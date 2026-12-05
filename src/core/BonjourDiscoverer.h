@@ -110,6 +110,15 @@ public:
   [[nodiscard]] bool isActive() const noexcept;
 
   /**
+   * @brief True: no registration -- browsing goes on --, the one made unregistered; false: registered again (at start(), or now if started).
+   *
+   * The administrator's "announce only on Private networks" while a network
+   * not Private is joined: one registration covers every interface, so it is
+   * withheld whole (DiscoverySilence::allowsBonjourRegistration()).
+   */
+  void setRegistrationWithheld( bool withheld );
+
+  /**
    * @brief Sets the pauses before a lost request is made again (AnnounceConfig's `bonjourRetry*` by default); the next pause is the first, unless both are unchanged.
    * @param first_msecs The first pause, doubled after each failed attempt; at least 1.
    * @param max_msecs The longest pause; never below the first.
@@ -154,6 +163,7 @@ private:
   quint16 m_listenPort{ 0 };
   QString m_requestedInstanceName; /**< The name start() asked for. */
   QString m_registeredInstanceName; /**< The name the system confirmed, empty until onServiceRegistered(). */
+  bool m_isRegistrationWithheld{ false }; ///< See setRegistrationWithheld().
   bool m_isRegistrationLost{ false };
   bool m_isBrowsingLost{ false };
   int m_firstRetryDelayMs{ AnnounceConfig().bonjourRetryFirstMsecs };

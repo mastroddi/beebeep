@@ -23,9 +23,9 @@
 //////////////////////////////////////////////////////////////////////
 
 
-#include "BluetoothHandshakeFrame.h"
+#include "HandshakeFrame.h"
 
-QByteArray BluetoothHandshakeFrame::toByteArray() const
+QByteArray HandshakeFrame::toByteArray() const
 {
   QByteArray bytes;
   bytes.reserve( c_headerSize + noiseMessage.size() );
@@ -36,7 +36,7 @@ QByteArray BluetoothHandshakeFrame::toByteArray() const
   return bytes;
 }
 
-BluetoothHandshakeFrame BluetoothHandshakeFrame::fromByteArray( const QByteArray& bytes, bool* ok )
+HandshakeFrame HandshakeFrame::fromByteArray( const QByteArray& bytes, bool* ok )
 {
   if( ok != nullptr )
     *ok = false;
@@ -49,7 +49,7 @@ BluetoothHandshakeFrame BluetoothHandshakeFrame::fromByteArray( const QByteArray
   const int last = static_cast<NoisePattern>( pattern ) == NoisePattern::IK ? 2 : 3;
   if( index < 1 || index > last )
     return {};
-  BluetoothHandshakeFrame frame;
+  HandshakeFrame frame;
   frame.pattern = static_cast<NoisePattern>( pattern );
   frame.messageIndex = index;
   frame.noiseMessage = bytes.mid( c_headerSize );

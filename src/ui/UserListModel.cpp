@@ -26,6 +26,7 @@
 
 #include "BirthDateRules.h"
 #include "CoreClient.h"
+#include "ShownPresence.h"
 #include "NetworkAddress.h"
 
 #include <QHostAddress>
@@ -169,6 +170,7 @@ QVariant UserListModel::data( const QModelIndex& index, int role ) const
   case IsReachedThroughRelayRole: return facts.reportedRelayHop != ID_INVALID;
   case IsReachableRole:    return user.status() == User::Online || facts.reportedRelayHop != ID_INVALID;
   case IsNearbyRole:       return facts.nearby;
+  case PresenceRole:       return ShownPresence::keyOf( user, facts );
   case IsOverBluetoothRole: return facts.overBluetooth;
   default:                 return QVariant();
   }
@@ -205,6 +207,7 @@ QHash<int, QByteArray> UserListModel::roleNames() const
     { IsInvitableAsNewContactRole, "isInvitableAsNewContact" },
     { IsGroupCandidateRole, "isGroupCandidate" },
     { IsNearbyRole, "isNearby" },
+    { PresenceRole, "presence" },
     { IsOverBluetoothRole, "isOverBluetooth" },
   };
 }
@@ -278,8 +281,10 @@ QVariantMap UserListModel::userAsMap( VNumber user_id ) const
     { QStringLiteral( "notResponding" ), user.status() == User::Online && facts.notResponding },
     { QStringLiteral( "isLegacy" ), facts.legacy },
     { QStringLiteral( "legacyVersion" ), facts.legacyVersion },
+    { QStringLiteral( "legacyPreNative" ), facts.legacyPreNative },
     { QStringLiteral( "relayName" ), relayNameOf( user.id() ) },
     { QStringLiteral( "nearby" ), facts.nearby },
+    { QStringLiteral( "presence" ), ShownPresence::keyOf( user, facts ) },
     { QStringLiteral( "overBluetooth" ), facts.overBluetooth },
     { QStringLiteral( "avatarVersion" ), avatar_last_modified.isValid() ? avatar_last_modified.toMSecsSinceEpoch() : qint64( 0 ) },
     { QStringLiteral( "lastConnection" ), user.lastConnection().isValid() ? QVariant( user.lastConnection() ) : QVariant() },
@@ -445,7 +450,7 @@ bool UserListModel::patchUser( VNumber user_id )
                                                   IsContactRole, IsEffectiveContactRole, ContactSuspendedRole, IsLegacyRole, IsAddableToGroupRole,
                                                   IsFavoriteRole, IsBlockedRole, IsNotRespondingRole, LegacyVersionRole, RelayNameRole,
                                                   InDefaultChatReachRole, IsReachedThroughRelayRole, IsReachableRole, IsInvitableAsNewContactRole,
-                                                  IsGroupCandidateRole, IsNearbyRole } );
+                                                  IsGroupCandidateRole, IsNearbyRole, PresenceRole } );
     return false;
   }
 

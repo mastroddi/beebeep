@@ -130,6 +130,27 @@ LegacyInstallationLocations LegacyInstallationImporter::defaultLocations()
   return locations;
 }
 
+LegacyInstallationLocations LegacyInstallationImporter::locationsForFolder( const QString& folder, const LegacyInstallationLocations& own_locations )
+{
+  LegacyInstallationLocations locations;
+  locations.applicationDir = folder;
+  locations.accountName = own_locations.accountName;
+  const auto same_folder = []( const QString& a, const QString& b )
+  {
+#if defined( Q_OS_WIN )
+    const Qt::CaseSensitivity case_sensitivity = Qt::CaseInsensitive;
+#else
+    const Qt::CaseSensitivity case_sensitivity = Qt::CaseSensitive;
+#endif
+    return !a.isEmpty() && !b.isEmpty()
+        && QDir::cleanPath( QDir::fromNativeSeparators( a ) ).compare( QDir::cleanPath( QDir::fromNativeSeparators( b ) ), case_sensitivity ) == 0;
+  };
+  locations.rcPathsTrusted = same_folder( folder, own_locations.applicationDir )
+                          || std::any_of( own_locations.installDirs.cbegin(), own_locations.installDirs.cend(),
+                                          [ & ]( const QString& install_dir ) { return same_folder( folder, install_dir ); } );
+  return locations;
+}
+
 QStringList LegacyInstallationImporter::dataFoldersFromRcFile( const QString& rc_file_path, const LegacyInstallationLocations& locations )
 {
   QStringList folders;
@@ -138,7 +159,7 @@ QStringList LegacyInstallationImporter::dataFoldersFromRcFile( const QString& rc
 
   QSettings rc( rc_file_path, QSettings::IniFormat );
   rc.beginGroup( QStringLiteral( "BeeBEEP" ) );
-  const QString data_folder_path = rc.value( QStringLiteral( "DataFolderPath" ) ).toString();
+  QString data_folder_path = rc.value( QStringLiteral( "DataFolderPath" ) ).toString();
   const bool in_user_application_folder = rc.value( QStringLiteral( "SaveDataInUserApplicationFolder" ), false ).toBool();
   const bool in_documents_folder = rc.value( QStringLiteral( "SaveDataInDocumentsFolder" ), false ).toBool();
   const bool add_account_name = rc.value( QStringLiteral( "AddAccountNameToDataFolder" ), false ).toBool();
@@ -148,6 +169,12 @@ QStringList LegacyInstallationImporter::dataFoldersFromRcFile( const QString& rc
 
   if( native_settings )
     qCWarning( lcNetwork ) << "LegacyInstallationImporter found" << qPrintable( LogText::ownPath( rc_file_path ) ) << "keeping the old settings in the system store -- not supported, only files are read";
+  // A folder handed over names no folder elsewhere: the key said, never its value (a host's name).
+  if( !locations.rcPathsTrusted && !data_folder_path.isEmpty() )
+  {
+    qCWarning( lcNetwork ) << "LegacyInstallationImporter ignores DataFolderPath in the beebeep.rc of a folder that is not this machine's installation";
+    data_folder_path.clear();
+  }
 
   // Old Settings::searchDataFolder(), minus the writability probe: both of its outcomes are candidates anyway.
   QString root;
@@ -310,7 +337,7 @@ std::optional<LegacyInstallationGroup> LegacyInstallationImporter::parseGroup( c
 
   // Old loadGroup(): 5 fields per member (nickname, account, hash, domain,
   // a spare one) when there is room for more than 2, else the older 2.
-  const bool with_extra_fields = fields.size() > member_count * 2;
+  const bool with_extra_fields = fields.size() > static_cast<qsizetype>( member_count ) * 2; // wide: the count is the file's to write
   for( int i = 0; i < member_count && fields.size() >= 2; ++i )
   {
     LegacyUserRecord member;
@@ -417,7 +444,7 @@ QByteArray LegacyInstallationImporter::photoFromIniVariant( const QByteArray& un
   return PngImage::isAcceptableAvatar( png ) ? png : QByteArray();
 }
 
-LegacyInstallation LegacyInstallationImporter::read( const QString& settings_file_path, bool* ok, const QString& rc_file_path )
+LegacyInstallation LegacyInstallationImporter::read( const QString& settings_file_path, bool* ok, const QString& rc_file_path, bool rc_paths_trusted )
 {
   if( ok )
     *ok = false;
@@ -483,6 +510,7 @@ LegacyInstallation LegacyInstallationImporter::read( const QString& settings_fil
 
   // The old Settings::load() read it from [Gui], native separators and all.
   installation.downloadFolderPath = QDir::fromNativeSeparators( settings.value( QStringLiteral( "Gui/DownloadDirectory" ) ).toString().trimmed() );
+  installation.beepFilePath = QDir::fromNativeSeparators( settings.value( QStringLiteral( "Gui/BeepFilePath" ) ).toString().trimmed() );
 
   settings.beginGroup( QStringLiteral( "Group" ) );
   const QStringList silenced = settings.value( QStringLiteral( "Silenced" ) ).toStringList();
@@ -509,8 +537,10 @@ LegacyInstallation LegacyInstallationImporter::read( const QString& settings_fil
   installation.acceptsOnlyFromWorkgroups = common_value( QStringLiteral( "Network/AcceptConnectionsOnlyFromWorkgroups" ) ).toBool();
   installation.showsUsersInWorkgroups = common_value( QStringLiteral( "Gui/ShowUsersInWorkgroups" ) ).toBool();
   // Only the rc ever set it (old Settings::loadRcFile()).
-  if( rc )
+  if( rc && rc_paths_trusted )
     installation.backupFolderPath = QDir::fromNativeSeparators( rc->value( QStringLiteral( "BeeBEEP/BackupFolderPath" ) ).toString().trimmed() );
+  else if( rc && rc->contains( QStringLiteral( "BeeBEEP/BackupFolderPath" ) ) )
+    qCWarning( lcNetwork ) << "LegacyInstallationImporter ignores BackupFolderPath in the beebeep.rc of a folder that is not this machine's installation";
 
   const QDir data_folder( installation.dataFolderPath );
   // A regular file of the folder itself: a link to a file elsewhere would be copied into the data folder.

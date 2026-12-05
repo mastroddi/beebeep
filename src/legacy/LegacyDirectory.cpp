@@ -50,6 +50,7 @@ constexpr int c_placeholderHexDigits = 8;
 bool LegacyDirectory::open( const QString& db_path, const QByteArray& password )
 {
   m_users.clear();
+  m_listedOnlyOrder.clear();
   m_groups.clear();
   m_addresses.clear();
 
@@ -59,9 +60,14 @@ bool LegacyDirectory::open( const QString& db_path, const QByteArray& password )
     return false;
   }
 
+  m_listedOnlyOrder.clear();
   const QList<LegacyUserRecord> users = m_database.loadUsers();
   for( const LegacyUserRecord& record : users )
+  {
     m_users.insert( record.uuid, record );
+    if( record.isListedOnly )
+      m_listedOnlyOrder.append( record.uuid ); // the rows come oldest first
+  }
 
   const QList<LegacyGroupRecord> groups = m_database.loadGroups();
   for( const LegacyGroupRecord& record : groups )
@@ -137,23 +143,53 @@ QString LegacyDirectory::placeholderNickname( const QUuid& user_uuid )
 
 QUuid LegacyDirectory::noteUser( const LegacyUserRecord& record )
 {
-  return mergeUser( record, false );
+  QUuid user_uuid;
+  if( const std::optional<LegacyUserRecord> merged = mergedUser( record, false, &user_uuid ) )
+    storeUser( *merged );
+  return user_uuid;
+}
+
+void LegacyDirectory::noteUsers( const QList<LegacyUserRecord>& records )
+{
+  QHash<QUuid, LegacyUserRecord> changed;
+  QList<QUuid> forgotten;
+  for( const LegacyUserRecord& record : records )
+  {
+    const std::optional<LegacyUserRecord> merged = mergedUser( record, false, nullptr );
+    if( !merged )
+      continue;
+    changed.insert( merged->uuid, *merged );
+    forgotten.append( remember( *merged ) );
+  }
+  for( const QUuid& user_uuid : std::as_const( forgotten ) )
+    changed.remove( user_uuid );
+  if( !forgotten.isEmpty() )
+    qCDebug( lcNetwork ) << "LegacyDirectory forgets" << forgotten.size() << "user(s) only ever listed by other peers -- past the" << m_maxListedOnlyUsers << "it keeps";
+  if( m_database.isOpen() && !m_database.saveUsers( changed.values(), forgotten ) )
+    qCWarning( lcNetwork ) << "LegacyDirectory keeps" << changed.size() << "listed user(s) in memory only";
 }
 
 QUuid LegacyDirectory::noteHello( const LegacyUserRecord& record )
 {
-  return mergeUser( record, true );
+  QUuid user_uuid;
+  if( const std::optional<LegacyUserRecord> merged = mergedUser( record, true, &user_uuid ) )
+    storeUser( *merged );
+  return user_uuid;
 }
 
-QUuid LegacyDirectory::mergeUser( const LegacyUserRecord& record, bool first_hand )
+std::optional<LegacyUserRecord> LegacyDirectory::mergedUser( const LegacyUserRecord& record, bool first_hand, QUuid* user_uuid_out ) const
 {
   const QUuid user_uuid = userUuid( record.accountName, record.domainName, record.userHash );
+  if( user_uuid_out )
+    *user_uuid_out = user_uuid;
   if( user_uuid.isNull() )
-    return user_uuid;
+    return std::nullopt;
 
   const auto known = m_users.constFind( user_uuid );
   LegacyUserRecord merged = known != m_users.constEnd() ? known.value() : LegacyUserRecord();
   merged.uuid = user_uuid;
+  // Listed only while nobody but other peers ever named it: its own HELLO ends that for good.
+  merged.isListedOnly = first_hand ? false : ( known == m_users.constEnd() || known.value().isListedOnly );
   if( first_hand && merged.isNewGeneration && uuidFromHash( record.userHash ).isNull() )
   {
     merged.isNewGeneration = false;
@@ -184,9 +220,9 @@ QUuid LegacyDirectory::mergeUser( const LegacyUserRecord& record, bool first_han
   if( record.lastSeenAt.isValid() && ( !merged.lastSeenAt.isValid() || record.lastSeenAt > merged.lastSeenAt ) )
     merged.lastSeenAt = record.lastSeenAt;
 
-  if( known == m_users.constEnd() || known.value() != merged )
-    storeUser( merged );
-  return user_uuid;
+  if( known != m_users.constEnd() && known.value() == merged )
+    return std::nullopt;
+  return merged;
 }
 
 void LegacyDirectory::noteNativePeer( const QUuid& user_uuid )
@@ -201,6 +237,7 @@ void LegacyDirectory::noteNativePeer( const QUuid& user_uuid )
   LegacyUserRecord record = known != m_users.constEnd() ? known.value() : LegacyUserRecord();
   record.uuid = user_uuid;
   record.isNewGeneration = true;
+  record.isListedOnly = false;
   storeUser( record );
 }
 
@@ -215,6 +252,7 @@ void LegacyDirectory::noteNativeAccount( const QUuid& user_uuid, const QString& 
   record.isNewGeneration = true;
   record.accountName = account_name;
   record.domainName = domain_name;
+  record.isListedOnly = false;
   if( known != m_users.constEnd() && known.value() == record )
     return;
 
@@ -443,9 +481,31 @@ void LegacyDirectory::applyAddressRetention()
 
 void LegacyDirectory::storeUser( const LegacyUserRecord& record )
 {
-  m_users.insert( record.uuid, record );
-  if( m_database.isOpen() && !m_database.saveUser( record ) )
+  const QList<QUuid> forgotten = remember( record );
+  if( !m_database.isOpen() )
+    return;
+  if( forgotten.contains( record.uuid ) ? !m_database.saveUsers( {}, forgotten ) : !m_database.saveUsers( { record }, forgotten ) )
     qCWarning( lcNetwork ) << "LegacyDirectory keeps user" << qPrintable( record.uuid.toString( QUuid::WithoutBraces ) ) << "in memory only";
+}
+
+QList<QUuid> LegacyDirectory::remember( const LegacyUserRecord& record )
+{
+  const auto known = m_users.constFind( record.uuid );
+  const bool was_listed_only = known != m_users.constEnd() && known.value().isListedOnly;
+  m_users.insert( record.uuid, record );
+  if( was_listed_only && !record.isListedOnly )
+    m_listedOnlyOrder.removeOne( record.uuid );
+  else if( !was_listed_only && record.isListedOnly )
+    m_listedOnlyOrder.append( record.uuid );
+
+  QList<QUuid> forgotten;
+  while( m_listedOnlyOrder.size() > m_maxListedOnlyUsers )
+  {
+    const QUuid oldest = m_listedOnlyOrder.takeFirst();
+    m_users.remove( oldest );
+    forgotten.append( oldest );
+  }
+  return forgotten;
 }
 
 void LegacyDirectory::storeGroup( const LegacyGroupRecord& record )

@@ -49,8 +49,10 @@ class NetworkStats;
  *
  * **Deliberately lives on another thread than the one it watches**:
  * a probe answered late is seen only by a thread that kept running.
- * Nothing here ever waits on the watched thread -- the probe is posted,
- * and its answer is a store the watchdog reads at its own next check.
+ * Nothing here waits on the watched thread -- the probe is posted, and
+ * its answer is a store the watchdog reads at its own next check -- save
+ * the backtrace below, which waits at most a second for the signal's
+ * handler, never for the watched thread's event loop.
  *
  * **One probe at a time, never abandoned**: stop() keeps the outstanding
  * probe, and start() times it again from then. A new probe is posted only
@@ -62,6 +64,10 @@ class NetworkStats;
  * so a watchdog thread that was itself late to check does not lengthen it.
  * It is at most one probe interval longer than the stall: the probe may
  * have been posted that much before the watched thread stopped.
+ *
+ * **A stall of the main thread past 5 s has it write its backtrace**
+ * (MainThreadBacktrace), once per stall, followed by a line naming the
+ * stage: the function it is blocked in, not only the stage.
  *
  * Paused with the heartbeat (stop()/start()), so it never keeps a phone
  * awake in the background; a stall under way at stop() is dropped, not
@@ -106,6 +112,9 @@ private:
   /** @brief One check: opens a stall on an overdue probe, or closes it and posts the next probe once the last one ran. */
   void onCheck();
 
+  /** @brief Whether the watched thread is the main thread: only its backtrace can be asked. */
+  [[nodiscard]] bool watchesTheMainThread() const;
+
   /** @brief Posts a new probe to the watched thread, stamped now_msecs. */
   void postProbe( qint64 now_msecs );
 
@@ -124,6 +133,8 @@ private:
   std::shared_ptr<std::atomic<qint64>> mp_answeredAtMsecs;
   qint64 m_postedAtMsecs{ 0 }; /**< When the outstanding probe was posted -- or timed again from, by start(). */
   bool m_inStall{ false };     /**< The outstanding probe is past guiStallWarnMsecs and its start was logged. */
+  const char* mp_stallStage{ nullptr }; /**< MainThreadStage at the stall's start, named again at its end (the stage may be over by then). */
+  bool m_backtraceAsked{ false };      /**< This stall already had the main thread write its backtrace. */
 };
 
 inline const DiagnosticsConfig& GuiStallWatchdog::config() const noexcept { return m_config; }

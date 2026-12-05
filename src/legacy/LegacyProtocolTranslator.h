@@ -205,8 +205,17 @@ private:
   [[nodiscard]] Output profileFromCore( const Message& message );
   [[nodiscard]] Output avatarFromCore( const Message& message );
   [[nodiscard]] Output groupFromCore( const Message& message );
+  [[nodiscard]] Output presenceFromCore( const Message& message );
 
   [[nodiscard]] Message identityMessage() const;
+  /**
+   * @brief The 5.x status number as our PresenceStatus message for Core: 2 Busy, 3 Away, any other Available.
+   *
+   * **Deliberately no end and our clock**: a 5.x status lasts until the next
+   * one or the link; each is stamped newer than the last, so the receiver,
+   * which ignores an older status by the sender's clock, never drops one.
+   */
+  [[nodiscard]] Message presenceMessage( int legacy_status );
   [[nodiscard]] LegacyMessage localVCardMessage() const;
   [[nodiscard]] Output localVCardIfChanged();
   [[nodiscard]] LegacyMessage chatShapedMessage( LegacyMessage::Type type, const QUuid& group_uuid, bool* ok );
@@ -227,6 +236,7 @@ private:
   QDateTime m_identityLastModified;
   QByteArray m_avatarPng;
   QDateTime m_avatarLastModified;
+  qint64 m_lastPresenceSetAtMsecs = 0; ///< The stamp of the last 5.x status handed to Core: the next is newer.
 
   QStringList m_localVCardFields; ///< Our VCard's data sub-fields in old order, from our HELLO and what Core sent since.
   QByteArray m_localAvatarPng;    ///< Our avatar as Core last sent it; the VCard's photo.

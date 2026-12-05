@@ -24,6 +24,7 @@
 
 #include "AttachmentImageProvider.h"
 #include "AttachmentThumbnailCache.h"
+#include "SafePictureReader.h"
 
 AttachmentImageProvider::AttachmentImageProvider( const AttachmentThumbnailCache& cache )
  : QQuickImageProvider( QQuickImageProvider::Image ),
@@ -33,7 +34,7 @@ AttachmentImageProvider::AttachmentImageProvider( const AttachmentThumbnailCache
 
 QImage AttachmentImageProvider::requestImage( const QString& id, QSize* size, const QSize& requested_size )
 {
-  QImage image = QImage::fromData( m_cache.bytes( id.section( QLatin1Char( '?' ), 0, 0 ) ) );
+  QImage image = SafePictureReader::fromData( m_cache.bytes( id.section( QLatin1Char( '?' ), 0, 0 ) ) );
   // Only ever smaller: a thumbnail is never blown up past its own pixels.
   // A side asked as 0 follows the other.
   if( !image.isNull() && ( requested_size.width() > 0 || requested_size.height() > 0 ) )

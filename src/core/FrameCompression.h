@@ -25,7 +25,11 @@
 #ifndef MM_FRAMECOMPRESSION_H
 #define MM_FRAMECOMPRESSION_H
 
+#include "FrameLimits.h"
+
 #include <QByteArray>
+
+#include <algorithm>
 
 /**
  * @namespace FrameCompression
@@ -60,7 +64,28 @@ enum class FrameEncoding : quint8
 constexpr qsizetype c_minCompressedBytes = 64;
 
 /**
- * @brief The encoding byte, then bytes deflated when that makes them smaller, as they are otherwise.
+ * @brief How many times its own size a Deflate body may inflate to, with c_inflateSlackBytes on top.
+ *
+ * **Deliberately a ratio, not only FrameLimits::c_maxUncompressedBytes**:
+ * deflate reaches about 1000:1 on zeros, so a 16 KiB frame would cost a
+ * 16 MiB allocation and its inflate on the network thread, frame after
+ * frame. Bounded so, what a peer makes this node inflate grows with what it
+ * sends. **On the wire**: pack() never deflates past it, so the reader of the
+ * same version never refuses an honest frame -- honest text sits far below
+ * it, and a frame that would pass it (a zero-filled file chunk) goes Raw.
+ */
+constexpr qint64 c_maxInflateRatio = 64;
+/** @brief What any Deflate body may inflate to whatever its size: a small frame's honest ratio may pass c_maxInflateRatio. */
+constexpr qint64 c_inflateSlackBytes = 4 * 1024;
+
+/** @brief The most a Deflate body of deflated_size bytes may inflate to. */
+[[nodiscard]] constexpr qint64 maxInflatedBytes( qint64 deflated_size ) noexcept
+{
+  return std::min( FrameLimits::c_maxUncompressedBytes, c_maxInflateRatio * deflated_size + c_inflateSlackBytes );
+}
+
+/**
+ * @brief The encoding byte, then bytes deflated when that makes them smaller and they inflate back within maxInflatedBytes(), as they are otherwise.
  * @param bytes What is about to be sealed.
  * @param try_deflate False to skip the trial (a caller that knows the bytes do not shrink): Raw.
  * @param deflated Set to whether the bytes went Deflate; may be null.
@@ -71,7 +96,7 @@ constexpr qsizetype c_minCompressedBytes = 64;
 /**
  * @brief The bytes pack() was given.
  * @param packed A peer's bytes, already opened.
- * @param ok Set to false for an empty input, an encoding this reader does not know, a stream past the bound or one that does not inflate; must not be null.
+ * @param ok Set to false for an empty input, an encoding this reader does not know, a stream past maxInflatedBytes() of its own size or one that does not inflate; must not be null.
  * @return The bytes; empty when *ok is false.
  */
 [[nodiscard]] QByteArray unpack( const QByteArray& packed, bool* ok );

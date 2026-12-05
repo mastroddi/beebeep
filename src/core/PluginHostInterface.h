@@ -175,6 +175,17 @@ public:
    */
   [[nodiscard]] virtual QByteArray chosenAudioDeviceId( bool input ) const = 0;
 
+  /**
+   * @brief The plugin gave up waiting for one of its threads and left it running (a device that never answered).
+   *
+   * BeeBEEP counts it for the whole process: a process with such a thread ends without destroying its statics, which
+   * could crash under a thread still inside a device. Call it once per thread left; any thread.
+   *
+   * **Appended last, the IID unchanged**: only BeeBEEP implements this interface, so a plugin built against the header
+   * before it never calls this slot.
+   */
+  virtual void noteThreadLeftRunning() = 0;
+
   // **New calls go here, at the end**: the host implements this class and the plugin calls it, so a plugin built
   // against an older header uses only the slots it knew.
 };

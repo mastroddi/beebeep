@@ -148,6 +148,11 @@ public:
 
   /** @brief How often tick() runs: a fraction of the shortest timer, the keep-alive's second. */
   static constexpr int c_tickMsecs = 250;
+  /**
+   * @brief The longest the end of a share waits for its encoding thread, on Core's thread: past it the thread is left running
+   * (BoundedThreadStop) -- a capture stuck in the system must not stop Core, its network and its deliveries, for good.
+   */
+  static constexpr int c_encodeStopMsecs = 3000;
 
   /** @brief The session's clock in milliseconds: monotonic, only differences count. */
   using Clock = std::function<qint64()>;
@@ -256,6 +261,8 @@ private:
   void onFrameDecoded( quint32 frame_seq, bool ok );
   /** @brief A viewer: the newest picture to the GUI part, when it said ready and holds none unanswered; else kept for then. */
   void offerPicture();
+  /** @brief A viewer given a picture past ScreenShareFramePayload::isPlausibleSize(): says why to the sharer and ends. */
+  void stopAsTooLarge( int width, int height );
   void requestKeyframe();
   /** @brief The sharer: Pause on or off. */
   void setPaused( bool paused );
@@ -316,7 +323,7 @@ private:
   bool m_guiPartReady = false;     ///< The GUI part said ready: it may be asked for the capture.
   bool m_awaitingCapture = false;  ///< Started, waiting for the GUI part's capture: no Offer yet.
   bool m_captureRequested = false; ///< The GUI part was asked: it is told to stop at the end.
-  QThread m_encodeThread;
+  std::unique_ptr<QThread> mp_encodeThread; ///< made at the capture's start when threaded; released, never destroyed, if it outlives c_encodeStopMsecs
   ScreenShareEncodeWorker* mp_encoder = nullptr;
   QTimer m_captureTimer;
   quint64 m_captureTick = 0;       ///< Counted by captureTick(): the worker takes a new capture when it changes.

@@ -60,6 +60,8 @@ class CirclesController : public QObject
   Q_OBJECT
   /** @brief The local circles as their owner wrote them, in the order added. */
   Q_PROPERTY( QStringList circles READ circles NOTIFY circlesChanged )
+  /** @brief How many of circles are announced and decide sight: the first ones, at most CircleList::c_maxCount; the rest are only kept. */
+  Q_PROPERTY( int announcedCount READ announcedCount NOTIFY circlesChanged )
   /** @brief True when the administrator's rc sets the list: shown, not editable. */
   Q_PROPERTY( bool locked READ isLocked NOTIFY circlesChanged )
   /** Circles count on every network, public ones too (Core::circlesOnEveryNetwork()); setting it asks Core. */
@@ -76,18 +78,20 @@ public:
   explicit CirclesController( CoreClient& core_client, QObject* parent = nullptr );
 
   [[nodiscard]] QStringList circles() const;
+  [[nodiscard]] int announcedCount() const;
   [[nodiscard]] bool isLocked() const noexcept;
   [[nodiscard]] bool onEveryNetwork() const noexcept;
   [[nodiscard]] bool isOnEveryNetworkLocked() const noexcept;
   void setOnEveryNetwork( bool on_every_network );
 
   /**
-   * @brief Asks for the circles heard on this network that are not ours, the most announced first: heardCirclesAnswered() brings them.
+   * @brief Asks for the circles of the people we are connected with that are not ours, the most declared first: heardCirclesAnswered() brings them.
    *
-   * Asked when the page opens: the heard circles change with every
-   * Announce, and a list moving under the finger would make a touch pick
-   * the wrong one. **Deliberately an ask**: Core says no word when an
-   * Announce changes them, so no published copy would be current.
+   * Their preferences name them: an Announce carries only tokens, never a
+   * name. Asked when the page opens: the list changes with every link and
+   * every peer's preferences, and a list moving under the finger would
+   * make a touch pick the wrong one. **Deliberately an ask**: Core says no
+   * word when they change, so no published copy would be current.
    */
   Q_INVOKABLE void askHeardCircles();
 
@@ -115,7 +119,7 @@ public:
 signals:
   void circlesChanged();
 
-  /** @brief askHeardCircles()'s answer: one map per circle, `name`, `count` (installations announcing it), `refusal` (why it cannot be added now, empty when it can). */
+  /** @brief askHeardCircles()'s answer: one map per circle, `name`, `count` (connected people declaring it), `refusal` (why it cannot be added now, empty when it can). */
   void heardCirclesAnswered( const QVariantList& heard );
 
 private:

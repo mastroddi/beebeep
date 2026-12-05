@@ -114,8 +114,11 @@ void CoreClient::relayApp()
   m_relays << m_publisher.relay( c_settings, &m_core, &Core::minimumPasswordProtectionChanged, [ this ]() { emit minimumPasswordProtectionChanged(); } );
   m_relays << m_publisher.relay( c_settings, &m_core, &Core::notificationsEnabledChanged, [ this ]( bool enabled ) { emit notificationsEnabledChanged( enabled ); } );
   m_relays << m_publisher.relay( c_settings, &m_core, &Core::notificationSoundEnabledChanged, [ this ]( bool enabled ) { emit notificationSoundEnabledChanged( enabled ); } );
+  m_relays << m_publisher.relay( c_settings, &m_core, &Core::beepSoundChanged, [ this ]( const QString& ) { emit beepSoundChanged(); } );
   m_relays << m_publisher.relay( c_settings, &m_core, &Core::windowAlertEnabledChanged, [ this ]( bool enabled ) { emit windowAlertEnabledChanged( enabled ); } );
   m_relays << m_publisher.relay( c_settings, &m_core, &Core::shareModesChanged, [ this ]() { emit shareModesChanged(); } );
+  m_relays << m_publisher.relay( c_settings, &m_core, &Core::ownPresenceStatusChanged, [ this ]() { emit ownPresenceStatusChanged(); } );
+  m_relays << m_publisher.relay( c_settings, &m_core, &Core::awayAfterMinutesChanged, [ this ]() { emit awayAfterMinutesChanged(); } );
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   m_relays << m_publisher.relay( c_settings, &m_core, &Core::legacyBridgeEnabledChanged, [ this ]( bool enabled ) { emit legacyBridgeEnabledChanged( enabled ); } );
 #endif
@@ -384,14 +387,33 @@ void CoreClient::setProfileShareContactsOnly( bool value )
   postChanging( CorePublisher::Domain::Settings, [ value ]( Core& core ) { core.setProfileShareContactsOnly( value ); } );
 }
 
+void CoreClient::setStatusSharedWithContacts( bool value )
+{
+  postChanging( CorePublisher::Domain::Settings, [ value ]( Core& core ) { core.setStatusSharedWithContacts( value ); } );
+}
+
+void CoreClient::setOwnPresence( PresenceStatus status, qint64 duration_secs )
+{
+  postChanging( CorePublisher::Domain::Settings, [ status, duration_secs ]( Core& core ) { core.setOwnPresence( status, duration_secs ); } );
+}
+
+void CoreClient::setOwnIdle( bool idle )
+{
+  postChanging( CorePublisher::Domain::Settings, [ idle ]( Core& core ) { core.setOwnIdle( idle ); } );
+}
+
+void CoreClient::setAwayAfterMinutes( int minutes )
+{
+  postChanging( CorePublisher::Domain::Settings, [ minutes ]( Core& core ) { core.setAwayAfterMinutes( minutes ); } );
+}
+
 void CoreClient::setAutoAcceptE2EKeyChanges( bool enabled, QObject* context, std::function<void( bool )> then )
 {
   askChanging<bool>( CorePublisher::Domain::App, [ enabled ]( Core& core )
   {
     if( enabled == core.autoAcceptsE2EKeyChanges() )
       return false;
-    core.setAutoAcceptE2EKeyChanges( enabled );
-    return true;
+    return core.setAutoAcceptE2EKeyChanges( enabled ); // refused while the rc locks it
   }, context, std::move( then ) );
 }
 
@@ -430,6 +452,16 @@ void CoreClient::setNotificationsEnabled( bool enabled )
 void CoreClient::setNotificationSoundEnabled( bool enabled )
 {
   postChanging( CorePublisher::Domain::Settings, [ enabled ]( Core& core ) { core.setNotificationSoundEnabled( enabled ); } );
+}
+
+void CoreClient::setBeepSound( const QString& value )
+{
+  postChanging( CorePublisher::Domain::Settings, [ value ]( Core& core ) { static_cast<void>( core.setBeepSound( value ) ); } );
+}
+
+void CoreClient::setOwnBeepFile( const QString& source_path, QObject* context, std::function<void( bool )> then )
+{
+  askChanging<bool>( CorePublisher::Domain::Settings, [ source_path ]( Core& core ) { return core.setOwnBeepFile( source_path ); }, context, std::move( then ) );
 }
 
 void CoreClient::setWindowAlertEnabled( bool enabled )

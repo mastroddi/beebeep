@@ -26,9 +26,13 @@
 
 If you find a weakness in BeeBEEP -- in its encryption, its authentication,
 the way it handles what arrives from the network, its plugins or its
-console -- write privately to its author:
+console -- tell its author privately, in either of two ways:
 
-**Marco Mastroddi, bugs@beebeep.net**
+- **by mail**: Marco Mastroddi, **bugs@beebeep.net**;
+- **on GitHub**: the **Report a vulnerability** button on the
+  repository's **Security** tab,
+  https://github.com/mastroddi/beebeep/security/advisories/new -- only
+  the author sees what you write there.
 
 **Never in a public ticket, a discussion or a pull request**: a problem
 described in public can be used against every user before a fixed version

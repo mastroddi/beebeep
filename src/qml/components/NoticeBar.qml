@@ -43,8 +43,10 @@ import QtQuick.Layouts
 // ActionButton at the call site -- at least as wide as an outlined
 // "Cancel" in the button's own font, so a two-letter word is not a stamp
 // beside a notice's text; a longer translation still grows it; on a
-// warning notice in the warning words' colour, outline and word. A cross
-// is the tips' alone.
+// warning notice in the warning words' colour, outline and word.
+// **A cross for a bar that has no close of its own** (`closable`): the
+// states on top of the window, never beside an OK or a "Not now", which
+// close their notice already -- two closes would ask which one to press.
 Rectangle
 {
   id: notice_bar
@@ -67,9 +69,13 @@ Rectangle
   property alias options: options_column.data
   /** The notice's one answer is an acknowledgement: its own OK is shown, and pressing it emits acknowledged(). */
   property bool acknowledgeable: false
+  /** A cross at the end of the first line: pressing it emits closed(), and the caller hides the bar. */
+  property bool closable: false
 
   /** The OK of an acknowledgeable notice was pressed: the caller closes it. */
   signal acknowledged()
+  /** The cross was pressed: the caller closes the bar. */
+  signal closed()
 
   /** On a critical bar, every outlined button in the slot takes criticalTextColor (ActionButton tints its press from it). */
   function tintCriticalButtons()
@@ -152,6 +158,20 @@ Rectangle
           unfolded: topBars.statesUnfolded
           onClicked: topBars.toggleStates()
         }
+      }
+
+      IconButton
+      {
+        objectName: "noticeBarCloseButton"
+        Layout.alignment: Qt.AlignTop
+        Layout.topMargin: -12 // its finger-high target over the bar's padding, the icon level with the first line
+        visible: notice_bar.closable
+        name: "close"
+        subtle: true
+        color: theme.textPrimaryColor
+        //: The cross on a bar on top of the window: hides it until it comes again or the next start. One string for every bar's cross.
+        text: qsTranslate( "Shell", "Close" )
+        onClicked: notice_bar.closed()
       }
     }
 

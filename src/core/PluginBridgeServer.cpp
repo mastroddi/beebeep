@@ -25,6 +25,7 @@
 
 #include "PluginBridgeServer.h"
 #include "BridgeSessionEndpoint.h"
+#include "FirstPipeInstance.h"
 #include "LocalSocketPath.h"
 #include "Log.h"
 #include "LogText.h"
@@ -45,6 +46,7 @@
 #include <QLocalSocket>
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <QRandomGenerator>
 
 #include <algorithm>
 #include <limits>
@@ -93,6 +95,13 @@ PluginBridgeServer::~PluginBridgeServer()
 
 QString PluginBridgeServer::localServerNameFor( const QString& data_folder )
 {
+#if defined( Q_OS_WIN )
+  // One namespace for every account: a name nobody can work out beforehand, so nobody makes it first. The app reads it from its launch.
+  Q_UNUSED( data_folder )
+  QByteArray random_bits( 16, Qt::Uninitialized );
+  QRandomGenerator::system()->fillRange( reinterpret_cast<quint32*>( random_bits.data() ), random_bits.size() / 4 );
+  return QLatin1String( c_serverNamePrefix ) + QLatin1String( random_bits.toHex() );
+#else
   const QString canonical = QFileInfo( data_folder ).canonicalFilePath();
   const QByteArray hash = QCryptographicHash::hash( ( canonical.isEmpty() ? data_folder : canonical ).toUtf8(), QCryptographicHash::Md5 );
   const QString name = QLatin1String( c_serverNamePrefix ) + QLatin1String( hash.toHex() );
@@ -105,6 +114,7 @@ QString PluginBridgeServer::localServerNameFor( const QString& data_folder )
     return full_path;
 #endif
   return name;
+#endif
 }
 
 void PluginBridgeServer::setLocalServerName( const QString& name )
@@ -141,13 +151,35 @@ bool PluginBridgeServer::ensureListening()
       qCWarning( lcPlugins ) << qPrintable( objectName() ) << "has no local server name -- not listening";
       return false;
     }
-    if( !mp_localServer->listen( m_localServerName ) )
+#if defined( Q_OS_WIN )
+    // The pipe's first instance is ours, with this user alone in its descriptor, before QLocalServer adds its own under it.
+    static const QString pipe_prefix = QStringLiteral( "\\\\.\\pipe\\" );
+    mp_firstInstance = std::make_unique<FirstPipeInstance>();
+    QString first_error;
+    if( !mp_firstInstance->take( m_localServerName.startsWith( pipe_prefix ) ? m_localServerName : pipe_prefix + m_localServerName, &first_error ) )
     {
-      // A socket file left by a crash of ours (the name is per data folder, and one instance owns a data folder): removed and
-      // tried once more. Another user's cannot be removed, and then nothing is launched -- an app is never pointed at a socket
-      // that is not ours.
+      mp_firstInstance.reset();
+      qCWarning( lcPlugins ) << qPrintable( objectName() ) << "does not listen:" << first_error << "-- no app is launched";
+      return false;
+    }
+#endif
+    const bool listening = mp_localServer->listen( m_localServerName );
+#if defined( Q_OS_WIN )
+    mp_firstInstance.reset(); // QLocalServer's instances keep the name, under the descriptor ours gave it
+#endif
+    if( !listening )
+    {
+      // Unix: a socket file left by a crash of ours (the name is per data folder, and one instance owns a data folder) is
+      // removed and the listen tried once more; another user's cannot be removed, and then nothing is launched -- an app is
+      // never pointed at a socket that is not ours. Windows: the name is new each run and taken first above, so nothing of an
+      // earlier run is left to remove: no second try.
+#if defined( Q_OS_WIN )
+      const bool retried = false;
+#else
       QLocalServer::removeServer( m_localServerName );
-      if( !mp_localServer->listen( m_localServerName ) )
+      const bool retried = mp_localServer->listen( m_localServerName );
+#endif
+      if( !retried )
       {
         qCWarning( lcPlugins ) << qPrintable( objectName() ) << "cannot listen on" << LogText::ownPath( m_localServerName ) << "--" << mp_localServer->errorString();
         return false;

@@ -63,6 +63,7 @@ bool SmartKeyChangeHold::holds( Message::Type type ) noexcept
   case Message::Type::IdentityCards:
   case Message::Type::LanEndpoints:
   case Message::Type::PreferencesExchange:
+  case Message::Type::AnnounceBinding:
     return false;
   case Message::Type::ChatMessageReaction:
     return c_holdsReactions;
@@ -85,6 +86,7 @@ bool SmartKeyChangeHold::holds( Message::Type type ) noexcept
   case Message::Type::GroupDigest:
   case Message::Type::GroupRequest:
   case Message::Type::GroupNotMember:
+  case Message::Type::PresenceStatus: // what the person is doing: never to an unconfirmed key (drops(): told fresh at the confirmation)
   case Message::Type::NumMessageTypes:
     break;
   }
@@ -93,7 +95,7 @@ bool SmartKeyChangeHold::holds( Message::Type type ) noexcept
 
 bool SmartKeyChangeHold::drops( Message::Type type ) noexcept
 {
-  return type == Message::Type::TypingIndicator;
+  return type == Message::Type::TypingIndicator || type == Message::Type::PresenceStatus;
 }
 
 bool SmartKeyChangeHold::supersedes( const Message& newer, const Message& queued )

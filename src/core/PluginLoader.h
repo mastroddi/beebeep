@@ -285,6 +285,8 @@ private:
 
   /** @brief The plugin subfolders of root_folder: scanFolder()'s body, and scanBundledFolder()'s with bundled true. */
   int scanRoot( const QString& root_folder, const QString& library_root_folder, bool bundled );
+  /** @brief scanFolder() of the data folder's plugins, each loaded only when it is this user's alone (m_onlyOursRoot). */
+  int scanDataFolder( const QString& data_plugins_folder );
 
   /** @brief One plugin subfolder, its library in library_folder_path (the same folder outside a macOS bundle); true when a plugin was registered from it. bundled: the folder is the application's own resources, a bundle or nothing. */
   bool loadFolder( const QString& folder_path, const QString& library_folder_path, bool bundled = false );
@@ -376,6 +378,7 @@ private:
   PluginHost& m_host;
   QHash<QString, QList<ShadowedBundle>> m_shadowedBundles; /**< By id; bounded by the plugin folders' contents. */
   PluginPolicy m_policy;
+  QString m_onlyOursRoot; /**< While scanDataFolder() runs: the data folder every plugin folder must be this user's alone under. */
   QByteArray m_signingPublicKey;
   QString m_language;
   bool m_translationsByCaller{ false };

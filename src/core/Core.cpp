@@ -48,6 +48,7 @@
 #include "DefaultChatConfigStore.h"
 #include "DiagnosticsConfigStore.h"
 #include "DialConfigStore.h"
+#include "NetworkLimitsConfigStore.h"
 #include "GossipConfigStore.h"
 #include "KeepaliveConfigStore.h"
 #include "Log.h"
@@ -102,6 +103,7 @@ Core::Core( VNumberManager& vnumber_manager, QObject* parent )
   , m_defaultChatCap( m_defaultChatConfig, [ this ]() { return m_monotonicClock.elapsed(); } )
   , m_defaultChatPace( m_defaultChatConfig, [ this ]() { return m_monotonicClock.elapsed(); } )
   , m_strangerChatPace( m_strangerChatConfig, [ this ]() { return m_monotonicClock.elapsed(); } )
+  , m_newIdentityPace( m_networkLimitsConfig, [ this ]() { return m_monotonicClock.elapsed(); } )
 {
   setObjectName( "Core" );
   wireConnectionTestRunner();
@@ -109,9 +111,15 @@ Core::Core( VNumberManager& vnumber_manager, QObject* parent )
   // ServiceHost, or a test's bare emit -- sets the flag, and since direct connections run in the order they were
   // made, it is set before any other listener runs: the publisher's rebuild, connected later, already reads it true.
   connect( this, &Core::savedDataLoaded, this, [ this ]() { m_savedDataLoaded = true; }, Qt::DirectConnection );
+  // Every change of a group's members, wherever it comes from, in one place: its members out of sight of each other are told.
+  connect( this, &Core::groupUpdated, this, [ this ]( VNumber group_id ) { gossipSightWithinGroup( group_id ); }, Qt::DirectConnection );
 
   mp_pluginHost = std::make_unique<PluginHost>( *this ); // owned by the unique_ptr alone, never a QObject child too
   mp_pluginHost->setMonotonicClock( [ this ]() { return m_monotonicClock.elapsed(); } );
+  // "In a call" follows the call plugin's sessions.
+  connect( mp_pluginHost.get(), &PluginHost::sessionStarted, this, [ this ]() { onPluginSessionsChanged(); } );
+  connect( mp_pluginHost.get(), &PluginHost::sessionEnded, this, [ this ]() { onPluginSessionsChanged(); } );
+  connect( mp_pluginHost.get(), &PluginHost::sessionSuspended, this, [ this ]() { onPluginSessionsChanged(); } );
 
   // Started here and never restarted, so every gossip deadline taken from
   // it stays comparable -- see m_monotonicClock's own comment.
@@ -135,8 +143,15 @@ Core::Core( VNumberManager& vnumber_manager, QObject* parent )
   // start: no date then, or that machine would never check again.
   m_updateChecker.setTodayFunction( [ this ]() { return m_clockGuard.isClamped() ? QDate() : m_clockGuard.now().date(); } );
   connect( this, &Core::localListenPortChanged, &m_firewallWatcher, [ this ]() { m_firewallWatcher.onListening( m_localListenPort ); } );
+  // Another network or category is another profile: a verdict a peer set aside holds again until one comes in on it.
+  connect( &m_networkClassifier, &NetworkClassifier::categoryChanged, &m_firewallWatcher, &FirewallWatcher::forgetDisproof );
+  connect( &m_networkClassifier, &NetworkClassifier::joinedNetworksChanged, &m_firewallWatcher, &FirewallWatcher::forgetDisproof );
   connect( &m_networkClassifier, &NetworkClassifier::categoryChanged, &m_firewallWatcher, &FirewallWatcher::recheck );
-  connect( &m_networkClassifier, &NetworkClassifier::joinedNetworksChanged, &m_firewallWatcher, &FirewallWatcher::recheck );
+  connect( &m_networkClassifier, &NetworkClassifier::joinedNetworksChanged, &m_firewallWatcher, [ this ]()
+  {
+    m_firewallWatcher.setLanProfiles( FirewallWatcher::lanProfilesOf( m_networkClassifier.joinedNetworks() ) );
+    m_firewallWatcher.recheck();
+  } );
   connect( &m_networkClassifier, &NetworkClassifier::categoryChanged, this, &Core::followCircleNetworkRule );
   connect( &m_networkClassifier, &NetworkClassifier::joinedNetworksChanged, this, [ this ]()
   {
@@ -689,6 +704,8 @@ void Core::onTickEvent()
   if( m_sinceLastTick.isValid() )
     m_networkStats.noteCoreTickGap( m_sinceLastTick.elapsed() );
   m_sinceLastTick.restart();
+  applyDuePreferences();
+  applyDuePresence();
   publishBluetoothAnswerableKeys();
   // The mesh judges public packets' freshness by a clock it can believe only: none while ours may be wrong.
   emit bluetoothWallClockSynced( m_clockGuard.isClamped() || m_clockGuard.looksWrong() ? qint64( -1 ) : m_clockGuard.nowUtc().toMSecsSinceEpoch() );
@@ -963,6 +980,8 @@ void Core::setKeepaliveConfig( const KeepaliveConfig& keepalive_config, const Ou
   m_outboxConfig = outbox_config;
   m_outbox.setConfig( outbox_config );
   m_peerCheck.setConfig( keepalive_config );
+  m_preferencesPace.setLimits( keepalive_config.preferencesPaceCount, keepalive_config.preferencesPaceWindowMsecs );
+  m_presencePace.setLimits( keepalive_config.presencePaceCount, keepalive_config.presencePaceWindowMsecs );
 
   qCDebug( lcCore ) << qPrintable( objectName() ) << "keepalive parameters set: ping after" << m_keepaliveConfig.pingIdleMsecs
                      << "ms of silence, retried every" << m_keepaliveConfig.pingRetryMsecs << "ms, dead at"
@@ -1007,6 +1026,16 @@ void Core::setDialConfig( const DialConfig& dial_config )
                      << m_dialConfig.backoffFirstMsecs << "to" << m_dialConfig.backoffCapMsecs << "ms";
 
   emit dialConfigChanged( m_dialConfig );
+}
+
+void Core::setNetworkLimitsConfig( const NetworkLimitsConfig& limits_config )
+{
+  m_networkLimitsConfig = limits_config;
+  m_newIdentityPace.setConfig( m_networkLimitsConfig );
+  qCDebug( lcCore ) << qPrintable( objectName() ) << "link limits: other keys' links per user" << m_networkLimitsConfig.maxOtherKeyLinksPerUser
+                     << ", new identities per host" << m_networkLimitsConfig.newIdentitiesPerHostBurst << "then one every"
+                     << m_networkLimitsConfig.newIdentityRefillSecs << "s, identified links" << m_networkLimitsConfig.maxIdentifiedLinks << "(0: from the open-file limit)";
+  emit networkLimitsConfigChanged( m_networkLimitsConfig );
 }
 
 void Core::setAnnounceConfig( const AnnounceConfig& announce_config )
@@ -1148,6 +1177,15 @@ bool Core::setNamedParameter( const QString& name, const QString& value, QString
   if( DialConfigStore::applyNamedParameter( dial_config, name, value, &dial_error ) )
   {
     setDialConfig( dial_config );
+    return true;
+  }
+
+  // The links and new identities taken.
+  NetworkLimitsConfig limits_config = m_networkLimitsConfig;
+  QString limits_error;
+  if( NetworkLimitsConfigStore::applyNamedParameter( limits_config, name, value, &limits_error ) )
+  {
+    setNetworkLimitsConfig( limits_config );
     return true;
   }
 
@@ -1341,6 +1379,8 @@ void Core::refreshGossipDigestsToPeers()
 
     if( !may_send || refreshed >= m_gossipConfig.maxDigestsPerTick )
       continue; // our set is still moving, or this tick's budget is spent -- picked up on a later tick
+    if( !isInGossipCircle( peer_id ) )
+      continue; // a stranger hears no digest: it would ask for a list it may not have
 
     // A peer that has never had a digest is behind by definition
     // (m_peerListDigestSetVersions has nothing for it), which is where a

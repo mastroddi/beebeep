@@ -24,11 +24,13 @@
 
 
 #include "ScreenShareEncodeWorker.h"
+#include "ScreenShareFramePayload.h"
 
 #include <QCryptographicHash>
 #include <QElapsedTimer>
 
 #include <algorithm>
+#include <cmath>
 
 ScreenShareEncodeWorker::ScreenShareEncodeWorker( const ScreenShareConfig& config, quint64 seed, std::unique_ptr<ScreenShareSourceInterface> source, Clock clock, QObject* parent )
   : QObject( parent )
@@ -54,10 +56,22 @@ qint64 ScreenShareEncodeWorker::now() const
 QImage ScreenShareEncodeWorker::scaledToEdge( const QImage& frame, int max_edge )
 {
   const int longest = std::max( frame.width(), frame.height() );
-  if( longest <= max_edge || longest <= 0 )
+  if( longest <= 0 )
     return frame;
-  return frame.scaled( frame.size().scaled( max_edge, max_edge, Qt::KeepAspectRatio ), Qt::KeepAspectRatio, Qt::SmoothTransformation )
-    .convertToFormat( QImage::Format_RGB32 );
+  QSize target = frame.size();
+  if( longest > max_edge )
+    target = target.scaled( max_edge, max_edge, Qt::KeepAspectRatio );
+  // **Never past what a viewer shows**: the edge a setting allows may still hold more pixels than
+  // ScreenShareFramePayload::isPlausibleSize() lets in (8192 x 4608), so two BeeBEEPs never stop each other.
+  const qint64 pixels = qint64( target.width() ) * target.height();
+  if( pixels > ScreenShareFramePayload::c_maxPicturePixels )
+  {
+    const double ratio = std::sqrt( static_cast<double>( ScreenShareFramePayload::c_maxPicturePixels ) / static_cast<double>( pixels ) );
+    target = QSize( std::max( 1, static_cast<int>( target.width() * ratio ) ), std::max( 1, static_cast<int>( target.height() * ratio ) ) );
+  }
+  if( target == frame.size() )
+    return frame;
+  return frame.scaled( target, Qt::IgnoreAspectRatio, Qt::SmoothTransformation ).convertToFormat( QImage::Format_RGB32 );
 }
 
 void ScreenShareEncodeWorker::addViewer( const QUuid& viewer, quint32 codecs, quint32 cache_bytes )

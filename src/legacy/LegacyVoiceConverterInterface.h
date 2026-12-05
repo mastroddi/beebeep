@@ -57,10 +57,17 @@ public:
   [[nodiscard]] virtual QByteArray toLegacyWav( const QByteArray& note ) const = 0;
 
   /**
+   * @brief Whether note plays longer than a 5.x shows a voice note, by its own stated length: nothing decoded.
+   *
+   * Such a note goes to a 5.x as an ordinary file, never as a WAV voice note.
+   */
+  [[nodiscard]] virtual bool isTooLongForALegacyVoiceNote( const QByteArray& note ) const = 0;
+
+  /**
    * @brief The Ogg/Opus note for a 5.x's WAV.
    * @param wav The WAV as received, whole.
    * @param waveform Set to the note's bars (one byte each), when it converts.
-   * @param duration_ms Set to the WAV's length, when it converts.
+   * @param duration_ms Set to the WAV's length as its bytes hold it, converted or not; 0 when it is no WAV this side reads.
    * @return The Ogg/Opus note; empty if wav is not a WAV this side reads.
    */
   [[nodiscard]] virtual QByteArray fromLegacyWav( const QByteArray& wav, QByteArray* waveform, qint64* duration_ms ) const = 0;

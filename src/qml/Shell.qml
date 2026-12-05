@@ -196,14 +196,21 @@ Item
   //
   // The chat already open there (a notification's click on it) stays as it
   // is, with whatever is over it -- an Invite half written, a group's detail.
+  // props.stagedUrls (optional): files dropped on a chat's row or a contact, put in the chat's strip once it is open --
+  // never a property of the screen, which stages them as its own drop (ConversationScreen.stageFiles()).
   function openConversation( props )
   {
+    const staged_urls = props.stagedUrls
+    const screen_props = Object.assign( {}, props )
+    delete screen_props.stagedUrls
     const chats = shell.pane( shell.chatsTabIndex )
     shell.showTab( shell.chatsTabIndex )
-    const open_chat = chats.detail.get( 0 )
-    if( open_chat && open_chat.objectName === "conversationScreen" && open_chat.chatId === props.chatId )
-      return open_chat
-    return chats.openInDetail( Qt.resolvedUrl( "screens/ConversationScreen.qml" ), props )
+    let chat = chats.detail.get( 0 )
+    if( !chat || chat.objectName !== "conversationScreen" || chat.chatId !== props.chatId )
+      chat = chats.openInDetail( Qt.resolvedUrl( "screens/ConversationScreen.qml" ), screen_props )
+    if( chat && staged_urls && staged_urls.length > 0 )
+      chat.stageFiles( staged_urls )
+    return chat
   }
 
   // A tab chosen from outside the tabs (a menu bar command, AppActionRouter.qml
@@ -348,9 +355,27 @@ Item
   // The console banner is over every screen, the Console page's too: there, nothing to do.
   function showConsoleSettings() { shell.showSettingsPage( "screens/ConsoleSettingsScreen.qml", "consoleSettingsScreen", "", "" ) }
   function showNetworkSettings() { shell.showSettingsPage( "screens/SettingsNetworkScreen.qml", "settingsNetwork", "", "" ) }
+  // The firewall's banner: Settings > Network, its firewall card in view.
+  function showFirewallSettings()
+  {
+    shell.showNetworkSettings()
+    const page = shell.settingsTop()
+    if( page && page.objectName === "settingsNetwork" )
+      page.showFirewall()
+  }
   // The wrong-clock page over whatever is on screen in the current tab --
   // pushed, so Back finds the chat or page under it -- and once, however
   // often the banner is tapped.
+  /** The review of the colleagues who moved to the new BeeBEEP, from its top bar; already on top, kept. */
+  function showFirstKeyReview()
+  {
+    const pane = shell.currentPane()
+    const stack = pane.split ? pane.detail : pane.master
+    if( stack.currentItem && stack.currentItem.objectName === "firstKeyReviewScreen" )
+      return stack.currentItem
+    const source = Qt.resolvedUrl( "screens/FirstKeyReviewScreen.qml" )
+    return pane.split ? pane.pushInDetail( source, {} ) : pane.master.push( source, {} )
+  }
   function showClock()
   {
     const pane = shell.currentPane()
@@ -417,7 +442,10 @@ Item
     "settings/privacy/beep-distance": [ "screens/SettingsPrivacyScreen.qml", "settingsPrivacy", "screens/BeepDistanceScreen.qml", "beepDistanceScreen" ],
     "settings/privacy/earlier-beeps": [ "screens/SettingsPrivacyScreen.qml", "settingsPrivacy", "screens/EarlierBeepsScreen.qml", "earlierBeepsScreen" ],
     "settings/privacy/blocked-businesses": [ "screens/SettingsPrivacyScreen.qml", "settingsPrivacy", "screens/BlockedBusinessesScreen.qml", "blockedBusinessesScreen" ],
+    "settings/privacy/status-share": [ "screens/SettingsPrivacyScreen.qml", "settingsPrivacy", "screens/StatusShareScreen.qml", "" ],
+    "settings/privacy/away-after": [ "screens/SettingsPrivacyScreen.qml", "settingsPrivacy", "screens/AwayAfterScreen.qml", "" ],
     "settings/notifications": [ "screens/SettingsNotificationsScreen.qml", "settingsNotifications", "", "" ],
+    "settings/notifications/sound": [ "screens/SettingsNotificationsScreen.qml", "settingsNotifications", "screens/BeepSoundScreen.qml", "" ],
     "settings/audio": [ "screens/SettingsAudioScreen.qml", "settingsAudio", "", "" ],
     "settings/appearance": [ "screens/SettingsAppearanceScreen.qml", "settingsAppearance", "", "" ],
     "settings/appearance/theme": [ "screens/SettingsAppearanceScreen.qml", "settingsAppearance", "screens/ThemeModeScreen.qml", "" ],
@@ -426,6 +454,7 @@ Item
     "settings/emoji-stickers": [ "screens/EmojiStickersScreen.qml", "emojiStickersScreen", "", "" ],
     "settings/general": [ "screens/SettingsGeneralScreen.qml", "settingsGeneral", "", "" ],
     "settings/general/shortcuts": [ "screens/SettingsGeneralScreen.qml", "settingsGeneral", "screens/ShortcutsScreen.qml", "" ],
+    "settings/general/close-action": [ "screens/SettingsGeneralScreen.qml", "settingsGeneral", "screens/CloseActionScreen.qml", "" ],
     "settings/network": [ "screens/SettingsNetworkScreen.qml", "settingsNetwork", "", "" ],
     "settings/network/relay": [ "screens/SettingsNetworkScreen.qml", "settingsNetwork", "screens/RelayModeScreen.qml", "" ],
     "settings/network/effort": [ "screens/SettingsNetworkScreen.qml", "settingsNetwork", "screens/EffortLevelScreen.qml", "" ],
@@ -1377,6 +1406,8 @@ Item
         readonly property bool wanted: appController.identityInUsePlace.length > 0
         visible: topBars.shownBars.includes( objectName )
         moreStates: shell.moreStatesBeside( objectName )
+        closable: true
+        onClosed: topBars.close( objectName )
         critical: true
         topInset: identity_in_use_banner.SafeArea.margins.top
         contentMaximumWidth: shell.readableWidth
@@ -1439,6 +1470,8 @@ Item
         readonly property bool wanted: appController.networkStartProblem.length > 0
         visible: topBars.shownBars.includes( objectName )
         moreStates: shell.moreStatesBeside( objectName )
+        closable: true
+        onClosed: topBars.close( objectName )
         danger: true
         iconName: "alert"
         text: appController.networkStartProblem === "discoveryPortBusy"
@@ -1475,6 +1508,8 @@ Item
         readonly property bool wanted: !appController.isOnline
         visible: topBars.shownBars.includes( objectName )
         moreStates: shell.moreStatesBeside( objectName )
+        closable: true
+        onClosed: topBars.close( objectName )
         danger: true
         text: qsTr( "Offline: no usable network connection" )
       }
@@ -1495,6 +1530,8 @@ Item
         readonly property bool wanted: appController.dataFolderUnwritable
         visible: topBars.shownBars.includes( objectName )
         moreStates: shell.moreStatesBeside( objectName )
+        closable: true
+        onClosed: topBars.close( objectName )
         danger: true
         iconName: "alert"
         text: qsTr( "Cannot write to the data folder: your data may not be saved" )
@@ -1517,6 +1554,8 @@ Item
         readonly property bool wanted: appController.settingsFileUnwritable
         visible: topBars.shownBars.includes( objectName )
         moreStates: shell.moreStatesBeside( objectName )
+        closable: true
+        onClosed: topBars.close( objectName )
         danger: true
         iconName: "alert"
         //: A banner on top: the settings file (%1, as the system writes it) cannot be written, so changed settings are lost at the next start.
@@ -1539,6 +1578,8 @@ Item
         readonly property bool wanted: appController.databasePasswordUnsaved
         visible: topBars.shownBars.includes( objectName )
         moreStates: shell.moreStatesBeside( objectName )
+        closable: true
+        onClosed: topBars.close( objectName )
         danger: true
         iconName: "alert"
         //: The 'database password' is the key BeeBEEP keeps in the keyring, not a password the person typed.
@@ -1562,6 +1603,8 @@ Item
         readonly property bool wanted: appController.databasePasswordUnreadable
         visible: topBars.shownBars.includes( objectName )
         moreStates: shell.moreStatesBeside( objectName )
+        closable: true
+        onClosed: topBars.close( objectName )
         danger: true
         iconName: "alert"
         //: The 'database password' is the key BeeBEEP keeps in the keyring, not a password the person typed.
@@ -1583,8 +1626,13 @@ Item
         readonly property bool wanted: appController.lowDiskSpace
         visible: topBars.shownBars.includes( objectName )
         moreStates: shell.moreStatesBeside( objectName )
+        closable: true
+        onClosed: topBars.close( objectName )
         iconName: "alert"
-        text: qsTr( "Low disk space: new messages are kept in memory until space is freed" )
+        // Past the hold's bound for the user's own messages, it says what is lost: never silently.
+        text: appController.lowDiskOwnMessagesLost
+              ? qsTr( "Low disk space: some of your messages could not be kept. Free some space now." )
+              : qsTr( "Low disk space: new messages are kept in memory until space is freed" )
       }
 
       TopBarWish
@@ -1606,6 +1654,8 @@ Item
         readonly property bool wanted: appController.cacheUnavailable
         visible: topBars.shownBars.includes( objectName )
         moreStates: shell.moreStatesBeside( objectName )
+        closable: true
+        onClosed: topBars.close( objectName )
         topInset: cache_unavailable_banner.SafeArea.margins.top
         contentMaximumWidth: shell.readableWidth
         Accessible.role: Accessible.AlertMessage
@@ -1634,6 +1684,8 @@ Item
         readonly property bool wanted: appController.localNetworkBarShown
         visible: topBars.shownBars.includes( objectName )
         moreStates: shell.moreStatesBeside( objectName )
+        closable: true
+        onClosed: topBars.close( objectName )
         warning: true
         topInset: local_network_banner.SafeArea.margins.top
         contentMaximumWidth: shell.readableWidth
@@ -1671,6 +1723,8 @@ Item
         readonly property bool wanted: appController.connectionProblems
         visible: topBars.shownBars.includes( objectName )
         moreStates: shell.moreStatesBeside( objectName )
+        closable: true
+        onClosed: topBars.close( objectName )
         iconName: "alert"
         text: qsTr( "Connection problems: nobody on this network is answering; messages wait to be sent" )
         clickable: true
@@ -1685,70 +1739,46 @@ Item
 
       // What Windows' firewall does to BeeBEEP, read from Windows itself
       // (SmartFirewallJudge): a certain block, another security program, or
-      // an administrator's policy. **It stays while the verdict lasts, the
-      // list full or not**: with peers listed this side may still be
-      // unreachable to everybody else, who hear it and cannot connect. Its
-      // one action opens the system's window; a policy has none. **Not
-      // over the first-contact panel**, which says the same with its own
-      // timing (the Users tab, its list empty): said once on a screen.
-      NoticeBar
+      // an administrator's policy. One line, as the other states: it opens
+      // Settings > Network at the firewall's card, which holds the whole
+      // explanation and the window that fixes it -- the guidance in one
+      // place. **Its cross is FirewallNotice's, not topBars'**: closed, it
+      // stays away while the verdict lasts in this run; Settings > Network's
+      // switch hides it for that verdict across starts or brings it back,
+      // and the card says the problem meanwhile. **Not over the first-contact
+      // panel**, which says the same with its own timing (the Users tab, its
+      // list empty): said once on a screen -- the reason its cross cannot be
+      // topBars', whose wish ends with the panel's coming.
+      TopBanner
       {
         id: firewall_banner
         objectName: "firewallBanner"
-        readonly property string verdict: firstContactController.firewallVerdict
+        readonly property string verdict: typeof firewallNotice !== "undefined" ? firewallNotice.verdict : ""
         readonly property bool panelSaysIt: tab_bar.currentIndex === shell.usersTabIndex && userListModel.count === 0
-        readonly property bool wanted: ( verdict === "blocked" || verdict === "thirdParty" || verdict === "policy" ) && !panelSaysIt
+        readonly property bool wanted: typeof firewallNotice !== "undefined" && firewallNotice.due && !panelSaysIt
         visible: topBars.shownBars.includes( objectName )
         moreStates: shell.moreStatesBeside( objectName )
-        warning: true
-        topInset: firewall_banner.SafeArea.margins.top
-        contentMaximumWidth: shell.readableWidth
-        Accessible.role: Accessible.AlertMessage
-        Accessible.name: firewall_banner.title + ". " + firewall_banner.text
-        onVisibleChanged: if( visible ) firewall_banner.Accessible.announce( firewall_banner.Accessible.name, Accessible.Polite )
+        closable: true
+        onClosed: firewallNotice.close()
         iconName: "alert"
-        title:
-        {
-          switch( verdict )
-          {
-          case "blocked":
-            //: The operating system's own words: use what that system shows in this language.
-            return qsTr( "Windows Firewall is blocking %1: other devices cannot connect to this computer" ).arg( Qt.application.name )
-          case "thirdParty":
-            return qsTr( "Another security program may be keeping other devices from connecting to %1" ).arg( Qt.application.name )
-          case "policy":
-            return qsTr( "This computer's firewall is set by its administrator: other devices may not be able to connect to %1" ).arg( Qt.application.name )
-          }
-          return ""
-        }
         text:
         {
           switch( verdict )
           {
           case "blocked":
-            //: The operating system's own words: use what that system shows in this language.
-            return qsTr( "In Allowed apps, choose Change settings and allow %1. Windows asks for an administrator to change it." ).arg( firstContactController.firewallRowName )
+            //: One line on top of the window; a tap opens Settings > Network, which explains. Windows Firewall is the operating system's own name: use what that system shows in this language.
+            return qsTr( "Windows Firewall blocks incoming connections" )
           case "thirdParty":
-            return qsTr( "Allow %1 in that program." ).arg( Qt.application.name )
+            //: One line on top of the window; a tap opens Settings > Network, which explains.
+            return qsTr( "Another security program may be keeping other devices from connecting" )
           case "policy":
-            return qsTr( "Ask whoever manages this computer." )
+            //: One line on top of the window; a tap opens Settings > Network, which explains.
+            return qsTr( "The administrator's firewall may be keeping other devices from connecting" )
           }
           return ""
         }
-
-        ActionButton
-        {
-          objectName: "firewallBannerAction"
-          visible: firewall_banner.verdict === "blocked" || firewall_banner.verdict === "thirdParty"
-          kind: "filled"
-          iconName: "settings"
-          //: The operating system's own words: use what that system shows in this language.
-          text: firewall_banner.verdict === "blocked"
-            ? qsTr( "Open Allowed apps" )
-            //: The operating system's own words: use what that system shows in this language.
-            : qsTr( "Open Windows Security" )
-          onClicked: firstContactController.openFirewallSettings()
-        }
+        clickable: true
+        onActivated: shell.showFirewallSettings()
       }
 
       TopBarWish
@@ -1771,6 +1801,8 @@ Item
         readonly property bool wanted: appController.bluetoothBarShown
         visible: topBars.shownBars.includes( objectName )
         moreStates: shell.moreStatesBeside( objectName )
+        closable: true
+        onClosed: topBars.close( objectName )
         warning: true
         topInset: bluetooth_banner.SafeArea.margins.top
         contentMaximumWidth: shell.readableWidth
@@ -1825,6 +1857,34 @@ Item
 
       TopBarWish
       {
+        bar: "firstKeysBanner"
+        wanted: first_keys_banner.wanted
+      }
+
+      // 5.x colleagues who moved to the new BeeBEEP, their first key waiting
+      // for the person: what is written to them waits too. Every tab, while
+      // one waits -- the person may never open that chat. It opens the review.
+      TopBanner
+      {
+        id: first_keys_banner
+        objectName: "firstKeysBanner"
+        readonly property bool wanted: firstKeyReviewController.count > 0
+        visible: topBars.shownBars.includes( objectName )
+        moreStates: shell.moreStatesBeside( objectName )
+        closable: true
+        onClosed: topBars.close( objectName )
+        iconName: "shield"
+        text: firstKeyReviewController.count === 1
+          //: %1 is a colleague's name: they moved from BeeBEEP 5.x to the new BeeBEEP.
+          ? qsTr( "%1 moved to the new BeeBEEP: confirm it is really %1" ).arg( firstKeyReviewController.firstName )
+          //: %n is how many colleagues moved from BeeBEEP 5.x to the new BeeBEEP.
+          : qsTr( "%n colleague(s) moved to the new BeeBEEP: confirm each one", "", firstKeyReviewController.count )
+        clickable: true
+        onActivated: shell.showFirstKeyReview()
+      }
+
+      TopBarWish
+      {
         bar: "clockBanner"
         wanted: clock_banner.wanted
       }
@@ -1841,6 +1901,8 @@ Item
         readonly property bool wanted: appController.clockLooksWrong
         visible: topBars.shownBars.includes( objectName )
         moreStates: shell.moreStatesBeside( objectName )
+        closable: true
+        onClosed: topBars.close( objectName )
         iconName: "clock"
         text: qsTr( "Your device's clock looks wrong" )
         detail: qsTr( "It says %1" ).arg( appController.clockSystemDateText )
@@ -1867,6 +1929,8 @@ Item
         readonly property bool wanted: consoleController.bannerText.length > 0 && !consoleGuiController.consoleBannerHidden
         visible: topBars.shownBars.includes( objectName )
         moreStates: shell.moreStatesBeside( objectName )
+        closable: true
+        onClosed: topBars.close( objectName )
         text: consoleController.bannerText
         clickable: true
         onActivated: shell.showConsoleSettings()

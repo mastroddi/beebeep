@@ -122,6 +122,12 @@ command -v xcodebuild > /dev/null || die "xcodebuild is needed (Xcode)"
 
 # The build number BeeBEEP shows at start, found as GenerateVersionInfo.cmake
 # finds it: the stamp first, else the commit count of the git tracking the tree.
+# The dirty check's pathspec, shared with GenerateVersionInfo.cmake (a generated .qm is left out: the file says why).
+DIRTY_PATHSPEC=()
+while IFS= read -r spec_line || [ -n "$spec_line" ]; do
+  spec_line="${spec_line%$'\r'}"
+  case "$spec_line" in ''|'#'*) ;; *) DIRTY_PATHSPEC+=( "$spec_line" ) ;; esac
+done < "$REPO_DIR/cmake/DirtyCheckPathspec.txt"
 BUILD_NUMBER=""
 DIRTY=0
 if [ -f "$REPO_DIR/BUILD_NUMBER.txt" ]; then
@@ -130,7 +136,7 @@ if [ -f "$REPO_DIR/BUILD_NUMBER.txt" ]; then
 fi
 if git -C "$REPO_DIR" ls-files --error-unmatch -- CMakeLists.txt > /dev/null 2>&1; then
   [ -n "$BUILD_NUMBER" ] || BUILD_NUMBER="$( git -C "$REPO_DIR" rev-list --count HEAD )"
-  [ -z "$( git -C "$REPO_DIR" status --porcelain -- . )" ] || DIRTY=1
+  [ -z "$( git -C "$REPO_DIR" status --porcelain -- "${DIRTY_PATHSPEC[@]}" )" ] || DIRTY=1
 fi
 [ -n "$BUILD_NUMBER" ] || die "no build number: neither BUILD_NUMBER.txt nor a git checkout"
 if [ -n "$RETRY" ]; then

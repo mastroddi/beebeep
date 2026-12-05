@@ -26,6 +26,7 @@
 #include "ChatArchiveLink.h"
 #include "Log.h"
 #include "LogText.h"
+#include "RemoteFileName.h"
 #include "RunnableFileType.h"
 
 #include <QDesktopServices>
@@ -107,7 +108,7 @@ QString AttachmentOpener::openFile( const QString& path, const QString& sender )
     return QStringLiteral( "missing" );
   if( RunnableFileType::isRunnable( path ) )
   {
-    emit confirmationNeeded( c_kindRunnable, path, QVariantMap{ { QStringLiteral( "fileName" ), QFileInfo( path ).fileName() },
+    emit confirmationNeeded( c_kindRunnable, path, QVariantMap{ { QStringLiteral( "fileName" ), RemoteFileName::shownName( QFileInfo( path ).fileName() ) },
                                                                 { QStringLiteral( "sender" ), sender } } );
     return QStringLiteral( "asked" );
   }

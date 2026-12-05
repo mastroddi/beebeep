@@ -34,29 +34,73 @@ namespace
 /** The longest extension kept whole when a name is cut: ".docx", ".tar.gz" and the like, never a whole tail. */
 constexpr int c_maxKeptSuffix = 16;
 
-[[nodiscard]] bool isForbidden( QChar ch ) noexcept
+/** @brief ZWNJ and ZWJ: format characters kept, deliberately. */
+constexpr char32_t c_zeroWidthNonJoiner = 0x200C;
+constexpr char32_t c_zeroWidthJoiner = 0x200D;
+
+[[nodiscard]] bool isNotDrawnAsItself( char32_t code ) noexcept
 {
-  const char16_t code = ch.unicode();
-  if( code < 0x20 || code == 0x7F )
+  // **Every control, line or paragraph separator and format character, by category**: what is not drawn as itself
+  // makes the name shown differ from the name saved. Qt draws nothing after U+009C, so "invoice.pdf" U+009C "x.rdp"
+  // reads "invoice.pdf"; a line separator puts the real end on a line of its own; a bidirectional control reorders,
+  // "invoice" U+202E "fdp.exe" reading "invoiceexe.pdf". **Deliberately not ZWNJ and ZWJ**: Persian and the Indic
+  // scripts spell words with them, emoji sequences join with ZWJ, and zero-width as they are they hide nothing.
+  switch( QChar::category( code ) )
+  {
+  case QChar::Other_Control:
+  case QChar::Separator_Line:
+  case QChar::Separator_Paragraph:
     return true;
-  // Bidirectional controls reorder what is shown: "invoice" U+202E "fdp.exe" reads as "invoiceexe.pdf".
-  if( code == 0x061C || code == 0x200E || code == 0x200F || ( code >= 0x202A && code <= 0x202E ) || ( code >= 0x2066 && code <= 0x2069 ) )
+  case QChar::Other_Format:
+    return code != c_zeroWidthNonJoiner && code != c_zeroWidthJoiner;
+  default:
+    return false;
+  }
+}
+
+/** @brief What a saved name may not hold: what is not drawn as itself, and what a file system reads as a path, a drive, a stream or a wildcard. */
+[[nodiscard]] bool isForbidden( char32_t code ) noexcept
+{
+  if( isNotDrawnAsItself( code ) )
     return true;
   switch( code )
   {
-  case u':':
-  case u'*':
-  case u'?':
-  case u'"':
-  case u'<':
-  case u'>':
-  case u'|':
-  case u'/':
-  case u'\\':
+  case U':':
+  case U'*':
+  case U'?':
+  case U'"':
+  case U'<':
+  case U'>':
+  case U'|':
+  case U'/':
+  case U'\\':
     return true;
   default:
     return false;
   }
+}
+
+/** @brief text with every code point is_replaced says, a surrogate pair whole, made one '_'. */
+[[nodiscard]] QString replaceEach( const QString& text, bool ( *is_replaced )( char32_t ) noexcept )
+{
+  QString clean;
+  clean.reserve( text.size() );
+  for( qsizetype i = 0; i < text.size(); ++i )
+  {
+    char32_t code = text.at( i ).unicode();
+    qsizetype units = 1;
+    if( QChar::isHighSurrogate( code ) && i + 1 < text.size() && text.at( i + 1 ).isLowSurrogate() )
+    {
+      code = QChar::surrogateToUcs4( text.at( i ), text.at( i + 1 ) );
+      units = 2;
+    }
+    if( is_replaced( code ) )
+      clean.append( QLatin1Char( '_' ) );
+    else
+      clean.append( text.mid( i, units ) );
+    i += units - 1;
+  }
+  return clean;
 }
 
 /** @brief text's length in UTF-8, without making the bytes. */
@@ -105,13 +149,7 @@ QString sanitized( const QString& remote_file_name )
 {
   // The last component, on either separator: "a/b\c" is "c" on every platform.
   const qsizetype last_separator = std::max( remote_file_name.lastIndexOf( QLatin1Char( '/' ) ), remote_file_name.lastIndexOf( QLatin1Char( '\\' ) ) );
-  QString name = remote_file_name.mid( last_separator + 1 );
-
-  for( QChar& ch : name )
-  {
-    if( isForbidden( ch ) )
-      ch = QLatin1Char( '_' );
-  }
+  QString name = replaceEach( remote_file_name.mid( last_separator + 1 ), &isForbidden );
   while( name.endsWith( QLatin1Char( '.' ) ) || name.endsWith( QLatin1Char( ' ' ) ) )
     name.chop( 1 );
   // Only dots are gone by now ("." and ".." with them): nothing is left.
@@ -134,6 +172,11 @@ QString sanitized( const QString& remote_file_name )
   if( isReservedWindowsDeviceName( name.section( QLatin1Char( '.' ), 0, 0 ).trimmed() ) )
     name.prepend( QLatin1Char( '_' ) );
   return name;
+}
+
+QString shownName( const QString& file_name )
+{
+  return replaceEach( file_name, &isNotDrawnAsItself );
 }
 
 } // namespace RemoteFileName

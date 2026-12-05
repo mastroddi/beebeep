@@ -116,6 +116,14 @@ struct KeepaliveConfig
   int circlesHoldBytesPerPeer{ 1024 * 1024 };      /**< Bytes one held peer may send before declaring its circles; past it, its links close. */
   int circlesHoldBytesTotal{ 16 * 1024 * 1024 };   /**< Bytes every held peer together may wait with; past it, the largest holder is closed until the new message fits. */
 
+  // A peer's preferences applied (Core, SmartNewestPace): a leading-and-trailing pace per peer.
+  int preferencesPaceCount{ 4 };            /**< A peer's preferences applied at once within one window; past them, the newest waits for the window's end. */
+  int preferencesPaceWindowMsecs{ 60000 };  /**< ...the window, from the first one applied. */
+
+  // A peer's presence status applied (Core, SmartNewestPace): the same pace, its own numbers.
+  int presencePaceCount{ 4 };               /**< A peer's presence statuses applied at once within one window; past them, the newest waits for the window's end. */
+  int presencePaceWindowMsecs{ 60000 };     /**< ...the window, from the first one applied. */
+
   // A deliberate close after our Bye, handed to the connections and to NetworkManager through their configs.
   int closeLingerMsecs{ 2000 };     /**< After our Bye the write side is shut down and the peer's bytes read and thrown away until its end comes, at most this long; then the socket closes. 0: closed at once, the Bye at risk where unread bytes reset the link. */
   int closeLingerMaxPerHost{ 4 };   /**< Sockets lingering so toward one host, at most; one more is closed at once. */

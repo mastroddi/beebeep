@@ -41,6 +41,8 @@
 
 #include <algorithm>
 #include <utility>
+#include <functional>
+#include <numeric>
 
 namespace
 {
@@ -1298,6 +1300,12 @@ bool DatabaseMain::loadOrCreateEncryptionSalt( QByteArray& out_salt )
   return false;
 }
 
+void DatabaseMain::setLowDiskHoldBounds( int own_max, int per_sender )
+{
+  m_lowDiskHoldOwnMax = std::max( 1, own_max );
+  m_lowDiskHoldPerSender = std::max( 1, per_sender );
+}
+
 bool DatabaseMain::updateDegradedTierAndCheck()
 {
   const qint64 available = availableBytesForOwnPath();
@@ -1323,18 +1331,76 @@ void DatabaseMain::enqueuePendingChatMessage( const ChatMessage& message )
   if( m_pendingChatMessages.contains( uuid ) )
     return;
 
+  // **The user's own are never pushed out by anyone else's** (they have no other copy; an incoming message evicted
+  // has no receipt, and its sender sends it again). Each bound evicts within its own kind: the user's own past their
+  // bound, a sender's past its share, the incoming past the total -- the oldest of the largest holder.
+  // What has no other copy: the user's own, and a row this device wrote for itself (a missed attempt, a room's
+  // preview) -- nobody sends those again.
+  const auto hasNoOtherCopy = []( const ChatMessage& held ) { return held.senderId() == ID_LOCAL_USER || held.isWrittenHere(); };
+  const bool is_own = hasNoOtherCopy( message );
+  const auto evict = [ this ]( const QUuid& gone, bool own )
   {
-    if( m_pendingChatMessageOrder.size() >= c_maxPendingChatMessages )
+    m_pendingChatMessages.remove( gone );
+    m_pendingChatMessageOrder.removeOne( gone );
+    m_lastEvictedFromHold.append( gone );
+    if( own )
+      m_lastOwnEvictedFromHold = true;
+  };
+  const auto oldestOf = [ this ]( const std::function<bool( const ChatMessage& )>& wanted ) -> QUuid
+  {
+    for( const QUuid& held : std::as_const( m_pendingChatMessageOrder ) )
     {
-      const QUuid evicted_uuid = m_pendingChatMessageOrder.takeFirst();
-      m_pendingChatMessages.remove( evicted_uuid );
-      qCWarning( lcDatabase ) << "DatabaseMain pending chat-message queue full (" << c_maxPendingChatMessages
-                               << ") -- evicting oldest not-yet-saved message" << evicted_uuid
-                               << "to accept" << uuid;
+      if( wanted( m_pendingChatMessages.value( held ) ) )
+        return held;
     }
-
-    m_pendingChatMessageOrder.append( uuid );
+    return QUuid();
+  };
+  if( is_own )
+  {
+    const qsizetype own_held = std::ranges::count_if( m_pendingChatMessages, hasNoOtherCopy );
+    if( own_held >= m_lowDiskHoldOwnMax )
+    {
+      const QUuid gone = oldestOf( hasNoOtherCopy );
+      qCWarning( lcDatabase ) << "DatabaseMain low-disk hold: the user's own messages past" << m_lowDiskHoldOwnMax << "-- their oldest not-yet-saved one" << gone
+                               << "is lost to accept" << uuid;
+      evict( gone, true );
+    }
   }
+  else
+  {
+    const VNumber sender = message.senderId();
+    QHash<VNumber, int> held_by;
+    for( const ChatMessage& held : std::as_const( m_pendingChatMessages ) )
+    {
+      if( !hasNoOtherCopy( held ) )
+        ++held_by[ held.senderId() ];
+    }
+    if( held_by.value( sender ) >= m_lowDiskHoldPerSender )
+    {
+      evict( oldestOf( [ sender, &hasNoOtherCopy ]( const ChatMessage& held ) { return !hasNoOtherCopy( held ) && held.senderId() == sender; } ), false );
+    }
+    else
+    {
+      const int incoming_held = std::accumulate( held_by.cbegin(), held_by.cend(), 0 );
+      if( incoming_held >= c_maxPendingChatMessages )
+      {
+        // The largest holder gives way (the longest waiting among equals): never the newcomer's share.
+        VNumber largest = ID_INVALID;
+        int most = -1;
+        for( const QUuid& held : std::as_const( m_pendingChatMessageOrder ) )
+        {
+          const ChatMessage& candidate = m_pendingChatMessages[ held ];
+          if( !hasNoOtherCopy( candidate ) && held_by.value( candidate.senderId() ) > most )
+          {
+            most = held_by.value( candidate.senderId() );
+            largest = candidate.senderId();
+          }
+        }
+        evict( oldestOf( [ largest, &hasNoOtherCopy ]( const ChatMessage& held ) { return !hasNoOtherCopy( held ) && held.senderId() == largest; } ), false );
+      }
+    }
+  }
+  m_pendingChatMessageOrder.append( uuid );
 
   m_pendingChatMessages.insert( uuid, message );
 }
@@ -1967,7 +2033,10 @@ ChatMessageSaveOutcome DatabaseMain::saveChatMessage( const ChatMessage& message
   if( updateDegradedTierAndCheck() )
   {
     enqueuePendingChatMessage( message );
-    return ChatMessageSaveOutcome{ ID_INVALID, true };
+    ChatMessageSaveOutcome deferred{ ID_INVALID, true };
+    deferred.evictedFromHold = std::exchange( m_lastEvictedFromHold, {} );
+    deferred.ownEvictedFromHold = std::exchange( m_lastOwnEvictedFromHold, false );
+    return deferred;
   }
 
   // A copy held since the disk was full is the freshest one (every change
@@ -4194,6 +4263,10 @@ bool DatabaseMain::saveFileTransfer( const FileTransferRecord& record )
   names[ "sourcePath" ] = record.sourcePath;
   if( record.sourceModifiedMsecs != 0 )
     names[ "sourceModifiedMsecs" ] = QString::number( record.sourceModifiedMsecs ); // as text: a JSON double holds no exact 64-bit number
+  if( record.savedModifiedMsecs != 0 )
+    names[ "savedModifiedMsecs" ] = QString::number( record.savedModifiedMsecs );
+  if( !record.savedFileId.isEmpty() )
+    names[ "savedFileId" ] = record.savedFileId;
   const QByteArray payload = encryptPayload( QJsonDocument( names ).toJson( QJsonDocument::Compact ),
                                              fileTransferSealContext( record.messageId, record.peerUuid, static_cast<int>( record.direction ) ) );
   if( payload.isEmpty() )
@@ -4351,6 +4424,9 @@ FileTransferRecord fileTransferRecordFromQuery( const QSqlQuery& query, const Da
     record.fileName = names.object().value( "fileName" ).toString();
     record.sourcePath = names.object().value( "sourcePath" ).toString();
     record.sourceModifiedMsecs = names.object().value( "sourceModifiedMsecs" ).toString().toLongLong();
+    // Missing on a row from before they were kept: 0 and empty, not judged (SavedFileIdentity).
+    record.savedModifiedMsecs = names.object().value( "savedModifiedMsecs" ).toString().toLongLong();
+    record.savedFileId = names.object().value( "savedFileId" ).toString();
   }
   else
   {
@@ -4723,7 +4799,7 @@ QByteArray DatabaseMain::settledCreatedCopyHash( const QUuid& message_id, const 
   return content_hash;
 }
 
-FileTransferRecord DatabaseMain::findCompletedFileTransferByContentHash( const QByteArray& content_hash )
+FileTransferRecord DatabaseMain::findCompletedFileTransferByContentHash( const QByteArray& content_hash, const QUuid& sender_uuid )
 {
   QSqlDatabase db = m_connection.database();
   if( !db.isOpen() )
@@ -4735,9 +4811,12 @@ FileTransferRecord DatabaseMain::findCompletedFileTransferByContentHash( const Q
   QSqlQuery query( db );
   query.prepare(
     "SELECT message_uuid, peer_uuid, direction, payload, content_hash, file_size, bytes_checkpoint, state, updated_at, vault_kind, offered_active_day, reject_reason, held_by "
-    "FROM file_transfers WHERE content_hash = :content_hash AND state = :completed AND direction = :receive ORDER BY updated_at DESC LIMIT 1;"
+    "FROM file_transfers WHERE content_hash = :content_hash AND state = :completed AND direction = :receive "
+    "AND ( :any_sender = 1 OR peer_uuid = :peer_uuid ) ORDER BY updated_at DESC LIMIT 1;"
   );
   query.bindValue( ":content_hash", content_hash );
+  query.bindValue( ":any_sender", sender_uuid.isNull() ? 1 : 0 );
+  query.bindValue( ":peer_uuid", sender_uuid.toString( QUuid::WithoutBraces ) );
   query.bindValue( ":completed", static_cast<int>( FileTransferState::Completed ) );
   query.bindValue( ":receive", static_cast<int>( FileTransferRecord::Direction::Receive ) );
 

@@ -147,6 +147,13 @@ void Connection::onMessageReceived( const Message& message )
 
 void Connection::deliverMessage( const Message& message )
 {
+  if( !m_messageGate.admits( message ) )
+  {
+    if( m_messageGate.dropped() == 1 )
+      qCDebug( lcNetwork ) << qPrintable( objectName() ) << "dropping a second preferences exchange on the link from" << qPrintable( networkAddress().toString() )
+                           << "-- one per link; later ones counted, not logged";
+    return;
+  }
   if( message.type() != Message::Type::LinkRetire && message.type() != Message::Type::LinkRetireAck )
   {
     emit newMessage( m_userId, message );

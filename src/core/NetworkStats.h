@@ -369,11 +369,29 @@ public:
   /** @brief A gossip report (an entry, a card a third peer handed over) of another key than a pin, discarded: gossip gives a first key, never another one. */
   void notePinKeptAgainstGossip() noexcept;
 
+  /** @brief Link limits: a link refused past this node's total of identified links. */
+  void noteLinkRefusedOverTotal() noexcept;
+
+  /** @brief Link limits: a link refused past its user's ceiling of links not proving the pinned key. */
+  void noteLinkRefusedOverOtherKeyCeiling() noexcept;
+
+  /** @brief Link limits: a link refused because its host brought more new identities than its pace. */
+  void noteNewIdentityRefused() noexcept;
+
   /** @brief A send to a person whose every live link proves another key than the pin, withheld. */
   void noteSendWithheldFromAnotherKey() noexcept;
 
   /** @brief A 5.x dial withheld: a network password set, the address learned from a 5.x datagram, a Bonjour record or a silent native dial. */
   void noteLegacyDialWithheld() noexcept;
+
+  /** @brief The old `BEE-BEEP` sent again at its period (a start's or a search's not counted). */
+  void noteLegacyBeepRepeated() noexcept;
+
+  /** @brief One `BEE-BEEP` sent by unicast: to a host to contact, or in a search's runs. */
+  void noteLegacyBeepUnicastSent() noexcept;
+
+  /** @brief A 5.x dialed us under another network password and was refused. */
+  void noteLegacyInboundRefusedForPassword() noexcept;
 
   /** @brief Identity cards: a request sent to the peer whose gossip named people known here only by gossip. */
   void noteIdentityCardRequestSent() noexcept;
@@ -467,6 +485,8 @@ public:
   void noteUnicastAnnounceAnswered() noexcept;
   /** @brief A renewal of a pair our dials never reached was answered by unicast (SmartUnreachedAnswer). */
   void noteUnreachedAnswerSent() noexcept;
+  /** @brief An Announce or a Bye not written on an interface, or to a unicast destination, not Private for discovery (DiscoverySilence). */
+  void noteAnnounceWithheldNotPrivate() noexcept;
 
   /** @brief First contact: a saved address not dialed at a start, its peer linked or heard during the wait. */
   void noteKnownAddressDialSkipped() noexcept;
@@ -501,23 +521,11 @@ public:
   /** @brief Lease: of those, the ones of a BeeBEEP under another network password -- a seal that does not open, or the form our key does not take (DiscoveryDatagramRefusal), on any network. */
   void noteDiscoveryDatagramOfOtherPassword() noexcept;
 
-  /** @brief Lease: Announces Core discarded because a carried key was not the pinned one. */
-  void noteAnnounceKeyMismatch() noexcept;
-
-  /** @brief Lease: Byes Core ignored because the key they verified under was not the pinned one. */
-  void noteByeIgnoredOtherKey() noexcept;
-
   /** @brief Circles: Announces Core heard from an installation out of sight -- no claim taken, the pair's own claim ended. */
   void noteAnnounceOutOfSight() noexcept;
 
   /** @brief Circles: a dial not made because its peer is out of sight by what it last declared -- an Announce's, a saved address's, a gossip entry's, a queue's. */
   void noteDialWithheldOutOfSight() noexcept;
-
-  /** @brief An Announce of our own uuid from elsewhere than our own loopback -- a copy of this installation -- dialed once at that address. */
-  void noteCopyHeardDialed() noexcept;
-
-  /** @brief An Announce of our own uuid from yet another address, past copyHeardDialsMax: counted, never dialed. */
-  void noteCopyHeardOverCap() noexcept;
 
   /** @brief Circles: Core closed every link to a peer out of sight (a Bye OutOfSight) -- once per peer, however many links it had. */
   void notePeerClosedOutOfSight() noexcept;
@@ -765,8 +773,14 @@ private:
   std::atomic<quint64> m_identityCardsDiscarded{ 0 };
   std::atomic<quint64> m_identityCardsRejected{ 0 };
   std::atomic<quint64> m_pinsKeptAgainstGossip{ 0 };
+  std::atomic<quint64> m_linksRefusedOverTotal{ 0 };
+  std::atomic<quint64> m_linksRefusedOverOtherKeyCeiling{ 0 };
+  std::atomic<quint64> m_newIdentitiesRefused{ 0 };
   std::atomic<quint64> m_sendsWithheldFromAnotherKey{ 0 };
   std::atomic<quint64> m_legacyDialsWithheld{ 0 };
+  std::atomic<quint64> m_legacyBeepsRepeated{ 0 };
+  std::atomic<quint64> m_legacyBeepUnicastsSent{ 0 };
+  std::atomic<quint64> m_legacyInboundRefusedForPassword{ 0 };
   std::atomic<quint64> m_identityCardRequestsSent{ 0 };
   std::atomic<quint64> m_identityCardsSent{ 0 };
   std::atomic<quint64> m_identityCardsReceived{ 0 };
@@ -799,6 +813,7 @@ private:
   std::array<std::atomic<quint64>, static_cast<size_t>( SmartUnicastAnnounce::Kind::NumKinds )> m_unicastAnnouncesSent{};
   std::atomic<quint64> m_unicastAnnouncesAnswered{ 0 };
   std::atomic<quint64> m_unreachedAnswersSent{ 0 };
+  std::atomic<quint64> m_announcesWithheldNotPrivate{ 0 };
   std::atomic<quint64> m_knownAddressDialsSkipped{ 0 };
   std::atomic<quint64> m_notListedDatagramsDropped{ 0 };
   std::atomic<quint64> m_notListedLinksRefused{ 0 };
@@ -810,12 +825,8 @@ private:
   std::atomic<quint64> m_byesHeard{ 0 };
   std::atomic<quint64> m_discoveryDatagramsDropped{ 0 };
   std::atomic<quint64> m_discoveryDatagramsOtherPassword{ 0 };
-  std::atomic<quint64> m_announcesKeyMismatch{ 0 };
-  std::atomic<quint64> m_byesIgnoredOtherKey{ 0 };
   std::atomic<quint64> m_announcesOutOfSight{ 0 };
   std::atomic<quint64> m_dialsWithheldOutOfSight{ 0 };
-  std::atomic<quint64> m_copiesHeardDialed{ 0 };
-  std::atomic<quint64> m_copiesHeardOverCap{ 0 };
   std::atomic<quint64> m_peersClosedOutOfSight{ 0 };
   std::atomic<quint64> m_peersClosedSightNotDeclared{ 0 };
   std::atomic<quint64> m_circlesHoldOverflows{ 0 };

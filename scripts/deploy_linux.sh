@@ -58,11 +58,16 @@
 #   scripts/deploy_linux.sh --qt ~/Qt/6.12.1/gcc_64 [--build-dir DIR]
 #                           [--out DIR] [--skip-build] [--only tar|deb|appimage]
 #                           [--unsigned-plugins] [--maintainer "Name <email>"]
+#                           [--allow-dirty]
 #
 # --unsigned-plugins: CI's build proof only, NEVER for distribution -- the
 # packages are built and checked but their plugins are left unsigned, and
 # every normal installation refuses an unsigned plugin (no calls, no screen
 # sharing). They go into <out>/unsigned-plugins-NOT-FOR-DISTRIBUTION/.
+# --allow-dirty: a local trial from uncommitted changes, NEVER for
+# distribution. Without it a tree with uncommitted changes is refused: the
+# binary would hold code its commit does not (its start line and --version
+# say "+dirty").
 #
 # Defaults: build/deploy-linux-release (the Release configure, its own
 # directory), build/deploy-linux-packages (the packages). The AppImage
@@ -93,6 +98,7 @@ OUT_DIR="$REPO_DIR/build/deploy-linux-packages"
 SKIP_BUILD=0
 ONLY=""
 UNSIGNED_PLUGINS=0
+ALLOW_DIRTY=0
 SIGNING_KEY="${BEEBEEP_PLUGIN_SIGNING_KEY:-$HOME/.config/beebeep/plugin-signing-key.pem}"
 SIGN_PLUGIN="$REPO_DIR/sdk/sign_plugin.sh"
 
@@ -115,7 +121,8 @@ while [ $# -gt 0 ]; do
     --only) ONLY="$2"; shift 2 ;;
     --maintainer) MAINTAINER="$2"; shift 2 ;;
     --unsigned-plugins) UNSIGNED_PLUGINS=1; shift ;;
-    -h|--help) sed -n '26,76p' "$0"; exit 0 ;;
+    --allow-dirty) ALLOW_DIRTY=1; shift ;;
+    -h|--help) sed -n '26,81p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -131,6 +138,19 @@ wanted() { [ -z "$ONLY" ] || [ "$ONLY" = "$1" ]; }
 [ "$(uname -m)" = "x86_64" ] || die "x86_64 only for now"
 if [ "$SKIP_BUILD" -eq 0 ]; then
   [ -n "$QT_DIR" ] && [ -f "$QT_DIR/lib/cmake/Qt6/Qt6Config.cmake" ] || die "--qt must point at a Qt 6.12 gcc_64 folder"
+fi
+# The dirty check's pathspec, shared with GenerateVersionInfo.cmake (a generated .qm is left out: the file says why).
+DIRTY_PATHSPEC=()
+while IFS= read -r spec_line || [ -n "$spec_line" ]; do
+  spec_line="${spec_line%$'\r'}"
+  case "$spec_line" in ''|'#'*) ;; *) DIRTY_PATHSPEC+=( "$spec_line" ) ;; esac
+done < "$REPO_DIR/cmake/DirtyCheckPathspec.txt"
+# **Deliberately before anything is built**: a package names its commit, and from a tree with uncommitted changes the
+# binary holds code that commit does not. Only --allow-dirty, for a trial never distributed, goes on.
+if command -v git > /dev/null && git -C "$REPO_DIR" ls-files --error-unmatch -- CMakeLists.txt > /dev/null 2>&1 \
+   && [ -n "$( git -C "$REPO_DIR" status --porcelain -- "${DIRTY_PATHSPEC[@]}" )" ]; then
+  [ "$ALLOW_DIRTY" -eq 1 ] || die "uncommitted changes in $REPO_DIR: the package would name a commit it is not (commit first, or --allow-dirty for a trial never distributed)"
+  log "WARNING: uncommitted changes -- a local trial, never for distribution (the binary says +dirty)"
 fi
 # Before anything is built: without the key the packages could not carry their plugins.
 if [ "$UNSIGNED_PLUGINS" -eq 1 ]; then
@@ -195,6 +215,48 @@ strip_elf_files() {
     else
       rm -f "$elf.unstripped"
     fi
+  done
+}
+
+# drop_unused_needed <dir> <library>: removes the NEEDED entry for <library>
+# from every ELF file of <dir>/lib that takes no symbol from it, then fails
+# the build if one still needs it so, read again through objdump -- a
+# readelf that printed its table otherwise must never let the step pass
+# doing nothing; fails on such a file
+# elsewhere (a signed plugin, which the edit would break). **One library
+# family, one side**: Qt's libQt6Network needs libbrotlicommon without
+# calling it (it calls only libbrotlidec). Where a host library loads first
+# and pulls the host's libbrotlidec in -- Arch's libcrypto.so.3, its
+# freetype --, Qt6Network reused that one by name and loaded our older
+# libbrotlicommon beside it: "undefined symbol:
+# BrotliSharedDictionaryDestroyInstance", no start. Reached only through
+# libbrotlidec, libbrotlicommon always comes from the side its decoder came
+# from. Nothing to do where the image does not bundle <library>.
+drop_unused_needed() {
+  local dir="$1" library="$2" provided elf pass
+  if [ ! -e "$dir/lib/$library" ]; then
+    log "$library not bundled: no NEEDED entry to drop"
+    return 0
+  fi
+  provided="$( nm -D --defined-only "$dir/lib/$library" | awk 'NF { print $NF }' | sed 's/@.*//' | sort -u )"
+  for pass in drop check; do
+    while IFS= read -r elf; do
+      [ "$elf" = "$dir/lib/$library" ] && continue
+      # Each pass reads NEEDED its own way (readelf, then objdump): one tool printing it otherwise never hides it twice.
+      if [ "$pass" = drop ]; then
+        readelf -d "$elf" | awk -v lib="[$library]" '/\(NEEDED\)/ && $NF == lib { found = 1 } END { exit !found }' || continue
+      else
+        objdump -p "$elf" | awk -v lib="$library" '$1 == "NEEDED" && $2 == lib { found = 1 } END { exit !found }' || continue
+      fi
+      if nm -D --undefined-only "$elf" | awk 'NF { print $NF }' | sed 's/@.*//' | sort -u | comm -12 - <( printf '%s\n' "$provided" ) | grep -q .; then
+        continue
+      fi
+      case "$pass:$elf" in
+        "drop:$dir/lib/"*) "$PATCHELF" --remove-needed "$library" "$elf" ;;
+        check:*) die "$elf still needs $library without using it" ;;
+        *) die "$elf needs $library without using it, and is signed: unlink it before signing" ;;
+      esac
+    done < <( elf_files "$dir" )
   done
 }
 
@@ -719,6 +781,7 @@ if wanted appimage; then
 
   # The AppDir as appimagetool packs it: patchelf above left every library loadable, and nothing touched the
   # plugins since they were signed.
+  drop_unused_needed "$APP_LIB_ROOT" libbrotlicommon.so.1
   check_load_alignment "$APPDIR"
   check_plugins "$APP_LIB_ROOT"
   ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$TOOLS_DIR/appimagetool-x86_64.AppImage" \

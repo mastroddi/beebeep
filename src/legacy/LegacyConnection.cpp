@@ -129,6 +129,17 @@ void LegacyConnection::onTickEvent()
 
 void LegacyConnection::onPeerHelloAccepted( const LegacyHello& peer_hello )
 {
+  // **A uuid-shaped hash is refused**: it always names a new-generation
+  // user (no 5.x client has one of its own), and a 5.x HELLO carries no key
+  // that could prove it. That user speaks the native protocol.
+  if( !LegacyDirectory::uuidFromHash( peer_hello.userHash ).isNull() )
+  {
+    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "legacy peer" << qPrintable( networkAddress().toString() )
+                           << "presents a new-generation identity in a BeeBEEP 5 HELLO, which proves nothing -- refused";
+    emit abortRequest();
+    return;
+  }
+
   m_peerUuid = peerUuidFromHello( peer_hello );
   if( m_peerUuid.isNull() )
   {
@@ -138,6 +149,8 @@ void LegacyConnection::onPeerHelloAccepted( const LegacyHello& peer_hello )
     return;
   }
 
+  if( mp_fileTransferServer )
+    mp_fileTransferServer->setPeerPreNative( m_peerUuid, isPeerPreNative() );
   mp_translator = std::make_unique<LegacyProtocolTranslator>( m_peerUuid, config().localUuid, config().localHello, m_defaultGroupUuid, m_directory, mp_fileTransferServer );
   m_handshakeCompletedTimer.start();
 

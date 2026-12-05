@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "ChatMessageListModel.h"
+#include "RemoteFileName.h"
 #include "EmojiCatalog.h"
 #include "EmojiOnlyText.h"
 #include "AttachmentThumbnailCache.h"
@@ -42,6 +43,8 @@
 #include "MiniAppIconProvider.h"
 #include "PluginInterface.h"
 #include "PluginShownName.h"
+#include "SafePictureReader.h"
+#include "SavedFileIdentity.h"
 #include "SmartWaitingLine.h"
 #include "TextRules.h"
 #include "UserListModel.h"
@@ -725,7 +728,7 @@ QVariant ChatMessageListModel::data( const QModelIndex& index, int role ) const
   case IsTemporaryRole:        return message.isTemporary();
   case MessageUuidRole:        return message.messageUuid();
   case HasAttachmentRole:      return message.hasAttachment();
-  case AttachmentFileNameRole: return message.attachment().fileName;
+  case AttachmentFileNameRole: return RemoteFileName::shownName( message.attachment().fileName );
   case AttachmentFileSizeRole: return static_cast<qlonglong>( message.attachment().fileSize );
   case AttachmentMimeTypeRole: return message.attachment().mimeType;
   case AttachmentIsVoiceMessageRole: return message.attachment().isVoiceMessage;
@@ -974,7 +977,7 @@ QVariant ChatMessageListModel::data( const QModelIndex& index, int role ) const
                         { QStringLiteral( "messageUuid" ), message.defaultChatPreview().messageUuid },
                         { QStringLiteral( "senderId" ), QVariant::fromValue( message.senderId() ) },
                         // A file's name and size, which the bubble shows beside the file's icon.
-                        { QStringLiteral( "fileName" ), message.defaultChatPreview().fileName },
+                        { QStringLiteral( "fileName" ), RemoteFileName::shownName( message.defaultChatPreview().fileName ) },
                         { QStringLiteral( "fileSize" ), static_cast<double>( message.defaultChatPreview().fileSize ) } };
   }
   case SentToEveryoneRole:     return message.isSentToEveryone();
@@ -1498,7 +1501,7 @@ QVariantMap ChatMessageListModel::messageInfo( const QUuid& message_uuid ) const
     { QStringLiteral( "senderDisplayName" ), ChatMessagePreview::senderName( CoreStatePreviewSource( m_client.state() ), message ) },
     { QStringLiteral( "senderColorHex" ), m_client.state().users().findUser( message.senderId() ).profile().color() },
     { QStringLiteral( "hasAttachment" ), message.hasAttachment() },
-    { QStringLiteral( "attachmentFileName" ), message.attachment().fileName },
+    { QStringLiteral( "attachmentFileName" ), RemoteFileName::shownName( message.attachment().fileName ) },
     { QStringLiteral( "recipients" ), recipients },
     { QStringLiteral( "recipientCount" ), recipients.size() },
     { QStringLiteral( "deliveredCount" ), deliveredCountOf( message ) },
@@ -2606,6 +2609,8 @@ ChatMessageListModel::PeerTransferState ChatMessageListModel::peerTransferStateF
   state.totalBytes = record.fileSize;
   state.localPath = record.localPath;
   state.sourcePath = record.sourcePath;
+  state.savedModifiedMsecs = record.savedModifiedMsecs;
+  state.savedFileId = record.savedFileId;
   state.vaultKind = record.vaultKind;
   state.rejectReason = record.rejectReason;
   state.heldBy = record.heldBy;
@@ -2865,7 +2870,8 @@ bool ChatMessageListModel::isPictureAttachment( const ChatMessage& message )
   if( !message.hasAttachment() || message.isDeleted() )
     return false;
   const ChatMessageAttachment& attachment = message.attachment();
-  return !attachment.isVoiceMessage && !attachment.contentHash.isEmpty() && attachment.mimeType.startsWith( QLatin1String( "image/" ) );
+  return !attachment.isVoiceMessage && !attachment.contentHash.isEmpty() && attachment.mimeType.startsWith( QLatin1String( "image/" ) )
+         && SafePictureReader::isAllowedMimeType( attachment.mimeType.toLatin1() );
 }
 
 bool ChatMessageListModel::isAlbumMedia( const ChatMessage& message )
@@ -3078,9 +3084,12 @@ QString ChatMessageListModel::attachmentOpenPath( const ChatMessage& message ) c
     return QString();
   }
 
+  // **Only while it is still the file saved**: one moved away and another
+  // put at its path would open under this message's name.
   for( const PeerTransferState& peer_state : peer_states )
   {
-    if( peer_state.state == FileTransferState::Completed && is_file( peer_state.localPath ) )
+    if( peer_state.state == FileTransferState::Completed
+        && SavedFileIdentity::isStillTheSavedFile( peer_state.localPath, message.attachment().fileSize, peer_state.savedModifiedMsecs, peer_state.savedFileId ) )
       return peer_state.localPath;
   }
   return QString();

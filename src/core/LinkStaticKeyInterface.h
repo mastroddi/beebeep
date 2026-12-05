@@ -33,8 +33,8 @@
  * @brief This installation's static X25519 key as a link's handshake uses it: the public half, and a raw Diffie-Hellman with the private half.
  *
  * **Deliberately no access to the private key**: the handshake
- * (ConnectionSocketKeyExchange::generateSessionKey()) needs two Diffie-
- * Hellmans with it and nothing else, so the private bytes stay inside the
+ * (NoiseHandshake, on TCP and Bluetooth) needs Diffie-Hellmans with it
+ * and nothing else, so the private bytes stay inside the
  * one object that already holds them (E2EIdentityKeyExchange, through
  * E2ELinkStaticKey) and are never copied into a socket or its config.
  *

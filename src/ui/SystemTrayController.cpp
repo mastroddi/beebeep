@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "SystemTrayController.h"
+#include "TrayBadgeIcon.h"
 #include "Log.h"
 #if defined( Q_OS_WIN )
 #include "SilentTrayBalloon.h"
@@ -32,19 +33,6 @@
 #include <QIcon>
 #include <QSettings>
 
-#if !defined( Q_OS_MACOS ) // a Mac has no choice to keep
-namespace
-{
-
-// Same free-standing-key pattern as Log::isPanicModeEnabled()/
-// setPanicModeEnabled() -- no dedicated Settings class exists yet for
-// this to live in instead (see this class's own header comment).
-constexpr auto c_minimizeToTraySettingsKey = "SystemTray/MinimizeToTray";
-// The close button puts the window away unless the person, or an rc, said otherwise.
-constexpr bool c_minimizeToTrayByDefault = true;
-
-} // anonymous namespace
-#endif
 
 SystemTrayController::SystemTrayController( QSettings& settings, AppAction& show_action, AppAction& quit_action, NotificationController& notifications,
                                           TrayClickTarget::Mode balloons, QObject* parent )
@@ -56,7 +44,8 @@ SystemTrayController::SystemTrayController( QSettings& settings, AppAction& show
 {
   setObjectName( QStringLiteral( "SystemTrayController" ) );
 
-  m_trayIcon.setIcon( QIcon( QStringLiteral( ":/icons/beebeep-flat.svg" ) ) ); // the flat bee
+  m_baseIcon = QIcon( QStringLiteral( ":/icons/beebeep-flat.svg" ) );
+  m_trayIcon.setIcon( m_baseIcon ); // the flat bee
   m_trayIcon.setToolTip( QStringLiteral( "BeeBEEP" ) );
 
   m_menu.addActions( m_menuActions.actions() );
@@ -92,32 +81,20 @@ bool SystemTrayController::playsItsOwnSound() const noexcept
   return m_lastBalloonSounds;
 }
 
-bool SystemTrayController::isMinimizeToTrayEnabled() const
+void SystemTrayController::setBadge( int count, bool attention )
 {
-#if defined( Q_OS_MACOS )
-  return true; // the Mac's rule: closing the window never quits, whatever an rc carries
-#else
-  return m_settings.value( QLatin1String( c_minimizeToTraySettingsKey ), c_minimizeToTrayByDefault ).toBool();
-#endif
+  const QString label = TrayBadgeIcon::label( count, attention );
+  if( label == m_badgeLabel )
+    return;
+  m_badgeLabel = label;
+  m_trayIcon.setIcon( TrayBadgeIcon::make( m_baseIcon, label ) );
+  qCDebug( lcUi ) << qPrintable( objectName() ) << "badge:" << ( label.isEmpty() ? QStringLiteral( "none" ) : label );
 }
 
 void SystemTrayController::setToolTipLine( const QString& line )
 {
   m_trayIcon.setToolTip( line.isEmpty() ? QStringLiteral( "BeeBEEP" ) : QStringLiteral( "BeeBEEP\n%1" ).arg( line ) );
   qCDebug( lcUi ) << qPrintable( objectName() ) << "tooltip:" << m_trayIcon.toolTip();
-}
-
-void SystemTrayController::setMinimizeToTrayEnabled( bool enabled )
-{
-#if defined( Q_OS_MACOS )
-  Q_UNUSED( enabled ) // no choice on a Mac: nothing to keep
-#else
-  if( isMinimizeToTrayEnabled() == enabled )
-    return;
-
-  m_settings.setValue( QLatin1String( c_minimizeToTraySettingsKey ), enabled );
-  emit minimizeToTrayEnabledChanged();
-#endif
 }
 
 void SystemTrayController::onActivated( QSystemTrayIcon::ActivationReason reason )

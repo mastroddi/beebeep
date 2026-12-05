@@ -26,6 +26,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "DateTimeFormat.js" as DateTimeFormat
+import "PresenceText.js" as PresenceText
 
 // One row in ContactsScreen.qml's ListView, bound to UserListModel's roles
 // (see src/ui/UserListModel.h), on the same row pattern as
@@ -63,6 +64,12 @@ import "DateTimeFormat.js" as DateTimeFormat
 // Discovered here (a public network, or its key changed) -- and then the
 // second line says why. Discovered, the normal state, has no mark. No word
 // after the name: beside "Last seen: ..." the name has no room left.
+//
+// A contact's presence status shows on the same mark, never a second badge:
+// red with the people glyph while Busy, red with the phone while in a call,
+// filled grey for a status a newer BeeBEEP sent -- filled, so it never reads
+// as the outlined "Contact paused" -- and its word takes "Online"'s place:
+// shape, colour and word together.
 ItemDelegate
 {
   id: contact_delegate
@@ -70,13 +77,15 @@ ItemDelegate
   // A screen reader says whom the row opens a chat with.
   Accessible.name: model.displayName
   // What the second line and the avatar's mark show, in words.
-  Accessible.description: [ model.isOnline ? contact_delegate.onlineWord : contact_delegate.relayedLine.length > 0 ? contact_delegate.relayedLine : contact_delegate.nearbyLine,
+  Accessible.description: [ model.isOnline ? ( contact_delegate.presenceWord.length > 0 ? contact_delegate.presenceWord : contact_delegate.onlineWord ) : contact_delegate.relayedLine.length > 0 ? contact_delegate.relayedLine : contact_delegate.nearbyLine,
                             !model.isContact ? "" : model.isEffectiveContact ? qsTr( "Contact" ) : qsTr( "Contact paused" ) ]
                           .filter( part => part.length > 0 ).join( ", " )
 
   // Online: how, when Bluetooth is all that carries it.
   //: A user's status when they are online and only Bluetooth connects you, no Wi-Fi or network.
   readonly property string onlineWord: model.isOverBluetooth ? qsTr( "Online via Bluetooth" ) : qsTr( "Online" )
+  // The presence status's word ("Busy", "In a call"), empty while Available or not a contact that counts.
+  readonly property string presenceWord: PresenceText.word( model.presence )
   // Reached only through a relay: its second line, empty otherwise.
   //: A user's status when only another BeeBEEP passes our messages on: %1 is the name of whoever runs that BeeBEEP.
   readonly property string relayedLine: !model.isOnline && model.relayName.length > 0 ? qsTr( "Online through %1" ).arg( model.relayName ) : ""
@@ -88,6 +97,8 @@ ItemDelegate
   signal detailsRequested()
   /** A right click or a long press at x, y in the row: its context menu. */
   signal contextMenuRequested( real x, real y )
+  /** Files dropped on the contact: its private chat opens with them in the strip. */
+  signal filesDropped( var urls )
 
   width: ListView.view ? ListView.view.width : implicitWidth
   padding: 0
@@ -208,16 +219,18 @@ ItemDelegate
         anchors.bottom: parent.bottom
         anchors.rightMargin: -2
         anchors.bottomMargin: -2
-        color: model.isEffectiveContact ? theme.accentColor : theme.surfaceColor
+        // The glyph reads at 4.5:1 or more on every fill, in both themes (PresenceText.markGlyphColor()).
+        color: !model.isEffectiveContact ? theme.surfaceColor : PresenceText.markColor( model.presence, theme )
         border.width: model.isEffectiveContact ? 2 : 1
         border.color: model.isEffectiveContact ? theme.surfaceColor : theme.textSecondaryColor
 
         Icon
         {
+          objectName: "contactMarkGlyph"
           anchors.centerIn: parent
-          name: "users"
+          name: model.isEffectiveContact ? PresenceText.markIcon( model.presence ) : "users"
           size: 11
-          color: model.isEffectiveContact ? theme.textOnAccentColor : theme.textSecondaryColor
+          color: model.isEffectiveContact ? PresenceText.markGlyphColor( model.presence, theme ) : theme.textSecondaryColor
           Accessible.ignored: true
         }
       }
@@ -296,12 +309,16 @@ ItemDelegate
         visible: model.isOnline
         text: model.isNotResponding
           ? qsTr( "Not responding" )
+          : contact_delegate.presenceWord.length > 0
+            ? contact_delegate.presenceWord
           : !model.isContact || model.isEffectiveContact
             ? contact_delegate.onlineWord
             : model.contactSuspended
               ? qsTr( "Online · contact paused: security key changed" )
               : qsTr( "Online · contact paused on this network" )
-        color: !model.isNotResponding && ( !model.isContact || model.isEffectiveContact ) ? theme.onlineTextColor : theme.textSecondaryColor
+        color: model.isNotResponding ? theme.textSecondaryColor
+             : model.presence.length > 0 ? PresenceText.wordColor( model.presence, theme )
+             : !model.isContact || model.isEffectiveContact ? theme.onlineTextColor : theme.textSecondaryColor
         font.pointSize: theme.fontSizeCaption
         wrapMode: Text.WordWrap
       }
@@ -383,12 +400,13 @@ ItemDelegate
     onTapped: function( event_point ) { contact_delegate.contextMenuRequested( event_point.position.x, event_point.position.y ) }
   }
 
-  // A file dropped on a contact goes to its private chat (FileDropArea.qml).
+  // Files dropped on a contact open its private chat with them in the strip, waiting for Send (FileDropArea.qml).
   FileDropArea
   {
     anchors.fill: parent
     compact: true
     chatId: model.userId
     chatTitle: model.displayName
+    onFilesDropped: ( urls ) => contact_delegate.filesDropped( urls )
   }
 }

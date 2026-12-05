@@ -43,6 +43,9 @@ SettingsPage
   objectName: "settingsNotifications"
   title: qsTr( "Notifications" )
 
+  // macOS keeps its own switches for BeeBEEP (banners, sounds, the Dock's count): always one click away.
+  readonly property bool onMac: Qt.platform.os === "osx" || Qt.platform.os === "macos"
+
   SettingsSection
   {
     objectName: "notificationPermissionSection"
@@ -53,8 +56,10 @@ SettingsPage
     {
       objectName: "notificationPermissionRow"
       iconName: "bell-off"
-      title: qsTr( "Android does not let BeeBEEP show notifications" )
-      subtitle: qsTr( "New messages show only in the chat list, and BeeBEEP running in the background only in Android's list of active apps." )
+      title: notifications_page.onMac ? qsTr( "macOS does not let BeeBEEP show notifications" )
+                                      : qsTr( "Android does not let BeeBEEP show notifications" )
+      subtitle: notifications_page.onMac ? qsTr( "New messages show only in the chat list, and the Dock shows no unread count." )
+                                         : qsTr( "New messages show only in the chat list, and BeeBEEP running in the background only in Android's list of active apps." )
     }
 
     Item
@@ -70,6 +75,38 @@ SettingsPage
         kind: "filled"
         iconName: "settings"
         text: qsTr( "Open settings" )
+        onClicked: notificationPermission.openSettings()
+      }
+    }
+  }
+
+  SettingsSection
+  {
+    objectName: "macNotificationSettingsSection"
+    Layout.fillWidth: true
+    visible: notifications_page.onMac && notificationPermission.available && !notificationPermission.refused
+
+    SettingsRow
+    {
+      objectName: "macNotificationSettingsRow"
+      iconName: "bell"
+      title: qsTr( "Notifications and badges in macOS settings" )
+      subtitle: qsTr( "Banners, sounds and the unread count on the Dock are chosen there." )
+    }
+
+    Item
+    {
+      Layout.fillWidth: true
+      implicitHeight: mac_notification_settings_button.implicitHeight + 24
+
+      ActionButton
+      {
+        id: mac_notification_settings_button
+        objectName: "macNotificationSettingsButton"
+        anchors.centerIn: parent
+        kind: "outlined"
+        iconName: "settings"
+        text: qsTr( "Open macOS settings" )
         onClicked: notificationPermission.openSettings()
       }
     }
@@ -103,7 +140,7 @@ SettingsPage
         //: 'Do not disturb' is the system's own mode (Android Do Not Disturb, iOS Focus): use the system's word.
         ? qsTr( "Each notification sounds as Android's settings set it for its kind, unless do not disturb is on." )
         //: 'Do not disturb' is the system's own mode (Android Do Not Disturb, iOS Focus): use the system's word.
-        : qsTr( "BeeBEEP's own beep with each notification, unless your system's do not disturb is on." )
+        : qsTr( "A sound with each notification, unless your system's do not disturb is on." )
       trailing: ToggleSwitch
       {
         objectName: "notificationSoundSwitch"
@@ -111,6 +148,22 @@ SettingsPage
         checked: notificationController.notificationSoundEnabled
         onToggled: notificationController.notificationSoundEnabled = checked
       }
+    }
+
+    // Which sound: a computer only (a phone's notification sounds as the system's settings say).
+    SettingsRow
+    {
+      objectName: "beepSoundRow"
+      visible: Qt.platform.os !== "android" && Qt.platform.os !== "ios"
+      enabled: notificationController.notificationsEnabled && notificationController.notificationSoundEnabled
+      iconName: "play"
+      title: qsTr( "Sound of new messages" )
+      value: notificationController.beepSound === "beebeep5" ? qsTr( "BeeBEEP 5.x" )
+        : notificationController.beepSound === "own" ? qsTr( "Your own" )
+        : notificationController.beepSound === "system" ? qsTr( "The system's" )
+        : qsTr( "BeeBEEP" )
+      navigates: true
+      onClicked: notifications_page.StackView.view.push( Qt.resolvedUrl( "BeepSoundScreen.qml" ) )
     }
 
     SettingsRow

@@ -95,7 +95,7 @@ LegacyConnectionSocket::LegacyConnectionSocket( const Config& config, QObject* p
   setProxy( QNetworkProxy::NoProxy ); // P2P LAN traffic must never go through a system proxy
 
   connect( this, &QAbstractSocket::connected, this, &LegacyConnectionSocket::applySocketOptions );
-  connect( this, &QAbstractSocket::connected, this, &LegacyConnectionSocket::sendHello );
+  connect( this, &QAbstractSocket::connected, this, [ this ]() { sendHello( nullptr ); } ); // we dialed: we speak first
   connect( this, &QIODevice::readyRead, this, &LegacyConnectionSocket::onReadyRead );
   connect( this, &QAbstractSocket::bytesWritten, this, &LegacyConnectionSocket::onBytesWritten );
 }
@@ -347,7 +347,7 @@ void LegacyConnectionSocket::processHello( const QByteArray& payload )
     return;
   }
 
-  const LegacyHello hello = LegacyCodec::helloFromMessage( message, &ok );
+  LegacyHello hello = LegacyCodec::helloFromMessage( message, &ok );
   if( !ok )
   {
     refuse( "sent a HELLO with missing or malformed fields" );
@@ -362,7 +362,18 @@ void LegacyConnectionSocket::processHello( const QByteArray& payload )
     return;
   }
 
-  if( hello.protocolVersion >= LegacyCodec::c_bridgeProtocolVersion )
+  // **A pre-native BeeBEEP 6 is admitted as a 5.x** (the 5.99.0 beta): it
+  // cannot link natively with this version, and dials here because it
+  // took our BEE-BEEP for a 5.x's. Its uuid-shaped hash is made an old
+  // generation's at once, so it never claims the native identity it names.
+  m_isPeerPreNative = LegacyCodec::isPreNativeNewGeneration( hello );
+  if( m_isPeerPreNative )
+  {
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "admits legacy peer" << qPrintable( m_networkAddress.toString() )
+                         << "as a 5.x: a BeeBEEP" << qPrintable( hello.appVersion ) << "that cannot link natively";
+    hello = LegacyCodec::asOldGenerationHello( hello );
+  }
+  else if( hello.protocolVersion >= LegacyCodec::c_bridgeProtocolVersion )
   {
     // Another bridge: two new-generation clients also hear each other's
     // legacy datagram, and must never end up with a legacy connection
@@ -379,8 +390,9 @@ void LegacyConnectionSocket::processHello( const QByteArray& payload )
 
   if( hello.passwordHash != LegacyCodec::passwordHash( hello.nickname, m_config.networkPassword ) )
   {
+    // Said by the owner, once per host: a 5.x under another password dials again whenever it hears us.
     m_isRefusedForPassword = true;
-    refuse( "uses a different network password" );
+    refuse( "uses a different network password", false );
     return;
   }
 
@@ -391,8 +403,10 @@ void LegacyConnectionSocket::processHello( const QByteArray& payload )
   }
 
   // Where the old client checked its own filter, and like it with nothing
-  // sent back: the old protocol has no refusal message.
-  if( !CircleSight::accepts( CircleSight::Facts{ m_config.localCircles }, CircleSight::Facts{ LegacyCodec::circlesFromWorkgroups( hello.workgroups ) } ) )
+  // sent back: the old protocol has no refusal message. Only where circles
+  // count from this link's end: elsewhere a peer is in sight whatever either
+  // side declares, as a native one is.
+  if( circlesCount() && !CircleSight::accepts( CircleSight::Facts{ m_config.localCircles }, CircleSight::Facts{ LegacyCodec::circlesFromWorkgroups( hello.workgroups ) } ) )
   {
     qCDebug( lcNetwork ) << qPrintable( objectName() ) << "refuses legacy peer" << qPrintable( m_networkAddress.toString() )
                          << "out of sight: our circles do not accept its workgroups" << hello.workgroups;
@@ -404,7 +418,7 @@ void LegacyConnectionSocket::processHello( const QByteArray& payload )
 
   if( !m_isHelloSent )
   {
-    sendHello();
+    sendHello( &hello );
     if( m_isAborted || !m_isHelloSent )
       return;
   }
@@ -431,17 +445,42 @@ void LegacyConnectionSocket::processHello( const QByteArray& payload )
   emit handshakeCompleted( m_peerHello );
 }
 
-void LegacyConnectionSocket::refuse( const char* reason )
+void LegacyConnectionSocket::refuse( const char* reason, bool logged )
 {
-  qCWarning( lcNetwork ) << qPrintable( objectName() ) << "refuses legacy peer" << qPrintable( m_networkAddress.toString() ) << "because it" << reason;
+  if( logged )
+    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "refuses legacy peer" << qPrintable( m_networkAddress.toString() ) << "because it" << reason;
   m_isAborted = true;
   emit abortRequest();
 }
 
-void LegacyConnectionSocket::sendHello()
+QString LegacyConnectionSocket::workgroupsToName( const CircleList& ours, bool circles_count, const LegacyHello* peer_hello )
+{
+  if( circles_count )
+    return LegacyCodec::workgroupsFromCircles( ours );
+  if( !peer_hello )
+    return QString();
+  const CircleList theirs = LegacyCodec::circlesFromWorkgroups( peer_hello->workgroups );
+  CircleList shared;
+  for( const CircleName& name : ours.names() )
+  {
+    if( theirs.contains( name.text() ) )
+      static_cast<void>( shared.add( name.text() ) );
+  }
+  return LegacyCodec::workgroupsFromCircles( shared );
+}
+
+bool LegacyConnectionSocket::circlesCount() const
+{
+  return !m_config.circlesCountFrom || m_config.circlesCountFrom( localAddress() );
+}
+
+void LegacyConnectionSocket::sendHello( const LegacyHello* peer_hello )
 {
   LegacyHello hello = m_config.localHello;
-  hello.protocolVersion = m_config.announcedProtocolVersion;
+  hello.workgroups = workgroupsToName( m_config.localCircles, circlesCount(), peer_hello );
+  // To a pre-native BeeBEEP 6, below the protocol its own bridge refuses: we answer it as a 5.x.
+  hello.protocolVersion = m_isPeerPreNative ? qMin( m_config.announcedProtocolVersion, LegacyCodec::c_preNativeAnswerProtocolVersion )
+                                            : m_config.announcedProtocolVersion;
   hello.datastreamVersion = LegacyCodec::c_bridgeDatastreamVersion;
   hello.publicKey = m_keys.publicKey();
   hello.passwordHash = LegacyCodec::passwordHash( hello.nickname, m_config.networkPassword );

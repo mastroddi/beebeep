@@ -327,6 +327,10 @@ Item
             chatColorHex: model.colorHex, chatAvatarVersion: model.avatarVersion }
         )
         onContextMenuRequested: function( x, y ) { chat_row_menu.openFor( chat_row, x, y, model.chatId, model.isDefaultChat ) }
+        onFilesDropped: ( urls ) => chats_screen.StackView.view.openConversation(
+          { chatId: model.chatId, chatTitle: model.title,
+            chatColorHex: model.colorHex, chatAvatarVersion: model.avatarVersion, stagedUrls: urls }
+        )
       }
     }
   }

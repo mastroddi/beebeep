@@ -23,7 +23,9 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "NotificationSound.h"
+#include "BeepSoundNames.h"
 #include "CoreClient.h"
+#include "CoreStateSettings.h"
 #include "Log.h"
 #include "SystemQuietProbe.h"
 
@@ -40,7 +42,16 @@ NotificationSound::NotificationSound( CoreClient& core_client, SystemQuietProbe*
   setObjectName( QStringLiteral( "NotificationSound" ) );
 }
 
-void NotificationSound::load( const QUrl& source )
+QUrl NotificationSound::sourceFor( const QString& value, const QString& own_file_path )
+{
+  if( value == BeepSoundNames::c_beeBeep5 )
+    return c_beeBeep5Source;
+  if( value == BeepSoundNames::c_own && !own_file_path.isEmpty() )
+    return QUrl::fromLocalFile( own_file_path );
+  return c_beeBeepSource;
+}
+
+void NotificationSound::load()
 {
   if( mp_effect )
     return;
@@ -52,9 +63,44 @@ void NotificationSound::load( const QUrl& source )
   connect( mp_effect, &QSoundEffect::statusChanged, this, [ this ]()
   {
     if( mp_effect->status() == QSoundEffect::Error )
-      reportUnavailable( "cannot load its sound" );
+      onLoadFailed();
   } );
-  mp_effect->setSource( source );
+  connect( &m_coreClient, &CoreClient::beepSoundChanged, this, &NotificationSound::followChoice );
+  followChoice();
+}
+
+QUrl NotificationSound::source() const
+{
+  return mp_effect ? mp_effect->source() : QUrl();
+}
+
+void NotificationSound::followChoice()
+{
+  if( !mp_effect )
+    return;
+  const CoreStateSettings& settings = m_coreClient.state().settings();
+  const QUrl chosen = sourceFor( settings.beepSound(), settings.ownBeepFilePath() );
+  if( chosen.isLocalFile() || chosen != mp_effect->source() ) // a new own file has the same name: loaded again
+  {
+    qCDebug( lcUi ) << qPrintable( objectName() ) << "plays" << settings.beepSound();
+    mp_effect->setSource( QUrl() ); // a same URL set again would not load the file anew
+    mp_effect->setSource( chosen );
+  }
+}
+
+void NotificationSound::onLoadFailed()
+{
+  if( mp_effect->source() == c_beeBeepSource )
+  {
+    reportUnavailable( "cannot load its sound" );
+    return;
+  }
+  if( !m_fallbackReported )
+  {
+    m_fallbackReported = true;
+    qCWarning( lcUi ) << qPrintable( objectName() ) << "cannot load the chosen sound" << qPrintable( mp_effect->source().fileName() ) << "-- BeeBEEP's beep plays instead";
+  }
+  mp_effect->setSource( c_beeBeepSource );
 }
 
 void NotificationSound::play()
@@ -71,6 +117,12 @@ void NotificationSound::play()
 
   m_sinceLastBeep.start();
   qCDebug( lcUi ) << qPrintable( objectName() ) << "beeps";
+  playSound();
+}
+
+void NotificationSound::preview()
+{
+  qCDebug( lcUi ) << qPrintable( objectName() ) << "plays the chosen sound to be heard";
   playSound();
 }
 

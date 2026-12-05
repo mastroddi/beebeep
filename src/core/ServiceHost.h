@@ -69,6 +69,7 @@ class BluetoothDiscoverer;
 class BluetoothManager;
 class DatabaseInterface;
 class QThread;
+class QThreadPool;
 
 /**
  * @class ServiceHost
@@ -665,6 +666,8 @@ private:
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   bool m_legacyBridgeEnabled = false;
   std::shared_ptr<const LegacyVoiceConverterInterface> mp_legacyVoiceConverter; /**< See setLegacyVoiceConverter(); shared with the pool's jobs, which may outlive a call. */
+  /** Every 5.x voice conversion, either way, one at a time and never on the global pool: each holds a note and its WAV at once. Shared with the database thread's jobs that start one; its end waits for the one running. */
+  std::shared_ptr<QThreadPool> mp_legacyVoicePool;
   QString m_legacyDatabasePath;       /**< beelegacy.db, set by start(), opened by LegacyManager on the network thread. */
   QByteArray m_legacyDatabasePassword; /**< beebeep.db's password, resolved by start() before any thread starts. */
   std::optional<LegacyInstallationLocations> m_legacyOwnLocations; /**< See setLegacyOwnLocations(); unset: the defaults. */

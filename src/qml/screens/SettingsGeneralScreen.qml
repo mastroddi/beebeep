@@ -97,22 +97,19 @@ SettingsPage
           }
         }
 
+        // What the window's close button does: its own page, three choices.
         SettingsRow
         {
-          objectName: "minimizeToTrayRow"
+          objectName: "closeActionRow"
           // No choice on a Mac: the window closes and BeeBEEP stays in the Dock, as every Mac application.
           visible: Qt.platform.os !== "osx" && Qt.platform.os !== "macos"
           iconName: "monitor"
-          title: qsTr( "Closing the window minimizes to the system tray instead of quitting" )
-          // Said only where it is so: asked each time the page is made, which is each time it is opened.
-          subtitle: windowHider.isTrayAvailable() ? "" : qsTr( "This desktop has no system tray: closing minimizes the window instead." )
-          trailing: ToggleSwitch
-          {
-            objectName: "minimizeToTraySwitch"
-            Accessible.name: qsTr( "Closing the window minimizes to the system tray instead of quitting" ) // the row's title: the switch has no text of its own
-            checked: systemTrayController.minimizeToTrayEnabled
-            onToggled: systemTrayController.minimizeToTrayEnabled = checked
-          }
+          title: qsTr( "When the window is closed" )
+          value: closeActionSetting.action === "Minimize" ? qsTr( "Minimize it" )
+               : closeActionSetting.action === "Quit" ? qsTr( "Quit BeeBEEP" )
+               : qsTr( "Hide it in the tray" )
+          navigates: true
+          onClicked: general_page.StackView.view.push( Qt.resolvedUrl( "CloseActionScreen.qml" ) )
         }
 
         // BeeBEEP's own keys: off until turned on there.

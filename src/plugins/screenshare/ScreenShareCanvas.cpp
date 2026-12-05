@@ -60,6 +60,11 @@ bool ScreenShareCanvas::apply( const ScreenShareFramePayload& part, QString* err
       setError( error, QStringLiteral( "a keyframe of no size" ) );
       return false;
     }
+    if( !ScreenShareFramePayload::isPlausibleSize( size.width(), size.height() ) )
+    {
+      setError( error, QStringLiteral( "a %1 x %2 picture is larger than any screen" ).arg( size.width() ).arg( size.height() ) );
+      return false;
+    }
     m_cache.clear();
     m_cachedBytes = 0;
     m_image = QImage( size, QImage::Format_RGB32 );

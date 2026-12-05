@@ -164,6 +164,32 @@ void ChatArchiveService::store( const QList<ChatArchiveImportItem>& items, const
   } ), Qt::QueuedConnection );
 }
 
+void ChatArchiveService::relinkUser( const QUuid& from_user_uuid, const QUuid& to_user_uuid )
+{
+  if( !mp_taskRunner )
+    return;
+
+  DatabaseTaskRunner* task_runner = mp_taskRunner;
+  QMetaObject::invokeMethod( task_runner, ThreadHandOff::wrap( [ this, task_runner, from_user_uuid, to_user_uuid ]()
+  {
+    int moved = 0;
+    QList<ChatArchive> archives;
+    task_runner->executeCacheTask( [ &moved, &archives, &from_user_uuid, &to_user_uuid ]( DatabaseCache* cache_db )
+    {
+      moved = cache_db->relinkUserChatArchives( from_user_uuid, to_user_uuid );
+      if( moved > 0 )
+        archives = cache_db->loadChatArchives();
+    } );
+    if( moved <= 0 )
+      return; // nothing linked to the user: the list is as it was
+    QMetaObject::invokeMethod( this, ThreadHandOff::wrap( [ this, moved, archives ]()
+    {
+      qCDebug( lcDatabase ) << qPrintable( objectName() ) << moved << "archive(s) moved with their chat";
+      onListLoaded( archives );
+    } ), Qt::QueuedConnection );
+  } ), Qt::QueuedConnection );
+}
+
 void ChatArchiveService::reportImport( const ChatArchiveImportResult& result )
 {
   qCDebug( lcDatabase ) << qPrintable( objectName() ) << "import of" << qPrintable( LogText::ownPath( result.sourceFilePath ) ) << "finished: added" << result.added

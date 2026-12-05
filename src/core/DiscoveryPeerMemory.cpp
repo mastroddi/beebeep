@@ -22,150 +22,106 @@
 //
 //////////////////////////////////////////////////////////////////////
 
+
+
 #include "DiscoveryPeerMemory.h"
 
 #include <algorithm>
 
-bool DiscoveryPeerMemory::isKnown( const QUuid& uuid, const QByteArray& signing_key ) const
+bool DiscoveryPeerMemory::isKnown( const QByteArray& id ) const
 {
-  const auto uuid_it = m_entries.constFind( uuid );
-  return uuid_it != m_entries.cend() && uuid_it->contains( signing_key );
+  return m_entries.contains( id );
 }
 
-bool DiscoveryPeerMemory::isStale( const QUuid& uuid, const QByteArray& signing_key, quint64 counter ) const
+bool DiscoveryPeerMemory::isStale( const QByteArray& id, quint64 counter ) const
 {
-  const auto uuid_it = m_entries.constFind( uuid );
-  if( uuid_it == m_entries.cend() )
-    return false;
-  const auto key_it = uuid_it->constFind( signing_key );
-  return key_it != uuid_it->cend() && counter <= key_it->lastCounter;
+  const auto it = m_entries.constFind( id );
+  return it != m_entries.cend() && counter <= it->lastCounter;
 }
 
-DiscoveryPeerMemory::Heard DiscoveryPeerMemory::noteAnnounce( const QUuid& uuid, const QByteArray& signing_key, quint64 counter, int interface_index,
-                                                            quint32 validity_secs, qint64 now_msecs, int min_validity_secs, int max_validity_secs )
+DiscoveryPeerMemory::Heard DiscoveryPeerMemory::noteAnnounce( const QByteArray& id, quint64 counter, int interface_index, quint32 validity_secs,
+                                                            qint64 now_msecs, int min_validity_secs, int max_validity_secs )
 {
   // Our bounds, never the sender's; a minimum above the maximum gives the maximum (AnnounceConfigStore warns about it).
   const qint64 clamped_secs = std::min<qint64>( std::max<qint64>( validity_secs, min_validity_secs ), max_validity_secs );
 
-  QHash<QByteArray, Entry>& keys = m_entries[ uuid ];
-  auto key_it = keys.find( signing_key );
+  auto it = m_entries.find( id );
   Heard heard = Heard::Renewal;
-  if( key_it == keys.end() )
+  if( it == m_entries.end() )
   {
-    heard = Heard::NewPair;
-    key_it = keys.insert( signing_key, Entry() );
-    ++m_size;
+    heard = Heard::NewId;
+    it = m_entries.insert( id, Entry() );
   }
-  else if( key_it->withdrawn || ( counter >> 32 ) != ( key_it->lastCounter >> 32 ) )
+  else if( it->withdrawn )
   {
     // Back after a Bye (a resume) is a new start as far as it is concerned: it may need our answer.
     heard = Heard::NewStart;
   }
 
-  key_it->lastCounter = counter;
-  key_it->interfaceIndex = interface_index;
-  key_it->expiresAtMsecs = now_msecs + clamped_secs * 1000;
-  key_it->withdrawn = false;
+  it->lastCounter = counter;
+  it->interfaceIndex = interface_index;
+  it->expiresAtMsecs = now_msecs + clamped_secs * 1000;
+  it->withdrawn = false;
   return heard;
 }
 
-QList<QByteArray> DiscoveryPeerMemory::byeCandidateKeys( const QUuid& uuid, quint64 counter ) const
+bool DiscoveryPeerMemory::noteSight( const QByteArray& id, const QList<QByteArray>& circle_tokens, bool relay, bool in_sight )
 {
-  QList<QByteArray> keys;
-  const auto uuid_it = m_entries.constFind( uuid );
-  if( uuid_it == m_entries.cend() )
-    return keys;
-  for( auto key_it = uuid_it->cbegin(); key_it != uuid_it->cend(); ++key_it )
-  {
-    if( counter > key_it->lastCounter )
-      keys.append( key_it.key() );
-  }
-  return keys;
-}
-
-bool DiscoveryPeerMemory::noteSight( const QUuid& uuid, const QByteArray& signing_key, const CircleSight::Facts& declared, bool in_sight )
-{
-  const auto uuid_it = m_entries.find( uuid );
-  if( uuid_it == m_entries.end() )
+  const auto it = m_entries.find( id );
+  if( it == m_entries.end() )
     return false;
-  const auto key_it = uuid_it->find( signing_key );
-  if( key_it == uuid_it->end() )
-    return false;
-  const bool came_into_sight = key_it->outOfSight && in_sight;
-  key_it->outOfSight = !in_sight;
-  key_it->declared = declared;
+  const bool came_into_sight = it->outOfSight && in_sight;
+  it->outOfSight = !in_sight;
+  it->circleTokens = circle_tokens;
+  it->relay = relay;
   return came_into_sight;
 }
 
 void DiscoveryPeerMemory::judgeSightAgain( const CircleSight::Facts& local, const std::function<bool( int )>& circles_count_on )
 {
-  for( QHash<QByteArray, Entry>& pairs : m_entries )
+  for( auto it = m_entries.begin(); it != m_entries.end(); ++it )
   {
-    for( Entry& entry : pairs )
-    {
-      if( circles_count_on && !circles_count_on( entry.interfaceIndex ) )
-        continue;
-      if( !CircleSight::inSight( local, entry.declared ) )
-        entry.outOfSight = true;
-    }
+    if( circles_count_on && !circles_count_on( it->interfaceIndex ) )
+      continue;
+    if( !CircleSight::inSight( local, CircleSight::heard( local.circles, it->circleTokens, it.key(), it->relay ) ) )
+      it->outOfSight = true;
   }
 }
 
-void DiscoveryPeerMemory::noteBye( const QUuid& uuid, const QByteArray& signing_key, quint64 counter )
+bool DiscoveryPeerMemory::noteBye( const QByteArray& id, quint64 counter )
 {
-  const auto uuid_it = m_entries.find( uuid );
-  if( uuid_it == m_entries.end() )
-    return;
-  const auto key_it = uuid_it->find( signing_key );
-  if( key_it == uuid_it->end() )
-    return;
-  key_it->lastCounter = std::max( key_it->lastCounter, counter );
-  key_it->withdrawn = true;
+  const auto it = m_entries.find( id );
+  if( it == m_entries.end() )
+    return false;
+  it->lastCounter = std::max( it->lastCounter, counter );
+  it->withdrawn = true;
+  return true;
 }
 
 int DiscoveryPeerMemory::heardPeers( qint64 now_msecs ) const
 {
   QHash<int, int> per_interface;
   int largest = 0;
-  for( const QHash<QByteArray, Entry>& keys : m_entries )
+  for( const Entry& entry : m_entries )
   {
-    for( const Entry& entry : keys )
-    {
-      if( entry.withdrawn || entry.expiresAtMsecs <= now_msecs )
-        continue;
-      largest = std::max( largest, ++per_interface[ entry.interfaceIndex ] );
-    }
+    if( entry.withdrawn || entry.expiresAtMsecs <= now_msecs )
+      continue;
+    largest = std::max( largest, ++per_interface[ entry.interfaceIndex ] );
   }
   return largest;
 }
 
 void DiscoveryPeerMemory::prune( qint64 now_msecs )
 {
-  for( auto uuid_it = m_entries.begin(); uuid_it != m_entries.end(); )
-  {
-    for( auto key_it = uuid_it->begin(); key_it != uuid_it->end(); )
-    {
-      if( key_it->expiresAtMsecs <= now_msecs )
-      {
-        key_it = uuid_it->erase( key_it );
-        --m_size;
-      }
-      else
-      {
-        ++key_it;
-      }
-    }
-    uuid_it = uuid_it->isEmpty() ? m_entries.erase( uuid_it ) : std::next( uuid_it );
-  }
+  m_entries.removeIf( [ now_msecs ]( const auto& item ) { return item.value().expiresAtMsecs <= now_msecs; } );
 }
 
 void DiscoveryPeerMemory::clear() noexcept
 {
   m_entries.clear();
-  m_size = 0;
 }
 
 int DiscoveryPeerMemory::size() const noexcept
 {
-  return m_size;
+  return static_cast<int>( m_entries.size() );
 }

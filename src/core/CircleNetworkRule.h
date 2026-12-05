@@ -98,7 +98,7 @@ public:
   /** @brief Whether circles count on the local interface with this index (an Announce heard on it, a broadcast written through it); 0, unknown, is never. */
   [[nodiscard]] bool countsOnInterface( int interface_index ) const;
 
-  /** @brief Whether circles count on the network holding this local address (a link's own end). */
+  /** @brief Whether circles count on the network holding this local address (a link's own end); loopback, this machine, always does. */
   [[nodiscard]] bool countsFromLocalAddress( const QHostAddress& local_address ) const;
 
   /** @brief Whether circles count towards destination: by the interface the system sends to it from. */
@@ -117,6 +117,20 @@ public:
    */
   [[nodiscard]] bool countsTowards( const QHostAddress& destination, QHash<QHostAddress, bool>& by_source ) const;
 
+  /**
+   * @brief Whether the network the system sends to destination from is Private (a VPN by the VPN rule; loopback, this
+   *        machine, is), whatever setCountsOnEveryNetwork() says: the network's class itself, not where circles count.
+   */
+  [[nodiscard]] bool isPrivateTowards( const QHostAddress& destination ) const;
+
+  /**
+   * @brief This rule with the circle switches pinned: a VPN Private, never "every network" -- "is this network Private for discovery".
+   *
+   * **Deliberately the person's classification alone**: an administrator's
+   * option keyed on it (announcing only on Private networks) must not move
+   * with a user's circles settings; the classification logic stays here, once.
+   */
+  [[nodiscard]] CircleNetworkRule forDiscovery() const;
   /** @brief Whether circles count on every network, whatever its class (see the class's comment). */
   [[nodiscard]] bool countsOnEveryNetwork() const noexcept;
   void setCountsOnEveryNetwork( bool every_network ) noexcept;

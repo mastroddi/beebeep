@@ -36,6 +36,7 @@
 #include "ClipboardController.h"
 #include "CodeViewer.h"
 #include "CommandLineOptions.h"
+#include "CommitStamp.h"
 #include "ConsoleController.h"
 #include "CoreBootstrap.h"
 #include "CoreClient.h"
@@ -63,6 +64,7 @@
 #include "FirstContactController.h"
 #include "NotificationController.h"
 #include "E2EIdentityController.h"
+#include "FirstKeyReviewController.h"
 #include "NetworkController.h"
 #include "AppActions.h"
 #include "PluginActionsModel.h"
@@ -100,12 +102,15 @@
 #include "LegacyVoiceConverter.h"
 #endif
 #if defined( Q_OS_MACOS )
-#include "StartAtLoginLaunchAgent.h"
+#include "LoginLaunchDetector.h"
+#include "StartAtLoginMainApp.h"
 #endif
 #include "StartAtLoginRunKey.h"
 #if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
 #include "NotificationSound.h"
+#include "AppBadge.h"
 #include "SystemTrayController.h"
+#include "CloseActionSetting.h"
 #include "KeyWindow.h"
 #include "TrayHideNotice.h"
 #include "DataFolderHeldPrompt.h"
@@ -115,6 +120,7 @@
 #include "FreedesktopNotifier.h"
 #include "FreedesktopQuietProbe.h"
 #include "FreedesktopSessionProbe.h"
+#include "MutterInputIdleProbe.h"
 
 #include <QDBusConnection>
 #endif
@@ -123,10 +129,15 @@
 
 #include <unistd.h>
 #endif
+#if defined( Q_OS_MACOS )
+#include "AppleUserNotificationCenter.h"
+#include "MacUserNotifier.h"
+#endif
 #if defined( Q_OS_WIN )
 #include "ToastActivator.h"
 #include "ToastShortcut.h"
 #include "WindowsForegroundProbe.h"
+#include "WindowsInputIdleProbe.h"
 #include "WindowsQuietProbe.h"
 #include "WindowsQuietReader.h"
 #include "WindowsStartOutput.h"
@@ -154,6 +165,10 @@
 #include "QtScreenshotBackend.h"
 #include "PresetSessionProbe.h"
 #include "SessionActivityWatcher.h"
+#include "IdleWatcher.h"
+#include "NoInputIdleProbe.h"
+#include "MainThreadStage.h"
+#include "ThreadsLeftRunning.h"
 #if defined( Q_OS_IOS )
 #include "EmptyTextFormatFilter.h"
 #endif
@@ -163,6 +178,7 @@
 #include "ScreenCapturePermissionGate.h"
 #include "ScreenshotSourceModel.h"
 #include "ScreenshotHeldImageProvider.h"
+#include "LocalPictureImageProvider.h"
 #include "VaultImageProvider.h"
 #include "ScreenshotTaker.h"
 #include "RunInBackgroundSetting.h"
@@ -172,6 +188,7 @@
 #include "LegacyRcNotice.h"
 #include "OtherPasswordNotice.h"
 #include "KeyringAbsentNotice.h"
+#include "FirewallNotice.h"
 #include "LegacyPeersNotice.h"
 #include "WifiNameAccess.h"
 #include "MediaPicker.h"
@@ -365,7 +382,7 @@ std::unique_ptr<StartAtLoginStoreInterface> startAtLoginStore()
   return std::make_unique<StartAtLoginRunKey>( std::make_unique<QSettings>( windows + QStringLiteral( "Run" ), QSettings::NativeFormat ),
                                                std::make_unique<QSettings>( windows + QStringLiteral( "Explorer\\StartupApproved\\Run" ), QSettings::NativeFormat ) );
 #elif defined( Q_OS_MACOS )
-  return std::make_unique<StartAtLoginLaunchAgent>();
+  return StartAtLoginMainApp::create(); // nothing for a build not signed for release; an earlier build's agent moved first
 #elif defined( Q_OS_LINUX ) && !defined( Q_OS_ANDROID )
   return std::make_unique<StartAtLoginDesktopFile>();
 #else
@@ -383,6 +400,7 @@ std::unique_ptr<StartAtLoginStoreInterface> startAtLoginStore()
  */
 void raiseMainWindow( QQmlApplicationEngine& qml_engine, SessionActivityWatcher& session_activity_watcher )
 {
+  const MainThreadStage stage( "raising the main window" );
   // Asked while the session is locked (a later launch): shown at the return,
   // neither raised nor activated -- the return never takes the focus.
   const bool session_active = session_activity_watcher.isSessionActive();
@@ -451,6 +469,9 @@ int askAboutDataFolderHeldElsewhere( const QString& host, QSettings& settings, Q
 #endif
   StyleHintsColorScheme system_color_scheme;
   ThemeController theme_controller( theme_dir, settings, system_color_scheme );
+#if defined( Q_OS_MACOS )
+  theme_controller.setOnlyOursRoot( QFileInfo( settings.fileName() ).absolutePath() );
+#endif
   DataFolderHeldPrompt prompt( host, QFileInfo( settings.fileName() ).absolutePath() );
   QQmlApplicationEngine engine;
   engine.addImageProvider( QStringLiteral( "icon" ), new IconImageProvider() );
@@ -479,6 +500,7 @@ int askAboutDataFolderHeldElsewhere( const QString& host, QSettings& settings, Q
  */
 int runBeeBEEP( int argc, char* argv[] )
 {
+  const QString commit_stamp = CommitStamp::of( QStringLiteral( BEEBEEP_GIT_COMMIT ), BEEBEEP_GIT_DIRTY != 0 ); // the one stamp every line naming this build shows
 #if defined( Q_OS_WIN )
   // First of all: a GUI program has no standard streams, so what a start says
   // would go nowhere -- the terminal's for --no-gui, --help and --version, a
@@ -499,7 +521,7 @@ int runBeeBEEP( int argc, char* argv[] )
   // what loads a QPA platform plugin, and --help/--version ask "what are my
   // options", not to start any service or open a display.
   if( const std::optional<int> exit_code = CoreBootstrap::handleImmediateOptions( argc, argv, QStringLiteral( "beebeep" ), QStringLiteral( BEEBEEP_VERSION_STRING ),
-                                                                                          QStringLiteral( BEEBEEP_GIT_COMMIT ) ) )
+                                                                                          commit_stamp ) )
     return *exit_code;
 
 #if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
@@ -546,6 +568,10 @@ int runBeeBEEP( int argc, char* argv[] )
 #else
   QGuiApplication app( argc, argv );
 #endif
+#if defined( Q_OS_MACOS )
+  // Before any event loop: the launch it reads happens inside the first one.
+  LoginLaunchDetector login_launch_detector;
+#endif
 #if defined( Q_OS_IOS )
   EmptyTextFormatFilter empty_text_format_filter;
   app.installEventFilter( &empty_text_format_filter ); // a one-line field's cursor never born at the origin
@@ -553,7 +579,7 @@ int runBeeBEEP( int argc, char* argv[] )
   applyTabFocusToAllControls(); // whatever the system's keyboard navigation says
 
   CoreBootstrap bootstrap( QStringLiteral( "BeeBEEP" ), QStringLiteral( BEEBEEP_VERSION_STRING ), *data_folder, no_gui, BEEBEEP_BUILD_EPOCH_SECS );
-  bootstrap.setCommitHash( QStringLiteral( BEEBEEP_GIT_COMMIT ) );
+  bootstrap.setCommitHash( commit_stamp );
 #if !defined( Q_OS_WIN ) && !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
   if( !start_output.capturePath().isEmpty() )
     bootstrap.setStartNote( QStringLiteral( "Standard error goes to %1 until the start is done" ).arg( start_output.capturePath() ) );
@@ -577,23 +603,22 @@ int runBeeBEEP( int argc, char* argv[] )
   QGuiApplication::setDesktopFileName( QStringLiteral( "beebeep" ) );
 #endif
 
-  if( const std::optional<int> exit_code = bootstrap.start() )
+  const std::optional<int> start_exit_code = bootstrap.start();
+#if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
+  if( !CoreBootstrap::showsStartOutput( bootstrap.startOutcome() ) )
+    start_output.startSucceeded(); // only a refused start shows what it said
+#endif
+  if( start_exit_code )
   {
     if( bootstrap.relaunchArguments().has_value() ) // a restore at this start: started again on the restored data
       relaunchAfterExit() = bootstrap.relaunchArguments();
 #if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
-    if( !no_gui && !bootstrap.dataFolderHolderHost().isEmpty() )
-    {
-      start_output.startSucceeded(); // its own window says why: no box of the start's output over it
+    if( !no_gui && bootstrap.startOutcome() == CoreBootstrap::StartOutcome::HeldElsewhere )
       return askAboutDataFolderHeldElsewhere( bootstrap.dataFolderHolderHost(), bootstrap.guiSettings(), app );
-    }
 #endif
-    return *exit_code;
+    return *start_exit_code;
   }
 
-#if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
-  start_output.startSucceeded();
-#endif
 #if defined( Q_OS_WIN )
   // Once this is the one instance: the class Windows calls for a click in the
   // notification center -- or for the click that started BeeBEEP with
@@ -716,6 +741,9 @@ int runBeeBEEP( int argc, char* argv[] )
 #endif
   StyleHintsColorScheme system_color_scheme; // must outlive theme_controller, constructed just above it
   ThemeController theme_controller( theme_dir, settings, system_color_scheme );
+#if defined( Q_OS_MACOS )
+  theme_controller.setOnlyOursRoot( QFileInfo( settings.fileName() ).absolutePath() );
+#endif
   // A mini-app's page follows BeeBEEP's light or dark, not the browser's.
   bootstrap.setMiniAppColorScheme( theme_controller.isDark() );
   QObject::connect( &theme_controller, &ThemeController::darkChanged, &theme_controller, [ &bootstrap, &theme_controller ]() { bootstrap.setMiniAppColorScheme( theme_controller.isDark() ); } );
@@ -735,9 +763,11 @@ int runBeeBEEP( int argc, char* argv[] )
 #endif
   NotificationController notification_controller( core_client );
   E2EIdentityController e2e_identity_controller( core_client );
+  FirstKeyReviewController first_key_review_controller( core_client );
   LegacyPeersNotice legacy_peers_notice( core_client, settings ); // BeeBEEP 5.x users on the network: the notice to update them
   DataFolderPrivacyNotice data_folder_privacy_notice( core_client, settings ); // the data folder not private: once per folder
   KeyringAbsentNotice keyring_absent_notice( core_client, settings ); // no keyring, the key in the settings file: once per start until hidden
+  FirewallNotice firewall_notice( core_client, settings ); // the firewall keeps other devices out: the banner until closed or hidden
   // A 5.x beebeep.rc setting an option this version does not use: once per file, on top.
   LegacyRcNotice legacy_rc_notice( settings, bootstrap.rcFileInForce(), RcFile::read( bootstrap.rcFileInForce() ).holdsUnusedLegacyOption() );
   // A computer on a private network under another network password: once a run, unless the administrator said never.
@@ -815,7 +845,17 @@ int runBeeBEEP( int argc, char* argv[] )
                                { .startedAtLogin = bootstrap.arguments().startedAtLogin,
                                  // A run that writes nothing into the data folder is no build's first start: nothing noted.
                                  .firstStartOfThisBuild = !bootstrap.isDataFolderReadOnly()
-                                                          && StartAtLogin::noteStartOfBuild( settings, QStringLiteral( BEEBEEP_VERSION_STRING ) ) } );
+                                                          && StartAtLogin::noteStartOfBuild( settings, QStringLiteral( BEEBEEP_VERSION_STRING ) ),
+#if defined( Q_OS_MACOS )
+                                 .startKnown = login_launch_detector.isKnown() } );
+  // An agent left from an earlier build still passes the argument.
+  QObject::connect( &login_launch_detector, &LoginLaunchDetector::known, &start_at_login, [ &start_at_login, &bootstrap ]( bool started_at_login )
+  {
+    start_at_login.learnStart( started_at_login || bootstrap.arguments().startedAtLogin );
+  } );
+#else
+                               } );
+#endif
   start_at_login.followMovedExecutable();
 
 #if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
@@ -831,8 +871,10 @@ int runBeeBEEP( int argc, char* argv[] )
   constexpr auto tray_balloons = TrayClickTarget::Mode::Stack;
 #endif
   SystemTrayController system_tray_controller( settings, *app_actions.show(), *app_actions.quit(), notification_controller, tray_balloons );
-  // Where the window goes when put away -- the close button with the tray switch on, Ctrl+M: the tray, or minimized with none.
+  // Where the window goes when put away -- the close button, Ctrl+M: the tray, or minimized with none.
   WindowHider window_hider( []() { return QSystemTrayIcon::isSystemTrayAvailable(); } );
+  // What the close button does; the retired switch's key leaves the settings here.
+  CloseActionSetting close_action_setting( settings );
 #if defined( Q_OS_LINUX )
   // The desktop's own notifications over the session bus, the tray's
   // showMessage() where no daemon answers.
@@ -856,13 +898,31 @@ int runBeeBEEP( int argc, char* argv[] )
   notification_controller.setForegroundProbe( &foreground_probe );
   notification_controller.setWindowAlert( &window_alert );
 #else
+#if defined( Q_OS_MACOS )
+  // macOS' own notifications, each opening its own chat, and the system's
+  // question that also lets the Dock show the unread count; the tray's
+  // balloon outside an app bundle (a bare binary), where they cannot work.
+  std::unique_ptr<AppleUserNotificationCenter> apple_notification_center;
+  std::unique_ptr<MacUserNotifier> mac_user_notifier;
+  if( AppleUserNotificationCenter::isUsableHere() )
+  {
+    apple_notification_center = std::make_unique<AppleUserNotificationCenter>();
+    mac_user_notifier = std::make_unique<MacUserNotifier>( *apple_notification_center );
+    notification_controller.setDesktopNotifier( mac_user_notifier.get() );
+  }
+  else
+  {
+    notification_controller.setDesktopNotifier( &system_tray_controller );
+  }
+#else
   notification_controller.setDesktopNotifier( &system_tray_controller );
+#endif
   // Nothing read of the system's quiet here yet: macOS' Focus needs an
   // entitlement and the person's permission.
   NotificationSound notification_sound( core_client, nullptr );
 #endif
   // BeeBEEP's own beep after a notification the system shows silently.
-  notification_sound.load( QUrl( QStringLiteral( "qrc:/sounds/beep.wav" ) ) );
+  notification_sound.load();
   notification_controller.setNotificationSound( &notification_sound );
   // The first close to the tray says that BeeBEEP is still running, once.
 #if defined( Q_OS_MACOS )
@@ -1002,13 +1062,29 @@ int runBeeBEEP( int argc, char* argv[] )
 #if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
   // The tray's tooltip: the share first -- the window may be hidden in the
   // tray, and the screen is still seen --, then a program on the console.
-  const auto update_tray_tooltip = [ &console_controller, &screen_sharing_bar, &system_tray_controller ]() {
-    QStringList lines{ screen_sharing_bar.text(), console_controller.bannerText() };
+  // What waits, outside the window: the system's badge (the Dock, the taskbar, a Linux launcher that reads
+  // Unity's LauncherEntry) and the tray icon, from the Chats tab's number and BeeBEEP's own notice.
+  // **Deliberately not the menu bar's icon on a Mac**: the system draws it in one colour, and every Mac
+  // messenger puts the count on the Dock.
+  AppBadge app_badge( []( int count ) { qGuiApp->setBadgeNumber( count ); },
+#if defined( Q_OS_MACOS )
+                      AppBadge::TraySink() );
+#else
+                      [ &system_tray_controller ]( int count, bool attention ) { system_tray_controller.setBadge( count, attention ); } );
+#endif
+  QObject::connect( &chat_list_model, &ChatListModel::totalUnreadCountChanged, &app_badge,
+                    [ &app_badge, &chat_list_model ]() { app_badge.setUnreadCount( chat_list_model.totalUnreadCount() ); } );
+  QObject::connect( &notification_controller, &NotificationController::appAttentionChanged, &app_badge,
+                    [ &app_badge, &notification_controller ]() { app_badge.setAttention( notification_controller.hasAppAttention() ); } );
+  app_badge.setUnreadCount( chat_list_model.totalUnreadCount() );
+  const auto update_tray_tooltip = [ &console_controller, &screen_sharing_bar, &system_tray_controller, &app_badge ]() {
+    QStringList lines{ screen_sharing_bar.text(), app_badge.toolTipLine(), console_controller.bannerText() };
     lines.removeAll( QString() );
     system_tray_controller.setToolTipLine( lines.join( QLatin1Char( '\n' ) ) );
   };
   QObject::connect( &console_controller, &ConsoleController::bannerTextChanged, &system_tray_controller, update_tray_tooltip );
   QObject::connect( &screen_sharing_bar, &ScreenSharingBar::shareChanged, &system_tray_controller, update_tray_tooltip );
+  QObject::connect( &app_badge, &AppBadge::toolTipLineChanged, &system_tray_controller, update_tray_tooltip );
   update_tray_tooltip();
 #endif
   // "Run in the background" (Settings, Android only).
@@ -1020,14 +1096,36 @@ int runBeeBEEP( int argc, char* argv[] )
   // return to it, from the question or from Android's settings. **One
   // system question at a time**: while the notifications' is on screen, the
   // battery's waits for the return.
+#if defined( Q_OS_MACOS )
+  NotificationPermission notification_permission( settings, apple_notification_center != nullptr );
+  if( apple_notification_center )
+  {
+    AppleUserNotificationCenter* center = apple_notification_center.get();
+    notification_permission.setSystem( [ center ]() { return MacUserNotifier::permissionStatus( center->authorization() ); },
+                                       [ center ]() { center->requestAuthorization(); },
+                                       [ center ]() { return center->openSystemSettings(); } );
+  }
+#else
   NotificationPermission notification_permission( settings );
+#endif
   BatteryExemption battery_exemption( settings );
   // Whether the Wi-Fi's name can be read (Android): read again at each return to BeeBEEP, from the system's question or settings.
   WifiNameAccess wifi_name_access;
-  const auto ask_once = [ &notification_permission, &battery_exemption, &run_in_background, &app_controller ]()
+#if defined( Q_OS_MACOS )
+  AppleUserNotificationCenter* const notification_center = apple_notification_center.get();
+#else
+  void* const notification_center = nullptr;
+#endif
+  const auto ask_once = [ &notification_permission, &battery_exemption, &run_in_background, &app_controller, notification_center ]()
   {
     if( !app_controller.localProfileConfigured() || QGuiApplication::applicationState() != Qt::ApplicationActive )
       return;
+#if defined( Q_OS_MACOS )
+    if( notification_center != nullptr && !MacUserNotifier::isRead( notification_center->authorization() ) )
+      return; // macOS' answer not read yet: asked when it arrives (statusChanged())
+#else
+    Q_UNUSED( notification_center )
+#endif
     if( notification_permission.askOnce() )
       return;
     if( run_in_background.isEnabled() )
@@ -1036,10 +1134,14 @@ int runBeeBEEP( int argc, char* argv[] )
   QObject::connect( &app_controller, &AppController::localIdentityChanged, &notification_permission, ask_once );
   QObject::connect( &run_in_background, &RunInBackgroundSetting::enabledChanged, &battery_exemption, ask_once ); // turned on the first time
   QObject::connect( &app, &QGuiApplication::applicationStateChanged, &notification_permission,
-                    [ &notification_permission, &battery_exemption, &wifi_name_access, ask_once ]( Qt::ApplicationState state )
+                    [ &notification_permission, &battery_exemption, &wifi_name_access, ask_once, notification_center ]( Qt::ApplicationState state )
   {
     if( state != Qt::ApplicationActive )
       return;
+#if defined( Q_OS_MACOS )
+    if( notification_center != nullptr )
+      notification_center->refresh(); // its answer comes back by statusChanged()
+#endif
     notification_permission.refresh();
     battery_exemption.refresh();
     wifi_name_access.refresh();
@@ -1047,6 +1149,17 @@ int runBeeBEEP( int argc, char* argv[] )
   } );
   // Android resumes the activity before this runs: no change to Active comes for the first start.
   QMetaObject::invokeMethod( &notification_permission, ask_once, Qt::QueuedConnection );
+#if defined( Q_OS_MACOS )
+  // macOS' answer, read asynchronously: "refused" follows it, and the question waits for the first one.
+  if( notification_center != nullptr )
+  {
+    QObject::connect( notification_center, &UserNotificationCenterInterface::statusChanged, &notification_permission, [ &notification_permission, ask_once ]()
+    {
+      notification_permission.refresh();
+      ask_once();
+    } );
+  }
+#endif
 #if defined( Q_OS_ANDROID )
   // One foreground service keeps BeeBEEP alive and reachable while it is
   // not in front -- for "Run in the background", and for a session that
@@ -1119,6 +1232,10 @@ int runBeeBEEP( int argc, char* argv[] )
   // picture not kept in Pictures is held in memory only, sent into the vault.
   QtScreenshotBackend screenshot_backend;
   ScreenshotTaker screenshot_taker( screenshot_backend, &settings );
+  QStringList screenshot_rc_warnings;
+  screenshot_taker.setAllowedByAdministrator( RcPolicy::screenshotsAllowed( bootstrap.rcFileInForce(), &screenshot_rc_warnings ) );
+  for( const QString& warning : std::as_const( screenshot_rc_warnings ) )
+    qCWarning( lcApp ) << qPrintable( LogText::ownPath( bootstrap.rcFileInForce() ) ) << ":" << qPrintable( warning );
   file_transfer_controller.setScreenshotTaker( &screenshot_taker );
   file_transfer_controller.setVoiceRecorder( &voice_recorder ); // the held notes it sends
   ScreenshotSourceModel screenshot_sources( screenshot_backend );
@@ -1236,6 +1353,32 @@ int runBeeBEEP( int argc, char* argv[] )
   SessionActivityWatcher session_activity_watcher( *session_probe );
   QObject::connect( &session_activity_watcher, &SessionActivityWatcher::sessionActivityChanged, &core_services, &CoreServices::reportSessionActivity );
 
+#if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
+  // Away: this computer left alone -- no input for Core's minutes, the
+  // screen locked, the session away from the screen. Never on a phone:
+  // backgrounding is its normal state.
+  std::unique_ptr<InputIdleProbe> input_idle_probe;
+#if defined( Q_OS_WIN )
+  input_idle_probe = std::make_unique<WindowsInputIdleProbe>();
+#elif defined( Q_OS_LINUX )
+  // GNOME's Mutter tells when the person left the computer alone; elsewhere (KDE Plasma, XFCE) the probe says so
+  // once and only the lock says Away.
+  input_idle_probe = std::make_unique<MutterInputIdleProbe>( QDBusConnection::sessionBus() );
+#endif
+  if( !input_idle_probe )
+    input_idle_probe = std::make_unique<NoInputIdleProbe>();
+  IdleWatcher idle_watcher( *input_idle_probe );
+  QObject::connect( &session_activity_watcher, &SessionActivityWatcher::sessionActivityChanged, &idle_watcher,
+                    [ &idle_watcher ]( bool active, const QString& ) { idle_watcher.setSessionActive( active ); } );
+  QObject::connect( qApp, &QGuiApplication::applicationStateChanged, &idle_watcher,
+                    [ &idle_watcher ]( Qt::ApplicationState state ) { idle_watcher.setApplicationActive( state == Qt::ApplicationActive ); } );
+  QObject::connect( &core_client, &CoreClient::awayAfterMinutesChanged, &idle_watcher,
+                    [ &idle_watcher, &core_client ]() { idle_watcher.setAwayAfterMinutes( core_client.state().settings().awayAfterMinutes() ); } );
+  QObject::connect( &idle_watcher, &IdleWatcher::idleChanged, &core_client, &CoreClient::setOwnIdle );
+  idle_watcher.setSessionActive( session_activity_watcher.isSessionActive() );
+  idle_watcher.setAwayAfterMinutes( core_client.state().settings().awayAfterMinutes() );
+#endif
+
 #if defined( Q_OS_IOS )
   IosKeyboardFrame ios_keyboard_frame; // before the engine: its bindings read it until they go
 #endif
@@ -1255,6 +1398,7 @@ int runBeeBEEP( int argc, char* argv[] )
   qml_engine.addImageProvider( QStringLiteral( "archive" ), new ChatArchiveImageProvider( chat_archive_image_cache ) );
   qml_engine.addImageProvider( QStringLiteral( "attachment" ), new AttachmentImageProvider( attachment_thumbnail_cache ) );
   qml_engine.addImageProvider( QStringLiteral( "staged" ), new ScreenshotHeldImageProvider( screenshot_taker ) );
+  qml_engine.addImageProvider( QStringLiteral( "localpicture" ), new LocalPictureImageProvider() ); // a file of this device: QML never decodes one itself
   qml_engine.addImageProvider( QStringLiteral( "vault" ), new VaultImageProvider( core_client ) );
 
   // Loads assets/themes/beebeep-custom-theme.qml -- the copy mirrored next
@@ -1278,11 +1422,13 @@ int runBeeBEEP( int argc, char* argv[] )
   qml_engine.rootContext()->setContextProperty( "legacyImportController", &legacy_import_controller );
   qml_engine.rootContext()->setContextProperty( "notificationController", &notification_controller );
   qml_engine.rootContext()->setContextProperty( "e2eIdentityController", &e2e_identity_controller );
+  qml_engine.rootContext()->setContextProperty( "firstKeyReviewController", &first_key_review_controller );
   qml_engine.rootContext()->setContextProperty( "networkController", &network_controller );
   qml_engine.rootContext()->setContextProperty( "startAtLogin", &start_at_login );
 #if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
   qml_engine.rootContext()->setContextProperty( "systemTrayController", &system_tray_controller );
   qml_engine.rootContext()->setContextProperty( "windowHider", &window_hider );
+  qml_engine.rootContext()->setContextProperty( "closeActionSetting", &close_action_setting );
   qml_engine.rootContext()->setContextProperty( "trayHideNotice", &tray_hide_notice );
 #endif
   qml_engine.rootContext()->setContextProperty( "userListModel", &user_list_model );
@@ -1339,6 +1485,7 @@ int runBeeBEEP( int argc, char* argv[] )
   qml_engine.rootContext()->setContextProperty( "legacyPeersNotice", &legacy_peers_notice );
   qml_engine.rootContext()->setContextProperty( "dataFolderPrivacyNotice", &data_folder_privacy_notice );
   qml_engine.rootContext()->setContextProperty( "keyringAbsentNotice", &keyring_absent_notice );
+  qml_engine.rootContext()->setContextProperty( "firewallNotice", &firewall_notice );
   qml_engine.rootContext()->setContextProperty( "legacyRcNotice", &legacy_rc_notice );
   qml_engine.rootContext()->setContextProperty( "otherPasswordNotice", &other_password_notice );
   qml_engine.rootContext()->setContextProperty( "wifiNameAccess", &wifi_name_access );
@@ -1376,6 +1523,7 @@ int runBeeBEEP( int argc, char* argv[] )
 #endif
                                                    ]()
   {
+    const MainThreadStage stage( "loading the main window" ); // its first GL and window-system requests
     qml_engine.load( url );
 #if defined( Q_OS_WIN )
     // The window whose taskbar button the system's own flash takes: Main.qml's.
@@ -1443,6 +1591,15 @@ int runBeeBEEP( int argc, char* argv[] )
   {
     raiseMainWindow( qml_engine, session_activity_watcher );
   } );
+#if defined( Q_OS_MACOS )
+  if( mac_user_notifier )
+  {
+    QObject::connect( mac_user_notifier.get(), &DesktopNotifier::clicked, &qml_engine, [ &qml_engine, &session_activity_watcher ]( VNumber, const QUuid& )
+    {
+      raiseMainWindow( qml_engine, session_activity_watcher );
+    } );
+  }
+#endif
 #endif
 
   const int exit_code = bootstrap.exec();
@@ -1458,6 +1615,15 @@ int main( int argc, char* argv[] )
 {
   BrokenPipeSignal::ignore(); // before any log line: a standard error nobody reads any more must not end BeeBEEP
   const int exit_code = runBeeBEEP( argc, argv );
+
+  // **The one place a thread left running decides the end**: everything of ours is torn down and the run marker removed
+  // (the quit was clean), but a thread still inside a device (BoundedThreadStop) must not meet the statics' destruction --
+  // Qt Multimedia's and ours -- which can crash under it. The log flushes line by line, so nothing is lost.
+  if( const int left_running = ThreadsLeftRunning::count(); left_running > 0 )
+  {
+    qCWarning( lcApp ) << "BeeBEEP:" << left_running << "thread(s) left running -- ending without the global teardown";
+    std::_Exit( exit_code );
+  }
 
 #if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
   if( const std::optional<QStringList>& relaunch = relaunchAfterExit(); relaunch && !relaunch->isEmpty() )

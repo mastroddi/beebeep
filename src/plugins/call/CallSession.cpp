@@ -30,6 +30,7 @@
 #include "PassThroughAudioProcessor.h"
 #include "WebRtcAudioProcessor.h"
 #include "PluginHostInterface.h"
+#include "BoundedThreadStop.h"
 
 #include <QAudioDevice>
 #include <QLoggingCategory>
@@ -58,7 +59,6 @@ CallSession::CallSession( PluginHostInterface* host, const CallConfig& config, Q
   mp_farEndBurstTimer->setSingleShot( true );
   mp_farEndBurstTimer->setInterval( m_config.pttBurstIdleMsecs );
   connect( mp_farEndBurstTimer, &QTimer::timeout, this, &CallSession::onFarEndBurstIdle );
-  m_mediaThread.setObjectName( QStringLiteral( "CallMediaThread" ) );
 }
 
 CallSession::~CallSession()
@@ -544,8 +544,10 @@ void CallSession::startMedia()
   mp_engine->setDeviceFactories( m_captureFactory, m_playbackFactory );
   mp_engine->setDevicePicker( m_devicePicker );
   mp_engine->setFarEnd( m_farEnd );
-  mp_engine->moveToThread( &m_mediaThread );
-  connect( &m_mediaThread, &QThread::finished, mp_engine, &QObject::deleteLater );
+  mp_mediaThread = std::make_unique<QThread>();
+  mp_mediaThread->setObjectName( QStringLiteral( "CallMediaThread" ) );
+  mp_engine->moveToThread( mp_mediaThread.get() );
+  connect( mp_mediaThread.get(), &QThread::finished, mp_engine, &QObject::deleteLater );
   connect( mp_engine, &CallMediaEngine::statsReady, this, &CallSession::onStatsReady );
   // Push-to-talk over Bluetooth: each message of a burst leaves as the plugin's data, once, never retried.
   connect( mp_engine, &CallMediaEngine::voiceMessageReady, this, [this]( const QByteArray& bytes ) {
@@ -557,7 +559,7 @@ void CallSession::startMedia()
   connect( mp_engine, &CallMediaEngine::liveVoiceStopped, this, &CallSession::onLiveVoiceStopped );
   connect( mp_engine, &CallMediaEngine::deviceBufferLearned, this, &CallSession::onDeviceBufferLearned );
   // Audio on time before anything else of this process: the devices underrun otherwise.
-  m_mediaThread.start( QThread::TimeCriticalPriority );
+  mp_mediaThread->start( QThread::TimeCriticalPriority );
 #ifndef QT_NO_DEBUG
   // A measured call (the synthetic devices, a Debug build like the engine's) also times this thread's event loop: how long a frame
   // arriving on Core's thread could wait before it is read. 100 wake-ups a second, never in a real call.
@@ -626,13 +628,22 @@ void CallSession::stopMedia()
     return;
   // On the engine's thread, after its queued start: once this returns no frame reaches the engine and it sends none. Then the thread
   // ends and deletes it.
-  QMetaObject::invokeMethod( mp_engine, [engine = mp_engine]() {
+  // **Within a deadline**: a device stuck on the media thread must not stop this thread -- Core's -- for good.
+  const bool stopped = BoundedThreadStop::runOnThreadWithin( mp_engine, [engine = mp_engine]() {
     engine->stop();
     engine->setChannel( nullptr );
-  }, Qt::BlockingQueuedConnection );
+  }, c_mediaStopMsecs );
+  if( !stopped )
+  {
+    // What the engine left running could still reach of this session, cut before it is left: the channel, both ways.
+    // Its signals go with this object; its device factories and picker are its own copies.
+    mp_engine->abandonChannel();
+    if( mp_channel != nullptr )
+      mp_channel->setFrameReceiver( nullptr );
+  }
   mp_channel = nullptr;
-  m_mediaThread.quit();
-  m_mediaThread.wait();
+  if( BoundedThreadStop::stopWithin( mp_mediaThread, stopped ? c_mediaStopMsecs : 0, mp_host->logCategory(), "CallSession" ) == BoundedThreadStop::Outcome::LeftRunning )
+    mp_host->noteThreadLeftRunning();
   mp_engine = nullptr;
 }
 

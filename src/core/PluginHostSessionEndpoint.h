@@ -65,6 +65,7 @@ public:
   void sendToGuiPart( const QVariant& value ) override;
   [[nodiscard]] bool makesGuiParts() const override;
   [[nodiscard]] QByteArray chosenAudioDeviceId( bool input ) const override;
+  void noteThreadLeftRunning() override;
 
 private:
   PluginHost& m_host;

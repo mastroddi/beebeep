@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "BeeHostsFile.h"
+#include "NetworkDefaults.h"
 #include "Log.h"
 #include "LogText.h"
 
@@ -100,11 +101,16 @@ bool namesSubnet( const QString& host )
  * @brief Reads a subnet line's first word into host (Way::Subnet), or says why not.
  * @return An empty string when host is filled in; otherwise the reason, for the warning.
  */
-QString parseSubnet( const QString& text, HostToContact& host )
+QString parseSubnet( const QString& given_text, HostToContact& host )
 {
+  // 5.x wrote its own lines as `a.b.c.255:36475` (an import copies them): the discovery port named is no other port.
+  QString text = given_text;
+  if( !text.contains( QLatin1Char( '/' ) ) && withoutIPv4Port( text ) != text
+      && text.section( QLatin1Char( ':' ), 1 ) == QString::number( NetworkDefaults::c_broadcastPort ) )
+    text = withoutIPv4Port( text );
   if( text.contains( QLatin1Char( ']' ) ) || ( text.contains( QLatin1Char( '/' ) ) && text.section( QLatin1Char( '/' ), 1 ).contains( QLatin1Char( ':' ) ) )
       || ( !text.contains( QLatin1Char( '/' ) ) && withoutIPv4Port( text ) != text ) )
-    return QStringLiteral( "gives a port, but a subnet line is always announced to on the discovery port" );
+    return QStringLiteral( "gives a port other than %1, but a subnet line is always announced to on the discovery port" ).arg( NetworkDefaults::c_broadcastPort );
 
   QHostAddress address;
   int prefix_length = c_legacySubnetPrefixLength;

@@ -36,9 +36,9 @@
  * data = uuid (16 bytes, RFC 4122) || tag (32 bytes), tag =
  * HMAC-SHA256( link confirmation key, uuid || role byte || link id as 8
  * big-endian bytes ). The key comes out of the handshake
- * (ConnectionSocketKeyExchange::linkConfirmationKey()), which mixed both
- * ends' static keys: only the holder of the static key announced in the
- * Hello can make a tag the other end accepts, so the uuid is bound to
+ * (LinkConfirmationKey, on TCP and Bluetooth alike), which mixed both
+ * ends' static keys: only the holder of the static key the handshake
+ * proved can make a tag the other end accepts, so the uuid is bound to
  * that key. The role byte keeps the two directions of one link from ever
  * sharing a tag (a reflected proof fails); the link id is 0 on Bluetooth,
  * which has none -- the key is already unique per link.
@@ -68,7 +68,7 @@ inline constexpr int c_proofSize = 16 + 32;
 /**
  * @brief Builds this side's Identity data.
  * @param local_uuid This installation's private uuid.
- * @param link_confirmation_key The link's ConnectionSocketKeyExchange::linkConfirmationKey().
+ * @param link_confirmation_key The link's LinkConfirmationKey.
  * @param sender_role This side's role on the link.
  * @param link_id The link id (0 on Bluetooth).
  * @return c_proofSize bytes, or an empty array if the key is empty.
@@ -82,7 +82,7 @@ inline constexpr int c_proofSize = 16 + 32;
  * caller knows which peer sent it.
  *
  * @param data The received Identity's data.
- * @param link_confirmation_key The link's ConnectionSocketKeyExchange::linkConfirmationKey().
+ * @param link_confirmation_key The link's LinkConfirmationKey.
  * @param sender_role The peer's role on the link (the opposite of this side's).
  * @param link_id The link id (0 on Bluetooth).
  * @param out_uuid Filled with the peer's uuid when the proof holds; left untouched otherwise.

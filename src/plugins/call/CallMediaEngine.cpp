@@ -256,7 +256,9 @@ void CallMediaEngine::start()
   m_running = true;
   // Only now, from this thread: the frames that arrived before the speaker could play them were never wanted, and the channel's
   // thread is the ring's only producer from the first frame on.
-  if( mp_channel != nullptr && !mp_channel->setFrameReceiver( this ) )
+  bool refused = false;
+  (void)withChannel( [ this, &refused ]( LiveChannel& channel ) { refused = !channel.setFrameReceiver( this ); } );
+  if( refused )
     qCWarning( lcCallMedia ) << qPrintable( objectName() ) << "is refused as the live channel's frame receiver: the channel is closed";
   qCDebug( lcCallMedia ) << qPrintable( objectName() ) << "started:" << ( synthetic ? "synthetic devices" : "Qt Multimedia devices" ) << m_config.encoder.bitrateBps
                          << "bit/s," << m_config.encoder.frameMsecs << "ms frames";
@@ -265,8 +267,7 @@ void CallMediaEngine::start()
 void CallMediaEngine::stop()
 {
   // No frame reaches the ring once this returns: the channel waits for a callback in progress.
-  if( mp_channel != nullptr )
-    mp_channel->setFrameReceiver( nullptr );
+  (void)withChannel( []( LiveChannel& channel ) { channel.setFrameReceiver( nullptr ); } );
   if( mp_capture )
     mp_capture->stop();
   if( mp_playback )
@@ -481,11 +482,10 @@ void CallMediaEngine::sendFrame( const QByteArray& frame )
       flushVoice( false );
     return;
   }
-  if( mp_channel == nullptr )
-    return;
   // Straight from this thread: the channel posts the plaintext to its own thread, which seals and writes.
   const double started = monotonicMsecsPrecise();
-  mp_channel->send( c_mediaStream, frame );
+  if( !withChannel( [ &frame ]( LiveChannel& channel ) { channel.send( c_mediaStream, frame ); } ) )
+    return;
   noteSample( m_outboundHopMsecs, monotonicMsecsPrecise() - started );
 }
 
@@ -514,7 +514,25 @@ void CallMediaEngine::onDrainPosted()
 
 void CallMediaEngine::setChannel( LiveChannel* channel )
 {
+  const QMutexLocker locker( &m_channelMutex );
   mp_channel = channel;
+}
+
+void CallMediaEngine::abandonChannel()
+{
+  const QMutexLocker locker( &m_channelMutex );
+  m_channelAbandoned = true;
+}
+
+bool CallMediaEngine::withChannel( const std::function<void( LiveChannel& )>& use )
+{
+  // **Deliberately the channel's own calls under the lock, nothing else**: setFrameReceiver() waits for a delivery in
+  // progress, and a delivery never takes this lock (onLiveFrame() touches only the ring), so the two cannot wait on each other.
+  const QMutexLocker locker( &m_channelMutex );
+  if( m_channelAbandoned || mp_channel == nullptr )
+    return false;
+  use( *mp_channel );
+  return true;
 }
 
 void CallMediaEngine::drainInbox()

@@ -82,15 +82,18 @@ public:
 
   /** @brief The UDP port bound by startBroadcasting(), or 0 if not active. */
   [[nodiscard]] inline quint16 boundPort() const;
+  /** @brief The port it was started on (0 before): what it listens on and sends from, whatever the bind gave. */
+  [[nodiscard]] inline quint16 discoveryPort() const noexcept;
 
   /**
-   * @brief Writes datagram to the broadcast address of every peer interface's subnet, on the discovery port.
-   * @param datagram The framed discovery datagram without circles: what an interface where circles do not count hears.
-   * @param with_circles The variant for an interface where circles_count_on() says circles count; empty: datagram everywhere.
-   * @param circles_count_on Whether circles count on a local interface index (CircleNetworkRule::countsOnInterface()).
+   * @brief Writes, to the broadcast address of every peer interface's subnet on the discovery port, the datagram datagram_for() gives that interface.
+   *
+   * **Always one datagram per interface**: each network hears its own
+   * (an Announce id of its own, circle tokens only where they count).
+   * @param datagram_for The framed datagram for a local interface index; empty: nothing written there.
    * @return What the writes did: none tried when the socket is not bound or no interface has a broadcast address.
    */
-  DiscoveryWriteCounts writeDatagram( const QByteArray& datagram, const QByteArray& with_circles = QByteArray(), const std::function<bool( int )>& circles_count_on = {} );
+  DiscoveryWriteCounts writeDatagram( const std::function<QByteArray( int interface_index )>& datagram_for );
 
   /**
    * @brief Writes datagram to one IPv4 address and port.
@@ -154,5 +157,6 @@ private:
 // Inline Functions
 inline bool NetworkBroadcaster::isActive() const { return m_socket.state() == QAbstractSocket::BoundState; }
 inline quint16 NetworkBroadcaster::boundPort() const { return isActive() ? m_socket.localPort() : 0; }
+inline quint16 NetworkBroadcaster::discoveryPort() const noexcept { return m_broadcastPort; }
 
 #endif // MM_NETWORKBROADCASTER_H

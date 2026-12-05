@@ -8,11 +8,6 @@
         <source>Add a circle</source>
         <translation>Kör hozzáadása</translation>
     </message>
-    <message>
-        <location filename="../src/qml/screens/AddCircleScreen.qml" line="97"/>
-        <source>On this network</source>
-        <translation>Ezen a hálózaton</translation>
-    </message>
     <message numerus="yes">
         <location filename="../src/qml/screens/AddCircleScreen.qml" line="111"/>
         <source>%n person(s)</source>
@@ -21,9 +16,14 @@
         </translation>
     </message>
     <message>
+        <location filename="../src/qml/screens/AddCircleScreen.qml" line="97"/>
+        <source>Among people you&apos;re connected with</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/qml/screens/AddCircleScreen.qml" line="123"/>
-        <source>No other circle heard on this network yet.</source>
-        <translation>Ezen a hálózaton még nem látszik más kör.</translation>
+        <source>None of the people you&apos;re connected with has another circle yet.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/qml/screens/AddCircleScreen.qml" line="130"/>
@@ -145,18 +145,18 @@
 <context>
     <name>AlbumScreen</name>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="102"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="117"/>
         <source>You</source>
         <translation>Te</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="149"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="171"/>
         <source>Video %1</source>
         <extracomment>One video of an album, read by a screen reader; %1 is its file name.</extracomment>
         <translation>Videó %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="151"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="173"/>
         <source>Picture: %1</source>
         <extracomment>One photo of an album, read by a screen reader; %1 is its file name.</extracomment>
         <translation>Kép: %1</translation>
@@ -325,9 +325,26 @@
     </message>
 </context>
 <context>
+    <name>AppBadge</name>
+    <message numerus="yes">
+        <location filename="../src/ui/AppBadge.cpp" line="67"/>
+        <source>%n unread message(s)</source>
+        <comment>the tray icon&apos;s tooltip</comment>
+        <translation type="unfinished">
+            <numerusform>%n olvasatlan üzenet</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppBadge.cpp" line="69"/>
+        <source>A notice from BeeBEEP is waiting</source>
+        <comment>the tray icon&apos;s tooltip: a notice about BeeBEEP itself (another device uses the profile) was shown and is still open</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AppController</name>
     <message numerus="yes">
-        <location filename="../src/ui/AppController.cpp" line="156"/>
+        <location filename="../src/ui/AppController.cpp" line="159"/>
         <source>%n contact(s) not seen for %1 days were removed</source>
         <extracomment>%1 is the number of days, always a large number.</extracomment>
         <translation>
@@ -335,141 +352,141 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="366"/>
+        <location filename="../src/ui/AppController.cpp" line="369"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, Apps, BeeBEEP, Permissions, Location</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language. Android 9 to 11, where Bluetooth search needs the location permission.</extracomment>
         <translation>A BeeBEEP nem használhatja a Bluetooth-t: engedélyezze itt: Beállítások, Alkalmazások, BeeBEEP, Engedélyek, Helyadatok</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="369"/>
+        <location filename="../src/ui/AppController.cpp" line="372"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, Apps, BeeBEEP, Permissions, Nearby devices</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>A BeeBEEP nem használhatja a Bluetooth-t: engedélyezze itt: Beállítások, Alkalmazások, BeeBEEP, Engedélyek, Közeli eszközök</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="372"/>
+        <location filename="../src/ui/AppController.cpp" line="375"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, BeeBEEP, Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>A BeeBEEP nem használhatja a Bluetooth-t: engedélyezze itt: Beállítások, BeeBEEP, Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="375"/>
+        <location filename="../src/ui/AppController.cpp" line="378"/>
         <source>BeeBEEP may not use Bluetooth: allow it in System Settings, Privacy &amp; Security, Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>A BeeBEEP nem használhatja a Bluetooth-t: engedélyezze itt: Rendszerbeállítások, Adatvédelem és biztonság, Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="378"/>
+        <location filename="../src/ui/AppController.cpp" line="381"/>
         <source>BeeBEEP may not use Bluetooth: allow it in the system&apos;s settings</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>A BeeBEEP nem használhatja a Bluetooth-t: engedélyezze a rendszer beállításaiban</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="395"/>
+        <location filename="../src/ui/AppController.cpp" line="398"/>
         <source>Bluetooth is off: turn it on and search again</source>
         <translation>A Bluetooth ki van kapcsolva: kapcsolja be, és keressen újra</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="397"/>
+        <location filename="../src/ui/AppController.cpp" line="400"/>
         <source>This device has no Bluetooth BeeBEEP can search with</source>
         <translation>Ezen az eszközön nincs olyan Bluetooth, amellyel a BeeBEEP kereshetne</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="399"/>
+        <location filename="../src/ui/AppController.cpp" line="402"/>
         <source>This device searches with Bluetooth only while Location is on: turn it on and search again</source>
         <translation>Ez az eszköz csak bekapcsolt helyadatok mellett keres Bluetooth-szal: kapcsolja be, és keressen újra</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="403"/>
+        <location filename="../src/ui/AppController.cpp" line="406"/>
         <source>Bluetooth did not start: search again, or turn Bluetooth off and on</source>
         <translation>A Bluetooth nem indult el: keressen újra, vagy kapcsolja ki és be a Bluetooth-t</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="440"/>
-        <location filename="../src/ui/AppController.cpp" line="457"/>
+        <location filename="../src/ui/AppController.cpp" line="443"/>
+        <location filename="../src/ui/AppController.cpp" line="460"/>
         <source>Bluetooth not allowed: nearby users cannot be found</source>
         <translation>A Bluetooth nincs engedélyezve: a közeli felhasználók nem találhatók meg</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="387"/>
+        <location filename="../src/ui/AppController.cpp" line="390"/>
         <source>Bluetooth is not used: the encryption library failed while applying the network password. Restart BeeBEEP.</source>
         <translation>A Bluetooth nincs használatban: a titkosítási könyvtár hibát jelzett a hálózati jelszó alkalmazásakor. Indítsa újra a BeeBEEP alkalmazást.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="389"/>
+        <location filename="../src/ui/AppController.cpp" line="392"/>
         <source>Bluetooth is not used yet: there is not enough free memory to apply the network password.</source>
         <translation>A Bluetooth még nincs használatban: nincs elég szabad memória a hálózati jelszó alkalmazásához.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="391"/>
+        <location filename="../src/ui/AppController.cpp" line="394"/>
         <source>Bluetooth is not used: BeeBEEP could not read the network password from the keyring.</source>
         <translation>A Bluetooth nincs használatban: a BeeBEEP nem tudta beolvasni a hálózati jelszót a kulcstartóból.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="393"/>
+        <location filename="../src/ui/AppController.cpp" line="396"/>
         <source>Bluetooth is not used: the network password is not stored on this device.</source>
         <translation>A Bluetooth nincs használatban: a hálózati jelszó nincs eltárolva ezen az eszközön.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="444"/>
+        <location filename="../src/ui/AppController.cpp" line="447"/>
         <source>Bluetooth is not used: the encryption library failed while applying the network password</source>
         <translation>A Bluetooth nincs használatban: a titkosítási könyvtár hibát jelzett a hálózati jelszó alkalmazásakor</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="446"/>
+        <location filename="../src/ui/AppController.cpp" line="449"/>
         <source>Bluetooth is not used yet: there is not enough free memory to apply the network password</source>
         <translation>A Bluetooth még nincs használatban: nincs elég szabad memória a hálózati jelszó alkalmazásához</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="448"/>
+        <location filename="../src/ui/AppController.cpp" line="451"/>
         <source>Bluetooth is not used: BeeBEEP could not read the network password from the keyring</source>
         <translation>A Bluetooth nincs használatban: a BeeBEEP nem tudta beolvasni a hálózati jelszót a kulcstartóból</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="450"/>
+        <location filename="../src/ui/AppController.cpp" line="453"/>
         <source>Bluetooth is not used: the network password is not stored on this device</source>
         <translation>A Bluetooth nincs használatban: a hálózati jelszó nincs eltárolva ezen az eszközön</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="452"/>
+        <location filename="../src/ui/AppController.cpp" line="455"/>
         <source>Bluetooth is off: nearby users cannot be found</source>
         <translation>A Bluetooth ki van kapcsolva: a közeli felhasználók nem találhatók meg</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="455"/>
+        <location filename="../src/ui/AppController.cpp" line="458"/>
         <source>Location is off: nearby users cannot be found over Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>A helyadatok ki vannak kapcsolva: a közeli felhasználók nem találhatók meg Bluetooth-on</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="459"/>
+        <location filename="../src/ui/AppController.cpp" line="462"/>
         <source>Bluetooth did not start: nearby users cannot be found</source>
         <translation>A Bluetooth nem indult el: a közeli felhasználók nem találhatók meg</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="762"/>
+        <location filename="../src/ui/AppController.cpp" line="818"/>
         <source>The name can&apos;t be empty.</source>
         <translation>A név nem lehet üres.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="764"/>
+        <location filename="../src/ui/AppController.cpp" line="820"/>
         <source>The name must start with a letter or a digit.</source>
         <translation>A név betűvel vagy számjeggyel kezdődjön.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/AppController.cpp" line="766"/>
+        <location filename="../src/ui/AppController.cpp" line="822"/>
         <source>The name can be at most %n characters long.</source>
         <translation>
             <numerusform>A név legfeljebb %n karakter hosszú lehet.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="768"/>
+        <location filename="../src/ui/AppController.cpp" line="824"/>
         <source>The name is too long: use fewer emoji or special characters.</source>
         <translation>A név túl hosszú: használjon kevesebb emojit vagy speciális karaktert.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="1197"/>
+        <location filename="../src/ui/AppController.cpp" line="1258"/>
         <source>Received files cannot be saved in the computer&apos;s startup folder.</source>
         <translation>A fogadott fájlok nem menthetők a számítógép automatikus indítás mappájába.</translation>
     </message>
@@ -477,33 +494,33 @@
 <context>
     <name>AppMenuBar</name>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="73"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="74"/>
         <source>%1 with…</source>
         <extracomment>The menu bar&apos;s Apps menu: invite people to a game; %1 is the game (&quot;BeeChess&quot;).</extracomment>
         <translation>%1 másokkal…</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="114"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="115"/>
         <source>&amp;File</source>
         <translation>&amp;Fájl</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="132"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="133"/>
         <source>&amp;Edit</source>
         <translation>&amp;Szerkesztés</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="142"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="143"/>
         <source>&amp;Apps</source>
         <translation>&amp;Alkalmazások</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="169"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="170"/>
         <source>Help</source>
         <translation>Súgó</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="169"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="170"/>
         <source>?</source>
         <translation>Súgó</translation>
     </message>
@@ -543,7 +560,7 @@
     </message>
     <message>
         <location filename="../src/qml/screens/AppsScreen.qml" line="152"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="387"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="388"/>
         <source>In progress</source>
         <translation>Folyamatban</translation>
     </message>
@@ -633,105 +650,105 @@
         <translation>A rendszergazda kikapcsolta.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="373"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="374"/>
         <source>Emoji and sticker packs to install</source>
         <translation>Telepíthető emoji- és matricacsomagok</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="374"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="375"/>
         <source>Mini Apps, emoji and sticker packs to install</source>
         <translation>Telepíthető Mini Appok, emoji- és matricacsomagok</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="471"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="472"/>
         <source>Start now</source>
         <translation>Indítás most</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="481"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="482"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Megnyitás</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="491"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="492"/>
         <source>Resume</source>
         <translation>Folytatás</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="502"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="503"/>
         <source>End</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Befejezés</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="523"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="524"/>
         <source>Tools</source>
         <translation>Eszközök</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="529"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="530"/>
         <source>File transfers</source>
         <translation>Fájlátvitelek</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="530"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="531"/>
         <source>%n in progress</source>
         <translation>
             <numerusform>%n folyamatban</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="550"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="551"/>
         <source>Preset messages</source>
         <translation>Előre beállított üzenetek</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="551"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="552"/>
         <source>%n preset message(s)</source>
         <translation>
             <numerusform>%n előre beállított üzenet</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="564"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="565"/>
         <source>Import from BeeBEEP 5.x</source>
         <translation>Importálás a BeeBEEP 5.x-ből</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="594"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="595"/>
         <source>Mini Apps</source>
         <translation>Mini Appok</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="605"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="606"/>
         <source>No Mini Apps installed.</source>
         <translation>Nincs telepített Mini App.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="636"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="637"/>
         <source>Turned off</source>
         <extracomment>The Apps tab: the section of the Mini Apps the person turned off.</extracomment>
         <translation>Kikapcsolva</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="714"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="715"/>
         <source>Info</source>
         <translation>Infó</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="738"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="739"/>
         <source>Choose a Mini App</source>
         <translation>Mini App kiválasztása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="739"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="740"/>
         <source>BeeBEEP Mini Apps (*.beebundle)</source>
         <translation>BeeBEEP Mini Appok (*.beebundle)</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/AppsScreen.qml" line="355"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="763"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="764"/>
         <source>Not installed</source>
         <translation>Nincs telepítve</translation>
     </message>
@@ -748,41 +765,41 @@
         <translation>Telepíthető emojik, matricák és stílusok</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="565"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="566"/>
         <source>Contacts, groups, profile and saved chats from an old installation.</source>
         <translation>Névjegyek, csoportok, profil és mentett csevegések egy régi telepítésből.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="667"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="668"/>
         <source>%n plugin(s) could not be loaded</source>
         <translation>
             <numerusform>%n beépülő modul nem tölthető be</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="717"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="718"/>
         <source>Start</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Indítás</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="719"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="720"/>
         <source>Start with…</source>
         <translation>Indítás ezzel…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="774"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="777"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="775"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="778"/>
         <source>End session</source>
         <translation>Munkamenet befejezése</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="778"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="779"/>
         <source>End the session for everybody</source>
         <translation>A munkamenet befejezése mindenkinek</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="788"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="789"/>
         <source>End this session for everybody?</source>
         <translation>Befejezi ezt a munkamenetet mindenkinek?</translation>
     </message>
@@ -1019,8 +1036,8 @@
     <message>
         <location filename="../src/qml/components/AttachmentGoneDialog.qml" line="54"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="95"/>
-        <location filename="../src/qml/Main.qml" line="322"/>
-        <location filename="../src/qml/Main.qml" line="350"/>
+        <location filename="../src/qml/Main.qml" line="334"/>
+        <location filename="../src/qml/Main.qml" line="362"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
@@ -1169,6 +1186,19 @@
     </message>
 </context>
 <context>
+    <name>AwayAfterScreen</name>
+    <message>
+        <location filename="../src/qml/screens/AwayAfterScreen.qml" line="47"/>
+        <source>Away when not in use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AwayAfterScreen.qml" line="75"/>
+        <source>Your contacts see you as away when nobody has used this computer for a while, or while its screen is locked. Using it again ends it at once.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BackupController</name>
     <message>
         <location filename="../src/ui/BackupController.cpp" line="109"/>
@@ -1276,7 +1306,7 @@
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="71"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="94"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="114"/>
-        <location filename="../src/qml/Main.qml" line="348"/>
+        <location filename="../src/qml/Main.qml" line="360"/>
         <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="121"/>
         <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="180"/>
         <source>Restore from a backup file</source>
@@ -1434,6 +1464,86 @@
     </message>
 </context>
 <context>
+    <name>BeepSoundScreen</name>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="50"/>
+        <source>Sound of new messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="78"/>
+        <source>BeeBEEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="91"/>
+        <source>BeeBEEP 5.x</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="92"/>
+        <source>The quieter beep of the earlier BeeBEEP.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="104"/>
+        <source>A sound of your own…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="106"/>
+        <source>Tap to choose another WAV file. Choosing another sound deletes BeeBEEP&apos;s copy.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="107"/>
+        <source>A WAV file of up to 10 seconds. BeeBEEP keeps a copy of it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="117"/>
+        <source>The system&apos;s sound</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="119"/>
+        <source>Heard only with a notification shown, and follows the system&apos;s do not disturb.</source>
+        <extracomment>&apos;Do not disturb&apos; is the system&apos;s own mode (Windows Focus, macOS Focus): use the system&apos;s word.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="151"/>
+        <source>Play</source>
+        <extracomment>A button: hear the chosen sound now.</extracomment>
+        <translation type="unfinished">Lejátszás</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="152"/>
+        <source>Listen to the sound of new messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="162"/>
+        <source>Choose a sound</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="163"/>
+        <source>Sounds (*.wav)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="168"/>
+        <source>BeeBEEP cannot use this file as a sound: choose a WAV file of up to 10 seconds.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BeepSoundScreen.qml" line="177"/>
+        <source>BeeBEEP could not keep a copy of this file. Check the free space and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BlockedBusinessesScreen</name>
     <message>
         <location filename="../src/qml/screens/BlockedBusinessesScreen.qml" line="50"/>
@@ -1527,157 +1637,157 @@
 <context>
     <name>CallSessionScreen</name>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="68"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="69"/>
         <source>Unknown</source>
         <translation>Ismeretlen</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="159"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="160"/>
         <source>Call ended</source>
         <translation>Hívás befejezve</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="162"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="163"/>
         <source>%1 put the call on hold</source>
         <extracomment>%1 is the other person&apos;s name.</extracomment>
         <translation>%1 várakoztatja a hívást</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="164"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="165"/>
         <source>You put the call on hold</source>
         <translation>Ön várakoztatja a hívást</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="166"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="167"/>
         <source>The microphone stopped: now the system&apos;s default</source>
         <translation>A mikrofon leállt: most a rendszer alapértelmezettje van használatban</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="168"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="169"/>
         <source>The speaker stopped: now the system&apos;s default</source>
         <translation>A hangszóró leállt: most a rendszer alapértelmezettje van használatban</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="171"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="172"/>
         <source>%1&apos;s microphone is off</source>
         <extracomment>%1 is the other person&apos;s name.</extracomment>
         <translation>%1 mikrofonja ki van kapcsolva</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="173"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="174"/>
         <source>Over the chat connection: the voice may lag</source>
         <translation>A csevegőkapcsolaton keresztül: a hang késhet</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="176"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="177"/>
         <source>Reconnecting</source>
         <translation>Újracsatlakozás</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="212"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="213"/>
         <source>Voice call with %1</source>
         <extracomment>The call&apos;s screen for a screen reader: %1 is the other person&apos;s name.</extracomment>
         <translation>Hanghívás: %1</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="233"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="234"/>
         <source>Microphone</source>
         <translation>Mikrofon</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="233"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="234"/>
         <source>Speaker</source>
         <translation>Hangszóró</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="238"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="239"/>
         <source>System default</source>
         <translation>Rendszer alapértelmezett</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="248"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="249"/>
         <source>%1 (not connected)</source>
         <extracomment>A microphone or speaker chosen before and unplugged now; %1 is its name, as the system gave it.</extracomment>
         <translation>%1 (nincs csatlakoztatva)</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="294"/>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="342"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="295"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="343"/>
         <source>Audio devices</source>
         <extracomment>The call window&apos;s button that opens the choice of microphone and speaker.</extracomment>
         <translation>Hangeszközök</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="306"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="307"/>
         <source>Weak connection: hold to talk</source>
         <translation>Gyenge kapcsolat: beszélgetéshez tartsa lenyomva</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="307"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="308"/>
         <source>Connection back: talk freely</source>
         <translation>A kapcsolat helyreállt: beszélhet szabadon</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="402"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="403"/>
         <source>Close</source>
         <translation>Bezárás</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="471"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="472"/>
         <source>Connecting</source>
         <translation>Kapcsolódás</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="522"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="523"/>
         <source>Good connection</source>
         <translation>Jó kapcsolat</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="523"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="524"/>
         <source>Fair connection</source>
         <translation>Közepes kapcsolat</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="524"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="525"/>
         <source>Poor connection</source>
         <translation>Gyenge kapcsolat</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="604"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="592"/>
         <source>Walkie-talkie mode</source>
         <extracomment>The call window&apos;s switch: one person talks at a time, holding a button, as a walkie-talkie.</extracomment>
         <translation>Adó-vevő mód</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="640"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="628"/>
         <source>Talking…</source>
         <translation>Beszél…</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="642"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="630"/>
         <source>%1 is talking</source>
         <extracomment>%1 is the other person&apos;s name: the button cannot be pressed until they let go.</extracomment>
         <translation>%1 beszél</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="643"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="631"/>
         <source>Hold to talk</source>
         <translation>Beszéléshez tartsa lenyomva</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="744"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="733"/>
         <source>Mute</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Némítás</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="760"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="749"/>
         <source>Hold</source>
         <extracomment>Puts the call on hold: neither side hears the other until it is taken back.</extracomment>
         <translation>Várakoztatás</translation>
     </message>
     <message>
-        <location filename="../src/plugins/call/CallSessionScreen.qml" line="774"/>
+        <location filename="../src/plugins/call/CallSessionScreen.qml" line="763"/>
         <source>Hang up</source>
         <translation>Hívás befejezése</translation>
     </message>
@@ -1917,7 +2027,7 @@
 <context>
     <name>ChatArchiveEntryModel</name>
     <message>
-        <location filename="../src/ui/ChatArchiveEntryModel.cpp" line="300"/>
+        <location filename="../src/ui/ChatArchiveEntryModel.cpp" line="301"/>
         <source>Exported from BeeBEEP. This file is not encrypted: anyone who can open it can read it.</source>
         <translation>A BeeBEEP-ből exportálva. Ez a fájl nincs titkosítva: aki megnyithatja, elolvashatja.</translation>
     </message>
@@ -1925,31 +2035,31 @@
 <context>
     <name>ChatListDelegate</name>
     <message numerus="yes">
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="82"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="85"/>
         <source>%n reachable people</source>
         <translation>
             <numerusform>%n elérhető személy</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="86"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="90"/>
         <source>You were mentioned.</source>
         <translation>Önt megemlítették.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="87"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="91"/>
         <source>%n message(s) waiting to be sent.</source>
         <translation>
             <numerusform>%n elküldésre váró üzenet.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="88"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="92"/>
         <source>Not delivered.</source>
         <translation>Nem kézbesítve.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="302"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="320"/>
         <source>Draft:</source>
         <translation>Piszkozat:</translation>
     </message>
@@ -1957,39 +2067,39 @@
 <context>
     <name>ChatListModel</name>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="255"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="258"/>
         <source>You are no longer an admin of this group: ask one of its admins to invite %1.</source>
         <translation>Ön már nem a csoport adminisztrátora: kérje meg a csoport egyik adminját, hogy hívja meg: %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="258"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="261"/>
         <source>The message is too long: at most %1 characters.</source>
         <translation>Az üzenet túl hosszú: legfeljebb %1 karakter.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="261"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="264"/>
         <source>Could not invite %1.</source>
         <translation>%1 meghívása nem sikerült.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="477"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="480"/>
         <source>%1: %2</source>
         <comment>sender name, then their message preview</comment>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="528"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="531"/>
         <source>You reacted with %1</source>
         <translation>Ezzel reagált: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="534"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="537"/>
         <source>%1 reacted with %2</source>
         <comment>reactor name, then their emoji</comment>
         <translation>%1 ezzel reagált: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="536"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="539"/>
         <source>Reacted with %1</source>
         <translation>Reakció: %1</translation>
     </message>
@@ -1997,29 +2107,29 @@
 <context>
     <name>ChatMessageListModel</name>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="919"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="922"/>
         <source>Deleted message</source>
         <translation>Törölt üzenet</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1293"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1296"/>
         <source>all</source>
         <comment>the mention of everyone in a group</comment>
         <extracomment>What an Italian types after &quot;@&quot; to find the mention of the whole group (&quot;tutti&quot;): only matched while typing; the message always says &quot;@all&quot;.</extracomment>
         <translation>mind</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1583"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1586"/>
         <source>Final results</source>
         <translation>Végeredmény</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1600"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1603"/>
         <source>Did not vote</source>
         <translation>Nem szavazott</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3014"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3020"/>
         <source>%n photo(s)</source>
         <extracomment>How many photos an album holds: &quot;7 photos&quot;.</extracomment>
         <translation>
@@ -2027,7 +2137,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3016"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3022"/>
         <source>%n video(s)</source>
         <extracomment>How many videos an album holds: &quot;5 videos&quot;.</extracomment>
         <translation>
@@ -2035,78 +2145,100 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3019"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3025"/>
         <source>%1 and %2</source>
         <extracomment>An album with both kinds: &quot;6 photos and 1 video&quot;.</extracomment>
         <translation>%1 és %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3567"/>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3583"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3578"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3594"/>
         <source>You</source>
         <translation>Te</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3878"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3890"/>
         <source>Ringing...</source>
         <translation>Csörög...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3880"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3892"/>
         <source>Connecting...</source>
         <translation>Kapcsolódás...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3882"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3894"/>
         <source>In progress</source>
         <translation>Folyamatban</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3885"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3897"/>
         <source>Interrupted</source>
         <extracomment>A call badge: a call cut short when BeeBEEP stopped.</extracomment>
         <translation>Megszakadt</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3887"/>
         <location filename="../src/ui/ChatMessageListModel.cpp" line="3900"/>
+        <source>Your microphone could not start</source>
+        <extracomment>A call badge: the call ended at once, this computer&apos;s microphone did not start (%1 the other person&apos;s, below).</extracomment>
+        <translation>A mikrofonja nem tudott elindulni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3900"/>
+        <source>%1&apos;s microphone could not start</source>
+        <translation>%1 mikrofonja nem tudott elindulni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3902"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3918"/>
         <source>Ended</source>
         <translation>Befejezve</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3889"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3904"/>
         <source>Declined</source>
         <translation>Elutasítva</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3889"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3904"/>
         <source>You declined</source>
         <translation>Elutasította</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3891"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3906"/>
         <source>Busy</source>
         <translation>Foglalt</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3894"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3909"/>
         <source>%1 does not have %2</source>
         <extracomment>A call badge: %1 is who was called, %2 the plugin they lack.</extracomment>
         <translation>%1 nem rendelkezik ezzel: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3894"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3909"/>
         <source>Could not be answered here</source>
         <translation>Itt nem lehetett fogadni</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3896"/>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3898"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3912"/>
+        <source>%1 has no microphone</source>
+        <extracomment>A call badge: %1&apos;s computer has no microphone, so it answered by itself without ringing.</extracomment>
+        <translation>%1 nem rendelkezik mikrofonnal</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3912"/>
+        <source>No microphone found</source>
+        <translation>Nem található mikrofon</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3914"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3916"/>
         <source>Missed</source>
         <translation>Nem fogadott</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3898"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3916"/>
         <source>No answer</source>
         <translation>Nem válaszolt</translation>
     </message>
@@ -2114,276 +2246,301 @@
 <context>
     <name>ChatMessagePreview</name>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="42"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="43"/>
         <source>Voice message</source>
         <translation>Hangüzenet</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="52"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="53"/>
         <source>Sent a file</source>
         <translation>Fájlt küldött</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="73"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="74"/>
         <source>Invitation to %1</source>
         <comment>%1 is the group&apos;s name</comment>
         <translation>Meghívás: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="87"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="88"/>
         <source>%1 added you to %2</source>
         <comment>%1 is the person who invited, %2 the group&apos;s name</comment>
         <translation>%1 hozzáadta Önt ide: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="88"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="89"/>
         <source>%1 added you to a group</source>
         <translation>%1 hozzáadta Önt egy csoporthoz</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="90"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="124"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="91"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="125"/>
         <source>You accepted the invitation to %1</source>
         <translation>Elfogadta a meghívást: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="91"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="125"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="92"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="126"/>
         <source>You accepted the invitation</source>
         <translation>Elfogadta a meghívást</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="92"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="126"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="93"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="127"/>
         <source>%1 accepted the invitation to %2</source>
         <translation>%1 elfogadta a meghívást: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="93"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="127"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="94"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="128"/>
         <source>%1 accepted the invitation</source>
         <translation>%1 elfogadta a meghívást</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="96"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="130"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="97"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="131"/>
         <source>You declined the invitation to %1</source>
         <translation>Elutasította a meghívást: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="97"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="131"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="98"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="132"/>
         <source>You declined the invitation</source>
         <translation>Elutasította a meghívást</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="98"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="132"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="99"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="133"/>
         <source>%1 declined the invitation to %2</source>
         <translation>%1 elutasította a meghívást: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="99"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="133"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="100"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="134"/>
         <source>%1 declined the invitation</source>
         <translation>%1 elutasította a meghívást</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="101"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="102"/>
         <source>The invitation to %1 is no longer valid</source>
         <translation>A meghívás (%1) már nem érvényes</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="102"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="103"/>
         <source>The invitation is no longer valid</source>
         <translation>A meghívás már nem érvényes</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="112"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="113"/>
         <source>Invitation to %1</source>
         <comment>%1 is the plugin&apos;s name</comment>
         <translation>Meghívás: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="113"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="114"/>
         <source>Invitation to %1 (%2)</source>
         <comment>%1 is the plugin&apos;s name, %2 the mode&apos;s</comment>
         <translation>Meghívás: %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="142"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="143"/>
         <source>You do not have %1: the invitation could not be accepted</source>
         <translation>Önnek nincs meg ez: %1. A meghívást nem lehetett elfogadni</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="143"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="144"/>
         <source>You do not have that plugin: the invitation could not be accepted</source>
         <translation>Önnek nincs meg az a beépülő modul: a meghívást nem lehetett elfogadni</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="144"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="145"/>
         <source>%1 does not have %2: the invitation could not be accepted</source>
         <translation>%1-nek nincs meg ez: %2. A meghívást nem lehetett elfogadni</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="145"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="146"/>
         <source>%1 does not have that plugin: the invitation could not be accepted</source>
         <translation>%1-nek nincs meg az a beépülő modul: a meghívást nem lehetett elfogadni</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="172"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="149"/>
+        <source>No microphone found here: the call was answered by itself</source>
+        <translation>Itt nem található mikrofon: a hívás automatikusan fogadva lett</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="150"/>
+        <source>%1 has no microphone: the call was answered by itself</source>
+        <translation>%1 nem rendelkezik mikrofonnal: a hívás automatikusan fogadva lett</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="166"/>
+        <source>Missed: no microphone found</source>
+        <translation>Nem fogadott: nem található mikrofon</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="179"/>
         <source>Unknown</source>
         <comment>the sender of a message whose user is gone</comment>
         <translation>Ismeretlen</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="185"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="192"/>
         <source>You deleted this message</source>
         <translation>Ön törölte ezt az üzenetet</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="186"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="193"/>
         <source>This message was deleted</source>
         <translation>Ez az üzenet törölve lett</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="194"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="201"/>
         <source>Interrupted</source>
         <comment>a call cut short when BeeBEEP stopped</comment>
         <translation>Megszakadt</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="198"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="205"/>
         <source>In progress</source>
         <comment>a call that runs now</comment>
         <translation>Folyamatban</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="202"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="209"/>
         <source>Ended</source>
         <comment>a call that is over</comment>
         <translation>Befejezve</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="195"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="204"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="330"/>
+        <source>No microphone found here: %1</source>
+        <translation>Itt nem található mikrofon: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="331"/>
+        <source>%1 has no microphone: %2</source>
+        <translation>%1 nem rendelkezik mikrofonnal: %2</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="202"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="211"/>
         <source>Ended %1</source>
         <extracomment>A call that is over; %1 its length (&quot;4m,12s&quot;).</extracomment>
         <translation>Befejezve: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="219"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="226"/>
         <source>Code: %1</source>
         <extracomment>A code message in a preview, a notification or a quote; %1 its first line.</extracomment>
         <translation>Kód: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="221"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="228"/>
         <source>Code</source>
         <translation>Kód</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="269"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="310"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="276"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="317"/>
         <source>%1 to %2</source>
         <comment>a ring this side sent: the mode, then whom</comment>
         <translation>%1 – %2 részére</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="270"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="309"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="277"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="316"/>
         <source>%1 from %2</source>
         <comment>a ring this side received: the mode, then who</comment>
         <translation>%1 – %2 felől</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="165"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="273"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="311"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="172"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="280"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="318"/>
         <source>%1 · %2</source>
         <comment>a call, then where it stands</comment>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="44"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="45"/>
         <source>Voice message (%1)</source>
         <comment>%1 is the note&apos;s length: 4s, 4m,32s</comment>
         <translation>Hangüzenet (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="136"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="137"/>
         <source>You are already in a session: the invitation to %1 was answered busy</source>
         <translation>Ön már egy munkamenetben van: a(z) %1 meghívására foglaltat válaszolt</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="137"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="138"/>
         <source>You are already in a session: the invitation was answered busy</source>
         <translation>Ön már egy munkamenetben van: a meghívásra foglaltat válaszolt</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="138"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="139"/>
         <source>%1 is already in a session: the invitation to %2 was answered busy</source>
         <translation>%1 már egy munkamenetben van: a(z) %2 meghívására foglaltat válaszolt</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="139"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="140"/>
         <source>%1 is already in a session: the invitation was answered busy</source>
         <translation>%1 már egy munkamenetben van: a meghívásra foglaltat válaszolt</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="155"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="160"/>
         <source>Not reachable</source>
         <comment>a missed attempt this side made</comment>
         <translation>Nem elérhető</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="157"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="162"/>
         <source>Missed: you were busy</source>
         <translation>Nem fogadott: Ön foglalt volt</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="159"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="164"/>
         <source>Missed: you were away</source>
         <translation>Nem fogadott: Ön távol volt</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="160"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="167"/>
         <source>Missed</source>
         <comment>a missed attempt</comment>
         <translation>Nem fogadott</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="277"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="284"/>
         <source>Do you want to continue the session in progress?</source>
         <translation>Szeretné folytatni a folyamatban lévő munkamenetet?</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="313"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="320"/>
         <source>You answered: %1</source>
         <translation>Ön válaszolt: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="314"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="321"/>
         <source>%1 answered: %2</source>
         <translation>%1 válaszolt: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="317"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="324"/>
         <source>You declined: %1</source>
         <translation>Ön elutasította: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="318"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="325"/>
         <source>%1 declined: %2</source>
         <translation>%1 elutasította: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="320"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="327"/>
         <source>You were busy: %1</source>
         <translation>Ön foglalt volt: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="321"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="328"/>
         <source>%1 is busy: %2</source>
         <translation>%1 foglalt: %2</translation>
     </message>
@@ -2425,68 +2582,68 @@
         <translation>Fájlátvitelek</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="131"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="133"/>
         <source>New group</source>
         <translation>Új csoport</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ChatsScreen.qml" line="118"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="300"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="302"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>Keresés</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="143"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="144"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="145"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="146"/>
         <source>All</source>
         <translation>Összes</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="143"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="144"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="145"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="146"/>
         <source>Unread</source>
         <translation>Olvasatlan</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="143"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="144"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="145"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="146"/>
         <source>Groups</source>
         <translation>Csoportok</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="143"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="145"/>
         <source>Waiting</source>
         <translation>Várakozik</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="169"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="237"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="171"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="239"/>
         <source>Archive</source>
         <extracomment>A title: the noun, the list of archived chats.</extracomment>
         <translation>Archívum</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="171"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="173"/>
         <source>%n unread message(s)</source>
         <translation>
             <numerusform>%n olvasatlan üzenet</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="248"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="250"/>
         <source>From BeeBEEP 5.x, read only</source>
         <translation>A BeeBEEP 5.x-ből, csak olvasható</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="249"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="251"/>
         <source>%n archived chat(s)</source>
         <translation>
             <numerusform>%n archivált csevegés</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="251"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="253"/>
         <source>%n archived chat(s) and BeeBEEP 5.x</source>
         <extracomment>A count line: the archived chats plus the imported 5.x history.</extracomment>
         <translation>
@@ -2515,39 +2672,39 @@
 <context>
     <name>CirclesController</name>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="135"/>
+        <location filename="../src/ui/CirclesController.cpp" line="140"/>
         <source>Write a name for the circle.</source>
         <translation>Adjon nevet a körnek.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/CirclesController.cpp" line="138"/>
+        <location filename="../src/ui/CirclesController.cpp" line="143"/>
         <source>Too long: a circle&apos;s name has at most %n character(s).</source>
         <translation>
             <numerusform>Túl hosszú: a kör neve legfeljebb %n karakter lehet.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="140"/>
+        <location filename="../src/ui/CirclesController.cpp" line="145"/>
         <source>&quot;%1&quot; cannot be part of a circle&apos;s name.</source>
         <translation>A(z) &quot;%1&quot; nem lehet a kör nevének része.</translation>
     </message>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="142"/>
+        <location filename="../src/ui/CirclesController.cpp" line="147"/>
         <source>A circle&apos;s name needs at least one letter or digit.</source>
         <translation>A kör nevében legalább egy betűnek vagy számjegynek lennie kell.</translation>
     </message>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="144"/>
+        <location filename="../src/ui/CirclesController.cpp" line="149"/>
         <source>You are already in this circle.</source>
         <translation>Ön már tagja ennek a körnek.</translation>
     </message>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="146"/>
+        <location filename="../src/ui/CirclesController.cpp" line="151"/>
         <source>No room for another circle: remove one first.</source>
         <translation>Nincs hely újabb körnek: előbb távolítson el egyet.</translation>
     </message>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="149"/>
+        <location filename="../src/ui/CirclesController.cpp" line="154"/>
         <source>Set by your administrator.</source>
         <extracomment>The subject is the circles, set by the administrator: plural.</extracomment>
         <translation>A rendszergazda állította be.</translation>
@@ -2608,6 +2765,49 @@
         <location filename="../src/qml/screens/ClockScreen.qml" line="186"/>
         <source>The clock is right</source>
         <translation>Az óra helyes</translation>
+    </message>
+</context>
+<context>
+    <name>CloseActionScreen</name>
+    <message>
+        <location filename="../src/qml/screens/CloseActionScreen.qml" line="51"/>
+        <source>When the window is closed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CloseActionScreen.qml" line="79"/>
+        <source>Minimize it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CloseActionScreen.qml" line="80"/>
+        <source>BeeBEEP stays on the taskbar, its button showing the unread messages.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CloseActionScreen.qml" line="89"/>
+        <source>Hide it in the tray</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CloseActionScreen.qml" line="91"/>
+        <source>BeeBEEP keeps running, its icon in the system tray.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CloseActionScreen.qml" line="92"/>
+        <source>This desktop has no system tray: the window is minimized instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CloseActionScreen.qml" line="101"/>
+        <source>Quit BeeBEEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/CloseActionScreen.qml" line="102"/>
+        <source>No messages arrive until you start it again.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -2766,7 +2966,7 @@
         <translation>Másolva</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="113"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="128"/>
         <location filename="../src/qml/screens/CodeViewerScreen.qml" line="113"/>
         <source>Save as...</source>
         <translation>Mentés másként...</translation>
@@ -2815,13 +3015,13 @@
         <translation>Nagyobb</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="88"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="103"/>
         <location filename="../src/qml/screens/CodeViewerScreen.qml" line="325"/>
         <source>Saved.</source>
         <translation>Mentve.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="88"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="103"/>
         <location filename="../src/qml/screens/CodeViewerScreen.qml" line="327"/>
         <source>The file could not be written.</source>
         <translation>A fájlt nem sikerült megírni.</translation>
@@ -2838,37 +3038,37 @@
 <context>
     <name>ComposerActionsMenu</name>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="60"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="62"/>
         <source>Photos and videos</source>
         <translation>Fényképek és videók</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="61"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="63"/>
         <source>Send a file</source>
         <translation>Fájl küldése</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="62"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="64"/>
         <source>Poll</source>
         <translation>Szavazás</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="63"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="65"/>
         <source>Send code</source>
         <translation>Kód küldése</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="64"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="66"/>
         <source>Screenshot</source>
         <translation>Képernyőkép</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="65"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="68"/>
         <source>Preset messages</source>
         <translation>Előre beállított üzenetek</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="98"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="101"/>
         <source>Add</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Hozzáadás</translation>
@@ -3122,65 +3322,65 @@
 <context>
     <name>ContactDelegate</name>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="75"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="81"/>
         <source>Contact</source>
         <translation>Névjegy</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="279"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="291"/>
         <source>Blocked</source>
         <translation>Letiltva</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="299"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="311"/>
         <source>Not responding</source>
         <translation>Nem válaszol</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="80"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="86"/>
         <source>Online</source>
         <translation>Online</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="75"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="81"/>
         <source>Contact paused</source>
         <translation>Névjegy szüneteltetve</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="80"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="86"/>
         <source>Online via Bluetooth</source>
         <extracomment>A user&apos;s status when they are online and only Bluetooth connects you, no Wi-Fi or network.</extracomment>
         <translation>Online Bluetooth-on</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="83"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="91"/>
         <source>Online through %1</source>
         <extracomment>A user&apos;s status when only another BeeBEEP passes our messages on: %1 is the name of whoever runs that BeeBEEP.</extracomment>
         <translation>Online ezen keresztül: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="86"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="94"/>
         <source>Nearby over Bluetooth</source>
         <extracomment>A contact&apos;s status when their phone or computer is heard one Bluetooth hop away, with no connection: a hint that they are near, not that they are online.</extracomment>
         <translation>Közelben Bluetooth-on</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="303"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="317"/>
         <source>Online · contact paused: security key changed</source>
         <translation>Online · névjegy szüneteltetve: a biztonsági kulcs megváltozott</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="304"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="318"/>
         <source>Online · contact paused on this network</source>
         <translation>Online · névjegy szüneteltetve ezen a hálózaton</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="355"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="371"/>
         <source>Last seen: %1</source>
         <translation>Utoljára online: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="370"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="386"/>
         <source>View details</source>
         <translation>Részletek megtekintése</translation>
     </message>
@@ -3305,216 +3505,216 @@
         <translation>Letiltotta: %1. A BeeBEEP minden kapcsolatot elutasít %1 felől, amíg fel nem oldja a tiltást.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="341"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="342"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="347"/>
         <source>Contact</source>
         <translation>Névjegy</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="361"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="362"/>
         <source>With %1, for now</source>
         <translation>%1, egyelőre</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="363"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="364"/>
         <source>With %1, on this network</source>
         <translation>%1, ezen a hálózaton</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="364"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="365"/>
         <source>With %1</source>
         <translation>%1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="372"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="373"/>
         <source>Circles in common</source>
         <translation>Közös körök</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="373"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="374"/>
         <source>None: you do not see each other</source>
         <translation>Nincs: nem látják egymást</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="376"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="377"/>
         <source>Sees your profile details</source>
         <translation>Látja a profiladatait</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="376"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="383"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="435"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="442"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="449"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="377"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="384"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="436"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="443"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="450"/>
         <source>Yes</source>
         <translation>Igen</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="376"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="383"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="435"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="442"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="449"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="377"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="384"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="436"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="443"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="450"/>
         <source>No</source>
         <translation>Nem</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="377"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="378"/>
         <source>Files from %1</source>
         <translation>Fájlok tőle: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="382"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="383"/>
         <source>Can pass messages through you</source>
         <translation>Üzeneteket továbbíthat Önön keresztül</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="390"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="391"/>
         <source>Identity</source>
         <translation>Azonosító</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="392"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="393"/>
         <source>Verified in person</source>
         <extracomment>The subject is the person&apos;s identity.</extracomment>
         <translation>Személyesen ellenőrizve</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="395"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="396"/>
         <source>Introduced by %1</source>
         <extracomment>The subject is the person&apos;s identity.</extracomment>
         <translation>Bemutatta: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="397"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="398"/>
         <source>a group admin</source>
         <extracomment>A value that follows &apos;Introduced by&apos;.</extracomment>
         <translation>egy csoportadmin</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="399"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="400"/>
         <source>Not verified yet</source>
         <extracomment>The subject is the person&apos;s identity.</extracomment>
         <translation>Még nincs ellenőrizve</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="406"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="418"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="407"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="419"/>
         <source>Info</source>
         <translation>Infó</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="411"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="412"/>
         <source>First name</source>
         <translation>Keresztnév</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="412"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="413"/>
         <source>Last name</source>
         <translation>Vezetéknév</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="413"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="414"/>
         <source>Birth date</source>
         <translation>Születési dátum</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="414"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="415"/>
         <source>Email</source>
         <translation>Email</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="415"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="416"/>
         <source>Phone number</source>
         <translation>Telefonszám</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="417"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="418"/>
         <source>Location</source>
         <extracomment>A profile field: the place where the person is, not the phone&apos;s Location setting.</extracomment>
         <translation>Hely</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="428"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="429"/>
         <source>Preferences</source>
         <translation>Beállítások</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="434"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="435"/>
         <source>Joins &quot;%1&quot;</source>
         <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
         <translation>Csatlakozik ide: &quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="441"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="442"/>
         <source>Accepts file transfers</source>
         <translation>Fogad fájlátvitelt</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="448"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="449"/>
         <source>Accepts voice messages</source>
         <translation>Fogad hangüzeneteket</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="463"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="464"/>
         <source>%1 on %2</source>
         <extracomment>%1 is a BeeBEEP version, %2 an operating system: &quot;6.0.0 on Android&quot;.</extracomment>
         <translation>%1, %2 rendszeren</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="484"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="485"/>
         <source>Link to an existing contact…</source>
         <extracomment>On the profile of someone met now: say they are a contact you already have, on a new device or after a reinstall.</extracomment>
         <translation>Társítás egy meglévő névjegyhez…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="498"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="499"/>
         <source>Associate this chat with a contact…</source>
         <extracomment>On a contact&apos;s chat information: move this chat&apos;s messages into the chat with another contact.</extracomment>
         <translation>Csevegés társítása egy névjegyhez…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="521"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="522"/>
         <source>Delete conversation</source>
         <translation>Beszélgetés törlése</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="530"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="531"/>
         <source>Unblock %1</source>
         <translation>%1 tiltásának feloldása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="530"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="620"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="531"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="621"/>
         <source>Block %1</source>
         <translation>%1 letiltása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="560"/>
         <source>Link to which contact?</source>
         <extracomment>A dialog&apos;s title over a list of contacts: which one the person met now is.</extracomment>
         <translation>Melyik névjegyhez társítja?</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="561"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="562"/>
         <source>Associate with which contact?</source>
         <extracomment>A dialog&apos;s title over a list of contacts: whose chat this chat&apos;s messages join.</extracomment>
         <translation>Melyik névjegyhez társítja?</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="616"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="617"/>
         <source>%1 - %2</source>
         <extracomment>A dialog&apos;s title: a person&apos;s name - what is about to be done (&quot;Alessandra - Block&quot;).</extracomment>
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="616"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="619"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="617"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="620"/>
         <source>Block</source>
         <translation>Letiltás</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="631"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="632"/>
         <source>Block %1? You won&apos;t receive anything from %1, and %1 won&apos;t see you online. You can unblock %1 here at any time.</source>
         <translation>Letiltja: %1? Nem kap semmit %1 felől, és %1 sem látja Önt online. %1 tiltását itt bármikor feloldhatja.</translation>
     </message>
@@ -3522,101 +3722,101 @@
 <context>
     <name>ContactsScreen</name>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="181"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="183"/>
         <source>Users</source>
         <translation>Felhasználók</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="136"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="138"/>
         <source>Send message</source>
         <translation>Üzenet küldése</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="137"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="139"/>
         <source>View details</source>
         <translation>Részletek megtekintése</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="193"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="378"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="195"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="380"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>Keresés</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="201"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="203"/>
         <source>Search for users nearby</source>
         <translation>Közeli felhasználók keresése</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="203"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="205"/>
         <source>A search is running</source>
         <translation>Keresés folyamatban</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="204"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="206"/>
         <source>Every way to search is off</source>
         <translation>Minden keresési mód ki van kapcsolva</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="213"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="215"/>
         <source>Sort</source>
         <translation>Rendezés</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="235"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="237"/>
         <source>Online first</source>
         <translation>Online elöl</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="242"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="244"/>
         <source>By name</source>
         <translation>Név szerint</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="258"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="260"/>
         <source>Group people by circle</source>
         <translation>Emberek csoportosítása kör szerint</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="268"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="270"/>
         <source>Find or add users</source>
         <translation>Felhasználók keresése vagy hozzáadása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="278"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="280"/>
         <source>All</source>
         <translation>Összes</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="278"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="280"/>
         <source>Contacts</source>
         <translation>Névjegyek</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="278"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="280"/>
         <source>Online</source>
         <translation>Online</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="278"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="280"/>
         <source>Favorites</source>
         <translation>Kedvencek</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="278"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="280"/>
         <source>Blocked</source>
         <translation>Letiltva</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="324"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="326"/>
         <source>Looking for BeeBEEP nearby... %n online</source>
         <translation>
             <numerusform>BeeBEEP keresése a közelben... %n online</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="344"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="346"/>
         <source>Nobody online. %n reachable.</source>
         <extracomment>The Users list&apos;s notice when nobody is online but some contacts are heard nearby over Bluetooth: a message to them can still go.</extracomment>
         <translation>
@@ -3624,17 +3824,17 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="345"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="347"/>
         <source>Nobody on your list is online right now.</source>
         <translation>A listáján jelenleg senki nincs online.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="435"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="438"/>
         <source>Nobody to show here.</source>
         <translation>Itt nincs mit megjeleníteni.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="446"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="449"/>
         <source>No contact starts with &quot;%1&quot;.</source>
         <translation>Egy névjegy neve sem kezdődik így: &quot;%1&quot;.</translation>
     </message>
@@ -3642,7 +3842,7 @@
 <context>
     <name>ContextMenu</name>
     <message>
-        <location filename="../src/qml/components/ContextMenu.qml" line="182"/>
+        <location filename="../src/qml/components/ContextMenu.qml" line="188"/>
         <source>Cancel</source>
         <translation>Mégsem</translation>
     </message>
@@ -3650,211 +3850,217 @@
 <context>
     <name>ConversationScreen</name>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="756"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="897"/>
         <source>%n reachable people</source>
         <translation>
             <numerusform>%n elérhető személy</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="763"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="904"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n tag</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="778"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="924"/>
         <source>Online</source>
         <translation>Online</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="778"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="922"/>
         <source>Not responding</source>
         <extracomment>A user&apos;s status when they are online and only Bluetooth connects you, no Wi-Fi or network.</extracomment>
         <translation>Nem válaszol</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="791"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="937"/>
         <source>Last seen: %1</source>
         <translation>Utoljára online: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1263"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1409"/>
         <source>%n message(s) waiting: your network is down.</source>
         <translation>
             <numerusform>%n üzenet vár: a hálózat nem működik.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1269"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1415"/>
         <source>%n message(s) waiting: %1 is not visible to you (no circle in common).</source>
         <translation>
             <numerusform>%n üzenet vár: %1 nem látható Ön számára (nincs közös kör).</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1270"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1416"/>
         <source>%n message(s) waiting for %1: not visible to you (no circle in common).</source>
         <translation>
             <numerusform>%n üzenet vár erre: %1, nem látható Ön számára (nincs közös kör).</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1274"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1420"/>
         <source>%n message(s) waiting: %1 is offline since %2.</source>
         <translation>
             <numerusform>%n üzenet vár: %1 offline ettől: %2.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1275"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1421"/>
         <source>%n message(s) waiting: %1 is offline.</source>
         <translation>
             <numerusform>%n üzenet vár: %1 offline.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1277"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1423"/>
         <source>%n message(s) waiting for %1: offline.</source>
         <translation>
             <numerusform>%n üzenet vár erre: %1, offline.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1440"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1586"/>
         <source>%1 is recording audio…</source>
         <translation>%1 hangot rögzít…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1442"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1588"/>
         <source>%1 and %2 are recording audio…</source>
         <translation>%1 és %2 hangot rögzít…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1444"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1590"/>
         <source>%n people are recording audio…</source>
         <translation>
             <numerusform>%n ember hangot rögzít…</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1451"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1597"/>
         <source>%1 is typing…</source>
         <translation>%1 gépel…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1454"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1600"/>
         <source>%1 and %2 are typing…</source>
         <translation>%1 és %2 gépel…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1456"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1602"/>
         <source>%n people are typing…</source>
         <translation>
             <numerusform>%n ember gépel…</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2008"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2154"/>
         <source>Back</source>
         <translation>Vissza</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2230"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2384"/>
         <source>Unmute notifications</source>
         <translation>Értesítések némításának feloldása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2230"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2384"/>
         <source>Mute notifications</source>
         <translation>Értesítések némítása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="150"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="151"/>
         <source>Unarchive chat</source>
         <translation>Csevegés visszaállítása az archívumból</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="150"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="151"/>
         <source>Archive chat</source>
         <translation>Csevegés archiválása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="702"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2363"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="282"/>
+        <source>Too many files wait to be sent: send or remove one first.</source>
+        <extracomment>Said at the composer&apos;s &quot;+&quot; when the strip above it holds the most files that may wait for Send.</extracomment>
+        <translation>Túl sok fájl vár küldésre: előbb küldjön el vagy távolítson el egyet.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="832"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2517"/>
         <source>Notifications off</source>
         <extracomment>The header&apos;s line under the chat&apos;s name while its notifications are muted.</extracomment>
         <translation>Értesítések kikapcsolva</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="704"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="834"/>
         <source>%1 · %2</source>
         <extracomment>The header&apos;s line: the status (&quot;Online&quot;, &quot;4 members&quot;), then &quot;Notifications off&quot;.</extracomment>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="778"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="924"/>
         <source>Online via Bluetooth</source>
         <translation>Online Bluetooth-on</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="782"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="928"/>
         <source>Online through %1</source>
         <extracomment>A user&apos;s status when only another BeeBEEP passes our messages on: %1 is the name of whoever runs that BeeBEEP.</extracomment>
         <translation>Online ezen keresztül: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="788"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="934"/>
         <source>Nearby over Bluetooth</source>
         <extracomment>A contact&apos;s status when their phone or computer is heard one Bluetooth hop away, with no connection: a hint that they are near, not that they are online.</extracomment>
         <translation>Közelben Bluetooth-on</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1193"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1339"/>
         <source>This message is no longer available</source>
         <translation>Ez az üzenet már nem érhető el</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1266"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1412"/>
         <source>Waiting for you to confirm %1&apos;s new security key</source>
         <translation>Várakozás %1 új biztonsági kulcsának megerősítésére</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1675"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1821"/>
         <source>Too long for a BEEP: it was not sent.</source>
         <translation>Túl hosszú BEEP: nem lett elküldve.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1782"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1928"/>
         <source>Searching...</source>
         <translation>Keresés...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1782"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1928"/>
         <source>No match</source>
         <translation>Nincs találat</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1785"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1931"/>
         <source>%1 of %2...</source>
         <extracomment>The current match&apos;s place among those found so far, while the chat&apos;s history is still being read: &quot;2 of 14...&quot;.</extracomment>
         <translation>%1 / %2...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1787"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1933"/>
         <source>%1 of %2</source>
         <extracomment>The current match&apos;s place among all of them, the chat&apos;s whole history read: &quot;2 of 37&quot;.</extracomment>
         <translation>%1 / %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1851"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1997"/>
         <source>Not changed for %1: a 5.x client cannot edit or delete a message.</source>
         <extracomment>%1 names the 5.x users the edit or the deletion did not reach.</extracomment>
         <translation>Nem módosítva ezeknél: %1. Egy 5.x kliens nem tud üzenetet szerkeszteni vagy törölni.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2008"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2154"/>
         <source>Back, %n unread</source>
         <extracomment>The chat&apos;s Back with the messages waiting in the other chats beside it; %n is how many.</extracomment>
         <translation>
@@ -3862,410 +4068,439 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2215"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2347"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2369"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2501"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>Keresés</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2274"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2428"/>
         <source>Chat options</source>
         <translation>Csevegés beállításai</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2363"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2517"/>
         <source>Notifications on</source>
         <extracomment>The &quot;Chat options&quot; entry while this chat&apos;s notifications are on; a tap turns them off.</extracomment>
         <translation>Értesítések bekapcsolva</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2366"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2520"/>
         <source>Notifications</source>
         <extracomment>The spoken name of the &quot;Chat options&quot; entry that turns this chat&apos;s notifications on and off.</extracomment>
         <translation>Értesítések</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2433"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2590"/>
         <source>Tools</source>
         <translation>Eszközök</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2457"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2614"/>
         <source>Delete conversation</source>
         <translation>Beszélgetés törlése</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2510"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2511"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2667"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2668"/>
         <source>Search in this chat</source>
         <translation>Keresés ebben a csevegésben</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2538"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2695"/>
         <source>Previous match</source>
         <translation>Előző találat</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2548"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2705"/>
         <source>Next match</source>
         <translation>Következő találat</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2557"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2714"/>
         <source>Close search</source>
         <translation>Keresés bezárása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2656"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2813"/>
         <source>Unpin</source>
         <translation>Kitűzés megszüntetése</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2729"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2889"/>
         <source>%1&apos;s security key has changed. Messages to %1 wait until you confirm.</source>
         <translation>%1 biztonsági kulcsa megváltozott. A(z) %1 személynek szóló üzenetek várnak, amíg Ön meg nem erősíti.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2731"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2891"/>
         <source>%1&apos;s security key has changed.</source>
         <translation>%1 biztonsági kulcsa megváltozott.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2733"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2893"/>
         <source>Someone presented %1&apos;s identity with another security key. It was ignored: the key verified in person stays in use.</source>
         <translation>Valaki más biztonsági kulccsal mutatta be %1 azonosítóját. Figyelmen kívül lett hagyva: a személyesen ellenőrzött kulcs marad használatban.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2735"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2895"/>
         <source>A different security key for %1 arrived over the network and was ignored: the key verified in person stays in use.</source>
         <translation>%1 számára más biztonsági kulcs érkezett a hálózaton keresztül, és figyelmen kívül lett hagyva: a személyesen ellenőrzött kulcs marad használatban.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2737"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2897"/>
         <source>The security key exchanged in person with %1 doesn&apos;t match the one used so far. Earlier messages may not have been private.</source>
         <translation>A %1 személlyel személyesen cserélt biztonsági kulcs nem egyezik az eddig használttal. A korábbi üzenetek talán nem voltak privátak.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2760"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2901"/>
+        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2923"/>
         <source>Confirm</source>
         <translation>Megerősítés</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2778"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2955"/>
         <source>Close</source>
         <translation>Bezárás</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2847"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3024"/>
         <source>Link</source>
         <extracomment>Says yes: the person met now is the contact already known; their chats become one.</extracomment>
         <translation>Társítás</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2905"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3082"/>
         <source>From now on BeeBEEP will use the key exchanged in person with %1.</source>
         <translation>Mostantól a BeeBEEP a %1 személlyel személyesen cserélt kulcsot használja.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2957"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3134"/>
         <source>Mark all as read</source>
         <translation>Összes megjelölése olvasottként</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3137"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3314"/>
         <source>Messages are encrypted and never pass through a server.</source>
         <translation>Az üzenetek titkosítottak, és soha nem haladnak át szerveren.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3176"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3354"/>
         <source>You joined. Earlier messages are not available.</source>
         <translation>Csatlakozott. A korábbi üzenetek nem érhetők el.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3208"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3386"/>
         <source>Loading earlier messages...</source>
         <translation>Korábbi üzenetek betöltése...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3221"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3399"/>
         <source>Start of the conversation</source>
         <translation>A beszélgetés eleje</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3245"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3423"/>
         <source>Earlier messages could not be loaded.</source>
         <translation>A korábbi üzeneteket nem sikerült betölteni.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3259"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3437"/>
         <source>Try again</source>
         <translation>Próbálja újra</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3681"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3863"/>
         <source>Go to the oldest unread mention of you</source>
         <translation>Ugrás a legrégebbi olvasatlan megemlítéshez</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3782"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3966"/>
         <source>You are no longer a member of this group.</source>
         <translation>Ön már nem tagja ennek a csoportnak.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3795"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3979"/>
         <source>Waiting for someone to accept the invitation.</source>
         <translation>Várakozás arra, hogy valaki elfogadja a meghívást.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3808"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3992"/>
         <source>Too many people are online for %1 right now: write to the people you need in a group.</source>
         <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
         <translation>Most túl sok ember van online ehhez: %1. Írjon a szükséges személyeknek egy csoportban.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3842"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4026"/>
         <source>Your clock looks wrong: people nearby may not see your BEEP</source>
         <extracomment>The BEEP composer while this device&apos;s clock looks wrong. BEEP: the message, always upper case.</extracomment>
         <translation>Az eszköz órája hibásnak tűnik: a közelben lévők lehet, hogy nem látják a BEEP-jét</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3933"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4151"/>
         <source>%n message(s) copied</source>
         <translation>
             <numerusform>%n üzenet átmásolva</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3969"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4187"/>
         <source>Cancel selection</source>
         <translation>Kijelölés megszüntetése</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3977"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4195"/>
         <source>%n selected</source>
         <translation>
             <numerusform>%n kijelölve</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3985"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4203"/>
         <source>Actions</source>
         <translation>Műveletek</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4009"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4227"/>
         <source>Copy</source>
         <translation>Másolás</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4018"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4236"/>
         <source>Forward</source>
         <translation>Továbbítás</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4029"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4053"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4495"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4247"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4271"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4716"/>
         <source>Delete</source>
         <translation>Törlés</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4050"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4268"/>
         <source>Delete messages</source>
         <translation>Üzenetek törlése</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4054"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4272"/>
         <source>Delete %n message(s) for me only</source>
         <translation>
             <numerusform>%n üzenet törlése csak nálam</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4067"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4285"/>
         <source>Delete %n message(s)? They will only be removed for you.</source>
         <translation>
             <numerusform>Törli ezt a(z) %n üzenetet? Csak Önnél lesznek eltávolítva.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4124"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4150"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4342"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4368"/>
         <source>Editing</source>
         <translation>Szerkesztés</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4172"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4390"/>
         <source>Cancel editing</source>
         <translation>Szerkesztés megszakítása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4262"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4480"/>
         <source>Cancel reply</source>
         <translation>Válasz megszakítása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4294"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4512"/>
         <source>Too long to send as a file.</source>
         <translation>Túl hosszú ahhoz, hogy fájlként el lehessen küldeni.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4296"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4514"/>
         <source>Too long for a message: %1 of %2 characters.</source>
         <translation>Túl hosszú üzenetnek: %1 / %2 karakter.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4297"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4515"/>
         <source>%1 of %2 characters</source>
         <translation>%1 / %2 karakter</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4305"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4523"/>
         <source>Send as file</source>
         <translation>Küldés fájlként</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1671"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1817"/>
         <source>Nobody online can receive this BEEP: it was not sent.</source>
         <translation>Senki online nem kaphatja meg ezt a BEEP-et: nem lett elküldve.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1673"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4949"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1819"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5217"/>
         <source>Wait a moment before the next BEEP</source>
         <translation>Várjon egy kicsit a következő BEEP előtt</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2258"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2412"/>
         <source>Mini Apps and tools</source>
         <translation>Mini Appok és eszközök</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2411"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2568"/>
         <source>Mini Apps</source>
         <comment>the menu of the Mini Apps this chat can start, beside Tools</comment>
         <translation>Mini Appok</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2739"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2887"/>
+        <source>%1 moved to the new BeeBEEP. Messages to %1 wait until you confirm it is really %1; if it is not, they keep going to %1&apos;s BeeBEEP 5.x.</source>
+        <extracomment>A colleague known as a BeeBEEP 5.x user now presents a new-generation identity; %1 is their name. Anyone who knows their account could present it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2899"/>
         <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if you&apos;re sure %1 reinstalled BeeBEEP, for example because %1 told you in person.</source>
         <translation>Valaki más biztonsági kulccsal mutatta be %1 azonosítóját. Az ebben a csevegésben lévő üzenetek tőle származhatnak. Csak akkor frissítse a kulcsot, ha biztos benne, hogy %1 újratelepítette a BeeBEEP-et, például mert %1 személyesen megmondta.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2741"/>
-        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really them.</source>
-        <translation>%1 biztonsági kulcsa megváltozott. Amíg itt Ön is nem frissíti, a más felhasználókon keresztül (relay) haladó üzenetek %1 felé nem kézbesíthetők. Kérje meg %1 személyt a csevegésben, hogy erősítse meg, tényleg ő az.</translation>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2923"/>
+        <source>It&apos;s %1</source>
+        <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2769"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2935"/>
+        <source>Not %1</source>
+        <extracomment>The person says it is not the colleague: messages keep going to the colleague&apos;s BeeBEEP 5.x; %1 is the colleague&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2946"/>
         <source>Update key…</source>
         <translation>Kulcs frissítése…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2831"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3008"/>
         <source>You already have %1 as a contact: is this the same person?</source>
         <extracomment>Above a chat with someone met now: %1 the name of a contact you already have, which they bear too -- the same person on a new device or after a reinstall?</extracomment>
         <translation>A(z) %1 már a névjegye: ugyanaz a személy?</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2862"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3039"/>
         <source>Keep both</source>
         <extracomment>Says no to that question: two separate contacts, never asked again for these two.</extracomment>
         <translation>Mindkettő marad</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2890"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3067"/>
         <source>Update the security key?</source>
         <translation>Frissíti a biztonsági kulcsot?</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2893"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3070"/>
         <source>Update key</source>
         <translation>Kulcs frissítése</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2894"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3071"/>
         <source>Update the security key of %1</source>
         <translation>%1 biztonsági kulcsának frissítése</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2907"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3084"/>
         <source>Update it only if you&apos;re sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too.</source>
         <translation>Csak akkor frissítse, ha biztos benne, hogy ez tényleg %1: a csevegésben írt megerősítés nem elég, mert aki a másik kulcsot bemutatta, az is írhat ide.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2908"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3085"/>
         <source>Update it only if you&apos;re sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled.</source>
         <translation>Csak akkor frissítse, ha biztos benne, hogy ez tényleg %1, például mert %1 a csevegésben megerősítette, hogy a BeeBEEP újra lett telepítve.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4508"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4729"/>
         <source>Choose a file to send</source>
         <translation>Válasszon elküldendő fájlt</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4528"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4756"/>
         <source>Emoji</source>
         <translation>Emoji</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4595"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4823"/>
         <source>%n seconds left</source>
         <translation>
             <numerusform>%n másodperc van hátra</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4634"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4862"/>
         <source>Pause</source>
         <translation>Szünet</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4634"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4862"/>
         <source>Play</source>
         <translation>Lejátszás</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4692"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4920"/>
         <source>Message</source>
         <translation>Üzenet</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4692"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4920"/>
         <source>Send a BEEP…</source>
         <translation>BEEP küldése…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4834"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5082"/>
         <source>Paste</source>
         <translation>Beillesztés</translation>
     </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5082"/>
+        <source>Paste image</source>
+        <translation>Kép beillesztése</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4866"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5122"/>
         <source>%n left</source>
         <translation>
             <numerusform>%n van hátra</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4935"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5169"/>
+        <source>No microphone found: connect one to record</source>
+        <extracomment>The voice message button&apos;s reason, said by a screen reader and a tap: no microphone is connected.</extracomment>
+        <translation>Nem található mikrofon: csatlakoztasson egyet a felvételhez</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5203"/>
         <source>Save edit</source>
         <translation>Szerkesztés mentése</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4936"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5204"/>
         <source>Stop recording</source>
         <translation>Felvétel leállítása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4937"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4938"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5205"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5206"/>
         <source>Send</source>
         <translation>Küldés</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4939"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5207"/>
         <source>Record a voice message</source>
         <translation>Hangüzenet rögzítése</translation>
     </message>
@@ -4278,64 +4513,69 @@
         <translation>Ön már nem tagja ennek a csoportnak; az üzenete nem lett kézbesítve.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreConnection.cpp" line="3083"/>
+        <location filename="../src/core/CoreConnection.cpp" line="3363"/>
         <source>%1 uses an older BeeBEEP (%2): a message of a kind it cannot read was not delivered.</source>
         <translation>%1 régebbi BeeBEEP-et használ (%2): egy olyan típusú üzenet, amelyet nem tud olvasni, nem lett kézbesítve.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="620"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="661"/>
         <source>%1 does not accept voice messages.</source>
         <translation>%1 nem fogad hangüzeneteket.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="621"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="662"/>
         <source>%1 does not accept files.</source>
         <translation>%1 nem fogad fájlokat.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="986"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1027"/>
         <source>Do not move or delete &apos;%1&apos; until the transfer completes.</source>
         <translation>Ne mozgassa és ne törölje a(z) &apos;%1&apos; fájlt, amíg az átvitel be nem fejeződik.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1019"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1060"/>
         <source>I have disabled voice messages, so I can&apos;t download this one.</source>
         <translation>Kikapcsoltam a hangüzeneteket, ezért ezt nem tudom letölteni.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1021"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1062"/>
         <source>I have disabled file transfers, so I can&apos;t download &quot;%1&quot;.</source>
         <extracomment>Sent as the person, in the first person: keep it gender-neutral.</extracomment>
         <translation>Kikapcsoltam a fájlátvitelt, ezért a(z) &quot;%1&quot; fájlt nem tudom letölteni.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1199"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1292"/>
         <source>An error occurred during the transfer.</source>
         <translation>Hiba történt az átvitel közben.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="3160"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="3311"/>
         <source>It was not possible to deliver the file &quot;%1&quot; -- the offer has expired.</source>
         <translation>A(z) &quot;%1&quot; fájlt nem sikerült kézbesíteni -- az ajánlat lejárt.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4062"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4235"/>
         <source>You can forward it once it has been downloaded.</source>
         <translation>Továbbíthatja, ha már le van töltve.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4064"/>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4073"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4237"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4246"/>
         <source>&quot;%1&quot; is no longer on this device: it was not forwarded.</source>
         <translation>A(z) &quot;%1&quot; már nincs ezen az eszközön: nem lett továbbítva.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreUser.cpp" line="3129"/>
+        <location filename="../src/core/CoreUser.cpp" line="2415"/>
+        <source>You said this was not %1. Messages keep going to %1&apos;s BeeBEEP 5.x. If %1 did move to the new BeeBEEP, talk in person.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreUser.cpp" line="3432"/>
         <source>%1 has updated BeeBEEP: messages, files and voice messages travel with the newer encryption.</source>
         <translation>%1 frissítette a BeeBEEP-et: az üzenetek, fájlok és hangüzenetek az újabb titkosítással utaznak.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreUser.cpp" line="3161"/>
+        <location filename="../src/core/CoreUser.cpp" line="3464"/>
         <source>%1 is using a newer BeeBEEP (%2). Download it from %3</source>
         <extracomment>%3 is a web address.</extracomment>
         <translation>%1 újabb BeeBEEP-et használ (%2). Töltse le innen: %3</translation>
@@ -5186,28 +5426,28 @@
 <context>
     <name>FileDropArea</name>
     <message>
-        <location filename="../src/qml/components/FileDropArea.qml" line="60"/>
+        <location filename="../src/qml/components/FileDropArea.qml" line="65"/>
         <source>Files can&apos;t be sent to %1</source>
         <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
         <translation>Ide nem küldhetők fájlok: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FileDropArea.qml" line="61"/>
+        <location filename="../src/qml/components/FileDropArea.qml" line="66"/>
         <source>Nobody here to send files to</source>
         <translation>Nincs itt senki, akinek fájlt küldhetne</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FileDropArea.qml" line="62"/>
+        <location filename="../src/qml/components/FileDropArea.qml" line="67"/>
         <source>Folders can&apos;t be sent: drop files</source>
         <translation>Mappák nem küldhetők: húzzon ide fájlokat</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FileDropArea.qml" line="64"/>
+        <location filename="../src/qml/components/FileDropArea.qml" line="69"/>
         <source>Only files on this computer can be sent</source>
         <translation>Csak ezen a számítógépen lévő fájlok küldhetők</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FileDropArea.qml" line="105"/>
+        <location filename="../src/qml/components/FileDropArea.qml" line="110"/>
         <source>Drop to send to %1</source>
         <translation>Dobja ide, hogy elküldje: %1</translation>
     </message>
@@ -5215,13 +5455,13 @@
 <context>
     <name>FileTransferController</name>
     <message>
-        <location filename="../src/ui/FileTransferController.cpp" line="388"/>
+        <location filename="../src/ui/FileTransferController.cpp" line="440"/>
         <source>files without an extension</source>
         <extracomment>Settings &gt; Preferences, &quot;Allowed file types&quot;: after the list, as one more of its items (&quot;PDF, DOCX, files without an extension&quot;).</extracomment>
         <translation>kiterjesztés nélküli fájlok</translation>
     </message>
     <message>
-        <location filename="../src/ui/FileTransferController.cpp" line="407"/>
+        <location filename="../src/ui/FileTransferController.cpp" line="459"/>
         <source>Allowed file types</source>
         <extracomment>The file picker&apos;s filter, followed by the patterns it shows: &quot;Allowed file types (*.pdf *.docx)&quot;.</extracomment>
         <translation>Engedélyezett fájltípusok</translation>
@@ -5366,48 +5606,107 @@
 <context>
     <name>FirewallNotice</name>
     <message>
-        <location filename="../src/qml/components/FirewallNotice.qml" line="60"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="66"/>
         <source>Windows Firewall is blocking %1 on this network: its question was not answered, or was refused.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>A Windows tűzfal blokkolja a(z) %1 programot ezen a hálózaton: a kérdésére nem válaszoltak, vagy elutasították.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirewallNotice.qml" line="62"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="68"/>
         <source>Another security program controls the firewall on this computer, and it may be blocking %1.</source>
         <translation>Ezen a számítógépen egy másik biztonsági program vezérli a tűzfalat, és blokkolhatja a(z) %1 programot.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirewallNotice.qml" line="64"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="70"/>
         <source>This computer&apos;s firewall is set by its administrator, and it may be blocking %1.</source>
         <translation>Ennek a számítógépnek a tűzfalát a rendszergazda állítja be, és blokkolhatja a(z) %1 programot.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirewallNotice.qml" line="75"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="84"/>
         <source>In Allowed apps, choose Change settings and allow %1. Windows asks for an administrator to change it.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Az Engedélyezett alkalmazások között válassza a Beállítások módosítása lehetőséget, és engedélyezze a(z) %1 programot. A Windows rendszergazdát kér a módosításhoz.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirewallNotice.qml" line="77"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="88"/>
         <source>Allow %1 in that program.</source>
         <translation>Engedélyezze a(z) %1 programot abban a programban.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirewallNotice.qml" line="79"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="90"/>
         <source>Ask whoever manages this computer.</source>
         <translation>Kérdezze meg azt, aki a számítógépet kezeli.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirewallNotice.qml" line="90"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="104"/>
         <source>Open Allowed apps</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Engedélyezett alkalmazások megnyitása</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirewallNotice.qml" line="93"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="102"/>
+        <location filename="../src/qml/components/FirewallNotice.qml" line="107"/>
         <source>Open Windows Security</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Windows biztonság megnyitása</translation>
+    </message>
+</context>
+<context>
+    <name>FirstContactController</name>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="191"/>
+        <source>In Windows Security, open Firewall &amp; network protection, choose this network and turn off Block all incoming connections.</source>
+        <extracomment>The operating system&apos;s own words for Windows Security&apos;s page and switch: use what that system shows in this language.</extracomment>
+        <translation>A Windows biztonság alkalmazásban nyissa meg a Tűzfal és hálózatvédelem részt, válassza ezt a hálózatot, és kapcsolja ki a Minden bejövő kapcsolat blokkolása beállítást.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="202"/>
+        <source>This may concern another network of this computer only, such as a VPN: devices on this network may still get through.</source>
+        <translation>Lehet, hogy ez csak a számítógép egy másik hálózatát érinti, például egy VPN-t: az ezen a hálózaton lévő eszközök talán így is átjutnak.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="206"/>
+        <source>&quot;Block all incoming connections&quot; is on for this network, so no app in Allowed apps gets through.</source>
+        <extracomment>&quot;Block all incoming connections&quot; and &quot;Allowed apps&quot; are the operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation>A „Minden bejövő kapcsolat blokkolása” be van kapcsolva ehhez a hálózathoz, ezért az Engedélyezett alkalmazások egyike sem jut át.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="208"/>
+        <source>A rule in Windows Firewall blocks %1: its question was refused, or a security program added the rule.</source>
+        <translation>A Windows tűzfal egyik szabálya blokkolja a(z) %1 programot: a kérdését elutasították, vagy egy biztonsági program adta hozzá a szabályt.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="211"/>
+        <source>The %1 row in Allowed apps is there but not ticked: tick it for Private and Public.</source>
+        <extracomment>%1 is the row&apos;s name in Windows&apos; Allowed apps; Private and Public are its columns, in the operating system&apos;s own words.</extracomment>
+        <translation>A(z) %1 sor megvan az Engedélyezett alkalmazások között, de nincs bejelölve: jelölje be a Magánhálózat és a Nyilvános oszlopban.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="214"/>
+        <source>The %1 row in Allowed apps is ticked for another kind of network only: tick both Private and Public.</source>
+        <extracomment>%1 is the row&apos;s name in Windows&apos; Allowed apps; Private and Public are its columns, in the operating system&apos;s own words.</extracomment>
+        <translation>A(z) %1 sor az Engedélyezett alkalmazások között csak egy másik hálózattípushoz van bejelölve: jelölje be a Magánhálózat és a Nyilvános oszlopban is.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="216"/>
+        <source>No rule lets this copy of %1 in: it may run from another folder than the installed one.</source>
+        <translation>Egyetlen szabály sem engedi be a(z) %1 ezen példányát: lehet, hogy nem a telepített mappából fut.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="218"/>
+        <source>Only part of what %1 needs gets through: its rule must allow every protocol.</source>
+        <translation>A(z) %1 számára szükséges forgalomnak csak egy része jut át: a szabályának minden protokollt engedélyeznie kell.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="221"/>
+        <source>Only an administrator of this computer can change it: Windows will ask for their password.</source>
+        <translation>Ezt csak a számítógép rendszergazdája módosíthatja: a Windows el fogja kérni a jelszavát.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FirstContactController.cpp" line="224"/>
+        <source>Allowed apps lists more than one %1: choose the one whose Details... show %2.</source>
+        <extracomment>Details... is the operating system&apos;s own button in Allowed apps; %1 is a file name, %2 its full path.</extracomment>
+        <translation>Az Engedélyezett alkalmazások több %1 elemet is listáz: válassza azt, amelynek Részletek... gombja %2 helyet mutat.</translation>
     </message>
 </context>
 <context>
@@ -5504,54 +5803,122 @@
         <translation>és %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="230"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="232"/>
         <source>%1 asked all %2 addresses of this network and nobody answered.</source>
         <extracomment>The first-contact panel after a search heard nobody: %1 the app, %2 how many addresses it asked. %2 is a large number: the addresses asked, for example 254.</extracomment>
         <translation>A(z) %1 a hálózat mind a(z) %2 címét megkérdezte, és senki nem válaszolt.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="242"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="244"/>
         <source>To connect anyway: plug this device, or the other one, into the network with a cable, or use Bluetooth. Another %1 on the cable that both of you can reach also works: it acts as a bridge.</source>
         <translation>A mindenképpen való csatlakozáshoz: kösse ezt az eszközt vagy a másikat kábellel a hálózatra, vagy használjon Bluetooth-t. Az is megfelel, ha a kábelen van egy másik %1, amelyet mindketten elérnek: hídként működik.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="255"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="257"/>
         <source>This usually takes a moment. When it takes longer, the network is almost always keeping the devices apart:</source>
         <translation>Ez általában egy pillanatig tart. Ha tovább tart, szinte biztos, hogy a hálózat elszigeteli az eszközöket:</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="322"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="324"/>
         <source>Search again</source>
         <translation>Keresés újra</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="340"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="342"/>
         <source>or</source>
         <extracomment>Between two ways of doing the same thing.</extracomment>
         <translation>vagy</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="350"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="352"/>
         <source>Add a user</source>
         <translation>Felhasználó hozzáadása</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="366"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="368"/>
         <source>With Add a user you find each other anyway: ask the other person for the number shown in their %1 (yours: %2).</source>
         <extracomment>Names the button &apos;Add a user&apos;: use exactly that button&apos;s translation.</extracomment>
         <translation>A Felhasználó hozzáadása segítségével mindenképp megtalálják egymást: kérje meg a másik személyt, hogy mondja meg a számot, amelyet a(z) %1 mutat (az Öné: %2).</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="370"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="372"/>
         <source>With Add a user you find each other anyway: ask the other person for the number shown in their %1 (yours is %2).</source>
         <extracomment>Names the button &apos;Add a user&apos;: use exactly that button&apos;s translation.</extracomment>
         <translation>A Felhasználó hozzáadása segítségével mindenképp megtalálják egymást: kérje meg a másik személyt, hogy mondja meg a számot, amelyet a(z) %1 mutat (az Öné: %2).</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/FirstContactPanel.qml" line="373"/>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="375"/>
         <source>With Add a user you find each other anyway: ask the other person for the number shown in their %1.</source>
         <extracomment>Names the button &apos;Add a user&apos;: use exactly that button&apos;s translation.</extracomment>
         <translation>A Felhasználó hozzáadása segítségével mindenképp megtalálják egymást: kérje meg a másik személyt, hogy mondja meg a számot, amelyet a(z) %1 mutat.</translation>
+    </message>
+</context>
+<context>
+    <name>FirstKeyReviewScreen</name>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="61"/>
+        <source>Moved to the new BeeBEEP</source>
+        <extracomment>The page listing the colleagues who moved from BeeBEEP 5.x to the new BeeBEEP, to confirm each one.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="92"/>
+        <source>Each colleague below used BeeBEEP 5.x and now appears with the new BeeBEEP. Messages to each one wait until you confirm who it is. If you are not sure, ask in person.</source>
+        <extracomment>No pronoun for the colleagues: the sentence reads the same for one or many, in any language.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="141"/>
+        <source>Moved to the new BeeBEEP %1, nearby over Bluetooth.</source>
+        <extracomment>%1 is when (a time today, &quot;Yesterday, 10:05&quot; or a date and time).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="144"/>
+        <source>Moved to the new BeeBEEP %1, from %2.</source>
+        <extracomment>%1 is when (a time today, &quot;Yesterday, 10:05&quot; or a date and time), %2 a network address such as 192.168.1.62.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="146"/>
+        <source>Moved to the new BeeBEEP %1.</source>
+        <extracomment>%1 is when (a time today, &quot;Yesterday, 10:05&quot; or a date and time).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="160"/>
+        <source>Their BeeBEEP 5.x is online right now from %1.</source>
+        <extracomment>%1 is a network address such as 192.168.1.40.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="161"/>
+        <source>Their BeeBEEP 5.x is online right now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="170"/>
+        <source>If it was not %1, do not confirm.</source>
+        <extracomment>%1 is the colleague&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="188"/>
+        <source>It&apos;s %1</source>
+        <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="200"/>
+        <source>Not %1</source>
+        <extracomment>The person says it is not the colleague: messages keep going to the colleague&apos;s BeeBEEP 5.x; %1 is the colleague&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="218"/>
+        <source>Confirm all</source>
+        <extracomment>Confirms every colleague on the page, except one whose BeeBEEP 5.x is online right now from elsewhere.</extracomment>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -5686,7 +6053,7 @@
 <context>
     <name>FreedesktopNotifier</name>
     <message>
-        <location filename="../src/ui/FreedesktopNotifier.cpp" line="115"/>
+        <location filename="../src/ui/FreedesktopNotifier.cpp" line="130"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Megnyitás</translation>
@@ -6053,7 +6420,7 @@
         <translation>Némítás</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/InCallBar.qml" line="247"/>
+        <location filename="../src/qml/components/InCallBar.qml" line="248"/>
         <source>Hang up</source>
         <translation>Hívás befejezése</translation>
     </message>
@@ -6196,93 +6563,93 @@
 <context>
     <name>LegacyImportController</name>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="211"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="206"/>
         <source>Not available until BeeBEEP has started.</source>
         <translation>Addig nem érhető el, amíg a BeeBEEP el nem indul.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="213"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="208"/>
         <source>A BeeBEEP 5.x installation was found, but its settings could not be read.</source>
         <translation>Találtunk egy BeeBEEP 5.x telepítést, de a beállításait nem sikerült beolvasni.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="214"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="209"/>
         <source>No BeeBEEP 5.x installation was found there.</source>
         <translation>Ott nem található BeeBEEP 5.x telepítés.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="219"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="214"/>
         <source>BeeBEEP %1 found: every contact and group was already here.</source>
         <translation>BeeBEEP %1 megtalálva: minden névjegy és csoport már itt volt.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="222"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="217"/>
         <source>Imported from BeeBEEP %1: %2 and %3.</source>
         <extracomment>%2 is a phrase like &apos;3 new contacts&apos; and %3 a phrase like &apos;2 new groups&apos;; %1 is &apos;5.x&apos;.</extracomment>
         <translation>Importálva a BeeBEEP %1 verzióból: %2 és %3.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LegacyImportController.cpp" line="223"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="218"/>
         <source>%n new contact(s)</source>
         <translation>
             <numerusform>%n új névjegy</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LegacyImportController.cpp" line="224"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="219"/>
         <source>%n new group(s)</source>
         <translation>
             <numerusform>%n új csoport</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="226"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="221"/>
         <source>Your profile was completed from it.</source>
         <translation>A profilja ebből lett kiegészítve.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="228"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="223"/>
         <source>Received files go to %1, as before.</source>
         <translation>A kapott fájlok a(z) %1 mappába kerülnek, mint eddig.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="230"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="225"/>
         <source>Your workgroups are now your circles: %1.</source>
         <translation>A munkacsoportjai mostantól a körei: %1.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LegacyImportController.cpp" line="232"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="227"/>
         <source>%n preset message(s) added.</source>
         <translation>
             <numerusform>%n előre beállított üzenet hozzáadva.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="246"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="241"/>
         <source>The chats of BeeBEEP %1 could not be read.</source>
         <translation>A BeeBEEP %1 csevegéseit nem sikerült beolvasni.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LegacyImportController.cpp" line="250"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="245"/>
         <source>%n chat(s) of BeeBEEP %1 are now in the Archive.</source>
         <translation>
             <numerusform>A BeeBEEP %1 %n csevegése most az Archívumban van.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="252"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="247"/>
         <source>Every chat of BeeBEEP %1 was already in the Archive.</source>
         <translation>A BeeBEEP %1 minden csevegése már az Archívumban volt.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LegacyImportController.cpp" line="255"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="250"/>
         <source>%n chat(s) could not be stored: the disk is almost full.</source>
         <translation>
             <numerusform>%n csevegést nem sikerült eltárolni: a lemez majdnem megtelt.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="271"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="266"/>
         <source>Not available in this build.</source>
         <translation>Ebben a kiadásban nem érhető el.</translation>
     </message>
@@ -6338,7 +6705,12 @@
 <context>
     <name>LegacyPeerNote</name>
     <message>
-        <location filename="../src/qml/components/LegacyPeerNote.qml" line="47"/>
+        <location filename="../src/qml/components/LegacyPeerNote.qml" line="50"/>
+        <source>%1 uses the BeeBEEP %2 beta: messages, files and voice messages travel with BeeBEEP 5.x&apos;s weaker encryption until %1 updates BeeBEEP.</source>
+        <translation>A(z) %1 a BeeBEEP %2 bétaverzióját használja: az üzenetek, fájlok és hangüzenetek a BeeBEEP 5.x gyengébb titkosításával utaznak, amíg a(z) %1 nem frissíti a BeeBEEP-et.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/LegacyPeerNote.qml" line="52"/>
         <source>%1 uses BeeBEEP %2: messages, files and voice messages travel with that version&apos;s weaker encryption.</source>
         <translation>A(z) %1 a BeeBEEP %2 verziót használja: az üzenetek, fájlok és hangüzenetek az adott verzió gyengébb titkosításával utaznak.</translation>
     </message>
@@ -6346,13 +6718,13 @@
 <context>
     <name>LegacyProtocolTranslator</name>
     <message>
-        <location filename="../src/legacy/LegacyProtocolTranslator.cpp" line="464"/>
+        <location filename="../src/legacy/LegacyProtocolTranslator.cpp" line="513"/>
         <source>%1 tried to call you at %2</source>
         <comment>a missed call told to a BeeBEEP 5.x as a chat line: the caller, the time</comment>
         <translation>%1 megpróbálta felhívni Önt ekkor: %2</translation>
     </message>
     <message>
-        <location filename="../src/legacy/LegacyProtocolTranslator.cpp" line="466"/>
+        <location filename="../src/legacy/LegacyProtocolTranslator.cpp" line="515"/>
         <source>%1 tried to call you on %2 at %3</source>
         <comment>a missed call of another day told to a BeeBEEP 5.x: the caller, the date, the time</comment>
         <translation>%1 megpróbálta felhívni Önt ekkor: %2, %3</translation>
@@ -6405,6 +6777,51 @@
         <source>%1 with %2</source>
         <extracomment>The in-call bar as a screen reader says it: %1 the mode (&quot;Voice call&quot;), %2 the other side.</extracomment>
         <translation>%1 – %2</translation>
+    </message>
+</context>
+<context>
+    <name>MAC_APPLICATION_MENU</name>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="41"/>
+        <source>About %1</source>
+        <extracomment>The macOS application menu, in this language&apos;s macOS words (%1: BeeBEEP).</extracomment>
+        <translation>A %1 névjegye</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="43"/>
+        <source>Preferences...</source>
+        <extracomment>The macOS application menu, in this language&apos;s macOS words: today its Settings item.</extracomment>
+        <translation>Beállítások…</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="45"/>
+        <source>Services</source>
+        <extracomment>The macOS application menu, in this language&apos;s macOS words.</extracomment>
+        <translation>Szolgáltatások</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="47"/>
+        <source>Hide %1</source>
+        <extracomment>The macOS application menu, in this language&apos;s macOS words (%1: BeeBEEP).</extracomment>
+        <translation>A %1 elrejtése</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="49"/>
+        <source>Hide Others</source>
+        <extracomment>The macOS application menu, in this language&apos;s macOS words.</extracomment>
+        <translation>Többi elrejtése</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="51"/>
+        <source>Show All</source>
+        <extracomment>The macOS application menu, in this language&apos;s macOS words.</extracomment>
+        <translation>Összes megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="53"/>
+        <source>Quit %1</source>
+        <extracomment>The macOS application menu, in this language&apos;s macOS words (%1: BeeBEEP).</extracomment>
+        <translation>Kilépés a %1ből</translation>
     </message>
 </context>
 <context>
@@ -6604,7 +7021,7 @@
     <message>
         <location filename="../src/qml/components/MessageBubble.qml" line="162"/>
         <location filename="../src/qml/components/MessageBubble.qml" line="217"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="457"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="459"/>
         <source>Declined</source>
         <translation>Elutasítva</translation>
     </message>
@@ -6616,7 +7033,7 @@
     </message>
     <message>
         <location filename="../src/qml/components/MessageBubble.qml" line="166"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="221"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="222"/>
         <source>Expired</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Lejárt</translation>
@@ -6643,7 +7060,7 @@
     </message>
     <message>
         <location filename="../src/qml/components/MessageBubble.qml" line="177"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="239"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="241"/>
         <source>This invitation has expired</source>
         <translation>Ez a meghívás lejárt</translation>
     </message>
@@ -6658,49 +7075,49 @@
         <translation>%1 már egy munkamenetben van</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="235"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="236"/>
         <source>You accepted: waiting for the start</source>
         <translation>Elfogadta: várakozás az indulásra</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="237"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="238"/>
         <source>You were already in a session</source>
         <translation>Ön már egy munkamenetben volt</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="362"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="364"/>
         <source>%1 B</source>
         <translation>%1 B</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="364"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="366"/>
         <source>%1 KB</source>
         <translation>%1 KB</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="366"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="368"/>
         <source>%1 MB</source>
         <translation>%1 MB</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="367"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="369"/>
         <source>%1 GB</source>
         <translation>%1 GB</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="475"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="477"/>
         <source>Not enough free disk space</source>
         <translation>Nincs elég szabad lemezterület</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="492"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="494"/>
         <source>Completed</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Befejezve</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="464"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="479"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="466"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="481"/>
         <source>Rejected</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Elutasítva</translation>
@@ -6757,274 +7174,284 @@
         <translation>%1 nem rendelkezik ezzel: %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="223"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="224"/>
         <source>The seat went to someone else</source>
         <extracomment>A seat is a player&apos;s place in a game or session.</extracomment>
         <translation>A helyet valaki más foglalta el</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="225"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="241"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="226"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="243"/>
         <source>Started</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Elindítva</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="228"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="244"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="229"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="246"/>
         <source>Over</source>
         <extracomment>A status line of an invitation, a session or a file transfer. &apos;Over&apos; is the adjective: finished.</extracomment>
         <translation>Vége</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="236"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="237"/>
         <source>You declined</source>
         <translation>Elutasította</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="238"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="239"/>
         <source>Could not be accepted here</source>
         <translation>Itt nem lehetett elfogadni</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="459"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="461"/>
         <source>Not accepting files</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Nem fogad fájlokat</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="460"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="462"/>
         <source>Could not be received</source>
         <translation>Nem lehetett fogadni</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="501"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="503"/>
         <source>The file could not be saved in %1: choose another download folder.</source>
         <extracomment>A received file&apos;s row: the download folder (%1, as the system writes it) refused it -- at the end or before it began.</extracomment>
         <translation>A fájlt nem sikerült elmenteni ide: %1. Válasszon másik letöltési mappát.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="503"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="505"/>
         <source>Failed</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Sikertelen</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="498"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="500"/>
         <source>File no longer available</source>
         <translation>A fájl már nem érhető el</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="462"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="220"/>
+        <source>%1 has no microphone</source>
+        <translation>%1 nem rendelkezik mikrofonnal</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="240"/>
+        <source>No microphone found</source>
+        <translation>Nem található mikrofon</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="464"/>
         <source>Refused by the recipient&apos;s settings</source>
         <extracomment>Our file, refused by a recipient&apos;s settings that do not say which (file transfers off, or a type it refuses).</extracomment>
         <translation>A címzett beállításai miatt elutasítva</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="488"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="490"/>
         <source>The file was changed after it was sent</source>
         <extracomment>Under a sent file whose original was edited on this device after it was sent: what was sent is not that file any more.</extracomment>
         <translation>A fájl a küldés után módosult</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="505"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="507"/>
         <source>Canceled</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Megszakítva</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="707"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="709"/>
         <source>Delete message</source>
         <translation>Üzenet törlése</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="710"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="712"/>
         <source>Delete</source>
         <translation>Törlés</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="711"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="713"/>
         <source>Delete the message for me only</source>
         <translation>Az üzenet törlése csak nálam</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="745"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="748"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="747"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="750"/>
         <source>Close poll</source>
         <translation>Szavazás lezárása</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="749"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="751"/>
         <source>Close the poll for everyone</source>
         <translation>A szavazás lezárása mindenkinek</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="759"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="761"/>
         <source>Close the poll? Nobody can vote any more, and everyone sees the final results.</source>
         <translation>Lezárja a szavazást? Senki nem szavazhat többé, és mindenki látja a végeredményt.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="806"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="809"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="808"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="811"/>
         <source>Block</source>
         <translation>Letiltás</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="810"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="812"/>
         <source>Block %1</source>
         <translation>%1 letiltása</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="820"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="822"/>
         <source>Its announcements won&apos;t be shown here any more. You can unblock it in Settings &gt; Privacy &gt; Blocked businesses.</source>
         <translation>Hírei többé nem jelennek meg itt. A tiltást a Beállítások &gt; Adatvédelem &gt; Letiltott vállalkozások alatt oldhatja fel.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1068"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1072"/>
         <source>%1 - sent to %2</source>
         <extracomment>A message its sender wrote to BEEP, kept in the private chat: %1 the sender, %2 BEEP&apos;s name.</extracomment>
         <translation>%1 - elküldve ide: %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1082"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1086"/>
         <source>↪ Forwarded from %1</source>
         <extracomment>The arrow points along the reading direction: a right-to-left language uses ↩ instead.</extracomment>
         <translation>↪ Továbbítva tőle: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1098"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1102"/>
         <source>Call for help</source>
         <translation>Segítségkérés</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1120"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1124"/>
         <source>%1 (automatic reply)</source>
         <translation>%1 (automatikus válasz)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1143"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1147"/>
         <source>Business</source>
         <comment>a tag beside a venue&apos;s name in BEEP: an announcement over Bluetooth from a shop, a bar, an office</comment>
         <translation>Vállalkozás</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1149"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1153"/>
         <source>Not a contact</source>
         <translation>Nem névjegy</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1166"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1170"/>
         <source>Date not checked</source>
         <comment>a venue&apos;s announcement whose validity this device could not check: its clock looks wrong</comment>
         <translation>A dátum nincs ellenőrizve</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1239"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1243"/>
         <source>Message not available</source>
         <translation>Az üzenet nem érhető el</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1318"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1322"/>
         <source>You invited %1 to %2</source>
         <translation>Ön meghívta %1 személyt ide: %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1319"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1323"/>
         <source>%1 invites you to %2</source>
         <translation>%1 meghívja Önt ide: %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="1327"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1331"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n tag</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1342"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1346"/>
         <source>%1 is not one of your contacts: if you accept, the group&apos;s members will learn who you are.</source>
         <translation>%1 nem tartozik a névjegyei közé: ha elfogadja, a csoport tagjai megtudják, ki Ön.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1357"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1762"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2064"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1361"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1767"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2069"/>
         <source>Accept</source>
         <translation>Elfogadás</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1365"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1774"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1369"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1779"/>
         <source>Decline</source>
         <translation>Elutasítás</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1439"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1443"/>
         <source>Tap to call back</source>
         <translation>Koppintson a visszahíváshoz</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1439"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1443"/>
         <source>Click to call back</source>
         <translation>Kattintson a visszahíváshoz</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1440"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1444"/>
         <source>Tap to return</source>
         <translation>Koppintson a visszatéréshez</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1440"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1444"/>
         <source>Click to return</source>
         <translation>Kattintson a visszatéréshez</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1441"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1445"/>
         <source>%1 · %2</source>
         <comment>where a call stands, then what a tap does</comment>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1457"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1461"/>
         <source>%1, %2, %3</source>
         <comment>a call badge read aloud: what it was, incoming or outgoing, where it stands</comment>
         <translation>%1, %2, %3</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1458"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1462"/>
         <source>outgoing</source>
         <translation>kimenő</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1458"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1462"/>
         <source>incoming</source>
         <translation>bejövő</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1628"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1633"/>
         <source>%1 to %2</source>
         <comment>a ring this side sent: the mode, then whom</comment>
         <translation>%1 – %2 részére</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1629"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1634"/>
         <source>%1 from %2</source>
         <comment>a ring this side received: the mode, then who</comment>
         <translation>%1 – %2 felől</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1632"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1637"/>
         <source>You offered to share your screen with %1</source>
         <translation>Ön felajánlotta a képernyő megosztását: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1633"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1638"/>
         <source>%1 wants to share the screen with you</source>
         <translation>%1 meg szeretné osztani Önnel a képernyőt</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="806"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1637"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="808"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1642"/>
         <source>%1 - %2</source>
         <extracomment>A dialog&apos;s title: a business&apos;s name - what is about to be done (&quot;Libreria Rossi - Block&quot;).
 ----------
@@ -7032,128 +7459,128 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1639"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1644"/>
         <source>%1 - Session</source>
         <extracomment>The title of a host&apos;s offer to continue a session this side lost, its app not here: %1 is the host, name first.</extracomment>
         <translation>%1 - Munkamenet</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1641"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1646"/>
         <source>You invited %1 to %2 (%3)</source>
         <translation>Ön meghívta %1 személyt ide: %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1642"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1647"/>
         <source>%1 invites you to %2 (%3)</source>
         <translation>%1 meghívja Önt ide: %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1655"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1660"/>
         <source>Do you want to continue the session in progress?</source>
         <translation>Szeretné folytatni a folyamatban lévő munkamenetet?</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1727"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1732"/>
         <source>You do not have %1.</source>
         <translation>Önnek nincs meg: %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1736"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1741"/>
         <source>Get it</source>
         <extracomment>The button that installs the missing plugin.</extracomment>
         <translation>Beszerzés</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1759"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1764"/>
         <source>View</source>
         <extracomment>Accepting an invitation to watch someone&apos;s shared screen.</extracomment>
         <translation>Megtekintés</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1677"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1682"/>
         <source>Start now</source>
         <translation>Indítás most</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1698"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1703"/>
         <source>Resume %1</source>
         <extracomment>The invitation card&apos;s button, named after what it resumes: %1 is the game or tool (&quot;Resume BeeChess&quot;).</extracomment>
         <translation>%1 folytatása</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1700"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1705"/>
         <source>Open %1</source>
         <extracomment>The invitation card&apos;s button, named after what it opens: %1 is the game or tool (&quot;Open BeeChess&quot;).</extracomment>
         <translation>%1 megnyitása</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1898"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1903"/>
         <source>More...</source>
         <translation>Továbbiak...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1899"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1904"/>
         <source>Opens the whole message in the private chat with its sender</source>
         <translation>Megnyitja a teljes üzenetet a küldővel folytatott privát csevegésben</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1952"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1957"/>
         <source>You deleted this message</source>
         <translation>Ön törölte ezt az üzenetet</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1952"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1957"/>
         <source>This message was deleted</source>
         <translation>Ez az üzenet törölve lett</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2071"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2076"/>
         <source>Reject</source>
         <translation>Elutasítás</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2092"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2620"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2097"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2648"/>
         <source>Waiting for recipient...</source>
         <translation>Várakozás a címzettre...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2113"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2118"/>
         <source>Preparing...</source>
         <translation>Előkészítés...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2145"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2564"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2150"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2592"/>
         <source>Pause</source>
         <translation>Szünet</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2220"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2225"/>
         <source>Picture: %1</source>
         <translation>Kép: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1695"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2336"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1700"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2363"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Megnyitás</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2347"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2374"/>
         <source>Not available</source>
         <translation>Nem elérhető</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2358"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2386"/>
         <source>Show folder</source>
         <translation>Mappa megjelenítése</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2103"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2152"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2193"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2108"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2157"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2198"/>
         <source>Cancel</source>
         <translation>Mégsem</translation>
     </message>
@@ -7163,20 +7590,20 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         <translation>Elfogadva: csatlakozás, amint %1 elérhető lesz</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="226"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="242"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2171"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2622"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="227"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="244"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2176"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2650"/>
         <source>Paused</source>
         <translation>Szüneteltetve</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="729"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="731"/>
         <source>Delete this message? It will only be removed for you; the other person&apos;s own copy is not affected.</source>
         <translation>Törli ezt az üzenetet? Csak Önnél lesz eltávolítva; a másik személy saját példányát ez nem érinti.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="1657"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1662"/>
         <source>%n participant(s)</source>
         <extracomment>A participant fills a seat: a player&apos;s place in a game or session.</extracomment>
         <translation>
@@ -7184,73 +7611,73 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1693"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2186"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2562"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1698"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2191"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2590"/>
         <source>Resume</source>
         <translation>Folytatás</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1761"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1766"/>
         <source>Continue</source>
         <extracomment>Accepting a host&apos;s offer to continue the session this side lost.</extracomment>
         <translation>Folytatás</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1774"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1779"/>
         <source>End</source>
         <extracomment>Declining a host&apos;s offer to continue the session this side lost: it ends for everybody. A button: the verb.</extracomment>
         <translation>Befejezés</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2001"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2253"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2006"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2258"/>
         <source>Reduced for Bluetooth</source>
         <extracomment>Refers to a photo or image.</extracomment>
         <translation>Bluetooth-ra csökkentve</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2171"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2622"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2176"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2650"/>
         <source>Paused by %1</source>
         <extracomment>%1 is the person at the other end who paused this transfer.</extracomment>
         <translation>%1 szüneteltette</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2369"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2563"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2397"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2591"/>
         <source>Try again</source>
         <translation>Próbálja újra</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2383"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2411"/>
         <source>Send the changed file</source>
         <extracomment>Under a sent file whose original was edited after it was sent: sends the file as it is now, as a new message.</extracomment>
         <translation>A módosított fájl küldése</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2546"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2574"/>
         <source>%1%</source>
         <extracomment>a percentage; put the sign where your language writes it</extracomment>
         <translation>%1%</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2563"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2591"/>
         <source>Download now</source>
         <translation>Letöltés most</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2564"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2592"/>
         <source>Play</source>
         <translation>Lejátszás</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2621"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2649"/>
         <source>Waiting for %1</source>
         <translation>Várakozás: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="2741"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2769"/>
         <source>Delivered to %n</source>
         <extracomment>The footer of your own BEEP, at the bubble&apos;s leading edge: %n people have it.</extracomment>
         <translation>
@@ -7258,13 +7685,13 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2785"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2813"/>
         <source>edited</source>
         <extracomment>Beside a message&apos;s time when its sender changed its text.</extracomment>
         <translation>szerkesztve</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2812"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2840"/>
         <source>not saved</source>
         <translation>nincs mentve</translation>
     </message>
@@ -7866,28 +8293,28 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>MiniAppSessionScreen</name>
     <message>
-        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="171"/>
+        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="172"/>
         <source>%1 is open in your browser.</source>
         <translation>A(z) %1 meg van nyitva a böngészőben.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="172"/>
+        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="173"/>
         <source>%1 could not be opened in your browser.</source>
         <translation>A(z) %1 nem nyitható meg a böngészőben.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="186"/>
+        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="187"/>
         <source>To use Mini Apps inside BeeBEEP, install the Microsoft Edge WebView2&#xa0;Runtime.</source>
         <extracomment>&quot;Microsoft Edge WebView2 Runtime&quot; is Microsoft&apos;s product name: keep it as it is, with the no-break space (&#xa0;) that keeps &quot;WebView2 Runtime&quot; on one line.</extracomment>
         <translation>A Mini Appok BeeBEEP-en belüli használatához telepítse a Microsoft Edge WebView2 Runtime összetevőt.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="188"/>
+        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="189"/>
         <source>To use Mini Apps inside BeeBEEP, install the beebeep-webview package.</source>
         <translation>A Mini Appok BeeBEEP-en belüli használatához telepítse a beebeep-webview csomagot.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="196"/>
+        <location filename="../src/qml/screens/MiniAppSessionScreen.qml" line="197"/>
         <source>Open again</source>
         <translation>Megnyitás újra</translation>
     </message>
@@ -8197,40 +8624,40 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>NetworkQuestion</name>
     <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="196"/>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="197"/>
         <location filename="../src/qml/screens/FirstRunScreen.qml" line="392"/>
         <source>Back</source>
         <translation>Vissza</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="326"/>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="327"/>
         <source>Where are you using BeeBEEP?</source>
         <translation>Hol használja a BeeBEEP-et?</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="338"/>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="339"/>
         <source>BeeBEEP found a new network: help it decide how to treat the people it meets here.</source>
         <translation>A BeeBEEP új hálózatot talált: segítsen eldönteni, hogyan kezelje az itt megismert embereket.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="368"/>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="369"/>
         <source>Somewhere you trust</source>
         <extracomment>The network question&apos;s first place: a network where the people met are trusted (private).</extracomment>
         <translation>Valahol, ahol megbízik</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="370"/>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="371"/>
         <source>Home, the office, a friend&apos;s place</source>
         <extracomment>Examples under &quot;Somewhere you trust&quot;.</extracomment>
         <translation>Otthon, az irodában, egy barátnál</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="381"/>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="382"/>
         <source>In a public place</source>
         <translation>Nyilvános helyen</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="382"/>
+        <location filename="../src/qml/components/NetworkQuestion.qml" line="383"/>
         <source>A cafe, a hotel, an airport, a school</source>
         <translation>Kávézó, szálloda, repülőtér, iskola</translation>
     </message>
@@ -8248,12 +8675,12 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>NetworkQuestionScreen</name>
     <message>
-        <location filename="../src/qml/screens/NetworkQuestionScreen.qml" line="67"/>
+        <location filename="../src/qml/screens/NetworkQuestionScreen.qml" line="99"/>
         <source>Network %1 of %2</source>
         <translation>%1. hálózat / %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/NetworkQuestionScreen.qml" line="109"/>
+        <location filename="../src/qml/screens/NetworkQuestionScreen.qml" line="142"/>
         <source>New network</source>
         <translation>Új hálózat</translation>
     </message>
@@ -8371,47 +8798,47 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>NotificationController</name>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="89"/>
+        <location filename="../src/ui/NotificationController.cpp" line="92"/>
         <source>%1 made a move: resume the game to see it.</source>
         <translation>%1 lépett: folytassa a játékot, hogy lássa.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="341"/>
+        <location filename="../src/ui/NotificationController.cpp" line="404"/>
         <source>You were mentioned in %1</source>
         <comment>the chat&apos;s name</comment>
         <translation>Megemlítették itt: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="445"/>
+        <location filename="../src/ui/NotificationController.cpp" line="509"/>
         <source>Reacted %1 to your message</source>
         <translation>Reakció az üzenetére: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="446"/>
+        <location filename="../src/ui/NotificationController.cpp" line="510"/>
         <source>%1 reacted %2 to your message</source>
         <comment>reactor name, then their emoji</comment>
         <translation>%1 reagált az üzenetére: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="462"/>
+        <location filename="../src/ui/NotificationController.cpp" line="526"/>
         <source>%1 mentioned you in %2</source>
         <comment>sender name, then the group&apos;s name</comment>
         <translation>%1 megemlítette Önt itt: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="463"/>
+        <location filename="../src/ui/NotificationController.cpp" line="527"/>
         <source>%1 replied to you in %2</source>
         <comment>sender name, then the group&apos;s name</comment>
         <translation>%1 válaszolt Önnek itt: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="479"/>
+        <location filename="../src/ui/NotificationController.cpp" line="543"/>
         <source>%1 - %2</source>
         <extracomment>A notification&apos;s title for a host&apos;s offer to continue a session this side lost: %1 is the host, %2 the app (&quot;Giulia - Briscola&quot;).</extracomment>
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="481"/>
+        <location filename="../src/ui/NotificationController.cpp" line="545"/>
         <source>%1 - Session</source>
         <extracomment>A notification&apos;s title for a host&apos;s offer to continue a session this side lost, its app not here: %1 is the host.</extracomment>
         <translation>%1 - Munkamenet</translation>
@@ -8476,7 +8903,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>%1 – %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginActionsModel.cpp" line="266"/>
+        <location filename="../src/ui/PluginActionsModel.cpp" line="267"/>
         <source>%1 · %2</source>
         <comment>plugin name · mode name</comment>
         <translation>%1 · %2</translation>
@@ -8574,58 +9001,58 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>PluginHost</name>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="1233"/>
+        <location filename="../src/core/PluginHost.cpp" line="1243"/>
         <source>%1 did not start: the other invitations came to nothing.</source>
         <translation>A(z) %1 nem indult el: a többi meghívás nem járt eredménnyel.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="1939"/>
+        <location filename="../src/core/PluginHost.cpp" line="1950"/>
         <source>%1 ended.</source>
         <translation>A(z) %1 véget ért.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="1289"/>
-        <location filename="../src/core/PluginHost.cpp" line="2613"/>
+        <location filename="../src/core/PluginHost.cpp" line="1299"/>
+        <location filename="../src/core/PluginHost.cpp" line="2625"/>
         <source>%1 started.</source>
         <translation>A(z) %1 elindult.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="1150"/>
+        <location filename="../src/core/PluginHost.cpp" line="1160"/>
         <source>%1 is offline and cannot join %2 now.</source>
         <extracomment>%1 is the person who had accepted the invitation, %2 the shared app.</extracomment>
         <translation>%1 offline, és most nem csatlakozhat ehhez: %2.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="2678"/>
+        <location filename="../src/core/PluginHost.cpp" line="2690"/>
         <source>%1 did not start: %2.</source>
         <translation>A(z) %1 nem indult el: %2.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="2681"/>
-        <location filename="../src/core/PluginHost.cpp" line="2781"/>
+        <location filename="../src/core/PluginHost.cpp" line="2693"/>
+        <location filename="../src/core/PluginHost.cpp" line="2793"/>
         <source>%1 ended by %2.</source>
         <translation>A(z) %1 véget ért, befejezte: %2.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="2712"/>
-        <location filename="../src/core/PluginHost.cpp" line="2900"/>
+        <location filename="../src/core/PluginHost.cpp" line="2724"/>
+        <location filename="../src/core/PluginHost.cpp" line="2912"/>
         <source>%1 left: the session ended.</source>
         <extracomment>A session&apos;s line in the chat when a participant lost it (its app closed, its link gone): %1 is who left.</extracomment>
         <translation>%1 kilépett: a munkamenet véget ért.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="2819"/>
+        <location filename="../src/core/PluginHost.cpp" line="2831"/>
         <source>The session ended: no answer from %1.</source>
         <extracomment>The host&apos;s line in the chat when a guest offered to continue a session never answered: %1 is the guest.</extracomment>
         <translation>A munkamenet véget ért: %1 nem válaszolt.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="3246"/>
+        <location filename="../src/core/PluginHost.cpp" line="3258"/>
         <source>The invitation to %1 sent to %2 expired.</source>
         <translation>A(z) %1 meghívása, amelyet %2 kapott, lejárt.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="3363"/>
+        <location filename="../src/core/PluginHost.cpp" line="3375"/>
         <source>You joined the group %1 for the Mini App.</source>
         <translation>Csatlakozott a(z) %1 csoporthoz a Mini Apphoz.</translation>
     </message>
@@ -8718,116 +9145,121 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>PluginLoader</name>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="221"/>
+        <location filename="../src/core/PluginLoader.cpp" line="237"/>
         <source>The plugin in %1 was not loaded: its manifest cannot be read (%2).</source>
         <translation>A(z) %1 helyén lévő beépülő modul nem lett betöltve: a manifest nem olvasható (%2).</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="228"/>
-        <location filename="../src/core/PluginLoader.cpp" line="368"/>
+        <location filename="../src/core/PluginLoader.cpp" line="244"/>
+        <location filename="../src/core/PluginLoader.cpp" line="384"/>
         <source>The Mini App %1 needs a newer BeeBEEP: update BeeBEEP to use it.</source>
         <translation>A(z) %1 Mini App újabb BeeBEEP-et igényel: a használatához frissítse a BeeBEEP-et.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="331"/>
+        <location filename="../src/core/PluginLoader.cpp" line="347"/>
         <source>The Mini App %1 was not loaded: its manifest cannot be read.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>A(z) %1 Mini App nem lett betöltve: a manifest nem olvasható.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="345"/>
+        <location filename="../src/core/PluginLoader.cpp" line="361"/>
         <source>The Mini App %1 was not loaded: its id is reserved for BeeBEEP&apos;s own, and it is not signed with BeeBEEP&apos;s plugin key.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are. &apos;BeeBEEP&apos;s own&apos; means BeeBEEP&apos;s own plugins.</extracomment>
         <translation>A(z) %1 Mini App nem lett betöltve: az id-ja a BeeBEEP saját moduljainak van fenntartva, és nincs aláírva a BeeBEEP beépülő modul kulcsával.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="348"/>
+        <location filename="../src/core/PluginLoader.cpp" line="364"/>
         <source>The Mini App %1 was not loaded: it is not signed with BeeBEEP&apos;s plugin key.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>A(z) %1 Mini App nem lett betöltve: nincs aláírva a BeeBEEP beépülő modul kulcsával.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="356"/>
+        <location filename="../src/core/PluginLoader.cpp" line="372"/>
         <source>The Mini App %1 was not loaded: its manifest cannot be read (%2).</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>A(z) %1 Mini App nem lett betöltve: a manifest nem olvasható (%2).</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="363"/>
+        <location filename="../src/core/PluginLoader.cpp" line="379"/>
         <source>The Mini App %1 was not loaded: its manifest changed while it was being read.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>A(z) %1 Mini App nem lett betöltve: a manifest megváltozott olvasás közben.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="409"/>
-        <location filename="../src/core/PluginLoader.cpp" line="464"/>
+        <location filename="../src/core/PluginLoader.cpp" line="425"/>
+        <location filename="../src/core/PluginLoader.cpp" line="480"/>
         <source>The Mini App %1 was not loaded: BeeBEEP refused to register it.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>A(z) %1 Mini App nem lett betöltve: a BeeBEEP megtagadta a regisztrálását.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="762"/>
+        <location filename="../src/core/PluginLoader.cpp" line="778"/>
         <source>The plugin %1 was not loaded: its library %2 is missing.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>A(z) %1 beépülő modul nem lett betöltve: hiányzik a(z) %2 library.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="773"/>
+        <location filename="../src/core/PluginLoader.cpp" line="789"/>
         <source>The plugin %1 was not loaded: its id is reserved for BeeBEEP&apos;s own, and it is not signed with BeeBEEP&apos;s plugin key.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are. &apos;BeeBEEP&apos;s own&apos; means BeeBEEP&apos;s own plugins.</extracomment>
         <translation>A(z) %1 beépülő modul nem lett betöltve: az id-ja a BeeBEEP saját moduljainak van fenntartva, és nincs aláírva a BeeBEEP beépülő modul kulcsával.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="775"/>
+        <location filename="../src/core/PluginLoader.cpp" line="791"/>
         <source>The plugin %1 was not loaded: it is not signed with BeeBEEP&apos;s plugin key.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>A(z) %1 beépülő modul nem lett betöltve: nincs aláírva a BeeBEEP beépülő modul kulcsával.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="799"/>
+        <location filename="../src/core/PluginLoader.cpp" line="815"/>
         <source>The plugin %1 was not loaded: %2 is not a Qt plugin.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>A(z) %1 beépülő modul nem lett betöltve: a(z) %2 nem Qt beépülő modul.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="803"/>
+        <location filename="../src/core/PluginLoader.cpp" line="819"/>
         <source>The plugin %1 was not loaded: it was built for another version of the BeeBEEP plugin interface.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>A(z) %1 beépülő modul nem lett betöltve: a BeeBEEP beépülő modul felületének egy másik verziójához készült.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="563"/>
-        <location filename="../src/core/PluginLoader.cpp" line="809"/>
+        <location filename="../src/core/PluginLoader.cpp" line="579"/>
+        <location filename="../src/core/PluginLoader.cpp" line="825"/>
         <source>The plugin %1 was not loaded: its manifest does not match what the library declares.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>A(z) %1 beépülő modul nem lett betöltve: a manifest nem egyezik azzal, amit a library deklarál.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="265"/>
-        <location filename="../src/core/PluginLoader.cpp" line="791"/>
+        <location filename="../src/core/PluginLoader.cpp" line="229"/>
+        <source>The plugin in %1 was not loaded: it, or a folder above it, can be changed by another account of this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/PluginLoader.cpp" line="281"/>
+        <location filename="../src/core/PluginLoader.cpp" line="807"/>
         <source>The plugin %1 was not loaded: %2</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>A(z) %1 beépülő modul nem lett betöltve: %2</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="297"/>
+        <location filename="../src/core/PluginLoader.cpp" line="313"/>
         <source>The plugin %1 was not loaded: its id is reserved for BeeBEEP&apos;s own, which is never an external app.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are. &apos;BeeBEEP&apos;s own&apos; means BeeBEEP&apos;s own plugins.</extracomment>
         <translation>A(z) %1 beépülő modul nem lett betöltve: az id-ja a BeeBEEP saját moduljainak van fenntartva, amelyek soha nem külső alkalmazások.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="510"/>
+        <location filename="../src/core/PluginLoader.cpp" line="526"/>
         <source>A built-in plugin was not loaded: its manifest cannot be read (%1).</source>
         <translation>Egy beépített beépülő modul nem lett betöltve: a manifest nem olvasható (%1).</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="529"/>
+        <location filename="../src/core/PluginLoader.cpp" line="545"/>
         <source>The built-in plugin %1 was not loaded: it is not a BeeBEEP plugin.</source>
         <translation>A(z) %1 beépített beépülő modul nem lett betöltve: nem BeeBEEP beépülő modul.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginLoader.cpp" line="304"/>
-        <location filename="../src/core/PluginLoader.cpp" line="570"/>
+        <location filename="../src/core/PluginLoader.cpp" line="320"/>
+        <location filename="../src/core/PluginLoader.cpp" line="586"/>
         <source>The plugin %1 was not loaded: BeeBEEP refused to register it.</source>
         <extracomment>A technical notice for plugin authors: keep words like manifest, id, library and Qt as they are.</extracomment>
         <translation>A(z) %1 beépülő modul nem lett betöltve: a BeeBEEP megtagadta a regisztrálását.</translation>
@@ -9095,6 +9527,79 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
 </context>
 <context>
+    <name>PresenceText</name>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="39"/>
+        <source>Busy</source>
+        <extracomment>A contact&apos;s presence status, set by the person: do not disturb now.</extracomment>
+        <translation type="unfinished">Foglalt</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="42"/>
+        <source>In a call</source>
+        <extracomment>A contact&apos;s presence status while one of BeeBEEP&apos;s calls is on.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="45"/>
+        <source>Away</source>
+        <extracomment>A contact&apos;s presence status, set by BeeBEEP: nobody has used their computer for a while, or its screen is locked.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="48"/>
+        <source>Other status</source>
+        <extracomment>A contact&apos;s presence status that a newer BeeBEEP sent and this one cannot name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="95"/>
+        <source>%1: busy</source>
+        <extracomment>Above the message box of a private chat while the contact is busy; %1 is the contact&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="98"/>
+        <source>%1 is in a call</source>
+        <extracomment>Above the message box of a private chat while the contact is in a call; %1 is the contact&apos;s name.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="109"/>
+        <source>Busy until %1</source>
+        <extracomment>Your own presence status; %1 is the time of day it ends, as the system writes it (&quot;18:30&quot;).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="115"/>
+        <source>Available</source>
+        <extracomment>Your own presence status when nothing else is set: the default.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceText.js" line="123"/>
+        <source>Never</source>
+        <extracomment>When your computer shows you as away by itself: never.</extracomment>
+        <translation type="unfinished">Soha</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/PresenceText.js" line="125"/>
+        <source>After %n minute(s)</source>
+        <extracomment>When your computer shows you as away by itself: after %n minutes nobody used it.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/PresenceText.js" line="132"/>
+        <source>Busy for %n hour(s)</source>
+        <extracomment>A choice of your status menu: busy, ending by itself after %n hours.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>PresetMessageEditScreen</name>
     <message>
         <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="79"/>
@@ -9328,6 +9833,27 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
 </context>
 <context>
+    <name>QCocoaMenuItem</name>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="35"/>
+        <source>Setting</source>
+        <extracomment>The start of this language&apos;s Settings... menu item: Qt moves an item that starts so into the macOS application menu.</extracomment>
+        <translation>Beállítások</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="37"/>
+        <source>Quit</source>
+        <extracomment>This language&apos;s Quit menu item, or its start: Qt moves an item that starts so into the macOS application menu.</extracomment>
+        <translation>Kilépés</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MacApplicationMenuWords.cpp" line="39"/>
+        <source>About</source>
+        <extracomment>The start of this language&apos;s About BeeBEEP menu item -- or its end, where the name comes first.</extracomment>
+        <translation>A(z)</translation>
+    </message>
+</context>
+<context>
     <name>RecipientPicker</name>
     <message>
         <location filename="../src/qml/components/RecipientPicker.qml" line="85"/>
@@ -9425,85 +9951,114 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>RingController</name>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="220"/>
+        <location filename="../src/ui/RingController.cpp" line="224"/>
         <source>Ringing</source>
         <extracomment>The ring&apos;s own page and window, under who rings and the mode; three dots that breathe follow it.</extracomment>
         <translation>Csörög</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="222"/>
+        <location filename="../src/ui/RingController.cpp" line="226"/>
         <source>%1 is calling: %2</source>
         <extracomment>%1 is who rings, %2 the mode (&quot;Voice call&quot;).</extracomment>
         <translation>%1 hívja Önt: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="225"/>
+        <location filename="../src/ui/RingController.cpp" line="229"/>
         <source>%1 - %2</source>
         <extracomment>A window&apos;s title: a person&apos;s name - the service (&quot;Alessandra - Voice call&quot;).</extracomment>
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="415"/>
+        <location filename="../src/ui/RingController.cpp" line="419"/>
         <source>Too late: %1 is no longer calling</source>
         <extracomment>An answer to a ring that came too late; %1 is who rang.</extracomment>
         <translation>Túl késő: %1 már nem hív</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="420"/>
+        <location filename="../src/ui/RingController.cpp" line="424"/>
         <source>Could not answer %1</source>
         <extracomment>%1 is who rang: the answer could not be sent.</extracomment>
         <translation>%1 hívását nem sikerült fogadni</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="442"/>
+        <location filename="../src/ui/RingController.cpp" line="446"/>
         <source>You are already calling %1</source>
         <extracomment>A second ring refused while the first rings there; %1 is who is being called.</extracomment>
         <translation>Ön már hívja őt: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="499"/>
+        <location filename="../src/ui/RingController.cpp" line="509"/>
         <source>Could not call %1</source>
         <extracomment>%1 is who could not be rung.</extracomment>
         <translation>%1 nem hívható</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="502"/>
+        <location filename="../src/ui/RingController.cpp" line="512"/>
         <source>Could not call %1: %2</source>
         <extracomment>%1 is who could not be rung, %2 why (&quot;Offline&quot;, &quot;You are already in a session&quot;).</extracomment>
         <translation>%1 nem hívható: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="570"/>
+        <location filename="../src/ui/RingController.cpp" line="580"/>
         <source>Calling %1...</source>
         <extracomment>The caller&apos;s strip while it rings there; %1 is who is called.</extracomment>
         <translation>%1 hívása...</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="573"/>
+        <location filename="../src/ui/RingController.cpp" line="583"/>
         <source>%1 is not reachable now: they will see that you called</source>
         <extracomment>The pager: %1 was away, and will see a missed-call line when back.</extracomment>
         <translation>%1 jelenleg nem elérhető: látni fogja, hogy hívta</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="575"/>
+        <location filename="../src/ui/RingController.cpp" line="585"/>
         <source>%1 declined</source>
         <translation>%1 elutasította</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="577"/>
+        <location filename="../src/ui/RingController.cpp" line="587"/>
         <source>%1 is busy</source>
         <translation>%1 foglalt</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="580"/>
+        <location filename="../src/ui/RingController.cpp" line="590"/>
         <source>%1 does not have %2</source>
         <extracomment>%1 does not have the plugin %2, or has its kind turned off.</extracomment>
         <translation>%1 nem rendelkezik ezzel: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="581"/>
+        <location filename="../src/ui/RingController.cpp" line="593"/>
+        <source>%1 has no microphone</source>
+        <extracomment>The caller&apos;s strip: %1&apos;s computer lists no microphone, so it answered by itself without ringing.</extracomment>
+        <translation>%1 nem rendelkezik mikrofonnal</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="594"/>
         <source>No answer from %1</source>
         <translation>%1 nem válaszolt</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="623"/>
+        <source>The call ended: your microphone could not start</source>
+        <extracomment>A call ended at once: this computer&apos;s microphone did not start.</extracomment>
+        <translation>A hívás véget ért: a mikrofonja nem tudott elindulni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="632"/>
+        <source>The call ended: a microphone could not start</source>
+        <translation>A hívás véget ért: egy mikrofon nem tudott elindulni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="634"/>
+        <source>The call ended: %1&apos;s microphone could not start</source>
+        <extracomment>A call ended at once: %1&apos;s microphone did not start.</extracomment>
+        <translation>A hívás véget ért: %1 mikrofonja nem tudott elindulni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/RingController.cpp" line="640"/>
+        <source>No microphone found: connect one to call</source>
+        <extracomment>The call button&apos;s reason, said by its tooltip, a screen reader and a tap: no microphone is connected.</extracomment>
+        <translation>Nem található mikrofon: csatlakoztasson egyet a híváshoz</translation>
     </message>
 </context>
 <context>
@@ -9611,18 +10166,18 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>ScreenShareSession</name>
     <message>
-        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="539"/>
-        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="541"/>
+        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="551"/>
+        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="553"/>
         <source>Screen sharing</source>
         <translation>Képernyőmegosztás</translation>
     </message>
     <message>
-        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="539"/>
+        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="551"/>
         <source>%1&apos;s computer does not allow BeeBEEP to record the screen: nothing was shared</source>
         <translation>%1 számítógépe nem engedi, hogy a BeeBEEP rögzítse a képernyőt: semmi nem lett megosztva</translation>
     </message>
     <message>
-        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="541"/>
+        <location filename="../src/plugins/screenshare/ScreenShareSession.cpp" line="553"/>
         <source>%1&apos;s screen could not be captured: the sharing ended</source>
         <translation>%1 képernyőjét nem sikerült rögzíteni: a megosztás véget ért</translation>
     </message>
@@ -9748,20 +10303,45 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>ScreenshotTaker</name>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="153"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="156"/>
         <source>The screen could not be captured.</source>
         <translation>A képernyőt nem sikerült rögzíteni.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="164"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="167"/>
         <source>The window could not be captured.</source>
         <translation>Az ablakot nem sikerült rögzíteni.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="178"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="181"/>
         <source>Screenshot %1</source>
         <extracomment>The file name of a screenshot sent in a chat, what the receiver sees; %1 the date and time.</extracomment>
         <translation>Képernyőkép %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="215"/>
+        <source>The picture could not be pasted.</source>
+        <extracomment>What the composer says when a picture pasted from the clipboard cannot be held for sending.</extracomment>
+        <translation>A képet nem sikerült beilleszteni.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="232"/>
+        <source>Too many pictures wait to be sent: send or remove one first.</source>
+        <extracomment>What the composer says when a picture is pasted while the most pictures it holds already wait for Send.</extracomment>
+        <translation>Túl sok kép vár küldésre: előbb küldjön el vagy távolítson el egyet.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="236"/>
+        <source>Pasted image %1</source>
+        <extracomment>The file name of a picture pasted into a chat, what the receiver sees; %1 the date and time.</extracomment>
+        <translation>Beillesztett kép %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="280"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="286"/>
+        <source>Blocked by the administrator</source>
+        <extracomment>Under a menu entry an administrator turned off (the composer&apos;s Screenshot, Paste image).</extracomment>
+        <translation>A rendszergazda letiltotta</translation>
     </message>
 </context>
 <context>
@@ -10356,7 +10936,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>ServiceHost</name>
     <message>
-        <location filename="../src/core/ServiceHost.cpp" line="3127"/>
+        <location filename="../src/core/ServiceHost.cpp" line="3206"/>
         <source>Disk space recovered: everything held in memory has been saved.</source>
         <translation>Lemezterület felszabadítva: minden, ami a memóriában volt, el lett mentve.</translation>
     </message>
@@ -10526,118 +11106,127 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="94"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="210"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="207"/>
         <source>Open settings</source>
         <translation>Beállítások megnyitása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="106"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="112"/>
-        <source>Closing the window minimizes to the system tray instead of quitting</source>
-        <translation>Az ablak bezárása az értesítési területre minimalizál a kilépés helyett</translation>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="107"/>
+        <source>When the window is closed</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="108"/>
-        <source>This desktop has no system tray: closing minimizes the window instead.</source>
-        <translation>Ezen az asztalon nincs értesítési terület: a bezárás ehelyett minimalizálja az ablakot.</translation>
+        <source>Minimize it</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="122"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="109"/>
+        <source>Quit BeeBEEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="110"/>
+        <source>Hide it in the tray</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="119"/>
         <source>Keyboard shortcuts</source>
         <translation>Billentyűparancsok</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="124"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="121"/>
         <source>On</source>
         <translation>Be</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="126"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="123"/>
         <source>Off</source>
         <extracomment>The state of the keyboard shortcuts: the subject is plural.</extracomment>
         <translation>Ki</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="161"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="168"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="158"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="165"/>
         <source>Run in the background</source>
         <translation>Futás a háttérben</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="163"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="160"/>
         <source>Get messages even with the screen locked and other apps open. BeeBEEP shows it in a notification, and uses a little more battery.</source>
         <translation>Kapjon üzeneteket zárolt képernyő és megnyitott más alkalmazások mellett is. A BeeBEEP ezt értesítésben jelzi, és egy kicsit több akkumulátort használ.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="164"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="161"/>
         <source>Turn it on to get messages even with the screen locked: otherwise the phone may pause BeeBEEP, and messages wait until you open it.</source>
         <translation>Kapcsolja be, hogy zárolt képernyő mellett is kapjon üzeneteket: különben a telefon szüneteltetheti a BeeBEEP működését, és az üzenetek várnak, amíg meg nem nyitja.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="185"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="182"/>
         <source>Battery use</source>
         <translation>Akkumulátorhasználat</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="188"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="185"/>
         <source>Restricted: messages wait until you open BeeBEEP. To get them with the screen locked, set its battery use to Unrestricted in Android&apos;s settings for BeeBEEP.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Korlátozott: az üzenetek addig várnak, amíg meg nem nyitja a BeeBEEP alkalmazást. Ha zárolt képernyő mellett is kapni szeretné őket, állítsa az akkumulátorhasználatot Korlátlanra az Android beállításaiban, a BeeBEEP alkalmazásnál.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="191"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="188"/>
         <source>Unrestricted: messages arrive even with the screen locked.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Korlátlan: az üzenetek zárolt képernyő mellett is megérkeznek.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="194"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="191"/>
         <source>Optimized: while the phone sleeps, messages may arrive late. Allow gets them at once.</source>
         <extracomment>Names the button &apos;Allow&apos;: use exactly that button&apos;s translation. The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Optimalizált: amíg a telefon alszik, az üzenetek késve érkezhetnek. Az Engedélyezés gombbal azonnal megérkeznek.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="210"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="207"/>
         <source>Allow</source>
         <translation>Engedélyezés</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="219"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="216"/>
         <source>Apps put to sleep</source>
         <translation>Alvó alkalmazások</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="220"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="217"/>
         <source>Some phones put apps to sleep when you do not open them for a few days. In your phone&apos;s battery settings, let BeeBEEP stay active.</source>
         <translation>Egyes telefonok elaltatják azokat az alkalmazásokat, amelyeket néhány napig nem nyit meg. A telefon akkumulátorbeállításaiban hagyja aktívan a BeeBEEP alkalmazást.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="234"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="231"/>
         <source>Open app info</source>
         <translation>Alkalmazásinfó megnyitása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="244"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="241"/>
         <source>Good to know</source>
         <translation>Jó tudni</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="250"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="247"/>
         <source>After a restart of the phone</source>
         <translation>A telefon újraindítása után</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="251"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="248"/>
         <source>BeeBEEP runs again once you open it.</source>
         <translation>A BeeBEEP újra fut, amint megnyitja.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="258"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="255"/>
         <source>Closing BeeBEEP</source>
         <translation>A BeeBEEP bezárása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="260"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="257"/>
         <source>Swiping BeeBEEP away from the recent apps quits it, as Quit in its notification does.</source>
         <extracomment>Names the button &apos;Quit&apos;: use exactly that button&apos;s translation.</extracomment>
         <translation>Ha a BeeBEEP alkalmazást elhúzza a legutóbbi alkalmazások közül, az kilép, ahogy az értesítésében a Kilépés is.</translation>
@@ -10699,173 +11288,245 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>SettingsNetworkScreen</name>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="55"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="58"/>
         <source>Network</source>
         <translation>Hálózat</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="81"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="84"/>
         <source>Custom (managed)</source>
         <extracomment>&apos;Managed&apos; means set by the administrator.</extracomment>
         <translation>Egyéni (felügyelt)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="84"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="87"/>
         <source>Normal</source>
         <translation>Normál</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="85"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="88"/>
         <source>High</source>
         <translation>Magas</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="86"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="89"/>
         <source>Max</source>
         <translation>Maximum</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="95"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="109"/>
+        <source>%1 still reaches others from this computer, but they cannot start a contact with you, and someone blocked like you cannot be seen.</source>
+        <extracomment>Settings &gt; Network&apos;s firewall card, while Windows Firewall blocks the program: why the list of users can still be full.</extracomment>
+        <translation>A(z) %1 továbbra is eléri a többieket erről a számítógépről, de ők nem tudnak kapcsolatot kezdeményezni Önnel, és aki Önhöz hasonlóan blokkolva van, az nem látszik.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="118"/>
         <source>For everyone</source>
         <translation>Mindenkinek</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="96"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="119"/>
         <source>Only for my contacts</source>
         <translation>Csak a névjegyeimnek</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="97"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="120"/>
         <source>Never</source>
         <translation>Soha</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="146"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="196"/>
+        <source>Windows Firewall is blocking %1: other devices cannot connect to this computer</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation>A Windows tűzfal blokkolja a(z) %1 programot: más eszközök nem tudnak csatlakozni ehhez a számítógéphez</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="198"/>
+        <source>Another security program may be keeping other devices from connecting to %1</source>
+        <translation>Egy másik biztonsági program megakadályozhatja, hogy más eszközök csatlakozzanak a(z) %1 programhoz</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="200"/>
+        <source>This computer&apos;s firewall is set by its administrator: other devices may not be able to connect to %1</source>
+        <translation>Ennek a számítógépnek a tűzfalát a rendszergazda állítja be: más eszközök talán nem tudnak csatlakozni a(z) %1 programhoz</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="210"/>
+        <source>Windows&apos; rules say %1 is blocked, yet devices on this network connected to it: the warning is set aside.</source>
+        <extracomment>Settings &gt; Network, when Windows&apos; rules say the program is blocked but devices on the network did connect to it. Windows is the operating system&apos;s name.</extracomment>
+        <translation>A Windows szabályai szerint a(z) %1 blokkolva van, mégis csatlakoztak hozzá eszközök ezen a hálózaton: a figyelmeztetés félre van téve.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="212"/>
+        <source>A security program or a policy may keep devices out, yet devices on this network connected to %1: the warning is set aside.</source>
+        <extracomment>Settings &gt; Network, when another security program or an administrator&apos;s policy may keep devices out, but devices on the network did connect.</extracomment>
+        <translation>Egy biztonsági program vagy egy házirend kizárhatja az eszközöket, mégis csatlakoztak eszközök ezen a hálózaton a(z) %1 programhoz: a figyelmeztetés félre van téve.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="221"/>
+        <source>In Allowed apps, choose Change settings and allow %1. Windows asks for an administrator to change it.</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation>Az Engedélyezett alkalmazások között válassza a Beállítások módosítása lehetőséget, és engedélyezze a(z) %1 programot. A Windows rendszergazdát kér a módosításhoz.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="224"/>
+        <source>Allow %1 in that program.</source>
+        <translation>Engedélyezze a(z) %1 programot abban a programban.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="227"/>
+        <source>Ask whoever manages this computer.</source>
+        <translation>Kérdezze meg azt, aki a számítógépet kezeli.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="241"/>
+        <source>Open Allowed apps</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation>Engedélyezett alkalmazások megnyitása</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="243"/>
+        <source>Open Windows Security</source>
+        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
+        <translation>Windows biztonság megnyitása</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="260"/>
+        <source>Show the firewall&apos;s warning on top</source>
+        <translation>A tűzfal figyelmeztetésének megjelenítése felül</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="279"/>
         <source>Listening port</source>
         <translation>Figyelő port</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="147"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="280"/>
         <source>not started yet</source>
         <translation>még nem indult el</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="155"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="288"/>
         <source>This device&apos;s addresses</source>
         <translation>Ennek az eszköznek a címei</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="156"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="289"/>
         <source>No reachable network address found yet.</source>
         <translation>Még nem található elérhető hálózati cím.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="165"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="298"/>
         <source>Relay messages for others</source>
         <translation>Üzenetek továbbítása másoknak</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="176"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="309"/>
         <source>Network effort</source>
         <translation>Hálózati terhelés</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="188"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="195"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="321"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="328"/>
         <source>Talk to BeeBEEP 5.x users</source>
         <translation>Beszélgetés a BeeBEEP 5.x felhasználóival</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="205"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="210"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="338"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="343"/>
         <source>Find other devices with Bonjour</source>
         <translation>Más eszközök keresése Bonjouron keresztül</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="279"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="412"/>
         <source>A password shared by every BeeBEEP on this network. Leave off if this network has no such password.</source>
         <translation>A hálózat összes BeeBEEP-je által használt jelszó. Hagyja kikapcsolva, ha ennek a hálózatnak nincs ilyen jelszava.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="357"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="455"/>
+        <source>BeeBEEP 5.x sends a hash of this password that can be attacked. To protect it fully, update every BeeBEEP 5.x on this network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="506"/>
         <source>Applying reconnects you to the network: the people you&apos;re currently talking to will briefly drop and reconnect.</source>
         <translation>Az alkalmazás újracsatlakoztatja a hálózathoz: akikkel éppen beszél, rövid időre megszakadnak és újra csatlakoznak.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="191"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="324"/>
         <source>Some people on this network still use BeeBEEP 5.x, which is less secure. Update every BeeBEEP on this network as soon as you can.</source>
         <translation>Ezen a hálózaton néhányan még a BeeBEEP 5.x-et használják, amely kevésbé biztonságos. Frissítsen minden BeeBEEP-et ezen a hálózaton, amint lehet.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="192"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="325"/>
         <source>Older BeeBEEP versions use weaker encryption. Changing this restarts the network.</source>
         <translation>A régebbi BeeBEEP verziók gyengébb titkosítást használnak. Ennek módosítása újraindítja a hálózatot.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="207"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="340"/>
         <source>Also look for other devices through Bonjour (mDNS), for networks where the broadcast does not reach.</source>
         <extracomment>Technical wording: mDNS is the name of a protocol.</extracomment>
         <translation>Más eszközöket is keres Bonjouron (mDNS) keresztül, olyan hálózatokhoz, ahol a broadcast nem ér el.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="225"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="234"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="358"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="367"/>
         <source>Bluetooth always on</source>
         <translation>Bluetooth mindig bekapcsolva</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="227"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="360"/>
         <source>Experimental</source>
         <extracomment>Beside the &quot;Bluetooth always on&quot; option on a computer, where Bluetooth is off until turned on and not final yet.</extracomment>
         <translation>Kísérleti</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="229"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="362"/>
         <source>While BeeBEEP is open, your contacts nearby see you and can write to you without Wi-Fi. Turn it off if Wi-Fi gets slow.</source>
         <translation>Amíg a BeeBEEP nyitva van, a közeli névjegyei látják Önt, és Wi-Fi nélkül is írhatnak Önnek. Kapcsolja ki, ha a Wi-Fi lelassul.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="231"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="364"/>
         <source>Starts once BeeBEEP may use Bluetooth.</source>
         <translation>Akkor indul, amint a BeeBEEP használhatja a Bluetooth-t.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="254"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="387"/>
         <source>Allow Bluetooth</source>
         <translation>Bluetooth engedélyezése</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="264"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="269"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="397"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="402"/>
         <source>Prefer IPv6 over IPv4</source>
         <translation>IPv6 előnyben részesítése az IPv4-gyel szemben</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="266"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="399"/>
         <source>Applies to the next connection. The IPv6 announcement at startup follows only at the next start.</source>
         <extracomment>Technical wording: IPv6 is the name of a protocol.</extracomment>
         <translation>A következő kapcsolatra vonatkozik. Az IPv6-közlemény indításkor csak a következő indításnál követi.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="278"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="284"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="411"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="417"/>
         <source>Use network password</source>
         <translation>Hálózati jelszó használata</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="295"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="296"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="428"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="429"/>
         <source>Network password</source>
         <translation>Hálózati jelszó</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="334"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="483"/>
         <source>Restore</source>
         <extracomment>The button that restores the default value.</extracomment>
         <translation>Visszaállítás</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="343"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="492"/>
         <source>Apply</source>
         <translation>Alkalmaz</translation>
     </message>
@@ -10878,57 +11539,107 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Értesítések</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="56"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="59"/>
+        <source>macOS does not let BeeBEEP show notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="60"/>
         <source>Android does not let BeeBEEP show notifications</source>
         <translation>Az Android nem engedi, hogy a BeeBEEP értesítéseket jelenítsen meg</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="57"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="61"/>
+        <source>New messages show only in the chat list, and the Dock shows no unread count.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="62"/>
         <source>New messages show only in the chat list, and BeeBEEP running in the background only in Android&apos;s list of active apps.</source>
         <translation>Az új üzenetek csak a csevegéslistán jelennek meg, a háttérben futó BeeBEEP pedig csak az Android aktív alkalmazásainak listájában.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="72"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="77"/>
         <source>Open settings</source>
         <translation>Beállítások megnyitása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="85"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="89"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="93"/>
+        <source>Notifications and badges in macOS settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="94"/>
+        <source>Banners, sounds and the unread count on the Dock are chosen there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="109"/>
+        <source>Open macOS settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="122"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="126"/>
         <source>Show notifications</source>
         <translation>Értesítések megjelenítése</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="86"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="123"/>
         <source>When off, new messages only show up in the chat list with their unread count. A single chat can be muted from the bell at its top.</source>
         <translation>Kikapcsolva az új üzenetek csak a csevegéslistán jelennek meg az olvasatlanok számával. Egyetlen csevegés a tetején lévő csengővel némítható.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="100"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="110"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="137"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="147"/>
         <source>Play a sound</source>
         <translation>Hang lejátszása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="104"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="141"/>
         <source>Each notification sounds as Android&apos;s settings set it for its kind, unless do not disturb is on.</source>
         <extracomment>&apos;Do not disturb&apos; is the system&apos;s own mode (Android Do Not Disturb, iOS Focus): use the system&apos;s word.</extracomment>
         <translation>Minden értesítés úgy szól, ahogy az Android beállításai az adott típusra megadják, kivéve, ha a Ne zavarjanak mód be van kapcsolva.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="106"/>
-        <source>BeeBEEP&apos;s own beep with each notification, unless your system&apos;s do not disturb is on.</source>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="143"/>
+        <source>A sound with each notification, unless your system&apos;s do not disturb is on.</source>
         <extracomment>&apos;Do not disturb&apos; is the system&apos;s own mode (Android Do Not Disturb, iOS Focus): use the system&apos;s word.</extracomment>
-        <translation>A BeeBEEP saját hangjelzése minden értesítéskor, kivéve, ha a rendszer Ne zavarjanak módja be van kapcsolva.</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="122"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="127"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="160"/>
+        <source>Sound of new messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="161"/>
+        <source>BeeBEEP 5.x</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="162"/>
+        <source>Your own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="163"/>
+        <source>The system&apos;s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="164"/>
+        <source>BeeBEEP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="175"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="180"/>
         <source>Flash the window</source>
         <translation>Ablak villogtatása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="123"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="176"/>
         <source>With each notification, the taskbar button flashes while BeeBEEP is not in front, until you open it.</source>
         <translation>Minden értesítésnél a tálcagomb villog, amíg a BeeBEEP nincs előtérben, amíg meg nem nyitja.</translation>
     </message>
@@ -11032,245 +11743,266 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>SettingsPrivacyScreen</name>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="38"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="39"/>
         <source>Privacy</source>
         <translation>Adatvédelem</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="61"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="62"/>
         <source>%1 · %2</source>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="76"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="77"/>
         <source>Profile details</source>
         <translation>Profiladatok</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="71"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="77"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="90"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="72"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="78"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="114"/>
         <source>Contacts</source>
         <translation>Névjegyek</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="77"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="78"/>
         <source>Everyone</source>
         <translation>Mindenki</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="87"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="111"/>
         <source>Who can recognize me over Bluetooth</source>
         <translation>Ki ismerhet fel Bluetooth-on</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="88"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="89"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="112"/>
         <source>Nobody</source>
         <translation>Senki</translation>
     </message>
     <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="88"/>
+        <source>Who sees my status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="89"/>
+        <source>My contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="100"/>
+        <source>Away when not in use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="113"/>
         <source>Contacts and group members</source>
         <translation>Névjegyek és csoporttagok</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="100"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="104"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="124"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="128"/>
         <source>Group invitations only from contacts</source>
         <translation>Csoportmeghívás csak névjegyektől</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="101"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="125"/>
         <source>Invitations from people who are not your contacts are discarded without being shown.</source>
         <translation>A nem névjegyektől érkező meghívások megjelenítés nélkül el lesznek vetve.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="115"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="119"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="139"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="143"/>
         <source>Accept group invitations from contacts</source>
         <translation>Csoportmeghívások elfogadása névjegyektől</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="116"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="140"/>
         <source>You join without being asked; you can leave any group at any time.</source>
         <translation>Kérdés nélkül csatlakozik; bármikor kiléphet bármelyik csoportból.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="134"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="158"/>
         <source>Remove contacts not seen for %n day(s)</source>
         <translation>
             <numerusform>Azok a névjegyek eltávolítása, akiket %n napja nem láttak</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="135"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="159"/>
         <source>Counted in the days BeeBEEP was used on this device. Their messages stay.</source>
         <translation>A BeeBEEP ezen az eszközön használt napjaiban számolva. Az üzeneteik megmaradnak.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="176"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="261"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="200"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="285"/>
         <source>Days of use:</source>
         <translation>Használati napok:</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="190"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="214"/>
         <source>Days of use before removal</source>
         <translation>Használati napok az eltávolítás előtt</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="224"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="248"/>
         <source>Remove members of new groups not seen for %n day(s)</source>
         <translation>
             <numerusform>Az új csoportok azon tagjainak eltávolítása, akiket %n napja nem láttak</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="249"/>
         <source>Each group keeps its own number; its admins change it in the group&apos;s details.</source>
         <translation>Minden csoport a saját számát tartja; az adminjai a csoport részleteiben módosíthatják.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="275"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="299"/>
         <source>Days of use before a member of a new group is removed</source>
         <translation>Használati napok egy új csoport tagjának eltávolítása előtt</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="305"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="329"/>
         <source>Networks</source>
         <translation>Hálózatok</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="324"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="348"/>
         <source>Nearby over Bluetooth</source>
         <extracomment>A Privacy card: BEEP over Bluetooth from people and businesses that are not contacts.</extracomment>
         <translation>Közelben Bluetooth-on</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="332"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="356"/>
         <source>Hear people nearby over Bluetooth</source>
         <translation>A közelben lévők hallása Bluetooth-on</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="333"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="357"/>
         <source>BEEPs from people who are not your contacts. Your device passes them on too. A contact&apos;s BEEP and a call for help always reach you.</source>
         <translation>BEEP-ek olyan emberektől, akik nem a névjegyei. Az Ön eszköze is továbbítja őket. A névjegyek BEEP-jei és a segítségkérések mindig eljutnak Önhöz.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="349"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="373"/>
         <source>Show announcements from businesses</source>
         <translation>Vállalkozások híreinek megjelenítése</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="350"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="374"/>
         <source>Offers and news from businesses nearby, shown in BEEP. Your device passes them on too.</source>
         <translation>Ajánlatok és hírek a közeli vállalkozásoktól, a BEEP-ben megjelenítve. Az Ön eszköze is továbbítja őket.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="366"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="390"/>
         <source>How far your BEEPs travel over Bluetooth</source>
         <translation>Milyen messzire jutnak a BEEP-jei Bluetooth-on</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="367"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="391"/>
         <source>A call for help always travels as far as it can.</source>
         <translation>A segítségkérés mindig a lehető legmesszebb jut el.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="368"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="392"/>
         <source>Near</source>
         <translation>Közel</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="369"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="393"/>
         <source>Far</source>
         <translation>Messze</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="370"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="394"/>
         <source>Normal</source>
         <translation>Normál</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="371"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="386"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="395"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="410"/>
         <source>Custom</source>
         <translation>Egyéni</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="382"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="406"/>
         <source>Earlier BEEPs over Bluetooth</source>
         <translation>Korábbi BEEP-ek Bluetooth-on</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="383"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="407"/>
         <source>BEEPs you missed in the last quarter of an hour, handed over when you meet someone.</source>
         <translation>Az elmúlt negyedórában lemaradt BEEP-ek, amelyeket akkor adnak át, amikor valakivel találkozik.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="384"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="396"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="408"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="420"/>
         <source>None</source>
         <translation>Nincs</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="395"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="419"/>
         <source>Blocked businesses</source>
         <translation>Letiltott vállalkozások</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="411"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="435"/>
         <source>Circles</source>
         <translation>Körök</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="441"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="503"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="450"/>
+        <source>Not used: only your first ten circles count.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="468"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="530"/>
         <source>Remove %1</source>
         <translation>%1 eltávolítása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="454"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="481"/>
         <source>You are not in any circle</source>
         <translation>Ön egyetlen körnek sem tagja</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="462"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="489"/>
         <source>Add a circle</source>
         <translation>Kör hozzáadása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="475"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="502"/>
         <source>Use circles on public networks too</source>
         <translation>Körök használata nyilvános hálózatokon is</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="476"/>
-        <source>Your circles&apos; names are sent there too, where anyone on the network can read them.</source>
-        <translation>A körei nevei is el lesznek küldve oda, ahol a hálózaton bárki elolvashatja őket.</translation>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="503"/>
+        <source>Anyone on those networks who knows a circle&apos;s name can tell whether you are in it.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="506"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="533"/>
         <source>Remove</source>
         <translation>Eltávolítás</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="507"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="534"/>
         <source>Remove the circle %1</source>
         <translation>A(z) %1 kör eltávolítása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="518"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="545"/>
         <source>You will no longer see the people who share only this circle with you.</source>
         <translation>Többé nem látja azokat, akik csak ezt a kört osztják meg Önnel.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="519"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="546"/>
         <source>It is your last circle: you will see only the people who have none.</source>
         <translation>Ez az utolsó köre: csak azokat látja, akiknek nincs köre.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="535"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="562"/>
         <source>You see only the people who share a circle with you. With no circles you see those who have none.</source>
         <translation>Csak azokat látja, akik közös körben vannak Önnel. Kör nélkül azokat látja, akiknek nincs.</translation>
     </message>
@@ -11364,28 +12096,27 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Biztonság</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="51"/>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="55"/>
         <source>Accept new security keys automatically</source>
         <translation>Új biztonsági kulcsok automatikus elfogadása</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="52"/>
+        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="56"/>
         <source>A contact&apos;s security key changes when BeeBEEP is reinstalled. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
         <translation>A névjegyek biztonsági kulcsa megváltozik, ha a BeeBEEP újra lesz telepítve. Kapcsolja ki, hogy minden új kulcsot Ön erősítsen meg: addig a más felhasználókon keresztül haladó üzenetek az adott névjegynek nem kézbesíthetők. A személyesen ellenőrzött névjegyek kulcsait soha nem cseréli le automatikusan.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="70"/>
+        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="75"/>
         <source>Always delete data securely</source>
         <translation>Adatok mindig biztonságos törlése</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="71"/>
+        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="76"/>
         <source>Deleted messages and files are overwritten in BeeBEEP&apos;s databases, not only removed. It applies to what you delete from now on.</source>
         <translation>A törölt üzenetek és fájlok felülíródnak a BeeBEEP adatbázisaiban, nem csak eltávolításra kerülnek. Arra vonatkozik, amit mostantól töröl.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="90"/>
+        <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="95"/>
         <source>Show this notice at start</source>
         <translation>Ez az értesítés megjelenítése indításkor</translation>
     </message>
@@ -11469,20 +12200,20 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>Shell</name>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1030"/>
+        <location filename="../src/qml/Shell.qml" line="1059"/>
         <source>Chats</source>
         <extracomment>A title or section name: the noun.</extracomment>
         <translation>Csevegések</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1032"/>
+        <location filename="../src/qml/Shell.qml" line="1061"/>
         <source>Users</source>
         <translation>Felhasználók</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1022"/>
-        <location filename="../src/qml/Shell.qml" line="1652"/>
-        <location filename="../src/qml/Shell.qml" line="1789"/>
+        <location filename="../src/qml/Shell.qml" line="1051"/>
+        <location filename="../src/qml/Shell.qml" line="1704"/>
+        <location filename="../src/qml/Shell.qml" line="1821"/>
         <source>Settings</source>
         <translation>Beállítások</translation>
     </message>
@@ -11521,7 +12252,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="834"/>
+        <location filename="../src/qml/Shell.qml" line="863"/>
         <source>%n network(s) set. Change them in Settings &gt; Networks.</source>
         <extracomment>Names the setting &apos;Networks&apos; in Settings: use exactly that setting&apos;s translation.</extracomment>
         <translation>
@@ -11529,320 +12260,317 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="914"/>
+        <location filename="../src/qml/Shell.qml" line="943"/>
         <source>%n plugin(s) could not be loaded</source>
         <translation>
             <numerusform>%n beépülő modul nem tölthető be</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2411"/>
+        <location filename="../src/qml/Shell.qml" line="1879"/>
+        <source>%1 moved to the new BeeBEEP: confirm it is really %1</source>
+        <extracomment>%1 is a colleague&apos;s name: they moved from BeeBEEP 5.x to the new BeeBEEP.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/Shell.qml" line="1881"/>
+        <source>%n colleague(s) moved to the new BeeBEEP: confirm each one</source>
+        <extracomment>%n is how many colleagues moved from BeeBEEP 5.x to the new BeeBEEP.</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2475"/>
         <source>%1 - File already sent</source>
         <extracomment>The question&apos;s title: %1 the person or the group, the name first.</extracomment>
         <translation>%1 - A fájl már el lett küldve</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2429"/>
+        <location filename="../src/qml/Shell.qml" line="2493"/>
         <source>You have already sent &quot;%2&quot; to %1 and it has not arrived yet. Send it again?</source>
         <extracomment>%1 the person or the group, %2 the file&apos;s name (several, separated by commas, when the same action holds several).</extracomment>
         <translation>Már elküldte a(z) &quot;%2&quot; fájlt ide: %1, és még nem érkezett meg. Elküldi újra?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2417"/>
+        <location filename="../src/qml/Shell.qml" line="2481"/>
         <source>Yes, cancel the previous one</source>
         <extracomment>Sends this one and cancels the earlier send.</extracomment>
         <translation>Igen, az előző megszakítása</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2412"/>
+        <location filename="../src/qml/Shell.qml" line="2476"/>
         <source>No, cancel this one</source>
         <translation>Nem, ennek megszakítása</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1020"/>
-        <location filename="../src/qml/Shell.qml" line="1024"/>
+        <location filename="../src/qml/Shell.qml" line="1049"/>
+        <location filename="../src/qml/Shell.qml" line="1053"/>
         <source>You</source>
         <translation>Te</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1034"/>
+        <location filename="../src/qml/Shell.qml" line="1063"/>
         <source>Apps</source>
         <translation>Alkalmazások</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1035"/>
+        <location filename="../src/qml/Shell.qml" line="1064"/>
         <source>Choose a tool or a Mini App</source>
         <translation>Válasszon eszközt vagy Mini Appot</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1479"/>
+        <location filename="../src/qml/Shell.qml" line="1514"/>
         <source>Offline: no usable network connection</source>
         <translation>Offline: nincs használható hálózati kapcsolat</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1451"/>
+        <location filename="../src/qml/Shell.qml" line="1484"/>
         <source>Not connected: %1 could not read the network password from the keyring. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <translation>Nincs csatlakozva: a(z) %1 nem tudta beolvasni a hálózati jelszót a kulcstartóból. Oldja fel a kulcstartót (vagy engedje, hogy a(z) %1 használja), majd indítsa újra a(z) %1 programot.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1454"/>
+        <location filename="../src/qml/Shell.qml" line="1487"/>
         <source>Not connected: BeeBEEP could not open a network port, so nobody can find you. Restart BeeBEEP.</source>
         <translation>Nincs csatlakozva: a BeeBEEP nem tudott hálózati portot megnyitni, így senki nem találja meg Önt. Indítsa újra a BeeBEEP-et.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1500"/>
+        <location filename="../src/qml/Shell.qml" line="1537"/>
         <source>Cannot write to the data folder: your data may not be saved</source>
         <translation>Az adatmappába nem lehet írni: az adatai talán nem lesznek elmentve</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1545"/>
+        <location filename="../src/qml/Shell.qml" line="1586"/>
         <source>%1 could not save the database password in the keyring and does not open your data. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <extracomment>The &apos;database password&apos; is the key BeeBEEP keeps in the keyring, not a password the person typed.</extracomment>
         <translation>A(z) %1 nem tudta elmenteni az adatbázis jelszavát a kulcstartóban, és nem nyitja meg az adatait. Oldja fel a kulcstartót (vagy engedje, hogy a(z) %1 használja), majd indítsa újra a(z) %1 programot.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1568"/>
+        <location filename="../src/qml/Shell.qml" line="1611"/>
         <source>%1 could not read the database password from the keyring and does not open your data. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <extracomment>The &apos;database password&apos; is the key BeeBEEP keeps in the keyring, not a password the person typed.</extracomment>
         <translation>A(z) %1 nem tudta beolvasni az adatbázis jelszavát a kulcstartóból, és nem nyitja meg az adatait. Oldja fel a kulcstartót (vagy engedje, hogy a(z) %1 használja), majd indítsa újra a(z) %1 programot.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1587"/>
+        <location filename="../src/qml/Shell.qml" line="1635"/>
         <source>Low disk space: new messages are kept in memory until space is freed</source>
         <translation>Kevés a lemezterület: az új üzenetek a memóriában maradnak, amíg nem szabadul fel hely</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1846"/>
+        <location filename="../src/qml/Shell.qml" line="1908"/>
         <source>It says %1</source>
         <translation>Ezt mutatja: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1716"/>
-        <source>Windows Firewall is blocking %1: other devices cannot connect to this computer</source>
-        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
-        <translation>A Windows tűzfal blokkolja a(z) %1 programot: más eszközök nem tudnak csatlakozni ehhez a számítógéphez</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1718"/>
-        <source>Another security program may be keeping other devices from connecting to %1</source>
-        <translation>Egy másik biztonsági program megakadályozhatja, hogy más eszközök csatlakozzanak a(z) %1 programhoz</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1720"/>
-        <source>This computer&apos;s firewall is set by its administrator: other devices may not be able to connect to %1</source>
-        <translation>Ennek a számítógépnek a tűzfalát a rendszergazda állítja be: más eszközök talán nem tudnak csatlakozni a(z) %1 programhoz</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1730"/>
-        <source>In Allowed apps, choose Change settings and allow %1. Windows asks for an administrator to change it.</source>
-        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
-        <translation>Az Engedélyezett alkalmazások között válassza a Beállítások módosítása lehetőséget, és engedélyezze a(z) %1 programot. A Windows rendszergazdát kér a módosításhoz.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1732"/>
-        <source>Allow %1 in that program.</source>
-        <translation>Engedélyezze a(z) %1 programot abban a programban.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1734"/>
-        <source>Ask whoever manages this computer.</source>
-        <translation>Kérdezze meg azt, aki a számítógépet kezeli.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1747"/>
-        <source>Open Allowed apps</source>
-        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
-        <translation>Engedélyezett alkalmazások megnyitása</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1749"/>
-        <source>Open Windows Security</source>
-        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
-        <translation>Windows biztonság megnyitása</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1799"/>
+        <location filename="../src/qml/Shell.qml" line="1831"/>
         <source>Turn on</source>
         <translation>Bekapcsolás</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1800"/>
+        <location filename="../src/qml/Shell.qml" line="1832"/>
         <source>Turn on Bluetooth</source>
         <translation>Bluetooth bekapcsolása</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1809"/>
+        <location filename="../src/qml/Shell.qml" line="1841"/>
         <source>Try again</source>
         <translation>Próbálja újra</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1816"/>
+        <location filename="../src/qml/Shell.qml" line="1848"/>
         <source>Don&apos;t use Bluetooth</source>
         <translation>Ne használjon Bluetooth-t</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1392"/>
+        <location filename="../src/qml/Shell.qml" line="1423"/>
         <source>Your profile is open on another device</source>
         <extracomment>Here the profile is the same thing as the identity.</extracomment>
         <translation>Az Ön profilja egy másik eszközön is meg van nyitva</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1397"/>
+        <location filename="../src/qml/Shell.qml" line="1428"/>
         <source>BeeBEEP on another device (%1) is using your profile with a different security key. If it is you, keep BeeBEEP open on one device at a time; if it is not, tell whoever manages your network.</source>
         <translation>Egy másik eszközön (%1) a BeeBEEP az Ön profilját használja, más biztonsági kulccsal. Ha Ön az, egyszerre csak egy eszközön tartsa nyitva a BeeBEEP-et; ha nem, szóljon annak, aki a hálózatát kezeli.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1414"/>
+        <location filename="../src/qml/Shell.qml" line="1445"/>
         <source>Use a separate identity on this device</source>
         <extracomment>Here the identity is the same thing as the profile.</extracomment>
         <translation>Külön azonosító használata ezen az eszközön</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1414"/>
+        <location filename="../src/qml/Shell.qml" line="1445"/>
         <source>Use a separate identity on this computer</source>
         <translation>Külön azonosító használata ezen a számítógépen</translation>
     </message>
     <message>
+        <location filename="../src/qml/components/NoticeBar.qml" line="173"/>
+        <location filename="../src/qml/components/TopBanner.qml" line="205"/>
         <location filename="../src/qml/Shell.qml" line="114"/>
         <source>Close</source>
-        <extracomment>The notice&apos;s other button.</extracomment>
+        <extracomment>The cross on a bar on top of the window: hides it until it comes again or the next start. One string for every bar&apos;s cross.
+----------
+The notice&apos;s other button.</extracomment>
         <translation>Bezárás</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2103"/>
+        <location filename="../src/qml/Shell.qml" line="2167"/>
         <source>BeeBEEP 5.x - Users on this network</source>
         <translation>BeeBEEP 5.x - Felhasználók ezen a hálózaton</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1985"/>
-        <location filename="../src/qml/Shell.qml" line="2111"/>
+        <location filename="../src/qml/Shell.qml" line="2049"/>
+        <location filename="../src/qml/Shell.qml" line="2175"/>
         <source>Don&apos;t show this again</source>
         <translation>Ne mutassa újra</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1675"/>
+        <location filename="../src/qml/Shell.qml" line="1729"/>
         <source>Connection problems: nobody on this network is answering; messages wait to be sent</source>
         <translation>Kapcsolati problémák: a hálózaton senki nem válaszol; az üzenetek várnak az elküldésre</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2019"/>
+        <location filename="../src/qml/Shell.qml" line="2083"/>
         <source>%1 closed unexpectedly last time. Do you want to tell us what happened?</source>
         <extracomment>The bar on top after a run that did not end; %1 is the application&apos;s name.</extracomment>
         <translation>A(z) %1 legutóbb váratlanul bezárult. Elmondaná, mi történt?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2026"/>
+        <location filename="../src/qml/Shell.qml" line="2090"/>
         <source>Send</source>
         <translation>Küldés</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2176"/>
+        <location filename="../src/qml/Shell.qml" line="2240"/>
         <source>BeeBEEP %1 is available</source>
         <extracomment>The bar on top when a newer version is out; %1 is the version, e.g. &quot;6.0.1&quot;.</extracomment>
         <translation>Elérhető a BeeBEEP %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2183"/>
+        <location filename="../src/qml/Shell.qml" line="2247"/>
         <source>Download</source>
         <extracomment>Opens the download page of the newer version in the browser.</extracomment>
         <translation>Letöltés</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2040"/>
-        <location filename="../src/qml/Shell.qml" line="2191"/>
+        <location filename="../src/qml/Shell.qml" line="2104"/>
+        <location filename="../src/qml/Shell.qml" line="2255"/>
         <source>Not now</source>
         <extracomment>Hides the bar of a newer version until a later one is out.</extracomment>
         <translation>Most nem</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1445"/>
+        <location filename="../src/qml/Shell.qml" line="1478"/>
         <source>Another program is using UDP port %1, so %2 cannot find people on this network by itself, nor be found. Add them with &quot;Add a user by address&quot;.</source>
         <translation>Egy másik program használja a(z) %1 UDP-portot, ezért a(z) %2 nem találja meg magától az embereket ezen a hálózaton, és őt sem találják meg. Adja hozzá őket a &quot;Felhasználó hozzáadása cím alapján&quot; segítségével.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1453"/>
+        <location filename="../src/qml/Shell.qml" line="1486"/>
         <source>Not connected: the network password is not stored on this device. Type it again in Settings &gt; Network.</source>
         <translation>Nincs csatlakozva: a hálózati jelszó nincs eltárolva ezen az eszközön. Írja be újra: Beállítások &gt; Hálózat.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1523"/>
+        <location filename="../src/qml/Shell.qml" line="1562"/>
         <source>Your settings cannot be saved: %1 is read-only.</source>
         <extracomment>A banner on top: the settings file (%1, as the system writes it) cannot be written, so changed settings are lost at the next start.</extracomment>
         <translation>A beállításai nem menthetők: a(z) %1 csak olvasható.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1615"/>
+        <location filename="../src/qml/Shell.qml" line="1665"/>
         <source>Voice messages and picture previews cannot be saved right now. Messages still work. Check the free space and the data folder, then restart %1.</source>
         <translation>A hangüzenetek és a képek előnézetei jelenleg nem menthetők. Az üzenetek továbbra is működnek. Ellenőrizze a szabad helyet és az adatmappát, majd indítsa újra a(z) %1 programot.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1645"/>
+        <location filename="../src/qml/Shell.qml" line="1697"/>
         <source>%1 cannot reach this network. If macOS asked and was refused, allow %1 in System Settings &gt; Privacy &amp; Security &gt; Local Network.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>A(z) %1 nem éri el ezt a hálózatot. Ha a macOS rákérdezett, és elutasította, engedélyezze a(z) %1 programot itt: Rendszerbeállítások &gt; Adatvédelem és biztonság &gt; Helyi hálózat.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1396"/>
+        <location filename="../src/qml/Shell.qml" line="1427"/>
         <source>BeeBEEP is open with your profile on another device too. Quit BeeBEEP on the one you no longer use.</source>
         <extracomment>A copy of this installation, with the same profile and key, is running on another device at the same time.</extracomment>
         <translation>A BeeBEEP egy másik eszközön is meg van nyitva az Ön profiljával. Lépjen ki a BeeBEEP-ből azon, amelyiket már nem használja.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1447"/>
+        <location filename="../src/qml/Shell.qml" line="1480"/>
         <source>Not connected: the encryption library failed while applying the network password. Restart BeeBEEP; if it happens again, report the problem.</source>
         <translation>Nincs csatlakozva: a titkosítási könyvtár hibát jelzett a hálózati jelszó alkalmazásakor. Indítsa újra a BeeBEEP alkalmazást; ha ismét előfordul, jelentse a problémát.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1449"/>
+        <location filename="../src/qml/Shell.qml" line="1482"/>
         <source>Not connected yet: there is not enough free memory to apply the network password. BeeBEEP tries again by itself.</source>
         <translation>Még nincs csatlakozva: nincs elég szabad memória a hálózati jelszó alkalmazásához. A BeeBEEP magától újra próbálkozik.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1821"/>
+        <location filename="../src/qml/Shell.qml" line="1634"/>
+        <source>Low disk space: some of your messages could not be kept. Free some space now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1770"/>
+        <source>Windows Firewall blocks incoming connections</source>
+        <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains. Windows Firewall is the operating system&apos;s own name: use what that system shows in this language.</extracomment>
+        <translation>A Windows tűzfal blokkolja a bejövő kapcsolatokat</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1773"/>
+        <source>Another security program may be keeping other devices from connecting</source>
+        <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains.</extracomment>
+        <translation>Egy másik biztonsági program akadályozhatja más eszközök csatlakozását</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1776"/>
+        <source>The administrator&apos;s firewall may be keeping other devices from connecting</source>
+        <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains.</extracomment>
+        <translation>A rendszergazda tűzfala akadályozhatja más eszközök csatlakozását</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1853"/>
         <source>Bluetooth is off for BeeBEEP. Turn it on in Find or add users and Settings &gt; Network.</source>
         <extracomment>After the Bluetooth bar&apos;s &quot;Don&apos;t use Bluetooth&quot;, which turned off two switches: the search&apos;s Bluetooth switch, on the &quot;Find or add users&quot; screen, and &quot;Bluetooth always on&quot;, in Settings &gt; Network. Two lines at most on a phone.</extracomment>
         <translation>A Bluetooth ki van kapcsolva a BeeBEEP számára. Kapcsolja be a Felhasználók keresése vagy hozzáadása képernyőn és a Beállítások &gt; Hálózat alatt.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1845"/>
+        <location filename="../src/qml/Shell.qml" line="1907"/>
         <source>Your device&apos;s clock looks wrong</source>
         <translation>Az eszköz órája hibásnak tűnik</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1898"/>
+        <location filename="../src/qml/Shell.qml" line="1962"/>
         <source>%1 is now public</source>
         <extracomment>%1 is a network&apos;s name.</extracomment>
         <translation>A(z) %1 mostantól nyilvános</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="1899"/>
+        <location filename="../src/qml/Shell.qml" line="1963"/>
         <source>%n person(s) became your contacts on this network. Keep them as contacts?</source>
         <translation>
             <numerusform>%n személy lett a névjegye ezen a hálózaton. Megtartja őket névjegyként?</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1905"/>
+        <location filename="../src/qml/Shell.qml" line="1969"/>
         <source>Keep them</source>
         <translation>Megtartás</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1914"/>
+        <location filename="../src/qml/Shell.qml" line="1978"/>
         <source>Remove them</source>
         <translation>Eltávolítás</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1947"/>
+        <location filename="../src/qml/Shell.qml" line="2011"/>
         <source>This portable copy keeps its key with its data: whoever copies this folder can read your messages.</source>
         <translation>Ez a hordozható példány a kulcsát az adataival együtt tartja: aki ezt a mappát másolja, elolvashatja az üzeneteit.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1948"/>
+        <location filename="../src/qml/Shell.qml" line="2012"/>
         <source>This folder cannot be made private: other users of this computer may be able to read it.</source>
         <translation>Ez a mappa nem védhető meg: a számítógép más felhasználói talán olvashatják.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="2071"/>
+        <location filename="../src/qml/Shell.qml" line="2135"/>
         <source>%n computer(s) on this network use(s) a different network password.</source>
         <extracomment>The notice on top while computers on this private network run BeeBEEP under another network password; their addresses are the title.</extracomment>
         <translation>
@@ -11850,101 +12578,101 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2105"/>
+        <location filename="../src/qml/Shell.qml" line="2169"/>
         <source>Some people on this network still use BeeBEEP 5.x, which is less secure. Update every BeeBEEP on this network as soon as you can.</source>
         <translation>Ezen a hálózaton néhányan még a BeeBEEP 5.x-et használják, amely kevésbé biztonságos. Frissítsen minden BeeBEEP-et ezen a hálózaton, amint lehet.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2147"/>
+        <location filename="../src/qml/Shell.qml" line="2211"/>
         <source>Some options in this computer&apos;s beebeep.rc are not used by this version of BeeBEEP. Your administrator can update it.</source>
         <translation>Ennek a számítógépnek a beebeep.rc fájljában egyes beállításokat a BeeBEEP ezen verziója nem használ. A rendszergazda frissítheti.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2440"/>
+        <location filename="../src/qml/Shell.qml" line="2504"/>
         <source>Use a separate identity?</source>
         <translation>Külön azonosítót használ?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2443"/>
+        <location filename="../src/qml/Shell.qml" line="2507"/>
         <source>Use a separate identity</source>
         <translation>Külön azonosító használata</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2452"/>
+        <location filename="../src/qml/Shell.qml" line="2516"/>
         <source>BeeBEEP will start again as a new person on this device. Your contacts will see a new contact and must add you again or link you to the contact they had. Your chats here stay, but they no longer reach the identity you had.</source>
         <translation>A BeeBEEP újraindul, mint egy új személy ezen az eszközön. A névjegyei új névjegyet fognak látni, és újra hozzá kell adniuk Önt, vagy társítaniuk a korábbi névjegyükhöz. A csevegései itt megmaradnak, de már nem érik el az Önnek volt azonosítót.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2453"/>
+        <location filename="../src/qml/Shell.qml" line="2517"/>
         <source>BeeBEEP will start again as a new person on this computer. Your contacts will see a new contact and must add you again or link you to the contact they had. Your chats here stay, but they no longer reach the identity you had.</source>
         <translation>A BeeBEEP újraindul, mint egy új személy ezen a számítógépen. A névjegyei új névjegyet fognak látni, és újra hozzá kell adniuk Önt, vagy társítaniuk a korábbi névjegyükhöz. A csevegései itt megmaradnak, de már nem érik el az Önnek volt azonosítót.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2476"/>
+        <location filename="../src/qml/Shell.qml" line="2540"/>
         <source>%1 - Open file?</source>
         <extracomment>%1 is the file&apos;s name, or the other computer&apos;s, or the web site&apos;s.</extracomment>
         <translation>%1 - Megnyitja a fájlt?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2477"/>
+        <location filename="../src/qml/Shell.qml" line="2541"/>
         <source>%1 - Open link?</source>
         <translation>%1 - Megnyitja a hivatkozást?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2478"/>
+        <location filename="../src/qml/Shell.qml" line="2542"/>
         <source>%1 - Open in browser?</source>
         <translation>%1 - Megnyitja a böngészőben?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2482"/>
+        <location filename="../src/qml/Shell.qml" line="2546"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Megnyitás</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2493"/>
+        <location filename="../src/qml/Shell.qml" line="2557"/>
         <source>This file can run programs on your computer. Open it only if you trust %1.</source>
         <extracomment>%1 is who sent the file.</extracomment>
         <translation>Ez a fájl programokat futtathat a számítógépén. Csak akkor nyissa meg, ha megbízik benne: %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2496"/>
+        <location filename="../src/qml/Shell.qml" line="2560"/>
         <source>This link points to another computer (%1). Opening it may send your sign-in to that computer.</source>
         <extracomment>%1 is the other computer&apos;s name.</extracomment>
         <translation>Ez a hivatkozás egy másik számítógépre mutat (%1). A megnyitása elküldheti a bejelentkezési adatait arra a számítógépre.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2498"/>
+        <location filename="../src/qml/Shell.qml" line="2562"/>
         <source>%1 sent this link to get %2.</source>
         <extracomment>%1 is who sent the invitation, %2 the app it is for.</extracomment>
         <translation>%1 elküldte ezt a hivatkozást ehhez: %2.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2534"/>
+        <location filename="../src/qml/Shell.qml" line="2598"/>
         <source>The network password could not be saved in the data folder. Check the free space and that the folder can be written to, then try again.</source>
         <extracomment>A snackbar: the network password just typed in Settings &gt; Network was refused by the data folder&apos;s store; nothing changed.</extracomment>
         <translation>A hálózati jelszót nem sikerült elmenteni az adatmappába. Ellenőrizze a szabad helyet, és hogy a mappába lehet-e írni, majd próbálja újra.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2609"/>
-        <location filename="../src/qml/Shell.qml" line="2619"/>
+        <location filename="../src/qml/Shell.qml" line="2673"/>
+        <location filename="../src/qml/Shell.qml" line="2683"/>
         <source>Saved: %1</source>
         <extracomment>%1 is the file&apos;s name.</extracomment>
         <translation>Mentve: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1031"/>
+        <location filename="../src/qml/Shell.qml" line="1060"/>
         <source>Select a chat to start messaging</source>
         <translation>Válasszon egy csevegést az üzenetváltás megkezdéséhez</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NoticeBar.qml" line="183"/>
+        <location filename="../src/qml/components/NoticeBar.qml" line="203"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="57"/>
-        <location filename="../src/qml/Shell.qml" line="2146"/>
+        <location filename="../src/qml/Shell.qml" line="2210"/>
         <source>The configuration in beebeep.rc is not up to date</source>
         <extracomment>The notice on top when the administrator&apos;s beebeep.rc, written for BeeBEEP 5.x, sets options this version does not use. Also Settings &gt; Help&apos;s row.</extracomment>
         <translation>A beebeep.rc konfigurációja nem naprakész</translation>
@@ -12071,17 +12799,17 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>StagedAttachmentStrip</name>
     <message>
-        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="47"/>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="49"/>
         <source>Attachments to send</source>
         <translation>Elküldendő mellékletek</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="84"/>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="86"/>
         <source>Video %1</source>
         <translation>Videó %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="147"/>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="187"/>
         <source>Remove %1</source>
         <translation>%1 eltávolítása</translation>
     </message>
@@ -12102,6 +12830,45 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <location filename="../src/qml/components/StartAtLoginRow.qml" line="42"/>
         <source>It starts minimized and receives your messages.</source>
         <translation>Kicsinyítve indul, és fogadja az üzeneteit.</translation>
+    </message>
+</context>
+<context>
+    <name>StatusShareScreen</name>
+    <message>
+        <location filename="../src/qml/screens/StatusShareScreen.qml" line="49"/>
+        <source>Who sees my status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/StatusShareScreen.qml" line="78"/>
+        <source>Whether you are busy or in a call:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/StatusShareScreen.qml" line="78"/>
+        <source>Whether you are busy, in a call or away:</source>
+        <extracomment>The sentence ends with a colon: the choice follows on its own line.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/StatusShareScreen.qml" line="88"/>
+        <source>My contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/StatusShareScreen.qml" line="89"/>
+        <source>People who count as your contacts where you meet them.</source>
+        <translation type="unfinished">Azok, akik ott, ahol találkoznak, a névjegyének számítanak.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/StatusShareScreen.qml" line="98"/>
+        <source>Nobody</source>
+        <translation type="unfinished">Senki</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/StatusShareScreen.qml" line="99"/>
+        <source>You always look available.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -12294,8 +13061,8 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>ThirdPartyComponents</name>
     <message>
-        <location filename="../src/ui/ThirdPartyComponents.cpp" line="149"/>
-        <location filename="../src/ui/ThirdPartyComponents.cpp" line="187"/>
+        <location filename="../src/ui/ThirdPartyComponents.cpp" line="150"/>
+        <location filename="../src/ui/ThirdPartyComponents.cpp" line="188"/>
         <source>Public domain</source>
         <translation>Közkincs</translation>
     </message>
@@ -12860,7 +13627,7 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
 <context>
     <name>UserListModel</name>
     <message>
-        <location filename="../src/ui/UserListModel.cpp" line="57"/>
+        <location filename="../src/ui/UserListModel.cpp" line="58"/>
         <source>Connecting…</source>
         <translation>Kapcsolódás…</translation>
     </message>
@@ -12987,20 +13754,25 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
 <context>
     <name>YouScreen</name>
     <message>
-        <location filename="../src/qml/screens/YouScreen.qml" line="55"/>
+        <location filename="../src/qml/screens/YouScreen.qml" line="56"/>
         <source>You</source>
         <translation>Te</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/YouScreen.qml" line="90"/>
+        <location filename="../src/qml/screens/YouScreen.qml" line="91"/>
         <source>Your profile, %1</source>
         <extracomment>The You tab&apos;s first row, read by a screen reader; %1 is the local user&apos;s display name.</extracomment>
         <translation>Az Ön profilja, %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/YouScreen.qml" line="142"/>
+        <location filename="../src/qml/screens/YouScreen.qml" line="143"/>
         <source>No reachable network address found yet.</source>
         <translation>Még nem található elérhető hálózati cím.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/YouScreen.qml" line="187"/>
+        <source>My status</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 </TS>

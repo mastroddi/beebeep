@@ -46,7 +46,8 @@
  * order it was queued; a newer profile or photo replaces the one still
  * waiting, and "all read" in a chat replaces that chat's earlier reads
  * (supersedes()). **Typing is dropped** (drops()): shown at the
- * confirmation it would be false. **What any linked peer gets leaves**:
+ * confirmation it would be false; so is the presence status, told fresh
+ * at the confirmation instead. **What any linked peer gets leaves**:
  * receipts, the read request, the identity and profile requests and the
  * identity exchange that lets the person verify, our preferences (the
  * link needs them), the identity cards (the ones the gossip already

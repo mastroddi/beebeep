@@ -64,6 +64,16 @@ public:
   /** @brief Hides window to the tray, or minimizes it where the desktop has no tray; nothing for a null window. */
   Q_INVOKABLE void hide( QWindow* window ) const;
 
+  /**
+   * @brief The window's close button pressed: does what action (a CloseActionSetting name) says, and logs it once.
+   *
+   * Minimize: minimized to the taskbar. HideInTray: hide(). Quit: nothing
+   * here -- the caller lets the close happen. An unknown name is the
+   * platform's default.
+   * @return True when the window was put away and the close must be refused; false for Quit.
+   */
+  Q_INVOKABLE bool closeWindow( QWindow* window, const QString& action ) const;
+
 private:
   std::function<bool()> m_trayAvailable;
 };

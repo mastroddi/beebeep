@@ -36,6 +36,14 @@ import "../components"
 // snackbar says how many were set (Shell.qml). "Later" and Back put the
 // rest of the round off for this run.
 //
+// **Deliberately deaf to the click that brought it**: on macOS the click
+// that brings an inactive window forward reaches the control under it too,
+// and the page may appear at that very activation. Its back arrow sits
+// where a chat's own does: one click meant to bring BeeBEEP forward put the
+// question off unseen. The page takes no pointer input until it has been
+// on screen armingMsecs in an active window; the keyboard and a screen
+// reader's actions are never held back.
+//
 // **Two pages for the slide**: the one shown is bound to the controller;
 // the one leaving is a still copy of what was shown, taken as the network
 // asked changes, sliding out as the new one slides in. With the system's
@@ -43,6 +51,30 @@ import "../components"
 Item
 {
   id: network_question_screen
+
+  /** How long the page must have been on screen in an active window before a click answers it. */
+  readonly property int armingMsecs: 400
+  /** True once armingMsecs have passed since the page came on screen in an active window; false again whenever the window goes inactive. */
+  property bool armed: false
+  readonly property bool inFront: network_question_screen.visible && Window.active
+
+  onInFrontChanged: network_question_screen.arm()
+
+  function arm()
+  {
+    network_question_screen.armed = false
+    if( network_question_screen.inFront )
+      arming_timer.restart()
+    else
+      arming_timer.stop()
+  }
+
+  Timer
+  {
+    id: arming_timer
+    interval: network_question_screen.armingMsecs
+    onTriggered: network_question_screen.armed = true
+  }
 
   /** What the page showed last: the leaving page's copy at the next change. */
   property var shown: ( {} )
@@ -83,6 +115,7 @@ Item
   {
     network_question_screen.shown = network_question_screen.capture()
     current_page.pop()
+    network_question_screen.arm()
   }
 
   Connections
@@ -159,5 +192,19 @@ Item
         onFinished: leaving_page.visible = false
       }
     }
+  }
+
+  // Over everything, pointer only: no role, no name, no focus, so the Tab
+  // order and a screen reader's activation stay the page's own.
+  MouseArea
+  {
+    id: first_click_catcher
+    objectName: "networkQuestionFirstClickCatcher"
+    anchors.fill: parent
+    z: 1
+    enabled: !network_question_screen.armed
+    acceptedButtons: Qt.AllButtons
+    activeFocusOnTab: false
+    Accessible.ignored: true
   }
 }

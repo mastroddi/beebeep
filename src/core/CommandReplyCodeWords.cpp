@@ -82,6 +82,12 @@ QString codeWord( CommandReplyCode code )
     return GroupRefusalWords::refusalWord( GroupRefusal::UserNotFound );
   case CommandReplyCode::LocalUser:
     return GroupRefusalWords::refusalWord( GroupRefusal::LocalUser );
+  case CommandReplyCode::PublicAnnouncementsLocked:
+    return QStringLiteral( "publicAnnouncementsLocked" );
+  case CommandReplyCode::SecureDeleteLocked:
+    return QStringLiteral( "secureDeleteLocked" );
+  case CommandReplyCode::AutoAcceptKeyChangesLocked:
+    return QStringLiteral( "autoAcceptKeyChangesLocked" );
   case CommandReplyCode::NumCommandReplyCodes:
     break;
   }

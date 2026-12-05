@@ -24,6 +24,8 @@
 
 #include "User.h"
 
+#include "X25519Utils.h"
+
 #include <QCryptographicHash>
 #include <QJsonArray>
 #include <QTimeZone>
@@ -158,8 +160,6 @@ QJsonObject User::toJsonObject() const
   json["keptApartFrom"] = kept_apart_json;
   json["e2ePublicKey"] = QString::fromLatin1( m_e2ePublicKey.toBase64() );
   json["signingPublicKey"] = QString::fromLatin1( m_signingPublicKey.toBase64() );
-  if( m_announceCounterFloor > 0 )
-    json["announceCounterFloor"] = QString::number( m_announceCounterFloor ); // a string: 64 bits do not survive a JSON double
   json["introducedBy"] = m_introducedBy.isNull() ? QString() : m_introducedBy.toString( QUuid::WithoutBraces );
   json["identityCard"] = QString::fromLatin1( m_identityCard.toBase64() );
   json["trustLevel"] = static_cast<int>( m_trustLevel );
@@ -168,6 +168,20 @@ QJsonObject User::toJsonObject() const
   json["nativeProofAt"] = m_nativeProofAt.isValid() ? m_nativeProofAt.toMSecsSinceEpoch() : qint64( 0 );
   if( m_bluetoothHelloStamp != 0 )
     json["bluetoothHelloStamp"] = QString::number( m_bluetoothHelloStamp ); // a string: a JSON number is a double, exact only to 2^53
+  if( !m_refusedE2eKeys.isEmpty() )
+  {
+    QJsonArray refused;
+    for( const QByteArray& key : m_refusedE2eKeys )
+      refused.append( QString::fromLatin1( key.toBase64() ) );
+    json["refusedE2eKeys"] = refused;
+  }
+  // Written only while a key waits: nothing of its time and place stays once it is answered.
+  if( m_keyToConfirmSince.isValid() )
+    json["keyToConfirmSince"] = QString::number( m_keyToConfirmSince.toMSecsSinceEpoch() );
+  if( !m_keyToConfirmFrom.isEmpty() )
+    json["keyToConfirmFrom"] = m_keyToConfirmFrom;
+  if( m_keyToConfirmOverBluetooth )
+    json["keyToConfirmOverBluetooth"] = true;
   return json;
 }
 
@@ -263,7 +277,6 @@ void User::fromJsonObject( const QJsonObject& json )
 
   m_e2ePublicKey = QByteArray::fromBase64( json["e2ePublicKey"].toString().toLatin1() );
   m_signingPublicKey = QByteArray::fromBase64( json["signingPublicKey"].toString().toLatin1() ); // absent in a row saved before it existed: none pinned
-  m_announceCounterFloor = json["announceCounterFloor"].toString().toULongLong(); // absent or unreadable: 0, no floor
   m_introducedBy = QUuid::fromString( json["introducedBy"].toString() ); // absent in a row saved before it existed: not introduced
   m_identityCard = QByteArray::fromBase64( json["identityCard"].toString().toLatin1() ); // absent in a row saved before it existed: none held
   m_trustLevel = static_cast<TrustLevel>( json["trustLevel"].toInt( static_cast<int>( User::Unverified ) ) );
@@ -272,4 +285,26 @@ void User::fromJsonObject( const QJsonObject& json )
   const qint64 native_proof_msecs = json["nativeProofAt"].toInteger( 0 ); // absent in a row saved before it existed: never proven
   m_nativeProofAt = native_proof_msecs > 0 ? QDateTime::fromMSecsSinceEpoch( native_proof_msecs, QTimeZone::UTC ) : QDateTime();
   m_bluetoothHelloStamp = json["bluetoothHelloStamp"].toString().toULongLong(); // absent or unreadable: 0, none answered yet
+  m_refusedE2eKeys.clear(); // absent in a row saved before it existed: none refused
+  for( const QJsonValue& value : json["refusedE2eKeys"].toArray() )
+  {
+    const QByteArray key = QByteArray::fromBase64( value.toString().toLatin1() );
+    if( X25519Utils::isPublicKeySized( key ) )
+      addRefusedE2eKey( key );
+  }
+  // Absent in a row with no key waiting, or saved before they existed: none.
+  bool since_ok = false;
+  const qint64 since_msecs = json["keyToConfirmSince"].toString().toLongLong( &since_ok );
+  m_keyToConfirmSince = since_ok && since_msecs > 0 ? QDateTime::fromMSecsSinceEpoch( since_msecs, QTimeZone::UTC ) : QDateTime();
+  m_keyToConfirmFrom = json["keyToConfirmFrom"].toString();
+  m_keyToConfirmOverBluetooth = json["keyToConfirmOverBluetooth"].toBool( false );
+}
+
+void User::addRefusedE2eKey( const QByteArray& key )
+{
+  if( key.isEmpty() || m_refusedE2eKeys.contains( key ) )
+    return;
+  m_refusedE2eKeys.append( key );
+  while( m_refusedE2eKeys.size() > c_maxRefusedE2eKeys )
+    m_refusedE2eKeys.removeFirst();
 }

@@ -32,7 +32,7 @@ namespace
 
 constexpr std::size_t c_x25519_key_size = 32;
 
-/** RAII wrapper around EVP_PKEY, so every early return stays leak free -- same shape as ConnectionSocketKeyExchange's own private PKey. */
+/** RAII wrapper around EVP_PKEY, so every early return stays leak free. */
 class PKey
 {
 public:

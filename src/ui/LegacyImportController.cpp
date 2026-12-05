@@ -33,7 +33,6 @@
   #include "LegacyInstallation.h"
   #include "LegacyInstallationImporter.h"
   #include "LegacyInstallationLocations.h"
-  #include "LocalIdentity.h"
 #endif
 
 #include <QDir>
@@ -85,13 +84,9 @@ void LegacyImportController::setImportAtFirstStart( bool enabled )
 
 void LegacyImportController::detectForFirstStart( const QString& search_folder, bool display_name_given )
 {
-  LegacyInstallationLocations locations = LegacyInstallationImporter::defaultLocations();
-  if( !search_folder.isEmpty() )
-  {
-    locations = LegacyInstallationLocations();
-    locations.applicationDir = search_folder;
-    locations.accountName = LocalIdentity::detectOsAccount().accountName;
-  }
+  const LegacyInstallationLocations own_locations = LegacyInstallationImporter::defaultLocations();
+  const LegacyInstallationLocations locations = search_folder.isEmpty() ? own_locations
+                                                                        : LegacyInstallationImporter::locationsForFolder( search_folder, own_locations );
 
   const QString settings_file_path = LegacyInstallationImporter::findSettingsFile( locations );
   if( settings_file_path.isEmpty() )

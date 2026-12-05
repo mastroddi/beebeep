@@ -63,6 +63,7 @@ void CoreClient::relayUsers()
   m_relays << m_publisher.relay( CorePublisher::Replay::Pictured, c_domain, &m_core, &Core::defaultChatReachChanged, [ this ]( int reach ) { emit defaultChatReachChanged( reach ); } );
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   m_relays << m_publisher.relay( c_domain, &m_core, &Core::legacyPeersChanged, [ this ]() { emit legacyPeersChanged(); } );
+  m_relays << m_publisher.relay( c_domain, &m_core, &Core::firstKeysToConfirmChanged, [ this ]() { emit firstKeysToConfirmChanged(); } );
 #endif
   m_relays << m_publisher.relay( c_domain, &m_core, &Core::circlesChanged, [ this ]() { emit circlesChanged(); } );
   // What a Contact is depends on the network a peer is met on.
@@ -134,6 +135,21 @@ void CoreClient::acknowledgeE2EIdentityMismatch( VNumber user_id, const QByteArr
 void CoreClient::confirmE2EKeyChange( VNumber user_id )
 {
   post( [ user_id ]( Core& core ) { (void)core.confirmE2EKeyChange( user_id ); } );
+}
+
+void CoreClient::refuseE2EKeyChange( VNumber user_id )
+{
+  post( [ user_id ]( Core& core ) { (void)core.refuseE2EKeyChange( user_id ); } );
+}
+
+void CoreClient::askFirstKeysToConfirm( QObject* context, std::function<void( QList<FirstKeyToConfirm> )> then )
+{
+  ask<QList<FirstKeyToConfirm>>( []( Core& core ) { return core.firstKeysToConfirm(); }, context, std::move( then ) );
+}
+
+void CoreClient::confirmAllFirstKeys()
+{
+  post( []( Core& core ) { (void)core.confirmAllFirstKeys(); } );
 }
 
 void CoreClient::connectToHost( const HostEndpoint& endpoint, QObject* context, std::function<void( bool )> then )
@@ -253,7 +269,7 @@ void CoreClient::addCircle( const QString& text )
   post( [ text ]( Core& core )
   {
     CircleList circles = core.circles();
-    CircleRefusal refusal = circles.add( text );
+    CircleRefusal refusal = circles.addNew( text );
     if( refusal == CircleRefusal::None )
       refusal = core.setCircles( circles );
     if( refusal != CircleRefusal::None )
@@ -284,7 +300,7 @@ void CoreClient::setCirclesOnEveryNetwork( bool on_every_network )
   } );
 }
 
-void CoreClient::askHeardCircles( QObject* context, std::function<void( QList<CirclesHeard::Name> )> then )
+void CoreClient::askHeardCircles( QObject* context, std::function<void( QList<CircleNameCount> )> then )
 {
-  ask<QList<CirclesHeard::Name>>( []( Core& core ) { return core.circlesHeard().names(); }, context, std::move( then ) );
+  ask<QList<CircleNameCount>>( []( Core& core ) { return core.circlesOfLinkedPeers(); }, context, std::move( then ) );
 }

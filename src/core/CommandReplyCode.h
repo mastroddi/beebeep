@@ -65,6 +65,9 @@ enum class CommandReplyCode : quint8
   InterfaceNotAnswering,    /**< A `gui_*` command the window did not answer within the console's GUI timeout. */
   UserNotFound,             /**< A user id no user has; the group refusals' own word. */
   LocalUser,                /**< The local user's own id where another user is needed; the group refusals' own word. */
+  PublicAnnouncementsLocked, /**< `set` of a people-nearby switch the administrator's rc holds. */
+  SecureDeleteLocked,        /**< `set alwaysDeleteSecurely` while the administrator's rc holds it. */
+  AutoAcceptKeyChangesLocked, /**< `set autoAcceptKeyChanges` while the administrator's rc makes every changed key wait. */
   NumCommandReplyCodes
 };
 

@@ -37,12 +37,15 @@
  * file's name on any system:
  * * **the last component only**, split on both `/` and the backslash, whatever the
  *   platform: a name never selects a folder;
- * * **control characters** (below 0x20, and 0x7F) and `:` `*` `?` `<` `>` `|` and the double quote
- *   become '_': a drive ("C:"), an alternate data stream ("a.txt:x"),
- *   wildcards;
- * * **bidirectional controls** (U+061C, U+200E, U+200F, U+202A-U+202E,
- *   U+2066-U+2069) become '_': they make the name shown differ from the
- *   name saved, "invoice" U+202E "fdp.exe" reading as "invoiceexe.pdf";
+ * * **every control, line or paragraph separator and format character**
+ *   (Unicode's Cc, Zl, Zp, Cf: C0 and C1, U+2028, U+2029, U+FEFF, the
+ *   zero-width spaces, the bidirectional controls), a surrogate pair whole,
+ *   becomes one '_': it makes the name shown differ from the name saved --
+ *   Qt draws nothing after U+009C, so "invoice.pdf" U+009C "x.rdp" reads
+ *   "invoice.pdf", and "invoice" U+202E "fdp.exe" reads "invoiceexe.pdf" --
+ *   ZWNJ and ZWJ excepted (words and emoji need them, and they hide nothing);
+ * * `:` `*` `?` `<` `>` `|` and the double quote become '_': a drive ("C:"),
+ *   an alternate data stream ("a.txt:x"), wildcards;
  * * **trailing dots and spaces go**: Windows drops them, so ".. " would be
  *   "..";
  * * **a Windows device name** (CON, NUL, COM1, "con.txt" too: the base
@@ -86,6 +89,17 @@ inline constexpr char c_fallbackName[] = "file";
 
 /** @brief remote_file_name made safe as one file's name (see the namespace); never empty. */
 [[nodiscard]] QString sanitized( const QString& remote_file_name );
+
+/**
+ * @brief file_name as it is shown: every character not drawn as itself (sanitized()'s Cc, Zl, Zp, Cf, ZWNJ and ZWJ kept) made '_', nothing else changed.
+ *
+ * For a name already stored -- by a build before a character joined the
+ * rule, or on disk -- so what is shown is never what that character hides;
+ * the stored name and the file keep theirs. **Deliberately not the path and
+ * Windows characters** (`<` `>` `:` and the like): drawn as they are, a name
+ * holding them is shown as written.
+ */
+[[nodiscard]] QString shownName( const QString& file_name );
 
 } // namespace RemoteFileName
 

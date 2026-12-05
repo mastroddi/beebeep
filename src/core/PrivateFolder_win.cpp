@@ -26,6 +26,7 @@
 #include "PrivateFolder.h"
 #include "Log.h"
 #include "LogText.h"
+#include "WindowsAccessJudge.h"
 #include "WindowsUserSid.h"
 
 #include <QDir>
@@ -214,18 +215,147 @@ bool applyPrivateList( const QString& folder )
   return true;
 }
 
+/** @brief The owner and the access list of native_path in SDDL form; empty when Windows does not say. */
+QString ownerAndDaclText( const std::wstring& native_path )
+{
+  constexpr SECURITY_INFORMATION c_parts = OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION;
+  PSECURITY_DESCRIPTOR descriptor = nullptr;
+  if( GetNamedSecurityInfoW( native_path.c_str(), SE_FILE_OBJECT, c_parts, nullptr, nullptr, nullptr, nullptr, &descriptor ) != ERROR_SUCCESS )
+    return QString();
+  LPWSTR text = nullptr;
+  QString result;
+  if( ConvertSecurityDescriptorToStringSecurityDescriptorW( descriptor, SDDL_REVISION_1, c_parts, &text, nullptr ) )
+  {
+    result = QString::fromWCharArray( text );
+    LocalFree( text );
+  }
+  LocalFree( descriptor );
+  return result;
+}
+
+/** @brief The owner of native_path as an SID string; empty when Windows does not say. */
+QString ownerSidText( const std::wstring& native_path )
+{
+  PSID owner = nullptr;
+  PSECURITY_DESCRIPTOR descriptor = nullptr;
+  if( GetNamedSecurityInfoW( native_path.c_str(), SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION, &owner, nullptr, nullptr, nullptr, &descriptor )
+      != ERROR_SUCCESS )
+    return QString();
+  LPWSTR text = nullptr;
+  QString result;
+  if( owner != nullptr && ConvertSidToStringSidW( owner, &text ) )
+  {
+    result = QString::fromWCharArray( text );
+    LocalFree( text );
+  }
+  LocalFree( descriptor );
+  return result;
+}
+
+std::wstring nativePathOf( const QString& path )
+{
+  return QDir::toNativeSeparators( QFileInfo( path ).absoluteFilePath() ).toStdWString();
+}
+
+/** @brief One entry, judged on its own list; a reparse point (a junction, a symbolic link) only where may_be_link. */
+bool isEntryOnlyOurs( const QString& path, bool may_be_link, const QString& user )
+{
+  const std::wstring native_path = nativePathOf( path );
+  const DWORD attributes = GetFileAttributesW( native_path.c_str() );
+  if( attributes == INVALID_FILE_ATTRIBUTES )
+    return false;
+  if( !may_be_link && ( attributes & FILE_ATTRIBUTE_REPARSE_POINT ) != 0 )
+    return false;
+  return WindowsAccessJudge::isOnlyOurs( ownerAndDaclText( native_path ), user );
+}
+
+/** @brief isOnlyOurs(): root reached through anything, every entry from it down to path judged on its own list. */
+bool walkFromRoot( const QString& path, const QString& root, const QString& user )
+{
+  if( root.isEmpty() || path.isEmpty() || user.isEmpty() )
+    return false;
+  const QString root_path = QDir::cleanPath( QFileInfo( root ).absoluteFilePath() );
+  const QString full_path = QDir::cleanPath( QFileInfo( path ).absoluteFilePath() );
+  const QString relative = QDir( root_path ).relativeFilePath( full_path );
+  if( relative.startsWith( QLatin1String( ".." ) ) || QDir::isAbsolutePath( relative ) )
+    return false;
+  // **Deliberately never a volume without access lists, nor a share**: there nothing says who else may write, or the
+  // list names the server's accounts, which cannot be judged here. Code is not loaded from either.
+  const std::wstring native_root = nativePathOf( root_path );
+  const std::wstring volume_root = volumeRoot( native_root );
+  if( !volumeKeepsAccessLists( volume_root ) || isRemoteVolume( native_root, volume_root ) )
+    return false;
+  if( !isEntryOnlyOurs( root_path, true, user ) )
+    return false;
+  QString walked = root_path;
+  const QStringList parts = relative == QLatin1String( "." ) ? QStringList() : relative.split( QLatin1Char( '/' ), Qt::SkipEmptyParts );
+  for( const QString& part : parts )
+  {
+    walked += QLatin1Char( '/' ) + part;
+    if( !isEntryOnlyOurs( walked, false, user ) )
+      return false;
+  }
+  return true;
+}
+
+/** @brief Every entry under folder judged on its own list, never a reparse point. */
+bool isTreeBelowOnlyOurs( const QString& folder, const QString& user )
+{
+  const QFileInfoList entries = QDir( folder ).entryInfoList( QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot );
+  for( const QFileInfo& entry : entries )
+  {
+    if( !isEntryOnlyOurs( entry.filePath(), false, user ) )
+      return false;
+    if( entry.isDir() && !isTreeBelowOnlyOurs( entry.filePath(), user ) )
+      return false;
+  }
+  return true;
+}
+
 } // anonymous namespace
 
 namespace PrivateFolder
 {
 
-bool make( const QString& folder )
+Privacy makeOwn( const QString& folder )
 {
   if( folder.isEmpty() || !QDir().mkpath( folder ) )
-    return false;
+    return Privacy::NoModes;
+  if( !isOurs( folder ) )
+    return Privacy::NotOurs; // **Deliberately untouched**: another account's folder is never written, not even its list
   if( isInsideProfile( folder ) )
+    return Privacy::Private;
+  return applyPrivateList( folder ) ? Privacy::Private : Privacy::NoModes;
+}
+
+bool isOurs( const QString& path )
+{
+  if( path.isEmpty() || !QFileInfo::exists( path ) )
+    return false;
+  const std::wstring native_path = nativePathOf( path );
+  const std::wstring volume_root = volumeRoot( native_path );
+  // **Deliberately ours on a volume without owners and on a share**: a stick has no owners (a portable copy starts), and a
+  // share's owner is the server's own mapping (a NAS may name "Unix User\x"): its list is judged by makeOwn() instead.
+  if( !volumeKeepsAccessLists( volume_root ) || isRemoteVolume( native_path, volume_root ) )
     return true;
-  return applyPrivateList( folder );
+  const QString owner = ownerSidText( native_path );
+  if( owner.isEmpty() )
+  {
+    qCWarning( lcApp ) << "PrivateFolder: the owner of" << qPrintable( LogText::ownPath( path ) ) << "cannot be read";
+    return false;
+  }
+  return WindowsAccessJudge::isOurOwner( owner, WindowsUserSid::current() );
+}
+
+bool isOnlyOurs( const QString& path, const QString& root )
+{
+  return walkFromRoot( path, root, WindowsUserSid::current() );
+}
+
+bool isTreeOnlyOurs( const QString& folder, const QString& root )
+{
+  const QString user = WindowsUserSid::current();
+  return walkFromRoot( folder, root, user ) && isTreeBelowOnlyOurs( folder, user );
 }
 
 bool makeTree( const QString& folder )

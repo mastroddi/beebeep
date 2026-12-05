@@ -44,6 +44,7 @@ struct HostsPolicy
   bool acceptOnlyFromListed{ false }; /**< True: a link is made only with an address of the administrator's list, either way; a discovery datagram from another address is dropped unread, an old 5.x one is read and its dial refused. */
   bool announceOnlyToListed{ false }; /**< True: nothing is broadcast or multicast, and our Announce goes by unicast only to the administrator's list. */
   bool searchBeyondOwnNetwork{ true }; /**< False: a search at the Medium or Far distance stays inside our own prefix, never the neighbouring networks (SmartUnicastAnnounce::ownSubnetTargets()). */
+  bool announceOnlyOnPrivateNetworks{ false }; /**< True: no Announce, Bye or Bonjour registration on a network not Private for discovery (DiscoverySilence); dials and answers to a dial unchanged. */
 
   [[nodiscard]] bool operator==( const HostsPolicy& other ) const = default;
 };

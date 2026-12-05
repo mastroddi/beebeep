@@ -32,6 +32,7 @@
 #include "Log.h"
 #include "LogText.h"
 #include "PictureConverter.h"
+#include "SafePictureReader.h"
 #include "ScreenshotTaker.h"
 #include "VoiceRecorder.h"
 
@@ -42,6 +43,8 @@
 #include <QFileInfo>
 #include <QFutureWatcher>
 #include <QImageReader>
+#include <QMimeDatabase>
+#include <QPointer>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QUuid>
@@ -58,6 +61,7 @@ const char* const c_convertUnreadablePicturesSettingsKey = "FileTransfer/Convert
 bool isAnimatedPicture( const QString& file_path )
 {
   QImageReader reader( file_path );
+  SafePictureReader::prepare( reader );
   return reader.supportsAnimation() && reader.imageCount() != 1;
 }
 
@@ -93,7 +97,10 @@ QStringList FileTransferController::readableImageMimeTypes()
 {
   QStringList names;
   for( const QByteArray& mime_type : QImageReader::supportedMimeTypes() )
-    names.append( QString::fromLatin1( mime_type ) );
+  {
+    if( SafePictureReader::isAllowedMimeType( mime_type ) )
+      names.append( QString::fromLatin1( mime_type ) );
+  }
   return names;
 }
 
@@ -321,13 +328,21 @@ void FileTransferController::thumbnailThenSend( const QByteArray& picture_bytes,
   } ) );
 }
 
-QString FileTransferController::dropRefusal( VNumber chat_id, const QList<QUrl>& urls ) const
+QString FileTransferController::chatRefusal( VNumber chat_id ) const
 {
   if( chat_id == ID_DEFAULT_CHAT )
     return QStringLiteral( "defaultChat" );
   const Group group = m_coreClient.state().users().findGroup( chat_id );
   if( group.isValid() && ( !group.hasUser( ID_LOCAL_USER ) || group.usersId().size() < 2 ) )
     return QStringLiteral( "noRecipients" );
+  return QString();
+}
+
+QString FileTransferController::dropRefusal( VNumber chat_id, const QList<QUrl>& urls ) const
+{
+  const QString where = chatRefusal( chat_id );
+  if( !where.isEmpty() )
+    return where;
   if( urls.isEmpty() )
     return QStringLiteral( "noFiles" );
   for( const QUrl& url : urls )
@@ -337,32 +352,69 @@ QString FileTransferController::dropRefusal( VNumber chat_id, const QList<QUrl>&
     if( QFileInfo( url.toLocalFile() ).isDir() )
       return QStringLiteral( "folder" );
   }
-  // Some allowed: those go, and Core refuses the others one by one.
-  const FileTransferPolicy& policy = m_coreClient.state().settings().fileTransferPolicy();
-  const bool every_one_refused = std::none_of( urls.cbegin(), urls.cend(), [ &policy ]( const QUrl& url ) { return policy.allows( url.fileName() ); } );
+  // Some allowed: those wait in the strip, and the others are said.
+  const bool every_one_refused = std::none_of( urls.cbegin(), urls.cend(), [ this ]( const QUrl& url ) { return allowsFileType( url.fileName() ); } );
   if( every_one_refused )
     return QStringLiteral( "fileType" );
   return QString();
 }
 
-int FileTransferController::sendDroppedFiles( VNumber chat_id, const QList<QUrl>& urls )
+QVariantList FileTransferController::stageableFiles( const QList<QUrl>& urls ) const
 {
-  if( !dropRefusal( chat_id, urls ).isEmpty() )
-    return 0;
-  sendFiles( chat_id, urls );
-  qCDebug( lcUi ) << qPrintable( objectName() ) << "asks Core to offer" << urls.size() << "dropped file(s) to chat id" << chat_id;
-  return static_cast<int>( urls.size() );
+  const QMimeDatabase mime_database;
+  QVariantList files;
+  for( const QUrl& url : urls )
+  {
+    const QFileInfo file( url.toLocalFile() );
+    if( !url.isLocalFile() || !file.isFile() || !allowsFileType( file.fileName() ) )
+      continue;
+    // A picture by its name and by its bytes: the strip draws it, and an SVG under a photo's name is a file.
+    const QString mime_type = mime_database.mimeTypeForFile( file, QMimeDatabase::MatchExtension ).name();
+    QImageReader reader( file.absoluteFilePath() );
+    const bool picture = SafePictureReader::isAllowedMimeType( mime_type.toLatin1() ) && SafePictureReader::prepare( reader );
+    files.append( QVariantMap{ { QStringLiteral( "path" ), file.absoluteFilePath() },
+                               { QStringLiteral( "name" ), file.fileName() },
+                               { QStringLiteral( "url" ), QUrl::fromLocalFile( file.absoluteFilePath() ).toString() },
+                               { QStringLiteral( "picture" ), picture } } );
+  }
+  return files;
+}
+
+bool FileTransferController::allowsFileType( const QString& file_name ) const
+{
+  return m_coreClient.state().settings().fileTransferPolicy().allows( file_name );
 }
 
 QString FileTransferController::fileTypeRefusal( const QList<QUrl>& urls ) const
 {
-  const FileTransferPolicy& policy = m_coreClient.state().settings().fileTransferPolicy();
   for( const QUrl& url : urls )
   {
-    if( !policy.allows( url.fileName() ) )
+    if( !allowsFileType( url.fileName() ) )
       return fileTypeRefusalOf( url.fileName() );
   }
   return QString();
+}
+
+QString FileTransferController::pastedImageRefusal( VNumber chat_id ) const
+{
+  const QString where = chatRefusal( chat_id );
+  if( !where.isEmpty() )
+    return where;
+  if( mp_screenshotTaker && mp_screenshotTaker->heldExtension().isEmpty() )
+    return QStringLiteral( "blocked" );
+  return QString();
+}
+
+void FileTransferController::setScreenshotTaker( ScreenshotTaker* taker )
+{
+  mp_screenshotTaker = taker;
+  if( !taker )
+    return;
+  // Guarded: a test's taker may outlive this controller; without the rule every type is allowed, as without a list.
+  taker->setFileTypeRule( [ controller = QPointer<FileTransferController>( this ) ]( const QString& file_name )
+  {
+    return !controller || controller->allowsFileType( file_name );
+  } );
 }
 
 QString FileTransferController::fileTypeRefusalOf( const QString& file_name ) const

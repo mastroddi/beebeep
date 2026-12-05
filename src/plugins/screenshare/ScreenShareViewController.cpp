@@ -35,34 +35,50 @@ ScreenShareViewController::ScreenShareViewController( qint64 cache_bytes, bool t
   setObjectName( QStringLiteral( "ScreenShareViewController" ) );
   if( m_threaded )
   {
-    m_thread.setObjectName( QStringLiteral( "ScreenShareDecode" ) );
-    mp_worker->moveToThread( &m_thread );
-    connect( &m_thread, &QThread::finished, mp_worker, &QObject::deleteLater );
-    m_thread.start();
+    mp_thread = std::make_unique<QThread>();
+    mp_thread->setObjectName( QStringLiteral( "ScreenShareDecode" ) );
+    mp_worker->moveToThread( mp_thread.get() );
+    connect( mp_thread.get(), &QThread::finished, mp_worker, &QObject::deleteLater );
+    mp_thread->start();
   }
   else
   {
     mp_worker->setParent( this );
   }
   // Queued across the thread, direct inline: the same connections either way.
-  connect( this, &ScreenShareViewController::partSubmitted, mp_worker, &ScreenShareDecodeWorker::apply );
+  connect( this, &ScreenShareViewController::partSubmitted, mp_worker,
+           [ worker = mp_worker, in_flight = mp_partsInFlight ]( const ScreenShareFramePayload& part )
+  {
+    worker->apply( part );
+    in_flight->fetch_sub( 1 );
+  } );
   connect( mp_worker, &ScreenShareDecodeWorker::frameDone, this, &ScreenShareViewController::onFrameDone );
   connect( mp_worker, &ScreenShareDecodeWorker::partFailed, this, &ScreenShareViewController::onPartFailed );
 }
 
 ScreenShareViewController::~ScreenShareViewController()
 {
-  if( m_threaded )
-  {
-    // The worker goes with the thread's end (deleteLater on finished): no part is applied after this.
-    m_thread.quit();
-    m_thread.wait();
-  }
+  // The session stops it first and reports what is left; this is only the last word of a controller it never stopped.
+  (void)stopDecoding( *QLoggingCategory::defaultCategory() );
 }
 
-void ScreenShareViewController::submit( const ScreenShareFramePayload& part )
+BoundedThreadStop::Outcome ScreenShareViewController::stopDecoding( const QLoggingCategory& category )
 {
+  // The worker goes with the thread's end (deleteLater on finished): no part is applied after this.
+  return BoundedThreadStop::stopWithin( mp_thread, c_decodeStopMsecs, category, "ScreenShareViewController" );
+}
+
+bool ScreenShareViewController::submit( const ScreenShareFramePayload& part )
+{
+  // **Deliberately bounded**: a sharer that ignores the acks would otherwise queue parts faster than they decode.
+  if( mp_partsInFlight->load() >= c_maxPartsInFlight )
+  {
+    ++m_partsDropped;
+    return false;
+  }
+  mp_partsInFlight->fetch_add( 1 );
   emit partSubmitted( part );
+  return true;
 }
 
 void ScreenShareViewController::onFrameDone( quint32 frame_seq, bool ok, const QImage& picture, const QPoint& cursor, const QImage& cursor_shape,
