@@ -13,7 +13,10 @@ from scratch on Qt 6 by its author.
 ## What it does
 
 - **No server, no account, no cloud.** Each BeeBEEP finds the others on the
-  local network; nothing leaves it. No telemetry, no tracking.
+  local network, and your messages, your name and your contacts never leave
+  it. The one thing BeeBEEP asks the Internet is whether a new version
+  exists, and you can read what it sends on
+  https://www.beebeep.net/docs/what-is-beebeep. No tracking.
 - **Encrypted end to end.** Messages, group chats and file transfers are
   protected with AES-256-GCM over an X25519 key exchange, through OpenSSL 3.
 - **Wi-Fi, LAN and Bluetooth.** It talks over the local network and falls
