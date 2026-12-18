@@ -896,6 +896,17 @@ int runBeeBEEP( int argc, char* argv[] )
   if( bootstrap.isFirstRunConfirmedAlone() && start_at_login.isAvailable() )
     start_at_login.setOn( start_at_login.isDefaultOn() ); // the first-run screen's switch, where no screen asks
 
+  // On a phone the window stays "active" with the screen off or another app in front: only the application's
+  // state tells that nobody sees BeeBEEP. **Deliberately before the desktop's block**: a phone needs it most.
+#if defined( Q_OS_ANDROID ) || defined( Q_OS_IOS )
+  constexpr bool is_phone = true;
+#else
+  constexpr bool is_phone = false;
+#endif
+  QObject::connect( &app, &QGuiApplication::applicationStateChanged, &notification_controller,
+                    [ &notification_controller ]( Qt::ApplicationState state ) { notification_controller.setApplicationState( state, is_phone ); } );
+  notification_controller.setApplicationState( app.applicationState(), is_phone ); // started with no window in sight, Qt reports no change
+
 #if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
   // The one QSystemTrayIcon that is both the tray/minimize-to-tray mechanism
   // and NotificationController's own desktop notification backend while the
@@ -912,14 +923,6 @@ int runBeeBEEP( int argc, char* argv[] )
   // Where the window goes when put away -- the close button, Ctrl+M: the tray, or minimized with none.
   WindowHider window_hider( []() { return QSystemTrayIcon::isSystemTrayAvailable(); } );
   notification_controller.setWindowShowSupported( WindowShower::isSupported() );
-#if defined( Q_OS_ANDROID ) || defined( Q_OS_IOS )
-  constexpr bool is_phone = true;
-#else
-  constexpr bool is_phone = false;
-#endif
-  QObject::connect( &app, &QGuiApplication::applicationStateChanged, &notification_controller,
-                    [ &notification_controller ]( Qt::ApplicationState state ) { notification_controller.setApplicationState( state, is_phone ); } );
-  notification_controller.setApplicationState( app.applicationState(), is_phone ); // started with no window in sight, Qt reports no change
   window_hider.endOnlyWhenAsked(); // a game's or a call's window closed, the main one in the tray: BeeBEEP goes on
   // What the close button does; the retired switch's key leaves the settings here.
   CloseActionSetting close_action_setting( settings );
