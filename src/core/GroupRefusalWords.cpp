@@ -57,6 +57,10 @@ QString refusalWord( GroupRefusal refusal )
     return QStringLiteral( "hasAnAdmin" );
   case GroupRefusal::GroupFull:
     return QStringLiteral( "groupFull" );
+  case GroupRefusal::NoCircleWithAMember:
+    return QStringLiteral( "noCircleWithAMember" );
+  case GroupRefusal::Blocked:
+    return QStringLiteral( "blocked" );
   case GroupRefusal::None:
   case GroupRefusal::NumGroupRefusals:
     break;
@@ -92,6 +96,10 @@ QString refusalText( GroupRefusal refusal )
     return QStringLiteral( "the group already has an admin" );
   case GroupRefusal::GroupFull:
     return QStringLiteral( "the group has the most members a group can have" );
+  case GroupRefusal::NoCircleWithAMember:
+    return QStringLiteral( "shares none of the admin's circles with a member" );
+  case GroupRefusal::Blocked:
+    return QStringLiteral( "the user is blocked" );
   case GroupRefusal::None:
   case GroupRefusal::NumGroupRefusals:
     break;

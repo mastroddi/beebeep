@@ -131,19 +131,6 @@ QtObject
   property color textOnHoneyColor: dark ? "#FFE9A8" : "#3A2A00"
 
   //////////////////////////////////////////////////////////////////
-  // Networks -- the network question's hexagons, one colour per page
-  //////////////////////////////////////////////////////////////////
-
-  /** The first network asked: the page's hexagon, its soft fill and the icon in it derived from this; its hexagon in the counter, filled once answered. Honey. */
-  property color networkFirstColor: dark ? "#FFC93C" : "#F5B301"
-
-  /** The second network asked, the same way -- the bee blue. */
-  property color networkSecondColor: dark ? "#4FC3F7" : "#0277BD"
-
-  /** The third network asked, the same way -- a violet; the fourth takes the first colour again. */
-  property color networkThirdColor: dark ? "#B39DDB" : "#7E57C2"
-
-  //////////////////////////////////////////////////////////////////
   // Message bubble -- ConversationScreen.qml's message list, MessageBubble.qml
   //////////////////////////////////////////////////////////////////
 
@@ -210,8 +197,8 @@ QtObject
   // Badges and presence
   //////////////////////////////////////////////////////////////////
 
-  /** The unread-count pill on a chat row (ChatListDelegate.qml), on the Chats tab (Shell.qml) and on the unread-jump chip (ConversationScreen.qml). The full brand blue in BOTH themes -- not the lighter dark-theme accent -- so the number inside can stay white: a near-black number on light blue was unreadable. */
-  property color unreadBadgeColor: "#0277BD"
+  /** The unread-count pill on a chat row (ChatListDelegate.qml), on the Chats tab (Shell.qml), on the unread-jump chip (ConversationScreen.qml) and beside Back (IconButton.qml's count). One red in BOTH themes, dark enough for a white number and purer than dangerColor, a destructive button's. */
+  property color unreadBadgeColor: "#E0142B"
 
   /** The number drawn inside unreadBadgeColor -- always white, see above. */
   property color textOnUnreadBadgeColor: "#FFFFFF"

@@ -75,8 +75,16 @@ public:
   [[nodiscard]] inline bool announcesOnlyToListed() const noexcept { return m_policy.announceOnlyToListed; }
   /** @brief False under `[Network] SearchBeyondOwnNetwork=false`: a wider search stays inside our own prefix. */
   [[nodiscard]] inline bool searchesBeyondOwnNetwork() const noexcept { return m_policy.searchBeyondOwnNetwork; }
-  /** @brief True under `[Network] AnnounceOnlyOnPrivateNetworks` (DiscoverySilence). */
-  [[nodiscard]] inline bool announcesOnlyOnPrivateNetworks() const noexcept { return m_policy.announceOnlyOnPrivateNetworks; }
+
+  /**
+   * @brief Whether a network a person added may be searched: not under a list, nor when searches stay inside our own network.
+   *
+   * The networks to ask are then the administrator's lines only.
+   */
+  [[nodiscard]] inline bool asksAddedNetworks() const noexcept
+  {
+    return m_policy.searchBeyondOwnNetwork && !m_policy.acceptOnlyFromListed && !m_policy.announceOnlyToListed;
+  }
 
   /** @brief True when a direct link with address may be made or accepted. */
   [[nodiscard]] bool allowsLinkWith( const QHostAddress& address ) const;
@@ -95,6 +103,9 @@ public:
    * failed) lists nothing for the name.
    */
   void noteLookedUp( const QString& host_name, const QList<QHostAddress>& addresses );
+
+  /** @brief Keeps what other had looked up for the names both hold: the list changed, the names did not. */
+  void keepLookupsOf( const ListedHostsPolicy& other );
 
   /** @brief Forgets every lookup: the network was left, and a name may resolve elsewhere on the next one. */
   void forgetLookups();

@@ -25,6 +25,7 @@
 import QtQuick
 import QtQuick.Controls as QtControls // under a name: its own SearchField (Qt 6.10) would win over ours, SearchField.qml of this folder
 import QtQuick.Layouts
+import "ListKeyboard.js" as ListKeyboard
 
 // One selector of who a message goes to (RecipientListModel): a search over
 // both parts, the chats, then the people with no chat yet. **It chooses and
@@ -82,7 +83,7 @@ ColumnLayout
     objectName: "recipientSearch"
     Layout.fillWidth: true
     Layout.margins: theme.pageMargin
-    placeholderText: qsTr( "Search chats and contacts" )
+    placeholderText: qsTr( "Search chats and people" )
     Accessible.name: placeholderText
     onTextChanged: recipientListModel.searchText = text
   }
@@ -95,6 +96,8 @@ ColumnLayout
     Layout.fillHeight: true
     clip: true
     model: recipientListModel
+    // The row the arrows reach shows the keyboard's focus; the list moves by itself.
+    Keys.onPressed: ( event ) => ListKeyboard.showRowReached( recipient_list, event )
     section.property: "section"
     section.delegate: PlainLabel
     {
@@ -107,7 +110,7 @@ ColumnLayout
       font.bold: true
       color: theme.textSecondaryColor
       //: A title or section name: the noun.
-      text: section === "chats" ? qsTr( "Chats" ) : qsTr( "Contacts" )
+      text: section === "chats" ? qsTr( "Chats" ) : qsTr( "People" )
     }
 
     delegate: QtControls.ItemDelegate
@@ -139,6 +142,8 @@ ColumnLayout
       Accessible.name: recipient_row.selected ? qsTr( "%1, selected" ).arg( title )
         : kind !== "contact" ? title
         : online ? qsTr( "%1, online" ).arg( title ) : qsTr( "%1, offline" ).arg( title )
+      //: Said first by a screen reader on a group's row and header, before the rest of what it reads.
+      Accessible.description: kind === "group" ? qsTr( "Group." ) : ""
       Accessible.onPressAction: recipient_row.clicked()
       onClicked: recipient_picker.choose( chatId )
 

@@ -93,13 +93,19 @@ constexpr ParameterBinding c_bindings[] = {
   { "announceSearchFarNetworks",         &AnnounceConfig::searchFarNetworks,         1 },
   // Zero is a meaning: the run is said finished as its last address leaves.
   { "announceOwnSubnetRunAnswerWaitMsecs", &AnnounceConfig::ownSubnetRunAnswerWaitMsecs, 0 },
+  { "announceSearchNetworkWaitMsecs", &AnnounceConfig::searchNetworkWaitMsecs, 0 },
   // Zero is a meaning: the old datagram is never repeated.
   { "legacyBeepPeriodSecs",              &AnnounceConfig::legacyBeepPeriodSecs,      0 },
+  { "legacyBeepAnswerSourcesMax",        &AnnounceConfig::legacyBeepAnswerSourcesMax, 1 },
+  // Zero is a meaning: no peer out of sight is remembered.
+  { "outOfSightRedialsMax",              &AnnounceConfig::outOfSightRedialsMax,      0 },
   // Below 100 a claim would live less than the T it was clamped to.
   { "leaseWirelessStretchPercent",       &AnnounceConfig::leaseWirelessStretchPercent, 100 },
   { "bonjourRetryFirstMsecs",            &AnnounceConfig::bonjourRetryFirstMsecs,    1 },
   { "bonjourRetryMaxMsecs",              &AnnounceConfig::bonjourRetryMaxMsecs,      1 },
   { "bonjourDeniedRetryMsecs",           &AnnounceConfig::bonjourDeniedRetryMsecs,   1 },
+  // Zero is a meaning: a known peer is asked at link-up, never waited for.
+  { "announceIdentityWaitMsecs",         &AnnounceConfig::identityWaitMsecs,         0 },
   { "bluetoothSearchMsecs",              &AnnounceConfig::bluetoothSearchMsecs,      1 }
 };
 

@@ -27,25 +27,38 @@
 
 #include "Core.h"
 #include "FirewallWatcher.h"
-#include "NetworkClassifier.h"
 
 void CoreClient::relayNetwork()
 {
   constexpr CorePublisher::Domain c_domain = CorePublisher::Domain::Network;
   m_relays << m_publisher.relay( c_domain, &m_core.firewallWatcher(), &FirewallWatcher::verdictChanged, [ this ]() { emit firewallVerdictChanged(); } );
   m_relays << m_publisher.relay( c_domain, &m_core, &Core::announceConfigChanged, [ this ]( const AnnounceConfig& announce_config ) { emit announceConfigChanged( announce_config ); } );
+  m_relays << m_publisher.relay( c_domain, &m_core, &Core::addedAddressesChanged, [ this ]() { emit addedAddressesChanged(); } );
   m_relays << m_publisher.relay( c_domain, &m_core, &Core::searchDistanceChanged, [ this ]( SearchDistance distance ) { emit searchDistanceChanged( distance ); } );
   m_relays << m_publisher.relay( c_domain, &m_core, &Core::unansweredRunAddressesChanged, [ this ]() { emit unansweredRunAddressesChanged(); } );
-  m_relays << m_publisher.relay( c_domain, &m_core.networkClassifier(), &NetworkClassifier::classificationPersistRequested, [ this ]( const NetworkClassification& classification )
-  {
-    emit classificationPersistRequested( classification );
-  } );
-  m_relays << m_publisher.relay( c_domain, &m_core, &Core::networkPromotionsRevocable, [ this ]( const QString& network_id, int user_count )
-  {
-    emit networkPromotionsRevocable( network_id, user_count );
-  } );
   m_relays << m_publisher.relay( c_domain, &m_core, &Core::connectionTestStepsChanged, [ this ]( const QUuid& test_id ) { emit connectionTestStepsChanged( test_id ); } );
   m_relays << m_publisher.relay( c_domain, &m_core, &Core::connectionTestFinished, [ this ]( const QUuid& test_id ) { emit connectionTestFinished( test_id ); } );
+}
+
+void CoreClient::askAddedAddresses( QObject* context, std::function<void( AddedAddressesAnswer )> then )
+{
+  ask<AddedAddressesAnswer>( []( Core& core ) { return AddedAddressesAnswer{ core.addedAddressRows(), core.asksAddedNetworks() }; }, context, std::move( then ) );
+}
+
+void CoreClient::addAddress( AddressFieldReader::Kind kind, const QString& text, QObject* context, std::function<void( QString )> then )
+{
+  ask<QString>( [ kind, text ]( Core& core )
+  {
+    const AddressFieldReader::Refusal refusal = core.addAddress( kind, text, SearchAskedBy::Person );
+    if( refusal != AddressFieldReader::Refusal::None )
+      return AddressFieldReader::refusalName( refusal );
+    return core.isNetworkStarted() ? QString() : QStringLiteral( "networkNotStarted" );
+  }, context, std::move( then ) );
+}
+
+void CoreClient::removeAddedAddress( const HostToContact& host )
+{
+  post( [ host ]( Core& core ) { (void)core.removeAddedAddress( host ); } );
 }
 
 void CoreClient::setSearchDistance( SearchDistance distance )
@@ -61,17 +74,6 @@ void CoreClient::recheckFirewall()
 void CoreClient::readFirewallBeforeListening()
 {
   post( []( Core& core ) { core.firewallWatcher().readBeforeListening(); } );
-}
-
-void CoreClient::setNetworkCategory( const QString& network_id, NetworkCategory category )
-{
-  post( [ network_id, category ]( Core& core ) { (void)core.networkClassifier().setCategory( network_id, category ); } );
-}
-
-void CoreClient::revertNetworkPromotions( const QString& network_id, QObject* context, std::function<void()> then )
-{
-  askChanging<int>( CorePublisher::Domain::Users, [ network_id ]( Core& core ) { return core.revertNetworkPromotions( network_id ); }, context,
-                    [ then = std::move( then ) ]( int ) { then(); } );
 }
 
 void CoreClient::startConnectionTest( const HostEndpoint& endpoint, QObject* context, std::function<void( std::pair<QUuid, QString> )> then )

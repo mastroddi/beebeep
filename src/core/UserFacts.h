@@ -50,6 +50,7 @@ struct UserFacts
   bool legacy{ false };                /**< Core::isLegacyPeer(); always false in a build without the bridge. */
   QString legacyVersion;               /**< Core::legacyPeerVersion(). */
   bool legacyPreNative{ false };       /**< Core::isLegacyPeerPreNative(). */
+  bool legacyTooOld{ false };          /**< Core::isLegacyPeerTooOld(). */
   VNumber reportedRelayHop{ ID_INVALID }; /**< Core::announcedRelayHopFor(): the hop as userRelayHopChanged() last told it. */
   bool nearby{ false };                /**< Core::isNearby(). */
   bool overBluetooth{ false };         /**< Core::isOverBluetooth(). */
@@ -59,7 +60,7 @@ struct UserFacts
   bool knownOutOfSight{ false };       /**< Core::isUserKnownOutOfSight(). */
   bool profileShared{ false };         /**< Core::canShareProfileWith(). */
   bool relayContact{ false };          /**< Core::isRelayContact(). */
-  QString relationshipNetworkName;     /**< NetworkClassifier's name for User::relationshipNetworkId(). */
+  bool contactByPolicy{ false };       /**< Core::isContactByPolicy(): counted a contact only by the administrator's rule. */
   VNumber linkSuggestion{ ID_INVALID }; /**< Core::linkSuggestionFor(): the Contact this new identity may be. */
   QByteArray pendingE2eKey;            /**< Core::pendingE2eKey(): another key waiting for the person's decision; empty for none. */
   TrustSource pendingE2eKeySource{ TrustSource::OwnIdentity }; /**< Core::pendingE2eKeySource(); meaningless while pendingE2eKey is empty. */

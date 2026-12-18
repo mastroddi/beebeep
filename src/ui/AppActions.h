@@ -162,19 +162,18 @@ public:
    * @brief A game or a utility plugin chosen in the menu bar's Apps menu: appRequested(), once the Shell is shown.
    *
    * **One command for every plugin**: the plugins come and go at run time,
-   * so they are not actions of their own; the menu names the plugin and
-   * whether to play alone or with others, the Shell does the rest.
+   * so they are not actions of their own; the menu names the plugin,
+   * the Shell does the rest: what its Start does in the Apps tab.
    * @param plugin_id A registered plugin.
-   * @param with_others False to play alone (a mode for one), true for Play with... (the participant picker).
    */
-  Q_INVOKABLE void requestApp( const QString& plugin_id, bool with_others );
+  Q_INVOKABLE void requestApp( const QString& plugin_id );
 
 signals:
   void shellReadyChanged();
   void legacyImportAvailableChanged();
   void backupAvailableChanged();
   /** @brief requestApp(): AppActionRouter.qml hands it to the Shell. */
-  void appRequested( const QString& plugin_id, bool with_others );
+  void appRequested( const QString& plugin_id );
 
 private:
   /** @brief Applies the enabled rules of this class's own comment to every action. */

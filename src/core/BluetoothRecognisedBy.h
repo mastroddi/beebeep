@@ -28,14 +28,20 @@
 /**
  * @brief Who may recognise this device over Bluetooth: a slot in the presence it serves, and its Identity on a link no search opened.
  *
+ * **Everyone answers, it never advertises more**: the presence's slots are
+ * those of ContactsAndGroupMembers -- a slot needs the key of whom it is for
+ * -- and a stranger learns who this device is only inside the encrypted
+ * handshake it starts, when its search dials.
+ *
  * **Local-only, persisted as a word** (`[Privacy] RecogniseMeOverBluetooth`):
  * no explicit values. Nobody puts no beacon id and no presence on the air.
  */
 enum class BluetoothRecognisedBy
 {
   Nobody,
-  Contacts,               /**< The default: a user whose effective relationship is Contact. */
-  ContactsAndGroupMembers /**< And whoever shares a group of ours with this installation. */
+  Contacts,                /**< A user whose effective relationship is Contact: the default on a desktop (BluetoothDefaults::c_recognisedByDefault). */
+  ContactsAndGroupMembers, /**< And whoever shares a group of ours with this installation. */
+  Everyone                 /**< And whoever searches nearby, met as a Discovered user: the default on a phone or a tablet. */
 };
 
 #endif // MM_BLUETOOTHRECOGNISEDBY_H

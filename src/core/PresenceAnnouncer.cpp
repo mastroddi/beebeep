@@ -91,10 +91,11 @@ void PresenceAnnouncer::setNetworkStats( NetworkStats* p_network_stats ) noexcep
   mp_networkStats = p_network_stats;
 }
 
-void PresenceAnnouncer::start( quint16 listen_port, const DiscoveryDatagramKey& key )
+void PresenceAnnouncer::start( quint16 listen_port, const DiscoveryDatagramKey& key, const DiscoveryDatagramKey& listen_only_key )
 {
   m_listenPort = listen_port;
   m_key = key;
+  m_listenOnlyKey = listen_only_key;
 
   m_isStarted = true;
   m_isDeparted = false;
@@ -136,12 +137,13 @@ void PresenceAnnouncer::stop()
   m_departureDatagrams.clear();
   m_lastAnnounces.clear();
   m_lastUnicastAnnounce.clear();
-  m_lastUnicastWithCircles.clear();
+  m_roundAnnounce.clear();
   m_memory.clear();
   m_heardPeers = 0;
   m_pendingAnswers.clear();
   m_answerBudget.clear();
   m_key = DiscoveryDatagramKey();
+  m_listenOnlyKey = DiscoveryDatagramKey();
 }
 
 bool PresenceAnnouncer::isAnnouncing() const noexcept
@@ -251,8 +253,9 @@ void PresenceAnnouncer::setLocalAnnounce( const LocalAnnounce& local_announce )
   if( local_announce == m_localAnnounce )
     return;
   m_localAnnounce = local_announce;
-  m_memory.judgeSightAgain( CircleSight::Facts{ m_localAnnounce.circles, m_localAnnounce.nodeClass },
-                            [ this ]( int interface_index ) { return m_circleNetworkRule.countsOnInterface( interface_index ); } );
+  m_roundAnnounce.clear(); // its circles and class are the old ones
+  if( circlesCount() )
+    m_memory.judgeSightAgain( CircleSight::Facts{ m_localAnnounce.circles, m_localAnnounce.nodeClass } );
   // Informs, asks nobody to dial: not "new here". Quiet while departed: the return announces it anyway.
   if( isAnnouncing() )
   {
@@ -261,12 +264,9 @@ void PresenceAnnouncer::setLocalAnnounce( const LocalAnnounce& local_announce )
   }
 }
 
-void PresenceAnnouncer::setCircleNetworkRule( const CircleNetworkRule& rule )
+bool PresenceAnnouncer::circlesCount() const noexcept
 {
-  m_circleNetworkRule = rule;
-  // A network that turned Private judges its ids by circles from now on.
-  m_memory.judgeSightAgain( CircleSight::Facts{ m_localAnnounce.circles, m_localAnnounce.nodeClass },
-                            [ this ]( int interface_index ) { return m_circleNetworkRule.countsOnInterface( interface_index ); } );
+  return m_key.isValid();
 }
 
 void PresenceAnnouncer::restart()
@@ -348,11 +348,16 @@ void PresenceAnnouncer::onDatagramReceived( const QByteArray& datagram, const QH
     // Another group's password, another version, garbage: silent (a hostile LAN could fill the log).
     if( mp_networkStats != Q_NULLPTR )
       mp_networkStats->noteDiscoveryDatagramDropped();
+    if( isOfOwnPasswordNotApplied( datagram ) )
+    {
+      emit ownPasswordHeard( sender_address );
+      return;
+    }
     if( isOfOtherPassword( datagram, refusal ) )
     {
       if( mp_networkStats != Q_NULLPTR )
         mp_networkStats->noteDiscoveryDatagramOfOtherPassword();
-      emit otherPasswordHeard( sender_address, interface_index );
+      emit otherPasswordHeard( sender_address );
     }
     return;
   }
@@ -368,6 +373,16 @@ void PresenceAnnouncer::onDatagramReceived( const QByteArray& datagram, const QH
   case DiscoveryDatagramKind::NumDiscoveryDatagramKinds:
     break; // unpackDatagram() never returns it
   }
+}
+
+bool PresenceAnnouncer::isOfOwnPasswordNotApplied( const QByteArray& datagram ) const
+{
+  if( !m_listenOnlyKey.isValid() )
+    return false;
+  // **Opened to be told, never read**: the payload goes out of scope here.
+  DiscoveryDatagramKind kind = DiscoveryDatagramKind::Announce;
+  QByteArray payload;
+  return NetworkDiscoveryProtocol::unpackDatagram( datagram, m_listenOnlyKey, kind, payload );
 }
 
 bool PresenceAnnouncer::isOfOtherPassword( const QByteArray& datagram, DiscoveryDatagramRefusal refusal ) const
@@ -466,7 +481,41 @@ QByteArray PresenceAnnouncer::answerDatagram( const PendingAnswer& answer ) cons
   const QByteArray on_interface = m_lastAnnounces.value( answer.interfaceIndex );
   if( !on_interface.isEmpty() )
     return on_interface;
-  return lastAnnounceDatagram( m_circleNetworkRule.countsOnInterface( answer.interfaceIndex ) );
+  return lastAnnounceDatagram();
+}
+
+QByteArray PresenceAnnouncer::roundAnnounceDatagram()
+{
+  if( !isAnnouncing() || m_lastUnicastAnnounce.isEmpty() )
+    return QByteArray();
+  const AnnounceId* id = m_ids.current( SmartAnnounceIdSchedule::unicastScope() );
+  if( id == nullptr )
+    return QByteArray();
+  if( m_roundAnnounce.isEmpty() || m_roundAnnounceId != id->id() )
+  {
+    m_roundAnnounceId = id->id();
+    AnnouncePayload announce = announceOfOurs( true, m_lastValiditySecs );
+    m_roundAnnounce = framedAnnounce( SmartAnnounceIdSchedule::unicastScope(), announce, announcesTokens() );
+  }
+  return m_roundAnnounce;
+}
+
+bool PresenceAnnouncer::announcesTokens() const
+{
+  // **Tokens only under a network password**, sealed with it: whoever reads
+  // them holds the password. In clear they would be a fingerprint for any
+  // listener; without one the link judges sight instead.
+  return circlesCount() && !m_localAnnounce.circles.isEmpty();
+}
+
+AnnouncePayload PresenceAnnouncer::announceOfOurs( bool new_here, quint32 validity_secs ) const
+{
+  AnnouncePayload announce;
+  announce.setListenPort( m_listenPort );
+  announce.setValiditySecs( validity_secs );
+  announce.setNewHere( new_here );
+  announce.setRelay( m_localAnnounce.nodeClass == NodeClass::Relay );
+  return announce;
 }
 
 QByteArray PresenceAnnouncer::framedAnnounce( const QString& scope, AnnouncePayload& announce, bool with_tokens )
@@ -489,36 +538,27 @@ QByteArray PresenceAnnouncer::framedAnnounce( const QString& scope, AnnouncePayl
 
 void PresenceAnnouncer::sendAnnounce( const SmartAnnounceSchedule::Due& due )
 {
-  AnnouncePayload announce;
-  announce.setListenPort( m_listenPort );
-  announce.setValiditySecs( due.validitySecs );
-  announce.setNewHere( due.newHere );
-  announce.setRelay( m_localAnnounce.nodeClass == NodeClass::Relay );
-  const bool has_circles = !m_localAnnounce.circles.isEmpty();
+  AnnouncePayload announce = announceOfOurs( due.newHere, due.validitySecs );
+  const bool with_tokens = announcesTokens();
 
-  // **One datagram per interface, under its own scope's id**: tokens only
-  // toward a network where circles count (CircleNetworkRule) -- circles
-  // organise offices, they are not for airports.
+  // One datagram per interface, under its own scope's id, and one for the unicast runs.
   QHash<int, QByteArray> per_interface;
   for( auto it = m_scopeOfInterface.cbegin(); it != m_scopeOfInterface.cend(); ++it )
   {
-    const QByteArray datagram = framedAnnounce( it.value(), announce, has_circles && m_circleNetworkRule.countsOnInterface( it.key() ) );
+    const QByteArray datagram = framedAnnounce( it.value(), announce, with_tokens );
     if( !datagram.isEmpty() )
       per_interface.insert( it.key(), datagram );
   }
-
-  // The unicast runs' two variants. **The one with tokens takes the later
-  // counter**: a receiver that gets both drops whichever arrives second, and
-  // only the one without can be the loser.
-  const QString unicast = SmartAnnounceIdSchedule::unicastScope();
-  const QByteArray unicast_datagram = framedAnnounce( unicast, announce, false );
-  const QByteArray unicast_with_circles = has_circles ? framedAnnounce( unicast, announce, true ) : QByteArray();
+  const QByteArray unicast_datagram = framedAnnounce( SmartAnnounceIdSchedule::unicastScope(), announce, with_tokens );
   if( per_interface.isEmpty() && unicast_datagram.isEmpty() )
     return;
 
   m_lastAnnounces = per_interface;
   m_lastUnicastAnnounce = unicast_datagram;
-  m_lastUnicastWithCircles = unicast_with_circles;
+  m_lastValiditySecs = due.validitySecs;
+  // "New here" itself, it serves a round as it is; else the round's is signed again, when an address needs it.
+  m_roundAnnounce = due.newHere ? unicast_datagram : QByteArray();
+  m_roundAnnounceId = announce.id();
   if( !per_interface.isEmpty() )
     emit datagramReady( per_interface );
   if( mp_networkStats != Q_NULLPTR )
@@ -595,8 +635,8 @@ void PresenceAnnouncer::onAnnounceReceived( const QByteArray& payload, const QHo
   if( mp_networkStats != Q_NULLPTR )
     mp_networkStats->noteAnnounceHeard();
 
-  // Heard where circles do not count: in sight whatever either side's circles, and answered without ours.
-  const bool circles_count = m_circleNetworkRule.countsOnInterface( interface_index );
+  // Heard in clear: no tokens by design, in sight here -- the link judges.
+  const bool circles_count = circlesCount();
   const CircleSight::Facts local{ m_localAnnounce.circles, m_localAnnounce.nodeClass };
   const bool in_sight = !circles_count || CircleSight::inSight( local, CircleSight::heard( local.circles, announce.circleTokens(), id, announce.isRelay() ) );
   const bool came_into_sight = m_memory.noteSight( id, announce.circleTokens(), announce.isRelay(), in_sight );

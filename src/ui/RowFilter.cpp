@@ -63,6 +63,20 @@ bool RowFilter::setFilterRoleName( const QString& role_name )
   return true;
 }
 
+QString RowFilter::alsoFilterRoleName() const noexcept
+{
+  return m_alsoFilterRoleName;
+}
+
+bool RowFilter::setAlsoFilterRoleName( const QString& role_name )
+{
+  if( m_alsoFilterRoleName == role_name )
+    return false;
+  m_alsoFilterRoleName = role_name;
+  forgetRoles();
+  return true;
+}
+
 QString RowFilter::filterPrefix() const noexcept
 {
   return m_filterPrefix;
@@ -122,10 +136,14 @@ bool RowFilter::accepts( const QAbstractItemModel& source, int source_row ) cons
   if( m_filterPrefix.isEmpty() || m_filterRole == -1 )
     return true;
 
-  const QString value = source.data( index, m_filterRole ).toString();
-  return m_filterPrefix.length() >= c_containsMinLength
-    ? value.contains( m_filterPrefix, Qt::CaseInsensitive )
-    : value.startsWith( m_filterPrefix, Qt::CaseInsensitive );
+  const auto found_in = [ this, &source, &index ]( int role )
+  {
+    const QString value = source.data( index, role ).toString();
+    return m_filterPrefix.length() >= c_containsMinLength
+      ? value.contains( m_filterPrefix, Qt::CaseInsensitive )
+      : value.startsWith( m_filterPrefix, Qt::CaseInsensitive );
+  };
+  return found_in( m_filterRole ) || ( m_alsoFilterRole != -1 && found_in( m_alsoFilterRole ) );
 }
 
 bool RowFilter::readsAnyOf( const QAbstractItemModel& source, const QList<int>& roles ) const
@@ -143,6 +161,7 @@ void RowFilter::resolveRoles( const QAbstractItemModel& source ) const
     return;
   const QHash<int, QByteArray> role_names = source.roleNames();
   m_filterRole = roleNamed( role_names, m_filterRoleName );
+  m_alsoFilterRole = roleNamed( role_names, m_alsoFilterRoleName );
   m_requiredRole = roleNamed( role_names, m_requiredRoleName );
   m_excludedRole = roleNamed( role_names, m_excludedRoleName );
   mp_resolvedFor = &source;

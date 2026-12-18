@@ -83,7 +83,8 @@ Item
   // edit back to how the screen looked on open/last save.
   function loadFromController()
   {
-    display_name_row.text = appController.localDisplayName
+    home_screen.loadedDisplayName = appController.localDisplayName
+    display_name_row.text = home_screen.loadedDisplayName
     first_name_row.text = appController.localFirstName
     last_name_row.text = appController.localLastName
     email_row.text = appController.localEmail
@@ -95,6 +96,10 @@ Item
   }
 
   property bool savedOnLeaving: false
+
+  // The display name as the page showed it when it opened. Left so, it is not sent back: the domain's name may have
+  // come meanwhile, and the old one would be taken for the person's choice.
+  property string loadedDisplayName: ""
 
   // Once, however the screen is left -- see this file's header comment.
   function saveOnLeaving()
@@ -117,7 +122,7 @@ Item
     // chosen (DateFieldRow.qml), and updateProfile() checks the date again.
     {
       appController.updateProfile(
-        display_name_row.errorText.length === 0 ? display_name_row.text : appController.localDisplayName,
+        display_name_row.errorText.length === 0 && display_name_row.text !== home_screen.loadedDisplayName ? display_name_row.text : appController.localDisplayName,
         first_name_row.text,
         last_name_row.text,
         email_row.text,
@@ -202,8 +207,34 @@ Item
             id: display_name_row
             objectName: "profileDisplayNameRow"
             label: qsTr( "Display name" )
+            mandatory: !field.readOnly // the administrator's name is no one's to fill
             marked: home_screen.contactsOnly( "displayName" )
-            errorText: appController.nameProblem( text )
+            field.readOnly: appController.displayNameLocked
+            errorText: appController.displayNameLocked ? "" : appController.nameProblem( text )
+          }
+          // The administrator's rc sets the name: said under it, read with it.
+          PlainLabel
+          {
+            objectName: "profileDisplayNameLockedLine"
+            Layout.fillWidth: true
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
+            visible: appController.displayNameLocked
+            wrapMode: Text.Wrap
+            color: theme.textSecondaryColor
+            text: qsTr( "Your name is set by your administrator." )
+            Accessible.role: Accessible.StaticText
+            Accessible.name: text
+          }
+          // With the first and last name as the name: in which order, the administrator's.
+          // enter: nothing: read-only, the order is the administrator's
+          FieldRow
+          {
+            objectName: "profileNameOrderRow"
+            visible: appController.displayNameSource === "fullname"
+            label: qsTr( "Name order" )
+            field.readOnly: true
+            text: appController.fullNameOrder === "lastFirst" ? qsTr( "Last First" ) : qsTr( "First Last" )
           }
           // enter: nothing: the profile is saved on leaving the page
           FieldRow { id: first_name_row; label: qsTr( "First name" ); marked: home_screen.contactsOnly( "firstName" ); maximumLength: appController.maxFirstNameLength }
@@ -241,18 +272,36 @@ Item
           FieldRow { id: info_row; label: qsTr( "Info" ); marked: home_screen.contactsOnly( "info" ); maximumLength: appController.maxInfoLength }
         }
 
-        Label
+        // The legend of FieldRow's contacts icon: the same icon, then what it means.
+        RowLayout
         {
-          objectName: "contactsOnlyNote"
-          textFormat: Text.PlainText
           Layout.fillWidth: true
           Layout.leftMargin: 14
           Layout.rightMargin: 14
           visible: home_screen.marksContactsOnly
-          text: "* " + qsTr( "Only your contacts see this value." )
-          wrapMode: Text.WordWrap
-          font.pointSize: theme.fontSizeCaption
-          color: theme.textSecondaryColor
+          spacing: 6
+
+          Icon
+          {
+            objectName: "contactsOnlyNoteIcon"
+            name: "users"
+            size: Math.round( contacts_only_note.font.pixelSize * 1.15 )
+            color: theme.textSecondaryColor
+            Layout.alignment: Qt.AlignTop
+            Accessible.ignored: true // the sentence says it
+          }
+
+          Label
+          {
+            id: contacts_only_note
+            objectName: "contactsOnlyNote"
+            textFormat: Text.PlainText
+            Layout.fillWidth: true
+            text: qsTr( "Only your contacts see this value." )
+            wrapMode: Text.WordWrap
+            font.pointSize: theme.fontSizeCaption
+            color: theme.textSecondaryColor
+          }
         }
 
         ActionButton

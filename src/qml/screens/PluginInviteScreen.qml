@@ -26,6 +26,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../components/ListKeyboard.js" as ListKeyboard
 
 // The participant picker of a plugin session: BeeBEEP's own, over
 // pluginController.requestInvitableUsers() -- every remote user with
@@ -144,12 +145,15 @@ Item
     ListView
     {
       id: candidates_list_view
+      objectName: "pluginCandidateList"
       Layout.fillWidth: true
       Layout.maximumWidth: plugin_invite_screen.StackView.view?.readableWidth ?? Number.POSITIVE_INFINITY // centred, as every page's cards
       Layout.alignment: Qt.AlignHCenter
       Layout.fillHeight: true
       clip: true
       model: plugin_invite_screen.candidates
+      // The row the arrows reach shows the keyboard's focus; the list moves by itself.
+      Keys.onPressed: ( event ) => ListKeyboard.showRowReached( candidates_list_view, event )
 
       delegate: MemberRow
       {
@@ -160,9 +164,14 @@ Item
         displayName: modelData.displayName
         colorHex: modelData.colorHex
         desaturated: !modelData.isOnline
-        subtitle: modelData.reasonText.length > 0 ? modelData.reasonText : ( modelData.isOnline ? qsTr( "Online" ) : "" )
+        // Someone not a contact yet: picking them adds them, as an invitation to a group does -- the same words.
+        subtitle: modelData.becomesContact === true ? qsTranslate( "AddGroupMemberScreen", "Becomes your contact" )
+                : modelData.reasonText.length > 0 ? modelData.reasonText : ( modelData.isOnline ? qsTr( "Online" ) : "" )
         opacity: modelData.invitable ? 1 : 0.5
         clickable: modelData.invitable
+        choosable: true
+        tickable: modelData.invitable
+        ticked: selected
         onClicked: plugin_invite_screen.toggle( modelData.userId )
         trailing: Icon
         {
@@ -178,7 +187,7 @@ Item
         anchors.centerIn: parent
         width: parent.width * 0.8
         visible: candidates_list_view.count === 0
-        text: qsTr( "No contacts yet: they'll appear here once discovered on the network." )
+        text: qsTr( "Nobody found yet: people appear here once found on the network." )
         color: theme.textSecondaryColor
         wrapMode: Text.WordWrap
         horizontalAlignment: Text.AlignHCenter

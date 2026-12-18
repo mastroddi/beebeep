@@ -55,8 +55,12 @@ Item
   /** Items under the field, at the head of the list, scrolling with it. */
   property alias below: below_column.data
 
+  /** The list is searched from a field over it (PinnedSearchField.qml): this one never shows, whatever is pulled. */
+  property bool replaced: false
+  onReplacedChanged: if( replaced ) close()
+
   property bool open: false
-  readonly property bool shown: open || search_field.text.length > 0
+  readonly property bool shown: !replaced && ( open || search_field.text.length > 0 )
   readonly property bool needed: !!list && ( list.contentHeight - height ) > list.height
 
   /** Pulled this far past the top, in pixels, the field opens. */
@@ -100,6 +104,7 @@ Item
   SearchField
   {
     id: search_field
+    objectName: "listSearchField"
     visible: list_search_header.shown
     anchors.left: parent.left
     anchors.right: parent.right

@@ -213,7 +213,9 @@ public:
    * @return Every matching message, chronologically ascending; empty on error or if none.
    */
   virtual QList<QUuid> loadOwnMessageUuidsAwaitingReadBy( VNumber group_id, VNumber recipient_id, int limit ) override;
-  virtual QList<QUuid> loadReadMessageUuids( const QList<QUuid>& message_uuids ) override;
+  virtual QList<QUuid> loadReadMessageUuids( const QList<QUuid>& message_uuids, const QUuid& asker_uuid = QUuid() ) override;
+  virtual bool wasDeletedHere( const QUuid& message_uuid, const QList<QUuid>& possible_senders ) override;
+  virtual int expireDeletedMessageMarks( int today_active_day, int term_active_days ) override;
 
   /**
    * @brief Loads every locally-sent message with a recipient still Pending or Sent, and every message with a reaction still to deliver (see DatabaseInterface's own doc comment).
@@ -224,10 +226,13 @@ public:
   /**
    * @brief Deletes a chat message row outright, by its own messageUuid(); its child rows go by `ON DELETE CASCADE`.
    * @param message_uuid The message to remove.
+   * @param active_day Today's active day, what the deleted message's mark is kept from; 0 lets the next sweep stamp it.
    * @return True if the delete statement executed successfully (including if no row matched), false otherwise.
    */
-  virtual bool removeChatMessage( const QUuid& message_uuid ) override;
-  virtual QList<QUuid> removeChatMessages( VNumber chat_id, bool* ok ) override;
+  virtual bool removeChatMessage( const QUuid& message_uuid, int active_day = 0 ) override;
+  virtual QList<QUuid> removeChatMessages( VNumber chat_id, bool* ok, int active_day = 0 ) override;
+  virtual MessageRetentionBatch judgeDueMessages( const MessageRetentionSweep& sweep, const MessageRetentionCursor& from, int max_messages ) override;
+  virtual MessageRetentionBatch deleteDueMessages( const MessageRetentionSweep& sweep, const MessageRetentionCursor& from, int max_messages ) override;
   virtual int moveChatMessages( VNumber from_chat_id, VNumber to_chat_id, bool* ok ) override;
 
   /**
@@ -352,6 +357,9 @@ public:
    */
   virtual int pruneKnownAddresses( const KnownAddressRetention& retention, const QDateTime& now ) override;
 
+  /** @brief See DatabaseInterface::deleteKnownAddresses(). */
+  virtual bool deleteKnownAddresses( const QList<KnownAddress>& rows ) override;
+
   /**
    * @brief Loads every persisted known_addresses row.
    * @return Every row currently in the known_addresses table, in no particular order; empty on error.
@@ -377,26 +385,6 @@ public:
    * @return Every row currently in the blocked_users table, in no particular order; empty on error.
    */
   virtual QList<BlockedUser> loadBlockedUsers() override;
-
-  /**
-   * @brief Inserts or replaces a networks row (upserted by rowId), its content encrypted.
-   * @param classification The NetworkClassification to persist.
-   * @return True if the row was written successfully, false otherwise.
-   */
-  virtual bool saveNetworkClassification( const NetworkClassification& classification ) override;
-
-  /**
-   * @brief Deletes a networks row by its rowId.
-   * @param row_id The row to delete.
-   * @return True if the delete statement executed successfully (including if no row matched), false otherwise.
-   */
-  virtual bool removeNetworkClassification( const QUuid& row_id ) override;
-
-  /**
-   * @brief Loads every readable networks row.
-   * @return See DatabaseInterface's own doc comment.
-   */
-  virtual QList<NetworkClassification> loadNetworkClassifications() override;
 
   /**
    * @brief Inserts or replaces a group_acceptances row (upserted by groupUuid), its content encrypted.
@@ -657,6 +645,35 @@ private:
    */
   bool rewriteMessageContent( QSqlDatabase& db, VNumber message_id, const QByteArray& encrypted_payload, const std::function<void( ChatMessage& )>& change,
                               const QString& extra_assignments, const QVariantList& extra_values );
+
+  /** A message about to go, for its mark: who sent it, whether it was read. */
+  struct DeletedMessage
+  {
+    QUuid messageUuid;
+    VNumber senderId{ ID_INVALID };
+    bool wasRead{ false };
+  };
+
+  /**
+   * @brief Writes the mark of each received message named, inside the caller's own transaction.
+   * @return False when one failed: the caller undoes the deletion too.
+   */
+  [[nodiscard]] bool markDeletedMessages( const QList<DeletedMessage>& deleted_messages, int active_day );
+
+  /** @brief Every chat with a stored message, by id. */
+  [[nodiscard]] QList<VNumber> storedChatIds( bool* ok ) const;
+
+  /**
+   * @brief Opens a due message's payload for what only it says: an invitation still open, a poll still open.
+   * @return False when it cannot be opened: the message is then kept.
+   */
+  [[nodiscard]] bool readPendingKinds( const QByteArray& payload, const DatabaseSealContext& context, VNumber message_id, VNumber chat_id, qint64 now_msecs, MessageRetention::Facts& facts ) const;
+
+  /** @brief True when the local user answered the invitation in this chat, after the message that carried it. */
+  [[nodiscard]] bool isInvitationAnswered( VNumber chat_id, VNumber invitation_message_id, const QUuid& invitation_id ) const;
+
+  /** @brief The uuid of a user, from its held copy or its row; a null one when there is neither. */
+  [[nodiscard]] QUuid storedUserUuid( VNumber user_id ) const;
 
   /** @brief The summary of each own message named (with the recipient whose copy changed), from its recipients' rows or its held copy -- what a change of state is announced with. */
   [[nodiscard]] QList<ChatMessageReceiptUpdate> summariesOf( const QList<std::pair<QUuid, VNumber>>& changed ) const;

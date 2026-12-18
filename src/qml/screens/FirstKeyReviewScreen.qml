@@ -171,11 +171,10 @@ Item
               }
 
               // Flow, not RowLayout: two translated labels may not fit side by side on a phone.
-              Flow
+              ButtonFlow
               {
                 id: card_buttons
                 Layout.fillWidth: true
-                layoutDirection: Qt.RightToLeft
                 spacing: 8
 
                 ActionButton

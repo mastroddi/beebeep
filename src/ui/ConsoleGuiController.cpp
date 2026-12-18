@@ -23,21 +23,26 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "ConsoleGuiController.h"
+#include "ListSearchSetting.h"
 #include "Log.h"
 #include "ThemeController.h"
+#include "UserListLayout.h"
 
 #include <QJsonObject>
+#include <QMutexLocker>
 #include <QVariant>
 
 namespace
 {
 /** The console's words for ThemeController's modes, in the case a command is written. */
+const QStringList c_textSizes{ QStringLiteral( "small" ), QStringLiteral( "default" ), QStringLiteral( "large" ), QStringLiteral( "larger" ), QStringLiteral( "largest" ) };
 const QStringList c_themeModes{ QStringLiteral( "light" ), QStringLiteral( "dark" ), QStringLiteral( "system" ) };
 /** The one screen outside the Shell's table: FirstRunScreen.qml, up until the profile is confirmed. */
 const QString c_firstStartScreen = QStringLiteral( "first-start" );
-/** FirstRunScreen.qml's states a tap reaches, the only properties "first-start" sets: folded, on step 1 unless another (0, the first look) is named. */
-const QString c_advancedOptionsExpanded = QStringLiteral( "advancedOptionsExpanded" );
+/** FirstRunScreen.qml's state a tap reaches, the only property "first-start" sets: its page, 1 unless another is named. */
 const QString c_step = QStringLiteral( "step" );
+/** FirstRunScreen.qml's last page: 0 the first look, 1 who you are, 2 the network password, 3 the 5.x import. */
+constexpr int c_lastFirstStartStep = 3;
 /** The restore screen, outside the Shell too: BackupRestoreScreen.qml, up while a backup waits for its password. */
 const QString c_restoreScreen = QStringLiteral( "restore" );
 /** Its two properties: the password in its field, then a press of Restore -- in this order. */
@@ -45,12 +50,19 @@ const QString c_typedPassword = QStringLiteral( "typedPassword" );
 const QString c_restoreAsked = QStringLiteral( "restoreAsked" );
 }
 
-ConsoleGuiController::ConsoleGuiController( ThemeController& theme_controller, bool menu_bar_hidden, QObject* parent )
+ConsoleGuiController::ConsoleGuiController( ThemeController& theme_controller, UserListLayout& user_list_layout, ListSearchSetting& list_search, bool menu_bar_hidden, QObject* parent )
  : QObject( parent ),
    m_themeController( theme_controller ),
+   m_userListLayout( user_list_layout ),
+   m_listSearch( list_search ),
    m_menuBarHidden( menu_bar_hidden )
 {
   setObjectName( QStringLiteral( "ConsoleGuiController" ) );
+  connect( &m_themeController, &ThemeController::textSizeChanged, this, &ConsoleGuiController::keepViewSettings );
+  connect( &m_userListLayout, &UserListLayout::compactChanged, this, &ConsoleGuiController::keepViewSettings );
+  connect( &m_userListLayout, &UserListLayout::deviceNamesChanged, this, &ConsoleGuiController::keepViewSettings );
+  connect( &m_listSearch, &ListSearchSetting::alwaysShownChanged, this, &ConsoleGuiController::keepViewSettings );
+  keepViewSettings();
 }
 
 bool ConsoleGuiController::isMenuBarHidden() const noexcept
@@ -134,6 +146,51 @@ bool ConsoleGuiController::setThemeMode( const QString& mode )
   return true;
 }
 
+QStringList ConsoleGuiController::textSizes() const
+{
+  return c_textSizes;
+}
+
+bool ConsoleGuiController::setTextSize( const QString& size )
+{
+  if( !c_textSizes.contains( size ) )
+    return false;
+  // ThemeController's names are capitalized ("Large"): the setting's own words.
+  m_themeController.setTextSizeName( size.left( 1 ).toUpper() + size.mid( 1 ) );
+  return true;
+}
+
+QJsonObject ConsoleGuiController::viewSettings() const
+{
+  const QMutexLocker lock( &m_viewSettingsMutex );
+  return m_viewSettings;
+}
+
+void ConsoleGuiController::keepViewSettings()
+{
+  const QJsonObject view{ { "textSize", m_themeController.textSizeName() },
+                          { "alwaysShowSearch", m_listSearch.isAlwaysShown() },
+                          { "compactList", m_userListLayout.isCompact() },
+                          { "showDeviceNames", m_userListLayout.showsDeviceNames() } };
+  const QMutexLocker lock( &m_viewSettingsMutex );
+  m_viewSettings = view;
+}
+
+void ConsoleGuiController::setAlwaysShowSearch( bool always_shown )
+{
+  m_listSearch.setAlwaysShown( always_shown );
+}
+
+void ConsoleGuiController::setCompactList( bool compact )
+{
+  m_userListLayout.setCompact( compact );
+}
+
+void ConsoleGuiController::setShowDeviceNames( bool shown )
+{
+  m_userListLayout.setDeviceNames( shown );
+}
+
 QStringList ConsoleGuiController::screens() const
 {
   QStringList names = mp_shell ? mp_shell->property( "screenNames" ).toStringList() : QStringList();
@@ -172,28 +229,27 @@ bool ConsoleGuiController::showFirstStartScreen( const QJsonObject& arguments )
     return false;
   }
   // Checked whole before anything is set: a refusal leaves the screen as it was.
-  bool expanded = false;
   int step = 1;
-  const int step_count = mp_firstStartScreen->property( "stepCount" ).toInt();
   const QJsonObject properties = arguments.value( QStringLiteral( "properties" ) ).toObject();
   for( auto it = properties.constBegin(); it != properties.constEnd(); ++it )
   {
-    const bool known = ( it.key() == c_advancedOptionsExpanded && it.value().isBool() )
-                       || ( it.key() == c_step && it.value().isDouble() && it.value().toInt() >= 0 && it.value().toInt() <= step_count );
+    const bool known = it.key() == c_step && it.value().isDouble() && it.value().toInt() >= 0 && it.value().toInt() <= c_lastFirstStartStep;
     if( !known )
     {
       qCDebug( lcUi ) << qPrintable( objectName() ) << "cannot show" << c_firstStartScreen << "as the console asked:" << it.key() << "is not a state it takes";
       return false;
     }
-    if( it.key() == c_advancedOptionsExpanded )
-      expanded = it.value().toBool();
-    else
-      step = it.value().toInt();
+    step = it.value().toInt();
   }
-  mp_firstStartScreen->setProperty( qPrintable( c_advancedOptionsExpanded ), expanded );
-  mp_firstStartScreen->setProperty( qPrintable( c_step ), step );
-  qCDebug( lcUi ) << qPrintable( objectName() ) << "shows" << c_firstStartScreen << "as the console asked: step" << step
-                  << "advanced options" << ( expanded ? "expanded" : "folded" );
+  // A page this installation does not show (no 5.x to import, the administrator's password on a phone) is the screen's to
+  // refuse: it alone knows its pages.
+  QVariant shown;
+  if( !QMetaObject::invokeMethod( mp_firstStartScreen, "showPage", Q_RETURN_ARG( QVariant, shown ), Q_ARG( QVariant, step ) ) || !shown.toBool() )
+  {
+    qCDebug( lcUi ) << qPrintable( objectName() ) << "cannot show" << c_firstStartScreen << "as the console asked: page" << step << "is not one of its pages here";
+    return false;
+  }
+  qCDebug( lcUi ) << qPrintable( objectName() ) << "shows" << c_firstStartScreen << "as the console asked: page" << step;
   return true;
 }
 

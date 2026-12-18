@@ -45,11 +45,8 @@ class CoreClient;
  *
  * **The wrong value cannot be confirmed**: refusalOf() gives the reason a
  * typed name would be refused as it is typed, in the person's language,
- * and canAdd() is what enables the button; a circle heard on the network
- * that would not fit (the list full) is offered disabled, with its
- * reason. **Picking rather than typing** is what keeps three people from
- * writing three spellings of one circle: heardCircles() offers what the
- * others already announce, with how many announce it.
+ * and canAdd() is what enables the button. **No list of the others'
+ * circles to pick from**: a peer tells us only which of ours it shares.
  *
  * **Locked by the administrator**: when the rc sets the list, locked is
  * true, add() and remove() do nothing and the card shows the list with
@@ -64,10 +61,6 @@ class CirclesController : public QObject
   Q_PROPERTY( int announcedCount READ announcedCount NOTIFY circlesChanged )
   /** @brief True when the administrator's rc sets the list: shown, not editable. */
   Q_PROPERTY( bool locked READ isLocked NOTIFY circlesChanged )
-  /** Circles count on every network, public ones too (Core::circlesOnEveryNetwork()); setting it asks Core. */
-  Q_PROPERTY( bool onEveryNetwork READ onEveryNetwork WRITE setOnEveryNetwork NOTIFY circlesChanged )
-  /** The administrator's rc sets onEveryNetwork: shown, not editable. */
-  Q_PROPERTY( bool onEveryNetworkLocked READ isOnEveryNetworkLocked NOTIFY circlesChanged )
 
 public:
   /**
@@ -80,20 +73,6 @@ public:
   [[nodiscard]] QStringList circles() const;
   [[nodiscard]] int announcedCount() const;
   [[nodiscard]] bool isLocked() const noexcept;
-  [[nodiscard]] bool onEveryNetwork() const noexcept;
-  [[nodiscard]] bool isOnEveryNetworkLocked() const noexcept;
-  void setOnEveryNetwork( bool on_every_network );
-
-  /**
-   * @brief Asks for the circles of the people we are connected with that are not ours, the most declared first: heardCirclesAnswered() brings them.
-   *
-   * Their preferences name them: an Announce carries only tokens, never a
-   * name. Asked when the page opens: the list changes with every link and
-   * every peer's preferences, and a list moving under the finger would
-   * make a touch pick the wrong one. **Deliberately an ask**: Core says no
-   * word when they change, so no published copy would be current.
-   */
-  Q_INVOKABLE void askHeardCircles();
 
   /** @brief Why text cannot be added, in the person's language, to show under the field as it is typed; empty when it can, and for a field still blank. */
   [[nodiscard]] Q_INVOKABLE QString refusalOf( const QString& text ) const;
@@ -118,9 +97,6 @@ public:
 
 signals:
   void circlesChanged();
-
-  /** @brief askHeardCircles()'s answer: one map per circle, `name`, `count` (connected people declaring it), `refusal` (why it cannot be added now, empty when it can). */
-  void heardCirclesAnswered( const QVariantList& heard );
 
 private:
   /** @brief Why text would be refused by the list as it is now: the lock first, then CircleList::check(). */

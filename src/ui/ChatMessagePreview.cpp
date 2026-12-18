@@ -114,7 +114,8 @@ QString pluginInvitationText( const QString& plugin_name, const QString& mode_na
   return QCoreApplication::translate( "ChatMessagePreview", "Invitation to %1 (%2)", "%1 is the plugin's name, %2 the mode's" ).arg( plugin_name, mode_name );
 }
 
-QString pluginInvitationAnswerText( PluginInvitationAnswer::Answer answer, bool is_own, const QString& sender_name, const QString& plugin_name, const QString& mode_name )
+QString pluginInvitationAnswerText( PluginInvitationAnswer::Answer answer, bool is_own, const QString& sender_name, const QString& plugin_name, const QString& mode_name,
+                                    bool is_game )
 {
   const QString what = mode_name.isEmpty() || mode_name == plugin_name ? plugin_name : QStringLiteral( "%1 (%2)" ).arg( plugin_name, mode_name );
   const bool named = !plugin_name.isEmpty();
@@ -139,6 +140,8 @@ QString pluginInvitationAnswerText( PluginInvitationAnswer::Answer answer, bool 
     return named ? QCoreApplication::translate( "ChatMessagePreview", "%1 is already in a session: the invitation to %2 was answered busy" ).arg( sender_name, what )
                  : QCoreApplication::translate( "ChatMessagePreview", "%1 is already in a session: the invitation was answered busy" ).arg( sender_name );
   case PluginInvitationAnswer::Answer::Unavailable:
+    if( named && is_game )
+      return QCoreApplication::translate( "ChatMessagePreview", "The invitation to %1 could not be accepted", "%1 is a game's name" ).arg( plugin_name );
     if( is_own )
       return named ? QCoreApplication::translate( "ChatMessagePreview", "You do not have %1: the invitation could not be accepted" ).arg( plugin_name )
                    : QCoreApplication::translate( "ChatMessagePreview", "You do not have that plugin: the invitation could not be accepted" );
@@ -165,6 +168,33 @@ QString missedAttemptOutcomeText( std::optional<PluginMissedAttempt::Reason> rea
   if( reason == PluginMissedAttempt::Reason::NoMicrophone )
     return QCoreApplication::translate( "ChatMessagePreview", "Missed: no microphone found" );
   return QCoreApplication::translate( "ChatMessagePreview", "Missed", "a missed attempt" );
+}
+
+QString notAContactLineText( const std::optional<PluginManifest>& manifest, const PluginMissedAttempt& attempt, const QString& sender_name, const QString& mode_name )
+{
+  const PluginMode mode = manifest ? manifest->mode( attempt.modeId ) : PluginMode();
+  if( mode.rings )
+    //: The line a call from someone not a contact leaves in the chat (it never rang): %1 who.
+    return QCoreApplication::translate( "ChatMessagePreview", "%1 tried to call you" ).arg( sender_name );
+  if( mode.capturesScreen )
+    //: The line a screen share from someone not a contact leaves in the chat: %1 who.
+    return QCoreApplication::translate( "ChatMessagePreview", "%1 wanted to share their screen with you" ).arg( sender_name );
+  //: The line a Mini App's invitation from someone not a contact leaves in the chat: %1 who, %2 the Mini App or its mode.
+  return QCoreApplication::translate( "ChatMessagePreview", "%1 invited you to a session of %2" ).arg( sender_name, mode_name.isEmpty() ? attempt.pluginName : mode_name );
+}
+
+QString notAContactWhyText( const std::optional<PluginManifest>& manifest, const PluginMissedAttempt& attempt, const QString& sender_name, bool ask_again )
+{
+  //: Under the line a non-contact's call, screen share or game invitation leaves: why nothing rang.
+  const QString why = QCoreApplication::translate( "ChatMessagePreview", "It didn't ring: only your contacts can call you, share their screen or invite you to a Mini App session." );
+  const PluginMode mode = manifest ? manifest->mode( attempt.modeId ) : PluginMode();
+  if( !ask_again || mode.rings )
+    return why;
+  if( mode.capturesScreen )
+    //: Under a non-contact's screen share line: %1 who. Nothing is joined from the line: they share again once a contact.
+    return why + u' ' + QCoreApplication::translate( "ChatMessagePreview", "Add %1 to your contacts, then ask them to share again." ).arg( sender_name );
+  //: Under a non-contact's game invitation line: %1 who.
+  return why + u' ' + QCoreApplication::translate( "ChatMessagePreview", "Add %1 to your contacts, then ask them to invite you again." ).arg( sender_name );
 }
 
 QString pluginMissedAttemptText( std::optional<PluginMissedAttempt::Reason> reason, bool is_own, const QString& plugin_name, const QString& mode_name )
@@ -293,11 +323,13 @@ QString standInText( const ChatMessage& message, const ChatPreviewSource& source
     QString plugin_name;
     QString mode_name;
     bool rings = false;
+    bool is_game = false;
     if( const std::optional<PluginManifest> manifest = session.isValid() ? source.findPluginManifest( session.pluginId ) : std::nullopt )
     {
       plugin_name = manifest->name;
       mode_name = manifest->mode( session.modeId ).name;
       rings = manifest->mode( session.modeId ).rings;
+      is_game = manifest->category == PluginManifest::Category::Game;
     }
     const QString sender_name = source.findUser( message.senderId() ).profile().displayName();
     const bool is_own = message.senderId() == ID_LOCAL_USER;
@@ -334,12 +366,15 @@ QString standInText( const ChatMessage& message, const ChatPreviewSource& source
         break;
       }
     }
-    return pluginInvitationAnswerText( message.pluginInvitationAnswer().answer, message.senderId() == ID_LOCAL_USER, sender_name, plugin_name, mode_name );
+    return pluginInvitationAnswerText( message.pluginInvitationAnswer().answer, message.senderId() == ID_LOCAL_USER, sender_name, plugin_name, mode_name, is_game );
   }
   if( message.isPluginMissedAttempt() )
   {
     const PluginMissedAttempt& attempt = message.pluginMissedAttempt();
-    const QString mode_name = PluginShownName::mode( source.findPluginManifest( attempt.pluginId ), attempt.pluginId, attempt.modeId, attempt.modeName, QString() );
+    const std::optional<PluginManifest> manifest = source.findPluginManifest( attempt.pluginId );
+    const QString mode_name = PluginShownName::mode( manifest, attempt.pluginId, attempt.modeId, attempt.modeName, QString() );
+    if( attempt.reason() == PluginMissedAttempt::Reason::NotAContact )
+      return notAContactLineText( manifest, attempt, senderName( source, message.senderId() ), mode_name );
     return pluginMissedAttemptText( attempt.reason(), message.senderId() == ID_LOCAL_USER, attempt.pluginName, mode_name );
   }
   if( message.isInvitationAnswer() )

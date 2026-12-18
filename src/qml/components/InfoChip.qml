@@ -28,7 +28,8 @@ import QtQuick.Controls
 // A centered, wrapping notice chip inside a conversation -- the honey
 // "end-to-end encrypted" note at the top of a chat: the one place
 // honeySoftColor/textOnHoneyColor carry a message rather than a status. Icon
-// optional. Sized by its text up to maxWidth.
+// optional, a chevron when a tap on it opens something (whoever holds it
+// takes the tap). Sized by its text up to maxWidth.
 Rectangle
 {
   id: info_chip
@@ -36,6 +37,8 @@ Rectangle
   property string text
   property string iconName
   property real maxWidth: 300
+  /** A tap opens something: a chevron after the text. */
+  property bool navigates: false
 
   implicitWidth: chip_row.implicitWidth + 24
   implicitHeight: chip_row.implicitHeight + 14
@@ -59,11 +62,21 @@ Rectangle
 
     PlainLabel
     {
-      width: Math.min( implicitWidth, info_chip.maxWidth - 24 - ( info_chip.iconName.length > 0 ? 20 : 0 ) )
+      width: Math.min( implicitWidth, info_chip.maxWidth - 24 - ( info_chip.iconName.length > 0 ? 20 : 0 ) - ( info_chip.navigates ? 20 : 0 ) )
       text: info_chip.text
       wrapMode: Text.Wrap
       horizontalAlignment: Text.AlignHCenter
       font.pointSize: theme.fontSizeCaption
+      color: theme.textOnHoneyColor
+      anchors.verticalCenter: parent.verticalCenter
+    }
+
+    Icon
+    {
+      visible: info_chip.navigates
+      name: "chevron-right"
+      mirrorInRtl: true
+      size: 14
       color: theme.textOnHoneyColor
       anchors.verticalCenter: parent.verticalCenter
     }

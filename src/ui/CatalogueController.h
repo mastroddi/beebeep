@@ -25,9 +25,12 @@
 #ifndef MM_CATALOGUECONTROLLER_H
 #define MM_CATALOGUECONTROLLER_H
 
+#include <QByteArray>
 #include <QDateTime>
+#include <QHash>
 #include <QObject>
 #include <QPointer>
+#include <QSet>
 #include <QString>
 #include <QVariantList>
 #include <QVariantMap>
@@ -42,7 +45,9 @@ class CoreClient;
  *
  * The reader and the installer live on Core's thread: every call is posted
  * there and every answer comes back as a copy, so QML never touches them.
- * **Read when the screen opens** (open()), never in the background. An
+ * **Read when the screen opens** (open()), and by Core once a day where a
+ * Mini App here may have a newer version (SmartCatalogueCheck): updateCount()
+ * says how many do, for the badges. An
  * entry's `installedVersion` is 0 when it is not here. **`packs` is empty
  * until a content bundle can be installed**: the section is there, and says
  * so, from the first version.
@@ -52,12 +57,16 @@ class CatalogueController : public QObject
   Q_OBJECT
   Q_PROPERTY( QVariantList miniApps READ miniApps NOTIFY entriesChanged )
   Q_PROPERTY( QVariantList packs READ packs NOTIFY entriesChanged )
+  Q_PROPERTY( int updateCount READ updateCount NOTIFY entriesChanged )
+  Q_PROPERTY( bool offersMiniApps READ offersMiniApps CONSTANT )
   Q_PROPERTY( QDateTime lastRead READ lastRead NOTIFY entriesChanged )
   Q_PROPERTY( QString readState READ readState NOTIFY readStateChanged )
+  Q_PROPERTY( bool available READ available NOTIFY readStateChanged )
   Q_PROPERTY( bool fetchAllowed READ fetchAllowed NOTIFY readStateChanged )
   Q_PROPERTY( QString busyId READ busyId NOTIFY progressChanged )
   Q_PROPERTY( int percent READ percent NOTIFY progressChanged )
   Q_PROPERTY( bool installing READ installing NOTIFY progressChanged )
+  Q_PROPERTY( QVariantMap icons READ icons NOTIFY iconsChanged )
   Q_PROPERTY( QVariantMap results READ results NOTIFY resultsChanged )
 
 public:
@@ -66,18 +75,45 @@ public:
   /** @brief The reader and the installer, on Core's thread; borrowed. \p installer may be null: a build with no Mini Apps. */
   void setBackend( CatalogueReader* reader, CatalogueInstaller* installer );
 
+  /**
+   * @brief The Mini Apps offered, by name, the ones with an update first.
+   *
+   * **One updated keeps its place until the screen opens again**: a row that moves as its button is pressed puts another under the finger.
+   */
   [[nodiscard]] const QVariantList& miniApps() const noexcept { return m_miniApps; }
+  /** @brief How many Mini Apps installed here have a newer version in the catalogue. One not installed never counts. */
+  [[nodiscard]] int updateCount() const;
+  /** @brief CataloguePolicy::offersMiniApps(): whether this platform is offered the Mini Apps at all. */
+  [[nodiscard]] bool offersMiniApps() const noexcept;
   [[nodiscard]] const QVariantList& packs() const noexcept { return m_packs; }
   [[nodiscard]] QDateTime lastRead() const { return m_lastRead; }
   /** @brief "idle" (no read yet), "reading", "ok", "unreachable", "untrusted" or "off". */
   [[nodiscard]] const QString& readState() const noexcept { return m_readState; }
+  /** @brief Whether this BeeBEEP has a catalogue: every way in is shown only then. False until Core has answered. */
+  [[nodiscard]] bool available() const noexcept { return m_available; }
   [[nodiscard]] bool fetchAllowed() const noexcept { return m_fetchAllowed; }
   /** @brief The entry being downloaded or installed; empty when none. */
   [[nodiscard]] const QString& busyId() const noexcept { return m_busyId; }
   [[nodiscard]] int percent() const noexcept { return m_percent; }
   /** @brief True once the download is over and the installer has it. */
   [[nodiscard]] bool installing() const noexcept { return m_installing; }
-  /** @brief The last result of each entry, id to the words said on its card. */
+  /**
+   * @brief The entries' icons, id to the URL that shows it (CatalogueIconProvider); an entry with none, or whose has not come, is not there.
+   *
+   * **Deliberately beside the entries, not in them**: they come one by one
+   * after the list, and a list replaced each time would lose the place and
+   * the focus of whoever is reading it.
+   */
+  [[nodiscard]] const QVariantMap& icons() const noexcept { return m_icons; }
+  /** @brief The PNG of entry \p id's icon, already checked; empty when there is none. */
+  [[nodiscard]] QByteArray iconPng( const QString& id ) const { return m_iconPngs.value( id ); }
+
+  /**
+   * @brief The last result of each entry, its id to `text`, the words said on its card, and `installed`, true when this very install put it here.
+   *
+   * "Already have it" is not `installed`. A result that is goes when the screen
+   * opens again (open()): from then on the entry's own state says it.
+   */
   [[nodiscard]] const QVariantMap& results() const noexcept { return m_results; }
 
   /** @brief The screen opened: reads the catalogue. */
@@ -91,6 +127,12 @@ public:
 
   /** @brief **Testing only**: these entries, with no reader behind them, read at last_read (none by default). */
   void setEntriesForTesting( const QVariantList& mini_apps, const QDateTime& last_read = QDateTime() );
+  /** @brief **Testing only**: a catalogue there or not, as the administrator's source decides. */
+  void setAvailableForTesting( bool available );
+  /** @brief **Testing only**: entry \p id's last result, as an install's end sets it; an empty text clears it. */
+  void setResultForTesting( const QString& id, const QString& text, bool installed ) { setResult( id, text, installed ); }
+  /** @brief **Testing only**: the entries' icons, id to PNG, with no reader behind them. */
+  void setIconsForTesting( const QHash<QString, QByteArray>& icons ) { setIcons( icons ); }
   /** @brief **Testing only**: the state of the last read. */
   void setReadStateForTesting( const QString& state );
 
@@ -98,25 +140,36 @@ signals:
   void entriesChanged();
   void readStateChanged();
   void progressChanged();
+  void iconsChanged();
   void resultsChanged();
   /** @brief install() was called; for the tests. */
   void installRequested( const QString& id );
 
 private:
   void setReadState( const QString& state );
+  void refreshIcons();
+  void setIcons( const QHash<QString, QByteArray>& icons );
+  void setResult( const QString& id, const QString& text, bool installed );
   void setProgress( const QString& id, int percent, bool installing );
+
+  /** @brief Takes the entries read, ordered as miniApps() says. */
+  void takeEntries( const QVariantList& mini_apps );
 
   CoreClient& m_client;
   CatalogueReader* mp_reader{ nullptr };
   CatalogueInstaller* mp_installer{ nullptr };
   QVariantList m_miniApps;
+  QSet<QString> m_listedFirst;  /**< The entries seen with an update since the screen opened. */
   QVariantList m_packs;
   QDateTime m_lastRead;
   QString m_readState{ QStringLiteral( "idle" ) };
+  bool m_available{ false };
   bool m_fetchAllowed{ true };
   QString m_busyId;
   int m_percent{ 0 };
   bool m_installing{ false };
+  QHash<QString, QByteArray> m_iconPngs;
+  QVariantMap m_icons;
   QVariantMap m_results;
 };
 

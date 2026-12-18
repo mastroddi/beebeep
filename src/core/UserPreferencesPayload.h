@@ -91,6 +91,18 @@
  * what a sender converts a picture by. A count over the bound is read and
  * ignored, the list then unknown, never the payload refused (a newer
  * device may read many more).
+ *
+ * **subjectTokens** (version 2): UserPreferences::subjectTokens() in
+ * CircleSubjectToken's wire form -- a count byte, then 8 bytes a token;
+ * the first ten kept, the rest read and dropped, a token cut short a
+ * truncated payload. A version 1 payload reads as an empty list, which a
+ * receiver takes as "no circles".
+ *
+ * **deviceName** (version 3): the name of the device the sender is on now
+ * (DeviceName). **Empty unless the receiver may see the sender's profile
+ * details** (Core::localPreferencesBytes()): a device's name often holds
+ * its owner's. Read cleaned and cut; empty from an earlier version, and an
+ * empty one takes back the one received before.
  */
 class UserPreferencesPayload
 {
@@ -121,6 +133,9 @@ public:
   /** @brief Sets the sender's OS account and domain -- see the class comment for when they are not empty. */
   void setOsAccount( const QString& account_name, const QString& domain_name );
 
+  /** @brief Sets the sender's device's name -- see the class comment for when it is not empty. */
+  void setDeviceName( const QString& device_name );
+
   /** @brief Returns the carried preferences. */
   [[nodiscard]] inline const UserPreferences& preferences() const noexcept;
 
@@ -135,6 +150,9 @@ public:
 
   /** @brief Returns the sender's OS domain name, under the same condition as accountName(). */
   [[nodiscard]] inline const QString& domainName() const noexcept;
+
+  /** @brief Returns the name of the device the sender is on, cleaned; empty when it told none. */
+  [[nodiscard]] inline const QString& deviceName() const noexcept;
 
   /**
    * @brief Serializes this payload into a binary network format.
@@ -156,6 +174,7 @@ private:
   QString m_operatingSystem;
   QString m_accountName;
   QString m_domainName;
+  QString m_deviceName;
 };
 
 // Inline Functions
@@ -164,6 +183,7 @@ inline const QString& UserPreferencesPayload::appVersion() const noexcept { retu
 inline const QString& UserPreferencesPayload::operatingSystem() const noexcept { return m_operatingSystem; }
 inline const QString& UserPreferencesPayload::accountName() const noexcept { return m_accountName; }
 inline const QString& UserPreferencesPayload::domainName() const noexcept { return m_domainName; }
+inline const QString& UserPreferencesPayload::deviceName() const noexcept { return m_deviceName; }
 
 Q_DECLARE_METATYPE( UserPreferencesPayload )
 

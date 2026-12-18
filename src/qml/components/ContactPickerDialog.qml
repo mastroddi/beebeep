@@ -24,10 +24,11 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "ListKeyboard.js" as ListKeyboard
 
-// One of the Contacts of the list, chosen among those other than one
-// person: which contact a new identity is, or which chat a chat's messages
-// join (UserListModel::otherContacts(), the most recently seen first). The
+// One of the people of the list, chosen among those other than one
+// person: who a new identity is, or which chat a chat's messages
+// join (UserListModel::otherPeople(), the most recently seen first). The
 // caller gives the heading. A ConfirmDialog with no verb of its own: a row
 // chosen closes it and says which, Cancel closes it.
 ConfirmDialog
@@ -42,7 +43,7 @@ ConfirmDialog
   /** A contact was chosen: its id and name. */
   signal contactChosen( var userId, string displayName )
 
-  onAboutToShow: contact_picker.candidates = userListModel.otherContacts( contact_picker.forUserId )
+  onAboutToShow: contact_picker.candidates = userListModel.otherPeople( contact_picker.forUserId )
 
   ListView
   {
@@ -54,6 +55,8 @@ ConfirmDialog
     model: contact_picker.candidates
     activeFocusOnTab: true
     keyNavigationEnabled: true
+    // The row the arrows reach shows the keyboard's focus; the list moves by itself.
+    Keys.onPressed: ( event ) => ListKeyboard.showRowReached( candidate_list, event )
 
     delegate: ItemDelegate
     {

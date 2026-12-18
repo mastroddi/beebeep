@@ -88,6 +88,24 @@ QString codeWord( CommandReplyCode code )
     return QStringLiteral( "secureDeleteLocked" );
   case CommandReplyCode::AutoAcceptKeyChangesLocked:
     return QStringLiteral( "autoAcceptKeyChangesLocked" );
+  case CommandReplyCode::VoiceMessagesLocked:
+    return QStringLiteral( "voiceMessagesLocked" );
+  case CommandReplyCode::KeepMessagesLocked:
+    return QStringLiteral( "keepMessagesLocked" );
+  case CommandReplyCode::DefaultChatReceiveOnly:
+    return QStringLiteral( "defaultChatReceiveOnly" );
+  case CommandReplyCode::DisplayNameLocked:
+    return QStringLiteral( "displayNameLocked" );
+  case CommandReplyCode::OfficeLocked:
+    return QStringLiteral( "officeLocked" );
+  case CommandReplyCode::DefaultChat:
+    return QStringLiteral( "defaultChat" );
+  case CommandReplyCode::AlreadyHidden:
+    return QStringLiteral( "alreadyHidden" );
+  case CommandReplyCode::UserOnline:
+    return QStringLiteral( "userOnline" );
+  case CommandReplyCode::Blocked:
+    return GroupRefusalWords::refusalWord( GroupRefusal::Blocked );
   case CommandReplyCode::NumCommandReplyCodes:
     break;
   }
@@ -105,8 +123,9 @@ QStringList allCodeWords()
     if( static_cast<GroupRefusal>( value ) == GroupRefusal::LegacyPeer )
       continue; // no 5.x peer in a build without the bridge: no reply carries it
 #endif
-    if( static_cast<GroupRefusal>( value ) == GroupRefusal::UserNotFound || static_cast<GroupRefusal>( value ) == GroupRefusal::LocalUser )
-      continue; // the word CommandReplyCode's own UserNotFound or LocalUser already listed: one word, one meaning, listed once
+    if( static_cast<GroupRefusal>( value ) == GroupRefusal::UserNotFound || static_cast<GroupRefusal>( value ) == GroupRefusal::LocalUser
+        || static_cast<GroupRefusal>( value ) == GroupRefusal::Blocked )
+      continue; // the word CommandReplyCode's own UserNotFound, LocalUser or Blocked already listed: one word, one meaning, listed once
     words.append( GroupRefusalWords::refusalWord( static_cast<GroupRefusal>( value ) ) );
   }
   for( int value = static_cast<int>( CircleRefusal::None ) + 1; value < static_cast<int>( CircleRefusal::NumCircleRefusals ); ++value )

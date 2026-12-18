@@ -34,6 +34,8 @@
 #include <QNetworkDatagram>
 #include <QNetworkInterface>
 
+#include <algorithm>
+
 #ifdef Q_OS_UNIX
   #include <arpa/inet.h>
   #include <netinet/in.h>
@@ -82,6 +84,9 @@ bool NetworkBroadcaster::startBroadcasting( quint16 announce_port, quint16 broad
 
 void NetworkBroadcaster::stopBroadcasting()
 {
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  listenToGroup( m_listenedGroup, {} );
+#endif
   m_socket.close();
 }
 
@@ -234,3 +239,46 @@ void NetworkBroadcaster::onReadyRead()
   if( m_socket.hasPendingDatagrams() )
     QMetaObject::invokeMethod( this, &NetworkBroadcaster::onReadyRead, Qt::QueuedConnection );
 }
+
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+QList<int> NetworkBroadcaster::listenToGroup( const QHostAddress& group, const QList<int>& interface_indexes )
+{
+  QList<int> failed;
+  const QSet<int> wanted( interface_indexes.cbegin(), interface_indexes.cend() );
+  const QSet<int> joined = m_groupInterfaces;
+  for( const int index : joined )
+  {
+    if( wanted.contains( index ) && group == m_listenedGroup )
+      continue;
+    if( isActive() )
+      m_socket.leaveMulticastGroup( m_listenedGroup, QNetworkInterface::interfaceFromIndex( index ) );
+    m_groupInterfaces.remove( index );
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "left multicast group" << qPrintable( m_listenedGroup.toString() ) << "on interface" << index;
+  }
+  m_listenedGroup = group;
+  if( !isActive() || group.isNull() )
+    return failed;
+  for( const int index : wanted )
+  {
+    if( m_groupInterfaces.contains( index ) )
+      continue;
+    const QNetworkInterface network_interface = QNetworkInterface::interfaceFromIndex( index );
+    if( !network_interface.isValid() || !m_socket.joinMulticastGroup( group, network_interface ) )
+    {
+      failed.append( index );
+      continue;
+    }
+    m_groupInterfaces.insert( index );
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "listens to multicast group" << qPrintable( group.toString() ) << "on"
+                         << qPrintable( network_interface.name() ) << "-- nothing written to it";
+  }
+  return failed;
+}
+
+QList<int> NetworkBroadcaster::groupInterfaces() const
+{
+  QList<int> indexes( m_groupInterfaces.cbegin(), m_groupInterfaces.cend() );
+  std::ranges::sort( indexes );
+  return indexes;
+}
+#endif

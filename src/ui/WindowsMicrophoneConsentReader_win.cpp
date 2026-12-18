@@ -25,7 +25,7 @@
 
 #include "WindowsMicrophoneConsentReader.h"
 
-#include <QSettings>
+#include "WindowsRegistryKey.h"
 
 namespace
 {
@@ -35,8 +35,7 @@ namespace
   /** @brief A value of a registry key, empty when the key or the value is absent. */
   [[nodiscard]] QVariant valueOf( const QString& key, const QString& name )
   {
-    const QSettings registry( key, QSettings::Registry64Format );
-    return registry.value( name );
+    return WindowsRegistryKey::valueOf( key, name, QSettings::Registry64Format );
   }
 }
 

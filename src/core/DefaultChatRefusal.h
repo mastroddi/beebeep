@@ -41,7 +41,8 @@ enum class DefaultChatRefusal
   TooLong,        /**< Over the room's limit in UTF-8 bytes (TextRules::isDefaultChatTextWithinLimit()). */
   TooFast,        /**< Over the sender's pace (SmartDefaultChatPace). */
   NobodyOnline,   /**< Nobody in the room to receive it right now (Core::defaultChatReach() is 0). */
-  TextOnly        /**< Not a text the room takes: code, which reads as a block and may go as a file -- the room is one short line at a time. */
+  TextOnly,       /**< Not a text the room takes: code, which reads as a block and may go as a file -- the room is one short line at a time. */
+  ReceiveOnly     /**< The administrator's rc lets this installation only receive in the room (Core::mayBeepSend()). */
 };
 
 #endif // MM_DEFAULTCHATREFUSAL_H

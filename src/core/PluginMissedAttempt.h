@@ -71,6 +71,7 @@ struct PluginMissedAttempt
     Cancelled = 3,   /**< Written by the invitee's host: the inviter hung up while it rang. */
     ArrivedLate = 4, /**< Written by the invitee's host: the invitation came already over by this side's clock, so it never rang here. */
     NoMicrophone = 5, /**< Written by the invitee's host: the mode needs a microphone and none was there, so it never rang here. */
+    NotAContact = 6, /**< Written by the invitee's host: the inviter is not one of its contacts, so it never rang or showed here -- the line offers to add them. */
     NumReasons
   };
 

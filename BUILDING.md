@@ -268,8 +268,14 @@ an Intel Mac alone.
 own:
 
 ```bash
-scripts/deploy_macos.sh --qt <Qt>/6.12.1/macos --openssl-dir /path/to/openssl-apple/openssl-3.5.8
+python3 -m venv /path/to/dmgbuild-venv
+/path/to/dmgbuild-venv/bin/pip install --require-hashes -r scripts/dmg_requirements.txt
+scripts/deploy_macos.sh --qt <Qt>/6.12.1/macos --openssl-dir /path/to/openssl-apple/openssl-3.5.8 \
+                        --dmgbuild /path/to/dmgbuild-venv/bin/dmgbuild
 ```
+
+The first two lines are needed once: they install dmgbuild, which writes the
+disk image's window, in the version the script asks for.
 
 They go into `build/deploy-macos-packages`: a disk image with
 `BeeBEEP.app` and the relay's zip, **universal** by default (one image

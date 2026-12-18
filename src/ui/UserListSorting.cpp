@@ -29,16 +29,21 @@
 
 namespace
 {
-constexpr auto c_sortByNameKey = "Users/SortByName";
+constexpr auto c_sortKey = "Users/Sort";
+constexpr auto c_byName = "byName";
+constexpr auto c_byReach = "byReach";
+constexpr auto c_groupsFirstKey = "Users/GroupsFirst";
 }
 
-UserListSorting::UserListSorting( QSettings& settings, PrefixFilterProxyModel& proxy, QObject* parent )
+UserListSorting::UserListSorting( QSettings& settings, PrefixFilterProxyModel& proxy, const std::optional<QString>& rc_start, QObject* parent )
  : QObject( parent ),
    m_settings( settings ),
    m_proxy( proxy )
 {
   setObjectName( QStringLiteral( "UserListSorting" ) );
-  m_byName = m_settings.value( QLatin1String( c_sortByNameKey ), false ).toBool();
+  const QString word = rc_start.value_or( m_settings.value( QLatin1String( c_sortKey ) ).toString() );
+  m_byName = word == QLatin1String( c_byName ); // another word, or none: by reach, the default
+  m_groupsFirst = m_settings.value( QLatin1String( c_groupsFirstKey ), true ).toBool();
   apply();
 }
 
@@ -53,21 +58,37 @@ void UserListSorting::setByName( bool by_name )
     return;
 
   m_byName = by_name;
-  m_settings.setValue( QLatin1String( c_sortByNameKey ), by_name );
+  m_settings.setValue( QLatin1String( c_sortKey ), QLatin1String( by_name ? c_byName : c_byReach ) );
   apply();
   emit byNameChanged();
 }
 
+bool UserListSorting::isGroupsFirst() const noexcept
+{
+  return m_groupsFirst;
+}
+
+void UserListSorting::setGroupsFirst( bool groups_first )
+{
+  if( m_groupsFirst == groups_first )
+    return;
+
+  m_groupsFirst = groups_first;
+  m_settings.setValue( QLatin1String( c_groupsFirstKey ), groups_first );
+  apply();
+  emit groupsFirstChanged();
+}
+
 QStringList UserListSorting::byReachRoleNames()
 {
-  // UserListModel's own role names.
-  return { QStringLiteral( "isOnline" ), QStringLiteral( "isReachedThroughRelay" ), QStringLiteral( "isFavorite" ), QStringLiteral( "displayName" ) };
+  // UserListModel's own role names. Who has no name of their own ("Bee-123456") after everyone named, whatever the reach.
+  return { QStringLiteral( "hasOwnName" ), QStringLiteral( "isOnline" ), QStringLiteral( "isReachedThroughRelay" ), QStringLiteral( "isFavorite" ), QStringLiteral( "isContact" ), QStringLiteral( "displayName" ) };
 }
 
 void UserListSorting::apply()
 {
-  if( m_byName )
-    m_proxy.setSortRoleNames( { QStringLiteral( "displayName" ) } );
-  else
-    m_proxy.setSortRoleNames( byReachRoleNames() );
+  QStringList roles = m_byName ? QStringList{ QStringLiteral( "hasOwnName" ), QStringLiteral( "displayName" ) } : byReachRoleNames();
+  if( m_groupsFirst )
+    roles.prepend( QStringLiteral( "isGroup" ) ); // UserListModel's and UserGroupRowsModel's role: true first
+  m_proxy.setSortRoleNames( roles );
 }

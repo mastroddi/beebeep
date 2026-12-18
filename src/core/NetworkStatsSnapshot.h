@@ -125,6 +125,7 @@ struct NetworkStatsSnapshot
   quint64 pluginInvitesSent{ 0 };                   /**< Plugins: invitations to a plugin session sent, one per invitee. */
   quint64 pluginInvitesReceived{ 0 };               /**< Plugins: invitations received and taken (shown, or answered busy/unavailable by this side). */
   quint64 pluginInvitesDropped{ 0 };                /**< Plugins: invitations dropped silently, over maxPendingInvitesFromContact. */
+  quint64 pluginNonContactAttemptsQuiet{ 0 };       /**< Plugins: a non-contact's lines written already read, within nonContactAttemptLineSecs of one notified. */
   quint64 pluginInvitesSuppressed{ 0 };             /**< Plugins: invitations answered unavailable with nothing shown, the rc policy disabling their category or every plugin. */
   quint64 pluginBridgeLaunches{ 0 }; /**< Plugins: an external plugin's app launched for a session. */
   quint64 pluginBridgeLaunchesFailed{ 0 }; /**< Plugins: an external plugin's app that could not be launched, or the bridge could not listen for it. */
@@ -151,7 +152,7 @@ struct NetworkStatsSnapshot
   quint64 signingKeysRejected{ 0 };                 /**< Signing keys dropped for a binding that did not verify. */
   quint64 identityCardsIntroduced{ 0 };             /**< Cards whose keys were pinned as introduced. */
   quint64 identityCardsDiscarded{ 0 };              /**< Cards carrying a key other than a pinned one. */
-  quint64 identityCardsRejected{ 0 };               /**< Cards malformed or failing their own signature. */
+  quint64 identityCardsRejected{ 0 };               /**< Cards malformed, failing their own signature, or asked for as a group member's and not with the keys its admin signed. */
   quint64 pinsKeptAgainstGossip{ 0 };               /**< Gossip reports (an entry, a third peer's card) of another key than a pin, discarded. */
   quint64 linksRefusedOverTotal{ 0 }; /**< Links refused: past maxIdentifiedLinks, neither a Contact's nor a Verified pin's. */
   quint64 linksRefusedOverOtherKeyCeiling{ 0 }; /**< Links refused: one more not proving its user's pinned key, past maxOtherKeyLinksPerUser. */
@@ -169,7 +170,7 @@ struct NetworkStatsSnapshot
   quint64 gossipHintsEvicted{ 0 }; /**< Someone known only by gossip forgotten because the table of them was full. */
   quint64 peerListAnswersCut{ 0 }; /**< Our peer list answered with its first GossipPayload::c_maxEntries, not as a full list. */
   quint64 sendQueueOverflows{ 0 }; /**< Links closed because what waited for them passed linkQueueMaxBytes: peers that do not read. */
-  quint64 cardRowsRefused{ 0 }; /**< A verified identity card, or a sealed envelope opening with a gossiped key, that made no row: its neighbour had already made as many as it may. */
+  quint64 cardRowsRefused{ 0 }; /**< A verified identity card, or a sealed envelope opening with a gossiped key, that made no row: its neighbour had already made as many as it may, or its person is out of sight of our circles. */
   quint64 unmetCardRowsSwept{ 0 }; /**< A row made from a card, never met and named by nothing, erased after its active days. */
   quint64 identityCardsUnasked{ 0 };                /**< Cards in an answer we did not ask that peer for, dropped. */
   quint64 identityRequestsThroughRelay{ 0 };        /**< UserIdentityRequests sent through a relay for a newer profile version an envelope carried. */
@@ -196,7 +197,6 @@ struct NetworkStatsSnapshot
   quint64 unicastAnnouncesSentToOwnSubnet{ 0 };      /**< First contact: unicast Announces over our own subnet. */
   quint64 unicastAnnouncesAnswered{ 0 };   /**< First contact: accepted Announces from an address a run announced to in that round, once per address and round. */
   quint64 unreachedAnswersSent{ 0 };       /**< Renewals of a pair our dials never reached, answered by unicast (SmartUnreachedAnswer). */
-  quint64 announcesWithheldNotPrivate{ 0 }; /**< `[Network] AnnounceOnlyOnPrivateNetworks`: Announces and Byes not written, one per interface or unicast destination not Private (DiscoverySilence). */
   quint64 knownAddressDialsSkipped{ 0 };   /**< First contact: saved addresses not dialed at a start, their peer linked during the wait. */
   quint64 notListedDatagramsDropped{ 0 };  /**< `[HostsFile] AcceptOnlyFromListed`: discovery datagrams from an address off the administrator's list, dropped unread. */
   quint64 discoveryDialsOffLinkDropped{ 0 }; /**< Discovery dials not followed: outside every network we joined, answering no unicast Announce of ours. */
@@ -214,7 +214,6 @@ struct NetworkStatsSnapshot
   quint64 circlesHoldOverflows{ 0 };       /**< Of those, the peers closed for the hold's room: its count, its bytes, or the largest at the total. */
   quint64 linksClosedByPeerOutOfSight{ 0 }; /**< Links that ended on the peer's Bye saying we are out of its sight. */
   quint64 groupCopiesWithdrawnOutOfSight{ 0 }; /**< Undelivered copies of our group messages withdrawn, their member found out of sight. */
-  quint64 relayEnvelopesRefusedOutOfSight{ 0 }; /**< Relay envelopes this hop refused to forward, origin and recipient out of each other's sight. */
   quint64 legacyPeersRefusedOutOfSight{ 0 };    /**< BeeBEEP 5 peers our circles do not accept: refused at their HELLO, or closed when our circles changed. */
   quint64 legacyHandshakesEndedOutOfSight{ 0 }; /**< Dials to a BeeBEEP 5 peer it aborted right after our HELLO, sharing none of our circles by what it last declared. */
   quint64 leasesExpired{ 0 };             /**< Uuids that lost their last claim in the lease table. */
@@ -231,6 +230,7 @@ struct NetworkStatsSnapshot
   qint64 prefixesFiltered{ 0 };                     /**< Gauge: prefixes it holds as Filtered (timeouts and no success): proactive dials there are on demand only. */
 
   qint64 announcePeriodMsecs{ 0 }; /**< Gauge: the announcement period P last chosen. */
+  qint64 outOfSightRedialsKept{ 0 }; /**< Gauge: peers kept to be dialed when our circles bring them into sight. */
   qint64 announceHeardPeers{ 0 };  /**< Gauge: N_local it was chosen from. */
 
   qint64 keepaliveNativeConnections{ 0 }; /**< Gauge: handshaked native connections the keepalive schedule was last computed from. */

@@ -81,6 +81,10 @@ CoreStateChats CoreStateChats::fromCore( const Core& core )
   chats.m_unreadMentionCountsAtLoad = core.unreadMentionCountsAtLoad();
   chats.m_chatIdsWithMessages = core.chatIdsWithMessages();
   chats.m_mutedChatIds = core.mutedChatIdSet();
+  chats.m_keepMessagesRule = core.keepMessagesRule();
+  chats.m_chatKeepMessagesRules = core.chatKeepMessagesRules();
+  chats.m_keepMessagesLocked = core.isKeepMessagesLocked();
+  chats.m_keepMessagesHoldBegan = core.keepMessagesHoldBegan();
   chats.m_archivedChatIds = core.archivedChatIdSet();
   chats.m_chatDrafts = core.chatDrafts();
   chats.m_pinnedMessageUuids = core.pinnedMessageUuids();
@@ -170,6 +174,10 @@ QStringList CoreStateChats::differences( const CoreStateChats& whole ) const
   note( m_unreadMentionCountsAtLoad != whole.m_unreadMentionCountsAtLoad, "unreadMentionCountsAtLoad" );
   note( m_chatIdsWithMessages != whole.m_chatIdsWithMessages, "chatIdsWithMessages" );
   note( m_mutedChatIds != whole.m_mutedChatIds, "mutedChatIds" );
+  note( m_keepMessagesRule != whole.m_keepMessagesRule, "keepMessagesRule" );
+  note( m_chatKeepMessagesRules != whole.m_chatKeepMessagesRules, "chatKeepMessagesRules" );
+  note( m_keepMessagesLocked != whole.m_keepMessagesLocked, "keepMessagesLocked" );
+  note( m_keepMessagesHoldBegan != whole.m_keepMessagesHoldBegan, "keepMessagesHoldBegan" );
   note( m_archivedChatIds != whole.m_archivedChatIds, "archivedChatIds" );
   note( m_chatDrafts != whole.m_chatDrafts, "chatDrafts" );
   note( m_pinnedMessageUuids != whole.m_pinnedMessageUuids, "pinnedMessageUuids" );

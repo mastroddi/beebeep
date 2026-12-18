@@ -37,8 +37,8 @@
 namespace
 {
 
-/** The logo drawn into the cache: the flat one, legible at a notification's size. */
-constexpr auto c_logoResource = ":/icons/beebeep-flat.svg";
+/** The logo drawn into the cache: the rich bee, its antennae outlined for a dark notification. */
+constexpr auto c_logoResource = ":/icons/beebeep-dark.svg";
 /** Its side in pixels: daemons draw 48 to 64, HiDPI twice that. */
 constexpr int c_iconSize = 128;
 constexpr auto c_filePrefix = "notification-icon-";

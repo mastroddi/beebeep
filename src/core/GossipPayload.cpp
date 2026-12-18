@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "GossipPayload.h"
+#include "CircleSubjectToken.h"
 #include "X25519Utils.h"
 #include "WireFlags.h"
 #include "WireString.h"
@@ -38,7 +39,7 @@ namespace
 {
 
 /** Network format revision. Bumped whenever a field is appended at the end, never for a changed meaning. */
-constexpr quint8 c_formatVersion = 1;
+constexpr quint8 c_formatVersion = 2; // 2: the subjects' token lists, after the entries
 
 /** The oldest format this reader accepts: every later version only appends fields, and a newer payload is never refused on its version byte alone. */
 constexpr quint8 c_oldestReadableVersion = 1;
@@ -76,9 +77,14 @@ QByteArray GossipPayload::toByteArray() const
   {
     stream << entry.userUuid;
     WireString::writeAddress( stream, entry.address.hostAddress() );
-    const quint8 flags = ( entry.withdrawn ? 0x01 : 0x00 ) | ( entry.withdrawn && entry.outOfSight ? 0x02 : 0x00 );
+    const quint8 flags = entry.withdrawn ? 0x01 : 0x00;
     stream << entry.address.hostPort() << entry.e2ePublicKey << flags;
   }
+  // **After every entry, never inside one**: an entry's shape is fixed, so a
+  // field within it would misread every entry after it in an older reader;
+  // a tail is skipped whole.
+  for( const GossipEntry& entry : m_entries )
+    CircleSubjectToken::writeTo( stream, entry.subjectTokens );
 
   return bytes;
 }
@@ -124,8 +130,7 @@ GossipPayload GossipPayload::fromByteArray( const QByteArray& bytes, bool* ok )
     host_address = WireString::readAddress( stream );
     quint8 flags = 0;
     stream >> host_port >> entry.e2ePublicKey >> flags;
-    entry.withdrawn = ( flags & 0x01 ) != 0;
-    entry.outOfSight = entry.withdrawn && ( flags & 0x02 ) != 0; // the other bits a later build's
+    entry.withdrawn = ( flags & 0x01 ) != 0; // the other bits a later build's
 
     if( stream.status() != QDataStream::Ok )
       return GossipPayload();
@@ -135,6 +140,19 @@ GossipPayload GossipPayload::fromByteArray( const QByteArray& bytes, bool* ok )
       entry.e2ePublicKey.clear(); // no key at all rather than one that cannot be one: the entry's route still stands
     if( i < c_maxEntries )
       entries.append( entry );
+  }
+
+  // One list per entry read, in their order; a tail cut short is a truncated payload, bytes past it a later build's.
+  if( version >= 2 )
+  {
+    for( qint32 i = 0; i < entry_count; ++i )
+    {
+      const QList<QByteArray> tokens = CircleSubjectToken::readFrom( stream );
+      if( stream.status() != QDataStream::Ok )
+        return GossipPayload();
+      if( i < entries.size() )
+        entries[ i ].subjectTokens = tokens;
+    }
   }
 
   if( ok != nullptr )

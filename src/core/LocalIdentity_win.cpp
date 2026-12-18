@@ -35,8 +35,34 @@
 
 #include <iterator>
 
+namespace
+{
+
+/** @brief The signed-in user's name in one of Windows' formats; empty off a domain, with its controller out of reach, or where the domain has none. */
+QString nameAs( EXTENDED_NAME_FORMAT format )
+{
+  wchar_t name[ 512 ];
+  ULONG size = static_cast<ULONG>( std::size( name ) );
+  if( !GetUserNameExW( format, name, &size ) )
+    return QString();
+  return QString::fromWCharArray( name ).trimmed();
+}
+
+}
+
 namespace LocalIdentity
 {
+
+DirectoryNames directoryNames()
+{
+  DirectoryNames names;
+  names.displayName = nameAs( NameDisplay );
+  if( !names.displayName.isEmpty() )
+    return names; // the other two only stand in for it, and each question may wait
+  names.givenName = nameAs( NameGivenName );
+  names.surname = nameAs( NameSurname );
+  return names;
+}
 
 OsAccountInfo detectOsAccount()
 {

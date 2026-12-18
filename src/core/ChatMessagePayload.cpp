@@ -351,6 +351,18 @@ QByteArray ChatMessagePayload::toByteArray() const
   return bytes;
 }
 
+QUuid ChatMessagePayload::messageUuidOf( const QByteArray& bytes )
+{
+  QDataStream stream( bytes );
+  prepare( stream );
+
+  quint8 version = 0;
+  quint32 flags = 0;
+  QUuid message_uuid;
+  stream >> version >> flags >> message_uuid; // fromByteArray()'s first fields, in its order
+  return stream.status() == QDataStream::Ok && version >= c_oldestReadableVersion ? message_uuid : QUuid();
+}
+
 ChatMessagePayload ChatMessagePayload::fromByteArray( const QByteArray& bytes, bool* ok )
 {
   if( ok != nullptr )

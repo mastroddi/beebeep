@@ -57,7 +57,7 @@ namespace TextRules
 {
 
 /** @brief A display name or group name, in visible characters. */
-constexpr int c_maxNameLength = 40;
+constexpr int c_maxNameLength = 50;
 /** @brief A name's hard cap in UTF-8 bytes, against a few visible characters made of endless combining marks. */
 constexpr int c_maxNameUtf8Bytes = 256;
 constexpr int c_maxFirstNameLength = 50;
@@ -120,6 +120,14 @@ enum class NameProblem
 /** @brief cleanSingleLine() at c_maxNameLength, also cut to c_maxNameUtf8Bytes -- what a display name or group name from a peer gets. */
 [[nodiscard]] QString cleanName( const QString& text );
 
+/**
+ * @brief cleanName(), a name over the limits cut at its last whole word: what a domain, an account or a 5.x profile gives, proposed or taken as the local user's own.
+ *
+ * "Maria Antonietta della..." and not half a surname. A single word longer
+ * than the limit is cut inside, as cleanName() does.
+ */
+[[nodiscard]] QString cleanNameToWholeWords( const QString& text );
+
 /** @brief profile with every text field cleaned to its own limit (the display name through cleanName(), info multi-line); birth date, color and lastModified untouched. */
 [[nodiscard]] UserProfile cleanProfile( const UserProfile& profile );
 
@@ -157,6 +165,14 @@ enum class NameProblem
 
 /** @brief uuid's fallbackName() when name is empty, name itself otherwise -- what every place that must show *something* calls. */
 [[nodiscard]] QString nameOrFallback( const QString& name, const QUuid& uuid );
+
+/**
+ * @brief Whether name is a name of its own for uuid's user: neither empty nor uuid's fallbackName().
+ *
+ * Every list of people that sorts by name puts the ones without one last, so
+ * a column of "Bee-123456" never pushes the named people down.
+ */
+[[nodiscard]] bool isOwnName( const QString& name, const QUuid& uuid );
 
 /**
  * @brief The stand-in name of a group whose name is empty, or empty once cleaned -- "Hive-" plus six decimal digits folded from uuid.

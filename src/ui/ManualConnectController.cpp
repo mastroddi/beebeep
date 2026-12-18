@@ -115,15 +115,6 @@ bool ManualConnectController::isValid( const QString& host, int port ) const
   return parsed && ( endpoint.port != 0 || ( port > 0 && port <= 65535 ) );
 }
 
-QVariantMap ManualConnectController::splitPort( const QString& text ) const
-{
-  bool parsed = false;
-  const HostEndpoint endpoint = HostEndpoint::fromString( text, &parsed );
-  if( !parsed || endpoint.port == 0 )
-    return QVariantMap();
-  return QVariantMap{ { QStringLiteral( "host" ), endpoint.host }, { QStringLiteral( "port" ), static_cast<int>( endpoint.port ) } };
-}
-
 QString ManualConnectController::connectTo( const QString& host, int port )
 {
   if( !isValid( host, port ) )
@@ -134,24 +125,31 @@ QString ManualConnectController::connectTo( const QString& host, int port )
     endpoint.port = static_cast<quint16>( port );
 
   const quint64 dial = ++m_dial;
-  m_client.connectToHost( endpoint, this, [ this, endpoint, dial ]( bool started )
+  // The default port is left unwritten, as the list keeps it.
+  HostEndpoint written = endpoint;
+  if( written.port == NetworkDefaults::c_listenerPort && HostEndpoint::fromString( host ).port == 0 )
+    written.port = 0;
+  m_client.addAddress( AddressFieldReader::Kind::User, written.toString(), this, [ this, endpoint, dial ]( const QString& refusal )
   {
     if( dial != m_dial )
       return; // reset, or another dial asked for since
-    if( !started )
-    {
-      emit dialRefused( QStringLiteral( "networkNotStarted" ) );
-      return;
-    }
-    m_host = endpoint.host;
-    m_target = NetworkAddress();
-    m_dialTarget = ManualDialTarget();
-    if( endpoint.isLiteralAddress() )
-      followTarget( NetworkAddress( QHostAddress( endpoint.host ), endpoint.port ) );
+    if( refusal.isEmpty() )
+      follow( endpoint );
     else
-      setState( State::LookingUp );
+      emit dialRefused( refusal );
   } );
   return QString();
+}
+
+void ManualConnectController::follow( const HostEndpoint& endpoint )
+{
+  m_host = endpoint.host;
+  m_target = NetworkAddress();
+  m_dialTarget = ManualDialTarget();
+  if( endpoint.isLiteralAddress() )
+    followTarget( NetworkAddress( QHostAddress( endpoint.host ), endpoint.port ) );
+  else
+    setState( State::LookingUp );
 }
 
 void ManualConnectController::reset()
@@ -207,7 +205,7 @@ void ManualConnectController::refreshDialTarget()
   if( !m_target.isHostAddressValid() )
     return;
   const NetworkAddress target = m_target;
-  m_client.askManualDialTarget( target.hostAddress(), this, [ this, target ]( ManualDialTarget answer )
+  m_client.askManualDialTarget( target, this, [ this, target ]( ManualDialTarget answer )
   {
     if( m_target != target || answer == m_dialTarget )
       return; // another address followed since, or nothing new

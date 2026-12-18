@@ -158,6 +158,9 @@ public:
    */
   void feedIncomingChunk( const QByteArray& chunk );
 
+  /** @brief Whether chunk carries a sequence number other than a connection's first: on a link with no connection, what one that ended had on the air. */
+  [[nodiscard]] static bool isLateChunk( const QByteArray& chunk ) noexcept;
+
   /**
    * @brief Optionally compresses and encrypts an already-serialized payload, then sends it to the peer.
    * @param payload Already-serialized bytes to send; only valid once the handshake has completed.
@@ -219,6 +222,8 @@ public:
 
   /** @brief The peer's static X25519 public key, from its Hello, once the handshake completed -- see ConnectionSocket::peerStaticKey(). */
   [[nodiscard]] inline const QByteArray& peerStaticKey() const noexcept;
+  /** @brief Whether the handshake completed was the peer's own XX, answered by this side: somebody who did not know whom it dialed. */
+  [[nodiscard]] inline bool hasAnsweredXx() const noexcept;
 
   /** @brief The run id the peer's Hello carried, empty from a build before it -- see ConnectionSocket::peerRunId(). */
   [[nodiscard]] inline const QByteArray& peerRunId() const noexcept;
@@ -343,6 +348,7 @@ private:
   HelloIntent m_peerIntent;          /**< What the peer's handshake payload asked. */
   LinkFrameSeal m_frameSeal; /**< Every frame after the handshake, sealed and opened (both direction keys and counters live there). */
   QByteArray m_peerStaticKey; /**< See peerStaticKey(). */
+  bool m_hasAnsweredXx{ false }; /**< See hasAnsweredXx(). */
   QByteArray m_peerRunId;     /**< See peerRunId(). */
   QByteArray m_incomingBuffer;
   quint64 m_chunksWritten{ 0 };
@@ -385,6 +391,7 @@ inline bool BluetoothConnectionSocket::isServerSocket() const noexcept { return 
 inline void BluetoothConnectionSocket::setYieldsOnCrossing( bool yields ) noexcept { m_yieldsOnCrossing = yields; }
 inline HelloSeal::Role BluetoothConnectionSocket::localSealRole() const noexcept { return m_isDialer ? HelloSeal::Role::Dialer : HelloSeal::Role::Acceptor; }
 inline const QByteArray& BluetoothConnectionSocket::peerStaticKey() const noexcept { return m_peerStaticKey; }
+inline bool BluetoothConnectionSocket::hasAnsweredXx() const noexcept { return m_hasAnsweredXx; }
 inline const QByteArray& BluetoothConnectionSocket::peerRunId() const noexcept { return m_peerRunId; }
 inline const QByteArray& BluetoothConnectionSocket::linkConfirmationKey() const noexcept { return m_linkConfirmationKey; }
 inline QDateTime BluetoothConnectionSocket::latestActivityDateTime() const noexcept { return m_keepaliveClock.latestActivityDateTime(); }

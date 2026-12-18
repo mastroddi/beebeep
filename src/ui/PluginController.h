@@ -45,6 +45,7 @@
 
 class CoreClient;
 class CoreStatePlugins;
+class CoreStateUsers;
 class MiniAppInstaller;
 class MiniAppViewController;
 class PluginGuiPartLink;
@@ -79,6 +80,10 @@ class PluginController : public QObject
   Q_PROPERTY( QVariantList loadNoticeItems READ loadNoticeItems NOTIFY loadNoticesChanged )
   Q_PROPERTY( bool canInstallBundles READ canInstallBundles CONSTANT )
   Q_PROPERTY( bool miniAppsAllowed READ miniAppsAllowed NOTIFY pluginsChanged )
+  Q_PROPERTY( bool hasGamesSwitch READ hasGamesSwitch NOTIFY pluginsChanged )
+  Q_PROPERTY( bool gamesSwitchLocked READ gamesSwitchLocked NOTIFY pluginsChanged )
+  Q_PROPERTY( bool gamesOn READ gamesOn NOTIFY pluginsChanged )
+  Q_PROPERTY( int gamesUnderWay READ gamesUnderWay NOTIFY sessionsChanged )
 public:
   /**
    * @param client The interface's door to Core: every read and request.
@@ -103,8 +108,18 @@ public:
    * rc, PluginPolicy): the Apps tab has no Mini Apps section then, its tools stay. Games off alone leaves the section for the rest.
    */
   [[nodiscard]] bool miniAppsAllowed() const;
+  /** @brief True where the Apps tab shows the Games row: plugins are on, and nobody but the person or the administrator's file decides (in a domain no row at all). */
+  [[nodiscard]] bool hasGamesSwitch() const;
+  /** @brief True when the administrator's file says whether the games are on: the row is shown as it says, locked. */
+  [[nodiscard]] bool gamesSwitchLocked() const;
+  /** @brief True while the games are on here, whoever decided. */
+  [[nodiscard]] bool gamesOn() const;
+  /** @brief The games' sessions not over, put aside too: what turning the games off ends. */
+  [[nodiscard]] int gamesUnderWay() const;
   /** @brief The Mini Apps a person turned off, each as a map of plugins() (`turnedOff` true): the Apps tab's "Turned off" section. */
   [[nodiscard]] QVariantList turnedOffPlugins() const;
+  /** @brief Maps of plugins() in the order the Apps tab lists them: by `listName`, the name shown there. */
+  Q_INVOKABLE [[nodiscard]] QVariantList sortedForList( const QVariantList& plugins ) const;
   /** @brief The map of plugins() for plugin_id, or of turnedOffPlugins() for one turned off; empty when unknown. */
   Q_INVOKABLE [[nodiscard]] QVariantMap plugin( const QString& plugin_id ) const;
   /**
@@ -210,6 +225,8 @@ public:
    * Off it is as if not installed, its sessions under way ended; the setting is kept per person. pluginsChanged() follows.
    */
   Q_INVOKABLE void setTurnedOff( const QString& plugin_id, bool turned_off );
+  /** @brief The Games row's switch: PluginHost::setGamesTurnedOff() on Core's thread, kept per person. pluginsChanged() follows. */
+  Q_INVOKABLE void setGamesOn( bool on );
   /** @brief Removes the folder of a notice the loader gave (loadNoticeItems' `uninstallable`): MiniAppInstaller::uninstallFolder(); uninstallFinished() follows. */
   Q_INVOKABLE void uninstallFolder( const QString& path );
 
@@ -221,7 +238,9 @@ public:
   [[nodiscard]] QVariantList loadNoticeItems() const;
 
   /** @brief The translated line the picker shows for a verdict; empty for Invitable. InLiveSession names the plugin: liveSessionBusyText() says it better where the host is at hand. */
-  [[nodiscard]] static QString reasonText( SmartPluginInvitePolicy::Verdict verdict, const QString& plugin_name );
+  [[nodiscard]] static QString reasonText( SmartPluginInvitePolicy::Verdict verdict, const QString& plugin_name, bool is_game );
+  /** @brief The toast naming whoever outcome made a contact first (PluginInviteOutcome::addedAsContacts); empty for nobody. RingController's too. */
+  [[nodiscard]] static QString addedAsContactsText( const CoreStateUsers& users, const PluginInviteOutcome& outcome );
 
   /**
    * @brief Why a live session of plugin_id cannot start now: the same plugin already runs one here ("You are already in a call").

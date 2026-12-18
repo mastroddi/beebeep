@@ -40,6 +40,8 @@
 
 #include <algorithm>
 #include <limits>
+#include <memory>
+#include <utility>
 
 namespace
 {
@@ -150,9 +152,9 @@ BluetoothManager::BluetoothManager( SecurityManager& security_manager,
   mp_readTimer->setSingleShot( true );
   mp_relayTimer->setSingleShot( true );
   mp_passwordKeysRetryTimer->setSingleShot( true );
-  connect( mp_passwordKeysRetryTimer, &QTimer::timeout, this, &BluetoothManager::resumeAlwaysOn );
+  connect( mp_passwordKeysRetryTimer, &QTimer::timeout, this, [ this ]() { changeAir( [ this ]() { resumeAlwaysOn(); } ); } );
   connect( mp_relayTimer, &QTimer::timeout, this, &BluetoothManager::onRelayTimer );
-  connect( mp_scanTimer, &QTimer::timeout, this, &BluetoothManager::onScanTimer );
+  connect( mp_scanTimer, &QTimer::timeout, this, [ this ]() { changeAir( [ this ]() { onScanTimer(); } ); } );
   connect( mp_readTimer, &QTimer::timeout, this, &BluetoothManager::onReadTimer );
   setMeshConfig( MeshConfig() );
 }
@@ -217,7 +219,32 @@ void BluetoothManager::observeBackends()
   m_centralBackend.setObserver( mp_centralObserver );
 }
 
+void BluetoothManager::changeAir( std::function<void()> change )
+{
+  m_airChanges.append( std::move( change ) );
+  if( m_isChangingAir )
+  {
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "a change of the air is held until the one under way has ended --" << m_airChanges.size() << "held";
+    return; // run by the one running, below
+  }
+  m_isChangingAir = true;
+  m_airChanges.takeFirst()();
+  while( !m_airChanges.isEmpty() )
+  {
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "running a change of the air held before --" << m_airChanges.size() << "held";
+    m_airChanges.takeFirst()();
+  }
+  m_isChangingAir = false;
+}
+
 bool BluetoothManager::startSearching( SearchAskedBy asked_by )
+{
+  auto is_started = std::make_shared<bool>( false ); // a held change runs after this has returned
+  changeAir( [ this, asked_by, is_started ]() { *is_started = startSearchingNow( asked_by ); } );
+  return *is_started;
+}
+
+bool BluetoothManager::startSearchingNow( SearchAskedBy asked_by )
 {
   setSearchProblem( BluetoothSearchProblem::None );
   if( !m_isAdapterPowered )
@@ -259,6 +286,13 @@ bool BluetoothManager::startSearching( SearchAskedBy asked_by )
 
 void BluetoothManager::stopSearching()
 {
+  changeAir( [ this ]() { stopSearchingNow(); } );
+}
+
+void BluetoothManager::stopSearchingNow()
+{
+  if( m_isSearching )
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "the Bluetooth search is over --" << ( m_isAlwaysOn ? "on the air between searches" : "off the air" );
   m_isSearching = false;
   m_readFirst.clear();
   // **A search's connections idle out once it ends**, as a traffic link
@@ -277,6 +311,7 @@ void BluetoothManager::stopSearching()
   if( m_isAlwaysOn )
     return; // on the air still: the scan follows its cycle from the next window
 
+  abandonDials(); // the search's reads: nobody waits for them now
   m_peripheralBackend.stopAdvertising();
   m_centralBackend.stopScanning();
 }
@@ -312,6 +347,13 @@ void BluetoothManager::setPasswordKeysRetryMsecs( int msecs ) noexcept
 }
 
 bool BluetoothManager::setAlwaysOn( bool always_on )
+{
+  auto is_done = std::make_shared<bool>( false ); // a held change runs after this has returned
+  changeAir( [ this, always_on, is_done ]() { *is_done = setAlwaysOnNow( always_on ); } );
+  return *is_done;
+}
+
+bool BluetoothManager::setAlwaysOnNow( bool always_on )
 {
   if( always_on == m_isAlwaysOn )
     return true;
@@ -383,6 +425,11 @@ bool BluetoothManager::isAlwaysOn() const noexcept
 
 void BluetoothManager::setAdapterPowered( bool powered )
 {
+  changeAir( [ this, powered ]() { setAdapterPoweredNow( powered ); } );
+}
+
+void BluetoothManager::setAdapterPoweredNow( bool powered )
+{
   if( powered == m_isAdapterPowered )
   {
     if( powered )
@@ -420,7 +467,7 @@ void BluetoothManager::resumeAlwaysOn()
     return; // short of memory for the seal: its own wait decides, never an adapter read
 
   m_isAlwaysOn = false; // setAlwaysOn() starts what a start starts
-  if( setAlwaysOn( true ) )
+  if( setAlwaysOnNow( true ) )
   {
     // The start went through: the refusal, or the want of memory, it had met is over.
     if( m_searchProblem == BluetoothSearchProblem::Refused || m_searchProblem == BluetoothSearchProblem::PasswordKeysMemory )
@@ -441,6 +488,11 @@ void BluetoothManager::resumeAlwaysOn()
 }
 
 void BluetoothManager::setAdapterAbsent( bool absent )
+{
+  changeAir( [ this, absent ]() { setAdapterAbsentNow( absent ); } );
+}
+
+void BluetoothManager::setAdapterAbsentNow( bool absent )
 {
   m_isAdapterAbsent = absent;
   if( !absent && m_searchProblem == BluetoothSearchProblem::NoAdapter )
@@ -515,8 +567,11 @@ void BluetoothManager::onScanTimer()
 
 void BluetoothManager::reconsiderScan()
 {
-  if( m_isAlwaysOn && m_isAdapterPowered && !m_isScanListening && SmartBluetoothDutyCycle::choose( dutyCycleFacts(), m_meshConfig ).isContinuous() )
-    startScanWindow();
+  changeAir( [ this ]()
+  {
+    if( m_isAlwaysOn && m_isAdapterPowered && !m_isScanListening && SmartBluetoothDutyCycle::choose( dutyCycleFacts(), m_meshConfig ).isContinuous() )
+      startScanWindow();
+  } );
 }
 
 SmartBluetoothDutyCycle::Facts BluetoothManager::dutyCycleFacts() const
@@ -585,7 +640,7 @@ void BluetoothManager::handleBeaconHeard( const QString& device_key, const QByte
   {
     // A search meets whom it finds: a stranger on a link held already (kept for the mesh from a read made outside any search)
     // is met on that link, which a search's dial on sight skips. A contact's link is its dial's and its claim's.
-    if( entry.state != BluetoothBeaconMap::State::Recognised && startConnectionOnHeldLink( device_key, false, false ) )
+    if( entry.state != BluetoothBeaconMap::State::Recognised && startConnectionOnHeldLink( device_key, false, QUuid() ) )
     {
       qCDebug( lcNetwork ) << qPrintable( objectName() ) << "the search met a stranger at" << qPrintable( device_key ) << "on the link held to it";
       return;
@@ -647,7 +702,7 @@ void BluetoothManager::startOnSearchReadLink( const QByteArray& key, const QByte
     return;
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "the search read" << qPrintable( link->deviceKey() ) << "--"
                        << ( owner_static_key.isEmpty() ? "a stranger: XX" : "a contact: IK" ) << "on the link that read it";
-  static_cast<void>( startConnectionOnHeldLink( link->deviceKey(), true, false, owner_static_key ) );
+  static_cast<void>( startConnectionOnHeldLink( link->deviceKey(), true, QUuid(), owner_static_key ) );
 }
 
 void BluetoothManager::holdOrCloseReadLink( const QByteArray& key, const QByteArray& owner_static_key )
@@ -766,7 +821,7 @@ bool BluetoothManager::keepsReadForMesh( const QByteArray& key, const QString& d
 void BluetoothManager::dialQueued()
 {
   // A search's reads go too (answersDialOnSight()); its links are no mesh's.
-  if( !m_isAlwaysOn && !m_isSearching )
+  if( !isOnTheAir() )
   {
     mp_readTimer->stop();
     return;
@@ -798,18 +853,26 @@ void BluetoothManager::dialQueued()
   const int links_up = static_cast<int>( m_connections.size() + m_bareLinks.size() + m_contactDials.size() ) + m_meshDialQueue.inFlight();
   while( const std::optional<SmartBluetoothReadQueue::Candidate> candidate = m_readQueue.next( links_up, now_msecs ) )
   {
+    // **Noted before it is made, as every dial here**: on Windows the event loop turns inside dial(), and an order to
+    // leave the air arriving there must find the dial to give it up.
+    m_beaconMap.startReading( candidate->key );
+    m_readsByDevice.insert( candidate->deviceKey, candidate->key );
     if( !m_centralBackend.dial( candidate->deviceKey ) )
     {
       // Not heard lately by the backend, or dialed already: tried again later.
       qCDebug( lcNetwork ) << qPrintable( objectName() ) << "not reading" << qPrintable( candidate->deviceKey ) << "-- the central refused the dial";
-      m_readQueue.finished( candidate->key );
-      m_beaconMap.readFailed( candidate->key, now_msecs );
-      continue;
+      endRead( candidate->deviceKey, true );
     }
-    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "dialing" << qPrintable( candidate->deviceKey ) << "at" << candidate->rssi
-                         << "dBm to read its presence";
-    m_beaconMap.startReading( candidate->key );
-    m_readsByDevice.insert( candidate->deviceKey, candidate->key );
+    else if( !m_readsByDevice.contains( candidate->deviceKey ) )
+      dropDialGivenUp( candidate->deviceKey );
+    else
+      qCDebug( lcNetwork ) << qPrintable( objectName() ) << "dialing" << qPrintable( candidate->deviceKey ) << "at" << candidate->rssi
+                           << "dBm to read its presence";
+    if( !isOnTheAir() )
+    {
+      mp_readTimer->stop();
+      return; // left meanwhile: nobody else is dialed
+    }
   }
 
   // The reads first: they decide who is near.
@@ -825,15 +888,21 @@ void BluetoothManager::dialQueued()
         m_meshDialQueue.finished( candidate->key );
         continue;
       }
+      m_meshDialsByDevice.insert( candidate->deviceKey, candidate->key );
       if( !m_centralBackend.dial( candidate->deviceKey ) )
       {
         qCDebug( lcNetwork ) << qPrintable( objectName() ) << "not dialing" << qPrintable( candidate->deviceKey ) << "for the mesh -- the central refused the dial";
-        m_meshDialQueue.finished( candidate->key );
-        m_beaconMap.meshLinkFailed( candidate->key, now_msecs );
-        continue;
+        endMeshDial( candidate->deviceKey, true );
       }
-      qCDebug( lcNetwork ) << qPrintable( objectName() ) << "dialing" << qPrintable( candidate->deviceKey ) << "at" << candidate->rssi << "dBm for the mesh";
-      m_meshDialsByDevice.insert( candidate->deviceKey, candidate->key );
+      else if( !m_meshDialsByDevice.contains( candidate->deviceKey ) )
+        dropDialGivenUp( candidate->deviceKey );
+      else
+        qCDebug( lcNetwork ) << qPrintable( objectName() ) << "dialing" << qPrintable( candidate->deviceKey ) << "at" << candidate->rssi << "dBm for the mesh";
+      if( !isOnTheAir() )
+      {
+        mp_readTimer->stop();
+        return;
+      }
     }
     const qint64 mesh_due_msecs = m_meshDialQueue.nextDueMsecs( SmartBluetoothMeshLinks::dialLinksUp( meshLinkFacts(), m_meshConfig ), now_msecs );
     if( mesh_due_msecs >= 0 && ( due_msecs < 0 || mesh_due_msecs < due_msecs ) )
@@ -844,6 +913,17 @@ void BluetoothManager::dialQueued()
     mp_readTimer->stop();
   else
     mp_readTimer->start( static_cast<int>( std::clamp<qint64>( due_msecs - now_msecs, 0, m_meshConfig.bluetoothReadTimeoutMsecs ) ) );
+}
+
+bool BluetoothManager::isOnTheAir() const noexcept
+{
+  return m_isAdapterPowered && ( m_isAlwaysOn || m_isSearching );
+}
+
+void BluetoothManager::dropDialGivenUp( const QString& device_key )
+{
+  qCDebug( lcNetwork ) << qPrintable( objectName() ) << "the dial to" << qPrintable( device_key ) << "was given up while it was being made";
+  m_centralBackend.cancelDial( device_key );
 }
 
 qint64 BluetoothManager::unclaimedLinkDeadlineMsecs() const
@@ -1037,25 +1117,32 @@ void BluetoothManager::setBeaconOwner( const QByteArray& key, const QUuid& owner
 void BluetoothManager::forgetBeaconOwner( const QUuid& owner )
 {
   m_beaconMap.forgetOwner( owner );
+  m_linkPersons.removeIf( [ &owner ]( const QHash<BluetoothLinkInterface*, LinkPerson>::iterator it ) { return it->uuid == owner; } );
   m_nearbyReportedMsecs.remove( owner );
 }
 
-void BluetoothManager::reportNearby( const QUuid& owner, const QByteArray& key, int rssi )
+bool BluetoothManager::isNearbyReportDue( const QUuid& owner )
 {
   const qint64 now_msecs = nowMsecs();
   const qint64 every_msecs = qint64( std::max( 1, m_meshConfig.bluetoothNearbyLeaseSecs ) ) * 1000 / 3;
   const auto reported = m_nearbyReportedMsecs.constFind( owner );
   if( reported != m_nearbyReportedMsecs.cend() && now_msecs - reported.value() < every_msecs )
-    return;
+    return false;
   m_nearbyReportedMsecs.insert( owner, now_msecs );
-  emit nearbyHeard( owner, key, rssi );
+  return true;
+}
+
+void BluetoothManager::reportNearby( const QUuid& owner, const QByteArray& key, int rssi )
+{
+  if( isNearbyReportDue( owner ) )
+    emit nearbyHeard( owner, key, rssi );
 }
 
 bool BluetoothManager::dialContact( const QUuid& owner, const QByteArray& static_key )
 {
   // A link the contact holds to this side already carries it: a stack may
   // refuse a dial of ours to a device connected to us.
-  if( startOnClaimedLink( owner, static_key ) )
+  if( startOnPersonsLink( owner, static_key ) || startOnClaimedLink( owner, static_key ) )
     return true;
 
   // **Every refusal says why**: a silent false once hid a dial lost for a whole retry interval.
@@ -1075,18 +1162,28 @@ bool BluetoothManager::dialContact( const QUuid& owner, const QByteArray& static
     return refuse( "a dial for the mesh to them is in flight" );
 
   // One link per neighbour: a mesh link this side dialed to them carries the connection too.
-  if( startConnectionOnHeldLink( device_key, true, true, static_key ) )
+  if( startConnectionOnHeldLink( device_key, true, owner, static_key ) )
     return true;
 
   if( m_connections.size() + m_bareLinks.size() + m_readsByDevice.size() + m_contactDials.size() + m_meshDialsByDevice.size() >= m_meshConfig.bluetoothMaxLinks )
     return refuse( "no Bluetooth link left" );
+  const int timeout_msecs = std::max( 1, m_meshConfig.bluetoothReadTimeoutMsecs );
+  m_contactDials.insert( device_key, { owner, nowMsecs() + timeout_msecs, static_key } ); // before it is made: see dialQueued()
   if( !m_centralBackend.dial( device_key ) )
+  {
+    m_contactDials.remove( device_key );
     return refuse( "the central refused the dial: not heard now, or a link to that device still open" );
+  }
+  const auto dialed = m_contactDials.find( device_key );
+  if( dialed == m_contactDials.end() )
+  {
+    dropDialGivenUp( device_key );
+    return true; // its end is reported already
+  }
+  dialed->deadlineMsecs = nowMsecs() + timeout_msecs; // the wait for the adapter is not the contact's
 
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "dialing" << qPrintable( owner.toString( QUuid::WithoutBraces ) ) << "at"
                        << qPrintable( device_key ) << "for traffic";
-  const int timeout_msecs = std::max( 1, m_meshConfig.bluetoothReadTimeoutMsecs );
-  m_contactDials.insert( device_key, { owner, nowMsecs() + timeout_msecs, static_key } );
   QTimer::singleShot( timeout_msecs, this, [ this, device_key ]()
   {
     // A later dial to the same device has a later deadline of its own.
@@ -1106,6 +1203,25 @@ void BluetoothManager::endContactDial( const QString& device_key )
     return;
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "the dial for traffic to" << qPrintable( dial.owner.toString( QUuid::WithoutBraces ) ) << "failed";
   emit contactDialFailed( dial.owner );
+}
+
+void BluetoothManager::closeUnansweredStarts()
+{
+  const qint64 now_msecs = nowMsecs();
+  const qint64 timeout_msecs = std::max( 1, m_meshConfig.bluetoothReadTimeoutMsecs );
+  const QList<BluetoothConnection*> connections = m_unansweredStarts.keys();
+  for( BluetoothConnection* connection : connections )
+  {
+    if( connection->chunksReceived() > 0 )
+    {
+      m_unansweredStarts.remove( connection );
+      continue;
+    }
+    if( now_msecs - m_unansweredStarts.value( connection ) < timeout_msecs )
+      continue;
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "a start on a kept link got no answer in" << timeout_msecs << "ms -- closing the link";
+    removeConnection( connection, LinkState::Open );
+  }
 }
 
 void BluetoothManager::closeIdleTrafficLinks()
@@ -1146,6 +1262,7 @@ void BluetoothManager::handleSearchProblem( BluetoothSearchProblem problem )
   if( telling( problem ) == 0 )
     return;
   m_isSearching = false;
+  m_centralBackend.setDialsOnSight( false ); // no search, no dial on sight: not even one being made
   if( telling( problem ) > telling( m_searchProblem ) )
     setSearchProblem( problem );
   // An adapter switched off or gone holds no link worth a write, not even
@@ -1174,6 +1291,7 @@ int BluetoothManager::telling( BluetoothSearchProblem problem ) noexcept
   case BluetoothSearchProblem::Refused:
     return 1;
   case BluetoothSearchProblem::None:
+  case BluetoothSearchProblem::TurnedOff: // Core's own word: where it is said, no manager exists
   case BluetoothSearchProblem::NumBluetoothSearchProblems:
     break;
   }
@@ -1198,7 +1316,7 @@ int BluetoothManager::chunksOnUnknownLinks() const noexcept
   return m_chunksOnUnknownLinks;
 }
 
-BluetoothConnection* BluetoothManager::readyConnection( VNumber user_id, quint64 link_id ) const
+BluetoothConnection* BluetoothManager::readyConnection( VNumber user_id, quint64 link_id, const QByteArray& only_key ) const
 {
   // The link Core chose, if it is still there: two links to one user id
   // prove different keys (resolveIdentity()), and Core's primary is the
@@ -1215,15 +1333,15 @@ BluetoothConnection* BluetoothManager::readyConnection( VNumber user_id, quint64
 
   for( auto it = m_connections.cbegin(); it != m_connections.cend() && !chosen; ++it )
   {
-    if( ( *it )->userId() == user_id && ( *it )->isReadyForUse() )
+    if( ( *it )->userId() == user_id && ( *it )->isReadyForUse() && ( only_key.isEmpty() || ( *it )->peerStaticKey() == only_key ) )
       chosen = *it;
   }
   return chosen;
 }
 
-bool BluetoothManager::sendMessage( VNumber user_id, const Message& message, quint64 link_id )
+bool BluetoothManager::sendMessage( VNumber user_id, const Message& message, quint64 link_id, const QByteArray& only_key )
 {
-  BluetoothConnection* chosen = readyConnection( user_id, link_id );
+  BluetoothConnection* chosen = readyConnection( user_id, link_id, only_key );
   if( !chosen || !chosen->sendMessage( message ) )
     return false;
   if( m_trafficLinks.contains( chosen ) )
@@ -1454,8 +1572,20 @@ void BluetoothManager::handleMeshSubscribed( BluetoothLinkInterface& link )
 
 void BluetoothManager::handleMessageSubscribed( BluetoothLinkInterface& link )
 {
-  if( isCentralEnd( &link ) || m_messageSubscribed.contains( &link ) )
+  if( isCentralEnd( &link ) )
     return;
+  // **A second subscription is another link**: a central subscribes to the
+  // Message pair once, as its link comes up. Qt's Apple peripheral never says
+  // that a central went, and gives the next one the link of the last. It may
+  // be another device: all that was known of the first goes, as at a close,
+  // and who is there is what the new one says.
+  if( m_messageSubscribed.contains( &link ) )
+  {
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "an accepted link's central subscribed again: the one before went untold -- taken as a new link";
+    handleLinkClosed( link );
+    link.centralReplaced();
+    handleLinkEstablished( link, false );
+  }
   m_messageSubscribed.insert( &link );
   resumePendingStart( link );
 }
@@ -1476,7 +1606,7 @@ void BluetoothManager::resumePendingStart( BluetoothLinkInterface& link )
     return; // the central started meanwhile, or the link went
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "the central of" << qPrintable( link.deviceKey() ) << "listens on the Message pair now -- starting";
   m_bareLinks.remove( &link );
-  startOnBareLink( link, false, start.forContact, start.staticKey );
+  startOnBareLink( link, false, start.contact, start.staticKey );
 }
 
 void BluetoothManager::joinMesh( BluetoothLinkInterface* link )
@@ -1621,6 +1751,8 @@ bool BluetoothManager::startOnClaimedLink( const QUuid& owner, const QByteArray&
   connection->setIdentityWithheld( false );
   connection->setYieldsOnCrossing( true );
   m_claimConnections.insert( connection, link );
+  m_contactDialConnections.insert( connection, owner );
+  m_unansweredStarts.insert( connection, nowMsecs() );
   if( mp_meshStats )
     mp_meshStats->countClaimStarted();
   publishLinks();
@@ -1628,7 +1760,36 @@ bool BluetoothManager::startOnClaimedLink( const QUuid& owner, const QByteArray&
   return true;
 }
 
-bool BluetoothManager::startConnectionOnHeldLink( const QString& device_key, bool dialed_only, bool for_contact, const QByteArray& static_key )
+bool BluetoothManager::startOnPersonsLink( const QUuid& owner, const QByteArray& static_key )
+{
+  for( auto it = m_linkPersons.cbegin(); it != m_linkPersons.cend(); ++it )
+  {
+    BluetoothLinkInterface* link = it.key();
+    const auto bare = m_bareLinks.constFind( link );
+    // In the mesh: its central listens on the Message pair too (centralListensOnMessagePair()).
+    if( it->uuid != owner || it->staticKey != static_key || bare == m_bareLinks.cend() || !m_meshLinkIds.contains( link ) )
+      continue;
+    const bool is_central = bare->isCentral;
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "the link kept for the mesh is" << qPrintable( owner.toString( QUuid::WithoutBraces ) ) << "'s, as its last connection proved";
+    m_bareLinks.remove( link );
+    m_pendingStarts.remove( link );
+    m_verdictReadLinks.remove( link );
+    startOnBareLink( *link, is_central, owner, static_key );
+    return true;
+  }
+  return false;
+}
+
+void BluetoothManager::reportLinkPerson( BluetoothLinkInterface* link )
+{
+  const LinkPerson person = m_linkPersons.value( link );
+  if( person.uuid.isNull() || !m_bareLinks.contains( link ) || !m_meshLinkIds.contains( link ) )
+    return;
+  if( isNearbyReportDue( person.uuid ) )
+    emit linkPersonNearby( person.uuid, person.staticKey );
+}
+
+bool BluetoothManager::startConnectionOnHeldLink( const QString& device_key, bool dialed_only, const QUuid& contact, const QByteArray& static_key )
 {
   if( device_key.isEmpty() )
     return false;
@@ -1649,25 +1810,28 @@ bool BluetoothManager::startConnectionOnHeldLink( const QString& device_key, boo
       if( !m_pendingStarts.contains( link ) )
         qCDebug( lcNetwork ) << qPrintable( objectName() ) << "the central of" << qPrintable( device_key )
                              << "has not subscribed to the Message pair yet -- the start waits for it";
-      m_pendingStarts.insert( link, PendingStart{ for_contact, static_key } );
+      m_pendingStarts.insert( link, PendingStart{ contact, static_key } );
       return true;
     }
 
     m_bareLinks.erase( it );
     m_verdictReadLinks.remove( link );
-    startOnBareLink( *link, is_central, for_contact, static_key );
+    startOnBareLink( *link, is_central, contact, static_key );
     return true;
   }
   return false;
 }
 
-void BluetoothManager::startOnBareLink( BluetoothLinkInterface& link, bool is_central, bool for_contact, const QByteArray& static_key )
+void BluetoothManager::startOnBareLink( BluetoothLinkInterface& link, bool is_central, const QUuid& contact, const QByteArray& static_key )
 {
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "starting a Message connection on the mesh link" << ( is_central ? "to" : "from" ) << qPrintable( link.deviceKey() );
   // A contact's dial is traffic, idled out when quiet; any other start here is a search's, kept while it runs.
-  BluetoothConnection* connection = createConnection( link, is_central, for_contact, static_key );
-  if( for_contact )
-    m_contactDialConnections.insert( connection );
+  BluetoothConnection* connection = createConnection( link, is_central, !contact.isNull(), static_key );
+  if( !contact.isNull() )
+  {
+    m_contactDialConnections.insert( connection, contact );
+    m_unansweredStarts.insert( connection, nowMsecs() );
+  }
   if( !is_central )
   {
     // This side starts, so it behaves as a dialer: it says who it is, and gives way to the other end starting too.
@@ -1694,6 +1858,11 @@ void BluetoothManager::setAnswerableKeys( const QHash<QByteArray, quint64>& stam
   m_helloStamps.setAnswerable( stamp_records );
 }
 
+void BluetoothManager::setAnswersStrangers( bool answers_strangers )
+{
+  m_answersStrangers = answers_strangers;
+}
+
 void BluetoothManager::setHelloStampCounter( const AnnounceCounter& counter )
 {
   m_helloStampCounter = counter;
@@ -1718,6 +1887,7 @@ void BluetoothManager::onTickEvent()
   const qint64 now_msecs = nowMsecs();
   static_cast<void>( m_beaconMap.expire( now_msecs ) );
   closeExpiredMeshLinks();
+  closeUnansweredStarts();
   closeIdleTrafficLinks();
   const qint64 lease_msecs = qint64( std::max( 1, m_meshConfig.bluetoothNearbyLeaseSecs ) ) * 1000;
   m_nearbyReportedMsecs.removeIf( [ now_msecs, lease_msecs ]( const QHash<QUuid, qint64>::iterator it ) { return now_msecs - it.value() > lease_msecs; } );
@@ -1745,11 +1915,14 @@ void BluetoothManager::renewNearbyFromLinks()
     if( entry && entry->state == BluetoothBeaconMap::State::Recognised && !entry->owner.isNull() )
       reportNearby( entry->owner, entry->key, entry->rssi );
   }
+  const QList<BluetoothLinkInterface*> known_links = m_linkPersons.keys();
+  for( BluetoothLinkInterface* link : known_links )
+    reportLinkPerson( link );
 }
 
 void BluetoothManager::handleLinkEstablished( BluetoothLinkInterface& link, bool is_central )
 {
-  m_reportedLinks.insert( &link );
+  m_reportedLinks.insert( &link, nowMsecs() );
   const QString device_key = is_central ? link.deviceKey() : QString();
   if( is_central )
   {
@@ -1823,7 +1996,7 @@ void BluetoothManager::handleLinkEstablished( BluetoothLinkInterface& link, bool
   }
   BluetoothConnection* connection = createConnection( link, true, is_contact_dial, peer_static_key );
   if( is_contact_dial )
-    m_contactDialConnections.insert( connection );
+    m_contactDialConnections.insert( connection, contact_dial.owner );
   publishLinks();
   // The peripheral role answers the handshake lazily from inside its own
   // processHello() (see BluetoothConnectionSocket's class comment) --
@@ -1838,9 +2011,9 @@ BluetoothConnection* BluetoothManager::createConnection( BluetoothLinkInterface&
   link_config.maxChunkSize = messageChunkSize( link );
   link_config.stalledFrameMsecs = std::max( 0, m_meshConfig.bluetoothStalledFrameSecs ) * 1000;
   // **The handshake's gate**: a contact's dial is IK, sealed to its pinned key; an XX shows our static key to
-  // whoever started it, so it is answered only while this side searches -- a device is visible only then.
+  // whoever started it, so it is answered only while this side searches, or when the person let everyone find them.
   link_config.peerStaticKey = peer_static_key;
-  link_config.answersStrangers = [ this ]() { return isSearching(); };
+  link_config.answersStrangers = [ this ]() { return isSearching() || m_answersStrangers; };
   link_config.answersKey = [ this ]( const QByteArray& static_key, quint64 stamp )
   {
     if( !m_helloStamps.admit( static_key, stamp ) )
@@ -1867,8 +2040,13 @@ BluetoothConnection* BluetoothManager::createConnection( BluetoothLinkInterface&
     // presence recorded near the contact can be replayed near us -- a radio
     // answering under the contact's uuid with another key is refused, so
     // what waits for the contact never leaves on its link.
-    if( connection->isIdentityWithheld() || m_claimConnections.contains( connection ) || m_contactDialConnections.contains( connection ) )
-      emit recognitionRequested( peer_uuid, peer_static_key, connection, connection->peerRunId() );
+    // **A stranger's own XX is the one Core may welcome** (the choice Everyone): a claim and a contact dial never are.
+    const bool is_ours = m_contactDialConnections.contains( connection );
+    if( connection->isIdentityWithheld() || is_ours )
+    {
+      const BluetoothLinkStart started_by = is_ours ? BluetoothLinkStart::Us : connection->hasAnsweredXx() ? BluetoothLinkStart::Stranger : BluetoothLinkStart::Peer;
+      emit recognitionRequested( peer_uuid, peer_static_key, connection, connection->peerRunId(), started_by );
+    }
     else
       emit identityResolutionRequested( peer_uuid, peer_static_key, connection, connection->peerRunId() );
   } );
@@ -1877,7 +2055,7 @@ BluetoothConnection* BluetoothManager::createConnection( BluetoothLinkInterface&
     if( m_trafficLinks.contains( connection ) )
       m_trafficLinks.insert( connection, nowMsecs() );
     noteTraffic();
-    emit newMessage( user_id, message );
+    emit newMessage( user_id, message, connection->peerStaticKey() );
   } );
   connect( connection, &BluetoothConnection::newUnsupportedMessageType, this, &BluetoothManager::newUnsupportedMessageType );
   // **Deliberately the link too after a lost chunk**, even one in the mesh:
@@ -1933,9 +2111,13 @@ void BluetoothManager::keepBare( BluetoothLinkInterface& link, bool is_central, 
   bare.isCentral = is_central;
   bare.isForTraffic = !is_central && !m_isSearching;
   bare.serial = ++m_lastBareSerial;
+  bare.hadConnection = !awaits_subscription; // kept by removeConnection()
   bare.holdsDials = !is_central && awaits_subscription; // a new accepted link: it holds the dials until claimed
-  bare.acceptedMsecs = nowMsecs();
-  bare.lastFreshMsecs = bare.acceptedMsecs;
+  // **Its lifetime counts from when it came up**: each text's connection
+  // would otherwise start it over, and hold the one incoming place for good.
+  const qint64 now_msecs = nowMsecs();
+  bare.acceptedMsecs = m_reportedLinks.value( &link, now_msecs );
+  bare.lastFreshMsecs = now_msecs;
   m_bareLinks.insert( &link, bare );
   if( !awaits_subscription || m_meshLinkIds.contains( &link ) )
     return;
@@ -1996,6 +2178,7 @@ void BluetoothManager::closeBare( BluetoothLinkInterface* link )
   dropMeshLink( link );
   m_linkKeys.remove( link );
   m_linkClaims.remove( link );
+  m_linkPersons.remove( link );
   link->close();
   publishLinks();
   reconsiderScan();
@@ -2064,6 +2247,17 @@ void BluetoothManager::handleChunkReceived( BluetoothLinkInterface& link, const 
   if( bare == m_bareLinks.cend() )
     return;
 
+  // **The last writes of a connection that ended here are no start**: both
+  // ends fall silent at the same time, and the other's Bye, or its Ping,
+  // comes after this side's is gone. Read as a new connection's first it
+  // would be a gap, and the link would close under the mesh and under whoever
+  // writes next. A start's first chunk is always number 0.
+  if( bare->hadConnection && BluetoothConnectionSocket::isLateChunk( chunk ) )
+  {
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "a late chunk of the connection that ended on the link to" << qPrintable( link.deviceKey() ) << "-- dropped";
+    return;
+  }
+
   // A link this side dialed and keeps for the mesh: the peripheral starts
   // a connection on it, and this side answers as an acceptor would --
   // holding back who it is until it has recognised the peer.
@@ -2101,6 +2295,7 @@ void BluetoothManager::handleLinkClosed( BluetoothLinkInterface& link )
   m_meshFramings.remove( &link );
   dropMeshLink( &link );
   m_linkClaims.remove( &link );
+  m_linkPersons.remove( &link );
   const QByteArray link_key = m_linkKeys.take( &link );
   const QString read_device_key = m_readLinks.take( &link );
   if( !read_device_key.isEmpty() )
@@ -2142,13 +2337,14 @@ void BluetoothManager::removeConnection( BluetoothConnection* connection, LinkSt
   const quint64 link_id = m_linkIds.take( connection );
   const bool is_central = m_connectionIsCentral.take( connection );
   // A claim never proved fails, unless the link itself went: then the claim goes with it.
-  m_contactDialConnections.remove( connection );
+  const QUuid dialed_contact = m_contactDialConnections.take( connection );
   BluetoothLinkInterface* claimed_link = m_claimConnections.take( connection );
   if( claimed_link && link_state != LinkState::AlreadyClosed )
     failClaim( claimed_link );
 
   m_connections.removeOne( connection );
   m_trafficLinks.remove( connection );
+  m_unansweredStarts.remove( connection );
   BluetoothLinkInterface* link = m_linkToConnection.key( connection, nullptr );
   if( mp_meshStats )
     mp_meshStats->countMessageChunks( connection->chunksWritten(), connection->chunksReceived() );
@@ -2159,6 +2355,9 @@ void BluetoothManager::removeConnection( BluetoothConnection* connection, LinkSt
   if( link_state == LinkState::RidesSurvivor && !carrier )
     qCDebug( lcNetwork ) << qPrintable( objectName() ) << "the duplicate link to user id" << user_id << "has no other link of the peer's to ride -- closing it";
   const bool keeps_link = link_state == LinkState::KeepInMesh && staysInMesh( link );
+  // A start of ours refused: not tried again on this link at every hearing.
+  if( !keeps_link || ( link_id == 0 && !dialed_contact.isNull() ) )
+    m_linkPersons.remove( link );
   if( keeps_link )
   {
     // In the mesh it stays, bare: its router id, its subscription, its framing.
@@ -2204,6 +2403,18 @@ void BluetoothManager::removeConnection( BluetoothConnection* connection, LinkSt
 
   if( link_id != 0 && !another_link_remains )
     emit peerDisconnected( user_id );
+
+  // **A dial refused in its handshake failed as one never answered did**: what waits for the contact is given its
+  // other way. Never for the loser of two links, whose survivor carries it.
+  if( link_id == 0 && !dialed_contact.isNull() && link_state != LinkState::RidesSurvivor )
+  {
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "the dial for traffic to" << qPrintable( dialed_contact.toString( QUuid::WithoutBraces ) ) << "was refused";
+    emit contactDialFailed( dialed_contact );
+  }
+
+  // Last, after they are gone offline: their link still stands, and either end may start on it.
+  if( keeps_link && !another_link_remains )
+    reportLinkPerson( link );
 }
 
 BluetoothLinkInterface* BluetoothManager::survivorLinkOf( BluetoothConnection* connection ) const
@@ -2275,6 +2486,7 @@ void BluetoothManager::releaseCentralLink( BluetoothLinkInterface* link )
     return;
   }
   m_linkKeys.remove( link );
+  m_linkPersons.remove( link );
   link->close();
 }
 
@@ -2286,6 +2498,7 @@ void BluetoothManager::rideLink( BluetoothLinkInterface& link, BluetoothLinkInte
   dropMeshLink( &link );
   m_linkKeys.remove( &link );
   m_linkClaims.remove( &link );
+  m_linkPersons.remove( &link );
   m_riders.insert( &link, &carrier );
   publishLinks();
   dialQueued(); // an accepted link held them
@@ -2340,12 +2553,12 @@ void BluetoothManager::closeLink( VNumber user_id, quint64 link_id )
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "asked to close Bluetooth link" << link_id << "to user id" << user_id << "-- no such link";
 }
 
-void BluetoothManager::closePeerLinks( VNumber user_id, LinkByeReason reason )
+void BluetoothManager::closePeerLinks( VNumber user_id, LinkByeReason reason, const QByteArray& only_key )
 {
   const QList<BluetoothConnection*> connections = m_connections;
   for( BluetoothConnection* connection : connections )
   {
-    if( connection->userId() != user_id || !m_linkIds.contains( connection ) )
+    if( connection->userId() != user_id || !m_linkIds.contains( connection ) || ( !only_key.isEmpty() && connection->peerStaticKey() != only_key ) )
       continue;
 
     qCDebug( lcNetwork ) << qPrintable( objectName() ) << "closing Bluetooth link" << m_linkIds.value( connection ) << "to user id" << user_id
@@ -2419,6 +2632,8 @@ void BluetoothManager::resolveIdentity( BluetoothConnection* connection, VNumber
   // Recognised: the dialer gets the Identity held back for it.
   connection->discloseIdentity();
   connection->setReadyForUse( user_id );
+  if( BluetoothLinkInterface* link = m_linkToConnection.key( connection, nullptr ) )
+    m_linkPersons.insert( link, LinkPerson{ connection->peerUuid(), connection->peerStaticKey() } );
 
   // **A link proving another key is never a duplicate**: two links of one
   // user id that proved different static keys are two installations (a

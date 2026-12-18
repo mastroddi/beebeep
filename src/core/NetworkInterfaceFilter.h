@@ -30,7 +30,7 @@
 
 /**
  * @namespace NetworkInterfaceFilter
- * @brief Which local interfaces BeeBEEP treats as networks peers can be on: the one rule shared by LAN discovery (NetworkBroadcaster) and network classification (NetworkFingerprint).
+ * @brief Which local interfaces BeeBEEP treats as networks peers can be on: the one rule shared by LAN discovery (NetworkBroadcaster) and the joined networks' reading (NetworkFingerprint).
  *
  * **Deliberately one rule for both**: a container bridge or VPN interface
  * discovery ignores is not a network the user should be asked to classify

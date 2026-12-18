@@ -133,6 +133,8 @@ QJsonObject User::toJsonObject() const
   json["uuid"] = m_privateUuid.toString( QUuid::WithoutBraces );
   json["profile"] = profile_json;
   json["preferences"] = preferences_json;
+  if( !m_systemInfo.localHostName().isEmpty() )
+    json["deviceName"] = m_systemInfo.localHostName(); // the last device they were on, for when they are offline
   json["lastConnection"] = m_lastConnection.isValid()
     ? m_lastConnection.toMSecsSinceEpoch() : c_neverModifiedMarker;
   json["lastSeenActiveDay"] = m_lastSeenActiveDay;
@@ -151,7 +153,6 @@ QJsonObject User::toJsonObject() const
   }
   json["relationship"] = static_cast<int>( m_relationship );
   json["relationshipOrigin"] = static_cast<int>( m_relationshipOrigin );
-  json["relationshipNetworkId"] = m_relationshipNetworkId;
   json["contactSuspendedByKeyChange"] = m_contactSuspendedByKeyChange;
   json["isFavorite"] = m_isFavorite;
   QJsonArray kept_apart_json;
@@ -242,6 +243,8 @@ void User::fromJsonObject( const QJsonObject& json )
     readable_image_types.append( value.toString() );
   m_preferences.setReadableImageTypes( readable_image_types );
 
+  m_systemInfo.setLocalHostName( json["deviceName"].toString() ); // absent: none told
+
   const qint64 last_connection_msecs = json["lastConnection"].toVariant().toLongLong();
   m_lastConnection = last_connection_msecs == c_neverModifiedMarker
     ? QDateTime() : QDateTime::fromMSecsSinceEpoch( last_connection_msecs );
@@ -260,14 +263,14 @@ void User::fromJsonObject( const QJsonObject& json )
   }
 
   // Hand-edited or corrupted data never yields an out-of-range enum: it
-  // falls back to a stranger nobody decided about.
+  // falls back to a stranger nobody decided about. An origin this build
+  // does not know -- the retired 1 of a network's promotion included --
+  // leaves the relationship as it is and says nothing of who decided it.
   const int relationship = json["relationship"].toInt( static_cast<int>( User::Discovered ) );
   const int relationship_origin = json["relationshipOrigin"].toInt( static_cast<int>( User::Undecided ) );
-  const bool relationship_is_valid = relationship >= 0 && relationship < User::NumRelationships
-    && relationship_origin >= 0 && relationship_origin < User::NumRelationshipOrigins;
+  const bool relationship_is_valid = relationship >= 0 && relationship < User::NumRelationships;
   m_relationship = relationship_is_valid ? static_cast<Relationship>( relationship ) : User::Discovered;
-  m_relationshipOrigin = relationship_is_valid ? static_cast<RelationshipOrigin>( relationship_origin ) : User::Undecided;
-  m_relationshipNetworkId = relationship_is_valid ? json["relationshipNetworkId"].toString() : QString();
+  m_relationshipOrigin = relationship_is_valid && relationship_origin == User::Manual ? User::Manual : User::Undecided;
   m_contactSuspendedByKeyChange = json["contactSuspendedByKeyChange"].toBool( false );
 
   m_isFavorite = json["isFavorite"].toBool( false );

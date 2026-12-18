@@ -844,12 +844,13 @@ QUuid Core::noteDebugPublicRow( const QString& kind, const QString& name, const 
 
 void Core::addMeshBeepSlots( CompactBeepPayload& beep, const QByteArray& session_public_key )
 {
-  // The presence's rule: whoever may recognise this device, its slots chosen as the beacon's.
+  // The presence's rule, whoever may recognise this device, its slots chosen as the beacon's -- but for those only met,
+  // who would take a contact's slot in what every phone around carries.
   QList<SmartPresenceSlots::Candidate> candidates;
   QHash<QUuid, User> users;
   for( const User& user : m_userManager.remoteUsers() )
   {
-    if( user.e2ePublicKey().isEmpty() || isUserBlocked( user.privateUuid() ) || !isAllowedToRecogniseMe( user ) )
+    if( user.e2ePublicKey().isEmpty() || isUserBlocked( user.privateUuid() ) || !isAllowedToRecogniseMe( user ) || isOnlyMet( user ) )
       continue;
     candidates.append( SmartPresenceSlots::Candidate{ user.privateUuid(), m_outbox.countFor( user.id() ) > 0, user.isFavorite() } );
     users.insert( user.privateUuid(), user );

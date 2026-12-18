@@ -70,7 +70,7 @@ public:
     Invitable = 0,                  /**< Has the plugin, reachable as the mode needs. */
     InvitableCapabilityUnknown = 1, /**< Invitable, but this side does not know whether the contact has the plugin. */
     NoCapability = 2,               /**< The contact announced its plugins and this one is not among them. */
-    NotAContact = 3,                /**< Only one's own Contacts are invited. */
+    ContactToVerify = 3,            /**< Not a contact, and made one by hand would not count yet (Core::wouldCountAsContact()): a 5.x peer without a network password, a link that proves no key. Greyed, saying so. */
     Blocked = 4,
     InLiveSession = 5,              /**< A live session of this plugin is active on this side: one per plugin at a time. */
     Offline = 6,                    /**< A live mode needs the contact online now. */
@@ -89,6 +89,7 @@ public:
     bool isBlocked{ false };
     bool keyChangeUnconfirmed{ false }; /**< User::isE2eKeyChangeUnconfirmed(): the contact's new key is not confirmed yet. */
     bool isContact{ false };
+    bool becomesContact{ false };       /**< Not a contact, and one made by hand would count at once: the picker's "add and go on". The host's own sending never sets it -- nothing reaches a non-contact before the add. */
     bool isLegacy{ false };             /**< A 5.x peer of the legacy bridge (Core::isLegacyPeer()), online or not. */
     bool capabilitiesKnown{ false };    /**< This side received the contact's preferences directly at least once. */
     bool hasPlugin{ false };            /**< The plugin's id is in the contact's announced capabilities. */

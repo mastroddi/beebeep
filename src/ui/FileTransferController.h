@@ -164,6 +164,15 @@ public:
   [[nodiscard]] int maxStagedFiles() const noexcept { return c_maxStagedFiles; }
 
   /**
+   * @brief The address of the file or folder at path: what QML gives whatever takes a URL.
+   *
+   * **Deliberately the only way QML makes one**: "file://" joined with a path
+   * makes another file of a name with a "#" or a "%20" in it -- not found, or
+   * the file of that other name sent in its place.
+   */
+  [[nodiscard]] Q_INVOKABLE static QUrl fileUrl( const QString& path );
+
+  /**
    * @brief What of urls may wait in a chat's strip, in their order: `{ path, name, url, picture }` for each file on this computer the administrator's file types allow.
    *
    * A drop, a paste of files and "Send a file" all stage through it, once

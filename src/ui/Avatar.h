@@ -83,6 +83,22 @@ enum class Shape
                                Shape shape = Shape::Round );
 
 /**
+ * @brief Renders a group's placeholder: the people glyph on its coloured shape, where a person's has initials.
+ *
+ * **A group is told from a person at a glance**: a group with no picture of
+ * its own never shows letters, which read as a person's. The glyph is
+ * drawn in the pen initials would take on that colour (black or white,
+ * whichever contrasts more), so it reads on every colour and is the same in
+ * a light and a dark theme, as the colour is.
+ *
+ * @param background_color_hex As generate()'s.
+ * @param size Target image size in pixels; a null/empty size returns a null QImage.
+ * @param shape The shape of the background.
+ * @return A size-shaped QImage::Format_ARGB32_Premultiplied image, transparent outside the shape.
+ */
+[[nodiscard]] QImage generateGroup( const QString& background_color_hex, const QSize& size, Shape shape = Shape::Round );
+
+/**
  * @brief The initials a generated avatar draws for display_name.
  *
  * Whole visible characters (grapheme clusters), never a lone UTF-16 unit,

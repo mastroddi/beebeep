@@ -204,6 +204,9 @@ signals:
   /** @brief A decoded message after the handshake, never a BEE-PING or BEE-PONG; never emitted in raw-frame mode. */
   void messageReceived( const LegacyMessage& message );
 
+  /** @brief A BEE-PONG arrived: pongsReceived() counts it. Never emitted in raw-frame mode. */
+  void pongReceived();
+
   /** @brief A decrypted frame in raw-frame mode, as the peer sent it. */
   void rawFrameReceived( const QByteArray& payload );
 
@@ -214,37 +217,28 @@ protected:
   /** @brief The configuration this instance was constructed with, for subclasses that need to read it. */
   [[nodiscard]] inline const Config& config() const noexcept { return m_config; }
 
+  /**
+   * @brief Sends a BEE-PING now, whatever the keepalive's schedule.
+   *
+   * **Deliberately numbered**: an old client answers every PING with one
+   * PONG, in the order it reads its frames, so the PONG whose number
+   * pongsReceived() reaches proves the peer read all we wrote before it.
+   * @return The ping's number, counted from 1 on this connection; 0 when it could not be written.
+   */
+  quint64 sendNumberedPing();
+
+  /** @return The BEE-PONGs the peer sent on this connection. */
+  [[nodiscard]] inline quint64 pongsReceived() const noexcept { return m_pongsReceived; }
+
 protected slots:
   /** @brief LowDelayOption and KeepAliveOption, once the socket exists (on connected(), after setSocketDescriptor()): Qt drops an option set before -- ConnectionSocket::applySocketOptions(). */
   void applySocketOptions();
   void onReadyRead();
-  /**
-   * @brief Sends our HELLO: first where we dialed (peer_hello null), as the answer where the peer dialed us.
-   * @param peer_hello The HELLO the peer sent first, where it dialed us; the workgroups we name come from it
-   *        (workgroupsToName()).
-   */
-  void sendHello( const LegacyHello* peer_hello );
+  /** @brief Sends our HELLO, naming all our circles: first where we dialed, as the answer where the peer dialed us. */
+  void sendHello();
   void onBytesWritten( qint64 bytes_written );
 
 private:
-  /**
-   * @brief The workgroups our HELLO names: the one place that decides them.
-   *
-   * Where circles count from this link's end (a Private network), all of ours. Where they do not, none -- **except
-   * to a 5.x that dialed us**: it spoke first, so our answer names the workgroups its own HELLO named that are also
-   * ours, as we spell them. That is all its AcceptConnectionsOnlyFromWorkgroups check needs to keep the link, and
-   * it tells the 5.x nothing it did not say first: a circle's name keys the Announce's circle tokens, so one never
-   * goes to whoever merely dials. **Deliberately not to a 5.x we dialed**: we speak first, knowing nothing of its
-   * workgroups.
-   * @param ours Our circles.
-   * @param circles_count Whether circles count from this link's own end.
-   * @param peer_hello The HELLO the peer sent first, where it dialed us; null where we dialed.
-   */
-  /** @brief Whether circles count from this link's own end (LegacyConnectionSocketConfig::circlesCountFrom; none set: they do). */
-  [[nodiscard]] bool circlesCount() const;
-
-  [[nodiscard]] static QString workgroupsToName( const CircleList& ours, bool circles_count, const LegacyHello* peer_hello );
-
   /** @brief Outcome of trying to take one frame off the socket. */
   enum class FrameRead
   {
@@ -260,7 +254,7 @@ private:
   /** @brief Aborts the handshake; logs why unless logged is false (a refusal its owner says, once). */
   void refuse( const char* reason, bool logged = true );
   bool sendControl( LegacyMessage::Type type, quint64 id );
-  void sendPing();
+  bool sendPing();
   [[nodiscard]] bool checkHandshakeTimeout();
   [[nodiscard]] bool checkPongTimeout();
 
@@ -282,6 +276,8 @@ private:
   bool m_isRawFrameMode{ false };
   bool m_suppressActivityOnNextWrite{ false }; /**< Set just before writing a ping, so onBytesWritten() does not count it as activity. */
   QDateTime m_lastPingSentDateTime;            /**< Rate-limits ping retries only. */
+  quint64 m_pingsSent{ 0 };                    /**< Every BEE-PING written, keepalive or numbered: see sendNumberedPing(). */
+  quint64 m_pongsReceived{ 0 };
   QDateTime m_latestActivityDateTime;
   int m_tickCounter{ 0 };
 };

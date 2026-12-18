@@ -25,7 +25,6 @@
 #include "AndroidFontScale.h"
 #include "Log.h"
 
-#include <QFont>
 #include <QGuiApplication>
 #include <QScreen>
 
@@ -88,12 +87,10 @@ bool AndroidFontScale::update()
   const double scale = ( read >= c_minimumScale && read <= c_maximumScale ) ? read : 1;
   const double point_size = toPoints( c_bodySp * scale );
   m_scale = scale;
-  QFont font = QGuiApplication::font();
-  if( font.pointSizeF() > 0 && qFuzzyCompare( font.pointSizeF(), point_size ) )
+  if( m_pointSize > 0 && qFuzzyCompare( m_pointSize, point_size ) )
     return false;
-  font.setPointSizeF( point_size ); // a pixel-sized font becomes point-sized
-  QGuiApplication::setFont( font );
+  m_pointSize = point_size;
   qCDebug( lcUi ) << "AndroidFontScale: the system draws its" << c_bodySp << "sp body text at" << c_bodySp * scale
-                  << "dp -- the application's font is now" << font.pointSizeF() << "points";
+                  << "dp -- the system's text size is" << point_size << "points";
   return true;
 }

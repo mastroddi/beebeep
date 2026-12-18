@@ -4,40 +4,22 @@
 <context>
     <name>AddCircleScreen</name>
     <message>
-        <location filename="../src/qml/screens/AddCircleScreen.qml" line="69"/>
+        <location filename="../src/qml/screens/AddCircleScreen.qml" line="58"/>
         <source>Add a circle</source>
         <translation>Προσθήκη κύκλου</translation>
     </message>
-    <message numerus="yes">
-        <location filename="../src/qml/screens/AddCircleScreen.qml" line="111"/>
-        <source>%n person(s)</source>
-        <translation>
-            <numerusform>%n άτομο</numerusform>
-            <numerusform>%n άτομα</numerusform>
-        </translation>
-    </message>
     <message>
-        <location filename="../src/qml/screens/AddCircleScreen.qml" line="97"/>
-        <source>Among people you&apos;re connected with</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/AddCircleScreen.qml" line="123"/>
-        <source>None of the people you&apos;re connected with has another circle yet.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/AddCircleScreen.qml" line="130"/>
+        <location filename="../src/qml/screens/AddCircleScreen.qml" line="85"/>
         <source>New circle</source>
         <translation>Νέος κύκλος</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AddCircleScreen.qml" line="136"/>
+        <location filename="../src/qml/screens/AddCircleScreen.qml" line="91"/>
         <source>Name</source>
         <translation>Όνομα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AddCircleScreen.qml" line="157"/>
+        <location filename="../src/qml/screens/AddCircleScreen.qml" line="112"/>
         <source>Add</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Προσθήκη</translation>
@@ -46,63 +28,70 @@
 <context>
     <name>AddGroupMemberScreen</name>
     <message>
-        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="137"/>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="160"/>
         <source>Invite</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Πρόσκληση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="155"/>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="178"/>
         <source>You are no longer an admin of this group: ask one of its admins to invite people.</source>
         <translation>Δεν είσαι πια διαχειριστής αυτής της ομάδας: ζήτησε από έναν διαχειριστή της να προσκαλέσει άτομα.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="172"/>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="195"/>
         <source>Message with the invitation (optional)</source>
         <translation>Μήνυμα με την πρόσκληση (προαιρετικό)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="193"/>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="216"/>
         <source>All</source>
         <translation>Όλοι</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="193"/>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="216"/>
         <source>Contacts</source>
         <translation>Επαφές</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="224"/>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="254"/>
         <source>Already a member</source>
         <translation>Είναι ήδη μέλος</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="255"/>
         <source>Invited: waiting for an answer</source>
         <translation>Προσκλήθηκε: αναμένεται απάντηση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="226"/>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="256"/>
         <source>Not visible to you</source>
         <translation>Δεν είναι ορατός σε σένα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="227"/>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="258"/>
+        <source>Shares none of your circles with %1</source>
+        <extracomment>Why a person cannot be invited: %1 is a member&apos;s name.</extracomment>
+        <translation>Δεν έχει κοινό με τον/την %1 κανέναν από τους κύκλους σου</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="259"/>
+        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="168"/>
         <source>Becomes your contact</source>
         <translation>Γίνεται επαφή σου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="253"/>
-        <source>No contacts yet: they&apos;ll appear here once discovered on the network.</source>
-        <translation>Δεν υπάρχουν ακόμα επαφές: θα εμφανιστούν εδώ μόλις εντοπιστούν στο δίκτυο.</translation>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="285"/>
+        <source>Nobody found yet: people appear here once found on the network.</source>
+        <translation>Δεν βρέθηκε κανείς ακόμα: τα άτομα εμφανίζονται εδώ μόλις βρεθούν στο δίκτυο.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="228"/>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="260"/>
         <source>Online</source>
         <translation>Σε σύνδεση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="228"/>
+        <location filename="../src/qml/screens/AddGroupMemberScreen.qml" line="260"/>
         <source>Not responding</source>
         <translation>Δεν ανταποκρίνεται</translation>
     </message>
@@ -331,25 +320,25 @@
 <context>
     <name>AppBadge</name>
     <message numerus="yes">
-        <location filename="../src/ui/AppBadge.cpp" line="67"/>
+        <location filename="../src/ui/AppBadge.cpp" line="71"/>
         <source>%n unread message(s)</source>
         <comment>the tray icon&apos;s tooltip</comment>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n μη αναγνωσμένο μήνυμα</numerusform>
             <numerusform>%n μη αναγνωσμένα μηνύματα</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/AppBadge.cpp" line="69"/>
+        <location filename="../src/ui/AppBadge.cpp" line="73"/>
         <source>A notice from BeeBEEP is waiting</source>
         <comment>the tray icon&apos;s tooltip: a notice about BeeBEEP itself (another device uses the profile) was shown and is still open</comment>
-        <translation type="unfinished"></translation>
+        <translation>Μια ειδοποίηση του BeeBEEP σε περιμένει</translation>
     </message>
 </context>
 <context>
     <name>AppController</name>
     <message numerus="yes">
-        <location filename="../src/ui/AppController.cpp" line="159"/>
+        <location filename="../src/ui/AppController.cpp" line="160"/>
         <source>%n contact(s) not seen for %1 days were removed</source>
         <extracomment>%1 is the number of days, always a large number.</extracomment>
         <translation>
@@ -358,129 +347,135 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="369"/>
+        <location filename="../src/ui/AppController.cpp" line="407"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, Apps, BeeBEEP, Permissions, Location</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language. Android 9 to 11, where Bluetooth search needs the location permission.</extracomment>
         <translation>Το BeeBEEP ίσως δεν μπορεί να χρησιμοποιήσει το Bluetooth: επίτρεψέ το στις Ρυθμίσεις, Εφαρμογές, BeeBEEP, Δικαιώματα, Τοποθεσία</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="372"/>
+        <location filename="../src/ui/AppController.cpp" line="410"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, Apps, BeeBEEP, Permissions, Nearby devices</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Το BeeBEEP ίσως δεν μπορεί να χρησιμοποιήσει το Bluetooth: επίτρεψέ το στις Ρυθμίσεις, Εφαρμογές, BeeBEEP, Δικαιώματα, Κοντινές συσκευές</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="375"/>
+        <location filename="../src/ui/AppController.cpp" line="413"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, BeeBEEP, Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Το BeeBEEP ίσως δεν μπορεί να χρησιμοποιήσει το Bluetooth: επίτρεψέ το στις Ρυθμίσεις, BeeBEEP, Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="378"/>
+        <location filename="../src/ui/AppController.cpp" line="416"/>
         <source>BeeBEEP may not use Bluetooth: allow it in System Settings, Privacy &amp; Security, Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Το BeeBEEP ίσως δεν μπορεί να χρησιμοποιήσει το Bluetooth: επίτρεψέ το στις Ρυθμίσεις συστήματος, Απόρρητο και ασφάλεια, Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="381"/>
+        <location filename="../src/ui/AppController.cpp" line="419"/>
         <source>BeeBEEP may not use Bluetooth: allow it in the system&apos;s settings</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Το BeeBEEP ίσως δεν μπορεί να χρησιμοποιήσει το Bluetooth: επίτρεψέ το στις ρυθμίσεις του συστήματος</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="398"/>
+        <location filename="../src/ui/AppController.cpp" line="436"/>
         <source>Bluetooth is off: turn it on and search again</source>
         <translation>Το Bluetooth είναι απενεργοποιημένο: ενεργοποίησέ το και ξανακάνε αναζήτηση</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="400"/>
+        <location filename="../src/ui/AppController.cpp" line="438"/>
         <source>This device has no Bluetooth BeeBEEP can search with</source>
         <translation>Αυτή η συσκευή δεν έχει Bluetooth με το οποίο να μπορεί να γίνει αναζήτηση από το BeeBEEP</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="402"/>
+        <location filename="../src/ui/AppController.cpp" line="440"/>
         <source>This device searches with Bluetooth only while Location is on: turn it on and search again</source>
         <translation>Αυτή η συσκευή κάνει αναζήτηση με Bluetooth μόνο όταν είναι ενεργή η Τοποθεσία: ενεργοποίησέ την και ξανακάνε αναζήτηση</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="406"/>
+        <location filename="../src/ui/AppController.cpp" line="444"/>
         <source>Bluetooth did not start: search again, or turn Bluetooth off and on</source>
         <translation>Το Bluetooth δεν ξεκίνησε: ξανακάνε αναζήτηση ή απενεργοποίησε και ενεργοποίησε το Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="443"/>
-        <location filename="../src/ui/AppController.cpp" line="460"/>
+        <location filename="../src/ui/AppController.cpp" line="491"/>
+        <location filename="../src/ui/AppController.cpp" line="508"/>
         <source>Bluetooth not allowed: nearby users cannot be found</source>
         <translation>Το Bluetooth δεν επιτρέπεται: δεν είναι δυνατή η εύρεση χρηστών κοντά σου</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="390"/>
+        <location filename="../src/ui/AppController.cpp" line="428"/>
         <source>Bluetooth is not used: the encryption library failed while applying the network password. Restart BeeBEEP.</source>
         <translation>Το Bluetooth δεν χρησιμοποιείται: η βιβλιοθήκη κρυπτογράφησης απέτυχε κατά την εφαρμογή του κωδικού δικτύου. Επανεκκίνησε το BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="392"/>
+        <location filename="../src/ui/AppController.cpp" line="430"/>
         <source>Bluetooth is not used yet: there is not enough free memory to apply the network password.</source>
         <translation>Το Bluetooth δεν χρησιμοποιείται ακόμα: δεν υπάρχει αρκετή ελεύθερη μνήμη για την εφαρμογή του κωδικού δικτύου.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="394"/>
+        <location filename="../src/ui/AppController.cpp" line="432"/>
         <source>Bluetooth is not used: BeeBEEP could not read the network password from the keyring.</source>
         <translation>Το Bluetooth δεν χρησιμοποιείται: το BeeBEEP δεν μπόρεσε να διαβάσει τον κωδικό δικτύου από την κλειδοθήκη.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="396"/>
+        <location filename="../src/ui/AppController.cpp" line="434"/>
         <source>Bluetooth is not used: the network password is not stored on this device.</source>
         <translation>Το Bluetooth δεν χρησιμοποιείται: ο κωδικός δικτύου δεν είναι αποθηκευμένος σε αυτή τη συσκευή.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="447"/>
+        <location filename="../src/ui/AppController.cpp" line="459"/>
+        <source>For now Bluetooth is turned off in BeeBEEP for Windows.</source>
+        <extracomment>Under each option about Bluetooth, which cannot be turned on there: a later version of BeeBEEP for Windows will use Bluetooth again.</extracomment>
+        <translation>Προς το παρόν το Bluetooth είναι απενεργοποιημένο στο BeeBEEP για Windows.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="495"/>
         <source>Bluetooth is not used: the encryption library failed while applying the network password</source>
         <translation>Το Bluetooth δεν χρησιμοποιείται: η βιβλιοθήκη κρυπτογράφησης απέτυχε κατά την εφαρμογή του κωδικού δικτύου</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="449"/>
+        <location filename="../src/ui/AppController.cpp" line="497"/>
         <source>Bluetooth is not used yet: there is not enough free memory to apply the network password</source>
         <translation>Το Bluetooth δεν χρησιμοποιείται ακόμα: δεν υπάρχει αρκετή ελεύθερη μνήμη για την εφαρμογή του κωδικού δικτύου</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="451"/>
+        <location filename="../src/ui/AppController.cpp" line="499"/>
         <source>Bluetooth is not used: BeeBEEP could not read the network password from the keyring</source>
         <translation>Το Bluetooth δεν χρησιμοποιείται: το BeeBEEP δεν μπόρεσε να διαβάσει τον κωδικό δικτύου από την κλειδοθήκη</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="453"/>
+        <location filename="../src/ui/AppController.cpp" line="501"/>
         <source>Bluetooth is not used: the network password is not stored on this device</source>
         <translation>Το Bluetooth δεν χρησιμοποιείται: ο κωδικός δικτύου δεν είναι αποθηκευμένος σε αυτή τη συσκευή</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="455"/>
+        <location filename="../src/ui/AppController.cpp" line="503"/>
         <source>Bluetooth is off: nearby users cannot be found</source>
         <translation>Το Bluetooth είναι απενεργοποιημένο: δεν είναι δυνατή η εύρεση χρηστών κοντά σου</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="458"/>
+        <location filename="../src/ui/AppController.cpp" line="506"/>
         <source>Location is off: nearby users cannot be found over Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Η Τοποθεσία είναι απενεργοποιημένη: δεν είναι δυνατή η εύρεση χρηστών κοντά σου μέσω Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="462"/>
+        <location filename="../src/ui/AppController.cpp" line="510"/>
         <source>Bluetooth did not start: nearby users cannot be found</source>
         <translation>Το Bluetooth δεν ξεκίνησε: δεν είναι δυνατή η εύρεση χρηστών κοντά σου</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="818"/>
+        <location filename="../src/ui/AppController.cpp" line="877"/>
         <source>The name can&apos;t be empty.</source>
         <translation>Το όνομα δεν μπορεί να είναι κενό.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="820"/>
+        <location filename="../src/ui/AppController.cpp" line="879"/>
         <source>The name must start with a letter or a digit.</source>
         <translation>Το όνομα πρέπει να αρχίζει με γράμμα ή ψηφίο.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/AppController.cpp" line="822"/>
+        <location filename="../src/ui/AppController.cpp" line="881"/>
         <source>The name can be at most %n characters long.</source>
         <translation>
             <numerusform>Το όνομα μπορεί να έχει το πολύ %n χαρακτήρα.</numerusform>
@@ -488,46 +483,45 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="824"/>
+        <location filename="../src/ui/AppController.cpp" line="883"/>
         <source>The name is too long: use fewer emoji or special characters.</source>
         <translation>Το όνομα είναι πολύ μεγάλο: χρησιμοποίησε λιγότερα emoji ή ειδικούς χαρακτήρες.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="1258"/>
+        <location filename="../src/ui/AppController.cpp" line="1317"/>
         <source>Received files cannot be saved in the computer&apos;s startup folder.</source>
         <translation>Τα αρχεία που λαμβάνονται δεν μπορούν να αποθηκευτούν στον φάκελο εκκίνησης του υπολογιστή.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="1563"/>
+        <source>%1 is no longer in your list</source>
+        <translation>Το %1 δεν είναι πλέον στη λίστα σου</translation>
     </message>
 </context>
 <context>
     <name>AppMenuBar</name>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="74"/>
-        <source>%1 with…</source>
-        <extracomment>The menu bar&apos;s Apps menu: invite people to a game; %1 is the game (&quot;BeeChess&quot;).</extracomment>
-        <translation>%1 με…</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="115"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="110"/>
         <source>&amp;File</source>
         <translation>&amp;Αρχείο</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="133"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="128"/>
         <source>&amp;Edit</source>
         <translation>&amp;Επεξεργασία</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="143"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="138"/>
         <source>&amp;Apps</source>
         <translation>&amp;Εφαρμογές</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="170"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="165"/>
         <source>Help</source>
         <translation>Βοήθεια</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="170"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="165"/>
         <source>?</source>
         <translation>Βοήθεια</translation>
     </message>
@@ -535,171 +529,169 @@
 <context>
     <name>AppPluginRow</name>
     <message>
-        <location filename="../src/qml/components/AppPluginRow.qml" line="222"/>
+        <location filename="../src/qml/components/AppPluginRow.qml" line="224"/>
         <source>Start</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Έναρξη</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppPluginRow.qml" line="224"/>
+        <location filename="../src/qml/components/AppPluginRow.qml" line="226"/>
         <source>Start %1</source>
-        <extracomment>The Apps tab&apos;s button that plays a game alone; %1 is the game (&quot;Bee2048&quot;).</extracomment>
+        <extracomment>The Apps tab&apos;s button that starts a Mini App; %1 is its name (&quot;2048&quot;).</extracomment>
         <translation>Έναρξη του %1</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/AppPluginRow.qml" line="234"/>
-        <source>Start with…</source>
-        <translation>Έναρξη με…</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/AppPluginRow.qml" line="236"/>
-        <source>Start %1 with…</source>
-        <extracomment>The Apps tab&apos;s button that invites people to a game; %1 is the game (&quot;BeeChess&quot;).</extracomment>
-        <translation>Έναρξη του %1 με…</translation>
     </message>
 </context>
 <context>
     <name>AppsScreen</name>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="151"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="141"/>
         <source>Waiting for the invitations to be answered</source>
         <translation>Αναμονή απάντησης στις προσκλήσεις</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="152"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="388"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="142"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="381"/>
         <source>In progress</source>
         <translation>Σε εξέλιξη</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="153"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="143"/>
         <source>Paused</source>
         <translation>Σε παύση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="163"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="153"/>
         <source>waiting</source>
         <extracomment>The state of an invited person, shown in brackets after their name.</extracomment>
         <translation>σε αναμονή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="165"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="155"/>
         <source>accepted</source>
         <extracomment>The state of an invited person, shown in brackets after their name.</extracomment>
         <translation>αποδεκτή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="167"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="157"/>
         <source>declined</source>
         <extracomment>The state of an invited person, shown in brackets after their name.</extracomment>
         <translation>απορρίφθηκε</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="169"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="159"/>
         <source>busy</source>
         <extracomment>The state of an invited person, shown in brackets after their name.</extracomment>
         <translation>απασχολημένος/η</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="171"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="161"/>
         <source>not available</source>
         <extracomment>The state of an invited person, shown in brackets after their name.</extracomment>
         <translation>μη διαθέσιμος/η</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="173"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="163"/>
         <source>expired</source>
         <extracomment>The state of an invited person, shown in brackets after their name.</extracomment>
         <translation>έληξε</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="181"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="171"/>
         <source>%1 · %2</source>
         <comment>plugin name · mode name</comment>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="186"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="176"/>
         <source>%1 with %2</source>
         <extracomment>A game or a tool in progress and who else takes part: %1 the game (&quot;BeeChess&quot;), %2 the names (&quot;Giulia, Luca&quot;).</extracomment>
         <translation>%1 με %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="207"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="197"/>
         <source>Apps</source>
         <translation>Εφαρμογές</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="262"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="252"/>
         <source>A file ending in .beebundle, checked before it is installed in BeeBEEP.</source>
         <translation>Ένα αρχείο που τελειώνει σε .beebundle, ελέγχεται πριν εγκατασταθεί στο BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="275"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="265"/>
         <source>Install a Mini App</source>
         <translation>Εγκατάσταση Mini App</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="323"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="313"/>
         <source>Installing the Mini App…</source>
         <translation>Εγκατάσταση της Mini App…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="370"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="361"/>
         <source>Catalogue</source>
         <extracomment>The list of Mini Apps and packs that BeeBEEP&apos;s site offers to install.</extracomment>
         <translation>Κατάλογος</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="372"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="363"/>
         <source>Turned off by your administrator.</source>
         <extracomment>What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.</extracomment>
         <translation>Απενεργοποιήθηκε από τον διαχειριστή σου.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="374"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="365"/>
         <source>Emoji and sticker packs to install</source>
         <translation>Πακέτα emoji και αυτοκόλλητων για εγκατάσταση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="375"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="366"/>
         <source>Mini Apps, emoji and sticker packs to install</source>
         <translation>Mini Apps, πακέτα emoji και αυτοκόλλητων για εγκατάσταση</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/AppsScreen.qml" line="368"/>
+        <source>%n update(s)</source>
+        <extracomment>A mark beside &quot;Catalogue&quot;: how many of the Mini Apps installed here have a newer version to install.</extracomment>
+        <translation>
+            <numerusform>%n ενημέρωση</numerusform>
+            <numerusform>%n ενημερώσεις</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="472"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="465"/>
         <source>Start now</source>
         <translation>Έναρξη τώρα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="482"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="475"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Άνοιγμα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="492"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="485"/>
         <source>Resume</source>
         <translation>Συνέχιση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="503"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="496"/>
         <source>End</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Τέλος</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="524"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="517"/>
         <source>Tools</source>
         <translation>Εργαλεία</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="530"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="523"/>
         <source>File transfers</source>
         <translation>Μεταφορές αρχείων</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="531"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="524"/>
         <source>%n in progress</source>
         <translation>
             <numerusform>%n σε εξέλιξη</numerusform>
@@ -707,12 +699,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="551"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="544"/>
         <source>Preset messages</source>
         <translation>Έτοιμα μηνύματα</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="552"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="545"/>
         <source>%n preset message(s)</source>
         <translation>
             <numerusform>%n έτοιμο μήνυμα</numerusform>
@@ -720,66 +712,98 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="565"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="558"/>
         <source>Import from BeeBEEP 5.x</source>
         <translation>Εισαγωγή από το BeeBEEP 5.x</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="595"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="588"/>
         <source>Mini Apps</source>
         <translation>Mini Apps</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="606"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="598"/>
+        <source>Games</source>
+        <extracomment>The Apps tab&apos;s switch for all the games at once.</extracomment>
+        <translation>Παιχνίδια</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="599"/>
+        <source>Recharge your mind with a game of chess or cards, with your contacts too.</source>
+        <translation>Ξεκούρασε το μυαλό σου με μια παρτίδα σκάκι ή χαρτιά, και με τις επαφές σου.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="630"/>
         <source>No Mini Apps installed.</source>
         <translation>Δεν έχει εγκατασταθεί καμία Mini App.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="637"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="660"/>
         <source>Turned off</source>
         <extracomment>The Apps tab: the section of the Mini Apps the person turned off.</extracomment>
         <translation>Απενεργοποιημένο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="715"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="721"/>
         <source>Info</source>
         <translation>Πληροφορίες</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="739"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="746"/>
+        <source>Turn games off?</source>
+        <extracomment>The question before all the games are turned off while some are in progress.</extracomment>
+        <translation>Απενεργοποίηση παιχνιδιών;</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="749"/>
+        <source>Turn off</source>
+        <translation>Απενεργοποίηση</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="750"/>
+        <source>Turn games off</source>
+        <translation>Απενεργοποίηση παιχνιδιών</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="760"/>
+        <source>The games in progress end for everybody.</source>
+        <translation>Τα παιχνίδια σε εξέλιξη τελειώνουν για όλους.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="767"/>
         <source>Choose a Mini App</source>
         <translation>Επίλεξε μια Mini App</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="740"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="768"/>
         <source>BeeBEEP Mini Apps (*.beebundle)</source>
         <translation>Mini Apps του BeeBEEP (*.beebundle)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="355"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="764"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="345"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="792"/>
         <source>Not installed</source>
         <translation>Δεν έχει εγκατασταθεί</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="109"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="114"/>
         <source>Mini Apps, emoji, stickers and styles to install</source>
         <extracomment>The Catalogue row&apos;s second line: what the catalogue offers.</extracomment>
         <translation>Mini Apps, emoji, αυτοκόλλητα και στυλ για εγκατάσταση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="111"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="116"/>
         <source>Emoji, stickers and styles to install</source>
         <extracomment>The same on iOS, while the catalogue lists no Mini Apps there.</extracomment>
         <translation>Emoji, αυτοκόλλητα και στυλ για εγκατάσταση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="566"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="559"/>
         <source>Contacts, groups, profile and saved chats from an old installation.</source>
         <translation>Επαφές, ομάδες, προφίλ και αποθηκευμένες συνομιλίες από μια παλιά εγκατάσταση.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="668"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="691"/>
         <source>%n plugin(s) could not be loaded</source>
         <translation>
             <numerusform>Δεν ήταν δυνατή η φόρτωση %n πρόσθετου</numerusform>
@@ -787,29 +811,24 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="718"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="724"/>
         <source>Start</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Έναρξη</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="720"/>
-        <source>Start with…</source>
-        <translation>Έναρξη με…</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="775"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="778"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="803"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="806"/>
         <source>End session</source>
         <translation>Τέλος συνεδρίας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="779"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="807"/>
         <source>End the session for everybody</source>
         <translation>Τέλος της συνεδρίας για όλους</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="789"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="817"/>
         <source>End this session for everybody?</source>
         <translation>Να τελειώσει αυτή η συνεδρία για όλους;</translation>
     </message>
@@ -825,26 +844,26 @@
 <context>
     <name>ArchiveListScreen</name>
     <message>
-        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="68"/>
-        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="87"/>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="69"/>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="90"/>
         <source>Archive</source>
         <extracomment>A title: the noun, the list of archived chats.</extracomment>
         <translation>Αρχείο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="69"/>
-        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="142"/>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="70"/>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="145"/>
         <source>From BeeBEEP 5.x, read only</source>
         <translation>Από το BeeBEEP 5.x, μόνο για ανάγνωση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="101"/>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="104"/>
         <source>Chats</source>
         <extracomment>A title or section name: the noun.</extracomment>
         <translation>Συνομιλίες</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="277"/>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="280"/>
         <source>No archived chats.</source>
         <translation>Δεν υπάρχουν αρχειοθετημένες συνομιλίες.</translation>
     </message>
@@ -1048,8 +1067,8 @@
     <message>
         <location filename="../src/qml/components/AttachmentGoneDialog.qml" line="54"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="95"/>
-        <location filename="../src/qml/Main.qml" line="334"/>
-        <location filename="../src/qml/Main.qml" line="362"/>
+        <location filename="../src/qml/Main.qml" line="323"/>
+        <location filename="../src/qml/Main.qml" line="351"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
@@ -1202,12 +1221,12 @@
     <message>
         <location filename="../src/qml/screens/AwayAfterScreen.qml" line="47"/>
         <source>Away when not in use</source>
-        <translation type="unfinished"></translation>
+        <translation>Εκτός λόγω αδράνειας</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/AwayAfterScreen.qml" line="75"/>
         <source>Your contacts see you as away when nobody has used this computer for a while, or while its screen is locked. Using it again ends it at once.</source>
-        <translation type="unfinished"></translation>
+        <translation>Οι επαφές σου σε βλέπουν ως εκτός όταν κανείς δεν χρησιμοποιεί αυτόν τον υπολογιστή για κάποιο διάστημα ή όσο η οθόνη του είναι κλειδωμένη. Μόλις τον χρησιμοποιήσεις ξανά, παύεις αμέσως να εμφανίζεσαι ως εκτός.</translation>
     </message>
 </context>
 <context>
@@ -1286,30 +1305,41 @@
 <context>
     <name>BackupRestoreController</name>
     <message>
-        <location filename="../src/ui/BackupRestoreController.cpp" line="45"/>
+        <location filename="../src/ui/BackupRestoreController.cpp" line="56"/>
         <source>This file is damaged or is not a BeeBEEP backup.</source>
         <translation>Αυτό το αρχείο είναι κατεστραμμένο ή δεν είναι αντίγραφο ασφαλείας του BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/ui/BackupRestoreController.cpp" line="47"/>
+        <location filename="../src/ui/BackupRestoreController.cpp" line="58"/>
         <source>This backup was made by a newer version of BeeBEEP. Install the latest version to restore it.</source>
         <translation>Αυτό το αντίγραφο ασφαλείας δημιουργήθηκε από νεότερη έκδοση του BeeBEEP. Εγκατάστησε την τελευταία έκδοση για να το επαναφέρεις.</translation>
     </message>
     <message>
-        <location filename="../src/ui/BackupRestoreController.cpp" line="49"/>
+        <location filename="../src/ui/BackupRestoreController.cpp" line="60"/>
         <source>The password is not right.</source>
         <translation>Ο κωδικός δεν είναι σωστός.</translation>
     </message>
     <message>
-        <location filename="../src/ui/BackupRestoreController.cpp" line="52"/>
+        <location filename="../src/ui/BackupRestoreController.cpp" line="63"/>
         <source>There is not enough free space: %1 are needed.</source>
         <extracomment>%1 is an amount of disk space, such as &quot;3.2 GB&quot;.</extracomment>
         <translation>Δεν υπάρχει αρκετός ελεύθερος χώρος: χρειάζονται %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/BackupRestoreController.cpp" line="55"/>
+        <location filename="../src/ui/BackupRestoreController.cpp" line="66"/>
         <source>The backup could not be restored because of an unexpected error. Your data is as it was.</source>
         <translation>Η επαναφορά του αντιγράφου ασφαλείας δεν ήταν δυνατή λόγω απροσδόκητου σφάλματος. Τα δεδομένα σου είναι όπως ήταν.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/BackupRestoreController.cpp" line="78"/>
+        <source>Your administrator has chosen to delete messages automatically: they will be deleted again from the next day you use BeeBEEP.</source>
+        <translation>Ο διαχειριστής σου επέλεξε να διαγράφονται αυτόματα τα μηνύματα: θα διαγραφούν ξανά από την επόμενη ημέρα που θα χρησιμοποιήσεις το BeeBEEP.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/BackupRestoreController.cpp" line="82"/>
+        <source>The messages you chose to delete automatically will be deleted again from the next day you use BeeBEEP. To keep them, change the choice in Settings &gt; Data or in the chat&apos;s details.</source>
+        <extracomment>Shown once after a restore. &quot;Settings &gt; Data&quot; is the page&apos;s path, as its titles say it; &quot;details&quot; as in &quot;View details&quot;.</extracomment>
+        <translation>Τα μηνύματα που επέλεξες να διαγράφονται αυτόματα θα διαγραφούν ξανά από την επόμενη ημέρα που θα χρησιμοποιήσεις το BeeBEEP. Για να τα κρατήσεις, άλλαξε την επιλογή στις Ρυθμίσεις &gt; Δεδομένα ή στις λεπτομέρειες της συνομιλίας.</translation>
     </message>
 </context>
 <context>
@@ -1318,7 +1348,7 @@
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="71"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="94"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="114"/>
-        <location filename="../src/qml/Main.qml" line="360"/>
+        <location filename="../src/qml/Main.qml" line="349"/>
         <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="121"/>
         <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="180"/>
         <source>Restore from a backup file</source>
@@ -1480,79 +1510,88 @@
     <message>
         <location filename="../src/qml/screens/BeepSoundScreen.qml" line="50"/>
         <source>Sound of new messages</source>
-        <translation type="unfinished"></translation>
+        <translation>Ήχος νέων μηνυμάτων</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/BeepSoundScreen.qml" line="78"/>
         <source>BeeBEEP</source>
-        <translation type="unfinished"></translation>
+        <translation>BeeBEEP</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/BeepSoundScreen.qml" line="91"/>
         <source>BeeBEEP 5.x</source>
-        <translation type="unfinished"></translation>
+        <translation>BeeBEEP 5.x</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/BeepSoundScreen.qml" line="92"/>
         <source>The quieter beep of the earlier BeeBEEP.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το πιο διακριτικό μπιπ του προηγούμενου BeeBEEP.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/BeepSoundScreen.qml" line="104"/>
         <source>A sound of your own…</source>
-        <translation type="unfinished"></translation>
+        <translation>Δικός σου ήχος…</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/BeepSoundScreen.qml" line="106"/>
         <source>Tap to choose another WAV file. Choosing another sound deletes BeeBEEP&apos;s copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Πάτησε για να επιλέξεις άλλο αρχείο WAV. Αν επιλέξεις άλλο ήχο, το BeeBEEP διαγράφει το αντίγραφό του.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/BeepSoundScreen.qml" line="107"/>
         <source>A WAV file of up to 10 seconds. BeeBEEP keeps a copy of it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Αρχείο WAV έως 10 δευτερόλεπτα. Το BeeBEEP κρατά αντίγραφό του.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/BeepSoundScreen.qml" line="117"/>
         <source>The system&apos;s sound</source>
-        <translation type="unfinished"></translation>
+        <translation>Ήχος συστήματος</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/BeepSoundScreen.qml" line="119"/>
         <source>Heard only with a notification shown, and follows the system&apos;s do not disturb.</source>
         <extracomment>&apos;Do not disturb&apos; is the system&apos;s own mode (Windows Focus, macOS Focus): use the system&apos;s word.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Ακούγεται μόνο όταν εμφανίζεται ειδοποίηση και ακολουθεί τη λειτουργία «Μην ενοχλείτε» του συστήματος.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/BeepSoundScreen.qml" line="151"/>
         <source>Play</source>
         <extracomment>A button: hear the chosen sound now.</extracomment>
-        <translation type="unfinished">Αναπαραγωγή</translation>
+        <translation>Αναπαραγωγή</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/BeepSoundScreen.qml" line="152"/>
         <source>Listen to the sound of new messages</source>
-        <translation type="unfinished"></translation>
+        <translation>Άκουσε τον ήχο των νέων μηνυμάτων</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/BeepSoundScreen.qml" line="162"/>
         <source>Choose a sound</source>
-        <translation type="unfinished"></translation>
+        <translation>Επίλεξε έναν ήχο</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/BeepSoundScreen.qml" line="163"/>
         <source>Sounds (*.wav)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ήχοι (*.wav)</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/BeepSoundScreen.qml" line="168"/>
         <source>BeeBEEP cannot use this file as a sound: choose a WAV file of up to 10 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το BeeBEEP δεν μπορεί να χρησιμοποιήσει αυτό το αρχείο ως ήχο: επίλεξε αρχείο WAV έως 10 δευτερόλεπτα.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/BeepSoundScreen.qml" line="177"/>
         <source>BeeBEEP could not keep a copy of this file. Check the free space and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το BeeBEEP δεν μπόρεσε να κρατήσει αντίγραφο αυτού του αρχείου. Έλεγξε τον ελεύθερο χώρο και δοκίμασε ξανά.</translation>
+    </message>
+</context>
+<context>
+    <name>BetaNotice</name>
+    <message>
+        <location filename="../src/ui/BetaNotice.cpp" line="53"/>
+        <source>This is a beta version. Always update to the latest version available, to avoid compatibility problems.</source>
+        <extracomment>The notice at start of a beta or development version.</extracomment>
+        <translation>Αυτή είναι μια έκδοση beta. Ενημέρωνε πάντα στην πιο πρόσφατη διαθέσιμη έκδοση, για να αποφύγεις προβλήματα συμβατότητας.</translation>
     </message>
 </context>
 <context>
@@ -1585,49 +1624,90 @@
     </message>
 </context>
 <context>
+    <name>BluetoothFoundNote</name>
+    <message>
+        <location filename="../src/qml/components/BluetoothFoundNote.qml" line="47"/>
+        <source>Others find you only if you search at the same time. To be found also when you are not searching, turn on “Bluetooth always on” in Settings &gt; Network.</source>
+        <extracomment>&quot;Bluetooth always on&quot;, &quot;Settings&quot; and &quot;Network&quot; as they are written on screen.</extracomment>
+        <translation>Οι άλλοι σε βρίσκουν μόνο αν αναζητάτε ταυτόχρονα. Για να σε βρίσκουν και όταν δεν αναζητάς, ενεργοποίησε το «Bluetooth πάντα ενεργό» στις Ρυθμίσεις &gt; Δίκτυο.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BluetoothFoundNote.qml" line="50"/>
+        <source>Others find you only if you search at the same time. To let your contacts find you also when you are not searching, turn on “Bluetooth always on” in Settings &gt; Network.</source>
+        <extracomment>&quot;Bluetooth always on&quot;, &quot;Settings&quot; and &quot;Network&quot; as they are written on screen.</extracomment>
+        <translation>Οι άλλοι σε βρίσκουν μόνο αν αναζητάτε ταυτόχρονα. Για να σε βρίσκουν οι επαφές σου και όταν δεν αναζητάς, ενεργοποίησε το «Bluetooth πάντα ενεργό» στις Ρυθμίσεις &gt; Δίκτυο.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BluetoothFoundNote.qml" line="53"/>
+        <source>Others find you only if you search at the same time. To let your contacts and the members of your groups find you also when you are not searching, turn on “Bluetooth always on” in Settings &gt; Network.</source>
+        <extracomment>&quot;Bluetooth always on&quot;, &quot;Settings&quot; and &quot;Network&quot; as they are written on screen.</extracomment>
+        <translation>Οι άλλοι σε βρίσκουν μόνο αν αναζητάτε ταυτόχρονα. Για να σε βρίσκουν οι επαφές σου και τα μέλη των ομάδων σου και όταν δεν αναζητάς, ενεργοποίησε το «Bluetooth πάντα ενεργό» στις Ρυθμίσεις &gt; Δίκτυο.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/BluetoothFoundNote.qml" line="55"/>
+        <source>Others find you only if you search at the same time.</source>
+        <translation>Οι άλλοι σε βρίσκουν μόνο αν αναζητάτε ταυτόχρονα.</translation>
+    </message>
+</context>
+<context>
     <name>BluetoothRecognitionScreen</name>
     <message>
-        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="53"/>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="58"/>
         <source>Who can recognize me</source>
         <translation>Ποιος μπορεί να με αναγνωρίσει</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="54"/>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="59"/>
         <source>Over Bluetooth</source>
         <translation>Μέσω Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="83"/>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="101"/>
+        <source>While BeeBEEP is open, whoever searches near you over Bluetooth finds you, even without Wi-Fi.</source>
+        <translation>Όσο το BeeBEEP είναι ανοιχτό, όποιος αναζητά κοντά σου μέσω Bluetooth σε βρίσκει, ακόμη και χωρίς Wi-Fi.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="102"/>
         <source>While BeeBEEP is open, the people you choose can tell you are near, with no connection and no Wi-Fi. Anyone else only sees that a BeeBEEP device is around, never who.</source>
         <translation>Όσο το BeeBEEP είναι ανοιχτό, τα άτομα που επιλέγεις μπορούν να καταλάβουν ότι είσαι κοντά, χωρίς σύνδεση και χωρίς Wi-Fi. Οποιοσδήποτε άλλος βλέπει μόνο ότι υπάρχει μια συσκευή BeeBEEP κοντά, ποτέ ποιος είναι.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="93"/>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="112"/>
+        <source>Everyone</source>
+        <translation>Όλοι</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="113"/>
+        <source>Anyone who searches near you finds you and sees your name. They do not become a contact.</source>
+        <translation>Όποιος αναζητά κοντά σου σε βρίσκει και βλέπει το όνομά σου. Δεν γίνεται επαφή σου.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="114"/>
         <source>Only my contacts</source>
         <translation>Μόνο οι επαφές μου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="94"/>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="115"/>
         <source>People who count as your contacts where you meet them.</source>
-        <translation>Άτομα που θεωρούνται επαφές σου εκεί όπου συναντιέστε.</translation>
+        <translation>Άτομα που θεωρούνται επαφές σου εκεί όπου τα συναντάς.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="95"/>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="116"/>
         <source>My contacts and group members</source>
         <translation>Οι επαφές μου και τα μέλη ομάδων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="96"/>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="117"/>
         <source>Also the people who share a group with you.</source>
         <translation>Και τα άτομα που ανήκουν σε μια κοινή ομάδα με εσένα.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="97"/>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="118"/>
         <source>Nobody</source>
         <translation>Κανένας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="98"/>
+        <location filename="../src/qml/screens/BluetoothRecognitionScreen.qml" line="119"/>
         <source>Your contacts nearby reach you over Bluetooth only through a search.</source>
         <translation>Οι επαφές σου που βρίσκονται κοντά σε φτάνουν μέσω Bluetooth μόνο με αναζήτηση.</translation>
     </message>
@@ -1853,185 +1933,180 @@
 <context>
     <name>CatalogueScreen</name>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="39"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="40"/>
         <source>Catalogue</source>
         <translation>Κατάλογος</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="48"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="49"/>
         <source>Styles</source>
         <extracomment>The third section&apos;s header: colors, corners and chat backgrounds to install.</extracomment>
         <translation>Στυλ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="50"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="51"/>
         <source>Turn on</source>
         <extracomment>An installed style&apos;s button: uses this style now. As in Settings &gt; Appearance &gt; Style.</extracomment>
         <translation>Ενεργοποίηση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="52"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="53"/>
         <source>Turn on %1</source>
         <extracomment>The name a screen reader says for Turn on: %1 the style&apos;s name.</extracomment>
         <translation>Ενεργοποίηση του %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="54"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="55"/>
         <source>On</source>
         <extracomment>The state of the style turned on, with no button.</extracomment>
         <translation>Ενεργό</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="87"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="88"/>
         <source>Reading the catalogue…</source>
         <translation>Ανάγνωση του καταλόγου…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="90"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="91"/>
         <source>The catalogue could not be read: this is the copy of %1.</source>
         <translation>Δεν ήταν δυνατή η ανάγνωση του καταλόγου: αυτό είναι το αντίγραφο του %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="91"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="92"/>
         <source>The catalogue could not be read. Check the Internet connection, then try again.</source>
         <translation>Δεν ήταν δυνατή η ανάγνωση του καταλόγου. Έλεγξε τη σύνδεση στο Internet και δοκίμασε ξανά.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="95"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="96"/>
         <source>The catalogue received could not be trusted and was not used: this is the copy of %1.</source>
         <extracomment>&quot;Could not be trusted&quot;: not signed by BeeBEEP, or older than the one already read.</extracomment>
         <translation>Ο κατάλογος που λήφθηκε δεν μπορούσε να θεωρηθεί αξιόπιστος και δεν χρησιμοποιήθηκε: αυτό είναι το αντίγραφο του %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="97"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="98"/>
         <source>The catalogue received could not be trusted and was not used.</source>
         <extracomment>&quot;Could not be trusted&quot;: not signed by BeeBEEP, or older than the one already read.</extracomment>
         <translation>Ο κατάλογος που λήφθηκε δεν μπορούσε να θεωρηθεί αξιόπιστος και δεν χρησιμοποιήθηκε.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="100"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="101"/>
         <source>Turned off by your administrator.</source>
         <extracomment>What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.</extracomment>
         <translation>Απενεργοποιήθηκε από τον διαχειριστή σου.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="102"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="103"/>
         <source>Last read: %1</source>
         <translation>Τελευταία ανάγνωση: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="112"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="113"/>
         <source>Try again</source>
         <translation>Δοκίμασε ξανά</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="125"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="127"/>
         <source>Mini Apps</source>
         <translation>Mini Apps</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="153"/>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="192"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="155"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="195"/>
         <source>Nothing to install here yet.</source>
         <translation>Δεν υπάρχει τίποτα για εγκατάσταση ακόμα.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="165"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="168"/>
         <source>Emoji and stickers</source>
         <translation>Emoji και αυτοκόλλητα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="212"/>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="294"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="216"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="365"/>
         <source>Installed</source>
         <translation>Εγκαταστάθηκε</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="212"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="216"/>
         <source>Update available</source>
         <translation>Διαθέσιμη ενημέρωση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="212"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="216"/>
         <source>Not installed</source>
         <translation>Δεν έχει εγκατασταθεί</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="219"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="226"/>
         <source>%1, %2</source>
         <translation>%1, %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="260"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="332"/>
         <source>Version %1</source>
         <translation>Έκδοση %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="261"/>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="263"/>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="265"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="333"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="335"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="337"/>
         <source>%1 · %2</source>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="261"/>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="263"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="335"/>
         <source>Licence: %1</source>
         <translation>Άδεια χρήσης: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="265"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="337"/>
         <source>By %1</source>
         <translation>Από %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="276"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="348"/>
         <source>Update</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Ενημέρωση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="278"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="350"/>
         <source>Install</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Εγκατάσταση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="281"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="353"/>
         <source>Update %1 to version %2</source>
         <translation>Ενημέρωση του %1 στην έκδοση %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="282"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="354"/>
         <source>Install %1</source>
         <translation>Εγκατάσταση του %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="309"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="380"/>
         <source>Installing…</source>
         <translation>Εγκατάσταση…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="309"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="380"/>
         <source>Downloading… %1%</source>
         <translation>Λήψη… %1%</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="311"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="382"/>
         <source>%1: downloading, %2%</source>
         <translation>%1: λήψη, %2%</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="318"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="389"/>
         <source>Cancel</source>
         <translation>Άκυρο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="319"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="390"/>
         <source>Cancel the download of %1</source>
         <translation>Ακύρωση της λήψης του %1</translation>
     </message>
@@ -2047,7 +2122,7 @@
 <context>
     <name>ChatListDelegate</name>
     <message numerus="yes">
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="85"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="90"/>
         <source>%n reachable people</source>
         <translation>
             <numerusform>%n άτομο προσβάσιμο</numerusform>
@@ -2055,12 +2130,23 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="90"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="97"/>
+        <source>Online</source>
+        <translation>Σε σύνδεση</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="110"/>
+        <source>Group.</source>
+        <extracomment>Said first by a screen reader on a group&apos;s row and header, before the rest of what it reads.</extracomment>
+        <translation>Ομάδα.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="112"/>
         <source>You were mentioned.</source>
         <translation>Σε ανέφεραν.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="91"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="113"/>
         <source>%n message(s) waiting to be sent.</source>
         <translation>
             <numerusform>%n μήνυμα περιμένει να σταλεί.</numerusform>
@@ -2068,12 +2154,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="92"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="114"/>
         <source>Not delivered.</source>
         <translation>Δεν παραδόθηκε.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="320"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="391"/>
         <source>Draft:</source>
         <translation>Πρόχειρο:</translation>
     </message>
@@ -2081,39 +2167,39 @@
 <context>
     <name>ChatListModel</name>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="258"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="262"/>
         <source>You are no longer an admin of this group: ask one of its admins to invite %1.</source>
         <translation>Δεν είσαι πια διαχειριστής αυτής της ομάδας: ζήτησε από έναν διαχειριστή της να προσκαλέσει τον/την %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="261"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="265"/>
         <source>The message is too long: at most %1 characters.</source>
         <translation>Το μήνυμα είναι πολύ μεγάλο: το πολύ %1 χαρακτήρες.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="264"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="268"/>
         <source>Could not invite %1.</source>
         <translation>Δεν ήταν δυνατή η πρόσκληση του/της %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="480"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="499"/>
         <source>%1: %2</source>
         <comment>sender name, then their message preview</comment>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="531"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="550"/>
         <source>You reacted with %1</source>
         <translation>Αντέδρασες με %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="537"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="556"/>
         <source>%1 reacted with %2</source>
         <comment>reactor name, then their emoji</comment>
         <translation>Ο/Η %1 αντέδρασε με %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="539"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="558"/>
         <source>Reacted with %1</source>
         <translation>Αντίδραση με %1</translation>
     </message>
@@ -2121,29 +2207,29 @@
 <context>
     <name>ChatMessageListModel</name>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="922"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="944"/>
         <source>Deleted message</source>
         <translation>Διαγραμμένο μήνυμα</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1296"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1327"/>
         <source>all</source>
         <comment>the mention of everyone in a group</comment>
         <extracomment>What an Italian types after &quot;@&quot; to find the mention of the whole group (&quot;tutti&quot;): only matched while typing; the message always says &quot;@all&quot;.</extracomment>
         <translation>όλοι</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1586"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1617"/>
         <source>Final results</source>
         <translation>Τελικά αποτελέσματα</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1603"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1634"/>
         <source>Did not vote</source>
         <translation>Δεν ψήφισε</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3020"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3074"/>
         <source>%n photo(s)</source>
         <extracomment>How many photos an album holds: &quot;7 photos&quot;.</extracomment>
         <translation>
@@ -2152,7 +2238,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3022"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3076"/>
         <source>%n video(s)</source>
         <extracomment>How many videos an album holds: &quot;5 videos&quot;.</extracomment>
         <translation>
@@ -2161,102 +2247,118 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3025"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3079"/>
         <source>%1 and %2</source>
         <extracomment>An album with both kinds: &quot;6 photos and 1 video&quot;.</extracomment>
         <translation>%1 και %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3578"/>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3594"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3632"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3648"/>
         <source>You</source>
         <translation>Εγώ</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3890"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3948"/>
         <source>Ringing...</source>
         <translation>Κουδούνισμα...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3892"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3950"/>
         <source>Connecting...</source>
         <translation>Σύνδεση...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3894"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3952"/>
         <source>In progress</source>
         <translation>Σε εξέλιξη</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3897"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3955"/>
         <source>Interrupted</source>
         <extracomment>A call badge: a call cut short when BeeBEEP stopped.</extracomment>
         <translation>Διακόπηκε</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3900"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3958"/>
         <source>Your microphone could not start</source>
         <extracomment>A call badge: the call ended at once, this computer&apos;s microphone did not start (%1 the other person&apos;s, below).</extracomment>
         <translation>Το μικρόφωνό σου δεν μπόρεσε να ξεκινήσει</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3900"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3958"/>
         <source>%1&apos;s microphone could not start</source>
         <translation>Το μικρόφωνο του/της %1 δεν μπόρεσε να ξεκινήσει</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3902"/>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3918"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3960"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3976"/>
         <source>Ended</source>
         <translation>Τελείωσε</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3904"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3962"/>
         <source>Declined</source>
         <translation>Απορρίφθηκε</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3904"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3962"/>
         <source>You declined</source>
         <translation>Απέρριψες</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3906"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3964"/>
         <source>Busy</source>
         <translation>Απασχολημένος/η</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3909"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3967"/>
         <source>%1 does not have %2</source>
         <extracomment>A call badge: %1 is who was called, %2 the plugin they lack.</extracomment>
         <translation>Ο/Η %1 δεν έχει το %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3909"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3967"/>
         <source>Could not be answered here</source>
         <translation>Δεν ήταν δυνατή η απάντηση εδώ</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3912"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3970"/>
         <source>%1 has no microphone</source>
         <extracomment>A call badge: %1&apos;s computer has no microphone, so it answered by itself without ringing.</extracomment>
         <translation>Ο/Η %1 δεν έχει μικρόφωνο</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3912"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3970"/>
         <source>No microphone found</source>
         <translation>Δεν βρέθηκε μικρόφωνο</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3914"/>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3916"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3972"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3974"/>
         <source>Missed</source>
         <translation>Αναπάντητη</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3916"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3974"/>
         <source>No answer</source>
         <translation>Καμία απάντηση</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4131"/>
+        <source>Verify %1</source>
+        <extracomment>The button of a non-contact&apos;s line when their security key changed: opens their details to verify them.</extracomment>
+        <translation>Επαλήθευση του/της %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4136"/>
+        <source>Add to contacts and call back</source>
+        <translation>Προσθήκη στις επαφές και επανάκληση</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4141"/>
+        <source>Add to contacts</source>
+        <translation>Προσθήκη στις επαφές</translation>
     </message>
 </context>
 <context>
@@ -2290,49 +2392,49 @@
     </message>
     <message>
         <location filename="../src/ui/ChatMessagePreview.cpp" line="91"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="125"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="126"/>
         <source>You accepted the invitation to %1</source>
         <translation>Αποδέχτηκες την πρόσκληση στο %1</translation>
     </message>
     <message>
         <location filename="../src/ui/ChatMessagePreview.cpp" line="92"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="126"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="127"/>
         <source>You accepted the invitation</source>
         <translation>Αποδέχτηκες την πρόσκληση</translation>
     </message>
     <message>
         <location filename="../src/ui/ChatMessagePreview.cpp" line="93"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="127"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="128"/>
         <source>%1 accepted the invitation to %2</source>
         <translation>Ο/Η %1 αποδέχτηκε την πρόσκληση στο %2</translation>
     </message>
     <message>
         <location filename="../src/ui/ChatMessagePreview.cpp" line="94"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="128"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="129"/>
         <source>%1 accepted the invitation</source>
         <translation>Ο/Η %1 αποδέχτηκε την πρόσκληση</translation>
     </message>
     <message>
         <location filename="../src/ui/ChatMessagePreview.cpp" line="97"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="131"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="132"/>
         <source>You declined the invitation to %1</source>
         <translation>Απέρριψες την πρόσκληση στο %1</translation>
     </message>
     <message>
         <location filename="../src/ui/ChatMessagePreview.cpp" line="98"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="132"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="133"/>
         <source>You declined the invitation</source>
         <translation>Απέρριψες την πρόσκληση</translation>
     </message>
     <message>
         <location filename="../src/ui/ChatMessagePreview.cpp" line="99"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="133"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="134"/>
         <source>%1 declined the invitation to %2</source>
         <translation>Ο/Η %1 απέρριψε την πρόσκληση στο %2</translation>
     </message>
     <message>
         <location filename="../src/ui/ChatMessagePreview.cpp" line="100"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="134"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="135"/>
         <source>%1 declined the invitation</source>
         <translation>Ο/Η %1 απέρριψε την πρόσκληση</translation>
     </message>
@@ -2359,120 +2461,150 @@
         <translation>Πρόσκληση στο %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="143"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="144"/>
+        <source>The invitation to %1 could not be accepted</source>
+        <comment>%1 is a game&apos;s name</comment>
+        <translation>Δεν ήταν δυνατή η αποδοχή της πρόσκλησης στο %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="146"/>
         <source>You do not have %1: the invitation could not be accepted</source>
         <translation>Δεν έχεις το %1: δεν ήταν δυνατή η αποδοχή της πρόσκλησης</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="144"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="147"/>
         <source>You do not have that plugin: the invitation could not be accepted</source>
         <translation>Δεν έχεις αυτό το πρόσθετο: δεν ήταν δυνατή η αποδοχή της πρόσκλησης</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="145"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="148"/>
         <source>%1 does not have %2: the invitation could not be accepted</source>
         <translation>Ο/Η %1 δεν έχει το %2: δεν ήταν δυνατή η αποδοχή της πρόσκλησης</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="146"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="149"/>
         <source>%1 does not have that plugin: the invitation could not be accepted</source>
         <translation>Ο/Η %1 δεν έχει αυτό το πρόσθετο: δεν ήταν δυνατή η αποδοχή της πρόσκλησης</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="149"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="152"/>
         <source>No microphone found here: the call was answered by itself</source>
         <translation>Δεν βρέθηκε μικρόφωνο εδώ: η κλήση απαντήθηκε αυτόματα</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="150"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="153"/>
         <source>%1 has no microphone: the call was answered by itself</source>
         <translation>Ο/Η %1 δεν έχει μικρόφωνο: η κλήση απαντήθηκε αυτόματα</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="166"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="169"/>
         <source>Missed: no microphone found</source>
         <translation>Αναπάντητη: δεν βρέθηκε μικρόφωνο</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="179"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="178"/>
+        <source>%1 tried to call you</source>
+        <extracomment>The line a call from someone not a contact leaves in the chat (it never rang): %1 who.</extracomment>
+        <translation>Ο/Η %1 προσπάθησε να σε καλέσει</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="181"/>
+        <source>%1 wanted to share their screen with you</source>
+        <extracomment>The line a screen share from someone not a contact leaves in the chat: %1 who.</extracomment>
+        <translation>Ο/Η %1 ήθελε να μοιραστεί την οθόνη μαζί σου</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="195"/>
+        <source>Add %1 to your contacts, then ask them to share again.</source>
+        <extracomment>Under a non-contact&apos;s screen share line: %1 who. Nothing is joined from the line: they share again once a contact.</extracomment>
+        <translation>Πρόσθεσε τον/την %1 στις επαφές σου και μετά ζήτησε να μοιραστεί ξανά την οθόνη.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="197"/>
+        <source>Add %1 to your contacts, then ask them to invite you again.</source>
+        <extracomment>Under a non-contact&apos;s game invitation line: %1 who.</extracomment>
+        <translation>Πρόσθεσε τον/την %1 στις επαφές σου και μετά ζήτησε να σε προσκαλέσει ξανά.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="209"/>
         <source>Unknown</source>
         <comment>the sender of a message whose user is gone</comment>
         <translation>Άγνωστος/η</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="192"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="222"/>
         <source>You deleted this message</source>
         <translation>Διέγραψες αυτό το μήνυμα</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="193"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="223"/>
         <source>This message was deleted</source>
         <translation>Αυτό το μήνυμα διαγράφηκε</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="201"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="231"/>
         <source>Interrupted</source>
         <comment>a call cut short when BeeBEEP stopped</comment>
         <translation>Διακόπηκε</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="205"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="235"/>
         <source>In progress</source>
         <comment>a call that runs now</comment>
         <translation>Σε εξέλιξη</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="209"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="239"/>
         <source>Ended</source>
         <comment>a call that is over</comment>
         <translation>Τελείωσε</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="330"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="362"/>
         <source>No microphone found here: %1</source>
         <translation>Δεν βρέθηκε μικρόφωνο εδώ: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="331"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="363"/>
         <source>%1 has no microphone: %2</source>
         <translation>Ο/Η %1 δεν έχει μικρόφωνο: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="202"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="211"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="232"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="241"/>
         <source>Ended %1</source>
         <extracomment>A call that is over; %1 its length (&quot;4m,12s&quot;).</extracomment>
         <translation>Τελείωσε %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="226"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="256"/>
         <source>Code: %1</source>
         <extracomment>A code message in a preview, a notification or a quote; %1 its first line.</extracomment>
         <translation>Κώδικας: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="228"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="258"/>
         <source>Code</source>
         <translation>Κώδικας</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="276"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="317"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="306"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="349"/>
         <source>%1 to %2</source>
         <comment>a ring this side sent: the mode, then whom</comment>
         <translation>%1 προς %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="277"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="316"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="307"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="348"/>
         <source>%1 from %2</source>
         <comment>a ring this side received: the mode, then who</comment>
         <translation>%1 από %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="172"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="280"/>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="318"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="202"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="310"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="350"/>
         <source>%1 · %2</source>
         <comment>a call, then where it stands</comment>
         <translation>%1 · %2</translation>
@@ -2484,79 +2616,91 @@
         <translation>Φωνητικό μήνυμα (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="137"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="138"/>
         <source>You are already in a session: the invitation to %1 was answered busy</source>
         <translation>Είσαι ήδη σε μια συνεδρία: η πρόσκληση στο %1 απαντήθηκε ως απασχολημένος</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="138"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="139"/>
         <source>You are already in a session: the invitation was answered busy</source>
         <translation>Είσαι ήδη σε μια συνεδρία: η πρόσκληση απαντήθηκε ως απασχολημένος</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="139"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="140"/>
         <source>%1 is already in a session: the invitation to %2 was answered busy</source>
         <translation>Ο/Η %1 είναι ήδη σε μια συνεδρία: η πρόσκληση στο %2 απαντήθηκε ως απασχολημένος</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="140"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="141"/>
         <source>%1 is already in a session: the invitation was answered busy</source>
         <translation>Ο/Η %1 είναι ήδη σε μια συνεδρία: η πρόσκληση απαντήθηκε ως απασχολημένος</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="160"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="163"/>
         <source>Not reachable</source>
         <comment>a missed attempt this side made</comment>
         <translation>Μη προσβάσιμος/η</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="162"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="165"/>
         <source>Missed: you were busy</source>
         <translation>Αναπάντητη: ήσουν απασχολημένος/η</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="164"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="167"/>
         <source>Missed: you were away</source>
         <translation>Αναπάντητη: ήσουν μακριά</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="167"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="170"/>
         <source>Missed</source>
         <comment>a missed attempt</comment>
         <translation>Αναπάντητη</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="284"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="183"/>
+        <source>%1 invited you to a session of %2</source>
+        <extracomment>The line a Mini App&apos;s invitation from someone not a contact leaves in the chat: %1 who, %2 the Mini App or its mode.</extracomment>
+        <translation>Πρόσκληση από %1 σε συνεδρία του %2</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="189"/>
+        <source>It didn&apos;t ring: only your contacts can call you, share their screen or invite you to a Mini App session.</source>
+        <extracomment>Under the line a non-contact&apos;s call, screen share or game invitation leaves: why nothing rang.</extracomment>
+        <translation>Δεν χτύπησε: μόνο οι επαφές σου μπορούν να σε καλέσουν, να μοιραστούν την οθόνη τους ή να σε προσκαλέσουν σε μια συνεδρία ενός Mini App.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="314"/>
         <source>Do you want to continue the session in progress?</source>
         <translation>Θέλεις να συνεχίσεις τη συνεδρία που βρίσκεται σε εξέλιξη;</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="320"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="352"/>
         <source>You answered: %1</source>
         <translation>Απάντησες: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="321"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="353"/>
         <source>%1 answered: %2</source>
         <translation>Ο/Η %1 απάντησε: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="324"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="356"/>
         <source>You declined: %1</source>
         <translation>Απέρριψες: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="325"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="357"/>
         <source>%1 declined: %2</source>
         <translation>Ο/Η %1 απέρριψε: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="327"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="359"/>
         <source>You were busy: %1</source>
         <translation>Ήσουν απασχολημένος/η: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessagePreview.cpp" line="328"/>
+        <location filename="../src/ui/ChatMessagePreview.cpp" line="360"/>
         <source>%1 is busy: %2</source>
         <translation>Ο/Η %1 είναι απασχολημένος/η: %2</translation>
     </message>
@@ -2587,60 +2731,61 @@
 <context>
     <name>ChatsScreen</name>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="105"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="145"/>
         <source>Chats</source>
         <extracomment>A title or section name: the noun.</extracomment>
         <translation>Συνομιλίες</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="125"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="165"/>
         <source>File transfers</source>
         <translation>Μεταφορές αρχείων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="133"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="173"/>
         <source>New group</source>
         <translation>Νέα ομάδα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="118"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="302"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="158"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="186"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="370"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>Αναζήτηση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="145"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="146"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="197"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="198"/>
         <source>All</source>
         <translation>Όλοι</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="145"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="146"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="197"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="198"/>
         <source>Unread</source>
         <translation>Μη αναγνωσμένα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="145"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="146"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="197"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="198"/>
         <source>Groups</source>
         <translation>Ομάδες</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="145"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="197"/>
         <source>Waiting</source>
         <translation>Σε αναμονή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="171"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="239"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="223"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="291"/>
         <source>Archive</source>
         <extracomment>A title: the noun, the list of archived chats.</extracomment>
         <translation>Αρχείο</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="173"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="225"/>
         <source>%n unread message(s)</source>
         <translation>
             <numerusform>%n μη αναγνωσμένο μήνυμα</numerusform>
@@ -2648,12 +2793,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="250"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="302"/>
         <source>From BeeBEEP 5.x, read only</source>
         <translation>Από το BeeBEEP 5.x, μόνο για ανάγνωση</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="251"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="303"/>
         <source>%n archived chat(s)</source>
         <translation>
             <numerusform>%n αρχειοθετημένη συνομιλία</numerusform>
@@ -2661,7 +2806,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="253"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="305"/>
         <source>%n archived chat(s) and BeeBEEP 5.x</source>
         <extracomment>A count line: the archived chats plus the imported 5.x history.</extracomment>
         <translation>
@@ -2673,7 +2818,7 @@
 <context>
     <name>ChoiceRow</name>
     <message>
-        <location filename="../src/qml/components/ChoiceRow.qml" line="166"/>
+        <location filename="../src/qml/components/ChoiceRow.qml" line="189"/>
         <source>(default)</source>
         <translation>(προεπιλογή)</translation>
     </message>
@@ -2692,12 +2837,12 @@
 <context>
     <name>CirclesController</name>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="140"/>
+        <location filename="../src/ui/CirclesController.cpp" line="102"/>
         <source>Write a name for the circle.</source>
         <translation>Γράψε ένα όνομα για τον κύκλο.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/CirclesController.cpp" line="143"/>
+        <location filename="../src/ui/CirclesController.cpp" line="105"/>
         <source>Too long: a circle&apos;s name has at most %n character(s).</source>
         <translation>
             <numerusform>Πολύ μεγάλο: το όνομα ενός κύκλου έχει το πολύ %n χαρακτήρα.</numerusform>
@@ -2705,27 +2850,27 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="145"/>
+        <location filename="../src/ui/CirclesController.cpp" line="107"/>
         <source>&quot;%1&quot; cannot be part of a circle&apos;s name.</source>
         <translation>Το «%1» δεν μπορεί να είναι μέρος του ονόματος ενός κύκλου.</translation>
     </message>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="147"/>
+        <location filename="../src/ui/CirclesController.cpp" line="109"/>
         <source>A circle&apos;s name needs at least one letter or digit.</source>
         <translation>Το όνομα ενός κύκλου χρειάζεται τουλάχιστον ένα γράμμα ή ψηφίο.</translation>
     </message>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="149"/>
+        <location filename="../src/ui/CirclesController.cpp" line="111"/>
         <source>You are already in this circle.</source>
         <translation>Είσαι ήδη σε αυτόν τον κύκλο.</translation>
     </message>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="151"/>
+        <location filename="../src/ui/CirclesController.cpp" line="113"/>
         <source>No room for another circle: remove one first.</source>
         <translation>Δεν υπάρχει χώρος για άλλον κύκλο: αφαίρεσε πρώτα έναν.</translation>
     </message>
     <message>
-        <location filename="../src/ui/CirclesController.cpp" line="154"/>
+        <location filename="../src/ui/CirclesController.cpp" line="116"/>
         <source>Set by your administrator.</source>
         <extracomment>The subject is the circles, set by the administrator: plural.</extracomment>
         <translation>Ορίστηκαν από τον διαχειριστή σου.</translation>
@@ -2793,42 +2938,47 @@
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="51"/>
         <source>When the window is closed</source>
-        <translation type="unfinished"></translation>
+        <translation>Όταν κλείνεις το παράθυρο</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="79"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="107"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="92"/>
         <source>Minimize it</source>
-        <translation type="unfinished"></translation>
+        <translation>Ελαχιστοποίησέ το</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="80"/>
         <source>BeeBEEP stays on the taskbar, its button showing the unread messages.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το BeeBEEP μένει στη γραμμή εργασιών και το κουμπί του δείχνει τα μη αναγνωσμένα μηνύματα.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="89"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="108"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="101"/>
         <source>Hide it in the tray</source>
-        <translation type="unfinished"></translation>
+        <translation>Κρύψε το στην περιοχή ειδοποιήσεων</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="91"/>
         <source>BeeBEEP keeps running, its icon in the system tray.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το BeeBEEP συνεχίζει να εκτελείται, με το εικονίδιό του στην περιοχή ειδοποιήσεων.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="92"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="103"/>
         <source>This desktop has no system tray: the window is minimized instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>Αυτό το περιβάλλον εργασίας δεν έχει περιοχή ειδοποιήσεων: το παράθυρο ελαχιστοποιείται.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="101"/>
         <source>Quit BeeBEEP</source>
-        <translation type="unfinished"></translation>
+        <translation>Τερματισμός του BeeBEEP</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="102"/>
         <source>No messages arrive until you start it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Δεν φτάνει κανένα μήνυμα μέχρι να το ξεκινήσεις ξανά.</translation>
     </message>
 </context>
 <context>
@@ -3104,7 +3254,7 @@
 <context>
     <name>ConfirmDialog</name>
     <message>
-        <location filename="../src/qml/components/ConfirmDialog.qml" line="72"/>
+        <location filename="../src/qml/components/ConfirmDialog.qml" line="75"/>
         <source>Cancel</source>
         <translation>Άκυρο</translation>
     </message>
@@ -3218,72 +3368,67 @@
 <context>
     <name>ConsoleSettingsScreen</name>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="112"/>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="166"/>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="175"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="109"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="163"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="172"/>
         <source>Console</source>
         <translation>Κονσόλα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="141"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="138"/>
         <source>Let a program on this computer control BeeBEEP.</source>
         <translation>Άφησε ένα πρόγραμμα σε αυτόν τον υπολογιστή να ελέγχει το BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="278"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="263"/>
         <source>What a program may do</source>
         <translation>Τι μπορεί να κάνει ένα πρόγραμμα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="286"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="271"/>
         <source>Look only</source>
         <translation>Μόνο προβολή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="287"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="272"/>
         <source>It can read your chats and your contacts, and change nothing.</source>
         <translation>Μπορεί να διαβάζει τις συνομιλίες και τις επαφές σου και να μην αλλάζει τίποτα.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="295"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="280"/>
         <source>Act as you</source>
         <translation>Ενέργεια στο όνομά σου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="168"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="165"/>
         <source>On</source>
         <translation>Ενεργή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="170"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="167"/>
         <source>Off</source>
         <extracomment>The state of the console: the subject is the console.</extracomment>
         <translation>Ανενεργή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="197"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="194"/>
         <source>The console could not start: %1</source>
         <translation>Η κονσόλα δεν μπόρεσε να ξεκινήσει: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="208"/>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="233"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="205"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="228"/>
         <source>Address</source>
         <translation>Διεύθυνση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="232"/>
-        <source>Copy</source>
-        <translation>Αντιγραφή</translation>
-    </message>
-    <message>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="237"/>
         <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="247"/>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="257"/>
         <source>Password</source>
         <translation>Κωδικός</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="270"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="255"/>
         <source>%n program(s) connected</source>
         <translation>
             <numerusform>%n πρόγραμμα συνδεδεμένο</numerusform>
@@ -3291,57 +3436,52 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="95"/>
-        <source>Copied</source>
-        <translation>Αντιγράφηκε</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="296"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="281"/>
         <source>It can also write and do what you do in BeeBEEP, but it cannot quit it, take it offline or change its security.</source>
         <translation>Το συνδεδεμένο πρόγραμμα μπορεί επίσης να γράφει και να κάνει ό,τι κάνεις εσύ στο BeeBEEP, αλλά δεν μπορεί να το τερματίσει, να το αποσυνδέσει από το δίκτυο ή να αλλάξει την ασφάλειά του.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="319"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="304"/>
         <source>Folder for files</source>
         <extracomment>The Console page: the one folder a connected program may use files from.</extracomment>
         <translation>Φάκελος για αρχεία</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="322"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="307"/>
         <source>No folder: a program cannot name files on this computer.</source>
         <extracomment>The Console page, under &quot;Folder for files&quot;, when none is in force.</extracomment>
         <translation>Κανένας φάκελος: ένα πρόγραμμα δεν μπορεί να ονομάσει αρχεία σε αυτόν τον υπολογιστή.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="332"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="317"/>
         <source>Stop using this folder</source>
         <extracomment>The Console page: forgets the chosen folder and deletes nothing, so it does not say &quot;Remove&quot;.</extracomment>
         <translation>Να μη χρησιμοποιείται πια αυτός ο φάκελος</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="362"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="347"/>
         <source>Set on the command line.</source>
         <extracomment>The Console page, before the folder&apos;s caption, when --console-file-root decides the folder. Feminine: the folder.</extracomment>
         <translation>Ορίστηκε από τη γραμμή εντολών.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="365"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="350"/>
         <source>With &quot;Act as you&quot;, a program may use the files in this folder, and no others.</source>
         <extracomment>The Console page, under &quot;Folder for files&quot;. &quot;Act as you&quot; is the name of the choice just above it. Names the setting &apos;Act as you&apos;: use exactly that setting&apos;s translation.</extracomment>
         <translation>Με την επιλογή «Ενέργεια στο όνομά σου», ένα πρόγραμμα μπορεί να χρησιμοποιεί τα αρχεία αυτού του φακέλου και κανένα άλλο.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="380"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="365"/>
         <source>Switch the console off to change this.</source>
         <translation>Απενεργοποίησε την κονσόλα για να το αλλάξεις.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="393"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="378"/>
         <source>Off at every start. Each time it is switched on, the address and the password are new.</source>
         <translation>Απενεργοποιημένη σε κάθε εκκίνηση. Κάθε φορά που ενεργοποιείται, η διεύθυνση και ο κωδικός είναι νέα.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="403"/>
+        <location filename="../src/qml/screens/ConsoleSettingsScreen.qml" line="388"/>
         <source>Choose the folder for files</source>
         <extracomment>The title of the folder picker of the Console page&apos;s &quot;Folder for files&quot;.</extracomment>
         <translation>Επίλεξε τον φάκελο για τα αρχεία</translation>
@@ -3350,65 +3490,37 @@
 <context>
     <name>ContactDelegate</name>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="81"/>
-        <source>Contact</source>
-        <translation>Επαφή</translation>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="123"/>
+        <source>Just found</source>
+        <extracomment>The tag of a person the last search for users found: it goes after a while.</extracomment>
+        <translation>Μόλις βρέθηκε</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="291"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="124"/>
         <source>Blocked</source>
         <translation>Αποκλεισμένος</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="311"/>
-        <source>Not responding</source>
-        <translation>Δεν ανταποκρίνεται</translation>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="146"/>
+        <source>Contact to verify</source>
+        <extracomment>A tag after a person&apos;s name in the Users list: they are your contact, but BeeBEEP cannot yet be sure it is really them (their security key changed, no connection proved it yet, or BeeBEEP 5.x without a network password); their details say what to do.</extracomment>
+        <translation>Επαφή προς επαλήθευση</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="86"/>
-        <source>Online</source>
-        <translation>Σε σύνδεση</translation>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="147"/>
+        <source>Not a contact</source>
+        <translation>Δεν είναι επαφή</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/ContactDelegate.qml" line="421"/>
+        <source>%n member(s)</source>
+        <translation>
+            <numerusform>%n μέλος</numerusform>
+            <numerusform>%n μέλη</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="81"/>
-        <source>Contact paused</source>
-        <translation>Επαφή σε αναστολή</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="86"/>
-        <source>Online via Bluetooth</source>
-        <extracomment>A user&apos;s status when they are online and only Bluetooth connects you, no Wi-Fi or network.</extracomment>
-        <translation>Σε σύνδεση μέσω Bluetooth</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="91"/>
-        <source>Online through %1</source>
-        <extracomment>A user&apos;s status when only another BeeBEEP passes our messages on: %1 is the name of whoever runs that BeeBEEP.</extracomment>
-        <translation>Σε σύνδεση μέσω του %1</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="94"/>
-        <source>Nearby over Bluetooth</source>
-        <extracomment>A contact&apos;s status when their phone or computer is heard one Bluetooth hop away, with no connection: a hint that they are near, not that they are online.</extracomment>
-        <translation>Κοντά μέσω Bluetooth</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="317"/>
-        <source>Online · contact paused: security key changed</source>
-        <translation>Σε σύνδεση · επαφή σε αναστολή: το κλειδί ασφαλείας άλλαξε</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="318"/>
-        <source>Online · contact paused on this network</source>
-        <translation>Σε σύνδεση · επαφή σε αναστολή σε αυτό το δίκτυο</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="371"/>
-        <source>Last seen: %1</source>
-        <translation>Τελευταία φορά online: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="386"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="578"/>
         <source>View details</source>
         <translation>Προβολή λεπτομερειών</translation>
     </message>
@@ -3416,436 +3528,619 @@
 <context>
     <name>ContactDetailScreen</name>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="92"/>
-        <source>Paused: security key changed</source>
-        <translation>Σε αναστολή: το κλειδί ασφαλείας άλλαξε</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="94"/>
-        <source>Became a contact on %1</source>
-        <translation>Έγινε επαφή σου μέσω: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="94"/>
-        <source>a private network</source>
-        <translation>ιδιωτικό δίκτυο</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="96"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="142"/>
         <source>You made %1 a contact</source>
         <translation>Έκανες το %1 επαφή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="98"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="150"/>
         <source>You removed %1 from your contacts</source>
         <translation>Αφαίρεσες το %1 από τις επαφές σου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="99"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="151"/>
         <source>Not a contact</source>
         <translation>Δεν είναι επαφή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="106"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="158"/>
         <source>Declined: you turned off file transfers</source>
         <extracomment>The subject is the files this person sends.</extracomment>
         <translation>Απορρίφθηκαν: απενεργοποίησες τις μεταφορές αρχείων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="109"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="161"/>
         <source>Wait for you</source>
         <extracomment>The subject is the files this person sends.</extracomment>
         <translation>Περιμένουν εσένα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="112"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="164"/>
         <source>Download by themselves</source>
         <extracomment>The subject is the files this person sends.</extracomment>
         <translation>Λαμβάνονται αυτόματα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="114"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="166"/>
         <source>Download by themselves up to %1 MB</source>
         <extracomment>The subject is the files this person sends.</extracomment>
         <translation>Λαμβάνονται αυτόματα έως %1 MB</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="251"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="310"/>
         <source>Online</source>
         <translation>Σε σύνδεση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="251"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="310"/>
         <source>Not responding</source>
         <extracomment>A user&apos;s status when they are online and only Bluetooth connects you, no Wi-Fi or network.</extracomment>
         <translation>Δεν ανταποκρίνεται</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="251"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="310"/>
         <source>Online via Bluetooth</source>
         <translation>Σε σύνδεση μέσω Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="253"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="312"/>
         <source>Online through %1</source>
         <extracomment>A user&apos;s status when only another BeeBEEP passes our messages on: %1 is the name of whoever runs that BeeBEEP.</extracomment>
         <translation>Σε σύνδεση μέσω του %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="256"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="315"/>
         <source>Nearby over Bluetooth</source>
         <extracomment>A contact&apos;s status when their phone or computer is heard one Bluetooth hop away, with no connection: a hint that they are near, not that they are online.</extracomment>
         <translation>Κοντά μέσω Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="258"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="317"/>
         <source>Last seen: %1</source>
         <translation>Τελευταία φορά online: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="259"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="318"/>
         <source>Offline</source>
         <translation>Εκτός σύνδεσης</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="276"/>
-        <source>BeeBEEP 5.x can&apos;t prove who %1 is, so outside a private network anyone could use this name: here %1 counts as not a contact. No profile details, and files wait for you. On a private network, or once %1 updates BeeBEEP, everything comes back.</source>
-        <translation>Το BeeBEEP 5.x δεν μπορεί να αποδείξει ποιος είναι ο/η %1, οπότε εκτός ιδιωτικού δικτύου οποιοσδήποτε θα μπορούσε να χρησιμοποιήσει αυτό το όνομα: εδώ ο/η %1 θεωρείται μη επαφή. Χωρίς στοιχεία προφίλ, και τα αρχεία περιμένουν εσένα. Σε ιδιωτικό δίκτυο, ή μόλις ο/η %1 ενημερώσει το BeeBEEP, όλα επανέρχονται.</translation>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="140"/>
+        <source>To verify: security key changed</source>
+        <extracomment>A contact&apos;s state in their details: their security key changed, so they count as a contact again only once you confirm it is really them.</extracomment>
+        <translation>Προς επαλήθευση: το κλειδί ασφαλείας άλλαξε</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="277"/>
-        <source>You aren&apos;t meeting %1 on a private network, so here %1 counts as not a contact: no profile details, and files wait for you. Everything comes back on a private network.</source>
-        <translation>Δεν συναντάς τον/την %1 σε ιδιωτικό δίκτυο, οπότε εδώ ο/η %1 θεωρείται μη επαφή: χωρίς στοιχεία προφίλ, και τα αρχεία περιμένουν εσένα. Όλα επανέρχονται σε ιδιωτικό δίκτυο.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="285"/>
-        <source>%1&apos;s security key changed while you weren&apos;t on a private network, so this contact is paused. If %1 reinstalled BeeBEEP, confirm it here, or it resumes by itself the next time you meet on a private network.</source>
-        <translation>Το κλειδί ασφαλείας του/της %1 άλλαξε ενώ δεν ήσουν σε ιδιωτικό δίκτυο, οπότε αυτή η επαφή είναι σε αναστολή. Αν ο/η %1 επανεγκατέστησε το BeeBEEP, επιβεβαίωσέ το εδώ, αλλιώς συνεχίζει μόνη της την επόμενη φορά που θα βρεθείτε σε ιδιωτικό δίκτυο.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="292"/>
-        <source>It&apos;s really %1</source>
-        <translation>Είναι πραγματικά ο/η %1</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="303"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="355"/>
         <source>You blocked %1: BeeBEEP refuses every connection from %1 until you unblock.</source>
         <translation>Έκανες αποκλεισμό του/της %1: το BeeBEEP απορρίπτει κάθε σύνδεση από τον/την %1 μέχρι να άρεις τον αποκλεισμό.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="342"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="347"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="145"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="400"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="406"/>
         <source>Contact</source>
+        <extracomment>A contact&apos;s state in their details, when nothing recorded who made them one (an older BeeBEEP made them by itself).</extracomment>
         <translation>Επαφή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="362"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="148"/>
+        <source>Set by your administrator: a contact while connected with this network password</source>
+        <extracomment>A person&apos;s state in their details: the office&apos;s rule counts everyone connected with this network password as a contact.</extracomment>
+        <translation>Ορίστηκε από τον διαχειριστή σου: επαφή όσο συνδέεται με αυτόν τον κωδικό δικτύου</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="337"/>
+        <source>BeeBEEP 5.x can&apos;t prove who %1 is, so without a network password anyone could use this name: here %1 counts as not a contact. No profile details, and files wait for you. With the same network password, or once %1 updates BeeBEEP, everything comes back.</source>
+        <translation>Το BeeBEEP 5.x δεν μπορεί να αποδείξει την ταυτότητα του/της %1, οπότε χωρίς κωδικό δικτύου οποιοσδήποτε θα μπορούσε να χρησιμοποιήσει αυτό το όνομα: εδώ ο/η %1 δεν θεωρείται επαφή. Χωρίς στοιχεία προφίλ, και τα αρχεία περιμένουν εσένα. Με τον ίδιο κωδικό δικτύου, ή μόλις ο/η %1 ενημερώσει το BeeBEEP, όλα επανέρχονται.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="338"/>
+        <source>No connection has proved it&apos;s really %1 yet, so here %1 counts as not a contact: no profile details, and files wait for you. Everything comes back once one does.</source>
+        <translation>Καμία σύνδεση δεν έχει αποδείξει ακόμα ότι πρόκειται πράγματι για τον/την %1, οπότε εδώ ο/η %1 δεν θεωρείται επαφή: χωρίς στοιχεία προφίλ, και τα αρχεία περιμένουν εσένα. Όλα επανέρχονται μόλις κάποια σύνδεση το αποδείξει.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
+        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 reinstalled BeeBEEP, confirm it with Mark as verified contact.</source>
+        <translation>Το κλειδί ασφαλείας του/της %1 άλλαξε, οπότε ο/η %1 γίνεται επαφή προς επαλήθευση. Αν ο/η %1 επανεγκατέστησε το BeeBEEP, επιβεβαίωσέ το με «Σήμανση ως επαληθευμένη επαφή».</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="427"/>
+        <source>Mark as verified contact</source>
+        <extracomment>The button in a contact&apos;s details after their security key changed: you confirm it is really them, and they count as your contact again.</extracomment>
+        <translation>Σήμανση ως επαληθευμένη επαφή</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="435"/>
         <source>With %1, for now</source>
         <translation>Με τον/την %1, προς το παρόν</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="364"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="437"/>
         <source>With %1, on this network</source>
         <translation>Με τον/την %1, σε αυτό το δίκτυο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="365"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="438"/>
         <source>With %1</source>
         <translation>Με τον/την %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="373"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="446"/>
         <source>Circles in common</source>
         <translation>Κοινοί κύκλοι</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="374"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="447"/>
         <source>None: you do not see each other</source>
         <translation>Κανένας: δεν βλέπετε ο ένας τον άλλον</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="377"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="450"/>
         <source>Sees your profile details</source>
         <translation>Βλέπει τα στοιχεία του προφίλ σου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="377"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="384"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="436"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="443"/>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="450"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="457"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="512"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="519"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="526"/>
         <source>Yes</source>
         <translation>Ναι</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="377"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="384"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="436"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="443"/>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="450"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="457"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="512"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="519"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="526"/>
         <source>No</source>
         <translation>Όχι</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="378"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="451"/>
         <source>Files from %1</source>
         <translation>Αρχεία από τον/την %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="383"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="456"/>
         <source>Can pass messages through you</source>
         <translation>Μπορεί να προωθεί μηνύματα μέσω εσένα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="391"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="464"/>
         <source>Identity</source>
         <translation>Ταυτότητα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="393"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="466"/>
         <source>Verified in person</source>
         <extracomment>The subject is the person&apos;s identity.</extracomment>
         <translation>Επαληθεύτηκε αυτοπροσώπως</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="396"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="469"/>
         <source>Introduced by %1</source>
         <extracomment>The subject is the person&apos;s identity.</extracomment>
         <translation>Σύσταση από τον/την %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="398"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="471"/>
         <source>a group admin</source>
         <extracomment>A value that follows &apos;Introduced by&apos;.</extracomment>
         <translation>έναν διαχειριστή ομάδας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="400"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="473"/>
         <source>Not verified yet</source>
         <extracomment>The subject is the person&apos;s identity.</extracomment>
         <translation>Δεν έχει επαληθευτεί ακόμα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="407"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="419"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="480"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="492"/>
         <source>Info</source>
         <translation>Πληροφορίες</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="412"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="485"/>
         <source>First name</source>
         <translation>Όνομα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="413"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="486"/>
         <source>Last name</source>
         <translation>Επίθετο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="414"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="487"/>
         <source>Birth date</source>
         <translation>Ημερομηνία γέννησης</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="415"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="488"/>
         <source>Email</source>
         <translation>Ηλεκτρονική διεύθυνση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="416"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="489"/>
         <source>Phone number</source>
         <translation>Αριθμός τηλεφώνου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="418"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="491"/>
         <source>Location</source>
         <extracomment>A profile field: the place where the person is, not the phone&apos;s Location setting.</extracomment>
         <translation>Τοποθεσία</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="429"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="494"/>
+        <source>Device</source>
+        <translation>Συσκευή</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="495"/>
+        <source>IP address</source>
+        <translation>Διεύθυνση IP</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="505"/>
         <source>Preferences</source>
         <translation>Προτιμήσεις</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="435"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="511"/>
         <source>Joins &quot;%1&quot;</source>
         <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
         <translation>Συμμετέχει στο «%1»</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="442"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="518"/>
         <source>Accepts file transfers</source>
         <translation>Δέχεται μεταφορές αρχείων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="449"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="525"/>
         <source>Accepts voice messages</source>
         <translation>Δέχεται φωνητικά μηνύματα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="464"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="540"/>
         <source>%1 on %2</source>
         <extracomment>%1 is a BeeBEEP version, %2 an operating system: &quot;6.0.0 on Android&quot;.</extracomment>
         <translation>%1 σε %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="485"/>
-        <source>Link to an existing contact…</source>
-        <extracomment>On the profile of someone met now: say they are a contact you already have, on a new device or after a reinstall.</extracomment>
-        <translation>Ταύτιση με υπάρχουσα επαφή…</translation>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="561"/>
+        <source>Link to someone met before…</source>
+        <extracomment>On the profile of someone met now: say they are someone met before, on a new device or after a reinstall.</extracomment>
+        <translation>Ταύτιση με άτομο που συνάντησες παλιότερα…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="499"/>
-        <source>Associate this chat with a contact…</source>
-        <extracomment>On a contact&apos;s chat information: move this chat&apos;s messages into the chat with another contact.</extracomment>
-        <translation>Συσχέτιση αυτής της συνομιλίας με μια επαφή…</translation>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="575"/>
+        <source>Associate this chat with someone else…</source>
+        <extracomment>On a person&apos;s chat information: move this chat&apos;s messages into the chat with someone else.</extracomment>
+        <translation>Συσχέτιση αυτής της συνομιλίας με άλλο άτομο…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="522"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="598"/>
+        <source>Auto-delete messages</source>
+        <translation>Αυτόματη διαγραφή μηνυμάτων</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="636"/>
+        <source>Remove %1 from list</source>
+        <translation>Αφαίρεση %1 από τη λίστα</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="637"/>
+        <source>You can remove %1 when they are offline</source>
+        <translation>Μπορείς να αφαιρέσεις το %1 όταν είναι εκτός σύνδεσης</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="675"/>
+        <source>Link to whom?</source>
+        <extracomment>A dialog&apos;s title over a list of the people met: which one the person met now is.</extracomment>
+        <translation>Ταύτιση με ποιον;</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="677"/>
+        <source>Associate with whom?</source>
+        <extracomment>A dialog&apos;s title over a list of the people met: whose chat this chat&apos;s messages join.</extracomment>
+        <translation>Συσχέτιση με ποιον;</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="782"/>
+        <source>Block %1? You won&apos;t receive anything from %1, and %1 won&apos;t see you online. %1 will no longer be one of your contacts. You can unblock %1 here at any time.</source>
+        <translation>Να αποκλειστεί ο/η %1; Δεν θα λαμβάνεις τίποτα από τον/την %1 και ο/η %1 δεν θα σε βλέπει online. Ο/Η %1 δεν θα είναι πλέον στις επαφές σου. Μπορείς να άρεις τον αποκλεισμό του/της %1 από εδώ οποιαδήποτε στιγμή.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="791"/>
+        <source>Also delete messages, photos and profile details</source>
+        <extracomment>A checkbox in the dialog that blocks a person: what BeeBEEP keeps of them goes too.</extracomment>
+        <translation>Διαγραφή και των μηνυμάτων, των φωτογραφιών και των στοιχείων προφίλ</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="792"/>
+        <source>Files you saved stay where they are.</source>
+        <translation>Τα αρχεία που αποθήκευσες μένουν εκεί που είναι.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="792"/>
+        <source>Deleted messages cannot be recovered.</source>
+        <translation>Τα διαγραμμένα μηνύματα δεν μπορούν να ανακτηθούν.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="802"/>
+        <source>Also remove from the groups you administer: %1</source>
+        <extracomment>A checkbox in the dialog that blocks a person; %1 the groups&apos; names, separated by commas.</extracomment>
+        <translation>Αφαίρεση και από τις ομάδες που διαχειρίζεσαι: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="618"/>
         <source>Delete conversation</source>
         <translation>Διαγραφή συνομιλίας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="531"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="646"/>
         <source>Unblock %1</source>
         <translation>Άρση αποκλεισμού: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="531"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="621"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="646"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="771"/>
         <source>Block %1</source>
         <translation>Αποκλεισμός: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="560"/>
-        <source>Link to which contact?</source>
-        <extracomment>A dialog&apos;s title over a list of contacts: which one the person met now is.</extracomment>
-        <translation>Ταύτιση με ποια επαφή;</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="562"/>
-        <source>Associate with which contact?</source>
-        <extracomment>A dialog&apos;s title over a list of contacts: whose chat this chat&apos;s messages join.</extracomment>
-        <translation>Συσχέτιση με ποια επαφή;</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="617"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="767"/>
         <source>%1 - %2</source>
         <extracomment>A dialog&apos;s title: a person&apos;s name - what is about to be done (&quot;Alessandra - Block&quot;).</extracomment>
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="617"/>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="620"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="767"/>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="770"/>
         <source>Block</source>
         <translation>Αποκλεισμός</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="632"/>
-        <source>Block %1? You won&apos;t receive anything from %1, and %1 won&apos;t see you online. You can unblock %1 here at any time.</source>
-        <translation>Να αποκλειστεί ο/η %1; Δεν θα λαμβάνεις τίποτα από τον/την %1 και ο/η %1 δεν θα σε βλέπει online. Μπορείς να άρεις τον αποκλεισμό του/της %1 από εδώ οποιαδήποτε στιγμή.</translation>
     </message>
 </context>
 <context>
     <name>ContactsScreen</name>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="183"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="357"/>
         <source>Users</source>
         <translation>Χρήστες</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="138"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="284"/>
         <source>Send message</source>
         <translation>Αποστολή μηνύματος</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="139"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="285"/>
         <source>View details</source>
         <translation>Προβολή λεπτομερειών</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="195"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="380"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="378"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="549"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="702"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>Αναζήτηση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="203"/>
-        <source>Search for users nearby</source>
-        <translation>Αναζήτηση χρηστών κοντά σου</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="205"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="389"/>
         <source>A search is running</source>
         <translation>Γίνεται αναζήτηση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="206"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="390"/>
         <source>Every way to search is off</source>
         <translation>Όλοι οι τρόποι αναζήτησης είναι απενεργοποιημένοι</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="215"/>
-        <source>Sort</source>
-        <translation>Ταξινόμηση</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="237"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="444"/>
         <source>Online first</source>
         <translation>Πρώτα όσοι είναι online</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="244"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="451"/>
         <source>By name</source>
         <translation>Κατά όνομα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="260"/>
-        <source>Group people by circle</source>
-        <translation>Ομαδοποίηση ατόμων ανά κύκλο</translation>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="493"/>
+        <source>Group users by circle</source>
+        <translation>Ομαδοποίηση χρηστών ανά κύκλο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="270"/>
-        <source>Find or add users</source>
-        <translation>Εύρεση ή προσθήκη χρηστών</translation>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="189"/>
+        <source>Without the network password and your circles, anyone on this network can find you and write to you. Turn it off only on a network you trust.</source>
+        <translation>Χωρίς τον κωδικό δικτύου και τους κύκλους σου, οποιοσδήποτε σε αυτό το δίκτυο μπορεί να σε βρει και να σου γράψει. Απενεργοποίησε το Γραφείο μόνο σε δίκτυο που εμπιστεύεσαι.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="205"/>
+        <source>Add %n person(s) to your contacts?</source>
+        <translation>
+            <numerusform>Να προστεθεί %n άτομο στις επαφές σου;</numerusform>
+            <numerusform>Να προστεθούν %n άτομα στις επαφές σου;</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="206"/>
+        <source>Remove %n person(s) from your contacts?</source>
+        <translation>
+            <numerusform>Να αφαιρεθεί %n άτομο από τις επαφές σου;</numerusform>
+            <numerusform>Να αφαιρεθούν %n άτομα από τις επαφές σου;</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="207"/>
+        <source>Unblock %n person(s)?</source>
+        <translation>
+            <numerusform>Άρση αποκλεισμού για %n άτομο;</numerusform>
+            <numerusform>Άρση αποκλεισμού για %n άτομα;</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="280"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="209"/>
+        <source>Add</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation>Προσθήκη</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="209"/>
+        <source>Remove</source>
+        <translation>Αφαίρεση</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="209"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="535"/>
+        <source>Unblock</source>
+        <translation>Άρση αποκλεισμού</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="213"/>
+        <source>They will no longer be able to call you, share their screen with you or invite you to a Mini App session.</source>
+        <extracomment>In the confirmation of removing people from the contacts: what it changes for them.</extracomment>
+        <translation>Δεν θα μπορούν πλέον να σε καλούν, να μοιράζονται την οθόνη τους μαζί σου ή να σε προσκαλούν σε μια συνεδρία ενός Mini App.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="287"/>
+        <source>Select</source>
+        <translation>Επιλογή</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="288"/>
+        <source>Copy name</source>
+        <translation>Αντιγραφή ονόματος</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="289"/>
+        <source>Copy IP address</source>
+        <translation>Αντιγραφή διεύθυνσης IP</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="291"/>
+        <source>Copy device name</source>
+        <extracomment>The name of the computer, phone or tablet the person is on.</extracomment>
+        <translation>Αντιγραφή ονόματος συσκευής</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="293"/>
+        <source>Remove %1 from list</source>
+        <translation>Αφαίρεση %1 από τη λίστα</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="294"/>
+        <source>You can remove %1 when they are offline</source>
+        <translation>Μπορείς να αφαιρέσεις το %1 όταν είναι εκτός σύνδεσης</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="357"/>
+        <source>%n selected</source>
+        <translation>
+            <numerusform>%n επιλεγμένο</numerusform>
+            <numerusform>%n επιλεγμένα</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="365"/>
+        <source>Cancel selection</source>
+        <translation>Ακύρωση επιλογής</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="387"/>
+        <source>Refresh users</source>
+        <translation>Ανανέωση χρηστών</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="397"/>
+        <source>Add users</source>
+        <translation>Προσθήκη χρηστών</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="408"/>
+        <source>More options</source>
+        <translation>Περισσότερες επιλογές</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="432"/>
+        <source>Select users</source>
+        <translation>Επιλογή χρηστών</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="459"/>
+        <source>Groups first</source>
+        <translation>Πρώτα οι ομάδες</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="468"/>
+        <source>Compact list</source>
+        <extracomment>A tick in the Users list&apos;s menu: each person on one line, so that more people fit on the screen.</extracomment>
+        <translation>Συμπαγής λίστα</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="477"/>
+        <source>Show device names</source>
+        <extracomment>A tick in the Users list&apos;s menu: the name of the computer, phone or tablet each person is on, beside their state.</extracomment>
+        <translation>Εμφάνιση ονομάτων συσκευών</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="506"/>
+        <source>Select all</source>
+        <translation>Επιλογή όλων</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="515"/>
+        <source>Add to contacts</source>
+        <translation>Προσθήκη στις επαφές</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="525"/>
+        <source>Remove from contacts</source>
+        <translation>Αφαίρεση από τις επαφές</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
         <source>All</source>
         <translation>Όλοι</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="280"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
         <source>Contacts</source>
         <translation>Επαφές</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="280"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
         <source>Online</source>
         <translation>Σε σύνδεση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="280"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
         <source>Favorites</source>
         <translation>Αγαπημένα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="280"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
         <source>Blocked</source>
         <translation>Αποκλεισμένος</translation>
     </message>
-    <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="326"/>
-        <source>Looking for BeeBEEP nearby... %n online</source>
-        <translation>
-            <numerusform>Αναζήτηση BeeBEEP κοντά σου... %n online</numerusform>
-            <numerusform>Αναζήτηση BeeBEEP κοντά σου... %n online</numerusform>
-        </translation>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <source>Groups</source>
+        <translation>Ομάδες</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="595"/>
+        <source>Office is off: you meet everyone, without the network password or circles.</source>
+        <translation>Το Γραφείο είναι απενεργοποιημένο: συναντάς όλους, χωρίς κωδικό δικτύου ή κύκλους.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="346"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="639"/>
         <source>Nobody online. %n reachable.</source>
         <extracomment>The Users list&apos;s notice when nobody is online but some contacts are heard nearby over Bluetooth: a message to them can still go.</extracomment>
         <translation>
@@ -3854,25 +4149,52 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="347"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="640"/>
         <source>Nobody on your list is online right now.</source>
         <translation>Κανείς από τη λίστα σου δεν είναι online αυτή τη στιγμή.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="438"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="655"/>
+        <source>Nobody here? Office may be hiding people around you: another network password, or other circles.</source>
+        <translation>Κανείς εδώ; Το Γραφείο ίσως κρύβει άτομα γύρω σου: άλλος κωδικός δικτύου ή άλλοι κύκλοι.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="656"/>
+        <source>Nobody here? People around you use Office: your network password or your circles.</source>
+        <translation>Κανείς εδώ; Τα άτομα γύρω σου χρησιμοποιούν το Γραφείο: τον κωδικό δικτύου σου ή τους κύκλους σου.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="175"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="178"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="661"/>
+        <source>Turn Office off</source>
+        <translation>Απενεργοποίηση του Γραφείου</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="662"/>
+        <source>Turn Office on</source>
+        <translation>Ενεργοποίηση του Γραφείου</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="663"/>
+        <source>Use circles again</source>
+        <translation>Χρήση κύκλων ξανά</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="784"/>
         <source>Nobody to show here.</source>
         <translation>Δεν υπάρχει κανείς να εμφανιστεί εδώ.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="449"/>
-        <source>No contact starts with &quot;%1&quot;.</source>
-        <translation>Καμία επαφή δεν αρχίζει με «%1».</translation>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="795"/>
+        <source>No name starts with &quot;%1&quot;.</source>
+        <translation>Κανένα όνομα δεν ξεκινά με «%1».</translation>
     </message>
 </context>
 <context>
     <name>ContextMenu</name>
     <message>
-        <location filename="../src/qml/components/ContextMenu.qml" line="188"/>
+        <location filename="../src/qml/components/ContextMenu.qml" line="244"/>
         <source>Cancel</source>
         <translation>Άκυρο</translation>
     </message>
@@ -3880,7 +4202,7 @@
 <context>
     <name>ConversationScreen</name>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="897"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="926"/>
         <source>%n reachable people</source>
         <translation>
             <numerusform>%n άτομο προσβάσιμο</numerusform>
@@ -3888,7 +4210,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="904"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="933"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n μέλος</numerusform>
@@ -3896,23 +4218,23 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="924"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="954"/>
         <source>Online</source>
         <translation>Σε σύνδεση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="922"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="952"/>
         <source>Not responding</source>
         <extracomment>A user&apos;s status when they are online and only Bluetooth connects you, no Wi-Fi or network.</extracomment>
         <translation>Δεν ανταποκρίνεται</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="937"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="967"/>
         <source>Last seen: %1</source>
         <translation>Τελευταία φορά online: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1409"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1448"/>
         <source>%n message(s) waiting: your network is down.</source>
         <translation>
             <numerusform>%n μήνυμα σε αναμονή: το δίκτυό σου δεν λειτουργεί.</numerusform>
@@ -3920,7 +4242,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1415"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1454"/>
         <source>%n message(s) waiting: %1 is not visible to you (no circle in common).</source>
         <translation>
             <numerusform>%n μήνυμα σε αναμονή: ο/η %1 δεν είναι ορατός/ή σε σένα (κανένας κοινός κύκλος).</numerusform>
@@ -3928,7 +4250,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1416"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1455"/>
         <source>%n message(s) waiting for %1: not visible to you (no circle in common).</source>
         <translation>
             <numerusform>%n μήνυμα σε αναμονή για τον/την %1: δεν είναι ορατός/ή σε σένα (κανένας κοινός κύκλος).</numerusform>
@@ -3936,7 +4258,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1420"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1459"/>
         <source>%n message(s) waiting: %1 is offline since %2.</source>
         <translation>
             <numerusform>%n μήνυμα σε αναμονή: ο/η %1 είναι εκτός σύνδεσης από τις %2.</numerusform>
@@ -3944,7 +4266,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1421"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1460"/>
         <source>%n message(s) waiting: %1 is offline.</source>
         <translation>
             <numerusform>%n μήνυμα σε αναμονή: ο/η %1 είναι εκτός σύνδεσης.</numerusform>
@@ -3952,7 +4274,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1423"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1462"/>
         <source>%n message(s) waiting for %1: offline.</source>
         <translation>
             <numerusform>%n μήνυμα σε αναμονή για τον/την %1: εκτός σύνδεσης.</numerusform>
@@ -3960,17 +4282,17 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1586"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1630"/>
         <source>%1 is recording audio…</source>
         <translation>Ο/Η %1 ηχογραφεί…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1588"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1632"/>
         <source>%1 and %2 are recording audio…</source>
         <translation>Ο/Η %1 και ο/η %2 ηχογραφούν…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1590"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1634"/>
         <source>%n people are recording audio…</source>
         <translation>
             <numerusform>%n άτομα ηχογραφούν…</numerusform>
@@ -3978,17 +4300,17 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1597"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1641"/>
         <source>%1 is typing…</source>
         <translation>Ο/Η %1 πληκτρολογεί…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1600"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1644"/>
         <source>%1 and %2 are typing…</source>
         <translation>Ο/Η %1 και ο/η %2 πληκτρολογούν…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1602"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1646"/>
         <source>%n people are typing…</source>
         <translation>
             <numerusform>%n άτομα πληκτρολογούν…</numerusform>
@@ -3996,111 +4318,111 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2154"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2198"/>
         <source>Back</source>
         <translation>Πίσω</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2384"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2432"/>
         <source>Unmute notifications</source>
         <translation>Κατάργηση σίγασης ειδοποιήσεων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2384"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2432"/>
         <source>Mute notifications</source>
         <translation>Σίγαση ειδοποιήσεων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="151"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="165"/>
         <source>Unarchive chat</source>
         <translation>Αναίρεση αρχειοθέτησης συνομιλίας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="151"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="165"/>
         <source>Archive chat</source>
         <translation>Αρχειοθέτηση συνομιλίας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="282"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="296"/>
         <source>Too many files wait to be sent: send or remove one first.</source>
         <extracomment>Said at the composer&apos;s &quot;+&quot; when the strip above it holds the most files that may wait for Send.</extracomment>
         <translation>Πάρα πολλά αρχεία περιμένουν αποστολή: στείλε ή αφαίρεσε πρώτα ένα.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="832"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2517"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="855"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2565"/>
         <source>Notifications off</source>
         <extracomment>The header&apos;s line under the chat&apos;s name while its notifications are muted.</extracomment>
         <translation>Οι ειδοποιήσεις είναι απενεργοποιημένες</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="834"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="857"/>
         <source>%1 · %2</source>
         <extracomment>The header&apos;s line: the status (&quot;Online&quot;, &quot;4 members&quot;), then &quot;Notifications off&quot;.</extracomment>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="924"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="954"/>
         <source>Online via Bluetooth</source>
         <translation>Σε σύνδεση μέσω Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="928"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="958"/>
         <source>Online through %1</source>
         <extracomment>A user&apos;s status when only another BeeBEEP passes our messages on: %1 is the name of whoever runs that BeeBEEP.</extracomment>
         <translation>Σε σύνδεση μέσω του %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="934"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="964"/>
         <source>Nearby over Bluetooth</source>
         <extracomment>A contact&apos;s status when their phone or computer is heard one Bluetooth hop away, with no connection: a hint that they are near, not that they are online.</extracomment>
         <translation>Κοντά μέσω Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1339"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1378"/>
         <source>This message is no longer available</source>
         <translation>Αυτό το μήνυμα δεν είναι πια διαθέσιμο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1412"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1451"/>
         <source>Waiting for you to confirm %1&apos;s new security key</source>
         <translation>Αναμονή για επιβεβαίωση του νέου κλειδιού ασφαλείας του/της %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1821"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1865"/>
         <source>Too long for a BEEP: it was not sent.</source>
         <translation>Πολύ μεγάλο για BEEP: δεν στάλθηκε.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1928"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1972"/>
         <source>Searching...</source>
         <translation>Αναζήτηση...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1928"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1972"/>
         <source>No match</source>
         <translation>Κανένα αποτέλεσμα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1931"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1975"/>
         <source>%1 of %2...</source>
         <extracomment>The current match&apos;s place among those found so far, while the chat&apos;s history is still being read: &quot;2 of 14...&quot;.</extracomment>
         <translation>%1 από %2...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1933"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1977"/>
         <source>%1 of %2</source>
         <extracomment>The current match&apos;s place among all of them, the chat&apos;s whole history read: &quot;2 of 37&quot;.</extracomment>
         <translation>%1 από %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1997"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2041"/>
         <source>Not changed for %1: a 5.x client cannot edit or delete a message.</source>
         <extracomment>%1 names the 5.x users the edit or the deletion did not reach.</extracomment>
         <translation>Δεν άλλαξε για τον/την %1: ένα πρόγραμμα-πελάτης 5.x δεν μπορεί να επεξεργαστεί ή να διαγράψει ένα μήνυμα.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2154"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2198"/>
         <source>Back, %n unread</source>
         <extracomment>The chat&apos;s Back with the messages waiting in the other chats beside it; %n is how many.</extracomment>
         <translation>
@@ -4109,180 +4431,202 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2369"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2501"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2231"/>
+        <source>Group.</source>
+        <extracomment>Said first by a screen reader on a group&apos;s row and header, before the rest of what it reads.</extracomment>
+        <translation>Ομάδα.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2417"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2549"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>Αναζήτηση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2428"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2476"/>
         <source>Chat options</source>
         <translation>Επιλογές συνομιλίας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2517"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2565"/>
         <source>Notifications on</source>
         <extracomment>The &quot;Chat options&quot; entry while this chat&apos;s notifications are on; a tap turns them off.</extracomment>
         <translation>Οι ειδοποιήσεις είναι ενεργές</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2520"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2568"/>
         <source>Notifications</source>
         <extracomment>The spoken name of the &quot;Chat options&quot; entry that turns this chat&apos;s notifications on and off.</extracomment>
         <translation>Ειδοποιήσεις</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2590"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2638"/>
         <source>Tools</source>
         <translation>Εργαλεία</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2614"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2662"/>
         <source>Delete conversation</source>
         <translation>Διαγραφή συνομιλίας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2667"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2668"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2715"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2716"/>
         <source>Search in this chat</source>
         <translation>Αναζήτηση σε αυτή τη συνομιλία</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2695"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2743"/>
         <source>Previous match</source>
         <translation>Προηγούμενο αποτέλεσμα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2705"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2753"/>
         <source>Next match</source>
         <translation>Επόμενο αποτέλεσμα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2714"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2762"/>
         <source>Close search</source>
         <translation>Κλείσιμο αναζήτησης</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2813"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2860"/>
         <source>Unpin</source>
         <translation>Ξεκαρφίτσωμα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2889"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2936"/>
         <source>%1&apos;s security key has changed. Messages to %1 wait until you confirm.</source>
         <translation>Το κλειδί ασφαλείας του/της %1 άλλαξε. Τα μηνύματα προς τον/την %1 περιμένουν μέχρι να επιβεβαιώσεις.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2891"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2938"/>
         <source>%1&apos;s security key has changed.</source>
         <translation>Το κλειδί ασφαλείας του/της %1 άλλαξε.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2893"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2940"/>
         <source>Someone presented %1&apos;s identity with another security key. It was ignored: the key verified in person stays in use.</source>
         <translation>Κάποιος παρουσίασε την ταυτότητα του/της %1 με άλλο κλειδί ασφαλείας. Αγνοήθηκε: χρησιμοποιείται ακόμα το κλειδί που επαληθεύτηκε αυτοπροσώπως.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2895"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2942"/>
         <source>A different security key for %1 arrived over the network and was ignored: the key verified in person stays in use.</source>
         <translation>Ένα διαφορετικό κλειδί ασφαλείας για τον/την %1 έφτασε μέσω του δικτύου και αγνοήθηκε: χρησιμοποιείται ακόμα το κλειδί που επαληθεύτηκε αυτοπροσώπως.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2897"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2944"/>
         <source>The security key exchanged in person with %1 doesn&apos;t match the one used so far. Earlier messages may not have been private.</source>
         <translation>Το κλειδί ασφαλείας που ανταλλάχθηκε αυτοπροσώπως με τον/την %1 δεν ταιριάζει με αυτό που χρησιμοποιούνταν μέχρι τώρα. Τα προηγούμενα μηνύματα μπορεί να μην ήταν ιδιωτικά.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2901"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2948"/>
         <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το κλειδί ασφαλείας του/της %1 άλλαξε. Μέχρι να το ενημερώσεις και εδώ, τα μηνύματα με τον/την %1 που περνούν από άλλους χρήστες (relay) δεν μπορούν να παραδοθούν. Ζήτα στη συνομιλία από τον/την %1 να επιβεβαιώσει ότι είναι πράγματι %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2923"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2969"/>
         <source>Confirm</source>
         <translation>Επιβεβαίωση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2955"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3001"/>
         <source>Close</source>
         <translation>Κλείσιμο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3024"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3069"/>
         <source>Link</source>
         <extracomment>Says yes: the person met now is the contact already known; their chats become one.</extracomment>
         <translation>Ταύτιση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3082"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3127"/>
         <source>From now on BeeBEEP will use the key exchanged in person with %1.</source>
         <translation>Από εδώ και πέρα το BeeBEEP θα χρησιμοποιεί το κλειδί που ανταλλάχθηκε αυτοπροσώπως με τον/την %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3134"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3179"/>
         <source>Mark all as read</source>
         <translation>Σήμανση όλων ως αναγνωσμένων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3314"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3361"/>
         <source>Messages are encrypted and never pass through a server.</source>
         <translation>Τα μηνύματα είναι κρυπτογραφημένα και δεν περνούν ποτέ από διακομιστή.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3354"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3402"/>
         <source>You joined. Earlier messages are not available.</source>
         <translation>Μπήκες. Τα προηγούμενα μηνύματα δεν είναι διαθέσιμα.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3386"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3431"/>
+        <source>Set by your administrator.</source>
+        <translation>Ορίστηκε από τον διαχειριστή σου.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3446"/>
+        <source>Change when messages are deleted</source>
+        <translation>Αλλαγή του πότε διαγράφονται τα μηνύματα</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3506"/>
         <source>Loading earlier messages...</source>
         <translation>Φόρτωση προηγούμενων μηνυμάτων...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3399"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3519"/>
         <source>Start of the conversation</source>
         <translation>Αρχή της συνομιλίας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3423"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3543"/>
         <source>Earlier messages could not be loaded.</source>
         <translation>Δεν ήταν δυνατή η φόρτωση των προηγούμενων μηνυμάτων.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3437"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3557"/>
         <source>Try again</source>
         <translation>Δοκίμασε ξανά</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3863"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4002"/>
         <source>Go to the oldest unread mention of you</source>
         <translation>Μετάβαση στην παλαιότερη μη αναγνωσμένη αναφορά σου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3966"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4105"/>
         <source>You are no longer a member of this group.</source>
         <translation>Δεν είσαι πια μέλος αυτής της ομάδας.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3979"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4118"/>
         <source>Waiting for someone to accept the invitation.</source>
         <translation>Αναμονή να αποδεχτεί κάποιος την πρόσκληση.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3992"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4133"/>
+        <source>You can only receive messages in %1.</source>
+        <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
+        <translation>Στο %1 μπορείς μόνο να λαμβάνεις μηνύματα.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4148"/>
         <source>Too many people are online for %1 right now: write to the people you need in a group.</source>
         <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
         <translation>Πάρα πολλά άτομα είναι online αυτή τη στιγμή για το %1: γράψε στα άτομα που χρειάζεσαι σε μια ομάδα.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4026"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4182"/>
         <source>Your clock looks wrong: people nearby may not see your BEEP</source>
         <extracomment>The BEEP composer while this device&apos;s clock looks wrong. BEEP: the message, always upper case.</extracomment>
         <translation>Το ρολόι σου φαίνεται λάθος: τα άτομα κοντά σου μπορεί να μην δουν το BEEP σου</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4151"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4308"/>
         <source>%n message(s) copied</source>
         <translation>
             <numerusform>%n μήνυμα αντιγράφηκε</numerusform>
@@ -4290,12 +4634,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4187"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4345"/>
         <source>Cancel selection</source>
         <translation>Ακύρωση επιλογής</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4195"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4354"/>
         <source>%n selected</source>
         <translation>
             <numerusform>%n επιλεγμένο</numerusform>
@@ -4303,34 +4647,34 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4203"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4362"/>
         <source>Actions</source>
         <translation>Ενέργειες</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4227"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4386"/>
         <source>Copy</source>
         <translation>Αντιγραφή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4236"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4395"/>
         <source>Forward</source>
         <translation>Προώθηση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4247"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4271"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4716"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4406"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4430"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4878"/>
         <source>Delete</source>
         <translation>Διαγραφή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4268"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4427"/>
         <source>Delete messages</source>
         <translation>Διαγραφή μηνυμάτων</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4272"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4431"/>
         <source>Delete %n message(s) for me only</source>
         <translation>
             <numerusform>Διαγραφή %n μηνύματος μόνο για μένα</numerusform>
@@ -4338,7 +4682,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4285"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4444"/>
         <source>Delete %n message(s)? They will only be removed for you.</source>
         <translation>
             <numerusform>Να διαγραφεί %n μήνυμα; Θα αφαιρεθεί μόνο για σένα.</numerusform>
@@ -4346,140 +4690,140 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4342"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4368"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4501"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4527"/>
         <source>Editing</source>
         <translation>Επεξεργασία</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4390"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4549"/>
         <source>Cancel editing</source>
         <translation>Ακύρωση επεξεργασίας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4480"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4639"/>
         <source>Cancel reply</source>
         <translation>Ακύρωση απάντησης</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4512"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4671"/>
         <source>Too long to send as a file.</source>
         <translation>Πολύ μεγάλο για αποστολή ως αρχείο.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4514"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4673"/>
         <source>Too long for a message: %1 of %2 characters.</source>
         <translation>Πολύ μεγάλο για μήνυμα: %1 από %2 χαρακτήρες.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4515"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4674"/>
         <source>%1 of %2 characters</source>
         <translation>%1 από %2 χαρακτήρες</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4523"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4682"/>
         <source>Send as file</source>
         <translation>Αποστολή ως αρχείο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1817"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1861"/>
         <source>Nobody online can receive this BEEP: it was not sent.</source>
         <translation>Κανείς online δεν μπορεί να λάβει αυτό το BEEP: δεν στάλθηκε.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1819"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5217"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1863"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5383"/>
         <source>Wait a moment before the next BEEP</source>
         <translation>Περίμενε λίγο πριν από το επόμενο BEEP</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2412"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2460"/>
         <source>Mini Apps and tools</source>
         <translation>Mini Apps και εργαλεία</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2568"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2616"/>
         <source>Mini Apps</source>
         <comment>the menu of the Mini Apps this chat can start, beside Tools</comment>
         <translation>Mini Apps</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2887"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2934"/>
         <source>%1 moved to the new BeeBEEP. Messages to %1 wait until you confirm it is really %1; if it is not, they keep going to %1&apos;s BeeBEEP 5.x.</source>
         <extracomment>A colleague known as a BeeBEEP 5.x user now presents a new-generation identity; %1 is their name. Anyone who knows their account could present it.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: χρησιμοποιεί πλέον το νέο BeeBEEP. Τα μηνύματα προς τον/την %1 περιμένουν μέχρι να επιβεβαιώσεις ότι πρόκειται πράγματι για %1· αν όχι, συνεχίζουν να πηγαίνουν στο BeeBEEP 5.x του/της %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2899"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2946"/>
         <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if you&apos;re sure %1 reinstalled BeeBEEP, for example because %1 told you in person.</source>
         <translation>Κάποιος παρουσίασε την ταυτότητα του/της %1 με άλλο κλειδί ασφαλείας. Τα μηνύματα σε αυτή τη συνομιλία μπορεί να προέρχονται από αυτόν/ή. Ενημέρωσε το κλειδί μόνο αν είσαι σίγουρος/η ότι ο/η %1 επανεγκατέστησε το BeeBEEP, για παράδειγμα επειδή ο/η %1 σου το είπε αυτοπροσώπως.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2923"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2969"/>
         <source>It&apos;s %1</source>
         <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Είναι %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2935"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2981"/>
         <source>Not %1</source>
         <extracomment>The person says it is not the colleague: messages keep going to the colleague&apos;s BeeBEEP 5.x; %1 is the colleague&apos;s name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Δεν είναι %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2946"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2992"/>
         <source>Update key…</source>
         <translation>Ενημέρωση κλειδιού…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3008"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3054"/>
         <source>You already have %1 as a contact: is this the same person?</source>
         <extracomment>Above a chat with someone met now: %1 the name of a contact you already have, which they bear too -- the same person on a new device or after a reinstall?</extracomment>
         <translation>Έχεις ήδη τον/την %1 ως επαφή: είναι το ίδιο άτομο;</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3039"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3084"/>
         <source>Keep both</source>
         <extracomment>Says no to that question: two separate contacts, never asked again for these two.</extracomment>
         <translation>Διατήρηση και των δύο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3067"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3112"/>
         <source>Update the security key?</source>
         <translation>Να ενημερωθεί το κλειδί ασφαλείας;</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3070"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3115"/>
         <source>Update key</source>
         <translation>Ενημέρωση κλειδιού</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3071"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3116"/>
         <source>Update the security key of %1</source>
         <translation>Ενημέρωση του κλειδιού ασφαλείας του/της %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3084"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3129"/>
         <source>Update it only if you&apos;re sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too.</source>
         <translation>Ενημέρωσέ το μόνο αν είσαι σίγουρος/η ότι πρόκειται πράγματι για τον/την %1: μια επιβεβαίωση γραμμένη σε αυτή τη συνομιλία δεν αρκεί, αφού όποιος παρουσίασε το άλλο κλειδί μπορεί να γράψει κι εδώ.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3085"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3130"/>
         <source>Update it only if you&apos;re sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled.</source>
         <translation>Ενημέρωσέ το μόνο αν είσαι σίγουρος/η ότι πρόκειται πράγματι για τον/την %1, για παράδειγμα επειδή ο/η %1 επιβεβαίωσε στη συνομιλία ότι το BeeBEEP επανεγκαταστάθηκε.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4729"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4891"/>
         <source>Choose a file to send</source>
         <translation>Επίλεξε ένα αρχείο για αποστολή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4756"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4918"/>
         <source>Emoji</source>
         <translation>Emoji</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4823"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4985"/>
         <source>%n seconds left</source>
         <translation>
             <numerusform>απομένει %n δευτερόλεπτο</numerusform>
@@ -4487,37 +4831,37 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4862"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5024"/>
         <source>Pause</source>
         <translation>Παύση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4862"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5024"/>
         <source>Play</source>
         <translation>Αναπαραγωγή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4920"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5082"/>
         <source>Message</source>
         <translation>Μήνυμα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4920"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5082"/>
         <source>Send a BEEP…</source>
         <translation>Αποστολή BEEP…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5082"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5244"/>
         <source>Paste</source>
         <translation>Επικόλληση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5082"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5244"/>
         <source>Paste image</source>
         <translation>Επικόλληση εικόνας</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5122"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5284"/>
         <source>%n left</source>
         <translation>
             <numerusform>απομένει %n</numerusform>
@@ -4525,107 +4869,127 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5169"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5331"/>
         <source>No microphone found: connect one to record</source>
         <extracomment>The voice message button&apos;s reason, said by a screen reader and a tap: no microphone is connected.</extracomment>
         <translation>Δεν βρέθηκε μικρόφωνο: σύνδεσε ένα για ηχογράφηση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5203"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5368"/>
         <source>Save edit</source>
         <translation>Αποθήκευση αλλαγής</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5204"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5369"/>
         <source>Stop recording</source>
         <translation>Διακοπή ηχογράφησης</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5205"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5206"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5370"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5371"/>
         <source>Send</source>
         <translation>Αποστολή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5207"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5372"/>
         <source>Record a voice message</source>
         <translation>Ηχογράφηση φωνητικού μηνύματος</translation>
     </message>
 </context>
 <context>
+    <name>CopyButton</name>
+    <message>
+        <location filename="../src/qml/components/CopyButton.qml" line="56"/>
+        <source>Copied</source>
+        <extracomment>Shown for a moment on a copy icon, once its value is on the clipboard.</extracomment>
+        <translation>Αντιγράφηκε</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/CopyButton.qml" line="62"/>
+        <source>Copy</source>
+        <extracomment>A button: copies the value beside it. Its tooltip and accessible name.</extracomment>
+        <translation>Αντιγραφή</translation>
+    </message>
+</context>
+<context>
     <name>Core</name>
     <message>
-        <location filename="../src/core/CoreChat.cpp" line="2221"/>
+        <location filename="../src/core/CoreChat.cpp" line="2250"/>
         <source>You are no longer a member of this group; your message was not delivered.</source>
         <translation>Δεν είσαι πια μέλος αυτής της ομάδας· το μήνυμά σου δεν παραδόθηκε.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreConnection.cpp" line="3363"/>
+        <location filename="../src/core/CoreConnection.cpp" line="3632"/>
         <source>%1 uses an older BeeBEEP (%2): a message of a kind it cannot read was not delivered.</source>
         <translation>Ο/Η %1 χρησιμοποιεί παλαιότερο BeeBEEP (%2): ένα μήνυμα που δεν μπορεί να διαβάσει δεν παραδόθηκε.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="661"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="667"/>
         <source>%1 does not accept voice messages.</source>
         <translation>Ο/Η %1 δεν δέχεται φωνητικά μηνύματα.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="662"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="668"/>
         <source>%1 does not accept files.</source>
         <translation>Ο/Η %1 δεν δέχεται αρχεία.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1027"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1033"/>
         <source>Do not move or delete &apos;%1&apos; until the transfer completes.</source>
         <translation>Μην μετακινείς ούτε να διαγράφεις το &apos;%1&apos; μέχρι να ολοκληρωθεί η μεταφορά.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1060"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1066"/>
         <source>I have disabled voice messages, so I can&apos;t download this one.</source>
         <translation>Έχω απενεργοποιήσει τα φωνητικά μηνύματα, οπότε δεν μπορώ να λάβω αυτό.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1062"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1068"/>
         <source>I have disabled file transfers, so I can&apos;t download &quot;%1&quot;.</source>
         <extracomment>Sent as the person, in the first person: keep it gender-neutral.</extracomment>
         <translation>Έχω απενεργοποιήσει τις μεταφορές αρχείων, οπότε δεν μπορώ να λάβω το «%1».</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1292"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1298"/>
         <source>An error occurred during the transfer.</source>
         <translation>Παρουσιάστηκε σφάλμα κατά τη μεταφορά.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="3311"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="3317"/>
         <source>It was not possible to deliver the file &quot;%1&quot; -- the offer has expired.</source>
         <translation>Δεν ήταν δυνατή η παράδοση του αρχείου «%1» -- η προσφορά έχει λήξει.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4235"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4241"/>
         <source>You can forward it once it has been downloaded.</source>
         <translation>Μπορείς να το προωθήσεις αφού ληφθεί.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4237"/>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4246"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4243"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4252"/>
         <source>&quot;%1&quot; is no longer on this device: it was not forwarded.</source>
         <translation>Το «%1» δεν υπάρχει πια σε αυτή τη συσκευή: δεν προωθήθηκε.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreUser.cpp" line="2415"/>
+        <location filename="../src/core/CoreUser.cpp" line="2850"/>
         <source>You said this was not %1. Messages keep going to %1&apos;s BeeBEEP 5.x. If %1 did move to the new BeeBEEP, talk in person.</source>
-        <translation type="unfinished"></translation>
+        <translation>Είπες ότι δεν ήταν %1. Τα μηνύματα συνεχίζουν να πηγαίνουν στο BeeBEEP 5.x του/της %1. Αν ο/η %1 χρησιμοποιεί πράγματι το νέο BeeBEEP, μίλησε μαζί του/της από κοντά.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreUser.cpp" line="3432"/>
+        <location filename="../src/core/CoreUser.cpp" line="3896"/>
         <source>%1 has updated BeeBEEP: messages, files and voice messages travel with the newer encryption.</source>
         <translation>Ο/Η %1 ενημέρωσε το BeeBEEP: τα μηνύματα, τα αρχεία και τα φωνητικά μηνύματα ταξιδεύουν με την πιο πρόσφατη κρυπτογράφηση.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreUser.cpp" line="3464"/>
+        <location filename="../src/core/CoreUser.cpp" line="3928"/>
         <source>%1 is using a newer BeeBEEP (%2). Download it from %3</source>
         <extracomment>%3 is a web address.</extracomment>
         <translation>Ο/Η %1 χρησιμοποιεί νεότερο BeeBEEP (%2). Λήψη από %3</translation>
+    </message>
+    <message>
+        <location filename="../src/core/CoreLease.cpp" line="798"/>
+        <source>%1 and %2 no longer share any of your circles: they may not see each other in this group.</source>
+        <translation>Ο/Η %1 και ο/η %2 δεν έχουν πια κοινό κανέναν από τους κύκλους σου: ίσως να μη βλέπουν ο ένας τον άλλον σε αυτή την ομάδα.</translation>
     </message>
 </context>
 <context>
@@ -4699,22 +5063,22 @@
         <translation>Νέα ομάδα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreateGroupScreen.qml" line="161"/>
+        <location filename="../src/qml/screens/CreateGroupScreen.qml" line="160"/>
         <source>Tap the picture to change its color</source>
         <translation>Άγγιξε την εικόνα για να αλλάξεις το χρώμα της</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreateGroupScreen.qml" line="161"/>
+        <location filename="../src/qml/screens/CreateGroupScreen.qml" line="160"/>
         <source>Click the picture to change its color</source>
         <translation>Κάνε κλικ στην εικόνα για να αλλάξεις το χρώμα της</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreateGroupScreen.qml" line="176"/>
+        <location filename="../src/qml/screens/CreateGroupScreen.qml" line="175"/>
         <source>Group name</source>
         <translation>Όνομα ομάδας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreateGroupScreen.qml" line="217"/>
+        <location filename="../src/qml/screens/CreateGroupScreen.qml" line="216"/>
         <source>Create</source>
         <translation>Δημιουργία</translation>
     </message>
@@ -4727,81 +5091,81 @@
         <translation>Σχετικά με το %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreditsScreen.qml" line="114"/>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="129"/>
         <source>Version %1</source>
         <translation>Έκδοση %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreditsScreen.qml" line="130"/>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="164"/>
         <source>BeeBEEP %1 is available</source>
         <translation>Είναι διαθέσιμο το BeeBEEP %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreditsScreen.qml" line="136"/>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="170"/>
         <source>Download</source>
         <translation>Λήψη</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreditsScreen.qml" line="149"/>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="183"/>
         <source>Offline-first, serverless, peer-to-peer secure messenger for your own network.</source>
         <translation>Offline-first, χωρίς διακομιστή, ασφαλής peer-to-peer εφαρμογή ανταλλαγής μηνυμάτων για το δικό σου δίκτυο.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreditsScreen.qml" line="161"/>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="195"/>
         <source>Developed by</source>
         <translation>Ανάπτυξη από</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreditsScreen.qml" line="172"/>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="206"/>
         <source>With</source>
         <extracomment>The About screen&apos;s row under &quot;Developed by&quot;: who the code was written with, &quot;Claude (Anthropic)&quot;.</extracomment>
         <translation>Με</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreditsScreen.qml" line="179"/>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="213"/>
         <source>Website</source>
         <translation>Ιστότοπος</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreditsScreen.qml" line="193"/>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="227"/>
         <source>Translations</source>
         <translation>Μεταφράσεις</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreditsScreen.qml" line="206"/>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="240"/>
         <source>%1 (%2)</source>
         <translation>%1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreditsScreen.qml" line="208"/>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="242"/>
         <source>Native</source>
         <extracomment>Written by native speakers (English and Italian).</extracomment>
         <translation>Μητρική γλώσσα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreditsScreen.qml" line="210"/>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="244"/>
         <source>Reviewed by %1</source>
         <extracomment>%1 is the names of the people who reviewed the translation.</extracomment>
         <translation>Έλεγχος από %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreditsScreen.qml" line="212"/>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="246"/>
         <source>Translated by the %1 team: help us review it</source>
         <extracomment>%1 is the name of the app.</extracomment>
         <translation>Μετάφραση από την ομάδα του %1: βοήθησέ μας να την ελέγξουμε</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreditsScreen.qml" line="219"/>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="253"/>
         <source>Help translate</source>
         <translation>Βοήθησε στη μετάφραση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CreditsScreen.qml" line="233"/>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="267"/>
         <source>Third-party software</source>
         <translation>Λογισμικό τρίτων</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/CreditsScreen.qml" line="260"/>
+        <location filename="../src/qml/screens/CreditsScreen.qml" line="294"/>
         <source>BeeBEEP, by your side for %n years.</source>
         <translation>
             <numerusform>Το BeeBEEP, δίπλα σου εδώ και %n χρόνο.</numerusform>
@@ -4829,25 +5193,25 @@
         <translation>Φάκελος δεδομένων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="166"/>
+        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="158"/>
         <source>Close %1 there, then open it here.</source>
         <extracomment>After the data folder&apos;s path. %1 is BeeBEEP.</extracomment>
         <translation>Κλείσε το %1 εκεί και μετά άνοιξέ το εδώ.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="184"/>
+        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="176"/>
         <source>Quit</source>
         <extracomment>Ends this start and changes nothing: the window shown when the data folder is in use on another computer.</extracomment>
         <translation>Τερματισμός</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="199"/>
+        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="191"/>
         <source>Open anyway</source>
         <extracomment>Takes the data folder over from the other computer: right only when BeeBEEP is no longer open there.</extracomment>
         <translation>Άνοιγμα ούτως ή άλλως</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="210"/>
+        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="202"/>
         <source>Note: use &quot;Open anyway&quot; only if BeeBEEP is no longer open on %1, for example if that computer was switched off suddenly or the USB stick was removed while BeeBEEP was open.</source>
         <extracomment>Under the &quot;Open anyway&quot; button: use exactly that button&apos;s translation. %1 is the other computer&apos;s name.</extracomment>
         <translation>Σημείωση: χρησιμοποίησε το «Άνοιγμα ούτως ή άλλως» μόνο αν το BeeBEEP δεν είναι πια ανοιχτό στον υπολογιστή %1, για παράδειγμα αν ο υπολογιστής αυτός απενεργοποιήθηκε απότομα ή αν αφαιρέθηκε η μονάδα USB ενώ το BeeBEEP ήταν ανοιχτό.</translation>
@@ -4901,24 +5265,12 @@
         <translation>Το %1 δεν μπορεί να ανοίξει το αρχείο που περιέχει τα δεδομένα σου, σε αυτόν τον φάκελο:</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="197"/>
-        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="152"/>
-        <source>Copy</source>
-        <translation>Αντιγραφή</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="202"/>
-        <location filename="../src/qml/screens/DataFolderHeldWindow.qml" line="157"/>
-        <source>Copied</source>
-        <translation>Αντιγράφηκε</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="212"/>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="205"/>
         <source>Your data has not been changed. Check that you can write to this folder, that the disk has free space and, if the folder is on a network drive, that the drive is connected, then try again.</source>
         <translation>Τα δεδομένα σου δεν έχουν αλλάξει. Έλεγξε ότι μπορείς να γράψεις σε αυτόν τον φάκελο, ότι ο δίσκος έχει ελεύθερο χώρο και, αν ο φάκελος βρίσκεται σε δίσκο δικτύου, ότι ο δίσκος είναι συνδεδεμένος, και δοκίμασε ξανά.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="240"/>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="233"/>
         <source>%1 still cannot open your data.</source>
         <translation>Το %1 εξακολουθεί να μην μπορεί να ανοίξει τα δεδομένα σου.</translation>
     </message>
@@ -4929,62 +5281,62 @@
         <translation>Το %1 δεν μπορεί να ανοίξει τα δεδομένα σου με το κλειδί που έχει. Τα δεδομένα σου δεν έχουν αλλάξει.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="218"/>
         <source>You can start over with new, empty data: your old data is set aside, not deleted.</source>
         <extracomment>Above &quot;Start fresh instead&quot;, on the recovery screen when the data does not open with the key BeeBEEP has.</extracomment>
         <translation>Μπορείς να ξεκινήσεις από την αρχή με νέα, κενά δεδομένα: τα παλιά σου δεδομένα μπαίνουν στην άκρη, δεν διαγράφονται.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="264"/>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="257"/>
         <source>Start fresh instead</source>
         <translation>Ξεκίνα από την αρχή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="292"/>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="285"/>
         <source>Leave everything as it is</source>
         <extracomment>Quits and changes nothing: the screen shown when this computer does not have the key of the data.</extracomment>
         <translation>Άφησε τα πάντα όπως είναι</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="305"/>
-        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="340"/>
-        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="343"/>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="298"/>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="333"/>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="336"/>
         <source>Start with new keys</source>
         <translation>Ξεκίνα με νέα κλειδιά</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="317"/>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="310"/>
         <source>Download</source>
         <translation>Λήψη</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="330"/>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="323"/>
         <source>Try again</source>
         <translation>Δοκίμασε ξανά</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="353"/>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="346"/>
         <source>%1 closes now: start it again.</source>
         <extracomment>%1 is BeeBEEP.</extracomment>
         <translation>Το %1 κλείνει τώρα: ξεκίνησέ το ξανά.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="370"/>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="363"/>
         <source>Start fresh?</source>
         <translation>Να ξεκινήσεις από την αρχή;</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="373"/>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="366"/>
         <source>Start fresh</source>
         <translation>Ξεκίνα από την αρχή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="374"/>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="367"/>
         <source>Start fresh with an empty database</source>
         <translation>Ξεκίνα από την αρχή με κενή βάση δεδομένων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="387"/>
+        <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="380"/>
         <source>Your old data stays on disk (renamed aside, never deleted), but %1 won&apos;t be able to show it to you anymore. A new, empty database starts immediately.</source>
         <translation>Τα παλιά σου δεδομένα μένουν στον δίσκο (μετονομασμένα, ποτέ διαγραμμένα), αλλά το %1 δεν θα μπορεί πια να στα εμφανίζει. Μια νέα, κενή βάση δεδομένων ξεκινά αμέσως.</translation>
     </message>
@@ -4992,7 +5344,12 @@
 <context>
     <name>DateFieldRow</name>
     <message>
-        <location filename="../src/qml/components/DateFieldRow.qml" line="154"/>
+        <location filename="../src/qml/components/DateFieldRow.qml" line="102"/>
+        <source>Only your contacts see this value.</source>
+        <translation>Μόνο οι επαφές σου βλέπουν αυτή την τιμή.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/DateFieldRow.qml" line="177"/>
         <source>Not set</source>
         <extracomment>A value that has not been chosen yet.</extracomment>
         <translation>Δεν έχει οριστεί</translation>
@@ -5027,6 +5384,7 @@
     </message>
     <message>
         <location filename="../src/qml/components/DatePicker.qml" line="648"/>
+        <location filename="../src/qml/components/SearchField.qml" line="77"/>
         <source>Clear</source>
         <translation>Εκκαθάριση</translation>
     </message>
@@ -5068,11 +5426,17 @@
         <extracomment>The name of the room that writes to everyone online right now: a name, keep BEEP as it is.</extracomment>
         <translation>BEEP</translation>
     </message>
+    <message>
+        <location filename="../src/core/DefaultChatName.cpp" line="36"/>
+        <source>%1 (Everyone)</source>
+        <extracomment>The room&apos;s name over its chat and in the list of chats. %1 is BEEP; &quot;Everyone&quot; is all the people who can be reached now, as the one chat that writes to all of them: the word for people, never for &quot;all the chats&quot;. Short: it shares its line with the time.</extracomment>
+        <translation>%1 (Όλοι)</translation>
+    </message>
 </context>
 <context>
     <name>DefaultChatPeopleScreen</name>
     <message numerus="yes">
-        <location filename="../src/qml/screens/DefaultChatPeopleScreen.qml" line="56"/>
+        <location filename="../src/qml/screens/DefaultChatPeopleScreen.qml" line="57"/>
         <source>%n reachable people</source>
         <translation>
             <numerusform>%n άτομο προσβάσιμο</numerusform>
@@ -5080,12 +5444,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DefaultChatPeopleScreen.qml" line="67"/>
+        <location filename="../src/qml/screens/DefaultChatPeopleScreen.qml" line="68"/>
         <source>Nobody is reachable now. A BEEP reaches whoever is online when it is sent.</source>
         <translation>Κανείς δεν είναι προσβάσιμος τώρα. Ένα BEEP φτάνει σε όποιον είναι online τη στιγμή της αποστολής.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/DefaultChatPeopleScreen.qml" line="93"/>
+        <location filename="../src/qml/screens/DefaultChatPeopleScreen.qml" line="96"/>
         <source>through %1</source>
         <extracomment>Under a person in the list of who a BEEP reaches: the relay that carries it there. %1 is the relay&apos;s name.</extracomment>
         <translation>μέσω του %1</translation>
@@ -5423,6 +5787,7 @@
         <translation>Emoji και αυτοκόλλητα</translation>
     </message>
     <message>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="69"/>
         <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="69"/>
         <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="75"/>
         <source>Large emoji</source>
@@ -5435,19 +5800,19 @@
         <translation>Ένα μήνυμα που έχει μόνο emoji εμφανίζεται μεγαλύτερο. Όταν είναι ανενεργό, κάθε μήνυμα εμφανίζεται στο μέγεθος του κειμένου.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="92"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="93"/>
         <source>Catalogue</source>
         <extracomment>The list of Mini Apps and packs that BeeBEEP&apos;s site offers to install.</extracomment>
         <translation>Κατάλογος</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="94"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="95"/>
         <source>Turned off by your administrator.</source>
         <extracomment>What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.</extracomment>
         <translation>Απενεργοποιήθηκε από τον διαχειριστή σου.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="94"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="95"/>
         <source>Emoji and sticker packs to install</source>
         <translation>Πακέτα emoji και αυτοκόλλητων για εγκατάσταση</translation>
     </message>
@@ -5473,6 +5838,19 @@
         <location filename="../src/core/ExternalPluginEndpoint.cpp" line="94"/>
         <source>%1 closed: its app quit. The session is paused: resume it to go on.</source>
         <translation>Το %1 έκλεισε: η εφαρμογή του τερματίστηκε. Η συνεδρία είναι σε παύση: συνέχισέ την για να συνεχίσεις.</translation>
+    </message>
+</context>
+<context>
+    <name>FieldRow</name>
+    <message>
+        <location filename="../src/qml/components/FieldRow.qml" line="143"/>
+        <source>Required</source>
+        <translation>Υποχρεωτικό</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/FieldRow.qml" line="144"/>
+        <source>Only your contacts see this value.</source>
+        <translation>Μόνο οι επαφές σου βλέπουν αυτή την τιμή.</translation>
     </message>
 </context>
 <context>
@@ -5569,88 +5947,68 @@
 <context>
     <name>FileTransfersScreen</name>
     <message>
-        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="71"/>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="72"/>
         <source>Offered</source>
         <translation>Προσφέρθηκε</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="72"/>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="73"/>
         <source>Accepted</source>
         <translation>Αποδεκτό</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="73"/>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="74"/>
         <source>Requesting</source>
         <translation>Αίτηση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="74"/>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="75"/>
         <source>Transferring</source>
         <translation>Μεταφορά</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="75"/>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="76"/>
         <source>Paused</source>
         <translation>Σε παύση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="83"/>
-        <source>%1 B</source>
-        <translation>%1 B</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="85"/>
-        <source>%1 KB</source>
-        <translation>%1 KB</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="87"/>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="88"/>
-        <source>%1 GB</source>
-        <translation>%1 GB</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="99"/>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="89"/>
         <source>File transfers</source>
         <translation>Μεταφορές αρχείων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="189"/>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="179"/>
         <source>Paused by %1</source>
         <extracomment>%1 is the person at the other end who paused this transfer.</extracomment>
         <translation>Σε παύση από τον/την %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="217"/>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="207"/>
         <source>Accept</source>
         <translation>Αποδοχή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="215"/>
         <source>Reject</source>
         <translation>Απόρριψη</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="233"/>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="223"/>
         <source>Pause</source>
         <translation>Παύση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="241"/>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="231"/>
         <source>Resume</source>
         <translation>Συνέχιση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="250"/>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="240"/>
         <source>Cancel</source>
         <translation>Άκυρο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="280"/>
+        <location filename="../src/qml/screens/FileTransfersScreen.qml" line="270"/>
         <source>No active file transfers.</source>
         <translation>Δεν υπάρχουν ενεργές μεταφορές αρχείων.</translation>
     </message>
@@ -5706,56 +6064,56 @@
 <context>
     <name>FirstContactController</name>
     <message>
-        <location filename="../src/ui/FirstContactController.cpp" line="191"/>
+        <location filename="../src/ui/FirstContactController.cpp" line="199"/>
         <source>In Windows Security, open Firewall &amp; network protection, choose this network and turn off Block all incoming connections.</source>
         <extracomment>The operating system&apos;s own words for Windows Security&apos;s page and switch: use what that system shows in this language.</extracomment>
         <translation>Στην Ασφάλεια των Windows άνοιξε το Τείχος προστασίας &amp; προστασία δικτύου, διάλεξε αυτό το δίκτυο και απενεργοποίησε την Αποκλεισμός όλων των εισερχόμενων συνδέσεων.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FirstContactController.cpp" line="202"/>
+        <location filename="../src/ui/FirstContactController.cpp" line="210"/>
         <source>This may concern another network of this computer only, such as a VPN: devices on this network may still get through.</source>
         <translation>Ίσως αφορά μόνο άλλο δίκτυο αυτού του υπολογιστή, όπως ένα VPN: οι συσκευές αυτού του δικτύου ίσως περνούν κανονικά.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FirstContactController.cpp" line="206"/>
+        <location filename="../src/ui/FirstContactController.cpp" line="214"/>
         <source>&quot;Block all incoming connections&quot; is on for this network, so no app in Allowed apps gets through.</source>
         <extracomment>&quot;Block all incoming connections&quot; and &quot;Allowed apps&quot; are the operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Η «Αποκλεισμός όλων των εισερχόμενων συνδέσεων» είναι ενεργή για αυτό το δίκτυο, άρα καμία εφαρμογή από τις Επιτρεπόμενες εφαρμογές δεν περνά.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FirstContactController.cpp" line="208"/>
+        <location filename="../src/ui/FirstContactController.cpp" line="216"/>
         <source>A rule in Windows Firewall blocks %1: its question was refused, or a security program added the rule.</source>
         <translation>Ένας κανόνας του Τείχους προστασίας των Windows αποκλείει το %1: η ερώτησή του απορρίφθηκε ή ένα πρόγραμμα ασφαλείας πρόσθεσε τον κανόνα.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FirstContactController.cpp" line="211"/>
+        <location filename="../src/ui/FirstContactController.cpp" line="219"/>
         <source>The %1 row in Allowed apps is there but not ticked: tick it for Private and Public.</source>
         <extracomment>%1 is the row&apos;s name in Windows&apos; Allowed apps; Private and Public are its columns, in the operating system&apos;s own words.</extracomment>
         <translation>Η γραμμή %1 στις Επιτρεπόμενες εφαρμογές υπάρχει αλλά δεν είναι επιλεγμένη: επίλεξέ τη για Ιδιωτικό και Δημόσιο.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FirstContactController.cpp" line="214"/>
+        <location filename="../src/ui/FirstContactController.cpp" line="222"/>
         <source>The %1 row in Allowed apps is ticked for another kind of network only: tick both Private and Public.</source>
         <extracomment>%1 is the row&apos;s name in Windows&apos; Allowed apps; Private and Public are its columns, in the operating system&apos;s own words.</extracomment>
         <translation>Η γραμμή %1 στις Επιτρεπόμενες εφαρμογές είναι επιλεγμένη μόνο για άλλο είδος δικτύου: επίλεξε και Ιδιωτικό και Δημόσιο.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FirstContactController.cpp" line="216"/>
+        <location filename="../src/ui/FirstContactController.cpp" line="224"/>
         <source>No rule lets this copy of %1 in: it may run from another folder than the installed one.</source>
         <translation>Κανένας κανόνας δεν αφήνει να μπει αυτό το αντίγραφο του %1: ίσως εκτελείται από άλλο φάκελο και όχι από τον εγκατεστημένο.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FirstContactController.cpp" line="218"/>
+        <location filename="../src/ui/FirstContactController.cpp" line="226"/>
         <source>Only part of what %1 needs gets through: its rule must allow every protocol.</source>
         <translation>Περνά μόνο ένα μέρος από όσα χρειάζεται το %1: ο κανόνας του πρέπει να επιτρέπει κάθε πρωτόκολλο.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FirstContactController.cpp" line="221"/>
+        <location filename="../src/ui/FirstContactController.cpp" line="229"/>
         <source>Only an administrator of this computer can change it: Windows will ask for their password.</source>
         <translation>Μόνο ένας διαχειριστής αυτού του υπολογιστή μπορεί να το αλλάξει: τα Windows θα ζητήσουν τον κωδικό του.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FirstContactController.cpp" line="224"/>
+        <location filename="../src/ui/FirstContactController.cpp" line="232"/>
         <source>Allowed apps lists more than one %1: choose the one whose Details... show %2.</source>
         <extracomment>Details... is the operating system&apos;s own button in Allowed apps; %1 is a file name, %2 its full path.</extracomment>
         <translation>Οι Επιτρεπόμενες εφαρμογές έχουν περισσότερα από ένα %1: διάλεξε εκείνο του οποίου οι Λεπτομέρειες... δείχνουν %2.</translation>
@@ -5866,6 +6224,11 @@
         <translation>Για να συνδεθείτε παρ’ όλα αυτά: συνδέστε αυτή τη συσκευή, ή την άλλη, στο δίκτυο με καλώδιο ή χρησιμοποιήστε Bluetooth. Λειτουργεί και ένα άλλο %1 στο καλώδιο που φτάνουν και οι δύο: λειτουργεί ως γέφυρα.</translation>
     </message>
     <message>
+        <location filename="../src/qml/components/FirstContactPanel.qml" line="244"/>
+        <source>To connect anyway: plug this device, or the other one, into the network with a cable. Another %1 on the cable that both of you can reach also works: it acts as a bridge.</source>
+        <translation>Για να συνδεθείτε παρ’ όλα αυτά: συνδέστε αυτή τη συσκευή, ή την άλλη, στο δίκτυο με καλώδιο. Λειτουργεί και ένα άλλο %1 στο καλώδιο που φτάνουν και οι δύο: λειτουργεί ως γέφυρα.</translation>
+    </message>
+    <message>
         <location filename="../src/qml/components/FirstContactPanel.qml" line="257"/>
         <source>This usually takes a moment. When it takes longer, the network is almost always keeping the devices apart:</source>
         <translation>Συνήθως αυτό παίρνει λίγο. Όταν αργεί περισσότερο, σχεδόν πάντα το δίκτυο κρατά τις συσκευές χωριστά:</translation>
@@ -5911,131 +6274,145 @@
         <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="61"/>
         <source>Moved to the new BeeBEEP</source>
         <extracomment>The page listing the colleagues who moved from BeeBEEP 5.x to the new BeeBEEP, to confirm each one.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Μετάβαση στο νέο BeeBEEP</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="92"/>
         <source>Each colleague below used BeeBEEP 5.x and now appears with the new BeeBEEP. Messages to each one wait until you confirm who it is. If you are not sure, ask in person.</source>
         <extracomment>No pronoun for the colleagues: the sentence reads the same for one or many, in any language.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Κάθε συνάδελφος παρακάτω χρησιμοποιούσε το BeeBEEP 5.x και τώρα εμφανίζεται με το νέο BeeBEEP. Τα μηνύματα προς κάθε συνάδελφο περιμένουν μέχρι να επιβεβαιώσεις ποιος είναι. Αν έχεις αμφιβολίες, ρώτα από κοντά.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="141"/>
         <source>Moved to the new BeeBEEP %1, nearby over Bluetooth.</source>
         <extracomment>%1 is when (a time today, &quot;Yesterday, 10:05&quot; or a date and time).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Μετάβαση στο νέο BeeBEEP: %1, κοντά μέσω Bluetooth.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="144"/>
         <source>Moved to the new BeeBEEP %1, from %2.</source>
         <extracomment>%1 is when (a time today, &quot;Yesterday, 10:05&quot; or a date and time), %2 a network address such as 192.168.1.62.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Μετάβαση στο νέο BeeBEEP: %1, από %2.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="146"/>
         <source>Moved to the new BeeBEEP %1.</source>
         <extracomment>%1 is when (a time today, &quot;Yesterday, 10:05&quot; or a date and time).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Μετάβαση στο νέο BeeBEEP: %1.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="160"/>
         <source>Their BeeBEEP 5.x is online right now from %1.</source>
         <extracomment>%1 is a network address such as 192.168.1.40.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Το BeeBEEP 5.x αυτού του ατόμου είναι συνδεδεμένο αυτή τη στιγμή από %1.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="161"/>
         <source>Their BeeBEEP 5.x is online right now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το BeeBEEP 5.x αυτού του ατόμου είναι συνδεδεμένο αυτή τη στιγμή.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="170"/>
         <source>If it was not %1, do not confirm.</source>
         <extracomment>%1 is the colleague&apos;s name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Αν δεν ήταν %1, μην επιβεβαιώσεις.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="188"/>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="187"/>
         <source>It&apos;s %1</source>
         <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Είναι %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="200"/>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="199"/>
         <source>Not %1</source>
         <extracomment>The person says it is not the colleague: messages keep going to the colleague&apos;s BeeBEEP 5.x; %1 is the colleague&apos;s name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Δεν είναι %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="218"/>
+        <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="217"/>
         <source>Confirm all</source>
         <extracomment>Confirms every colleague on the page, except one whose BeeBEEP 5.x is online right now from elsewhere.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Επιβεβαίωση όλων</translation>
     </message>
 </context>
 <context>
     <name>FirstRunScreen</name>
     <message>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="102"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="122"/>
         <source>Windows will now ask whether %1 may use the network: choose Allow.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Τα Windows θα ζητήσουν πρόσβαση στο δίκτυο για το %1: επίλεξε Να επιτρέπεται η πρόσβαση.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="105"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="125"/>
         <source>macOS may ask one or two questions about %1, on local networks and on incoming connections: choose Allow each time, or %1 finds nobody.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Το macOS μπορεί να κάνει μία ή δύο ερωτήσεις για το %1, σχετικά με τα τοπικά δίκτυα και τις εισερχόμενες συνδέσεις: επίλεξε κάθε φορά Να επιτρέπεται, αλλιώς το %1 δεν βρίσκει κανέναν.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="163"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="197"/>
         <source>The network password could not be saved in the data folder. Check the free space and that the folder can be written to, then try again.</source>
         <extracomment>Under the first run&apos;s network password: the data folder&apos;s store refused it; nothing started.</extracomment>
         <translation>Δεν ήταν δυνατή η αποθήκευση του κωδικού δικτύου στον φάκελο δεδομένων. Έλεγξε τον ελεύθερο χώρο και ότι μπορεί να γίνει εγγραφή στον φάκελο, και δοκίμασε ξανά.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="401"/>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="670"/>
-        <source>%1 of %2</source>
-        <translation>%1 από %2</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="223"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="257"/>
         <source>Welcome to %1</source>
         <translation>Καλώς ήρθες στο %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="414"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="404"/>
+        <source>Back</source>
+        <translation>Πίσω</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="424"/>
         <source>Choose how others will see you.</source>
         <translation>Επίλεξε πώς θα σε βλέπουν οι άλλοι.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="450"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="444"/>
+        <source>Step %1 of %2</source>
+        <extracomment>The first run&apos;s pages: %1 this one, %2 how many.</extracomment>
+        <translation>Βήμα %1 από %2</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="484"/>
         <source>Display name</source>
         <translation>Εμφανιζόμενο όνομα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="479"/>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="487"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="529"/>
+        <source>Only your contacts see your first and last name, unless you choose everyone in Settings &gt; Privacy.</source>
+        <translation>Μόνο οι επαφές σου βλέπουν το όνομα και το επίθετό σου, εκτός αν επιλέξεις «Όλοι» στις Ρυθμίσεις &gt; Απόρρητο.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="550"/>
+        <source>If every BeeBEEP in your office uses the same network password, type it here. Leave it empty otherwise: you can set it later in Settings &gt; Office.</source>
+        <translation>Αν όλα τα BeeBEEP στο γραφείο σου χρησιμοποιούν τον ίδιο κωδικό δικτύου, πληκτρολόγησέ τον εδώ. Αλλιώς άφησέ τον κενό: μπορείς να τον ορίσεις αργότερα στις Ρυθμίσεις &gt; Γραφείο.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="601"/>
+        <location filename="../src/qml/Shell.qml" line="2158"/>
+        <source>BeeBEEP %1 is on this computer. Bring its contacts and groups here?</source>
+        <extracomment>%1 is the old version, e.g. 5.8.6.</extracomment>
+        <translation>Το BeeBEEP %1 υπάρχει σε αυτόν τον υπολογιστή. Να μεταφερθούν εδώ οι επαφές και οι ομάδες του;</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="616"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="624"/>
         <source>Import BeeBEEP %1</source>
         <extracomment>%1 is &apos;5.x&apos;.</extracomment>
         <translation>Εισαγωγή από το BeeBEEP %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="480"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="617"/>
         <source>%1, %2</source>
         <translation>%1, %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="481"/>
-        <source>%n contact(s)</source>
-        <translation>
-            <numerusform>%n επαφή</numerusform>
-            <numerusform>%n επαφές</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="482"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="619"/>
         <source>%n group(s)</source>
         <translation>
             <numerusform>%n ομάδα</numerusform>
@@ -6043,38 +6420,45 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="503"/>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="545"/>
-        <source>Advanced options</source>
-        <translation>Σύνθετες επιλογές</translation>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="656"/>
+        <source>Next</source>
+        <translation>Επόμενο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="585"/>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="592"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="425"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="549"/>
         <source>Network password</source>
         <translation>Κωδικός δικτύου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="593"/>
-        <source>The password shared by every BeeBEEP on your network, if it has one. Leave it empty otherwise.</source>
-        <translation>Ο κωδικός που μοιράζονται όλα τα BeeBEEP του δικτύου σου, αν έχει. Αλλιώς άφησέ το κενό.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="595"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="552"/>
         <source>Optional</source>
         <extracomment>The hint of a field that may stay empty.</extracomment>
         <translation>Προαιρετικό</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="252"/>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="641"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="287"/>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="656"/>
         <source>Get started</source>
         <translation>Ξεκίνα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="641"/>
-        <source>Next</source>
-        <translation>Επόμενο</translation>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="77"/>
+        <source>First name</source>
+        <translation>Όνομα</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="77"/>
+        <source>Last name</source>
+        <translation>Επίθετο</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="618"/>
+        <source>%n user(s)</source>
+        <translation>
+            <numerusform>%n χρήστης</numerusform>
+            <numerusform>%n χρήστες</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -6135,8 +6519,13 @@
 </context>
 <context>
     <name>GroupDetailScreen</name>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="103"/>
+        <source>Some members share none of your circles: %1. They may not see each other, and each receives the group&apos;s messages only from the members they see.</source>
+        <translation>Ορισμένα μέλη δεν έχουν κοινό κανέναν από τους κύκλους σου: %1. Ίσως να μη βλέπουν ο ένας τον άλλον, και καθένα λαμβάνει τα μηνύματα της ομάδας μόνο από τα μέλη που βλέπει.</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="160"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="170"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n μέλος</numerusform>
@@ -6144,146 +6533,142 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="254"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="264"/>
         <source>Group settings</source>
         <translation>Ρυθμίσεις ομάδας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="261"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="271"/>
         <source>Name</source>
         <translation>Όνομα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="267"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="277"/>
         <source>Color</source>
         <translation>Χρώμα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="268"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="278"/>
         <source>Tap to change</source>
         <translation>Άγγιξε για αλλαγή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="301"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="311"/>
         <source>Save</source>
         <translation>Αποθήκευση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="312"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="322"/>
         <source>Administrators (%1)</source>
         <translation>Διαχειριστές (%1)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="330"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="400"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="340"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="423"/>
         <source>You</source>
         <translation>Εγώ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="334"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="407"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="344"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="429"/>
         <source>Not visible to you</source>
         <translation>Δεν είναι ορατός σε σένα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="341"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="415"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="365"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="451"/>
         <source>Remove from group</source>
         <translation>Αφαίρεση από την ομάδα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="358"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="382"/>
         <source>This group currently has no admin. Anyone can claim it.</source>
         <translation>Αυτή η ομάδα δεν έχει αυτή τη στιγμή διαχειριστή. Μπορεί να τον αναλάβει οποιοσδήποτε.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="360"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="384"/>
         <source>Tap to claim it</source>
         <extracomment>&apos;It&apos; is the administrator role of the group.</extracomment>
         <translation>Άγγιξε για να τον αναλάβεις</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="373"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="397"/>
         <source>Edit administrators</source>
         <translation>Επεξεργασία διαχειριστών</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="385"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="409"/>
         <source>Members (%1)</source>
         <translation>Μέλη (%1)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="407"/>
-        <source>Admin · Not visible to you</source>
-        <translation>Διαχειριστής · Δεν είναι ορατός σε σένα</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="408"/>
-        <source>Admin</source>
-        <translation>Διαχειριστής</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="429"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="465"/>
         <source>Invite</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Πρόσκληση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="492"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="497"/>
+        <source>Warning</source>
+        <extracomment>Read by a screen reader for the warning sign before a note.</extracomment>
+        <translation>Προειδοποίηση</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="550"/>
         <source>Pending invitations (%1)</source>
         <translation>Εκκρεμείς προσκλήσεις (%1)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="506"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="564"/>
         <source>Waiting for an answer</source>
         <translation>Αναμονή απάντησης</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="512"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="570"/>
         <source>Withdraw</source>
         <extracomment>A button that takes back an invitation.</extracomment>
         <translation>Ανάκληση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="533"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="589"/>
+        <source>Auto-delete messages</source>
+        <translation>Αυτόματη διαγραφή μηνυμάτων</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="610"/>
         <source>Delete conversation</source>
         <translation>Διαγραφή συνομιλίας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="581"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="658"/>
         <source>Leave the group %1</source>
         <translation>Έξοδος από την ομάδα %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="598"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="675"/>
         <source>Leave &quot;%1&quot;? You&apos;ll need a new invitation from an admin to rejoin.</source>
         <translation>Έξοδος από το «%1»; Θα χρειαστείς νέα πρόσκληση από διαχειριστή για να ξαναμπείς.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="542"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="577"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="580"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="619"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="654"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="657"/>
         <source>Leave group</source>
         <translation>Έξοδος από την ομάδα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="88"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="98"/>
         <source>%1 and %2</source>
         <translation>%1 και %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="91"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="101"/>
         <source>%1, and %n more pair(s)</source>
         <extracomment>A pair is two members who do not see each other; %1 is a list like &apos;Alessandra and Luca&apos;.</extracomment>
         <translation>
             <numerusform>%1, και ακόμα %n ζευγάρι</numerusform>
             <numerusform>%1, και ακόμα %n ζευγάρια</numerusform>
         </translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="93"/>
-        <source>Some members do not see each other: %1. Each receives the group&apos;s messages only from the members they see.</source>
-        <translation>Ορισμένα μέλη δεν βλέπουν το ένα το άλλο: %1. Το καθένα λαμβάνει τα μηνύματα της ομάδας μόνο από τα μέλη που βλέπει.</translation>
     </message>
 </context>
 <context>
@@ -6386,70 +6771,91 @@
 <context>
     <name>HomeScreen</name>
     <message>
-        <location filename="../src/qml/screens/HomeScreen.qml" line="155"/>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="160"/>
         <source>Edit profile</source>
         <translation>Επεξεργασία προφίλ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/HomeScreen.qml" line="197"/>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="202"/>
         <source>Identity</source>
         <translation>Ταυτότητα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/HomeScreen.qml" line="204"/>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="209"/>
         <source>Display name</source>
         <translation>Εμφανιζόμενο όνομα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/HomeScreen.qml" line="209"/>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="235"/>
+        <source>Name order</source>
+        <translation>Σειρά ονομάτων</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="237"/>
+        <source>Last First</source>
+        <translation>Επώνυμο Όνομα</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="237"/>
+        <source>First Last</source>
+        <translation>Όνομα Επώνυμο</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="240"/>
         <source>First name</source>
         <translation>Όνομα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/HomeScreen.qml" line="211"/>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="242"/>
         <source>Last name</source>
         <translation>Επίθετο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/HomeScreen.qml" line="215"/>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="246"/>
         <source>Birth date</source>
         <translation>Ημερομηνία γέννησης</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/HomeScreen.qml" line="231"/>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="262"/>
         <source>Contact</source>
         <translation>Επαφή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/HomeScreen.qml" line="234"/>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="265"/>
         <source>Email</source>
         <translation>Ηλεκτρονική διεύθυνση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/HomeScreen.qml" line="236"/>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="267"/>
         <source>Phone number</source>
         <translation>Αριθμός τηλεφώνου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/HomeScreen.qml" line="239"/>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="270"/>
         <source>Location</source>
         <translation>Τοποθεσία</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/HomeScreen.qml" line="241"/>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="272"/>
         <source>Info</source>
         <translation>Πληροφορίες</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/HomeScreen.qml" line="252"/>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="300"/>
         <source>Only your contacts see this value.</source>
         <translation>Μόνο οι επαφές σου βλέπουν αυτή την τιμή.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/HomeScreen.qml" line="263"/>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="312"/>
         <source>Restore</source>
         <extracomment>The button that restores the default values.</extracomment>
         <translation>Επαναφορά</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/FirstRunScreen.qml" line="510"/>
+        <location filename="../src/qml/screens/HomeScreen.qml" line="225"/>
+        <source>Your name is set by your administrator.</source>
+        <translation>Το όνομά σου ορίζεται από τον διαχειριστή σου.</translation>
     </message>
 </context>
 <context>
@@ -6486,6 +6892,21 @@
     </message>
 </context>
 <context>
+    <name>InChatNotice</name>
+    <message>
+        <location filename="../src/ui/InChatNotice.cpp" line="77"/>
+        <source>%1 - %2</source>
+        <extracomment>On top of an open chat, who wrote in another one that is a group: %1 is the group, %2 the person (&quot;Sales - Laura&quot;).</extracomment>
+        <translation>%1 - %2</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/InChatNotice.cpp" line="79"/>
+        <source>%1: %2</source>
+        <extracomment>On top of an open chat, a message of another one: %1 is who wrote (&quot;Laura&quot;, &quot;Sales - Laura&quot;), %2 the message&apos;s text.</extracomment>
+        <translation>%1: %2</translation>
+    </message>
+</context>
+<context>
     <name>InfoPlist</name>
     <message>
         <location filename="../src/app/AppleUsageDescriptions.h" line="56"/>
@@ -6504,6 +6925,161 @@
         <source>BeeBEEP uses the microphone for your calls and for the voice messages you record.</source>
         <comment>NSMicrophoneUsageDescription</comment>
         <translation>Το BeeBEEP χρησιμοποιεί το μικρόφωνο για τις κλήσεις σου και για τα φωνητικά μηνύματα που ηχογραφείς.</translation>
+    </message>
+</context>
+<context>
+    <name>KeepMessagesScreen</name>
+    <message>
+        <location filename="../src/qml/screens/KeepMessagesScreen.qml" line="103"/>
+        <source>Auto-delete messages</source>
+        <translation>Αυτόματη διαγραφή μηνυμάτων</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/KeepMessagesScreen.qml" line="135"/>
+        <source>Delete messages automatically?</source>
+        <translation>Να διαγράφονται αυτόματα τα μηνύματα;</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/KeepMessagesScreen.qml" line="176"/>
+        <source>Your choice was not saved: BeeBEEP could not count the messages to delete. Try again.</source>
+        <translation>Η επιλογή σου δεν αποθηκεύτηκε: το BeeBEEP δεν μπόρεσε να μετρήσει τα μηνύματα προς διαγραφή. Δοκίμασε ξανά.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/KeepMessagesScreen.qml" line="190"/>
+        <source>They are deleted when you quit BeeBEEP, or at its next start at the latest.</source>
+        <extracomment>Under the choice &quot;When BeeBEEP closes&quot;; the subject is the messages.</extracomment>
+        <translation>Διαγράφονται όταν τερματίζεις το BeeBEEP ή, το αργότερο, στην επόμενη εκκίνησή του.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/KeepMessagesScreen.qml" line="201"/>
+        <source>Messages are deleted from this device only: the others keep theirs.</source>
+        <translation>Τα μηνύματα διαγράφονται μόνο από αυτή τη συσκευή: οι άλλοι κρατούν τα δικά τους.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/KeepMessagesScreen.qml" line="212"/>
+        <source>Never deleted: messages you have not read, messages not delivered yet, important and pinned ones.</source>
+        <translation>Δεν διαγράφονται ποτέ: τα μηνύματα που δεν έχεις διαβάσει, όσα δεν έχουν παραδοθεί ακόμα, τα σημαντικά και τα καρφιτσωμένα.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/KeepMessagesScreen.qml" line="225"/>
+        <source>%n chat(s) with a choice of their own</source>
+        <extracomment>Settings &gt; Data &gt; Auto-delete messages: these chats do not follow the choice made here.</extracomment>
+        <translation>
+            <numerusform>%n συνομιλία με δική της επιλογή</numerusform>
+            <numerusform>%n συνομιλίες με δική τους επιλογή</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/KeepMessagesScreen.qml" line="248"/>
+        <source>Delete messages?</source>
+        <translation>Να διαγραφούν τα μηνύματα;</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/KeepMessagesScreen.qml" line="252"/>
+        <location filename="../src/qml/screens/KeepMessagesScreen.qml" line="253"/>
+        <source>Delete</source>
+        <translation>Διαγραφή</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/KeepMessagesScreen.qml" line="272"/>
+        <source>They cannot be recovered.</source>
+        <extracomment>The last line of the question before messages are deleted.</extracomment>
+        <translation>Δεν μπορούν να ανακτηθούν.</translation>
+    </message>
+</context>
+<context>
+    <name>KeepMessagesText</name>
+    <message>
+        <location filename="../src/qml/components/KeepMessagesText.js" line="40"/>
+        <source>When BeeBEEP closes</source>
+        <extracomment>A choice under &quot;Delete messages automatically?&quot;: all the messages go when the program is closed.</extracomment>
+        <translation>Όταν κλείνει το BeeBEEP</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/KeepMessagesText.js" line="43"/>
+        <source>Older than 1 month</source>
+        <extracomment>A choice under &quot;Delete messages automatically?&quot;: the messages that old are deleted.</extracomment>
+        <translation>Παλαιότερα από 1 μήνα</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/KeepMessagesText.js" line="46"/>
+        <source>Older than 6 months</source>
+        <extracomment>A choice under &quot;Delete messages automatically?&quot;: the messages that old are deleted.</extracomment>
+        <translation>Παλαιότερα από 6 μήνες</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/KeepMessagesText.js" line="49"/>
+        <source>Older than 1 year</source>
+        <extracomment>A choice under &quot;Delete messages automatically?&quot;: the messages that old are deleted.</extracomment>
+        <translation>Παλαιότερα από 1 έτος</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/KeepMessagesText.js" line="51"/>
+        <source>Never</source>
+        <extracomment>A choice under &quot;Delete messages automatically?&quot;: the messages are never deleted.</extracomment>
+        <translation>Ποτέ</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/KeepMessagesText.js" line="58"/>
+        <source>As in Settings (%1)</source>
+        <extracomment>A chat&apos;s choice under &quot;Delete messages automatically?&quot;: %1 is the one in Settings, such as &quot;Never&quot; or &quot;Older than 1 month&quot;.</extracomment>
+        <translation>Όπως στις Ρυθμίσεις (%1)</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/KeepMessagesText.js" line="66"/>
+        <source>Messages are deleted from this device when BeeBEEP closes</source>
+        <extracomment>A notice inside a chat: all its messages go when the program is closed.</extracomment>
+        <translation>Τα μηνύματα διαγράφονται από αυτή τη συσκευή όταν κλείνει το BeeBEEP</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/KeepMessagesText.js" line="69"/>
+        <source>Messages older than 1 month are deleted from this device</source>
+        <extracomment>A notice inside a chat: its messages that old are deleted, by themselves, as time passes.</extracomment>
+        <translation>Τα μηνύματα παλαιότερα από 1 μήνα διαγράφονται από αυτή τη συσκευή</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/KeepMessagesText.js" line="72"/>
+        <source>Messages older than 6 months are deleted from this device</source>
+        <extracomment>A notice inside a chat: its messages that old are deleted, by themselves, as time passes.</extracomment>
+        <translation>Τα μηνύματα παλαιότερα από 6 μήνες διαγράφονται από αυτή τη συσκευή</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/KeepMessagesText.js" line="75"/>
+        <source>Messages older than 1 year are deleted from this device</source>
+        <extracomment>A notice inside a chat: its messages that old are deleted, by themselves, as time passes.</extracomment>
+        <translation>Τα μηνύματα παλαιότερα από 1 έτος διαγράφονται από αυτή τη συσκευή</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/KeepMessagesText.js" line="83"/>
+        <source>%n message(s) older than 1 month will be deleted from this device.</source>
+        <translation>
+            <numerusform>%n μήνυμα παλαιότερο από 1 μήνα θα διαγραφεί από αυτή τη συσκευή.</numerusform>
+            <numerusform>%n μηνύματα παλαιότερα από 1 μήνα θα διαγραφούν από αυτή τη συσκευή.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/KeepMessagesText.js" line="85"/>
+        <source>%n message(s) older than 6 months will be deleted from this device.</source>
+        <translation>
+            <numerusform>%n μήνυμα παλαιότερο από 6 μήνες θα διαγραφεί από αυτή τη συσκευή.</numerusform>
+            <numerusform>%n μηνύματα παλαιότερα από 6 μήνες θα διαγραφούν από αυτή τη συσκευή.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/KeepMessagesText.js" line="87"/>
+        <source>%n message(s) older than 1 year will be deleted from this device.</source>
+        <translation>
+            <numerusform>%n μήνυμα παλαιότερο από 1 έτος θα διαγραφεί από αυτή τη συσκευή.</numerusform>
+            <numerusform>%n μηνύματα παλαιότερα από 1 έτος θα διαγραφούν από αυτή τη συσκευή.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/KeepMessagesText.js" line="88"/>
+        <source>%n message(s) will be deleted from this device when BeeBEEP closes.</source>
+        <translation>
+            <numerusform>%n μήνυμα θα διαγραφεί από αυτή τη συσκευή όταν κλείσει το BeeBEEP.</numerusform>
+            <numerusform>%n μηνύματα θα διαγραφούν από αυτή τη συσκευή όταν κλείσει το BeeBEEP.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -6623,33 +7199,33 @@
 <context>
     <name>LegacyImportController</name>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="206"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="272"/>
         <source>Not available until BeeBEEP has started.</source>
         <translation>Δεν είναι διαθέσιμο μέχρι να ξεκινήσει το BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="208"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="274"/>
         <source>A BeeBEEP 5.x installation was found, but its settings could not be read.</source>
         <translation>Βρέθηκε μια εγκατάσταση του BeeBEEP 5.x, αλλά οι ρυθμίσεις της δεν μπόρεσαν να διαβαστούν.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="209"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="275"/>
         <source>No BeeBEEP 5.x installation was found there.</source>
         <translation>Δεν βρέθηκε εκεί εγκατάσταση του BeeBEEP 5.x.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="214"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="280"/>
         <source>BeeBEEP %1 found: every contact and group was already here.</source>
         <translation>Βρέθηκε το BeeBEEP %1: όλες οι επαφές και οι ομάδες υπήρχαν ήδη εδώ.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="217"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="283"/>
         <source>Imported from BeeBEEP %1: %2 and %3.</source>
         <extracomment>%2 is a phrase like &apos;3 new contacts&apos; and %3 a phrase like &apos;2 new groups&apos;; %1 is &apos;5.x&apos;.</extracomment>
         <translation>Εισαγωγή από το BeeBEEP %1: %2 και %3.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LegacyImportController.cpp" line="218"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="284"/>
         <source>%n new contact(s)</source>
         <translation>
             <numerusform>%n νέα επαφή</numerusform>
@@ -6657,7 +7233,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LegacyImportController.cpp" line="219"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="285"/>
         <source>%n new group(s)</source>
         <translation>
             <numerusform>%n νέα ομάδα</numerusform>
@@ -6665,22 +7241,22 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="221"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="287"/>
         <source>Your profile was completed from it.</source>
         <translation>Το προφίλ σου συμπληρώθηκε από αυτό.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="223"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="289"/>
         <source>Received files go to %1, as before.</source>
         <translation>Τα ληφθέντα αρχεία πηγαίνουν στο %1, όπως πριν.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="225"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="291"/>
         <source>Your workgroups are now your circles: %1.</source>
         <translation>Οι ομάδες εργασίας σου είναι τώρα κύκλοι: %1.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LegacyImportController.cpp" line="227"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="293"/>
         <source>%n preset message(s) added.</source>
         <translation>
             <numerusform>Προστέθηκε %n έτοιμο μήνυμα.</numerusform>
@@ -6688,12 +7264,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="241"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="307"/>
         <source>The chats of BeeBEEP %1 could not be read.</source>
         <translation>Οι συνομιλίες του BeeBEEP %1 δεν μπόρεσαν να διαβαστούν.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LegacyImportController.cpp" line="245"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="311"/>
         <source>%n chat(s) of BeeBEEP %1 are now in the Archive.</source>
         <translation>
             <numerusform>%n συνομιλία του BeeBEEP %1 βρίσκεται τώρα στο Αρχείο.</numerusform>
@@ -6701,12 +7277,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="247"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="313"/>
         <source>Every chat of BeeBEEP %1 was already in the Archive.</source>
         <translation>Κάθε συνομιλία του BeeBEEP %1 βρισκόταν ήδη στο Αρχείο.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LegacyImportController.cpp" line="250"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="316"/>
         <source>%n chat(s) could not be stored: the disk is almost full.</source>
         <translation>
             <numerusform>%n συνομιλία δεν μπόρεσε να αποθηκευτεί: ο δίσκος είναι σχεδόν γεμάτος.</numerusform>
@@ -6714,7 +7290,7 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/LegacyImportController.cpp" line="266"/>
+        <location filename="../src/ui/LegacyImportController.cpp" line="335"/>
         <source>Not available in this build.</source>
         <translation>Δεν είναι διαθέσιμο σε αυτή την έκδοση.</translation>
     </message>
@@ -6770,12 +7346,17 @@
 <context>
     <name>LegacyPeerNote</name>
     <message>
-        <location filename="../src/qml/components/LegacyPeerNote.qml" line="50"/>
+        <location filename="../src/qml/components/LegacyPeerNote.qml" line="52"/>
         <source>%1 uses the BeeBEEP %2 beta: messages, files and voice messages travel with BeeBEEP 5.x&apos;s weaker encryption until %1 updates BeeBEEP.</source>
         <translation>Το %1 χρησιμοποιεί τη δοκιμαστική έκδοση BeeBEEP %2: τα μηνύματα, τα αρχεία και τα φωνητικά μηνύματα ταξιδεύουν με την ασθενέστερη κρυπτογράφηση του BeeBEEP 5.x μέχρι το %1 να ενημερώσει το BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/LegacyPeerNote.qml" line="52"/>
+        <location filename="../src/qml/components/LegacyPeerNote.qml" line="55"/>
+        <source>%1 uses BeeBEEP %2, a version too old: some things may not work. Ask to update to 5.8.6 or later, or to the new BeeBEEP.</source>
+        <translation>Το %1 χρησιμοποιεί το BeeBEEP %2, μια πολύ παλιά έκδοση: ορισμένα πράγματα ίσως να μη λειτουργούν. Ζήτησε ενημέρωση στην 5.8.6 ή νεότερη, ή στο νέο BeeBEEP.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/LegacyPeerNote.qml" line="57"/>
         <source>%1 uses BeeBEEP %2: messages, files and voice messages travel with that version&apos;s weaker encryption.</source>
         <translation>Το %1 χρησιμοποιεί το BeeBEEP %2: τα μηνύματα, τα αρχεία και τα φωνητικά μηνύματα ταξιδεύουν με την ασθενέστερη κρυπτογράφηση αυτής της έκδοσης.</translation>
     </message>
@@ -6783,13 +7364,13 @@
 <context>
     <name>LegacyProtocolTranslator</name>
     <message>
-        <location filename="../src/legacy/LegacyProtocolTranslator.cpp" line="513"/>
+        <location filename="../src/legacy/LegacyProtocolTranslator.cpp" line="531"/>
         <source>%1 tried to call you at %2</source>
         <comment>a missed call told to a BeeBEEP 5.x as a chat line: the caller, the time</comment>
         <translation>Ο/Η %1 προσπάθησε να σε καλέσει στις %2</translation>
     </message>
     <message>
-        <location filename="../src/legacy/LegacyProtocolTranslator.cpp" line="515"/>
+        <location filename="../src/legacy/LegacyProtocolTranslator.cpp" line="533"/>
         <source>%1 tried to call you on %2 at %3</source>
         <comment>a missed call of another day told to a BeeBEEP 5.x: the caller, the date, the time</comment>
         <translation>Ο/Η %1 προσπάθησε να σε καλέσει στις %2 στις %3</translation>
@@ -6918,9 +7499,18 @@
     </message>
 </context>
 <context>
+    <name>MemberRow</name>
+    <message>
+        <location filename="../src/qml/components/MemberRow.qml" line="232"/>
+        <source>Admin</source>
+        <extracomment>A tag under a member&apos;s name in a group&apos;s details: they administer the group.</extracomment>
+        <translation>Διαχειριστής</translation>
+    </message>
+</context>
+<context>
     <name>MentionPicker</name>
     <message numerus="yes">
-        <location filename="../src/qml/components/MentionPicker.qml" line="101"/>
+        <location filename="../src/qml/components/MentionPicker.qml" line="105"/>
         <source>%n suggestion(s)</source>
         <translation>
             <numerusform>%n πρόταση</numerusform>
@@ -6928,17 +7518,17 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MentionPicker.qml" line="157"/>
+        <location filename="../src/qml/components/MentionPicker.qml" line="161"/>
         <source>People to mention</source>
         <translation>Άτομα για αναφορά</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MentionPicker.qml" line="175"/>
+        <location filename="../src/qml/components/MentionPicker.qml" line="179"/>
         <source>@%1, everyone in this group</source>
         <translation>@%1, όλοι σε αυτή την ομάδα</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MentionPicker.qml" line="247"/>
+        <location filename="../src/qml/components/MentionPicker.qml" line="245"/>
         <source>Everyone in this group</source>
         <translation>Όλοι σε αυτή την ομάδα</translation>
     </message>
@@ -6947,6 +7537,7 @@
     <name>MessageActionsPopup</name>
     <message>
         <location filename="../src/qml/components/MessageActionsPopup.qml" line="101"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="3043"/>
         <source>Reply</source>
         <translation>Απάντηση</translation>
     </message>
@@ -7074,360 +7665,366 @@
 <context>
     <name>MessageBubble</name>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="160"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="215"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="161"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="216"/>
         <source>Waiting for an answer</source>
         <translation>Αναμονή απάντησης</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="161"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="162"/>
         <source>Accepted</source>
         <translation>Αποδεκτό</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="162"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="217"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="459"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="163"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="218"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="465"/>
         <source>Declined</source>
         <translation>Απορρίφθηκε</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="164"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="165"/>
         <source>Withdrawn</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Ανακλήθηκε</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="166"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="222"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="167"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="227"/>
         <source>Expired</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Έληξε</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="172"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="173"/>
         <source>You are a member of this group</source>
         <translation>Είσαι μέλος αυτής της ομάδας</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="174"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="175"/>
         <source>You accepted this invitation</source>
         <translation>Αποδέχτηκες αυτή την πρόσκληση</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="175"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="176"/>
         <source>You declined this invitation</source>
         <translation>Απέρριψες αυτή την πρόσκληση</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="176"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="177"/>
         <source>This invitation is no longer valid</source>
         <translation>Αυτή η πρόσκληση δεν ισχύει πια</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="177"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="241"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="178"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="246"/>
         <source>This invitation has expired</source>
         <translation>Αυτή η πρόσκληση έχει λήξει</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="216"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="217"/>
         <source>Accepted: waiting for the others</source>
         <translation>Αποδεκτή: αναμονή για τους άλλους</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="218"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="219"/>
         <source>%1 is already in a session</source>
         <translation>Ο/Η %1 είναι ήδη σε μια συνεδρία</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="236"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="241"/>
         <source>You accepted: waiting for the start</source>
         <translation>Αποδέχτηκες: αναμονή για την έναρξη</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="238"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="243"/>
         <source>You were already in a session</source>
         <translation>Ήσουν ήδη σε μια συνεδρία</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="364"/>
+        <location filename="../src/qml/components/FileSizeText.js" line="36"/>
         <source>%1 B</source>
         <translation>%1 B</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="366"/>
+        <location filename="../src/qml/components/FileSizeText.js" line="38"/>
         <source>%1 KB</source>
         <translation>%1 KB</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="368"/>
+        <location filename="../src/qml/components/FileSizeText.js" line="40"/>
         <source>%1 MB</source>
         <translation>%1 MB</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="369"/>
+        <location filename="../src/qml/components/FileSizeText.js" line="41"/>
         <source>%1 GB</source>
         <translation>%1 GB</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="477"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="483"/>
         <source>Not enough free disk space</source>
         <translation>Δεν υπάρχει αρκετός ελεύθερος χώρος στον δίσκο</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="494"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="500"/>
         <source>Completed</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Ολοκληρώθηκε</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="466"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="481"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="472"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="487"/>
         <source>Rejected</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Απορρίφθηκε</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="53"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="54"/>
         <source>Pack: %1</source>
         <extracomment>A received pack&apos;s caption, as &quot;Picture: %1&quot;: %1 the pack&apos;s name.</extracomment>
         <translation>Πακέτο: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="56"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="57"/>
         <source>Install</source>
         <extracomment>The received pack&apos;s button, once the file is here. A button: the verb.</extracomment>
         <translation>Εγκατάσταση</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="58"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="59"/>
         <source>Install the pack %1</source>
         <extracomment>The name a screen reader says for that button: %1 the pack&apos;s name.</extracomment>
         <translation>Εγκατάσταση του πακέτου %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="60"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="61"/>
         <source>Installed</source>
         <extracomment>The received pack&apos;s card once it is in place.</extracomment>
         <translation>Εγκαταστάθηκε</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="71"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="72"/>
         <source>Style: %1</source>
         <extracomment>A received style&apos;s caption, as &quot;Pack: %1&quot;: a style for BeeBEEP, colors, corners and a chat background. %1 the style&apos;s name.</extracomment>
         <translation>Στυλ: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="73"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="74"/>
         <source>Install the style %1</source>
         <extracomment>The name a screen reader says for the card&apos;s Install: %1 the style&apos;s name.</extracomment>
         <translation>Εγκατάσταση του στυλ %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="208"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="209"/>
         <source>Sharing in progress…</source>
         <translation>Κοινή χρήση σε εξέλιξη…</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="210"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="211"/>
         <source>Sharing ended</source>
         <translation>Η κοινή χρήση τελείωσε</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="219"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="224"/>
         <source>%1 does not have %2</source>
         <translation>Ο/Η %1 δεν έχει το %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="224"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="229"/>
         <source>The seat went to someone else</source>
         <extracomment>A seat is a player&apos;s place in a game or session.</extracomment>
         <translation>Η θέση πήγε σε κάποιον άλλο</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="226"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="243"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="231"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="248"/>
         <source>Started</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Ξεκίνησε</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="229"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="246"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="234"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="251"/>
         <source>Over</source>
         <extracomment>A status line of an invitation, a session or a file transfer. &apos;Over&apos; is the adjective: finished.</extracomment>
         <translation>Τελείωσε</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="237"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="242"/>
         <source>You declined</source>
         <translation>Απέρριψες</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="239"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="244"/>
         <source>Could not be accepted here</source>
         <translation>Δεν ήταν δυνατή η αποδοχή εδώ</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="461"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="467"/>
         <source>Not accepting files</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Δεν δέχεται αρχεία</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="462"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="468"/>
         <source>Could not be received</source>
         <translation>Δεν ήταν δυνατή η λήψη</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="503"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="509"/>
         <source>The file could not be saved in %1: choose another download folder.</source>
         <extracomment>A received file&apos;s row: the download folder (%1, as the system writes it) refused it -- at the end or before it began.</extracomment>
         <translation>Το αρχείο δεν μπόρεσε να αποθηκευτεί στο %1: επίλεξε άλλον φάκελο λήψεων.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="505"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="511"/>
         <source>Failed</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Απέτυχε</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="500"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="506"/>
         <source>File no longer available</source>
         <translation>Το αρχείο δεν είναι πια διαθέσιμο</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="220"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="223"/>
+        <source>%1 does not have %2, or has games turned off.</source>
+        <extracomment>An invitation to a game the other person could not accept: %1 who was invited, %2 the game (&quot;BeeChess&quot;).</extracomment>
+        <translation>Ο/Η %1 δεν έχει το %2 ή έχει απενεργοποιημένα τα παιχνίδια.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="225"/>
         <source>%1 has no microphone</source>
         <translation>Ο/Η %1 δεν έχει μικρόφωνο</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="240"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="245"/>
         <source>No microphone found</source>
         <translation>Δεν βρέθηκε μικρόφωνο</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="464"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="470"/>
         <source>Refused by the recipient&apos;s settings</source>
         <extracomment>Our file, refused by a recipient&apos;s settings that do not say which (file transfers off, or a type it refuses).</extracomment>
         <translation>Απορρίφθηκε από τις ρυθμίσεις του παραλήπτη</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="490"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="496"/>
         <source>The file was changed after it was sent</source>
         <extracomment>Under a sent file whose original was edited on this device after it was sent: what was sent is not that file any more.</extracomment>
         <translation>Το αρχείο τροποποιήθηκε μετά την αποστολή του</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="507"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="513"/>
         <source>Canceled</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Ακυρώθηκε</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="709"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="723"/>
         <source>Delete message</source>
         <translation>Διαγραφή μηνύματος</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="712"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="726"/>
         <source>Delete</source>
         <translation>Διαγραφή</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="713"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="727"/>
         <source>Delete the message for me only</source>
         <translation>Διαγραφή του μηνύματος μόνο για μένα</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="747"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="750"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="761"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="764"/>
         <source>Close poll</source>
         <translation>Κλείσιμο δημοσκόπησης</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="751"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="765"/>
         <source>Close the poll for everyone</source>
         <translation>Κλείσιμο της δημοσκόπησης για όλους</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="761"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="775"/>
         <source>Close the poll? Nobody can vote any more, and everyone sees the final results.</source>
         <translation>Να κλείσει η δημοσκόπηση; Κανείς δεν μπορεί πια να ψηφίσει και όλοι βλέπουν τα τελικά αποτελέσματα.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="808"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="811"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="822"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="825"/>
         <source>Block</source>
         <translation>Αποκλεισμός</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="812"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="826"/>
         <source>Block %1</source>
         <translation>Αποκλεισμός: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="822"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="836"/>
         <source>Its announcements won&apos;t be shown here any more. You can unblock it in Settings &gt; Privacy &gt; Blocked businesses.</source>
         <translation>Οι ανακοινώσεις της δεν θα εμφανίζονται πια εδώ. Μπορείς να άρεις τον αποκλεισμό στις Ρυθμίσεις &gt; Απόρρητο &gt; Αποκλεισμένες επιχειρήσεις.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1072"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1086"/>
         <source>%1 - sent to %2</source>
         <extracomment>A message its sender wrote to BEEP, kept in the private chat: %1 the sender, %2 BEEP&apos;s name.</extracomment>
         <translation>%1 - στάλθηκε στο %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1086"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1100"/>
         <source>↪ Forwarded from %1</source>
         <extracomment>The arrow points along the reading direction: a right-to-left language uses ↩ instead.</extracomment>
         <translation>↪ Προωθήθηκε από τον/την %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1102"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1116"/>
         <source>Call for help</source>
         <translation>Αίτημα βοήθειας</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1124"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1138"/>
         <source>%1 (automatic reply)</source>
         <translation>%1 (αυτόματη απάντηση)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1147"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1161"/>
         <source>Business</source>
         <comment>a tag beside a venue&apos;s name in BEEP: an announcement over Bluetooth from a shop, a bar, an office</comment>
         <translation>Επιχείρηση</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1153"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1167"/>
         <source>Not a contact</source>
         <translation>Δεν είναι επαφή</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1170"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1184"/>
         <source>Date not checked</source>
         <comment>a venue&apos;s announcement whose validity this device could not check: its clock looks wrong</comment>
         <translation>Μη επαληθευμένη ημερομηνία</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1243"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1256"/>
         <source>Message not available</source>
         <translation>Το μήνυμα δεν είναι διαθέσιμο</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1322"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1335"/>
         <source>You invited %1 to %2</source>
         <translation>Προσκάλεσες τον/την %1 στο %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1323"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1336"/>
         <source>%1 invites you to %2</source>
         <translation>Ο/Η %1 σε προσκαλεί στο %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="1331"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1344"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n μέλος</numerusform>
@@ -7435,90 +8032,90 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1346"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1359"/>
         <source>%1 is not one of your contacts: if you accept, the group&apos;s members will learn who you are.</source>
         <translation>Ο/Η %1 δεν είναι από τις επαφές σου: αν αποδεχτείς, τα μέλη της ομάδας θα μάθουν ποιος/α είσαι.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1361"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1767"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2069"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1374"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1795"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2157"/>
         <source>Accept</source>
         <translation>Αποδοχή</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1369"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1779"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1382"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1807"/>
         <source>Decline</source>
         <translation>Απόρριψη</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1443"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1457"/>
         <source>Tap to call back</source>
         <translation>Άγγιξε για να καλέσεις ξανά</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1443"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1457"/>
         <source>Click to call back</source>
         <translation>Κάνε κλικ για να καλέσεις ξανά</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1444"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1458"/>
         <source>Tap to return</source>
         <translation>Άγγιξε για να επιστρέψεις</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1444"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1458"/>
         <source>Click to return</source>
         <translation>Κάνε κλικ για να επιστρέψεις</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1445"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1459"/>
         <source>%1 · %2</source>
         <comment>where a call stands, then what a tap does</comment>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1461"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1480"/>
         <source>%1, %2, %3</source>
         <comment>a call badge read aloud: what it was, incoming or outgoing, where it stands</comment>
         <translation>%1, %2, %3</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1462"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1481"/>
         <source>outgoing</source>
         <translation>εξερχόμενη</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1462"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1481"/>
         <source>incoming</source>
         <translation>εισερχόμενη</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1633"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1655"/>
         <source>%1 to %2</source>
         <comment>a ring this side sent: the mode, then whom</comment>
         <translation>%1 προς %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1634"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1656"/>
         <source>%1 from %2</source>
         <comment>a ring this side received: the mode, then who</comment>
         <translation>%1 από %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1637"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1659"/>
         <source>You offered to share your screen with %1</source>
         <translation>Πρότεινες στον/στην %1 να μοιραστείς την οθόνη σου</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1638"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1660"/>
         <source>%1 wants to share the screen with you</source>
         <translation>Ο/Η %1 θέλει να μοιραστεί την οθόνη του/της μαζί σου</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="808"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1642"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="822"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1664"/>
         <source>%1 - %2</source>
         <extracomment>A dialog&apos;s title: a business&apos;s name - what is about to be done (&quot;Libreria Rossi - Block&quot;).
 ----------
@@ -7526,151 +8123,151 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1644"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1666"/>
         <source>%1 - Session</source>
         <extracomment>The title of a host&apos;s offer to continue a session this side lost, its app not here: %1 is the host, name first.</extracomment>
         <translation>%1 - Συνεδρία</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1646"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1668"/>
         <source>You invited %1 to %2 (%3)</source>
         <translation>Προσκάλεσες τον/την %1 στο %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1647"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1669"/>
         <source>%1 invites you to %2 (%3)</source>
         <translation>Ο/Η %1 σε προσκαλεί στο %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1660"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1682"/>
         <source>Do you want to continue the session in progress?</source>
         <translation>Θέλεις να συνεχίσεις τη συνεδρία που βρίσκεται σε εξέλιξη;</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1732"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1759"/>
         <source>You do not have %1.</source>
         <translation>Δεν έχεις το %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1741"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1769"/>
         <source>Get it</source>
         <extracomment>The button that installs the missing plugin.</extracomment>
         <translation>Απόκτησέ το</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1764"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1792"/>
         <source>View</source>
         <extracomment>Accepting an invitation to watch someone&apos;s shared screen.</extracomment>
         <translation>Προβολή</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1682"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1704"/>
         <source>Start now</source>
         <translation>Έναρξη τώρα</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1703"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1725"/>
         <source>Resume %1</source>
         <extracomment>The invitation card&apos;s button, named after what it resumes: %1 is the game or tool (&quot;Resume BeeChess&quot;).</extracomment>
         <translation>Συνέχιση του %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1705"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1727"/>
         <source>Open %1</source>
         <extracomment>The invitation card&apos;s button, named after what it opens: %1 is the game or tool (&quot;Open BeeChess&quot;).</extracomment>
         <translation>Άνοιγμα του %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1903"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1931"/>
         <source>More...</source>
         <translation>Περισσότερα...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1904"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1932"/>
         <source>Opens the whole message in the private chat with its sender</source>
         <translation>Ανοίγει ολόκληρο το μήνυμα στην ιδιωτική συνομιλία με τον αποστολέα του</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1957"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2045"/>
         <source>You deleted this message</source>
         <translation>Διέγραψες αυτό το μήνυμα</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1957"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2045"/>
         <source>This message was deleted</source>
         <translation>Αυτό το μήνυμα διαγράφηκε</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2076"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2164"/>
         <source>Reject</source>
         <translation>Απόρριψη</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2097"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2648"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2185"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2736"/>
         <source>Waiting for recipient...</source>
         <translation>Αναμονή παραλήπτη...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2118"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2206"/>
         <source>Preparing...</source>
         <translation>Προετοιμασία...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2150"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2592"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2238"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2680"/>
         <source>Pause</source>
         <translation>Παύση</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2225"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2313"/>
         <source>Picture: %1</source>
         <translation>Εικόνα: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1700"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2363"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1722"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2451"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Άνοιγμα</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2374"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2462"/>
         <source>Not available</source>
         <translation>Μη διαθέσιμο</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2386"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2474"/>
         <source>Show folder</source>
         <translation>Εμφάνιση φακέλου</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2108"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2157"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2198"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2196"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2245"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2286"/>
         <source>Cancel</source>
         <translation>Άκυρο</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="173"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="174"/>
         <source>Accepted: joining as soon as %1 is reachable</source>
         <translation>Αποδεκτή: θα συμμετάσχεις μόλις ο/η %1 γίνει προσβάσιμος/η</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="227"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="244"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2176"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2650"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="232"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="249"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2264"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2738"/>
         <source>Paused</source>
         <translation>Σε παύση</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="731"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="745"/>
         <source>Delete this message? It will only be removed for you; the other person&apos;s own copy is not affected.</source>
         <translation>Να διαγραφεί αυτό το μήνυμα; Θα αφαιρεθεί μόνο για σένα· το αντίγραφο του άλλου ατόμου δεν επηρεάζεται.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="1662"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1684"/>
         <source>%n participant(s)</source>
         <extracomment>A participant fills a seat: a player&apos;s place in a game or session.</extracomment>
         <translation>
@@ -7679,73 +8276,85 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1698"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2191"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2590"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1720"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2279"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2678"/>
         <source>Resume</source>
         <translation>Συνέχιση</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1766"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1756"/>
+        <source>Games are turned off. You can turn them on in Apps.</source>
+        <extracomment>On an invitation to a game received with the games off. &apos;Apps&apos; is the tab of that name.</extracomment>
+        <translation>Τα παιχνίδια είναι απενεργοποιημένα. Μπορείς να τα ενεργοποιήσεις στις Εφαρμογές.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1758"/>
+        <source>Games are turned off. Only your administrator can turn them on.</source>
+        <extracomment>The same where the person cannot turn them on.</extracomment>
+        <translation>Τα παιχνίδια είναι απενεργοποιημένα. Μόνο ο διαχειριστής σου μπορεί να τα ενεργοποιήσει.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1794"/>
         <source>Continue</source>
         <extracomment>Accepting a host&apos;s offer to continue the session this side lost.</extracomment>
         <translation>Συνέχεια</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1779"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1807"/>
         <source>End</source>
         <extracomment>Declining a host&apos;s offer to continue the session this side lost: it ends for everybody. A button: the verb.</extracomment>
         <translation>Τέλος</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2006"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2258"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2094"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2346"/>
         <source>Reduced for Bluetooth</source>
         <extracomment>Refers to a photo or image.</extracomment>
         <translation>Μειωμένο για Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2176"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2650"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2264"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2738"/>
         <source>Paused by %1</source>
         <extracomment>%1 is the person at the other end who paused this transfer.</extracomment>
         <translation>Σε παύση από τον/την %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2397"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2591"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2485"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2679"/>
         <source>Try again</source>
         <translation>Δοκίμασε ξανά</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2411"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2499"/>
         <source>Send the changed file</source>
         <extracomment>Under a sent file whose original was edited after it was sent: sends the file as it is now, as a new message.</extracomment>
         <translation>Αποστολή του τροποποιημένου αρχείου</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2574"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2662"/>
         <source>%1%</source>
         <extracomment>a percentage; put the sign where your language writes it</extracomment>
         <translation>%1%</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2591"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2679"/>
         <source>Download now</source>
         <translation>Λήψη τώρα</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2592"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2680"/>
         <source>Play</source>
         <translation>Αναπαραγωγή</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2649"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2737"/>
         <source>Waiting for %1</source>
         <translation>Αναμονή για τον/την %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="2769"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2857"/>
         <source>Delivered to %n</source>
         <extracomment>The footer of your own BEEP, at the bubble&apos;s leading edge: %n people have it.</extracomment>
         <translation>
@@ -7754,13 +8363,13 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2813"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2901"/>
         <source>edited</source>
         <extracomment>Beside a message&apos;s time when its sender changed its text.</extracomment>
         <translation>επεξεργασμένο</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2840"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2928"/>
         <source>not saved</source>
         <translation>δεν αποθηκεύτηκε</translation>
     </message>
@@ -7886,142 +8495,142 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
 <context>
     <name>MiniAppInfoScreen</name>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="107"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="85"/>
         <source>%1: %2</source>
         <extracomment>A Mini App&apos;s info card: %1 the mode (&quot;Classic&quot;), %2 the players (&quot;1 player&quot;).</extracomment>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="109"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="87"/>
         <source>by correspondence</source>
         <extracomment>A Mini App&apos;s info card: a mode played with moves days apart.</extracomment>
         <translation>με αλληλογραφία</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="111"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="89"/>
         <source>live</source>
         <extracomment>A Mini App&apos;s info card: a mode played with everybody at the table now.</extracomment>
         <translation>ζωντανά</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="113"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="91"/>
         <source>%1: %2, %3</source>
         <extracomment>A Mini App&apos;s info card: %1 the mode (&quot;Classic&quot;), %2 the players (&quot;2 players&quot;), %3 the pace (&quot;live&quot;).</extracomment>
         <translation>%1: %2, %3</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="207"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="185"/>
         <source>Version %1 · %2</source>
         <comment>version, then its date</comment>
         <extracomment>A Mini App&apos;s info card, under its name: its version number.</extracomment>
         <translation>Έκδοση %1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="208"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="186"/>
         <source>Version %1</source>
         <translation>Έκδοση %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="306"/>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="313"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="280"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="287"/>
         <source>Turned on</source>
         <extracomment>A Mini App&apos;s info card: the switch that keeps it in BeeBEEP (on) or makes it as if not installed (off).</extracomment>
         <translation>Ενεργοποιημένη</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="341"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="315"/>
         <source>Author</source>
         <extracomment>A Mini App&apos;s info card: who made it.</extracomment>
         <translation>Δημιουργός</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="351"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="325"/>
         <source>Modes</source>
         <extracomment>A Mini App&apos;s info card: its ways of playing, one per line.</extracomment>
         <translation>Λειτουργίες</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="359"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="333"/>
         <source>License</source>
         <extracomment>A Mini App&apos;s info card: its licence, as an SPDX name (&quot;GPL-3.0-only&quot;).</extracomment>
         <translation>Άδεια χρήσης</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="368"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="342"/>
         <source>Website</source>
         <extracomment>A Mini App&apos;s info card: its web page.</extracomment>
         <translation>Ιστότοπος</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="378"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="352"/>
         <source>Source</source>
         <extracomment>A Mini App&apos;s info card: where it came from.</extracomment>
         <translation>Προέλευση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="381"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="355"/>
         <source>Installed from a file</source>
         <extracomment>A Mini App&apos;s info card, its source: put in the data folder from a .beebundle file.</extracomment>
         <translation>Εγκαταστάθηκε από αρχείο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="383"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="357"/>
         <source>Came with BeeBEEP</source>
         <extracomment>A Mini App&apos;s info card, its source: part of BeeBEEP&apos;s own package.</extracomment>
         <translation>Συμπεριλήφθηκε με το BeeBEEP</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="390"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="364"/>
         <source>Signature</source>
         <extracomment>A Mini App&apos;s info card: whether BeeBEEP&apos;s key signed it.</extracomment>
         <translation>Υπογραφή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="392"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="366"/>
         <source>Signed by BeeBEEP</source>
         <translation>Υπογεγραμμένη από το BeeBEEP</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="393"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="367"/>
         <source>Not signed</source>
         <translation>Δεν είναι υπογεγραμμένη</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="467"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="430"/>
         <source>Uninstall %1</source>
         <translation>Απεγκατάσταση του %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="500"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="463"/>
         <source>%1 - Turn off</source>
         <extracomment>The question before a Mini App with sessions in progress is turned off, name first: %1 the Mini App (&quot;Bee2048&quot;).</extracomment>
         <translation>%1 - Απενεργοποίηση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="503"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="466"/>
         <source>Turn off</source>
         <translation>Απενεργοποίηση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="504"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="467"/>
         <source>Turn off %1</source>
         <translation>Απενεργοποίηση του %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="515"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="478"/>
         <source>Turn off %1?</source>
         <extracomment>%1 the Mini App (&quot;Bee2048&quot;).</extracomment>
         <translation>Να απενεργοποιηθεί το %1;</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="286"/>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="466"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="260"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="429"/>
         <source>Uninstall</source>
         <extracomment>A Mini App&apos;s info card: the button that removes it from this device.</extracomment>
         <translation>Απεγκατάσταση</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="102"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="80"/>
         <source>%n participant(s)</source>
         <extracomment>A Mini App&apos;s info card: how many play a mode.</extracomment>
         <translation>
@@ -8030,55 +8639,44 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="104"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="82"/>
         <source>%1 to %2 participants</source>
         <extracomment>A Mini App&apos;s info card: how many play a mode, %1 to %2.</extracomment>
         <translation>%1 έως %2 συμμετέχοντες</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="259"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="246"/>
         <source>Start</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Έναρξη</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="261"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="248"/>
         <source>Start %1</source>
-        <extracomment>A Mini App&apos;s info card: the button that plays it alone; %1 is the Mini App (&quot;Bee2048&quot;).</extracomment>
+        <extracomment>A Mini App&apos;s info card: the button that starts it; %1 is the Mini App (&quot;2048 for BeeBEEP&quot;).</extracomment>
         <translation>Έναρξη του %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="272"/>
-        <source>Start with…</source>
-        <translation>Έναρξη με…</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="274"/>
-        <source>Start %1 with…</source>
-        <extracomment>A Mini App&apos;s info card: the button that invites people to it; %1 is the Mini App (&quot;BeeChess&quot;).</extracomment>
-        <translation>Έναρξη του %1 με…</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="308"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="282"/>
         <source>When off, %1 is not in your Apps nor in a chat&apos;s Mini Apps, and to others it is as if not installed.</source>
         <extracomment>Under the switch of a Mini App&apos;s info card; %1 the Mini App (&quot;Bee2048&quot;).</extracomment>
         <translation>Όταν είναι απενεργοποιημένη, το %1 δεν εμφανίζεται στις Εφαρμογές σου ούτε στις Mini Apps μιας συνομιλίας, και για τους άλλους είναι σαν να μην είναι εγκατεστημένη.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="463"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="426"/>
         <source>%1 - Uninstall</source>
         <extracomment>The question before a Mini App is uninstalled, name first: %1 the Mini App (&quot;Bee2048&quot;).</extracomment>
         <translation>%1 - Απεγκατάσταση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="478"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="441"/>
         <source>Uninstall %1 from this device?</source>
         <extracomment>%1 the Mini App (&quot;Bee2048&quot;).</extracomment>
         <translation>Να απεγκατασταθεί το %1 από αυτή τη συσκευή;</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="488"/>
-        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="524"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="451"/>
+        <location filename="../src/qml/screens/MiniAppInfoScreen.qml" line="487"/>
         <source>%n session(s) in progress will end.</source>
         <extracomment>Under the question before a Mini App is uninstalled: its sessions not over end with it (&quot;session&quot;, never &quot;game&quot;).
 ----------
@@ -8117,16 +8715,16 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Το %1 δεν μπορεί να εγκατασταθεί: δεν είναι δυνατή η εγγραφή στον φάκελο %2.</translation>
     </message>
     <message>
-        <location filename="../src/core/MiniAppInstaller.cpp" line="442"/>
-        <location filename="../src/core/MiniAppInstaller.cpp" line="465"/>
-        <location filename="../src/core/MiniAppInstaller.cpp" line="535"/>
-        <location filename="../src/core/MiniAppInstaller.cpp" line="594"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="449"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="472"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="542"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="601"/>
         <source>Another Mini App is being installed: try again once it is done.</source>
         <translation>Εγκαθίσταται άλλη Mini App: δοκίμασε ξανά όταν ολοκληρωθεί.</translation>
     </message>
     <message>
-        <location filename="../src/core/MiniAppInstaller.cpp" line="455"/>
-        <location filename="../src/core/MiniAppInstaller.cpp" line="497"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="462"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="504"/>
         <source>%1 cannot be installed: the files could not be written.</source>
         <translation>Το %1 δεν μπορεί να εγκατασταθεί: τα αρχεία δεν μπόρεσαν να γραφτούν.</translation>
     </message>
@@ -8290,29 +8888,29 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Το %1 είναι τώρα στη νεότερη έκδοσή του.</translation>
     </message>
     <message>
-        <location filename="../src/core/MiniAppInstaller.cpp" line="538"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="545"/>
         <source>This Mini App is not installed.</source>
         <translation>Αυτή η Mini App δεν είναι εγκατεστημένη.</translation>
     </message>
     <message>
-        <location filename="../src/core/MiniAppInstaller.cpp" line="550"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="557"/>
         <source>%1 is part of BeeBEEP and cannot be uninstalled.</source>
         <translation>Το %1 είναι μέρος του BeeBEEP και δεν μπορεί να απεγκατασταθεί.</translation>
     </message>
     <message>
-        <location filename="../src/core/MiniAppInstaller.cpp" line="558"/>
-        <location filename="../src/core/MiniAppInstaller.cpp" line="600"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="565"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="607"/>
         <source>%1 could not be uninstalled: this device does not let BeeBEEP remove its folder.</source>
         <translation>Το %1 δεν μπόρεσε να απεγκατασταθεί: αυτή η συσκευή δεν αφήνει το BeeBEEP να αφαιρέσει τον φάκελό του.</translation>
     </message>
     <message>
-        <location filename="../src/core/MiniAppInstaller.cpp" line="571"/>
-        <location filename="../src/core/MiniAppInstaller.cpp" line="606"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="578"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="613"/>
         <source>%1 uninstalled.</source>
         <translation>Το %1 απεγκαταστάθηκε.</translation>
     </message>
     <message>
-        <location filename="../src/core/MiniAppInstaller.cpp" line="596"/>
+        <location filename="../src/core/MiniAppInstaller.cpp" line="603"/>
         <source>This folder is not one BeeBEEP may remove.</source>
         <translation>Αυτός ο φάκελος δεν είναι φάκελος που μπορεί να αφαιρέσει το BeeBEEP.</translation>
     </message>
@@ -8391,6 +8989,63 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
 </context>
 <context>
+    <name>MiniAppStarter</name>
+    <message numerus="yes">
+        <location filename="../src/qml/components/MiniAppStarter.qml" line="60"/>
+        <source>%n participant(s)</source>
+        <extracomment>How many take part in a Mini App, %1 to %2.</extracomment>
+        <translation>
+            <numerusform>%n συμμετέχων/ουσα</numerusform>
+            <numerusform>%n συμμετέχοντες</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MiniAppStarter.qml" line="62"/>
+        <source>%1 to %2 participants</source>
+        <extracomment>How many take part in a Mini App, %1 to %2.</extracomment>
+        <translation>%1 έως %2 συμμετέχοντες</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MiniAppStarter.qml" line="65"/>
+        <source>%1: %2</source>
+        <extracomment>Asked when a Mini App starts: one of its ways with other people; %1 its name (&quot;Race&quot;), %2 how many (&quot;2 participants&quot;).</extracomment>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MiniAppStarter.qml" line="68"/>
+        <source>With another person</source>
+        <extracomment>Asked when a Mini App starts, beside the way to use it alone: with one other person.</extracomment>
+        <translation>Με ένα ακόμη άτομο</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MiniAppStarter.qml" line="70"/>
+        <source>With others: %1</source>
+        <extracomment>Asked when a Mini App starts, beside the way to use it alone; %1 is how many take part (&quot;2 to 4 participants&quot;).</extracomment>
+        <translation>Με άλλους: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MiniAppWays</name>
+    <message>
+        <location filename="../src/qml/components/MiniAppWays.qml" line="48"/>
+        <source>Alone or with others</source>
+        <extracomment>Beside a Mini App&apos;s Start button, for a screen reader: how it can be used.</extracomment>
+        <translation>Ατομικά ή με άλλους</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MiniAppWays.qml" line="50"/>
+        <source>Alone</source>
+        <extracomment>Beside a Mini App&apos;s Start button, for a screen reader: how it can be used.</extracomment>
+        <translation>Ατομικά</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/MiniAppWays.qml" line="52"/>
+        <source>With others</source>
+        <extracomment>Beside a Mini App&apos;s Start button, for a screen reader: how it can be used.</extracomment>
+        <translation>Με άλλους</translation>
+    </message>
+</context>
+<context>
     <name>MiniAppWebView</name>
     <message>
         <location filename="../src/qml/screens/MiniAppWebView.qml" line="67"/>
@@ -8434,82 +9089,72 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Το προφίλ σου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="180"/>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="193"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="184"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="197"/>
         <source>Info</source>
         <translation>Πληροφορίες</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="186"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="190"/>
         <source>First name</source>
         <translation>Όνομα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="187"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="191"/>
         <source>Last name</source>
         <translation>Επίθετο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="188"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="192"/>
         <source>Birth date</source>
         <translation>Ημερομηνία γέννησης</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="189"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="193"/>
         <source>Email</source>
         <translation>Ηλεκτρονική διεύθυνση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="190"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="194"/>
         <source>Phone number</source>
         <translation>Αριθμός τηλεφώνου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="192"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="196"/>
         <source>Location</source>
         <extracomment>A profile field: the place where the person is, not the phone&apos;s Location setting.</extracomment>
         <translation>Τοποθεσία</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="202"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="206"/>
         <source>Circles</source>
         <translation>Κύκλοι</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="208"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="212"/>
         <source>You are not in any circle</source>
         <translation>Δεν είσαι σε κανέναν κύκλο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="226"/>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="257"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="230"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="259"/>
         <source>Your address</source>
         <translation>Η διεύθυνσή σου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="245"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="249"/>
         <source>not started yet</source>
         <translation>δεν έχει ξεκινήσει ακόμα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="246"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="250"/>
         <source>No reachable network address found yet.</source>
         <translation>Δεν βρέθηκε ακόμα προσβάσιμη διεύθυνση δικτύου.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="247"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="251"/>
         <source>Tell it to someone who can&apos;t find you automatically.</source>
         <translation>Πες την σε κάποιον που δεν μπορεί να σε βρει αυτόματα.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="256"/>
-        <source>Copy</source>
-        <translation>Αντιγραφή</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="261"/>
-        <source>Copied</source>
-        <translation>Αντιγράφηκε</translation>
     </message>
 </context>
 <context>
@@ -8548,290 +9193,21 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
 </context>
 <context>
-    <name>NetworkController</name>
-    <message>
-        <location filename="../src/ui/NetworkController.cpp" line="200"/>
-        <location filename="../src/ui/NetworkController.cpp" line="445"/>
-        <source>Wi-Fi</source>
-        <translation>Wi-Fi</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/NetworkController.cpp" line="202"/>
-        <location filename="../src/ui/NetworkController.cpp" line="446"/>
-        <source>Network cable</source>
-        <translation>Καλώδιο δικτύου</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/NetworkController.cpp" line="446"/>
-        <source>network cable</source>
-        <translation>καλώδιο δικτύου</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/NetworkController.cpp" line="459"/>
-        <source>%1 and %2</source>
-        <translation>%1 και %2</translation>
-    </message>
+    <name>NewMessagesBar</name>
     <message numerus="yes">
-        <location filename="../src/ui/NetworkController.cpp" line="462"/>
-        <source>%1 and %n more</source>
-        <extracomment>A list of names or networks; %n is the number of the rest.</extracomment>
+        <location filename="../src/qml/components/NewMessagesBar.qml" line="46"/>
+        <source>%n new message(s)</source>
+        <extracomment>On the small bar by the taskbar&apos;s clock, and said by a screen reader.</extracomment>
         <translation>
-            <numerusform>%1 και ακόμα %n</numerusform>
-            <numerusform>%1 και ακόμα %n</numerusform>
+            <numerusform>%n νέο μήνυμα</numerusform>
+            <numerusform>%n νέα μηνύματα</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkController.cpp" line="527"/>
-        <source>Private</source>
-        <extracomment>The subject is a network.</extracomment>
-        <translation>Ιδιωτικό</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/NetworkController.cpp" line="530"/>
-        <source>Public</source>
-        <extracomment>The subject is a network.</extracomment>
-        <translation>Δημόσιο</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/NetworkController.cpp" line="532"/>
-        <source>Not set</source>
-        <extracomment>A value that has not been chosen yet.</extracomment>
-        <translation>Δεν έχει οριστεί</translation>
-    </message>
-</context>
-<context>
-    <name>NetworkDetailScreen</name>
-    <message numerus="yes">
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="57"/>
-        <source>%1, %2 and %n more</source>
-        <extracomment>A list of names or networks; %n is the number of the rest.</extracomment>
-        <translation>
-            <numerusform>%1, %2 και ακόμα %n</numerusform>
-            <numerusform>%1, %2 και ακόμα %n</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="85"/>
-        <source>Connected now</source>
-        <extracomment>The subject is a network.</extracomment>
-        <translation>Συνδεδεμένο τώρα</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="87"/>
-        <source>Last used %1</source>
-        <extracomment>The subject is a network.</extracomment>
-        <translation>Τελευταία χρήση %1</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="118"/>
-        <source>Private</source>
-        <extracomment>The subject is a network.</extracomment>
-        <translation>Ιδιωτικό</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="119"/>
-        <source>Home, office. People you meet here become your contacts.</source>
-        <translation>Σπίτι, γραφείο. Τα άτομα που συναντάς εδώ γίνονται επαφές σου.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="127"/>
-        <source>Public</source>
-        <extracomment>The subject is a network.</extracomment>
-        <translation>Δημόσιο</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="128"/>
-        <source>Café, station, hotel. People you meet here stay as they are, and your contacts see less while you&apos;re here.</source>
-        <translation>Καφέ, σταθμός, ξενοδοχείο. Τα άτομα που συναντάς εδώ μένουν όπως είναι και οι επαφές σου βλέπουν λιγότερα όσο είσαι εδώ.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="144"/>
-        <source>No router: always public</source>
-        <translation>Χωρίς router: πάντα δημόσιο</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="145"/>
-        <source>This network has no router, like a cable straight to another computer or a network whose router is down. BeeBEEP cannot tell these apart, so it counts as public. Your contacts stay contacts here.</source>
-        <translation>Αυτό το δίκτυο δεν έχει router, όπως ένα καλώδιο απευθείας σε έναν άλλο υπολογιστή ή ένα δίκτυο με router εκτός λειτουργίας. Το BeeBEEP δεν μπορεί να τα ξεχωρίσει, οπότε το θεωρεί δημόσιο. Οι επαφές σου μένουν επαφές εδώ.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="158"/>
-        <source>Set by Windows</source>
-        <extracomment>The subject is a network.</extracomment>
-        <translation>Ορίστηκε από τα Windows</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="159"/>
-        <source>Windows calls this network private, so BeeBEEP does too. A choice above takes its place, and Windows&apos; own setting does not change.</source>
-        <translation>Τα Windows θεωρούν αυτό το δίκτυο ιδιωτικό, οπότε και το BeeBEEP. Μια επιλογή παραπάνω παίρνει τη θέση του και η ρύθμιση των Windows δεν αλλάζει.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="167"/>
-        <source>Contacts made here</source>
-        <translation>Επαφές που έγιναν εδώ</translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="172"/>
-        <source>%n person(s)</source>
-        <translation>
-            <numerusform>%n άτομο</numerusform>
-            <numerusform>%n άτομα</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="179"/>
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="194"/>
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="198"/>
-        <source>Remove them as contacts</source>
-        <translation>Αφαίρεσή τους από τις επαφές</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="197"/>
-        <source>Remove</source>
-        <translation>Αφαίρεση</translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../src/qml/screens/NetworkDetailScreen.qml" line="208"/>
-        <source>The %n person(s) who became your contacts on this network will no longer be contacts. People you made contacts yourself stay.</source>
-        <translation>
-            <numerusform>Το %n άτομο που έγινε επαφή σου σε αυτό το δίκτυο δεν θα είναι πια επαφή. Όσα έκανες εσύ επαφές μένουν.</numerusform>
-            <numerusform>Τα %n άτομα που έγιναν επαφές σου σε αυτό το δίκτυο δεν θα είναι πια επαφές. Όσα έκανες εσύ επαφές μένουν.</numerusform>
-        </translation>
-    </message>
-</context>
-<context>
-    <name>NetworkQuestion</name>
-    <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="197"/>
-        <location filename="../src/qml/screens/FirstRunScreen.qml" line="392"/>
-        <source>Back</source>
-        <translation>Πίσω</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="327"/>
-        <source>Where are you using BeeBEEP?</source>
-        <translation>Πού χρησιμοποιείς το BeeBEEP;</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="339"/>
-        <source>BeeBEEP found a new network: help it decide how to treat the people it meets here.</source>
-        <translation>Το BeeBEEP βρήκε ένα νέο δίκτυο: βοήθησέ το να αποφασίσει πώς θα αντιμετωπίζει τα άτομα που συναντά εδώ.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="369"/>
-        <source>Somewhere you trust</source>
-        <extracomment>The network question&apos;s first place: a network where the people met are trusted (private).</extracomment>
-        <translation>Κάπου που εμπιστεύεσαι</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="371"/>
-        <source>Home, the office, a friend&apos;s place</source>
-        <extracomment>Examples under &quot;Somewhere you trust&quot;.</extracomment>
-        <translation>Σπίτι, γραφείο, το σπίτι κάποιου γνωστού</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="382"/>
-        <source>In a public place</source>
-        <translation>Σε δημόσιο χώρο</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="383"/>
-        <source>A cafe, a hotel, an airport, a school</source>
-        <translation>Ένα καφέ, ένα ξενοδοχείο, ένα αεροδρόμιο, ένα σχολείο</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="431"/>
-        <source>Not sure? It counts as public: change it in Settings.</source>
-        <translation>Δεν είσαι σίγουρος/η; Θεωρείται δημόσιο: άλλαξέ το στις Ρυθμίσεις.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/NetworkQuestion.qml" line="420"/>
-        <source>Later</source>
-        <translation>Αργότερα</translation>
-    </message>
-</context>
-<context>
-    <name>NetworkQuestionScreen</name>
-    <message>
-        <location filename="../src/qml/screens/NetworkQuestionScreen.qml" line="99"/>
-        <source>Network %1 of %2</source>
-        <translation>Δίκτυο %1 από %2</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworkQuestionScreen.qml" line="142"/>
-        <source>New network</source>
-        <translation>Νέο δίκτυο</translation>
-    </message>
-</context>
-<context>
-    <name>NetworksScreen</name>
-    <message>
-        <location filename="../src/qml/screens/NetworksScreen.qml" line="68"/>
-        <source>Networks</source>
-        <translation>Δίκτυα</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworksScreen.qml" line="97"/>
-        <source>On a private network, like home or the office, people you meet become your contacts. On a public one, like a café, they don&apos;t, and your contacts see less while you&apos;re there.</source>
-        <translation>Σε ιδιωτικό δίκτυο, όπως το σπίτι ή το γραφείο, τα άτομα που συναντάς γίνονται επαφές. Σε δημόσιο, όπως ένα καφέ, δεν γίνονται και οι επαφές σου βλέπουν λιγότερα όσο είσαι εκεί.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworksScreen.qml" line="111"/>
-        <source>Recognize Wi-Fi networks</source>
-        <translation>Αναγνώριση δικτύων Wi-Fi</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworksScreen.qml" line="112"/>
-        <source>Needs Location on</source>
-        <translation>Απαιτεί ενεργή Τοποθεσία</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworksScreen.qml" line="112"/>
-        <source>Needs the precise location permission</source>
-        <translation>Απαιτεί το δικαίωμα ακριβούς τοποθεσίας</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworksScreen.qml" line="129"/>
-        <source>Allow</source>
-        <translation>Να επιτρέπεται</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworksScreen.qml" line="129"/>
-        <source>Open settings</source>
-        <translation>Άνοιγμα ρυθμίσεων</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworksScreen.qml" line="143"/>
-        <source>BeeBEEP hasn&apos;t recognized any network yet.</source>
-        <translation>Το BeeBEEP δεν έχει αναγνωρίσει ακόμα κανένα δίκτυο.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworksScreen.qml" line="151"/>
-        <source>Connected now</source>
-        <extracomment>The subject is a network.</extracomment>
-        <translation>Συνδεδεμένο τώρα</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworksScreen.qml" line="57"/>
-        <source>Set by Windows</source>
-        <extracomment>The subject is a network.</extracomment>
-        <translation>Ορίστηκε από τα Windows</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworksScreen.qml" line="55"/>
-        <source>No router: always public</source>
-        <translation>Χωρίς router: πάντα δημόσιο</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworksScreen.qml" line="174"/>
-        <source>Known networks</source>
-        <translation>Γνωστά δίκτυα</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/NetworksScreen.qml" line="185"/>
-        <source>Last used %1</source>
-        <extracomment>The subject is a network.</extracomment>
-        <translation>Τελευταία χρήση %1</translation>
+        <location filename="../src/qml/components/NewMessagesBar.qml" line="145"/>
+        <source>Close</source>
+        <extracomment>Puts the small bar by the taskbar&apos;s clock away; nothing is read.</extracomment>
+        <translation>Κλείσιμο</translation>
     </message>
 </context>
 <context>
@@ -8876,47 +9252,47 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>NotificationController</name>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="92"/>
+        <location filename="../src/ui/NotificationController.cpp" line="101"/>
         <source>%1 made a move: resume the game to see it.</source>
         <translation>Ο/Η %1 έκανε μια κίνηση: συνέχισε το παιχνίδι για να τη δεις.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="404"/>
+        <location filename="../src/ui/NotificationController.cpp" line="480"/>
         <source>You were mentioned in %1</source>
         <comment>the chat&apos;s name</comment>
         <translation>Σε ανέφεραν στο %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="509"/>
+        <location filename="../src/ui/NotificationController.cpp" line="617"/>
         <source>Reacted %1 to your message</source>
         <translation>Αντέδρασε με %1 στο μήνυμά σου</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="510"/>
+        <location filename="../src/ui/NotificationController.cpp" line="618"/>
         <source>%1 reacted %2 to your message</source>
         <comment>reactor name, then their emoji</comment>
         <translation>Ο/Η %1 αντέδρασε με %2 στο μήνυμά σου</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="526"/>
+        <location filename="../src/ui/NotificationController.cpp" line="634"/>
         <source>%1 mentioned you in %2</source>
         <comment>sender name, then the group&apos;s name</comment>
         <translation>Ο/Η %1 σε ανέφερε στο %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="527"/>
+        <location filename="../src/ui/NotificationController.cpp" line="635"/>
         <source>%1 replied to you in %2</source>
         <comment>sender name, then the group&apos;s name</comment>
         <translation>Ο/Η %1 σου απάντησε στο %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="543"/>
+        <location filename="../src/ui/NotificationController.cpp" line="651"/>
         <source>%1 - %2</source>
         <extracomment>A notification&apos;s title for a host&apos;s offer to continue a session this side lost: %1 is the host, %2 the app (&quot;Giulia - Briscola&quot;).</extracomment>
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="545"/>
+        <location filename="../src/ui/NotificationController.cpp" line="653"/>
         <source>%1 - Session</source>
         <extracomment>A notification&apos;s title for a host&apos;s offer to continue a session this side lost, its app not here: %1 is the host.</extracomment>
         <translation>%1 - Συνεδρία</translation>
@@ -8970,19 +9346,37 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>PluginActionsModel</name>
     <message>
-        <location filename="../src/ui/PluginActionsModel.cpp" line="207"/>
-        <source>You can call only your contacts</source>
-        <extracomment>The conversation header&apos;s call button, greyed, for someone who is not a Contact: its name, tooltip and what a press says.</extracomment>
-        <translation>Μπορείς να καλέσεις μόνο τις επαφές σου</translation>
+        <location filename="../src/ui/PluginActionsModel.cpp" line="209"/>
+        <source>You can share your screen with %1 once a connection proves it&apos;s really them.</source>
+        <extracomment>The screen share entry, greyed, for someone whose identity no connection has proved yet: its name, tooltip and what a press says.</extracomment>
+        <translation>Θα μπορείς να μοιραστείς την οθόνη σου με τον/την %1 μόλις μια σύνδεση αποδείξει την ταυτότητά του/της.</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginActionsModel.cpp" line="210"/>
+        <location filename="../src/ui/PluginActionsModel.cpp" line="212"/>
+        <source>You can call %1 once a connection proves it&apos;s really them.</source>
+        <extracomment>The conversation header&apos;s call button, greyed, for someone whose identity no connection has proved yet: its name, tooltip and what a press says.</extracomment>
+        <translation>Θα μπορείς να καλέσεις τον/την %1 μόλις μια σύνδεση αποδείξει την ταυτότητά του/της.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginActionsModel.cpp" line="215"/>
+        <source>Share your screen with %1: adds them to your contacts</source>
+        <extracomment>The screen share entry for someone not a contact yet: its name and tooltip; pressing adds them, then shares.</extracomment>
+        <translation>Κοινή χρήση της οθόνης σου με τον/την %1: προστίθεται στις επαφές σου</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginActionsModel.cpp" line="218"/>
+        <source>Call %1: adds them to your contacts</source>
+        <extracomment>The conversation header&apos;s call button for someone not a contact yet: its name and tooltip; pressing adds them, then calls.</extracomment>
+        <translation>Κλήση προς τον/την %1: προστίθεται στις επαφές σου</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginActionsModel.cpp" line="221"/>
         <source>%1 with %2</source>
         <extracomment>The conversation header&apos;s button and its tooltip: %1 the mode (&quot;Voice call&quot;), %2 the contact.</extracomment>
         <translation>%1 με %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginActionsModel.cpp" line="267"/>
+        <location filename="../src/ui/PluginActionsModel.cpp" line="278"/>
         <source>%1 · %2</source>
         <comment>plugin name · mode name</comment>
         <translation>%1 · %2</translation>
@@ -8991,87 +9385,106 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>PluginController</name>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="309"/>
+        <location filename="../src/ui/PluginController.cpp" line="353"/>
         <source>%1: %2</source>
         <comment>who could not be invited: why</comment>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="311"/>
+        <location filename="../src/ui/PluginController.cpp" line="355"/>
         <source>Could not invite %1</source>
         <translation>Δεν ήταν δυνατή η πρόσκληση του/της %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="362"/>
+        <location filename="../src/ui/PluginController.cpp" line="408"/>
         <source>Could not open %1</source>
         <extracomment>%1 is the game that could not be opened.</extracomment>
         <translation>Δεν ήταν δυνατό το άνοιγμα του %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="524"/>
+        <location filename="../src/ui/PluginController.cpp" line="574"/>
+        <source>%1 is now one of your contacts</source>
+        <extracomment>The toast after a call, a screen share or an invitation made someone a contact first (&quot;add and go on&quot;).</extracomment>
+        <translation>Ο/Η %1 είναι πλέον στις επαφές σου</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="576"/>
+        <source>%1 are now your contacts</source>
+        <extracomment>The same toast when an invitation added several people: %1 their names, comma-separated.</extracomment>
+        <translation>Οι %1 είναι πλέον στις επαφές σου</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="584"/>
         <source>May not have %1</source>
         <translation>Ίσως δεν έχει το %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="525"/>
+        <location filename="../src/ui/PluginController.cpp" line="587"/>
         <source>Does not have %1</source>
         <translation>Δεν έχει το %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="526"/>
-        <source>Not one of your contacts</source>
-        <translation>Δεν είναι από τις επαφές σου</translation>
+        <location filename="../src/ui/PluginController.cpp" line="587"/>
+        <source>Does not have %1, or has games turned off</source>
+        <extracomment>A greyed line under a contact who cannot be invited to a game: %1 the game (&quot;BeeChess&quot;).</extracomment>
+        <translation>Δεν έχει το %1 ή έχει απενεργοποιημένα τα παιχνίδια</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="527"/>
+        <location filename="../src/ui/PluginController.cpp" line="590"/>
         <source>Blocked</source>
         <translation>Αποκλεισμένος</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="536"/>
+        <location filename="../src/ui/PluginController.cpp" line="599"/>
         <source>Not available on this device</source>
         <translation>Δεν είναι διαθέσιμο σε αυτή τη συσκευή</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="558"/>
+        <location filename="../src/ui/PluginController.cpp" line="621"/>
         <source>You are already in a session</source>
         <translation>Είσαι ήδη σε μια συνεδρία</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="701"/>
-        <location filename="../src/ui/PluginController.cpp" line="715"/>
-        <location filename="../src/ui/PluginController.cpp" line="733"/>
+        <location filename="../src/ui/PluginController.cpp" line="766"/>
+        <location filename="../src/ui/PluginController.cpp" line="780"/>
+        <location filename="../src/ui/PluginController.cpp" line="803"/>
         <source>This version of BeeBEEP cannot install Mini Apps.</source>
         <translation>Αυτή η έκδοση του BeeBEEP δεν μπορεί να εγκαταστήσει Mini Apps.</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="532"/>
+        <location filename="../src/ui/PluginController.cpp" line="595"/>
         <source>Offline</source>
         <translation>Εκτός σύνδεσης</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="533"/>
+        <location filename="../src/ui/PluginController.cpp" line="589"/>
+        <source>Once a connection proves it&apos;s really them</source>
+        <extracomment>An invitation picker&apos;s row, greyed: no connection has proved who this person is yet.</extracomment>
+        <translation>Μόλις μια σύνδεση αποδείξει την ταυτότητά του/της</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PluginController.cpp" line="596"/>
         <source>The connection is too weak for this</source>
         <translation>Η σύνδεση είναι πολύ αδύναμη γι’ αυτό</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="534"/>
+        <location filename="../src/ui/PluginController.cpp" line="597"/>
         <source>Too many invitations pending</source>
         <translation>Πάρα πολλές προσκλήσεις σε εκκρεμότητα</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="535"/>
+        <location filename="../src/ui/PluginController.cpp" line="598"/>
         <source>Uses BeeBEEP 5.x</source>
         <translation>Χρησιμοποιεί το BeeBEEP 5.x</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="556"/>
+        <location filename="../src/ui/PluginController.cpp" line="619"/>
         <source>You are already in a call</source>
         <translation>Είσαι ήδη σε κλήση</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="529"/>
-        <location filename="../src/ui/PluginController.cpp" line="560"/>
+        <location filename="../src/ui/PluginController.cpp" line="592"/>
+        <location filename="../src/ui/PluginController.cpp" line="623"/>
         <source>You are using %1: finish it first</source>
         <extracomment>%1 is the plugin that already runs a live session here.</extracomment>
         <translation>Χρησιμοποιείς το %1: τελείωσέ το πρώτα</translation>
@@ -9080,58 +9493,58 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>PluginHost</name>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="1243"/>
+        <location filename="../src/core/PluginHost.cpp" line="1346"/>
         <source>%1 did not start: the other invitations came to nothing.</source>
         <translation>Το %1 δεν ξεκίνησε: οι άλλες προσκλήσεις δεν είχαν αποτέλεσμα.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="1950"/>
+        <location filename="../src/core/PluginHost.cpp" line="2058"/>
         <source>%1 ended.</source>
         <translation>Το %1 τελείωσε.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="1299"/>
-        <location filename="../src/core/PluginHost.cpp" line="2625"/>
+        <location filename="../src/core/PluginHost.cpp" line="1402"/>
+        <location filename="../src/core/PluginHost.cpp" line="2735"/>
         <source>%1 started.</source>
         <translation>Το %1 ξεκίνησε.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="1160"/>
+        <location filename="../src/core/PluginHost.cpp" line="1263"/>
         <source>%1 is offline and cannot join %2 now.</source>
         <extracomment>%1 is the person who had accepted the invitation, %2 the shared app.</extracomment>
         <translation>Ο/Η %1 είναι εκτός σύνδεσης και δεν μπορεί να συμμετάσχει τώρα στο %2.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="2690"/>
+        <location filename="../src/core/PluginHost.cpp" line="2800"/>
         <source>%1 did not start: %2.</source>
         <translation>Το %1 δεν ξεκίνησε: %2.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="2693"/>
-        <location filename="../src/core/PluginHost.cpp" line="2793"/>
+        <location filename="../src/core/PluginHost.cpp" line="2814"/>
+        <location filename="../src/core/PluginHost.cpp" line="2915"/>
         <source>%1 ended by %2.</source>
         <translation>Το %1 τελείωσε από τον/την %2.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="2724"/>
-        <location filename="../src/core/PluginHost.cpp" line="2912"/>
+        <location filename="../src/core/PluginHost.cpp" line="2846"/>
+        <location filename="../src/core/PluginHost.cpp" line="3034"/>
         <source>%1 left: the session ended.</source>
         <extracomment>A session&apos;s line in the chat when a participant lost it (its app closed, its link gone): %1 is who left.</extracomment>
         <translation>Ο/Η %1 έφυγε: η συνεδρία τελείωσε.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="2831"/>
+        <location filename="../src/core/PluginHost.cpp" line="2953"/>
         <source>The session ended: no answer from %1.</source>
         <extracomment>The host&apos;s line in the chat when a guest offered to continue a session never answered: %1 is the guest.</extracomment>
         <translation>Η συνεδρία τελείωσε: καμία απάντηση από τον/την %1.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="3258"/>
+        <location filename="../src/core/PluginHost.cpp" line="3380"/>
         <source>The invitation to %1 sent to %2 expired.</source>
         <translation>Η πρόσκληση στο %1 που στάλθηκε στον/στην %2 έληξε.</translation>
     </message>
     <message>
-        <location filename="../src/core/PluginHost.cpp" line="3375"/>
+        <location filename="../src/core/PluginHost.cpp" line="3497"/>
         <source>You joined the group %1 for the Mini App.</source>
         <translation>Μπήκες στην ομάδα %1 για τη Mini App.</translation>
     </message>
@@ -9139,18 +9552,18 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>PluginInviteScreen</name>
     <message>
-        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="137"/>
+        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="138"/>
         <source>%1 · %2</source>
         <comment>plugin name · mode name</comment>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="138"/>
+        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="139"/>
         <source>Pick who to invite</source>
         <translation>Επίλεξε ποιον θα προσκαλέσεις</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="139"/>
+        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="140"/>
         <source>Pick %n participant(s)</source>
         <translation>
             <numerusform>Επίλεξε %n συμμετέχοντα</numerusform>
@@ -9158,12 +9571,17 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="140"/>
+        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="141"/>
         <source>Pick %1 to %2 participants</source>
         <translation>Επίλεξε %1 έως %2 συμμετέχοντες</translation>
     </message>
+    <message>
+        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="190"/>
+        <source>Nobody found yet: people appear here once found on the network.</source>
+        <translation>Δεν βρέθηκε κανείς ακόμα: τα άτομα εμφανίζονται εδώ μόλις βρεθούν στο δίκτυο.</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="204"/>
+        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="213"/>
         <source>Invite %n participant(s)</source>
         <translation>
             <numerusform>Πρόσκληση %n συμμετέχοντα</numerusform>
@@ -9171,17 +9589,12 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="163"/>
+        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="169"/>
         <source>Online</source>
         <translation>Σε σύνδεση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="181"/>
-        <source>No contacts yet: they&apos;ll appear here once discovered on the network.</source>
-        <translation>Δεν υπάρχουν ακόμα επαφές: θα εμφανιστούν εδώ μόλις εντοπιστούν στο δίκτυο.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="206"/>
+        <location filename="../src/qml/screens/PluginInviteScreen.qml" line="215"/>
         <source>Invite</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Πρόσκληση</translation>
@@ -9313,7 +9726,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     <message>
         <location filename="../src/core/PluginLoader.cpp" line="229"/>
         <source>The plugin in %1 was not loaded: it, or a folder above it, can be changed by another account of this computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το πρόσθετο στο %1 δεν φορτώθηκε: ο φάκελός του, ή ένας φάκελος πάνω από αυτόν, μπορεί να τροποποιηθεί από άλλον λογαριασμό αυτού του υπολογιστή.</translation>
     </message>
     <message>
         <location filename="../src/core/PluginLoader.cpp" line="281"/>
@@ -9355,50 +9768,50 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="215"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="219"/>
         <source>Waiting for %1</source>
         <extracomment>A running session&apos;s header while a participant that left is offered to continue it: %1 is who (or several, comma separated).</extracomment>
         <translation>Αναμονή για τον/την %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="227"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="231"/>
         <source>End</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Τέλος</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="297"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="301"/>
         <source>Paused.</source>
         <translation>Σε παύση.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="298"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="302"/>
         <source>Waiting for the invitations to be answered.</source>
         <translation>Αναμονή απάντησης στις προσκλήσεις.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="299"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="303"/>
         <source>This session is over.</source>
         <translation>Αυτή η συνεδρία τελείωσε.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="309"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="313"/>
         <source>Resume</source>
         <translation>Συνέχιση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="328"/>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="331"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="332"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="335"/>
         <source>End session</source>
         <translation>Τέλος συνεδρίας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="332"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="336"/>
         <source>End the session for everybody</source>
         <translation>Τέλος της συνεδρίας για όλους</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="346"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="350"/>
         <source>End this session for everybody?</source>
         <translation>Να τελειώσει αυτή η συνεδρία για όλους;</translation>
     </message>
@@ -9615,77 +10028,114 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
 </context>
 <context>
+    <name>PresenceLine</name>
+    <message>
+        <location filename="../src/qml/components/PresenceLine.qml" line="57"/>
+        <source>Online via Bluetooth</source>
+        <extracomment>A user&apos;s status when they are online and only Bluetooth connects you, no Wi-Fi or network.</extracomment>
+        <translation>Σε σύνδεση μέσω Bluetooth</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceLine.qml" line="57"/>
+        <source>Online</source>
+        <translation>Σε σύνδεση</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceLine.qml" line="61"/>
+        <source>Online through %1</source>
+        <extracomment>A user&apos;s status when only another BeeBEEP passes our messages on: %1 is the name of whoever runs that BeeBEEP.</extracomment>
+        <translation>Σε σύνδεση μέσω του %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceLine.qml" line="63"/>
+        <source>Nearby over Bluetooth</source>
+        <extracomment>A contact&apos;s status when their phone or computer is heard one Bluetooth hop away, with no connection: a hint that they are near, not that they are online.</extracomment>
+        <translation>Κοντά μέσω Bluetooth</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceLine.qml" line="70"/>
+        <location filename="../src/qml/components/PresenceLine.qml" line="86"/>
+        <source>Not responding</source>
+        <translation>Δεν ανταποκρίνεται</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/PresenceLine.qml" line="67"/>
+        <source>Last seen: %1</source>
+        <translation>Τελευταία φορά online: %1</translation>
+    </message>
+</context>
+<context>
     <name>PresenceText</name>
     <message>
         <location filename="../src/qml/components/PresenceText.js" line="39"/>
         <source>Busy</source>
         <extracomment>A contact&apos;s presence status, set by the person: do not disturb now.</extracomment>
-        <translation type="unfinished">Απασχολημένος/η</translation>
+        <translation>Απασχολημένος/η</translation>
     </message>
     <message>
         <location filename="../src/qml/components/PresenceText.js" line="42"/>
         <source>In a call</source>
         <extracomment>A contact&apos;s presence status while one of BeeBEEP&apos;s calls is on.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Σε κλήση</translation>
     </message>
     <message>
         <location filename="../src/qml/components/PresenceText.js" line="45"/>
         <source>Away</source>
         <extracomment>A contact&apos;s presence status, set by BeeBEEP: nobody has used their computer for a while, or its screen is locked.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Εκτός</translation>
     </message>
     <message>
         <location filename="../src/qml/components/PresenceText.js" line="48"/>
         <source>Other status</source>
         <extracomment>A contact&apos;s presence status that a newer BeeBEEP sent and this one cannot name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Άλλη κατάσταση</translation>
     </message>
     <message>
         <location filename="../src/qml/components/PresenceText.js" line="95"/>
         <source>%1: busy</source>
         <extracomment>Above the message box of a private chat while the contact is busy; %1 is the contact&apos;s name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: απασχολημένος/η</translation>
     </message>
     <message>
         <location filename="../src/qml/components/PresenceText.js" line="98"/>
         <source>%1 is in a call</source>
         <extracomment>Above the message box of a private chat while the contact is in a call; %1 is the contact&apos;s name.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: σε κλήση</translation>
     </message>
     <message>
         <location filename="../src/qml/components/PresenceText.js" line="109"/>
         <source>Busy until %1</source>
         <extracomment>Your own presence status; %1 is the time of day it ends, as the system writes it (&quot;18:30&quot;).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Απασχολημένος/η έως τις %1</translation>
     </message>
     <message>
         <location filename="../src/qml/components/PresenceText.js" line="115"/>
         <source>Available</source>
         <extracomment>Your own presence status when nothing else is set: the default.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Διαθέσιμος/η</translation>
     </message>
     <message>
         <location filename="../src/qml/components/PresenceText.js" line="123"/>
         <source>Never</source>
         <extracomment>When your computer shows you as away by itself: never.</extracomment>
-        <translation type="unfinished">Ποτέ</translation>
+        <translation>Ποτέ</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/qml/components/PresenceText.js" line="125"/>
         <source>After %n minute(s)</source>
         <extracomment>When your computer shows you as away by itself: after %n minutes nobody used it.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Μετά από %n λεπτό</numerusform>
+            <numerusform>Μετά από %n λεπτά</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../src/qml/components/PresenceText.js" line="132"/>
         <source>Busy for %n hour(s)</source>
         <extracomment>A choice of your status menu: busy, ending by itself after %n hours.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Απασχολημένος/η για %n ώρα</numerusform>
+            <numerusform>Απασχολημένος/η για %n ώρες</numerusform>
         </translation>
     </message>
 </context>
@@ -9838,19 +10288,19 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="127"/>
-        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="533"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="547"/>
         <source>Delete</source>
         <translation>Διαγραφή</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="149"/>
-        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="285"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="299"/>
         <source>Preset messages</source>
         <translation>Έτοιμα μηνύματα</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="157"/>
-        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="252"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="264"/>
         <source>Add</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Προσθήκη</translation>
@@ -9866,22 +10316,22 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Το «+» δίπλα στο πεδίο μηνύματος τα προσφέρει με αυτή τη σειρά. Σύρε μια γραμμή από τη λαβή της για να τη μετακινήσεις.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="242"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="254"/>
         <source>Write a text once, then send it again with a tap from the &quot;+&quot; beside the message field.</source>
         <translation>Γράψε ένα κείμενο μία φορά και μετά στείλ’ το ξανά με ένα άγγιγμα από το «+» δίπλα στο πεδίο μηνύματος.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="557"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="571"/>
         <source>Sort</source>
         <translation>Ταξινόμηση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="558"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="572"/>
         <source>Sort the preset messages by name</source>
         <translation>Ταξινόμηση των έτοιμων μηνυμάτων κατά όνομα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="567"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="581"/>
         <source>The preset messages are put in alphabetical order: the order you gave them is replaced. A preset added later goes at the end.</source>
         <translation>Τα έτοιμα μηνύματα μπαίνουν σε αλφαβητική σειρά: η σειρά που τους είχες δώσει αντικαθίσταται. Ένα έτοιμο μήνυμα που θα προστεθεί αργότερα πηγαίνει στο τέλος.</translation>
     </message>
@@ -9891,33 +10341,33 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Έχεις %1 έτοιμα μηνύματα, το μέγιστο που μπορεί να υπάρξει: διέγραψε ένα για να προσθέσεις άλλο.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="232"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="244"/>
         <source>No preset messages yet</source>
         <translation>Δεν υπάρχουν ακόμα έτοιμα μηνύματα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="475"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="489"/>
         <source>More options</source>
         <translation>Περισσότερες επιλογές</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="520"/>
-        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="554"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="534"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="568"/>
         <source>Sort by name</source>
         <translation>Ταξινόμηση κατά όνομα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="530"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="544"/>
         <source>Delete preset message</source>
         <translation>Διαγραφή έτοιμου μηνύματος</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="534"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="548"/>
         <source>Delete the preset message</source>
         <translation>Διαγραφή του έτοιμου μηνύματος</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="544"/>
+        <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="558"/>
         <source>&quot;%1&quot; will be deleted.</source>
         <extracomment>%1 is the preset message&apos;s name, or its text&apos;s first line.</extracomment>
         <translation>Το «%1» θα διαγραφεί.</translation>
@@ -9947,38 +10397,44 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>RecipientPicker</name>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="85"/>
-        <source>Search chats and contacts</source>
-        <translation>Αναζήτηση συνομιλιών και επαφών</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="110"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="113"/>
         <source>Chats</source>
         <extracomment>A title or section name: the noun.</extracomment>
         <translation>Συνομιλίες</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="110"/>
-        <source>Contacts</source>
-        <translation>Επαφές</translation>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="86"/>
+        <source>Search chats and people</source>
+        <translation>Αναζήτηση συνομιλιών και ατόμων</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="139"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="113"/>
+        <source>People</source>
+        <translation>Άτομα</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="142"/>
         <source>%1, selected</source>
         <translation>%1, επιλεγμένο</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="141"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="144"/>
         <source>%1, online</source>
         <translation>%1, online</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="141"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="144"/>
         <source>%1, offline</source>
         <translation>%1, εκτός σύνδεσης</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="220"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="146"/>
+        <source>Group.</source>
+        <extracomment>Said first by a screen reader on a group&apos;s row and header, before the rest of what it reads.</extracomment>
+        <translation>Ομάδα.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="225"/>
         <source>Nobody found.</source>
         <translation>Δεν βρέθηκε κανείς.</translation>
     </message>
@@ -10024,6 +10480,30 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <location filename="../src/qml/screens/RelayModeScreen.qml" line="93"/>
         <source>Nobody passes through you. Your own messages can still pass through others.</source>
         <translation>Κανείς δεν περνά από σένα. Τα δικά σου μηνύματα μπορούν ακόμα να περνούν από άλλους.</translation>
+    </message>
+</context>
+<context>
+    <name>RemoveFromListDialog</name>
+    <message>
+        <location filename="../src/qml/components/RemoveFromListDialog.qml" line="44"/>
+        <source>%1 - Remove from list</source>
+        <extracomment>A dialog&apos;s title: a person&apos;s name - what is about to be done (&quot;Alessandra - Remove from list&quot;).</extracomment>
+        <translation>%1 - Αφαίρεση από τη λίστα</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RemoveFromListDialog.qml" line="47"/>
+        <source>Remove</source>
+        <translation>Αφαίρεση</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RemoveFromListDialog.qml" line="48"/>
+        <source>Remove %1 from list</source>
+        <translation>Αφαίρεση %1 από τη λίστα</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/RemoveFromListDialog.qml" line="58"/>
+        <source>%1 leaves your list. Your conversation stays under Archive. If %1 connects again, they come back by themselves, not as a contact.</source>
+        <translation>Το %1 φεύγει από τη λίστα σου. Η συνομιλία παραμένει στο Αρχείο. Αν το %1 συνδεθεί ξανά, θα επιστρέψει αυτόματα στη λίστα, αλλά όχι ως επαφή.</translation>
     </message>
 </context>
 <context>
@@ -10078,75 +10558,75 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Καλείς ήδη τον/την %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="509"/>
+        <location filename="../src/ui/RingController.cpp" line="508"/>
         <source>Could not call %1</source>
         <extracomment>%1 is who could not be rung.</extracomment>
         <translation>Δεν ήταν δυνατή η κλήση προς τον/την %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="512"/>
+        <location filename="../src/ui/RingController.cpp" line="511"/>
         <source>Could not call %1: %2</source>
         <extracomment>%1 is who could not be rung, %2 why (&quot;Offline&quot;, &quot;You are already in a session&quot;).</extracomment>
         <translation>Δεν ήταν δυνατή η κλήση προς τον/την %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="580"/>
+        <location filename="../src/ui/RingController.cpp" line="584"/>
         <source>Calling %1...</source>
         <extracomment>The caller&apos;s strip while it rings there; %1 is who is called.</extracomment>
         <translation>Κλήση προς τον/την %1...</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="583"/>
+        <location filename="../src/ui/RingController.cpp" line="587"/>
         <source>%1 is not reachable now: they will see that you called</source>
         <extracomment>The pager: %1 was away, and will see a missed-call line when back.</extracomment>
         <translation>Ο/Η %1 δεν είναι προσβάσιμος/η τώρα: θα δει ότι κάλεσες</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="585"/>
+        <location filename="../src/ui/RingController.cpp" line="589"/>
         <source>%1 declined</source>
         <translation>Ο/Η %1 απέρριψε</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="587"/>
+        <location filename="../src/ui/RingController.cpp" line="591"/>
         <source>%1 is busy</source>
         <translation>Ο/Η %1 είναι απασχολημένος/η</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="590"/>
+        <location filename="../src/ui/RingController.cpp" line="594"/>
         <source>%1 does not have %2</source>
         <extracomment>%1 does not have the plugin %2, or has its kind turned off.</extracomment>
         <translation>Ο/Η %1 δεν έχει το %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="593"/>
+        <location filename="../src/ui/RingController.cpp" line="597"/>
         <source>%1 has no microphone</source>
         <extracomment>The caller&apos;s strip: %1&apos;s computer lists no microphone, so it answered by itself without ringing.</extracomment>
         <translation>Ο/Η %1 δεν έχει μικρόφωνο</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="594"/>
+        <location filename="../src/ui/RingController.cpp" line="598"/>
         <source>No answer from %1</source>
         <translation>Καμία απάντηση από τον/την %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="623"/>
+        <location filename="../src/ui/RingController.cpp" line="627"/>
         <source>The call ended: your microphone could not start</source>
         <extracomment>A call ended at once: this computer&apos;s microphone did not start.</extracomment>
         <translation>Η κλήση τερματίστηκε: το μικρόφωνό σου δεν μπόρεσε να ξεκινήσει</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="632"/>
+        <location filename="../src/ui/RingController.cpp" line="636"/>
         <source>The call ended: a microphone could not start</source>
         <translation>Η κλήση τερματίστηκε: ένα μικρόφωνο δεν μπόρεσε να ξεκινήσει</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="634"/>
+        <location filename="../src/ui/RingController.cpp" line="638"/>
         <source>The call ended: %1&apos;s microphone could not start</source>
         <extracomment>A call ended at once: %1&apos;s microphone did not start.</extracomment>
         <translation>Η κλήση τερματίστηκε: το μικρόφωνο του/της %1 δεν μπόρεσε να ξεκινήσει</translation>
     </message>
     <message>
-        <location filename="../src/ui/RingController.cpp" line="640"/>
+        <location filename="../src/ui/RingController.cpp" line="644"/>
         <source>No microphone found: connect one to call</source>
         <extracomment>The call button&apos;s reason, said by its tooltip, a screen reader and a tap: no microphone is connected.</extracomment>
         <translation>Δεν βρέθηκε μικρόφωνο: σύνδεσε ένα για να καλέσεις</translation>
@@ -10436,6 +10916,94 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
 </context>
 <context>
+    <name>SearchBanner</name>
+    <message>
+        <location filename="../src/qml/components/SearchBanner.qml" line="66"/>
+        <source>Searching for users</source>
+        <translation>Αναζήτηση χρηστών</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/SearchBanner.qml" line="67"/>
+        <source>Search finished: %n user(s) found</source>
+        <translation>
+            <numerusform>Η αναζήτηση ολοκληρώθηκε: βρέθηκε %n χρήστης</numerusform>
+            <numerusform>Η αναζήτηση ολοκληρώθηκε: βρέθηκαν %n χρήστες</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SearchBanner.qml" line="68"/>
+        <source>Search finished: nobody else found</source>
+        <translation>Η αναζήτηση ολοκληρώθηκε: δεν βρέθηκε κανείς άλλος</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SearchBanner.qml" line="69"/>
+        <source>Search finished: nobody found</source>
+        <translation>Η αναζήτηση ολοκληρώθηκε: δεν βρέθηκε κανείς</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/SearchBanner.qml" line="75"/>
+        <source>%n online</source>
+        <translation>
+            <numerusform>%n online</numerusform>
+            <numerusform>%n online</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/SearchBanner.qml" line="78"/>
+        <source>%n found</source>
+        <extracomment>How many people a running search has found so far, after how many are online: &quot;5 online · 2 found&quot;.</extracomment>
+        <translation>
+            <numerusform>βρέθηκε %n</numerusform>
+            <numerusform>βρέθηκαν %n</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/SearchBanner.qml" line="81"/>
+        <source>%n address(es) asked</source>
+        <extracomment>How many network addresses a finished search asked.</extracomment>
+        <translation>
+            <numerusform>Ρωτήθηκε %n διεύθυνση</numerusform>
+            <numerusform>Ρωτήθηκαν %n διευθύνσεις</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/SearchBanner.qml" line="88"/>
+        <source>About %n second(s) left</source>
+        <translation>
+            <numerusform>Απομένει περίπου %n δευτερόλεπτο</numerusform>
+            <numerusform>Απομένουν περίπου %n δευτερόλεπτα</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/components/SearchBanner.qml" line="89"/>
+        <source>About %n minute(s) left</source>
+        <translation>
+            <numerusform>Απομένει περίπου %n λεπτό</numerusform>
+            <numerusform>Απομένουν περίπου %n λεπτά</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SearchBanner.qml" line="167"/>
+        <source>Close</source>
+        <translation>Κλείσιμο</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SearchBanner.qml" line="167"/>
+        <source>Stop searching</source>
+        <translation>Διακοπή αναζήτησης</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SearchBanner.qml" line="210"/>
+        <source>Search farther</source>
+        <translation>Αναζήτηση πιο μακριά</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SearchBanner.qml" line="220"/>
+        <source>Add a user</source>
+        <translation>Προσθήκη χρήστη</translation>
+    </message>
+</context>
+<context>
     <name>SearchDistanceControl</name>
     <message>
         <location filename="../src/qml/components/SearchDistanceControl.qml" line="53"/>
@@ -10489,547 +11057,759 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>SearchUsersScreen</name>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="425"/>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="435"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="264"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="558"/>
         <source>The network is not started yet: try again in a moment.</source>
         <translation>Το δίκτυο δεν έχει ξεκινήσει ακόμα: δοκίμασε ξανά σε λίγο.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="244"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="279"/>
         <source>Looking up &quot;%1&quot;...</source>
         <translation>Αναζήτηση του «%1»...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="246"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="281"/>
         <source>Connecting to %1...</source>
         <translation>Σύνδεση με το %1...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="252"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="287"/>
         <source>%1 is online and you talk through %2, but this network keeps your two devices apart: a direct contact is not possible here.</source>
         <translation>Ο/Η %1 είναι online και μιλάτε μέσω του %2, αλλά αυτό το δίκτυο κρατά τις δύο συσκευές σας χωριστά: εδώ δεν είναι δυνατή η άμεση επαφή.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="258"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="293"/>
         <source>No answer from %1 yet: still trying. Check the address and the port, and that %2 is running there.</source>
         <translation>Ακόμα καμία απάντηση από τον/την %1: συνεχίζει να προσπαθεί. Έλεγξε τη διεύθυνση και τη θύρα, και ότι εκεί εκτελείται το %2.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="260"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="295"/>
         <source>&quot;%1&quot; was not found on the network. Check the name.</source>
         <translation>Το «%1» δεν βρέθηκε στο δίκτυο. Έλεγξε το όνομα.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="263"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="250"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="298"/>
         <source>%2 connects only to the addresses your administrator listed, and %1 is not one of them. Ask your administrator to add it.</source>
         <translation>Το %2 συνδέεται μόνο στις διευθύνσεις που έχει καταχωρίσει ο διαχειριστής σου και το %1 δεν είναι μία από αυτές. Ζήτησε από τον διαχειριστή σου να το προσθέσει.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="436"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="559"/>
         <source>Another test is running: wait for it to end.</source>
         <translation>Εκτελείται άλλη δοκιμή: περίμενε να τελειώσει.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="287"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="402"/>
         <source>Name</source>
         <translation>Όνομα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="257"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="247"/>
+        <source>This is neither an address nor a computer name.</source>
+        <translation>Αυτό δεν είναι ούτε διεύθυνση ούτε όνομα υπολογιστή.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="251"/>
+        <source>The list is full: remove an address you no longer use.</source>
+        <translation>Η λίστα είναι γεμάτη: αφαίρεσε μια διεύθυνση που δεν χρησιμοποιείς πια.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="253"/>
+        <source>A name is one computer: add it under User.</source>
+        <extracomment>&apos;User&apos; is the name of the other tab: use exactly its translation.</extracomment>
+        <translation>Ένα όνομα είναι ένας μόνο υπολογιστής: πρόσθεσέ τον στην καρτέλα «Χρήστης».</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="254"/>
+        <source>This is not a network. Write it as 192.168.205.0/24.</source>
+        <translation>Αυτό δεν είναι δίκτυο. Γράψε το ως 192.168.205.0/24.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="256"/>
+        <source>Only IPv4 networks can be searched. Add the person&apos;s address under User.</source>
+        <extracomment>&apos;User&apos; is the name of the other tab: use exactly its translation.</extracomment>
+        <translation>Η αναζήτηση γίνεται μόνο σε δίκτυα IPv4. Πρόσθεσε τη διεύθυνση του ατόμου στην καρτέλα «Χρήστης».</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="258"/>
+        <source>This is one computer, not a network: add it under User.</source>
+        <extracomment>&apos;User&apos; is the name of the other tab: use exactly its translation.</extracomment>
+        <translation>Αυτός είναι ένας μόνο υπολογιστής, όχι δίκτυο: πρόσθεσέ τον στην καρτέλα «Χρήστης».</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="259"/>
+        <source>This is a public network: %1 searches only private ones.</source>
+        <translation>Αυτό είναι δημόσιο δίκτυο: το %1 αναζητά μόνο στα ιδιωτικά.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="260"/>
+        <source>This network is too large: the largest is a /20, about 4,000 addresses.</source>
+        <translation>Αυτό το δίκτυο είναι πολύ μεγάλο: το μεγαλύτερο είναι ένα /20, περίπου 4.000 διευθύνσεις.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="261"/>
+        <source>There is no room for this network: remove one you no longer use.</source>
+        <translation>Δεν υπάρχει χώρος για αυτό το δίκτυο: αφαίρεσε ένα που δεν χρησιμοποιείς πια.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="263"/>
+        <source>The Network search is off: turn it on in &quot;How %1 searches&quot;.</source>
+        <extracomment>Names the switch &apos;Network&apos; and the page &apos;How %1 searches&apos;: use exactly their translations.</extracomment>
+        <translation>Η αναζήτηση «Δίκτυο» είναι απενεργοποιημένη: ενεργοποίησέ τη στο «Πώς αναζητά το %1».</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="292"/>
         <source>No answer from %1 yet, though it is on this network: still trying. Most likely a firewall on that device, or a Wi-Fi that keeps its devices apart (guest networks do). To connect anyway: plug this device, or the other one, into the network with a cable, or use Bluetooth. Another %2 on the cable that both of you can reach also works: it acts as a bridge.</source>
         <translation>Ακόμα καμία απάντηση από το %1, αν και βρίσκεται σε αυτό το δίκτυο: συνεχίζει να προσπαθεί. Πιθανότατα φταίει ένα τείχος προστασίας σε εκείνη τη συσκευή ή ένα Wi-Fi που κρατά τις συσκευές χωριστά (το κάνουν τα δίκτυα επισκεπτών). Για να συνδεθείτε παρ’ όλα αυτά: συνδέστε αυτή τη συσκευή, ή την άλλη, στο δίκτυο με καλώδιο ή χρησιμοποιήστε Bluetooth. Λειτουργεί και ένα άλλο %2 στο καλώδιο που φτάνουν και οι δύο: λειτουργεί ως γέφυρα.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="289"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="292"/>
+        <source>No answer from %1 yet, though it is on this network: still trying. Most likely a firewall on that device, or a Wi-Fi that keeps its devices apart (guest networks do). To connect anyway: plug this device, or the other one, into the network with a cable. Another %2 on the cable that both of you can reach also works: it acts as a bridge.</source>
+        <translation>Ακόμα καμία απάντηση από το %1, αν και βρίσκεται σε αυτό το δίκτυο: συνεχίζει να προσπαθεί. Πιθανότατα φταίει ένα τείχος προστασίας σε εκείνη τη συσκευή ή ένα Wi-Fi που κρατά τις συσκευές χωριστά (το κάνουν τα δίκτυα επισκεπτών). Για να συνδεθείτε παρ’ όλα αυτά: συνδέστε αυτή τη συσκευή, ή την άλλη, στο δίκτυο με καλώδιο. Λειτουργεί και ένα άλλο %2 στο καλώδιο που φτάνουν και οι δύο: λειτουργεί ως γέφυρα.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="300"/>
+        <source>For example 192.168.205.32 or office-pc.example.com. Add the port after a colon if it is not 6475.</source>
+        <translation>Για παράδειγμα 192.168.205.32 ή office-pc.example.com. Πρόσθεσε τη θύρα μετά από άνω και κάτω τελεία αν δεν είναι η 6475.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="308"/>
+        <source>For example 192.168.205.0/24, or a colleague&apos;s address. Your IT department knows the network of an office.</source>
+        <translation>Για παράδειγμα 192.168.205.0/24, ή η διεύθυνση ενός συναδέλφου. Το τμήμα πληροφορικής γνωρίζει το δίκτυο ενός γραφείου.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="311"/>
+        <source>Looks from %1 to %2, about %n second(s).</source>
+        <extracomment>Where and for how long a network would be searched: its first and last address.</extracomment>
+        <translation>
+            <numerusform>Αναζητά από %1 έως %2, περίπου %n δευτερόλεπτο.</numerusform>
+            <numerusform>Αναζητά από %1 έως %2, περίπου %n δευτερόλεπτα.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="313"/>
+        <source>Looks from %1 to %2, about %n minute(s).</source>
+        <extracomment>Where and for how long a network would be searched: its first and last address.</extracomment>
+        <translation>
+            <numerusform>Αναζητά από %1 έως %2, περίπου %n λεπτό.</numerusform>
+            <numerusform>Αναζητά από %1 έως %2, περίπου %n λεπτά.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="320"/>
+        <source>From beehosts.ini</source>
+        <translation>Από το beehosts.ini</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="322"/>
+        <source>From your administrator</source>
+        <translation>Από τον διαχειριστή σου</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="326"/>
+        <source>%1, online</source>
+        <translation>%1, online</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="327"/>
+        <source>%1, not online</source>
+        <translation>%1, εκτός σύνδεσης</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="328"/>
+        <source>Name not found: %1 tries again</source>
+        <translation>Το όνομα δεν βρέθηκε: το %1 ξαναδοκιμάζει</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="330"/>
+        <source>%n person(s) online</source>
+        <translation>
+            <numerusform>%n άτομο online</numerusform>
+            <numerusform>%n άτομα online</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="330"/>
+        <source>Nobody online</source>
+        <translation>Κανείς online</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="331"/>
+        <source>Not searched: your administrator does not allow it</source>
+        <translation>Δεν γίνεται αναζήτηση: ο διαχειριστής σου δεν το επιτρέπει</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="333"/>
+        <source>No answer yet: %1 keeps trying</source>
+        <translation>Καμία απάντηση ακόμα: το %1 συνεχίζει να προσπαθεί</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="348"/>
+        <source>%1 removed</source>
+        <translation>Αφαιρέθηκε: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="379"/>
+        <source>No search is on</source>
+        <translation>Καμία αναζήτηση δεν είναι ενεργή</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="380"/>
+        <source>Near</source>
+        <translation>Κοντινή</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="380"/>
+        <source>Medium</source>
+        <translation>Μεσαία</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="380"/>
+        <source>Far</source>
+        <translation>Μακρινή</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="404"/>
         <source>Where</source>
         <extracomment>A row of the connection test. Where the other device is: its address.</extracomment>
         <translation>Πού</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="291"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="406"/>
         <source>Connection</source>
         <extracomment>A row of the connection test. Whether the connection to it opened.</extracomment>
         <translation>Σύνδεση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="293"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="408"/>
         <source>Who answered</source>
         <extracomment>A row of the connection test. Which program answered.</extracomment>
         <translation>Ποιος απάντησε</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="297"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="412"/>
         <source>The way back</source>
         <extracomment>A row of the connection test. Whether the other device could reach you back.</extracomment>
         <translation>Η διαδρομή επιστροφής</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="299"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="414"/>
         <source>Your side</source>
         <extracomment>A row of the connection test. What is on your device that may block the test.</extracomment>
         <translation>Η δική σου πλευρά</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="311"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="426"/>
         <source>Waiting...</source>
         <extracomment>A row of the connection test. Shown while the answer has not come yet.</extracomment>
         <translation>Αναμονή...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="313"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="428"/>
         <source>Not tried: an earlier step failed.</source>
         <translation>Δεν δοκιμάστηκε: απέτυχε ένα προηγούμενο βήμα.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="316"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="431"/>
         <source>%1 is an address: nothing to look up.</source>
         <translation>Το %1 είναι διεύθυνση: δεν υπάρχει τίποτα να αναζητηθεί.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="317"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="432"/>
         <source>&quot;%1&quot; is %2.</source>
         <translation>Το «%1» είναι %2.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="318"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="433"/>
         <source>&quot;%1&quot; was not found on the network.</source>
         <translation>Το «%1» δεν βρέθηκε στο δίκτυο.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="319"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="434"/>
         <source>&quot;%1&quot; is this device itself.</source>
         <translation>Το «%1» είναι αυτή η ίδια η συσκευή.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="320"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="435"/>
         <source>The address belongs to this device.</source>
         <translation>Η διεύθυνση ανήκει σε αυτή τη συσκευή.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="322"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="437"/>
         <source>The address is on your network, %1.</source>
         <translation>Η διεύθυνση βρίσκεται στο δίκτυό σου, %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="323"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="438"/>
         <source>The address is on your own network.</source>
         <translation>Η διεύθυνση βρίσκεται στο δικό σου δίκτυο.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="324"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="439"/>
         <source>The address is outside your networks: the way goes through a router or a VPN.</source>
         <translation>Η διεύθυνση βρίσκεται εκτός των δικτύων σου: η διαδρομή περνά από router ή VPN.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="325"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="440"/>
         <source>Port %1 answered in %2 ms.</source>
         <translation>Η θύρα %1 απάντησε σε %2 ms.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="326"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="441"/>
         <source>Already connected.</source>
         <translation>Ήδη συνδεδεμένο.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="327"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="442"/>
         <source>Port %1 refused the connection: nothing listens there, or a firewall rejects it.</source>
         <translation>Η θύρα %1 αρνήθηκε τη σύνδεση: δεν ακούει κανείς εκεί ή ένα τείχος προστασίας την απορρίπτει.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="328"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="443"/>
         <source>No answer on port %1.</source>
         <translation>Καμία απάντηση στη θύρα %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="329"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="444"/>
         <source>The address cannot be reached from here.</source>
         <translation>Η διεύθυνση δεν είναι προσβάσιμη από εδώ.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="330"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="445"/>
         <source>Not tried: your administrator allows only the addresses on a list.</source>
         <translation>Δεν δοκιμάστηκε: ο διαχειριστής σου επιτρέπει μόνο τις διευθύνσεις μιας λίστας.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="331"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="446"/>
         <source>Not tried: you blocked this address.</source>
         <translation>Δεν δοκιμάστηκε: έχεις αποκλείσει αυτή τη διεύθυνση.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="334"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="449"/>
         <source>%1 %2 answered.</source>
         <extracomment>%1 is the name of the app, %2 its version.</extracomment>
         <translation>Το %1 %2 απάντησε.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="334"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="449"/>
         <source>%1 answered.</source>
         <translation>Το %1 απάντησε.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="337"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="452"/>
         <source>%1 answered, under another network password or a newer version.</source>
         <translation>Το %1 απάντησε, με άλλο κωδικό δικτύου ή νεότερη έκδοση.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="338"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="453"/>
         <source>%1 answered, under another network password.</source>
         <translation>Το %1 απάντησε, με άλλο κωδικό δικτύου.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="339"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="454"/>
         <source>%1 answered, but you share no circle.</source>
         <translation>Το %1 απάντησε, αλλά δεν έχετε κανέναν κοινό κύκλο.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="340"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="455"/>
         <source>%1 answered, with security settings that do not match yours.</source>
         <translation>Το %1 απάντησε, με ρυθμίσεις ασφαλείας που δεν ταιριάζουν με τις δικές σου.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="341"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="456"/>
         <source>Another program answered on that port, not %1.</source>
         <translation>Σε αυτή τη θύρα απάντησε άλλο πρόγραμμα, όχι το %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="343"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="458"/>
         <source>No %1 answered at that address. To keep a high level of security, %1 does not contact a 5.x client while a network password is in use.</source>
         <extracomment>The connection test: a listener that said nothing, and a network password keeps the old greeting from being sent to it.</extracomment>
         <translation>Κανένα %1 δεν απάντησε σε αυτή τη διεύθυνση. Για να διατηρηθεί υψηλό επίπεδο ασφάλειας, με ενεργό κωδικό δικτύου το %1 δεν επικοινωνεί με πρόγραμμα-πελάτη 5.x.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="345"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="460"/>
         <source>It sees you at %1.</source>
         <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
         <translation>Σε βλέπει ως %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="347"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="462"/>
         <source>The address is not its own: a router or a VPN passes it on. It sees you at %1.</source>
         <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
         <translation>Η διεύθυνση δεν είναι δική του: την προωθεί ένα router ή ένα VPN. Σε βλέπει ως %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="348"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="463"/>
         <source>The port is not its own (it listens on %1): a router passes it on.</source>
         <translation>Η θύρα δεν είναι δική του (ακούει στη %1): την προωθεί ένα router.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="351"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="466"/>
         <source>It did not answer the test.</source>
         <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
         <translation>Δεν απάντησε στη δοκιμή.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="354"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="469"/>
         <source>Its version cannot answer the test.</source>
         <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
         <translation>Η έκδοσή του δεν μπορεί να απαντήσει στη δοκιμή.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="358"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="473"/>
         <source>It reached you back in %1 ms.</source>
         <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
         <translation>Σε έφτασε πίσω σε %1 ms.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="360"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="475"/>
         <source>It could not reach you back: refused.</source>
         <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
         <translation>Δεν μπόρεσε να σε φτάσει πίσω: αρνήθηκε.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="362"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="477"/>
         <source>It could not reach you back: no answer.</source>
         <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
         <translation>Δεν μπόρεσε να σε φτάσει πίσω: καμία απάντηση.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="364"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="479"/>
         <source>It could not reach you back: no way to your address.</source>
         <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
         <translation>Δεν μπόρεσε να σε φτάσει πίσω: δεν υπάρχει δρόμος προς τη διεύθυνσή σου.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="366"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="481"/>
         <source>It did not try: too many tests in a row.</source>
         <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
         <translation>Δεν προσπάθησε: πάρα πολλές δοκιμές στη σειρά.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="368"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="483"/>
         <source>It did not try: it does not know where you are.</source>
         <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
         <translation>Δεν προσπάθησε: δεν ξέρει πού βρίσκεσαι.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="369"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="484"/>
         <source>%1 listens on port %2.</source>
         <translation>Το %1 ακούει στη θύρα %2.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="370"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="485"/>
         <source>%1 is not listening for connections.</source>
         <translation>Το %1 δεν ακούει για συνδέσεις.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="371"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="486"/>
         <source>%1 listens on port %2, but this computer&apos;s firewall blocks it.</source>
         <translation>Το %1 ακούει στη θύρα %2, αλλά το τείχος προστασίας αυτού του υπολογιστή την αποκλείει.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="383"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="498"/>
         <source>Everything works: you can add this user.</source>
         <translation>Όλα λειτουργούν: μπορείς να προσθέσεις αυτόν τον χρήστη.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="384"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="499"/>
         <source>Check the name, or write the address instead.</source>
         <translation>Έλεγξε το όνομα ή γράψε τη διεύθυνση.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="389"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="504"/>
         <source>Most likely a firewall on that device, or a Wi-Fi that keeps its devices apart (guest networks do). To connect anyway: plug this device, or the other one, into the network with a cable, or use Bluetooth. Another %1 on the cable that both of you can reach also works: it acts as a bridge.</source>
         <translation>Πιθανότατα φταίει ένα τείχος προστασίας σε εκείνη τη συσκευή ή ένα Wi-Fi που κρατά τις συσκευές χωριστά (το κάνουν τα δίκτυα επισκεπτών). Για να συνδεθείτε παρ’ όλα αυτά: συνδέστε αυτή τη συσκευή, ή την άλλη, στο δίκτυο με καλώδιο ή χρησιμοποιήστε Bluetooth. Λειτουργεί και ένα άλλο %1 στο καλώδιο που φτάνουν και οι δύο: λειτουργεί ως γέφυρα.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="392"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="504"/>
+        <source>Most likely a firewall on that device, or a Wi-Fi that keeps its devices apart (guest networks do). To connect anyway: plug this device, or the other one, into the network with a cable. Another %1 on the cable that both of you can reach also works: it acts as a bridge.</source>
+        <translation>Πιθανότατα φταίει ένα τείχος προστασίας σε εκείνη τη συσκευή ή ένα Wi-Fi που κρατά τις συσκευές χωριστά (το κάνουν τα δίκτυα επισκεπτών). Για να συνδεθείτε παρ’ όλα αυτά: συνδέστε αυτή τη συσκευή, ή την άλλη, στο δίκτυο με καλώδιο. Λειτουργεί και ένα άλλο %1 στο καλώδιο που φτάνουν και οι δύο: λειτουργεί ως γέφυρα.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="507"/>
         <source>The two use different network passwords: with the same one on both, they meet.</source>
         <translation>Οι δύο χρησιμοποιούν διαφορετικούς κωδικούς δικτύου: με τον ίδιο και στους δύο, θα βρεθούν.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="393"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="508"/>
         <source>You share no circle: with one in common, you see each other.</source>
         <translation>Δεν έχετε κανέναν κοινό κύκλο: με έναν κοινό, θα βλέπετε ο ένας τον άλλον.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="397"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="512"/>
         <source>If a 5.x client runs there, start a search: it will contact you.</source>
         <extracomment>The way out after &quot;No BeeBEEP answered at that address...&quot;: a search sends what a 5.x client dials on.</extracomment>
         <translation>Αν εκεί εκτελείται πρόγραμμα-πελάτης 5.x, ξεκίνησε μια αναζήτηση: θα επικοινωνήσει εκείνο μαζί σου.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="792"/>
-        <source>Look for people on this Wi-Fi or cable.</source>
-        <translation>Αναζήτηση ατόμων σε αυτό το Wi-Fi ή καλώδιο.</translation>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="1022"/>
+        <source>Add network and search</source>
+        <translation>Προσθήκη δικτύου και αναζήτηση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="813"/>
-        <source>Experimental</source>
-        <extracomment>Beside the &quot;Bluetooth&quot; switch of a search on a computer, where Bluetooth is off until turned on and not final yet.</extracomment>
-        <translation>Πειραματικό</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="816"/>
-        <source>Find nearby devices directly, without a shared Wi-Fi network.</source>
-        <translation>Βρες κοντινές συσκευές απευθείας, χωρίς κοινό δίκτυο Wi-Fi.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="831"/>
-        <source>Also look across the office&apos;s other networks. Some networks block it.</source>
-        <translation>Ψάξε και στα άλλα δίκτυα του γραφείου. Ορισμένα δίκτυα το μπλοκάρουν.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="867"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="978"/>
         <source>Tell it to whoever adds you by address.</source>
         <translation>Πες την σε όποιον σε προσθέτει με διεύθυνση.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="386"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="501"/>
         <source>%1 connects only to the addresses your administrator listed. Ask your administrator to add it.</source>
         <translation>Το %1 συνδέεται μόνο στις διευθύνσεις που έχει καταχωρίσει ο διαχειριστής σου. Ζήτησε από τον διαχειριστή σου να το προσθέσει.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="335"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="450"/>
         <source>A 5.x client answered, an older version.</source>
         <translation>Απάντησε ένα πρόγραμμα-πελάτης 5.x, παλαιότερη έκδοση.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="356"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="471"/>
         <source>A 5.x client cannot answer the test.</source>
         <translation>Ένα πρόγραμμα-πελάτης 5.x δεν μπορεί να απαντήσει στη δοκιμή.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="387"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="249"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="502"/>
         <source>You blocked this address: unblock it to reach it.</source>
         <translation>Έχεις αποκλείσει αυτή τη διεύθυνση: άρε τον αποκλεισμό για να τη φτάσεις.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="388"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="503"/>
         <source>Check the port, and that %1 is running there.</source>
         <translation>Έλεγξε τη θύρα και ότι εκεί εκτελείται το %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="390"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="505"/>
         <source>A router or a VPN on the way does not let it through: ask whoever runs that network.</source>
         <translation>Ένα router ή ένα VPN στη διαδρομή δεν το αφήνει να περάσει: ρώτα όποιον διαχειρίζεται αυτό το δίκτυο.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="391"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="506"/>
         <source>Nothing answers at that address: the device may be off or away.</source>
         <translation>Τίποτα δεν απαντά σε αυτή τη διεύθυνση: η συσκευή μπορεί να είναι κλειστή ή μακριά.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="394"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="509"/>
         <source>Compare the security settings of the two.</source>
         <translation>Σύγκρινε τις ρυθμίσεις ασφαλείας των δύο.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="395"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="510"/>
         <source>Another program uses that port: check the port %1 listens on there.</source>
         <translation>Άλλο πρόγραμμα χρησιμοποιεί αυτή τη θύρα: έλεγξε σε ποια θύρα ακούει το %1 εκεί.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="399"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="514"/>
         <source>This computer&apos;s firewall keeps others from reaching you: allow %1 in it.</source>
         <translation>Το τείχος προστασίας αυτού του υπολογιστή εμποδίζει τους άλλους να σε φτάσουν: επίτρεψε το %1 σε αυτό.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="401"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="516"/>
         <source>It cannot reach you back: you can reach it, but it cannot start a contact with you. A firewall on this device, or a network that lets only one way through.</source>
         <extracomment>&apos;It&apos; is the other device that answered.</extracomment>
         <translation>Δεν μπορεί να σε φτάσει πίσω: εσύ το φτάνεις, αλλά αυτό δεν μπορεί να ξεκινήσει επαφή μαζί σου. Ένα τείχος προστασίας σε αυτή τη συσκευή ή ένα δίκτυο που αφήνει να περάσει μόνο η μία κατεύθυνση.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="402"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="517"/>
         <source>%1 is not listening: start it again.</source>
         <translation>Το %1 δεν ακούει: ξεκίνησέ το ξανά.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="410"/>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="623"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="525"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="737"/>
         <source>Connection test: %1, port %2</source>
         <translation>Δοκιμή σύνδεσης: %1, θύρα %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="469"/>
-        <source>Find or add users</source>
-        <translation>Εύρεση ή προσθήκη χρηστών</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="911"/>
-        <source>Searching...</source>
-        <translation>Αναζήτηση...</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="913"/>
-        <source>Search</source>
-        <extracomment>The verb: a button, or the hint of a search field.</extracomment>
-        <translation>Αναζήτηση</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="786"/>
-        <source>Discovery</source>
-        <translation>Εντοπισμός</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="791"/>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="795"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="373"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="650"/>
         <source>Network</source>
         <translation>Δίκτυο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="811"/>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="820"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="375"/>
         <source>Bluetooth</source>
         <translation>Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="830"/>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="834"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="377"/>
         <source>Multicast</source>
         <translation>Multicast</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="520"/>
-        <source>Add a user by address</source>
-        <translation>Προσθήκη χρήστη με διεύθυνση</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="295"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="410"/>
         <source>What it sees</source>
         <extracomment>A row of the connection test. What the other device sees of you.</extracomment>
         <translation>Τι βλέπει</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="565"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="993"/>
+        <source>More</source>
+        <translation>Περισσότερα</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="999"/>
+        <source>How %1 searches</source>
+        <translation>Πώς αναζητά το %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="1022"/>
         <source>Add a user</source>
         <translation>Προσθήκη χρήστη</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="597"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="710"/>
         <source>Testing...</source>
         <translation>Γίνεται δοκιμή...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="597"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="592"/>
+        <source>Add users</source>
+        <translation>Προσθήκη χρηστών</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="630"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="648"/>
+        <source>Add by address</source>
+        <translation>Προσθήκη με διεύθυνση</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="650"/>
+        <source>User</source>
+        <extracomment>A tab of the &quot;Add users&quot; page: the field below takes one person&apos;s address.</extracomment>
+        <translation>Χρήστης</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="660"/>
+        <source>Network, or an address in it</source>
+        <translation>Δίκτυο, ή μια διεύθυνση σε αυτό</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="660"/>
+        <source>Address or computer name</source>
+        <translation>Διεύθυνση ή όνομα υπολογιστή</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="710"/>
         <source>Test connection</source>
         <translation>Δοκιμή σύνδεσης</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="751"/>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="762"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="865"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="876"/>
         <source>Copy results</source>
         <translation>Αντιγραφή αποτελεσμάτων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="754"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="868"/>
         <source>The test, step by step, as text</source>
         <translation>Η δοκιμή, βήμα βήμα, ως κείμενο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="774"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="888"/>
         <source>Add this user</source>
         <translation>Προσθήκη αυτού του χρήστη</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="846"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="899"/>
+        <source>Added addresses</source>
+        <translation>Διευθύνσεις που πρόσθεσες</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="911"/>
+        <source>The addresses and networks you add stay here. %1 tries them at every start and every search.</source>
+        <translation>Οι διευθύνσεις και τα δίκτυα που προσθέτεις μένουν εδώ. Το %1 τα δοκιμάζει σε κάθε εκκίνηση και κάθε αναζήτηση.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="944"/>
+        <source>Remove</source>
+        <translation>Αφαίρεση</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="945"/>
+        <source>Remove %1</source>
+        <translation>Αφαίρεση του %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="957"/>
         <source>This device</source>
         <translation>Αυτή η συσκευή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="874"/>
-        <source>Copy</source>
-        <translation>Αντιγραφή</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="751"/>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="759"/>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="763"/>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="879"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="865"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="873"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="877"/>
         <source>Copied</source>
         <translation>Αντιγράφηκε</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="527"/>
-        <source>IP address or host name</source>
-        <translation>Διεύθυνση IP ή όνομα υπολογιστή</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="266"/>
-        <source>An IPv4/IPv6 address or a host name (a Tailscale name works too) and its port.</source>
-        <translation>Μια διεύθυνση IPv4/IPv6 ή ένα όνομα υπολογιστή (λειτουργεί και ένα όνομα Tailscale) και η θύρα του.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="385"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="248"/>
+        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="500"/>
         <source>That is this device: write the other device&apos;s address.</source>
         <translation>Αυτή είναι αυτή η συσκευή: γράψε τη διεύθυνση της άλλης συσκευής.</translation>
     </message>
+</context>
+<context>
+    <name>SearchWaysScreen</name>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="528"/>
-        <source>e.g. 192.168.1.42 or office-pc.example.com</source>
-        <translation>π.χ. 192.168.1.42 ή office-pc.example.com</translation>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="39"/>
+        <source>How %1 searches</source>
+        <translation>Πώς αναζητά το %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchUsersScreen.qml" line="550"/>
-        <source>Port</source>
-        <translation>Θύρα</translation>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="47"/>
+        <source>How far to search</source>
+        <translation>Πόσο μακριά θα γίνεται η αναζήτηση</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="72"/>
+        <source>Discovery</source>
+        <translation>Εντοπισμός</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="77"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="81"/>
+        <source>Network</source>
+        <translation>Δίκτυο</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="78"/>
+        <source>Look for users on this Wi-Fi or cable.</source>
+        <translation>Αναζήτηση χρηστών σε αυτό το Wi-Fi ή καλώδιο.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="110"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="121"/>
+        <source>Bluetooth</source>
+        <translation>Bluetooth</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="112"/>
+        <source>Experimental</source>
+        <extracomment>Beside the &quot;Bluetooth&quot; switch of a search on a computer, where Bluetooth is off until turned on and not final yet.</extracomment>
+        <translation>Πειραματικό</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="117"/>
+        <source>Find nearby devices directly, without a shared Wi-Fi network.</source>
+        <translation>Βρες κοντινές συσκευές απευθείας, χωρίς κοινό δίκτυο Wi-Fi.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="153"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="158"/>
+        <source>Multicast</source>
+        <translation>Multicast</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="154"/>
+        <source>Also look across the office&apos;s other networks. Some networks block it.</source>
+        <translation>Ψάξε και στα άλλα δίκτυα του γραφείου. Ορισμένα δίκτυα το μπλοκάρουν.</translation>
     </message>
 </context>
 <context>
     <name>ServiceHost</name>
     <message>
-        <location filename="../src/core/ServiceHost.cpp" line="3206"/>
+        <location filename="../src/core/ServiceHost.cpp" line="3339"/>
         <source>Disk space recovered: everything held in memory has been saved.</source>
         <translation>Ο χώρος στον δίσκο ανακτήθηκε: ό,τι υπήρχε στη μνήμη αποθηκεύτηκε.</translation>
     </message>
@@ -11037,74 +11817,95 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>SettingsAppearanceScreen</name>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="36"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="37"/>
         <source>Appearance</source>
         <translation>Εμφάνιση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="46"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="47"/>
         <source>Style</source>
         <extracomment>The row under Theme: the installed styles, colors, corners and a chat background to draw BeeBEEP with. &quot;Theme&quot; is the light/dark mode.</extracomment>
         <translation>Στυλ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="48"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="49"/>
         <source>BeeBEEP&apos;s own colors</source>
         <extracomment>The Style row&apos;s second line with no style on: BeeBEEP as it comes.</extracomment>
         <translation>Τα δικά του χρώματα του BeeBEEP</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="104"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="105"/>
         <source>System</source>
         <extracomment>Follows the light or dark setting of the device.</extracomment>
         <translation>Σύστημα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="105"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="106"/>
         <source>Light</source>
         <translation>Φωτεινό</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="106"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="107"/>
         <source>Dark</source>
         <translation>Σκούρο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="118"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="119"/>
         <source>Theme</source>
         <translation>Θέμα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="131"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="130"/>
+        <source>Text size</source>
+        <extracomment>The row that opens the choice of how large BeeBEEP writes.</extracomment>
+        <translation>Μέγεθος κειμένου</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="143"/>
         <source>Language</source>
         <translation>Γλώσσα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="132"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="144"/>
         <source>Restart %1 to apply</source>
         <translation>Επανεκκίνησε το %1 για να εφαρμοστεί</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="145"/>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="151"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="157"/>
+        <source>Show profile photos in the lists</source>
+        <translation>Εμφάνιση φωτογραφιών προφίλ στις λίστες</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="174"/>
+        <source>Always show the search field</source>
+        <translation>Μόνιμη εμφάνιση του πεδίου αναζήτησης</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="175"/>
+        <source>Over the lists of chats and users, where you can see it</source>
+        <translation>Πάνω από τις λίστες συνομιλιών και χρηστών, σε σημείο που φαίνεται</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="193"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="199"/>
         <source>Tips on the Chats list</source>
         <extracomment>The switch for the tip card on top of the Chats list.</extracomment>
         <translation>Συμβουλές στη λίστα συνομιλιών</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="147"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="195"/>
         <source>A short tip, at most once a day, when BeeBEEP starts.</source>
         <extracomment>Its second line.</extracomment>
         <translation>Μια σύντομη συμβουλή, το πολύ μία φορά την ημέρα, όταν ξεκινά το BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="162"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="210"/>
         <source>All tips</source>
         <extracomment>The row opening the page of every tip.</extracomment>
         <translation>Όλες οι συμβουλές</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="164"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="212"/>
         <source>To read again whenever you like</source>
         <extracomment>Its second line.</extracomment>
         <translation>Για να τις ξαναδιαβάσεις όποτε θέλεις</translation>
@@ -11137,50 +11938,55 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>SettingsDataScreen</name>
     <message>
-        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="43"/>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="44"/>
         <source>Data</source>
         <translation>Δεδομένα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="65"/>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="67"/>
         <source>Kept when you started with new keys</source>
         <translation>Φυλάχθηκαν όταν ξεκίνησες με νέα κλειδιά</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="66"/>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="68"/>
         <source>Kept when you started fresh</source>
         <translation>Φυλάχθηκαν όταν ξεκίνησες από την αρχή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="67"/>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="69"/>
         <source>Kept when you restored a backup</source>
         <translation>Φυλάχθηκαν όταν επανέφερες ένα αντίγραφο ασφαλείας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="68"/>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="70"/>
         <source>Kept because the saved keys could not be read</source>
         <translation>Φυλάχθηκαν επειδή τα αποθηκευμένα κλειδιά δεν μπόρεσαν να διαβαστούν</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="159"/>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="94"/>
+        <source>Auto-delete messages</source>
+        <translation>Αυτόματη διαγραφή μηνυμάτων</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="179"/>
         <source>Archive</source>
         <extracomment>Settings &gt; Data: what BeeBEEP kept instead of deleting it.</extracomment>
         <translation>Αρχείο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="160"/>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="180"/>
         <source>Copies of your data that BeeBEEP kept instead of deleting them. Delete them when you no longer need them.</source>
         <translation>Αντίγραφα των δεδομένων σου που το BeeBEEP φύλαξε αντί να τα διαγράψει. Διέγραψέ τα όταν δεν τα χρειάζεσαι πια.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="179"/>
-        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="180"/>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="199"/>
         <location filename="../src/qml/screens/SettingsDataScreen.qml" line="200"/>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="220"/>
         <source>Delete</source>
         <translation>Διαγραφή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="197"/>
+        <location filename="../src/qml/screens/SettingsDataScreen.qml" line="217"/>
         <source>Delete this data? It cannot be recovered.</source>
         <translation>Να διαγραφούν αυτά τα δεδομένα; Δεν μπορούν να ανακτηθούν.</translation>
     </message>
@@ -11199,127 +12005,127 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="94"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="207"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="221"/>
         <source>Open settings</source>
         <translation>Άνοιγμα ρυθμίσεων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="107"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="121"/>
         <source>When the window is closed</source>
-        <translation type="unfinished"></translation>
+        <translation>Όταν κλείνεις το παράθυρο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="108"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="122"/>
         <source>Minimize it</source>
-        <translation type="unfinished"></translation>
+        <translation>Ελαχιστοποίησέ το</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="109"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="123"/>
         <source>Quit BeeBEEP</source>
-        <translation type="unfinished"></translation>
+        <translation>Τερματισμός του BeeBEEP</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="110"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="124"/>
         <source>Hide it in the tray</source>
-        <translation type="unfinished"></translation>
+        <translation>Κρύψε το στην περιοχή ειδοποιήσεων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="119"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="133"/>
         <source>Keyboard shortcuts</source>
         <translation>Συντομεύσεις πληκτρολογίου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="121"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="135"/>
         <source>On</source>
         <translation>Ενεργές</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="123"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="137"/>
         <source>Off</source>
         <extracomment>The state of the keyboard shortcuts: the subject is plural.</extracomment>
         <translation>Ανενεργές</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="158"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="165"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="172"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="179"/>
         <source>Run in the background</source>
         <translation>Εκτέλεση στο παρασκήνιο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="160"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="174"/>
         <source>Get messages even with the screen locked and other apps open. BeeBEEP shows it in a notification, and uses a little more battery.</source>
         <translation>Λάβε μηνύματα ακόμα και με κλειδωμένη οθόνη και άλλες εφαρμογές ανοιχτές. Το BeeBEEP το δείχνει σε μια ειδοποίηση και καταναλώνει λίγη περισσότερη μπαταρία.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="161"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="175"/>
         <source>Turn it on to get messages even with the screen locked: otherwise the phone may pause BeeBEEP, and messages wait until you open it.</source>
         <translation>Ενεργοποίησέ το για να λαμβάνεις μηνύματα ακόμα και με κλειδωμένη οθόνη: αλλιώς το τηλέφωνο μπορεί να θέσει σε παύση το BeeBEEP και τα μηνύματα περιμένουν μέχρι να το ανοίξεις.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="182"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="196"/>
         <source>Battery use</source>
         <translation>Χρήση μπαταρίας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="185"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="199"/>
         <source>Restricted: messages wait until you open BeeBEEP. To get them with the screen locked, set its battery use to Unrestricted in Android&apos;s settings for BeeBEEP.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Περιορισμένη: τα μηνύματα περιμένουν μέχρι να ανοίξεις το BeeBEEP. Για να τα λαμβάνεις με κλειδωμένη οθόνη, όρισε τη χρήση μπαταρίας σε «Χωρίς περιορισμούς» στις ρυθμίσεις του Android για το BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="188"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="202"/>
         <source>Unrestricted: messages arrive even with the screen locked.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Χωρίς περιορισμούς: τα μηνύματα φτάνουν ακόμα και με κλειδωμένη οθόνη.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="191"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="205"/>
         <source>Optimized: while the phone sleeps, messages may arrive late. Allow gets them at once.</source>
         <extracomment>Names the button &apos;Allow&apos;: use exactly that button&apos;s translation. The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Βελτιστοποιημένη: όσο το τηλέφωνο είναι σε αδράνεια, τα μηνύματα μπορεί να φτάνουν με καθυστέρηση. Με το «Να επιτρέπεται» φτάνουν αμέσως.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="207"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="221"/>
         <source>Allow</source>
         <translation>Να επιτρέπεται</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="216"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="230"/>
         <source>Apps put to sleep</source>
         <translation>Εφαρμογές σε αδράνεια</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="217"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="231"/>
         <source>Some phones put apps to sleep when you do not open them for a few days. In your phone&apos;s battery settings, let BeeBEEP stay active.</source>
         <translation>Ορισμένα τηλέφωνα θέτουν σε αδράνεια τις εφαρμογές που δεν ανοίγεις για μερικές μέρες. Στις ρυθμίσεις μπαταρίας του τηλεφώνου σου, άφησε το BeeBEEP να παραμένει ενεργό.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="231"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="245"/>
         <source>Open app info</source>
         <translation>Άνοιγμα πληροφοριών εφαρμογής</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="241"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="255"/>
         <source>Good to know</source>
         <translation>Καλό να ξέρεις</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="247"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="261"/>
         <source>After a restart of the phone</source>
         <translation>Μετά από επανεκκίνηση του τηλεφώνου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="248"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="262"/>
         <source>BeeBEEP runs again once you open it.</source>
         <translation>Το BeeBEEP εκτελείται ξανά μόλις το ανοίξεις.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="255"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="269"/>
         <source>Closing BeeBEEP</source>
         <translation>Τερματισμός του BeeBEEP</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="257"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="271"/>
         <source>Swiping BeeBEEP away from the recent apps quits it, as Quit in its notification does.</source>
         <extracomment>Names the button &apos;Quit&apos;: use exactly that button&apos;s translation.</extracomment>
         <translation>Αν σύρεις το BeeBEEP έξω από τις πρόσφατες εφαρμογές, τερματίζεται, όπως με το «Τερματισμός» στην ειδοποίησή του.</translation>
@@ -11381,247 +12187,209 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>SettingsNetworkScreen</name>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="58"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="43"/>
         <source>Network</source>
         <translation>Δίκτυο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="84"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="49"/>
         <source>Custom (managed)</source>
         <extracomment>&apos;Managed&apos; means set by the administrator.</extracomment>
         <translation>Προσαρμοσμένη (διαχειριζόμενη)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="87"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="52"/>
         <source>Normal</source>
         <translation>Κανονική</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="88"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="53"/>
         <source>High</source>
         <translation>Υψηλή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="89"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="54"/>
         <source>Max</source>
         <translation>Μέγιστη</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="109"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="74"/>
         <source>%1 still reaches others from this computer, but they cannot start a contact with you, and someone blocked like you cannot be seen.</source>
         <extracomment>Settings &gt; Network&apos;s firewall card, while Windows Firewall blocks the program: why the list of users can still be full.</extracomment>
         <translation>Το %1 εξακολουθεί να φτάνει στους άλλους από αυτόν τον υπολογιστή, αλλά εκείνοι δεν μπορούν να ξεκινήσουν επαφή μαζί σου, και όποιος είναι αποκλεισμένος όπως εσύ δεν φαίνεται.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="118"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="83"/>
         <source>For everyone</source>
         <translation>Για όλους</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="119"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="84"/>
         <source>Only for my contacts</source>
         <translation>Μόνο για τις επαφές μου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="120"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="85"/>
         <source>Never</source>
         <translation>Ποτέ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="196"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="124"/>
         <source>Windows Firewall is blocking %1: other devices cannot connect to this computer</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Το Τείχος προστασίας των Windows αποκλείει το %1: οι άλλες συσκευές δεν μπορούν να συνδεθούν σε αυτόν τον υπολογιστή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="198"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="126"/>
         <source>Another security program may be keeping other devices from connecting to %1</source>
         <translation>Ένα άλλο πρόγραμμα ασφαλείας μπορεί να εμποδίζει τις άλλες συσκευές να συνδεθούν στο %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="200"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="128"/>
         <source>This computer&apos;s firewall is set by its administrator: other devices may not be able to connect to %1</source>
         <translation>Το τείχος προστασίας αυτού του υπολογιστή ορίζεται από τον διαχειριστή του: οι άλλες συσκευές μπορεί να μην μπορούν να συνδεθούν στο %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="210"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="138"/>
         <source>Windows&apos; rules say %1 is blocked, yet devices on this network connected to it: the warning is set aside.</source>
         <extracomment>Settings &gt; Network, when Windows&apos; rules say the program is blocked but devices on the network did connect to it. Windows is the operating system&apos;s name.</extracomment>
         <translation>Οι κανόνες των Windows λένε ότι το %1 είναι αποκλεισμένο, όμως συσκευές αυτού του δικτύου συνδέθηκαν σε αυτό: η προειδοποίηση παραμερίζεται.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="212"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="140"/>
         <source>A security program or a policy may keep devices out, yet devices on this network connected to %1: the warning is set aside.</source>
         <extracomment>Settings &gt; Network, when another security program or an administrator&apos;s policy may keep devices out, but devices on the network did connect.</extracomment>
         <translation>Ένα πρόγραμμα ασφαλείας ή μια πολιτική μπορεί να κρατά έξω τις συσκευές, όμως συσκευές αυτού του δικτύου συνδέθηκαν στο %1: η προειδοποίηση παραμερίζεται.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="221"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="149"/>
         <source>In Allowed apps, choose Change settings and allow %1. Windows asks for an administrator to change it.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Στις Επιτρεπόμενες εφαρμογές, επίλεξε Αλλαγή ρυθμίσεων και επίτρεψε το %1. Τα Windows ζητούν διαχειριστή για να γίνει η αλλαγή.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="224"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="152"/>
         <source>Allow %1 in that program.</source>
         <translation>Επίτρεψε το %1 σε αυτό το πρόγραμμα.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="227"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="155"/>
         <source>Ask whoever manages this computer.</source>
         <translation>Ρώτησε όποιον διαχειρίζεται αυτόν τον υπολογιστή.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="241"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="169"/>
         <source>Open Allowed apps</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Άνοιγμα Επιτρεπόμενων εφαρμογών</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="243"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="171"/>
         <source>Open Windows Security</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Άνοιγμα Ασφάλειας των Windows</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="260"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="188"/>
         <source>Show the firewall&apos;s warning on top</source>
         <translation>Εμφάνιση της προειδοποίησης του τείχους προστασίας στην κορυφή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="279"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="207"/>
         <source>Listening port</source>
         <translation>Θύρα ακρόασης</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="280"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="208"/>
         <source>not started yet</source>
         <translation>δεν έχει ξεκινήσει ακόμα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="288"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="216"/>
         <source>This device&apos;s addresses</source>
         <translation>Διευθύνσεις αυτής της συσκευής</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="289"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="217"/>
         <source>No reachable network address found yet.</source>
         <translation>Δεν βρέθηκε ακόμα προσβάσιμη διεύθυνση δικτύου.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="298"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="226"/>
         <source>Relay messages for others</source>
         <translation>Αναμετάδοση μηνυμάτων για άλλους</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="309"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="237"/>
         <source>Network effort</source>
         <translation>Προσπάθεια δικτύου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="321"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="328"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="249"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="256"/>
         <source>Talk to BeeBEEP 5.x users</source>
         <translation>Επικοινωνία με χρήστες του BeeBEEP 5.x</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="338"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="343"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="266"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="271"/>
         <source>Find other devices with Bonjour</source>
         <translation>Εύρεση άλλων συσκευών με Bonjour</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="412"/>
-        <source>A password shared by every BeeBEEP on this network. Leave off if this network has no such password.</source>
-        <translation>Ένας κωδικός που μοιράζονται όλα τα BeeBEEP σε αυτό το δίκτυο. Άφησέ το απενεργοποιημένο αν το δίκτυο δεν έχει τέτοιον κωδικό.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="455"/>
-        <source>BeeBEEP 5.x sends a hash of this password that can be attacked. To protect it fully, update every BeeBEEP 5.x on this network.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="506"/>
-        <source>Applying reconnects you to the network: the people you&apos;re currently talking to will briefly drop and reconnect.</source>
-        <translation>Η εφαρμογή επανασυνδέει το δίκτυο: τα άτομα με τα οποία μιλάς αυτή τη στιγμή θα αποσυνδεθούν στιγμιαία και θα συνδεθούν ξανά.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="324"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="252"/>
         <source>Some people on this network still use BeeBEEP 5.x, which is less secure. Update every BeeBEEP on this network as soon as you can.</source>
         <translation>Ορισμένα άτομα σε αυτό το δίκτυο χρησιμοποιούν ακόμα το BeeBEEP 5.x, που είναι λιγότερο ασφαλές. Ενημέρωσε όλα τα BeeBEEP αυτού του δικτύου όσο πιο σύντομα μπορείς.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="325"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="253"/>
         <source>Older BeeBEEP versions use weaker encryption. Changing this restarts the network.</source>
         <translation>Οι παλαιότερες εκδόσεις του BeeBEEP χρησιμοποιούν ασθενέστερη κρυπτογράφηση. Η αλλαγή επανεκκινεί το δίκτυο.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="340"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="268"/>
         <source>Also look for other devices through Bonjour (mDNS), for networks where the broadcast does not reach.</source>
         <extracomment>Technical wording: mDNS is the name of a protocol.</extracomment>
         <translation>Ψάξε για άλλες συσκευές και μέσω Bonjour (mDNS), για δίκτυα όπου δεν φτάνει η εκπομπή.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="358"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="367"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="286"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="297"/>
         <source>Bluetooth always on</source>
         <translation>Bluetooth πάντα ενεργό</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="360"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="288"/>
         <source>Experimental</source>
         <extracomment>Beside the &quot;Bluetooth always on&quot; option on a computer, where Bluetooth is off until turned on and not final yet.</extracomment>
         <translation>Πειραματικό</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="362"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="292"/>
         <source>While BeeBEEP is open, your contacts nearby see you and can write to you without Wi-Fi. Turn it off if Wi-Fi gets slow.</source>
         <translation>Όσο το BeeBEEP είναι ανοιχτό, οι επαφές σου που βρίσκονται κοντά σε βλέπουν και μπορούν να σου γράψουν χωρίς Wi-Fi. Απενεργοποίησέ το αν το Wi-Fi γίνεται αργό.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="364"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="294"/>
         <source>Starts once BeeBEEP may use Bluetooth.</source>
         <translation>Ξεκινά μόλις το BeeBEEP μπορεί να χρησιμοποιήσει το Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="387"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="317"/>
         <source>Allow Bluetooth</source>
         <translation>Να επιτρέπεται το Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="397"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="402"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="327"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="332"/>
         <source>Prefer IPv6 over IPv4</source>
         <translation>Προτίμηση IPv6 έναντι IPv4</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="399"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="329"/>
         <source>Applies to the next connection. The IPv6 announcement at startup follows only at the next start.</source>
         <extracomment>Technical wording: IPv6 is the name of a protocol.</extracomment>
         <translation>Ισχύει για την επόμενη σύνδεση. Η ανακοίνωση IPv6 κατά την εκκίνηση ακολουθεί μόνο στην επόμενη εκκίνηση.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="411"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="417"/>
-        <source>Use network password</source>
-        <translation>Χρήση κωδικού δικτύου</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="428"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="429"/>
-        <source>Network password</source>
-        <translation>Κωδικός δικτύου</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="483"/>
-        <source>Restore</source>
-        <extracomment>The button that restores the default value.</extracomment>
-        <translation>Επαναφορά</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="492"/>
-        <source>Apply</source>
-        <translation>Εφαρμογή</translation>
     </message>
 </context>
 <context>
@@ -11634,7 +12402,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="59"/>
         <source>macOS does not let BeeBEEP show notifications</source>
-        <translation type="unfinished"></translation>
+        <translation>Το macOS δεν επιτρέπει στο BeeBEEP να εμφανίζει ειδοποιήσεις</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="60"/>
@@ -11644,7 +12412,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="61"/>
         <source>New messages show only in the chat list, and the Dock shows no unread count.</source>
-        <translation type="unfinished"></translation>
+        <translation>Τα νέα μηνύματα εμφανίζονται μόνο στη λίστα συνομιλιών και το Dock δεν δείχνει αριθμό μη αναγνωσμένων.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="62"/>
@@ -11659,17 +12427,17 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="93"/>
         <source>Notifications and badges in macOS settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Ειδοποιήσεις και σήματα στις ρυθμίσεις του macOS</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="94"/>
         <source>Banners, sounds and the unread count on the Dock are chosen there.</source>
-        <translation type="unfinished"></translation>
+        <translation>Εκεί επιλέγονται τα banner, οι ήχοι και ο αριθμός μη αναγνωσμένων στο Dock.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="109"/>
         <source>Open macOS settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Άνοιγμα ρυθμίσεων macOS</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="122"/>
@@ -11698,32 +12466,32 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="143"/>
         <source>A sound with each notification, unless your system&apos;s do not disturb is on.</source>
         <extracomment>&apos;Do not disturb&apos; is the system&apos;s own mode (Android Do Not Disturb, iOS Focus): use the system&apos;s word.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Ήχος με κάθε ειδοποίηση, εκτός αν είναι ενεργή η λειτουργία «Μην ενοχλείτε» του συστήματός σου.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="160"/>
         <source>Sound of new messages</source>
-        <translation type="unfinished"></translation>
+        <translation>Ήχος νέων μηνυμάτων</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="161"/>
         <source>BeeBEEP 5.x</source>
-        <translation type="unfinished"></translation>
+        <translation>BeeBEEP 5.x</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="162"/>
         <source>Your own</source>
-        <translation type="unfinished"></translation>
+        <translation>Δικός σου ήχος</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="163"/>
         <source>The system&apos;s</source>
-        <translation type="unfinished"></translation>
+        <translation>Ήχος συστήματος</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="164"/>
         <source>BeeBEEP</source>
-        <translation type="unfinished"></translation>
+        <translation>BeeBEEP</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="175"/>
@@ -11736,6 +12504,167 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <source>With each notification, the taskbar button flashes while BeeBEEP is not in front, until you open it.</source>
         <translation>Με κάθε ειδοποίηση, το κουμπί της γραμμής εργασιών αναβοσβήνει όσο το BeeBEEP δεν είναι μπροστά, μέχρι να το ανοίξεις.</translation>
     </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="192"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="197"/>
+        <source>Bring BeeBEEP to the front</source>
+        <translation>Εμφάνιση του BeeBEEP σε πρώτο πλάνο</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="211"/>
+        <source>A small bar near the clock says how many new messages wait, over the other windows, until you read them. With &quot;Bring BeeBEEP to the front&quot; on, the window comes instead.</source>
+        <translation>Μια μικρή γραμμή κοντά στο ρολόι δείχνει πόσα νέα μηνύματα περιμένουν, πάνω από τα άλλα παράθυρα, μέχρι να τα διαβάσεις. Αν είναι ενεργή η επιλογή «Εμφάνιση του BeeBEEP σε πρώτο πλάνο», εμφανίζεται το παράθυρο αντί για αυτήν.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="193"/>
+        <source>A new message brings BeeBEEP in sight, over the other windows. You keep typing where you are.</source>
+        <translation>Ένα νέο μήνυμα φέρνει το BeeBEEP πάνω από τα άλλα παράθυρα. Συνεχίζεις να γράφεις εκεί που είσαι.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="210"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="215"/>
+        <source>Show a bar for new messages</source>
+        <extracomment>A switch: a small bar, always in sight by the taskbar&apos;s clock, that says how many new messages wait.</extracomment>
+        <translation>Εμφάνιση γραμμής για νέα μηνύματα</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsOfficeScreen</name>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="50"/>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="136"/>
+        <source>Office</source>
+        <translation>Γραφείο</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="137"/>
+        <source>The network password and your circles. Turned off, you meet everyone; each keeps its own setting for when you turn it on again.</source>
+        <translation>Ο κωδικός δικτύου και οι κύκλοι σου. Αν το απενεργοποιήσεις, συναντάς όλους· καθένα κρατά τη δική του ρύθμιση για όταν το ενεργοποιήσεις ξανά.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="154"/>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="179"/>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="180"/>
+        <source>Network password</source>
+        <translation>Κωδικός δικτύου</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="162"/>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="168"/>
+        <source>Use network password</source>
+        <translation>Χρήση κωδικού δικτύου</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="163"/>
+        <source>A password shared by every BeeBEEP on this network. Leave off if this network has no such password.</source>
+        <translation>Ένας κωδικός που μοιράζονται όλα τα BeeBEEP σε αυτό το δίκτυο. Άφησέ το απενεργοποιημένο αν το δίκτυο δεν έχει τέτοιον κωδικό.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="206"/>
+        <source>BeeBEEP 5.x sends a hash of this password that can be attacked. To protect it fully, update every BeeBEEP 5.x on this network.</source>
+        <translation>Το BeeBEEP 5.x στέλνει ένα hash αυτού του κωδικού που μπορεί να δεχθεί επίθεση. Για πλήρη προστασία, ενημέρωσε κάθε BeeBEEP 5.x σε αυτό το δίκτυο.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="234"/>
+        <source>Restore</source>
+        <extracomment>The button that restores the default value.</extracomment>
+        <translation>Επαναφορά</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="243"/>
+        <source>Apply</source>
+        <translation>Εφαρμογή</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="257"/>
+        <source>Applying reconnects you to the network: the people you&apos;re currently talking to will briefly drop and reconnect.</source>
+        <translation>Η εφαρμογή επανασυνδέει το δίκτυο: τα άτομα με τα οποία μιλάς αυτή τη στιγμή θα αποσυνδεθούν στιγμιαία και θα συνδεθούν ξανά.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="271"/>
+        <source>Add everyone connected as contacts</source>
+        <translation>Προσθήκη όλων των συνδεδεμένων στις επαφές</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="272"/>
+        <source>The people connected now with this network password. You see their names before they are added.</source>
+        <translation>Τα άτομα που είναι συνδεδεμένα τώρα με αυτόν τον κωδικό δικτύου. Βλέπεις τα ονόματά τους πριν προστεθούν.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="288"/>
+        <source>Circles</source>
+        <translation>Κύκλοι</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="298"/>
+        <source>Use circles</source>
+        <translation>Χρήση κύκλων</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="299"/>
+        <source>Turned off, you see the people who have no circles. Your circles stay here.</source>
+        <translation>Αν τους απενεργοποιήσεις, βλέπεις τα άτομα που δεν έχουν κύκλους. Οι κύκλοι σου μένουν εδώ.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="322"/>
+        <source>Not used: only your first ten circles count.</source>
+        <translation>Δεν χρησιμοποιείται: μετρούν μόνο οι πρώτοι δέκα κύκλοι σου.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="340"/>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="396"/>
+        <source>Remove %1</source>
+        <translation>Αφαίρεση του %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="353"/>
+        <source>You are not in any circle</source>
+        <translation>Δεν είσαι σε κανέναν κύκλο</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="361"/>
+        <source>Add a circle</source>
+        <translation>Προσθήκη κύκλου</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="377"/>
+        <source>You see only the people who share a circle with you. With no circles you see those who have none.</source>
+        <translation>Βλέπεις μόνο τα άτομα που μοιράζονται έναν κύκλο μαζί σου. Χωρίς κύκλους βλέπεις όσους δεν έχουν κανέναν.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="399"/>
+        <source>Remove</source>
+        <translation>Αφαίρεση</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="400"/>
+        <source>Remove the circle %1</source>
+        <translation>Αφαίρεση του κύκλου %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="411"/>
+        <source>You will no longer see the people who share only this circle with you.</source>
+        <translation>Δεν θα βλέπεις πια τα άτομα που μοιράζονται μαζί σου μόνο αυτόν τον κύκλο.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="412"/>
+        <source>It is your last circle: you will see only the people who have none.</source>
+        <translation>Είναι ο τελευταίος σου κύκλος: θα βλέπεις μόνο τα άτομα που δεν έχουν κανέναν.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="436"/>
+        <source>Add %n person(s) to your contacts?</source>
+        <translation>
+            <numerusform>Να προστεθεί %n άτομο στις επαφές σου;</numerusform>
+            <numerusform>Να προστεθούν %n άτομα στις επαφές σου;</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsOfficeScreen.qml" line="439"/>
+        <source>Add</source>
+        <extracomment>A button: the verb.</extracomment>
+        <translation>Προσθήκη</translation>
+    </message>
 </context>
 <context>
     <name>SettingsPreferencesScreen</name>
@@ -11745,90 +12674,96 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Προτιμήσεις</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="51"/>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="55"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="52"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="58"/>
         <source>Join &quot;%1&quot;</source>
-        <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
+        <extracomment>%1 is the room&apos;s name as the Chats list shows it, &quot;BEEP (Everyone)&quot;.</extracomment>
         <translation>Συμμετοχή στο «%1»</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="64"/>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="68"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="54"/>
+        <source>The chat with everyone online. Turn it off and it disappears from your chats.</source>
+        <extracomment>Under the option &apos;Join &quot;BEEP (Everyone)&quot;&apos;: what that chat is, and what turning the option off does.</extracomment>
+        <translation>Η συνομιλία με όλους όσοι είναι σε σύνδεση. Αν την απενεργοποιήσεις, εξαφανίζεται από τις συνομιλίες σου.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="67"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="71"/>
         <source>Accept file transfers</source>
         <translation>Αποδοχή μεταφορών αρχείων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="80"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="83"/>
         <source>Allowed file types</source>
         <translation>Επιτρεπόμενοι τύποι αρχείων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="83"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="86"/>
         <source>All</source>
         <extracomment>Settings &gt; Preferences, &quot;Allowed file types&quot;: every file type is allowed.</extracomment>
         <translation>Όλοι</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="94"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="97"/>
         <source>Download automatically</source>
         <translation>Αυτόματη λήψη</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="96"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="99"/>
         <source>From your contacts, any size</source>
         <translation>Από τις επαφές σου, οποιοδήποτε μέγεθος</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="97"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="100"/>
         <source>From your contacts, up to %1 MB</source>
         <translation>Από τις επαφές σου, έως %1 MB</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="110"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="113"/>
         <source>Download folder</source>
         <translation>Φάκελος λήψεων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="119"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="122"/>
         <source>Use the system Downloads folder</source>
         <translation>Χρήση του φακέλου Λήψεις του συστήματος</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="131"/>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="138"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="134"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="141"/>
         <source>Convert pictures others cannot open</source>
         <translation>Μετατροπή εικόνων που οι άλλοι δεν μπορούν να ανοίξουν</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="132"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="135"/>
         <source>Sent as WebP to a device that cannot show them, such as an iPhone photo to Android</source>
         <translation>Στέλνονται ως WebP σε συσκευή που δεν μπορεί να τις εμφανίσει, όπως μια φωτογραφία iPhone σε Android</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="150"/>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="160"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="153"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="163"/>
         <source>Keep my screenshots</source>
         <translation>Διατήρηση των στιγμιότυπων οθόνης μου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="153"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="156"/>
         <source>In %1</source>
         <extracomment>%1 the folder, Pictures/BeeBEEP in the system&apos;s own words.</extracomment>
         <translation>Στο %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="154"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="157"/>
         <source>Deleted the day after they are taken</source>
         <translation>Διαγράφονται την επόμενη ημέρα από τη λήψη τους</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="167"/>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="171"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="173"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="178"/>
         <source>Accept voice messages</source>
         <translation>Αποδοχή φωνητικών μηνυμάτων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="181"/>
+        <location filename="../src/qml/screens/SettingsPreferencesScreen.qml" line="188"/>
         <source>Choose where received files go</source>
         <translation>Επίλεξε πού πηγαίνουν τα ληφθέντα αρχεία</translation>
     </message>
@@ -11836,87 +12771,83 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>SettingsPrivacyScreen</name>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="39"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="38"/>
         <source>Privacy</source>
         <translation>Απόρρητο</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="62"/>
-        <source>%1 · %2</source>
-        <translation>%1 · %2</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="77"/>
         <source>Profile details</source>
         <translation>Στοιχεία προφίλ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="72"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="78"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="114"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="57"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="63"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="102"/>
         <source>Contacts</source>
         <translation>Επαφές</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="78"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="63"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="101"/>
         <source>Everyone</source>
         <translation>Όλοι</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="111"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="96"/>
         <source>Who can recognize me over Bluetooth</source>
         <translation>Ποιος μπορεί να με αναγνωρίσει μέσω Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="89"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="112"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="74"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="99"/>
         <source>Nobody</source>
         <translation>Κανένας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="88"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="73"/>
         <source>Who sees my status</source>
-        <translation type="unfinished"></translation>
+        <translation>Ποιος βλέπει την κατάστασή μου</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="89"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="74"/>
         <source>My contacts</source>
-        <translation type="unfinished"></translation>
+        <translation>Οι επαφές μου</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="85"/>
+        <source>Away when not in use</source>
+        <translation>Εκτός λόγω αδράνειας</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="100"/>
-        <source>Away when not in use</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="113"/>
         <source>Contacts and group members</source>
         <translation>Επαφές και μέλη ομάδων</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="124"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="128"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="112"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="116"/>
         <source>Group invitations only from contacts</source>
         <translation>Προσκλήσεις σε ομάδες μόνο από επαφές</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="125"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="113"/>
         <source>Invitations from people who are not your contacts are discarded without being shown.</source>
         <translation>Οι προσκλήσεις από άτομα που δεν είναι επαφές σου απορρίπτονται χωρίς να εμφανιστούν.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="139"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="143"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="127"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="131"/>
         <source>Accept group invitations from contacts</source>
         <translation>Αποδοχή προσκλήσεων σε ομάδες από επαφές</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="140"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="128"/>
         <source>You join without being asked; you can leave any group at any time.</source>
         <translation>Μπαίνεις χωρίς να σε ρωτήσουν· μπορείς να φύγεις από οποιαδήποτε ομάδα οποιαδήποτε στιγμή.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="158"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="146"/>
         <source>Remove contacts not seen for %n day(s)</source>
         <translation>
             <numerusform>Αφαίρεση επαφών που δεν εμφανίστηκαν για %n ημέρα</numerusform>
@@ -11924,23 +12855,23 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="159"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="147"/>
         <source>Counted in the days BeeBEEP was used on this device. Their messages stay.</source>
         <translation>Μετράνε οι ημέρες που χρησιμοποιήθηκε το BeeBEEP σε αυτή τη συσκευή. Τα μηνύματά τους μένουν.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="200"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="285"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="188"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="273"/>
         <source>Days of use:</source>
         <translation>Ημέρες χρήσης:</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="214"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="202"/>
         <source>Days of use before removal</source>
         <translation>Ημέρες χρήσης πριν την αφαίρεση</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="248"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="236"/>
         <source>Remove members of new groups not seen for %n day(s)</source>
         <translation>
             <numerusform>Αφαίρεση μελών νέων ομάδων που δεν εμφανίστηκαν για %n ημέρα</numerusform>
@@ -11948,158 +12879,92 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="249"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="237"/>
         <source>Each group keeps its own number; its admins change it in the group&apos;s details.</source>
         <translation>Κάθε ομάδα κρατά τον δικό της αριθμό· οι διαχειριστές της τον αλλάζουν στις λεπτομέρειες της ομάδας.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="299"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="287"/>
         <source>Days of use before a member of a new group is removed</source>
         <translation>Ημέρες χρήσης πριν αφαιρεθεί ένα μέλος νέας ομάδας</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="329"/>
-        <source>Networks</source>
-        <translation>Δίκτυα</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="348"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="327"/>
         <source>Nearby over Bluetooth</source>
         <extracomment>A Privacy card: BEEP over Bluetooth from people and businesses that are not contacts.</extracomment>
         <translation>Κοντά μέσω Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="356"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="343"/>
         <source>Hear people nearby over Bluetooth</source>
         <translation>Ακρόαση ατόμων κοντά σου μέσω Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="357"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="345"/>
         <source>BEEPs from people who are not your contacts. Your device passes them on too. A contact&apos;s BEEP and a call for help always reach you.</source>
         <translation>BEEP από άτομα που δεν είναι επαφές σου. Η συσκευή σου τα αναμεταδίδει κι αυτή. Το BEEP μιας επαφής και ένα αίτημα βοήθειας σου φτάνουν πάντα.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="373"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="361"/>
         <source>Show announcements from businesses</source>
         <translation>Εμφάνιση ανακοινώσεων από επιχειρήσεις</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="374"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="363"/>
         <source>Offers and news from businesses nearby, shown in BEEP. Your device passes them on too.</source>
         <translation>Προσφορές και νέα από κοντινές επιχειρήσεις, που εμφανίζονται στο BEEP. Η συσκευή σου τα αναμεταδίδει κι αυτή.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="390"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="379"/>
         <source>How far your BEEPs travel over Bluetooth</source>
         <translation>Πόσο μακριά φτάνουν τα BEEP σου μέσω Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="391"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="381"/>
         <source>A call for help always travels as far as it can.</source>
         <translation>Ένα αίτημα βοήθειας ταξιδεύει πάντα όσο πιο μακριά γίνεται.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="392"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="382"/>
         <source>Near</source>
         <translation>Κοντινή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="393"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="383"/>
         <source>Far</source>
         <translation>Μακρινή</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="394"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="384"/>
         <source>Normal</source>
         <translation>Κανονική</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="395"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="410"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="385"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="401"/>
         <source>Custom</source>
         <translation>Προσαρμοσμένη</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="406"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="396"/>
         <source>Earlier BEEPs over Bluetooth</source>
         <translation>Προηγούμενα BEEP μέσω Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="407"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="398"/>
         <source>BEEPs you missed in the last quarter of an hour, handed over when you meet someone.</source>
         <translation>BEEP του τελευταίου τέταρτου της ώρας που έχασες, τα οποία παραδίδονται όταν συναντάς κάποιον.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="408"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="420"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="399"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="412"/>
         <source>None</source>
         <translation>Κανένα</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="419"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="410"/>
         <source>Blocked businesses</source>
         <translation>Αποκλεισμένες επιχειρήσεις</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="435"/>
-        <source>Circles</source>
-        <translation>Κύκλοι</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="450"/>
-        <source>Not used: only your first ten circles count.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="468"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="530"/>
-        <source>Remove %1</source>
-        <translation>Αφαίρεση του %1</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="481"/>
-        <source>You are not in any circle</source>
-        <translation>Δεν είσαι σε κανέναν κύκλο</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="489"/>
-        <source>Add a circle</source>
-        <translation>Προσθήκη κύκλου</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="502"/>
-        <source>Use circles on public networks too</source>
-        <translation>Χρήση κύκλων και σε δημόσια δίκτυα</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="503"/>
-        <source>Anyone on those networks who knows a circle&apos;s name can tell whether you are in it.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="533"/>
-        <source>Remove</source>
-        <translation>Αφαίρεση</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="534"/>
-        <source>Remove the circle %1</source>
-        <translation>Αφαίρεση του κύκλου %1</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="545"/>
-        <source>You will no longer see the people who share only this circle with you.</source>
-        <translation>Δεν θα βλέπεις πια τα άτομα που μοιράζονται μαζί σου μόνο αυτόν τον κύκλο.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="546"/>
-        <source>It is your last circle: you will see only the people who have none.</source>
-        <translation>Είναι ο τελευταίος σου κύκλος: θα βλέπεις μόνο τα άτομα που δεν έχουν κανέναν.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="562"/>
-        <source>You see only the people who share a circle with you. With no circles you see those who have none.</source>
-        <translation>Βλέπεις μόνο τα άτομα που μοιράζονται έναν κύκλο μαζί σου. Χωρίς κύκλους βλέπεις όσους δεν έχουν κανέναν.</translation>
     </message>
 </context>
 <context>
@@ -12113,27 +12978,27 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>SettingsSectionList</name>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="64"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="62"/>
         <source>Preferences</source>
         <translation>Προτιμήσεις</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="65"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="63"/>
         <source>Privacy</source>
         <translation>Απόρρητο</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="66"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="64"/>
         <source>Notifications</source>
         <translation>Ειδοποιήσεις</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="68"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="66"/>
         <source>Appearance</source>
         <translation>Εμφάνιση</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="69"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="67"/>
         <source>Emoji and stickers</source>
         <translation>Emoji και αυτοκόλλητα</translation>
     </message>
@@ -12143,42 +13008,52 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Μεγάλα emoji, animation και πακέτα αυτοκόλλητων</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="62"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="60"/>
         <source>General</source>
         <translation>Γενικά</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="67"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="65"/>
         <source>Audio</source>
         <translation>Ήχος</translation>
     </message>
     <message>
         <location filename="../src/qml/components/SettingsSectionList.qml" line="71"/>
+        <source>Office</source>
+        <translation>Γραφείο</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="71"/>
+        <source>Network password and circles</source>
+        <translation>Κωδικός δικτύου και κύκλοι</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="72"/>
         <source>Network</source>
         <translation>Δίκτυο</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="72"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="73"/>
         <source>Security</source>
         <translation>Ασφάλεια</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="73"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="74"/>
         <source>Data</source>
         <translation>Δεδομένα</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="74"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="75"/>
         <source>Automation</source>
         <translation>Αυτοματισμός</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="75"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="76"/>
         <source>Help</source>
         <translation>Βοήθεια</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="76"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="77"/>
         <source>About %1</source>
         <translation>Σχετικά με το %1</translation>
     </message>
@@ -12237,7 +13112,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     <message>
         <location filename="../src/qml/screens/ShareModeScreen.qml" line="87"/>
         <source>People who count as your contacts where you meet them.</source>
-        <translation>Άτομα που θεωρούνται επαφές σου εκεί όπου συναντιέστε.</translation>
+        <translation>Άτομα που θεωρούνται επαφές σου εκεί όπου τα συναντάς.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ShareModeScreen.qml" line="95"/>
@@ -12295,20 +13170,20 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>Shell</name>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1059"/>
+        <location filename="../src/qml/Shell.qml" line="1102"/>
         <source>Chats</source>
         <extracomment>A title or section name: the noun.</extracomment>
         <translation>Συνομιλίες</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1061"/>
+        <location filename="../src/qml/Shell.qml" line="1104"/>
         <source>Users</source>
         <translation>Χρήστες</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1051"/>
-        <location filename="../src/qml/Shell.qml" line="1704"/>
-        <location filename="../src/qml/Shell.qml" line="1821"/>
+        <location filename="../src/qml/Shell.qml" line="1094"/>
+        <location filename="../src/qml/Shell.qml" line="1747"/>
+        <location filename="../src/qml/Shell.qml" line="1864"/>
         <source>Settings</source>
         <translation>Ρυθμίσεις</translation>
     </message>
@@ -12331,7 +13206,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Επίλεξε άλλο στυλ</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="132"/>
+        <location filename="../src/qml/Shell.qml" line="136"/>
         <source>%n unread</source>
         <extracomment>The Chats tab&apos;s badge, for a screen reader: how many messages wait unread.</extracomment>
         <translation>
@@ -12340,7 +13215,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="135"/>
+        <location filename="../src/qml/Shell.qml" line="139"/>
         <source>%n online</source>
         <extracomment>The Users tab&apos;s badge, for a screen reader: how many people are online now.</extracomment>
         <translation>
@@ -12349,16 +13224,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="863"/>
-        <source>%n network(s) set. Change them in Settings &gt; Networks.</source>
-        <extracomment>Names the setting &apos;Networks&apos; in Settings: use exactly that setting&apos;s translation.</extracomment>
-        <translation>
-            <numerusform>Έχει οριστεί %n δίκτυο. Άλλαξέ το στις Ρυθμίσεις &gt; Δίκτυα.</numerusform>
-            <numerusform>Έχουν οριστεί %n δίκτυα. Άλλαξέ τα στις Ρυθμίσεις &gt; Δίκτυα.</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="943"/>
+        <location filename="../src/qml/Shell.qml" line="945"/>
         <source>%n plugin(s) could not be loaded</source>
         <translation>
             <numerusform>Δεν ήταν δυνατή η φόρτωση %n πρόσθετου</numerusform>
@@ -12366,146 +13232,146 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1879"/>
+        <location filename="../src/qml/Shell.qml" line="1950"/>
         <source>%1 moved to the new BeeBEEP: confirm it is really %1</source>
         <extracomment>%1 is a colleague&apos;s name: they moved from BeeBEEP 5.x to the new BeeBEEP.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%1: χρησιμοποιεί πλέον το νέο BeeBEEP· επιβεβαίωσε ότι πρόκειται πράγματι για %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="1881"/>
+        <location filename="../src/qml/Shell.qml" line="1952"/>
         <source>%n colleague(s) moved to the new BeeBEEP: confirm each one</source>
         <extracomment>%n is how many colleagues moved from BeeBEEP 5.x to the new BeeBEEP.</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n συνάδελφος χρησιμοποιεί πλέον το νέο BeeBEEP: επιβεβαίωσε ποιος είναι</numerusform>
+            <numerusform>%n συνάδελφοι χρησιμοποιούν πλέον το νέο BeeBEEP: επιβεβαίωσε ποιος είναι ο καθένας</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2475"/>
+        <location filename="../src/qml/Shell.qml" line="2520"/>
         <source>%1 - File already sent</source>
         <extracomment>The question&apos;s title: %1 the person or the group, the name first.</extracomment>
         <translation>%1 - Το αρχείο έχει ήδη σταλεί</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2493"/>
+        <location filename="../src/qml/Shell.qml" line="2538"/>
         <source>You have already sent &quot;%2&quot; to %1 and it has not arrived yet. Send it again?</source>
         <extracomment>%1 the person or the group, %2 the file&apos;s name (several, separated by commas, when the same action holds several).</extracomment>
         <translation>Έχεις ήδη στείλει το «%2» στον/στην %1 και δεν έχει φτάσει ακόμα. Να σταλεί ξανά;</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2481"/>
+        <location filename="../src/qml/Shell.qml" line="2526"/>
         <source>Yes, cancel the previous one</source>
         <extracomment>Sends this one and cancels the earlier send.</extracomment>
         <translation>Ναι, ακύρωση του προηγούμενου</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2476"/>
+        <location filename="../src/qml/Shell.qml" line="2521"/>
         <source>No, cancel this one</source>
         <translation>Όχι, ακύρωση αυτού</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1049"/>
-        <location filename="../src/qml/Shell.qml" line="1053"/>
+        <location filename="../src/qml/Shell.qml" line="1092"/>
+        <location filename="../src/qml/Shell.qml" line="1096"/>
         <source>You</source>
         <translation>Εγώ</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1063"/>
+        <location filename="../src/qml/Shell.qml" line="1106"/>
         <source>Apps</source>
         <translation>Εφαρμογές</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1064"/>
+        <location filename="../src/qml/Shell.qml" line="1107"/>
         <source>Choose a tool or a Mini App</source>
         <translation>Επίλεξε ένα εργαλείο ή μια Mini App</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1514"/>
+        <location filename="../src/qml/Shell.qml" line="1557"/>
         <source>Offline: no usable network connection</source>
         <translation>Εκτός σύνδεσης: δεν υπάρχει χρησιμοποιήσιμη σύνδεση δικτύου</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1484"/>
+        <location filename="../src/qml/Shell.qml" line="1527"/>
         <source>Not connected: %1 could not read the network password from the keyring. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <translation>Δεν υπάρχει σύνδεση: το %1 δεν μπόρεσε να διαβάσει τον κωδικό δικτύου από την κλειδοθήκη. Ξεκλείδωσε την κλειδοθήκη (ή επίτρεψε στο %1 να τη χρησιμοποιεί) και επανεκκίνησε το %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1487"/>
+        <location filename="../src/qml/Shell.qml" line="1530"/>
         <source>Not connected: BeeBEEP could not open a network port, so nobody can find you. Restart BeeBEEP.</source>
         <translation>Δεν υπάρχει σύνδεση: το BeeBEEP δεν μπόρεσε να ανοίξει θύρα δικτύου, οπότε κανείς δεν μπορεί να σε βρει. Επανεκκίνησε το BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1537"/>
+        <location filename="../src/qml/Shell.qml" line="1580"/>
         <source>Cannot write to the data folder: your data may not be saved</source>
         <translation>Δεν είναι δυνατή η εγγραφή στον φάκελο δεδομένων: τα δεδομένα σου μπορεί να μην αποθηκευτούν</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1586"/>
+        <location filename="../src/qml/Shell.qml" line="1629"/>
         <source>%1 could not save the database password in the keyring and does not open your data. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <extracomment>The &apos;database password&apos; is the key BeeBEEP keeps in the keyring, not a password the person typed.</extracomment>
         <translation>Το %1 δεν μπόρεσε να αποθηκεύσει τον κωδικό της βάσης δεδομένων στην κλειδοθήκη και δεν ανοίγει τα δεδομένα σου. Ξεκλείδωσε την κλειδοθήκη (ή επίτρεψε στο %1 να τη χρησιμοποιεί) και επανεκκίνησε το %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1611"/>
+        <location filename="../src/qml/Shell.qml" line="1654"/>
         <source>%1 could not read the database password from the keyring and does not open your data. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <extracomment>The &apos;database password&apos; is the key BeeBEEP keeps in the keyring, not a password the person typed.</extracomment>
         <translation>Το %1 δεν μπόρεσε να διαβάσει τον κωδικό της βάσης δεδομένων από την κλειδοθήκη και δεν ανοίγει τα δεδομένα σου. Ξεκλείδωσε την κλειδοθήκη (ή επίτρεψε στο %1 να τη χρησιμοποιεί) και επανεκκίνησε το %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1635"/>
+        <location filename="../src/qml/Shell.qml" line="1678"/>
         <source>Low disk space: new messages are kept in memory until space is freed</source>
         <translation>Χαμηλός χώρος στον δίσκο: τα νέα μηνύματα κρατιούνται στη μνήμη μέχρι να ελευθερωθεί χώρος</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1908"/>
+        <location filename="../src/qml/Shell.qml" line="1979"/>
         <source>It says %1</source>
         <translation>Δείχνει %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1831"/>
+        <location filename="../src/qml/Shell.qml" line="1874"/>
         <source>Turn on</source>
         <translation>Ενεργοποίηση</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1832"/>
+        <location filename="../src/qml/Shell.qml" line="1875"/>
         <source>Turn on Bluetooth</source>
         <translation>Ενεργοποίηση Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1841"/>
+        <location filename="../src/qml/Shell.qml" line="1884"/>
         <source>Try again</source>
         <translation>Δοκίμασε ξανά</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1848"/>
+        <location filename="../src/qml/Shell.qml" line="1891"/>
         <source>Don&apos;t use Bluetooth</source>
         <translation>Να μη χρησιμοποιηθεί το Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1423"/>
+        <location filename="../src/qml/Shell.qml" line="1466"/>
         <source>Your profile is open on another device</source>
         <extracomment>Here the profile is the same thing as the identity.</extracomment>
         <translation>Το προφίλ σου είναι ανοιχτό σε άλλη συσκευή</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1428"/>
+        <location filename="../src/qml/Shell.qml" line="1471"/>
         <source>BeeBEEP on another device (%1) is using your profile with a different security key. If it is you, keep BeeBEEP open on one device at a time; if it is not, tell whoever manages your network.</source>
         <translation>Το BeeBEEP σε άλλη συσκευή (%1) χρησιμοποιεί το προφίλ σου με διαφορετικό κλειδί ασφαλείας. Αν είσαι εσύ, κράτα το BeeBEEP ανοιχτό σε μία συσκευή τη φορά· αν δεν είσαι εσύ, ενημέρωσε όποιον διαχειρίζεται το δίκτυό σου.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1445"/>
+        <location filename="../src/qml/Shell.qml" line="1488"/>
         <source>Use a separate identity on this device</source>
         <extracomment>Here the identity is the same thing as the profile.</extracomment>
         <translation>Χρήση ξεχωριστής ταυτότητας σε αυτή τη συσκευή</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1445"/>
+        <location filename="../src/qml/Shell.qml" line="1488"/>
         <source>Use a separate identity on this computer</source>
         <translation>Χρήση ξεχωριστής ταυτότητας σε αυτόν τον υπολογιστή</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NoticeBar.qml" line="173"/>
-        <location filename="../src/qml/components/TopBanner.qml" line="205"/>
+        <location filename="../src/qml/components/NoticeBar.qml" line="256"/>
+        <location filename="../src/qml/components/TopBanner.qml" line="208"/>
         <location filename="../src/qml/Shell.qml" line="114"/>
         <source>Close</source>
         <extracomment>The cross on a bar on top of the window: hides it until it comes again or the next start. One string for every bar&apos;s cross.
@@ -12514,267 +13380,268 @@ The notice&apos;s other button.</extracomment>
         <translation>Κλείσιμο</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2167"/>
+        <location filename="../src/qml/Shell.qml" line="2204"/>
         <source>BeeBEEP 5.x - Users on this network</source>
         <translation>BeeBEEP 5.x - Χρήστες σε αυτό το δίκτυο</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2049"/>
-        <location filename="../src/qml/Shell.qml" line="2175"/>
+        <location filename="../src/qml/Shell.qml" line="2076"/>
+        <location filename="../src/qml/Shell.qml" line="2212"/>
+        <location filename="../src/qml/Shell.qml" line="2328"/>
         <source>Don&apos;t show this again</source>
         <translation>Να μην εμφανιστεί ξανά</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1729"/>
+        <location filename="../src/qml/Shell.qml" line="1772"/>
         <source>Connection problems: nobody on this network is answering; messages wait to be sent</source>
         <translation>Προβλήματα σύνδεσης: κανείς σε αυτό το δίκτυο δεν απαντά· τα μηνύματα περιμένουν να σταλούν</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2083"/>
+        <location filename="../src/qml/Shell.qml" line="2110"/>
         <source>%1 closed unexpectedly last time. Do you want to tell us what happened?</source>
         <extracomment>The bar on top after a run that did not end; %1 is the application&apos;s name.</extracomment>
         <translation>Την προηγούμενη φορά το %1 έκλεισε απροσδόκητα. Θέλεις να μας πεις τι συνέβη;</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2090"/>
+        <location filename="../src/qml/Shell.qml" line="2117"/>
         <source>Send</source>
         <translation>Αποστολή</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2240"/>
+        <location filename="../src/qml/Shell.qml" line="2277"/>
         <source>BeeBEEP %1 is available</source>
         <extracomment>The bar on top when a newer version is out; %1 is the version, e.g. &quot;6.0.1&quot;.</extracomment>
         <translation>Είναι διαθέσιμο το BeeBEEP %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2247"/>
+        <location filename="../src/qml/Shell.qml" line="2284"/>
         <source>Download</source>
         <extracomment>Opens the download page of the newer version in the browser.</extracomment>
         <translation>Λήψη</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2104"/>
-        <location filename="../src/qml/Shell.qml" line="2255"/>
+        <location filename="../src/qml/Shell.qml" line="2131"/>
+        <location filename="../src/qml/Shell.qml" line="2292"/>
         <source>Not now</source>
         <extracomment>Hides the bar of a newer version until a later one is out.</extracomment>
         <translation>Όχι τώρα</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1478"/>
-        <source>Another program is using UDP port %1, so %2 cannot find people on this network by itself, nor be found. Add them with &quot;Add a user by address&quot;.</source>
-        <translation>Ένα άλλο πρόγραμμα χρησιμοποιεί τη θύρα UDP %1, οπότε το %2 δεν μπορεί να βρει μόνο του άτομα σε αυτό το δίκτυο, ούτε να βρεθεί. Πρόσθεσέ τα με την «Προσθήκη χρήστη με διεύθυνση».</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1486"/>
-        <source>Not connected: the network password is not stored on this device. Type it again in Settings &gt; Network.</source>
-        <translation>Δεν υπάρχει σύνδεση: ο κωδικός δικτύου δεν είναι αποθηκευμένος σε αυτή τη συσκευή. Πληκτρολόγησέ τον ξανά στις Ρυθμίσεις &gt; Δίκτυο.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1562"/>
+        <location filename="../src/qml/Shell.qml" line="1605"/>
         <source>Your settings cannot be saved: %1 is read-only.</source>
         <extracomment>A banner on top: the settings file (%1, as the system writes it) cannot be written, so changed settings are lost at the next start.</extracomment>
         <translation>Οι ρυθμίσεις σου δεν μπορούν να αποθηκευτούν: το %1 είναι μόνο για ανάγνωση.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1665"/>
+        <location filename="../src/qml/Shell.qml" line="1708"/>
         <source>Voice messages and picture previews cannot be saved right now. Messages still work. Check the free space and the data folder, then restart %1.</source>
         <translation>Τα φωνητικά μηνύματα και οι προεπισκοπήσεις εικόνων δεν μπορούν να αποθηκευτούν αυτή τη στιγμή. Τα μηνύματα εξακολουθούν να λειτουργούν. Έλεγξε τον ελεύθερο χώρο και τον φάκελο δεδομένων και μετά επανεκκίνησε το %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1697"/>
+        <location filename="../src/qml/Shell.qml" line="1740"/>
         <source>%1 cannot reach this network. If macOS asked and was refused, allow %1 in System Settings &gt; Privacy &amp; Security &gt; Local Network.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Το %1 δεν μπορεί να φτάσει σε αυτό το δίκτυο. Αν το macOS ρώτησε και απορρίφθηκε, επίτρεψε το %1 στις Ρυθμίσεις συστήματος &gt; Απόρρητο και ασφάλεια &gt; Τοπικό δίκτυο.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1427"/>
+        <location filename="../src/qml/Shell.qml" line="1470"/>
         <source>BeeBEEP is open with your profile on another device too. Quit BeeBEEP on the one you no longer use.</source>
         <extracomment>A copy of this installation, with the same profile and key, is running on another device at the same time.</extracomment>
         <translation>Το BeeBEEP είναι ανοιχτό με το προφίλ σου και σε άλλη συσκευή. Τερμάτισε το BeeBEEP σε αυτήν που δεν χρησιμοποιείς πια.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1480"/>
+        <location filename="../src/qml/Shell.qml" line="1523"/>
         <source>Not connected: the encryption library failed while applying the network password. Restart BeeBEEP; if it happens again, report the problem.</source>
         <translation>Δεν υπάρχει σύνδεση: η βιβλιοθήκη κρυπτογράφησης απέτυχε κατά την εφαρμογή του κωδικού δικτύου. Επανεκκίνησε το BeeBEEP. Αν συμβεί ξανά, ανάφερε το πρόβλημα.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1482"/>
+        <location filename="../src/qml/Shell.qml" line="1525"/>
         <source>Not connected yet: there is not enough free memory to apply the network password. BeeBEEP tries again by itself.</source>
         <translation>Δεν υπάρχει ακόμα σύνδεση: δεν υπάρχει αρκετή ελεύθερη μνήμη για την εφαρμογή του κωδικού δικτύου. Το BeeBEEP θα προσπαθήσει ξανά από μόνο του.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1634"/>
-        <source>Low disk space: some of your messages could not be kept. Free some space now.</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/qml/Shell.qml" line="1529"/>
+        <source>Not connected: the network password is not stored on this device. Type it again in Settings &gt; Office.</source>
+        <translation>Δεν υπάρχει σύνδεση: ο κωδικός δικτύου δεν είναι αποθηκευμένος σε αυτή τη συσκευή. Πληκτρολόγησέ τον ξανά στις Ρυθμίσεις &gt; Γραφείο.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1770"/>
+        <location filename="../src/qml/Shell.qml" line="1677"/>
+        <source>Low disk space: some of your messages could not be kept. Free some space now.</source>
+        <translation>Χαμηλός χώρος στον δίσκο: ορισμένα μηνύματά σου δεν μπόρεσαν να διατηρηθούν. Ελευθέρωσε χώρο τώρα.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1813"/>
         <source>Windows Firewall blocks incoming connections</source>
         <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains. Windows Firewall is the operating system&apos;s own name: use what that system shows in this language.</extracomment>
         <translation>Το Τείχος προστασίας των Windows αποκλείει τις εισερχόμενες συνδέσεις</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1773"/>
+        <location filename="../src/qml/Shell.qml" line="1816"/>
         <source>Another security program may be keeping other devices from connecting</source>
         <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains.</extracomment>
         <translation>Ένα άλλο πρόγραμμα ασφαλείας ίσως εμποδίζει τις άλλες συσκευές να συνδεθούν</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1776"/>
+        <location filename="../src/qml/Shell.qml" line="1819"/>
         <source>The administrator&apos;s firewall may be keeping other devices from connecting</source>
         <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains.</extracomment>
         <translation>Το τείχος προστασίας του διαχειριστή ίσως εμποδίζει τις άλλες συσκευές να συνδεθούν</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1853"/>
-        <source>Bluetooth is off for BeeBEEP. Turn it on in Find or add users and Settings &gt; Network.</source>
-        <extracomment>After the Bluetooth bar&apos;s &quot;Don&apos;t use Bluetooth&quot;, which turned off two switches: the search&apos;s Bluetooth switch, on the &quot;Find or add users&quot; screen, and &quot;Bluetooth always on&quot;, in Settings &gt; Network. Two lines at most on a phone.</extracomment>
-        <translation>Το Bluetooth είναι απενεργοποιημένο για το BeeBEEP. Ενεργοποίησέ το στην Εύρεση ή προσθήκη χρηστών και στις Ρυθμίσεις &gt; Δίκτυο.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1907"/>
+        <location filename="../src/qml/Shell.qml" line="1978"/>
         <source>Your device&apos;s clock looks wrong</source>
         <translation>Το ρολόι της συσκευής σου φαίνεται λάθος</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1962"/>
-        <source>%1 is now public</source>
-        <extracomment>%1 is a network&apos;s name.</extracomment>
-        <translation>Το %1 είναι τώρα δημόσιο</translation>
+        <location filename="../src/qml/Shell.qml" line="1923"/>
+        <source>BeeBEEP 5.x - Open with your profile</source>
+        <extracomment>Banner title: the old BeeBEEP 5.x is running with the same profile (account) as this BeeBEEP.</extracomment>
+        <translation>BeeBEEP 5.x - Ανοιχτό με το προφίλ σου</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="1963"/>
-        <source>%n person(s) became your contacts on this network. Keep them as contacts?</source>
+        <location filename="../src/qml/Shell.qml" line="142"/>
+        <source>%n Mini App(s) to update</source>
+        <extracomment>The Apps tab&apos;s badge, for a screen reader: how many Mini Apps installed here have a newer version.</extracomment>
         <translation>
-            <numerusform>%n άτομο έγινε επαφή σου σε αυτό το δίκτυο. Να παραμείνει επαφή;</numerusform>
-            <numerusform>%n άτομα έγιναν επαφές σου σε αυτό το δίκτυο. Να παραμείνουν επαφές;</numerusform>
+            <numerusform>%n Mini App προς ενημέρωση</numerusform>
+            <numerusform>%n Mini Apps προς ενημέρωση</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1969"/>
-        <source>Keep them</source>
-        <translation>Διατήρηση</translation>
+        <location filename="../src/qml/Shell.qml" line="1521"/>
+        <source>Another program is using UDP port %1, so %2 cannot find people on this network by itself, nor be found. Add them with &quot;Add by address&quot;.</source>
+        <translation>Ένα άλλο πρόγραμμα χρησιμοποιεί τη θύρα UDP %1, οπότε το %2 δεν μπορεί να βρει μόνο του άτομα σε αυτό το δίκτυο, ούτε να βρεθεί. Πρόσθεσέ τα με την «Προσθήκη με διεύθυνση».</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1978"/>
-        <source>Remove them</source>
-        <translation>Αφαίρεση</translation>
+        <location filename="../src/qml/Shell.qml" line="1896"/>
+        <source>Bluetooth is off for BeeBEEP. Turn it on in Add users &gt; How BeeBEEP searches and in Settings &gt; Network.</source>
+        <extracomment>After the Bluetooth bar&apos;s &quot;Don&apos;t use Bluetooth&quot;, which turned off two switches: the search&apos;s Bluetooth switch, on the &quot;Add users&quot; screen&apos;s last row, and &quot;Bluetooth always on&quot;, in Settings &gt; Network. Three lines at most on a phone.</extracomment>
+        <translation>Το Bluetooth είναι απενεργοποιημένο για το BeeBEEP. Ενεργοποίησέ το στην Προσθήκη χρηστών &gt; Πώς αναζητά το BeeBEEP και στις Ρυθμίσεις &gt; Δίκτυο.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2011"/>
+        <location filename="../src/qml/Shell.qml" line="1926"/>
+        <source>BeeBEEP 5.x is open with your profile, on this computer or on the network: some things may not work. Close BeeBEEP 5.x, or use it with a different profile.</source>
+        <extracomment>Banner detail under &quot;BeeBEEP 5.x - Open with your profile&quot;.</extracomment>
+        <translation>Το BeeBEEP 5.x είναι ανοιχτό με το προφίλ σου, σε αυτόν τον υπολογιστή ή στο δίκτυο: ορισμένα πράγματα ίσως να μη λειτουργούν. Κλείσε το BeeBEEP 5.x ή χρησιμοποίησέ το με διαφορετικό προφίλ.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2038"/>
         <source>This portable copy keeps its key with its data: whoever copies this folder can read your messages.</source>
         <translation>Αυτό το φορητό αντίγραφο κρατά το κλειδί του μαζί με τα δεδομένα του: όποιος αντιγράψει αυτόν τον φάκελο μπορεί να διαβάσει τα μηνύματά σου.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2012"/>
+        <location filename="../src/qml/Shell.qml" line="2039"/>
         <source>This folder cannot be made private: other users of this computer may be able to read it.</source>
         <translation>Αυτός ο φάκελος δεν μπορεί να γίνει ιδιωτικός: άλλοι χρήστες αυτού του υπολογιστή μπορεί να μπορούν να τον διαβάσουν.</translation>
     </message>
-    <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="2135"/>
-        <source>%n computer(s) on this network use(s) a different network password.</source>
-        <extracomment>The notice on top while computers on this private network run BeeBEEP under another network password; their addresses are the title.</extracomment>
-        <translation>
-            <numerusform>%n υπολογιστής σε αυτό το δίκτυο χρησιμοποιεί διαφορετικό κωδικό δικτύου.</numerusform>
-            <numerusform>%n υπολογιστές σε αυτό το δίκτυο χρησιμοποιούν διαφορετικό κωδικό δικτύου.</numerusform>
-        </translation>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2165"/>
+        <source>Import</source>
+        <extracomment>Brings the contacts and groups of the old BeeBEEP 5.x here.</extracomment>
+        <translation>Εισαγωγή</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2169"/>
+        <location filename="../src/qml/Shell.qml" line="2173"/>
+        <source>Don&apos;t import</source>
+        <extracomment>Beside &quot;Import&quot;: the contacts and groups of the old BeeBEEP 5.x stay there, and it is not asked again.</extracomment>
+        <translation>Χωρίς εισαγωγή</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2206"/>
         <source>Some people on this network still use BeeBEEP 5.x, which is less secure. Update every BeeBEEP on this network as soon as you can.</source>
         <translation>Ορισμένα άτομα σε αυτό το δίκτυο χρησιμοποιούν ακόμα το BeeBEEP 5.x, που είναι λιγότερο ασφαλές. Ενημέρωσε όλα τα BeeBEEP αυτού του δικτύου όσο πιο σύντομα μπορείς.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2211"/>
+        <location filename="../src/qml/Shell.qml" line="2248"/>
         <source>Some options in this computer&apos;s beebeep.rc are not used by this version of BeeBEEP. Your administrator can update it.</source>
         <translation>Ορισμένες επιλογές στο beebeep.rc αυτού του υπολογιστή δεν χρησιμοποιούνται από αυτή την έκδοση του BeeBEEP. Ο διαχειριστής σου μπορεί να το ενημερώσει.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2504"/>
+        <location filename="../src/qml/Shell.qml" line="2549"/>
         <source>Use a separate identity?</source>
         <translation>Χρήση ξεχωριστής ταυτότητας;</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2507"/>
+        <location filename="../src/qml/Shell.qml" line="2552"/>
         <source>Use a separate identity</source>
         <translation>Χρήση ξεχωριστής ταυτότητας</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2516"/>
+        <location filename="../src/qml/Shell.qml" line="2561"/>
         <source>BeeBEEP will start again as a new person on this device. Your contacts will see a new contact and must add you again or link you to the contact they had. Your chats here stay, but they no longer reach the identity you had.</source>
         <translation>Το BeeBEEP θα ξεκινήσει ξανά ως νέο άτομο σε αυτή τη συσκευή. Οι επαφές σου θα δουν μια νέα επαφή και πρέπει να σε προσθέσουν ξανά ή να σε ταυτίσουν με την επαφή που είχαν. Οι συνομιλίες σου εδώ μένουν, αλλά δεν φτάνουν πια στην ταυτότητα που είχες.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2517"/>
+        <location filename="../src/qml/Shell.qml" line="2562"/>
         <source>BeeBEEP will start again as a new person on this computer. Your contacts will see a new contact and must add you again or link you to the contact they had. Your chats here stay, but they no longer reach the identity you had.</source>
         <translation>Το BeeBEEP θα ξεκινήσει ξανά ως νέο άτομο σε αυτόν τον υπολογιστή. Οι επαφές σου θα δουν μια νέα επαφή και πρέπει να σε προσθέσουν ξανά ή να σε ταυτίσουν με την επαφή που είχαν. Οι συνομιλίες σου εδώ μένουν, αλλά δεν φτάνουν πια στην ταυτότητα που είχες.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2540"/>
+        <location filename="../src/qml/Shell.qml" line="2585"/>
         <source>%1 - Open file?</source>
         <extracomment>%1 is the file&apos;s name, or the other computer&apos;s, or the web site&apos;s.</extracomment>
         <translation>%1 - Άνοιγμα αρχείου;</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2541"/>
+        <location filename="../src/qml/Shell.qml" line="2586"/>
         <source>%1 - Open link?</source>
         <translation>%1 - Άνοιγμα συνδέσμου;</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2542"/>
+        <location filename="../src/qml/Shell.qml" line="2587"/>
         <source>%1 - Open in browser?</source>
         <translation>%1 - Άνοιγμα στο πρόγραμμα περιήγησης;</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2546"/>
+        <location filename="../src/qml/Shell.qml" line="2591"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Άνοιγμα</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2557"/>
+        <location filename="../src/qml/Shell.qml" line="2602"/>
         <source>This file can run programs on your computer. Open it only if you trust %1.</source>
         <extracomment>%1 is who sent the file.</extracomment>
         <translation>Αυτό το αρχείο μπορεί να εκτελέσει προγράμματα στον υπολογιστή σου. Άνοιξέ το μόνο αν εμπιστεύεσαι τον/την %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2560"/>
+        <location filename="../src/qml/Shell.qml" line="2605"/>
         <source>This link points to another computer (%1). Opening it may send your sign-in to that computer.</source>
         <extracomment>%1 is the other computer&apos;s name.</extracomment>
         <translation>Αυτός ο σύνδεσμος οδηγεί σε άλλον υπολογιστή (%1). Το άνοιγμά του μπορεί να στείλει τη σύνδεσή σου σε εκείνον τον υπολογιστή.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2562"/>
+        <location filename="../src/qml/Shell.qml" line="2607"/>
         <source>%1 sent this link to get %2.</source>
         <extracomment>%1 is who sent the invitation, %2 the app it is for.</extracomment>
         <translation>Ο/Η %1 έστειλε αυτόν τον σύνδεσμο για να αποκτήσεις το %2.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2598"/>
+        <location filename="../src/qml/Shell.qml" line="2644"/>
         <source>The network password could not be saved in the data folder. Check the free space and that the folder can be written to, then try again.</source>
-        <extracomment>A snackbar: the network password just typed in Settings &gt; Network was refused by the data folder&apos;s store; nothing changed.</extracomment>
+        <extracomment>A snackbar: the network password just typed in Settings &gt; Office was refused by the data folder&apos;s store; nothing changed.</extracomment>
         <translation>Δεν ήταν δυνατή η αποθήκευση του κωδικού δικτύου στον φάκελο δεδομένων. Έλεγξε τον ελεύθερο χώρο και ότι μπορεί να γίνει εγγραφή στον φάκελο, και δοκίμασε ξανά.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2673"/>
-        <location filename="../src/qml/Shell.qml" line="2683"/>
+        <location filename="../src/qml/Shell.qml" line="2721"/>
+        <location filename="../src/qml/Shell.qml" line="2731"/>
         <source>Saved: %1</source>
         <extracomment>%1 is the file&apos;s name.</extracomment>
         <translation>Αποθηκεύτηκε: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1060"/>
+        <location filename="../src/qml/Shell.qml" line="1103"/>
         <source>Select a chat to start messaging</source>
         <translation>Επίλεξε μια συνομιλία για να αρχίσεις να στέλνεις μηνύματα</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NoticeBar.qml" line="203"/>
+        <location filename="../src/qml/components/NoticeBar.qml" line="303"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="57"/>
-        <location filename="../src/qml/Shell.qml" line="2210"/>
+        <location filename="../src/qml/Shell.qml" line="2247"/>
         <source>The configuration in beebeep.rc is not up to date</source>
         <extracomment>The notice on top when the administrator&apos;s beebeep.rc, written for BeeBEEP 5.x, sets options this version does not use. Also Settings &gt; Help&apos;s row.</extracomment>
         <translation>Η διαμόρφωση στο beebeep.rc δεν είναι ενημερωμένη</translation>
@@ -12937,162 +13804,182 @@ The notice&apos;s other button.</extracomment>
     </message>
 </context>
 <context>
+    <name>StartWindowScreen</name>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="106"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="54"/>
+        <source>At start</source>
+        <translation>Κατά την εκκίνηση</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="109"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="82"/>
+        <source>Open the window</source>
+        <translation>Άνοιγμα του παραθύρου</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="104"/>
+        <source>Windows may keep the icon under the ^ arrow, out of sight.</source>
+        <translation>Τα Windows μπορεί να κρατούν το εικονίδιο κάτω από το βέλος ^, μακριά από το βλέμμα.</translation>
+    </message>
+</context>
+<context>
     <name>StatusShareScreen</name>
     <message>
         <location filename="../src/qml/screens/StatusShareScreen.qml" line="49"/>
         <source>Who sees my status</source>
-        <translation type="unfinished"></translation>
+        <translation>Ποιος βλέπει την κατάστασή μου</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/StatusShareScreen.qml" line="78"/>
         <source>Whether you are busy or in a call:</source>
-        <translation type="unfinished"></translation>
+        <translation>Όταν η κατάστασή σου είναι Απασχολημένος/η ή Σε κλήση:</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/StatusShareScreen.qml" line="78"/>
         <source>Whether you are busy, in a call or away:</source>
         <extracomment>The sentence ends with a colon: the choice follows on its own line.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Όταν η κατάστασή σου είναι Απασχολημένος/η, Σε κλήση ή Εκτός:</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/StatusShareScreen.qml" line="88"/>
         <source>My contacts</source>
-        <translation type="unfinished"></translation>
+        <translation>Οι επαφές μου</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/StatusShareScreen.qml" line="89"/>
         <source>People who count as your contacts where you meet them.</source>
-        <translation type="unfinished">Άτομα που θεωρούνται επαφές σου εκεί όπου συναντιέστε.</translation>
+        <translation>Άτομα που θεωρούνται επαφές σου εκεί όπου τα συναντάς.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/StatusShareScreen.qml" line="98"/>
         <source>Nobody</source>
-        <translation type="unfinished">Κανένας</translation>
+        <translation>Κανένας</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/StatusShareScreen.qml" line="99"/>
         <source>You always look available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Εμφανίζεσαι πάντα ως Διαθέσιμος/η.</translation>
     </message>
 </context>
 <context>
     <name>StyleScreen</name>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="57"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="58"/>
         <source>Style</source>
         <extracomment>The Style screen&apos;s title. As on the Appearance row.</extracomment>
         <translation>Στυλ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="59"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="60"/>
         <source>BeeBEEP&apos;s own colors</source>
         <extracomment>The first row: BeeBEEP as it comes, no style turned on.</extracomment>
         <translation>Τα δικά του χρώματα του BeeBEEP</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="61"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="62"/>
         <source>In use: no style is turned on.</source>
         <extracomment>The first row&apos;s second line while no style is on.</extracomment>
         <translation>Σε χρήση: κανένα στυλ δεν είναι ενεργό.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="63"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="64"/>
         <source>Light and dark</source>
         <extracomment>What a style styles: it has colors for both the light and the dark look.</extracomment>
         <translation>Φωτεινό και σκούρο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="65"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="66"/>
         <source>Light only</source>
         <extracomment>What a style styles: in the dark look BeeBEEP&apos;s own colors show.</extracomment>
         <translation>Μόνο φωτεινό</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="67"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="68"/>
         <source>Dark only</source>
         <extracomment>What a style styles: in the light look BeeBEEP&apos;s own colors show.</extracomment>
         <translation>Μόνο σκούρο</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="69"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="70"/>
         <source>By %1</source>
         <extracomment>A style&apos;s author line: %1 the author&apos;s name. As in the catalogue.</extracomment>
         <translation>Από %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="71"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="72"/>
         <source>On</source>
         <extracomment>The state of the style turned on: the style in use now.</extracomment>
         <translation>Ενεργό</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="73"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="74"/>
         <source>Turn on</source>
         <extracomment>A style&apos;s button while it is off: uses this style now, in place of any other.</extracomment>
         <translation>Ενεργοποίηση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="75"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="76"/>
         <source>Turn on %1</source>
         <extracomment>The name a screen reader says for Turn on: %1 the style&apos;s name.</extracomment>
         <translation>Ενεργοποίηση του %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="77"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="78"/>
         <source>Turn off</source>
         <extracomment>The button of the style that is on: back to BeeBEEP&apos;s own colors.</extracomment>
         <translation>Απενεργοποίηση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="79"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="80"/>
         <source>Turn off %1</source>
         <extracomment>The name a screen reader says for Turn off: %1 the style&apos;s name.</extracomment>
         <translation>Απενεργοποίηση του %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="81"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="82"/>
         <source>Remove</source>
         <extracomment>A style&apos;s button: removes it, with no question.</extracomment>
         <translation>Αφαίρεση</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="83"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="84"/>
         <source>Remove %1</source>
         <extracomment>The name a screen reader says for Remove: %1 the style&apos;s name.</extracomment>
         <translation>Αφαίρεση του %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="85"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="86"/>
         <source>%1, %2</source>
         <extracomment>A style card&apos;s name for a screen reader: %1 the style&apos;s name, %2 what it styles (then &quot;, On&quot; when it is on).</extracomment>
         <translation>%1, %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="87"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="88"/>
         <source>Cannot be used: some of its text would be hard to read.</source>
         <extracomment>A style&apos;s card, greyed: the style&apos;s colors or background leave too little contrast.</extracomment>
         <translation>Δεν μπορεί να χρησιμοποιηθεί: μέρος του κειμένου του θα ήταν δυσανάγνωστο.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="89"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="90"/>
         <source>Cannot be used: its files are damaged. Remove it and install it again.</source>
         <extracomment>A style&apos;s card, greyed: its files no longer valid.</extracomment>
         <translation>Δεν μπορεί να χρησιμοποιηθεί: τα αρχεία του είναι κατεστραμμένα. Αφαίρεσέ το και εγκατάστησέ το ξανά.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="91"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="92"/>
         <source>Cannot be used: it needs a newer BeeBEEP.</source>
         <extracomment>A style&apos;s card, greyed: made for a later BeeBEEP.</extracomment>
         <translation>Δεν μπορεί να χρησιμοποιηθεί: χρειάζεται νεότερο BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="93"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="94"/>
         <source>No styles installed yet.</source>
         <extracomment>Under the first row while no style is installed.</extracomment>
         <translation>Δεν έχει εγκατασταθεί ακόμα κανένα στυλ.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="95"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="96"/>
         <source>More in the catalogue</source>
         <extracomment>The link at the list&apos;s end: opens the catalogue at its Styles section.</extracomment>
         <translation>Περισσότερα στον κατάλογο</translation>
@@ -13122,6 +14009,15 @@ The notice&apos;s other button.</extracomment>
     </message>
 </context>
 <context>
+    <name>SystemBanner</name>
+    <message>
+        <location filename="../src/ui/SystemBanner.cpp" line="43"/>
+        <source>Close</source>
+        <extracomment>The cross of a notice at the top of the screen, for a screen reader: the verb.</extracomment>
+        <translation>Κλείσιμο</translation>
+    </message>
+</context>
+<context>
     <name>SystemShare</name>
     <message>
         <location filename="../src/ui/SystemShare.cpp" line="60"/>
@@ -13132,6 +14028,59 @@ The notice&apos;s other button.</extracomment>
         <location filename="../src/ui/SystemShare.cpp" line="77"/>
         <source>The file could not be shared.</source>
         <translation>Το αρχείο δεν μπόρεσε να κοινοποιηθεί.</translation>
+    </message>
+</context>
+<context>
+    <name>TextSizeScreen</name>
+    <message>
+        <location filename="../src/qml/screens/TextSizeScreen.qml" line="49"/>
+        <source>Text size</source>
+        <translation>Μέγεθος κειμένου</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/TextSizeScreen.qml" line="93"/>
+        <source>Shall we have lunch together at one?</source>
+        <extracomment>A sample message on the page that chooses the text size: it only shows how large a message will be. Any short everyday sentence will do.</extracomment>
+        <translation>Πάμε για φαγητό μαζί στη μία;</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/TextSizeScreen.qml" line="114"/>
+        <source>As large as the device writes everywhere else.</source>
+        <extracomment>Under &quot;Default&quot;, the middle of the text sizes.</extracomment>
+        <translation>Ίδιο μέγεθος όπως παντού αλλού στη συσκευή.</translation>
+    </message>
+</context>
+<context>
+    <name>TextSizeText</name>
+    <message>
+        <location filename="../src/qml/components/TextSizeText.js" line="40"/>
+        <source>Small</source>
+        <extracomment>How large BeeBEEP writes, beside the device&apos;s own text size: smaller than it.</extracomment>
+        <translation>Μικρό</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/TextSizeText.js" line="42"/>
+        <source>Default</source>
+        <extracomment>How large BeeBEEP writes: as the device&apos;s own text size. An adjective for a size, as &quot;Small&quot; and &quot;Large&quot; are.</extracomment>
+        <translation>Προεπιλεγμένο</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/TextSizeText.js" line="44"/>
+        <source>Large</source>
+        <extracomment>How large BeeBEEP writes: the first of three steps over the device&apos;s own text size.</extracomment>
+        <translation>Μεγάλο</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/TextSizeText.js" line="46"/>
+        <source>Larger</source>
+        <extracomment>How large BeeBEEP writes: the second of three steps over the device&apos;s own text size, between &quot;Large&quot; and &quot;Largest&quot;.</extracomment>
+        <translation>Μεγαλύτερο</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/TextSizeText.js" line="48"/>
+        <source>Largest</source>
+        <extracomment>How large BeeBEEP writes: the last and largest of three steps over the device&apos;s own text size.</extracomment>
+        <translation>Μέγιστο</translation>
     </message>
 </context>
 <context>
@@ -13174,26 +14123,26 @@ The notice&apos;s other button.</extracomment>
 <context>
     <name>TipCard</name>
     <message>
-        <location filename="../src/qml/components/TipCard.qml" line="66"/>
+        <location filename="../src/qml/components/TipCard.qml" line="76"/>
         <source>Tip: %1</source>
         <extracomment>The tip card&apos;s name for a screen reader: %1 the tip&apos;s title.</extracomment>
         <translation>Συμβουλή: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/TipCard.qml" line="128"/>
+        <location filename="../src/qml/components/TipCard.qml" line="139"/>
         <source>Tips are off. Turn them on again in Settings &gt; Appearance.</source>
         <extracomment>Said once where the tip card was, after &quot;No more tips&quot;.</extracomment>
         <translation>Οι συμβουλές είναι απενεργοποιημένες. Ενεργοποίησέ τες ξανά στις Ρυθμίσεις &gt; Εμφάνιση.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/TipCard.qml" line="203"/>
+        <location filename="../src/qml/components/TipCard.qml" line="222"/>
         <source>Read more</source>
         <extracomment>The tip card&apos;s button at the end of the folded text: shows the whole tip. Short: it ends a line of text.</extracomment>
         <translation>Διάβασε περισσότερα</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/TipCard.qml" line="217"/>
-        <location filename="../src/qml/components/TipCard.qml" line="248"/>
+        <location filename="../src/qml/components/TipCard.qml" line="236"/>
+        <location filename="../src/qml/components/TipCard.qml" line="266"/>
         <source>OK</source>
         <extracomment>The tip card&apos;s cross, the same as its OK: this tip is seen and will not come back.
 ----------
@@ -13201,13 +14150,13 @@ The tip card&apos;s button: this tip is seen and will not come back.</extracomme
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/TipCard.qml" line="230"/>
+        <location filename="../src/qml/components/TipCard.qml" line="249"/>
         <source>You have seen every tip. Here they are again from the first.</source>
         <extracomment>On the tip card asked for from the menu when every tip is seen: the tips start again.</extracomment>
         <translation>Έχεις δει όλες τις συμβουλές. Ορίστε πάλι από την πρώτη.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/TipCard.qml" line="256"/>
+        <location filename="../src/qml/components/TipCard.qml" line="274"/>
         <source>No more tips</source>
         <extracomment>The tip card&apos;s other button: no tip appears any more (back on in Settings &gt; Appearance).</extracomment>
         <translation>Όχι άλλες συμβουλές</translation>
@@ -13435,6 +14384,12 @@ Tip tip-search-1, its title on a computer.</extracomment>
         <translation>Τράβηξε προς τα κάτω τη λίστα **Συνομιλίες** πέρα από την κορυφή της. Η αναζήτηση που ανοίγει βρίσκει τα ονόματα των συνομιλιών: για να βρεις ένα μήνυμα, ψάξε μέσα στη συνομιλία.</translation>
     </message>
     <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="198"/>
+        <source>Type in the search field at the top of **Chats**, just start typing, or press %1. It searches the names of the chats: to find a message, search inside the chat.</source>
+        <extracomment>Tip tip-search-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. %1 is the system&apos;s Find key, e.g. Ctrl+F. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation>Γράψε στο πεδίο αναζήτησης στο πάνω μέρος της λίστας **Συνομιλίες**, απλώς άρχισε να πληκτρολογείς ή πάτησε %1. Ψάχνει τα ονόματα των συνομιλιών: για να βρεις ένα μήνυμα, ψάξε μέσα στη συνομιλία.</translation>
+    </message>
+    <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="213"/>
         <source>Mention someone in a group with @</source>
         <extracomment>Tip tip-chat-mention-1, its title everywhere.</extracomment>
@@ -13447,16 +14402,22 @@ Tip tip-search-1, its title on a computer.</extracomment>
         <translation>Σε μια ομάδα, πληκτρολόγησε @ και διάλεξε ένα όνομα από τη λίστα: το άτομο ειδοποιείται ακόμα κι αν έχει βάλει σε σίγαση την ομάδα. Το @all αναφέρει όλους στην ομάδα με τη μία και μια απάντηση στο μήνυμα κάποιου τον ειδοποιεί κι αυτή.</translation>
     </message>
     <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="258"/>
+        <source>In **Settings** &gt; **Office**, choose **Add a circle** and type the name of the circle the people you work with are in. You then see only the people who share a circle with you, and they see you. With no circle you see only the people who have none.</source>
+        <extracomment>Tip tip-circles-1, its text everywhere. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation>Στις **Ρυθμίσεις** &gt; **Γραφείο**, επίλεξε **Προσθήκη κύκλου** και γράψε το όνομα του κύκλου στον οποίο είναι τα άτομα με τα οποία δουλεύεις. Τότε βλέπεις μόνο τα άτομα που έχουν κοινό κύκλο μαζί σου, και εκείνα βλέπουν εσένα. Χωρίς κύκλο βλέπεις μόνο τα άτομα που δεν έχουν κανέναν.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/TipCatalogue.cpp" line="274"/>
+        <source>Type in the search field at the top of **Users**, just start typing, or press %1. The filters under the field keep only your contacts, the people online, your favorites or those you blocked.</source>
+        <extracomment>Tip tip-search-2, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. %1 is the system&apos;s Find key, e.g. Ctrl+F. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
+        <translation>Γράψε στο πεδίο αναζήτησης στο πάνω μέρος της λίστας **Χρήστες**, απλώς άρχισε να πληκτρολογείς ή πάτησε %1. Τα φίλτρα κάτω από το πεδίο κρατούν μόνο τις επαφές σου, όσους είναι online, τα αγαπημένα σου ή όσους έχεις αποκλείσει.</translation>
+    </message>
+    <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="313"/>
         <source>Turn on BeeBEEP&apos;s own shortcuts in **Settings** &gt; **General** &gt; **Keyboard shortcuts**, then press %1. BeeBEEP hides at once, and its icon in the system tray brings it back. You can choose another key on the same screen.</source>
         <extracomment>Tip tip-window-hide-1, its text on Windows and Linux. Words between ** are shown in bold: keep the ** around their translation. %1 is the key that hides BeeBEEP, e.g. Ctrl+M. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
         <translation>Ενεργοποίησε τις συντομεύσεις του BeeBEEP στις **Ρυθμίσεις** &gt; **Γενικά** &gt; **Συντομεύσεις πληκτρολογίου** και μετά πάτησε %1. Το BeeBEEP κρύβεται αμέσως και το εικονίδιό του στην περιοχή ειδοποιήσεων το φέρνει πίσω. Στην ίδια οθόνη μπορείς να επιλέξεις άλλο πλήκτρο.</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/TipCatalogue.cpp" line="198"/>
-        <source>Click the magnifier at the top of **Chats**, just start typing, or press %1. The magnifier is there only when the list is longer than the screen, and it searches the names of the chats: to find a message, search inside the chat.</source>
-        <extracomment>Tip tip-search-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. %1 is the system&apos;s Find key, e.g. Ctrl+F. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
-        <translation>Κάνε κλικ στο μεγεθυντικό φακό στο πάνω μέρος των **Συνομιλίες**, απλώς άρχισε να πληκτρολογείς ή πάτησε %1. Ο μεγεθυντικός φακός υπάρχει μόνο όταν η λίστα είναι μεγαλύτερη από την οθόνη και ψάχνει τα ονόματα των συνομιλιών: για να βρεις ένα μήνυμα, ψάξε μέσα στη συνομιλία.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="204"/>
@@ -13519,12 +14480,6 @@ Tip tip-users-details-1, its title on a computer.</extracomment>
         <translation>Δες μόνο τα άτομα με τα οποία δουλεύεις</translation>
     </message>
     <message>
-        <location filename="../src/ui/TipCatalogue.cpp" line="258"/>
-        <source>In **Settings** &gt; **Privacy**, choose **Add a circle** and pick the circle the people you work with are in. You then see only the people who share a circle with you, and they see you. With no circle you see only the people who have none.</source>
-        <extracomment>Tip tip-circles-1, its text everywhere. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
-        <translation>Στις **Ρυθμίσεις** &gt; **Απόρρητο**, επίλεξε **Προσθήκη κύκλου** και διάλεξε τον κύκλο στον οποίο βρίσκονται τα άτομα με τα οποία δουλεύεις. Τότε βλέπεις μόνο τα άτομα που μοιράζονται έναν κύκλο μαζί σου, και αυτά σε βλέπουν. Χωρίς κύκλο βλέπεις μόνο όσους δεν έχουν κανέναν.</translation>
-    </message>
-    <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="264"/>
         <location filename="../src/ui/TipCatalogue.cpp" line="271"/>
         <source>Find a user</source>
@@ -13538,12 +14493,6 @@ Tip tip-search-2, its title on a computer.</extracomment>
         <source>Pull the list of **Users** down past its top and type part of a name. The filters under the title keep only your contacts, the people online, your favorites or those you blocked.</source>
         <extracomment>Tip tip-search-2, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
         <translation>Τράβηξε προς τα κάτω τη λίστα **Χρήστες** πέρα από την κορυφή της και πληκτρολόγησε μέρος ενός ονόματος. Τα φίλτρα κάτω από τον τίτλο κρατούν μόνο τις επαφές σου, όσους είναι online, τα αγαπημένα σου ή όσους έχεις αποκλείσει.</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/TipCatalogue.cpp" line="274"/>
-        <source>Click the magnifier at the top of **Users**, just start typing, or press %1. The magnifier is there only when the list is longer than the screen, and the filters under the title keep only your contacts, the people online, your favorites or those you blocked.</source>
-        <extracomment>Tip tip-search-2, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. %1 is the system&apos;s Find key, e.g. Ctrl+F. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
-        <translation>Κάνε κλικ στο μεγεθυντικό φακό στο πάνω μέρος των **Χρήστες**, απλώς άρχισε να πληκτρολογείς ή πάτησε %1. Ο μεγεθυντικός φακός υπάρχει μόνο όταν η λίστα είναι μεγαλύτερη από την οθόνη και τα φίλτρα κάτω από τον τίτλο κρατούν μόνο τις επαφές σου, όσους είναι online, τα αγαπημένα σου ή όσους έχεις αποκλείσει.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="280"/>
@@ -13722,18 +14671,66 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
 <context>
     <name>UserCircleSectionModel</name>
     <message>
-        <location filename="../src/ui/UserCircleSectionModel.cpp" line="93"/>
+        <location filename="../src/ui/UserCircleSectionModel.cpp" line="102"/>
         <source>Others</source>
         <extracomment>The section of people who are in no circle.</extracomment>
         <translation>Άλλοι</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/UserCircleSectionModel.cpp" line="106"/>
+        <source>Groups</source>
+        <extracomment>The section of the groups in the Users list grouped by circle.</extracomment>
+        <translation>Ομάδες</translation>
     </message>
 </context>
 <context>
     <name>UserListModel</name>
     <message>
-        <location filename="../src/ui/UserListModel.cpp" line="58"/>
+        <location filename="../src/ui/UserListModel.cpp" line="57"/>
         <source>Connecting…</source>
         <translation>Σύνδεση…</translation>
+    </message>
+</context>
+<context>
+    <name>UserSelection</name>
+    <message>
+        <location filename="../src/ui/UserSelection.cpp" line="213"/>
+        <source>None of them can be added: they are already your contacts</source>
+        <extracomment>The disabled &quot;Add to contacts&quot; of the Users list&apos;s selection, why.</extracomment>
+        <translation>Κανείς δεν μπορεί να προστεθεί: είναι ήδη επαφές σου</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/UserSelection.cpp" line="216"/>
+        <source>None of them is your contact</source>
+        <extracomment>The disabled &quot;Remove from contacts&quot; of the Users list&apos;s selection, why.</extracomment>
+        <translation>Κανείς τους δεν είναι επαφή σου</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/UserSelection.cpp" line="253"/>
+        <source>Not added, already your contacts: %1</source>
+        <extracomment>In the confirmation of adding the selected people to the contacts: those skipped. %1: their names.</extracomment>
+        <translation>Δεν προστέθηκαν, είναι ήδη επαφές σου: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/UserSelection.cpp" line="256"/>
+        <source>Not added, to verify first in their details: %1</source>
+        <extracomment>In the confirmation of adding the selected people to the contacts: contacts whose security key changed, skipped. %1: their names.</extracomment>
+        <translation>Δεν προστέθηκαν, επαλήθευσέ τους πρώτα στα στοιχεία τους: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/UserSelection.cpp" line="259"/>
+        <source>Not removed, not your contacts: %1</source>
+        <extracomment>In the confirmation of removing the selected people from the contacts: those skipped. %1: their names.</extracomment>
+        <translation>Δεν αφαιρέθηκαν, δεν είναι επαφές σου: %1</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/UserSelection.cpp" line="295"/>
+        <source>%1, %2 and %n other(s)</source>
+        <extracomment>Names cut short in a confirmation: &quot;Luca, Laura and 4 others&quot;. %1 and %2: the first two names; %n: how many more (at least 2).</extracomment>
+        <translation>
+            <numerusform>%1, %2 και %n άλλος</numerusform>
+            <numerusform>%1, %2 και %n άλλοι</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -13754,20 +14751,15 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
 <context>
     <name>ValueField</name>
     <message>
-        <location filename="../src/qml/components/ValueField.qml" line="217"/>
+        <location filename="../src/qml/components/ValueField.qml" line="209"/>
         <source>Hide</source>
         <translation>Απόκρυψη</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ValueField.qml" line="219"/>
+        <location filename="../src/qml/components/ValueField.qml" line="211"/>
         <source>Show</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Εμφάνιση</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/ValueField.qml" line="231"/>
-        <source>Copy</source>
-        <translation>Αντιγραφή</translation>
     </message>
 </context>
 <context>
@@ -13795,69 +14787,6 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
     </message>
 </context>
 <context>
-    <name>WifiNameAccess</name>
-    <message>
-        <location filename="../src/ui/WifiNameAccess.cpp" line="40"/>
-        <source>To recognize this Wi-Fi next time, BeeBEEP needs to read its name: iOS asks for your location to allow it.</source>
-        <extracomment>The sentence before iOS&apos;s own question for the location: the iPhone gives the Wi-Fi&apos;s name only with it. Not shown yet: iOS reads the name once BeeBEEP has the Wi-Fi information entitlement. The operating system&apos;s own words: use what that system shows in this language.</extracomment>
-        <translation>Για να αναγνωρίσει αυτό το Wi-Fi την επόμενη φορά, το BeeBEEP χρειάζεται να διαβάσει το όνομά του: το iOS ζητά την τοποθεσία σου για να το επιτρέψει.</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/WifiNameAccess.cpp" line="114"/>
-        <source>To recognize this Wi-Fi next time, BeeBEEP needs to read its name: Android calls this the precise location permission.</source>
-        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
-        <translation>Για να αναγνωρίσει αυτό το Wi-Fi την επόμενη φορά, το BeeBEEP χρειάζεται να διαβάσει το όνομά του: το Android το λέει άδεια ακριβούς τοποθεσίας.</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/WifiNameAccess.cpp" line="121"/>
-        <source>Location is off: BeeBEEP cannot read this Wi-Fi&apos;s name, so it stays public. Turn Location on to recognize it.</source>
-        <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
-        <translation>Η Τοποθεσία είναι απενεργοποιημένη: το BeeBEEP δεν μπορεί να διαβάσει το όνομα αυτού του Wi-Fi, οπότε μένει δημόσιο. Ενεργοποίησε την Τοποθεσία για να το αναγνωρίσει.</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/WifiNameAccess.cpp" line="123"/>
-        <source>Approximate location is not enough to read the Wi-Fi&apos;s name, so it stays public. Allow precise location to recognize it.</source>
-        <translation>Η κατά προσέγγιση τοποθεσία δεν αρκεί για να διαβαστεί το όνομα του Wi-Fi, οπότε μένει δημόσιο. Επίτρεψε την ακριβή τοποθεσία για να το αναγνωρίσει.</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/WifiNameAccess.cpp" line="126"/>
-        <source>This Wi-Fi stays public: BeeBEEP cannot recognize it. You can still see who is on it under Users → All, and invite them.</source>
-        <extracomment>&quot;Users&quot; is the screen of people; &quot;All&quot; is its choice (a pill) that lists everyone found, not only the contacts.</extracomment>
-        <translation>Αυτό το Wi-Fi μένει δημόσιο: το BeeBEEP δεν μπορεί να το αναγνωρίσει. Μπορείς ακόμα να δεις ποιος βρίσκεται σε αυτό στους Χρήστες → Όλοι και να τους προσκαλέσεις.</translation>
-    </message>
-</context>
-<context>
-    <name>WifiNameDialog</name>
-    <message>
-        <location filename="../src/qml/components/WifiNameDialog.qml" line="45"/>
-        <source>Not now</source>
-        <extracomment>The button that leaves the Wi-Fi unrecognised: BeeBEEP does not ask Android for the location.</extracomment>
-        <translation>Όχι τώρα</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/WifiNameDialog.qml" line="46"/>
-        <source>Not now: this Wi-Fi stays public</source>
-        <translation>Όχι τώρα: αυτό το Wi-Fi μένει δημόσιο</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/WifiNameDialog.qml" line="50"/>
-        <source>Continue</source>
-        <extracomment>The button that goes on to Android&apos;s own question for the precise location.</extracomment>
-        <translation>Συνέχεια</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/WifiNameDialog.qml" line="51"/>
-        <source>Continue to Android&apos;s location question</source>
-        <translation>Συνέχεια στην ερώτηση τοποθεσίας του Android</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/components/WifiNameDialog.qml" line="70"/>
-        <source>Recognize this Wi-Fi</source>
-        <extracomment>The title of the sentence before Android&apos;s location question: BeeBEEP wants to know this Wi-Fi again next time.</extracomment>
-        <translation>Αναγνώριση αυτού του Wi-Fi</translation>
-    </message>
-</context>
-<context>
     <name>YouScreen</name>
     <message>
         <location filename="../src/qml/screens/YouScreen.qml" line="56"/>
@@ -13878,7 +14807,7 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
     <message>
         <location filename="../src/qml/screens/YouScreen.qml" line="187"/>
         <source>My status</source>
-        <translation type="unfinished"></translation>
+        <translation>Η κατάστασή μου</translation>
     </message>
 </context>
 </TS>

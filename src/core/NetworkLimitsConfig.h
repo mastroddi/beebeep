@@ -51,7 +51,7 @@
 struct NetworkLimitsConfig
 {
   int maxOtherKeyLinksPerUser{ 4 };     /**< Links of one user id that do not prove its pinned key, every other key together: past it a new one is refused. As many as one installation's own (c_maxLinksPerPeer). */
-  int newIdentitiesPerHostBurst{ 32 };  /**< New identities (a uuid no row holds) one host may bring at once: a bucket's size, per IPv4 address or IPv6 /64. Raise it for a terminal server or a NAT with many people behind one address. */
+  int newIdentitiesPerHostBurst{ 32 };  /**< New identities (a uuid no row holds) one host may bring at once: a bucket's size, per IPv4 address or IPv6 /64, and one for everybody met over Bluetooth. Raise it for a terminal server or a NAT with many people behind one address. */
   int newIdentityRefillSecs{ 60 };      /**< Seconds for one new identity to come back to a host's bucket. */
   int maxIdentifiedLinks{ 0 };          /**< Identified links this node holds at most; past it a new one is refused unless it proves a pinned key or is a Contact's. 0: a quarter of the open-file limit obtained at start, at most 1024 (OpenFileLimit). */
 };

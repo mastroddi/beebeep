@@ -25,8 +25,10 @@
 #include "SiteRequest.h"
 #include "SystemProxyFactory.h"
 
+#include <QMetaEnum>
 #include <QNetworkAccessManager>
 #include <QNetworkProxy>
+#include <QNetworkReply>
 
 #include <chrono>
 
@@ -54,4 +56,10 @@ void SiteRequest::prepareManager( QNetworkAccessManager& manager, bool loopback_
     manager.setProxy( QNetworkProxy::NoProxy );
   else
     manager.setProxyFactory( new SystemProxyFactory() );
+}
+
+QString SiteRequest::failureText( const QNetworkReply& reply )
+{
+  return QStringLiteral( "host %1, %2, HTTP status %3" ).arg( reply.url().host(), QLatin1String( QMetaEnum::fromType<QNetworkReply::NetworkError>().valueToKey( reply.error() ) ) )
+                                                        .arg( reply.attribute( QNetworkRequest::HttpStatusCodeAttribute ).toInt() );
 }

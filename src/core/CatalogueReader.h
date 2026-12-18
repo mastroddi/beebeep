@@ -25,8 +25,10 @@
 #ifndef MM_CATALOGUEREADER_H
 #define MM_CATALOGUEREADER_H
 
+#include "CatalogueCheckFacts.h"
 #include "CatalogueFile.h"
 #include "CataloguePolicy.h"
+#include "UpdateConfig.h"
 
 #include <QByteArray>
 #include <QCryptographicHash>
@@ -34,7 +36,11 @@
 #include <QFile>
 #include <QObject>
 #include <QPointer>
+#include <QTimer>
 
+#include <functional>
+
+class CatalogueIconStore;
 class QNetworkAccessManager;
 class QNetworkReply;
 
@@ -43,14 +49,22 @@ class QNetworkReply;
  * @brief Reads the signed catalogue when the person opens it, keeps the last good copy, and downloads what it lists within its size and hash.
  *
  * Owned by Core and living on its thread: the HTTP runs on Qt's own.
- * **Never in the background**: refresh() is called when the person opens the
- * catalogue, so nothing leaves unasked. The request is SiteRequest's, the
- * update check's.
+ * refresh() is called when the person opens the catalogue, and **at most once
+ * a day by itself** (startDailyReads()), where SmartCatalogueCheck says that a
+ * Mini App installed here may have a newer version. The first comes as the
+ * update check's, UpdateConfig::updateCheckStartDelaySecs after the start
+ * plus up to a minute, the next every updateCheckPeriodHours plus up to an
+ * hour: a timer of its own, since the update check never runs where a store
+ * updates BeeBEEP. The request is SiteRequest's, the update check's, the same
+ * from every machine, and never says what is installed.
  *
  * **The last good copy** (`<folder>/catalogue.json` and its `.sig`) is
  * written only after CatalogueFile accepted it, and is verified again when
  * loadKept() reads it, so the screen shows at once, offline included. A
  * failed read leaves it as it was.
+ *
+ * **The entries' icons come after the catalogue was accepted**, and never
+ * change how its read ended: CatalogueIconStore.
  *
  * **A download never holds more than its entry says**: cut at the entry's
  * size, written to `<folder>/downloads/<file>.part`, hashed as it arrives and
@@ -87,6 +101,8 @@ public:
   void setPolicy( const CataloguePolicy& policy );
   /** @brief False under the administrator's `[Catalogue] Fetch=off`. */
   [[nodiscard]] bool fetches() const noexcept { return m_policy.fetches; }
+  /** @brief False when no source is set (CataloguePolicy::exists()): no catalogue, in the interface either. */
+  [[nodiscard]] bool hasCatalogue() const noexcept { return m_policy.exists(); }
   /** @brief Where the last good copy and the downloads go (`<data>/catalogue`). */
   void setFolder( const QString& folder );
   /** @brief `[Plugins] bundleMaxBytes`: an entry claiming more is dropped. */
@@ -100,14 +116,25 @@ public:
   /** @brief When the last good read happened; only ever shown, it decides nothing. */
   [[nodiscard]] QDateTime lastRead() const;
 
-  /** @brief Reads the kept copy, its signature verified again; false, nothing changed, when there is none or it does not verify. */
+  /** @brief Reads the kept copy, its signature verified again; false, nothing changed, when there is no catalogue (hasCatalogue()), no copy, or it does not verify. */
   bool loadKept();
 
   /** @brief The entries of the last good catalogue; empty before any. */
   [[nodiscard]] const QList<CatalogueEntry>& entries() const noexcept;
 
+  /** @brief The PNG of entry \p id's icon, checked against the signed catalogue; empty when it has none, or it has not come. */
+  [[nodiscard]] QByteArray icon( const QString& id ) const;
+  /** @brief True while icons are still being fetched. */
+  [[nodiscard]] bool isFetchingIcons() const noexcept;
+
   /** @brief Reads the catalogue and its signature; readFinished() follows once. A read already under way is not doubled. */
   void refresh();
+
+  /** @brief The delays of the daily read, the update check's; a timer already armed takes them at its next shot. */
+  void setConfig( const UpdateConfig& config ) noexcept;
+
+  /** @brief Arms the daily read; \p facts is asked at each shot, on this object's thread. Idempotent. Requires a live QCoreApplication. */
+  void startDailyReads( std::function<CatalogueCheckFacts()> facts );
 
   /** @brief True between refresh() and readFinished(). */
   [[nodiscard]] bool isReading() const noexcept;
@@ -125,14 +152,20 @@ public:
   void setSigningPublicKeyForTesting( const QByteArray& public_key );
   /** @brief **Testing only**: plain http accepted for a loopback source, no proxy, and \p transfer_timeout_msecs per transfer. */
   void setLoopbackForTesting( int transfer_timeout_msecs );
+  /** @brief **Testing only**: the first daily read and the period in milliseconds, with no random part. */
+  void setDailyDelaysForTesting( int first_msecs, int period_msecs ) noexcept;
 
 signals:
+  /** @brief setPolicy() changed what fetches() or hasCatalogue() say. */
+  void policyChanged();
   /** @brief The end of a refresh(), whatever it was. */
   void readFinished( CatalogueReader::ReadOutcome outcome );
   /** @brief A catalogue was accepted: store its serial as `[Catalogue] Serial`, and the time as `[Catalogue] LastRead`. */
   void acceptedRead( qint64 serial, const QDateTime& when );
   /** @brief entries() changed. */
   void entriesChanged();
+  /** @brief icon() changed for some entry: one came, or the entries did. */
+  void iconsChanged();
   /** @brief A download's bytes so far, of \p total. */
   void downloadProgress( const QString& id, qint64 received, qint64 total );
   /** @brief The end of a download(): \p path is the verified file, empty for anything but Verified. */
@@ -149,6 +182,8 @@ private:
   void onDownloadFinished();
   void finishDownload( DownloadOutcome outcome, const QString& why, const QString& path = QString() );
   void discardPart();
+  void armDailyRead( bool first );
+  void onDailyShot();
 
   CataloguePolicy m_policy;
   QString m_folder;
@@ -159,6 +194,7 @@ private:
   bool m_loopbackForTesting{ false };
   int m_transferTimeoutMsecs;
   CatalogueFile m_file;
+  CatalogueIconStore* mp_icons;                  /**< A child. */
   QNetworkAccessManager* mp_manager{ nullptr };  /**< Made at the first read, on this object's thread; a child. */
   QPointer<QNetworkReply> mp_readReply;          /**< The catalogue's or its signature's transfer. */
   QByteArray m_fileBytes;                        /**< The file, held while its signature is fetched. */
@@ -169,6 +205,11 @@ private:
   qint64 m_partBytes{ 0 };
   bool m_partOverflowed{ false };
   bool m_cancelling{ false };
+  UpdateConfig m_config;                         /**< When the daily read runs. */
+  std::function<CatalogueCheckFacts()> m_facts;  /**< Asked at each shot; empty before startDailyReads(). */
+  QTimer m_dailyTimer;
+  int m_firstForTestingMsecs{ -1 };
+  int m_periodForTestingMsecs{ -1 };
 };
 
 Q_DECLARE_METATYPE( CatalogueReader::ReadOutcome )

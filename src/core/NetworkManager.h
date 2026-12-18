@@ -47,7 +47,6 @@
 #include "OwnAnnounceScope.h"
 #include "KnownAddressRetention.h"
 #include "IdentityInUseKind.h"
-#include "DiscoverySilence.h"
 #include "ListedHostsPolicy.h"
 #include "LocalAnnounce.h"
 #include "NetworkBroadcaster.h"
@@ -58,6 +57,7 @@
 #include "NetworkStartProblem.h"
 #include "PeerLink.h"
 #include "PresenceAnnouncer.h"
+#include "SearchRunProgress.h"
 #include "SmartDialer.h"
 #include "SmartHelloRefusals.h"
 #include "SmartLegacyBeep.h"
@@ -280,8 +280,9 @@ public:
    * no link.
    * @param user_id The peer.
    * @param reason What the Bye says.
+   * @param only_key Only the links that proved this key; empty: every one.
    */
-  void closePeerLinks( VNumber user_id, LinkByeReason reason );
+  void closePeerLinks( VNumber user_id, LinkByeReason reason, const QByteArray& only_key = QByteArray() );
 
   /**
    * @brief One immediate Announce, through the schedule's cooldown -- the "search users" action (Core::broadcastRequested()).
@@ -291,8 +292,17 @@ public:
    * the old `BEE-BEEP` datagram goes with it, deferred or not
    * (onNewHereAnnounced()).
    * @param distance How far the unicast run looks: Near is our own /24.
+   * @param ask The search it is for, said back by searchRunProgressed().
    */
-  void requestBroadcast( SearchDistance distance = SearchDistance::Near );
+  void requestBroadcast( SearchDistance distance = SearchDistance::Near, quint32 ask = 0 );
+
+  /**
+   * @brief Whoever searches stopped the search: no address around ours nor of a hosts file's subnet is asked any more.
+   *
+   * The saved addresses go on: they are who we know, not a search, and
+   * Core dials them once they were announced to. Nothing is reported.
+   */
+  void stopSearch();
 
   /**
    * @brief Reports whether start() has succeeded and stop() has not been called since.
@@ -351,9 +361,11 @@ public:
    * @param message Message to send.
    * @param link_id The link Core chose (PeerLinkTable::primaryLinkId()); 0, or a link no longer usable, lets this manager pick any usable link to the peer.
    * @param send_class_hint The sender's in-process class wish for the link's send scheduler (Connection::sendMessage()); a legacy link ignores it.
+   * @param only_key Only over a link that proved this key, whichever it is then: what is bound to one key must never reach another's link. Empty: any.
    * @return True if a ready connection to that peer was found and the message was sent successfully.
    */
-  bool sendMessage( VNumber user_id, const Message& message, quint64 link_id = 0, std::optional<SmartSendClass::Class> send_class_hint = std::nullopt );
+  bool sendMessage( VNumber user_id, const Message& message, quint64 link_id = 0, std::optional<SmartSendClass::Class> send_class_hint = std::nullopt,
+                    const QByteArray& only_key = QByteArray() );
 
   /**
    * @brief Closes one link to a peer at once, without a Bye, as if its path had died -- console close_link, for testing failover on a machine with a single interface.
@@ -712,6 +724,26 @@ public slots:
   void setHostsToContact( const QList<HostToContact>& hosts );
 
   /**
+   * @brief The addresses the person added (Core::addedHostsChanged()), contacted as the file's lines are; also while running.
+   *
+   * What is new here is contacted by whoever adds it: this only keeps the
+   * list for the next start, change of network and search. Its networks
+   * wait unasked while the administrator does not allow them
+   * (ListedHostsPolicy::asksAddedNetworks()).
+   */
+  void setAddedHosts( const QList<HostToContact>& hosts );
+
+  /**
+   * @brief Announces to every address of one network, at once and to nothing else: the search of a network just added.
+   *
+   * A round of its own: whoever was asked a moment ago is asked again.
+   * Joined to a run of networks going on, it lengthens it.
+   * @param network A subnet.
+   * @param ask The search it is for, as requestBroadcast()'s.
+   */
+  void searchOneNetwork( const HostToContact& network, quint32 ask );
+
+  /**
    * @brief Takes the administrator's `[HostsFile]` switches and list; meant to be called before start(), like setHostsToContact().
    *
    * Under `AcceptOnlyFromListed` a link with an address off the list is
@@ -732,7 +764,7 @@ public slots:
   void setListedHostsPolicy( const ListedHostsPolicy& policy );
 
   /**
-   * @brief Takes the networks this machine is on now (NetworkClassifier::joinedNetworks()), from Core's thread.
+   * @brief Takes the networks this machine is on now (LocalNetworks::joinedNetworks()), from Core's thread.
    *
    * Their subnets key the prefix memory; **a different set of network
    * ids is a network change**, and SmartDialer forgets everything it
@@ -742,8 +774,18 @@ public slots:
    */
   void setJoinedNetworks( const QList<JoinedNetwork>& joined_networks );
 
-  /** @brief Where circles count (Core::circleNetworkRuleChanged()): each Announce goes to a target in the variant its network's class asks for, and the announcer judges sight by it. */
-  void setCircleNetworkRule( const CircleNetworkRule& rule );
+  /**
+   * @brief Whether the UDP discovery socket listens to BeeBEEP 5.x's multicast group now -- the one place that decides.
+   *
+   * Only under a network password, with the bridge on, on a computer, not
+   * dark, not under the administrator's list: a 5.9.2's start goes to
+   * the group only, and under a password it cannot read our Announce.
+   * Listening only: nothing is written to the group.
+   */
+  [[nodiscard]] bool listensForLegacyGroup() const;
+
+  /** @brief The interfaces the discovery socket listens to the 5.x group on (empty when listensForLegacyGroup() is false), sorted. */
+  [[nodiscard]] QList<int> legacyGroupInterfaces() const;
 
   /** @brief Takes the lease's parameters in force (Core::announceConfigChanged()); the schedule reads them from its next decision, Bonjour its pauses from the next lost request. */
   void setAnnounceConfig( const AnnounceConfig& announce_config );
@@ -908,12 +950,11 @@ signals:
    * @param peer_uuid The peer's own persistent identity, as its Identity proof carried it.
    * @param peer_static_key The static key the link's handshake proved the peer holds -- Core judges it against the pinned one.
    * @param connection Opaque token identifying which connection this is for; only meaningful when passed back to resolveIdentity().
-   * @param local_address This side's address on the link: where circles count is known before the link is reported up, its first messages included.
    * @param peer_run_id The run id the peer's Hello carried (Connection::peerRunId()), empty from a build before it.
    * @param peer_address The address the peer's link comes from: whose pace a new identity spends (SmartNewIdentityPace).
    */
-  void identityResolutionRequested( const QUuid& peer_uuid, const QByteArray& peer_static_key, Connection* connection, const QHostAddress& local_address,
-                                    const QByteArray& peer_run_id, const QHostAddress& peer_address );
+  void identityResolutionRequested( const QUuid& peer_uuid, const QByteArray& peer_static_key, Connection* connection, const QByteArray& peer_run_id,
+                                    const QHostAddress& peer_address );
 
   /** @brief Another installation presents this identity at where (its address): refused here with its token, or told by its Bye (token empty); kind says whether under another key or as a copy of this one. */
   void identityInUseSeen( const QByteArray& token, const QString& where, IdentityInUseKind kind );
@@ -925,8 +966,9 @@ signals:
    * @brief Emitted for every application Message received from any now-identified peer.
    * @param user_id Numeric id of the sending peer.
    * @param message Decoded Message.
+   * @param link_key The E2E key the link it came on proved; empty for one that proves none (a 5.x peer's).
    */
-  void newMessage( VNumber user_id, const Message& message );
+  void newMessage( VNumber user_id, const Message& message, const QByteArray& link_key );
 
   /**
    * @brief Emitted for a well-formed post-handshake frame whose Message::Type value this build doesn't recognize, from any now-identified peer -- see ConnectionSocket::unsupportedMessageTypeReceived()'s own comment for why the connection stays open for this instead of aborting.
@@ -1000,6 +1042,9 @@ signals:
   /** @brief A link previously reported by linkUp() is gone -- emitted before peerDisconnected() when it was the peer's last one. */
   void linkDown( VNumber user_id, quint64 link_id );
 
+  /** @brief user_id's link ended on its Bye OutOfSight: it does not accept us -- emitted just before that link's linkDown(). */
+  void linkRefusedByPeerOutOfSight( VNumber user_id );
+
   /** @brief An Announce passed every check of this thread, renewals included -- for Core's lease table, which knows whose its id is when a link told. */
   void announceHeard( const HeardAnnounce& heard );
 
@@ -1011,6 +1056,12 @@ signals:
    * @param hosts Their addresses, the last confirmed first; empty once none is left (also at stop()).
    */
   void otherPasswordHostsChanged( const QStringList& hosts );
+
+  /**
+   * @brief The computers heard under our own saved network password, which does not apply now, changed (counted as otherPasswordHostsChanged()'s) -- for Core's Office offer.
+   * @param hosts The confirmed hosts, the last confirmed first; in memory only.
+   */
+  void ownPasswordHostsChanged( const QStringList& hosts );
 
   /**
    * @brief The system refuses the local network, or no longer does -- for Core's state.
@@ -1196,6 +1247,14 @@ signals:
    */
   void ownSubnetRunEnded( int addresses, int answered );
 
+  /**
+   * @brief How far the search's unicast Announces are: at each change of phase, and once a second until it is over.
+   *
+   * Every second even with nothing new: a silence says the network is
+   * gone. Meant to be connected to Core::onSearchRunProgressed().
+   */
+  void searchRunProgressed( const SearchRunProgress& run );
+
   /** @brief One round-trip sample on a link reported by linkUp(): a Pong answered a keepalive Ping, or an RTT probe sent every c_rttProbeIntervalTicks ticks while the peer has more than one link. */
   void linkRttMeasured( VNumber user_id, quint64 link_id, int rtt_msecs );
 
@@ -1255,10 +1314,10 @@ signals:
 
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   /** @brief identityResolutionRequested()'s counterpart for a legacy peer; answer with resolveLegacyIdentity(). */
-  void legacyIdentityResolutionRequested( const QUuid& peer_uuid, LegacyConnection* connection );
+  void legacyIdentityResolutionRequested( const QUuid& peer_uuid, LegacyConnection* connection, const NetworkAddress& peer_address );
 
-  /** @brief A legacy peer became ready as user_id at network_address, right before peerConnected() for it (which carries no address); meant for Core::onLegacyPeerConnected(). */
-  void legacyPeerConnected( VNumber user_id, const NetworkAddress& network_address );
+  /** @brief A legacy peer became ready as user_id at network_address, right before peerConnected() for it (which carries no address); sends_receipts false for a 5.x that never acknowledges a message; meant for Core::onLegacyPeerConnected(). */
+  void legacyPeerConnected( VNumber user_id, const NetworkAddress& network_address, bool sends_receipts );
   /** @brief The bridge's link to user_id went down, alongside the peerDisconnected() every link's end emits: meant for Core::onLegacyPeerDisconnected(). */
   void legacyPeerDisconnected( VNumber user_id );
 
@@ -1279,10 +1338,10 @@ signals:
 #endif
 
 private:
-  /** @brief The last Announce in the variant for address: with our circles where they count towards it (CircleNetworkRule::countsTowards()), without them elsewhere. */
-  [[nodiscard]] const QByteArray& announceDatagramTowards( const QHostAddress& address ) const;
 
 private slots:
+  /** PresenceAnnouncer::otherPasswordHeard(). */
+  void onOtherPasswordDatagram( const QHostAddress& sender_address );
   /** @brief A discovery datagram arrived on any discovery socket: handed to PresenceAnnouncer, unless `AcceptOnlyFromListed` drops it unread (setListedHostsPolicy()). */
   void onDiscoveryDatagramReceived( const QByteArray& datagram, const QHostAddress& sender_address, quint16 sender_port, quint16 arrival_port,
                                     int interface_index, const QHostAddress& destination_address );
@@ -1300,21 +1359,17 @@ private slots:
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   void onInboundClassified( qintptr socket_descriptor, bool is_legacy );
   void onLegacyPeerFound( const NetworkAddress& network_address );
-  /** @brief Dials the 5.x discoveries waiting for a free old-protocol dial while fewer than DialConfig::legacyDiscoveryDialsInFlightMax are in flight. */
-  void dialWaitingLegacyDiscoveries();
-  void onLegacyPeerAddressConfirmed( VNumber user_id, const NetworkAddress& network_address, bool via_discovery );
+  void onLegacyPeerAddressConfirmed( VNumber user_id, const NetworkAddress& network_address, bool sends_receipts );
   void onLegacyOutboundHandshakeRefused( const NetworkAddress& network_address );
 
   /**
    * @brief A legacy dial reached a 5.x under another network password (LegacyManager::outboundRefusedForPassword()).
    *
    * The address stays a 5.x one (m_legacyAddresses, its saved row), never
-   * tried natively. **Dialed again only on a new datagram from it, and at
-   * most once per `legacyPasswordRefusedRedialMsecs`**: each old dial hands
-   * our password's token to a host that has just shown another password
-   * (withholdsLegacyDialTo()). A datagram inside the wait is held and
-   * dialed when it ends, so a 5.x put right and restarted at once is not
-   * left waiting for its next search. A 5.x dialing in is never held.
+   * tried natively. **Never dialed again this run**: each old dial hands
+   * our password's token to a host that has just shown another password,
+   * and a 5.x only heard is never dialed (onLegacyPeerFound()). It dials
+   * in, put right, and is never held.
    */
   void onLegacyOutboundRefusedForPassword( const NetworkAddress& network_address );
 
@@ -1327,12 +1382,6 @@ private slots:
    * each time.
    */
   void onLegacyInboundRefusedForPassword( const NetworkAddress& network_address );
-
-  /** @brief Whether a legacy dial to network_address may leave now as far as an earlier password refusal there goes (onLegacyOutboundRefusedForPassword()); via_discovery: the dial answers a datagram. */
-  [[nodiscard]] bool mayDialAfterLegacyPasswordRefusal( const NetworkAddress& network_address, bool via_discovery );
-
-  /** @brief True while a native dial of ours to network_address has not completed its handshake. */
-  [[nodiscard]] bool hasNativeDialInFlightTo( const NetworkAddress& network_address ) const;
 
   /** @brief Logs why a legacy dial to network_address does not leave, once per address and cause until a 5.x link there completes. */
   void logLegacyDialSkippedOnce( const NetworkAddress& network_address, const char* cause );
@@ -1646,12 +1695,14 @@ private:
   void onConnectionHelloNotOpened( Connection* connection );
   /** The numbers SmartOtherPasswordHosts counts by, from @p config. */
   [[nodiscard]] static SmartOtherPasswordHosts::Params otherPasswordParams( const Connection::Config& config ) noexcept;
-  /** A datagram or a Hello of a BeeBEEP under another network password from host: counted only on a private network (m_circleNetworkRule's judgement), where it is news. */
-  void noteOtherPassword( const QHostAddress& host, bool on_private_network );
-  /** PresenceAnnouncer::otherPasswordHeard(): judged by the interface it arrived on. */
-  void onOtherPasswordDatagram( const QHostAddress& sender_address, int interface_index );
+  /** A datagram or a Hello of a BeeBEEP under another network password from host: counted on every network (SmartOtherPasswordHosts). */
+  void noteOtherPassword( const QHostAddress& host );
   /** Tells Core the hosts now, when they changed. */
   void publishOtherPasswordHosts();
+  /** A discovery datagram the listen-only key opened (PresenceAnnouncer::ownPasswordHeard()). */
+  void onOwnPasswordDatagram( const QHostAddress& sender_address );
+  /** Emits ownPasswordHostsChanged() with the confirmed hosts. */
+  void publishOwnPasswordHosts();
   /** The numbers SmartLocalNetworkReach decides by, from @p config. */
   [[nodiscard]] static SmartLocalNetworkReach::Params localNetworkReachParams( const Connection::Config& config ) noexcept;
   /** Logs a change of the broadcasts' reach with the system's error text, then publishLocalNetworkState(). */
@@ -1668,8 +1719,6 @@ private:
   [[nodiscard]] qsizetype inboundNotReady( const Connection* except = nullptr ) const;
   /** @brief The 5.x file port's door: why a connection from host is refused (blocked, not listed, a cap), empty to admit it. */
   [[nodiscard]] QString legacyFilePortRefusal( const QHostAddress& host, quint16 port ) const;
-  /** @brief After the switch, the rule or the joined networks changed: Bonjour's registration withheld or not, and the networks kept silent logged once per change. */
-  void applyDiscoverySilence();
   void setupConnection( Connection* connection );
   /**
    * @brief Lets a connection go once this manager has forgotten it: aborted and deleted, or lingering until its Bye is read (ConnectionSocket::closeConnection()).
@@ -1708,6 +1757,21 @@ private:
 
   /** @brief Contacts every setHostsToContact() host once: dials the `tcp` ones, looks the `udp` ones up into m_announceTargets. */
   void contactHosts();
+
+  /** @brief The hosts files' lines, then the added addresses not among them; without the added networks where they may not be asked. */
+  [[nodiscard]] QList<HostToContact> hostsToContact() const;
+
+  /** @brief Dials the `tcp` hosts to contact: at a start or a change of network, and at every search. */
+  void dialHostsToContact();
+
+  /** @brief Takes the hosts to contact again for answersAnnounceFrom(), keeping the names' lookups. */
+  void refreshContactedHosts();
+
+  /** @brief Says once how many unicast Announces of the round were lost: one line a round, never one an address. */
+  void reportRoundUnicastsLost();
+
+  /** @brief Writes one unicast discovery datagram through its family's socket, behind the administrator's list. @return True when the socket lost it. */
+  bool writeDiscoveryUnicast( const QByteArray& datagram, const QHostAddress& address, quint16 port );
 
   /** @brief Binds m_server to listen_port, else to defaultListenPort(), else to any port (start()'s three steps); false, logged, when none binds. */
   [[nodiscard]] bool listenWithFallbacks( quint16 listen_port );
@@ -1758,8 +1822,20 @@ private:
   /** @brief The own-subnet run ends with no word: the network stopped or changed, announcing stopped, or a new run starts. */
   void cutOwnSubnetRunShort();
 
+  /** @brief Nobody else of a search's runs is asked: our own subnet's and the subnet lines'. */
+  void dropSearchRuns();
+
+  /** @brief Says where the search is now (searchRunProgressed()) and keeps phase; after an over one, nothing more. */
+  void reportSearch( SearchRunProgress::Phase phase );
+
+  /** @brief No search is reported any more. */
+  void endSearchReports();
+
+  /** @brief Moves the reported search to the phase its runs are in: asking while one has addresses left, then their answers. */
+  void followSearch();
+
   /**
-   * @brief Sends a round's unicast Announce to one target: our last Announce, and, on a person's search where BeeBEEP 5.x is a fact here (legacyRidesRoundUnicast()), the old `BEE-BEEP` datagram to the same address and port.
+   * @brief Sends a round's unicast Announce to one target, one that says "new here" however late in the round (PresenceAnnouncer::roundAnnounceDatagram()), and, on a person's search where BeeBEEP 5.x is a fact here (legacyRidesRoundUnicast()), the old `BEE-BEEP` datagram to the same address and port.
    *
    * The one place for a search's or a start's unicast: the runs
    * (dispatchUnicastAnnounces()), the `udp` hosts to contact and the hosts
@@ -1769,8 +1845,10 @@ private:
    * (legacyRidesRoundUnicast()). **Deliberately not the newcomer's answer**, which stays
    * native only (onDiscoveryUnicastReady() straight from the announcer):
    * an old peer dials on its own broadcast, and is never a newcomer here.
+   * @param is_dialed_anyway Core dials this address if its peer does not link, as it does a start's saved addresses: our
+   * last Announce is enough, the answer a "new here" one asks for would be a datagram for nothing.
    */
-  void announceRoundUnicast( const QHostAddress& address, quint16 port, bool with_old_datagram );
+  void announceRoundUnicast( const QHostAddress& address, quint16 port, bool with_old_datagram, bool is_dialed_anyway = false );
 
   /** @brief True when the old `BEE-BEEP` rides beside each round's unicast Announce: the bridge on, LegacyManager::isOldGenerationHere(), and the round opened by a person's search (m_roundAsked), never a start's; also what each run's target costs (SmartUnicastAnnounce::setDatagramsPerTarget()). */
   [[nodiscard]] bool legacyRidesRoundUnicast() const;
@@ -1804,6 +1882,9 @@ private:
 
   /** @brief True where a 5.x is a fact for the old datagram's repeats: LegacyManager::isOldGenerationHere(), or a 5.x datagram heard this run (SmartLegacyBeep). */
   [[nodiscard]] bool isOldGenerationHereForTheBeep() const;
+
+  /** @brief Makes the discovery socket's membership of the 5.x group what listensForLegacyGroup() says, on every joined interface; a failed join said once per network. */
+  void applyLegacyGroupListening();
 
   /** @brief Sends our last Announce to every target m_unicastAnnounce says is due, then re-arms m_unicastAnnounceTimer. */
   void dispatchUnicastAnnounces();
@@ -1872,6 +1953,7 @@ private:
    * them and copied into every new Connection's config.
    */
   NetworkPasswordKeys m_passwordKeys;
+  NetworkPasswordKeys m_listenOnlyKeys; /**< From Config::listenOnlyMasterKey: only the datagram key is used, to listen. */
   NetworkPasswordKeys::MasterKeyDeriver m_masterKeyDeriver{ &NetworkPasswordKeys::deriveMasterKey }; /**< See setMasterKeyDeriverForTesting(). */
   HelloSeal m_helloSeal;
 
@@ -1894,6 +1976,10 @@ private:
   QTimer m_unicastAnnounceTimer;
   /** Single-shot: the answers' wait after the own-subnet run's last address (ownSubnetRunEnded()). */
   QTimer m_ownSubnetRunEndTimer;
+  QTimer m_searchAnswersTimer; /**< Single-shot: the answers' wait after the last address of every run of a search, or the next network's once ours went away. */
+  QTimer m_searchReportTimer;  /**< Says the search again every second. */
+  quint32 m_searchAsk{ 0 };    /**< The last search asked (requestBroadcast()). */
+  SearchRunProgress::Phase m_searchPhase{ SearchRunProgress::Phase::None }; /**< Where it is; None: none reported. */
   bool m_ownSubnetRunGoing{ false }; /**< A search's own-subnet run started and has not ended nor been cut short. */
   int m_ownSubnetRunSent{ 0 };       /**< The addresses it announced to so far. */
   int m_ownSubnetRunAnswered{ 0 };   /**< The round's run addresses that answered since it started. */
@@ -1988,23 +2074,24 @@ private:
   QList<std::pair<NetworkAddress, VNumber>> m_retiredLinkAddresses; /**< Addresses of retired links and the peer each led to -- see rememberRetiredLinkAddress(). A few entries at most, so a list. */
   QList<NetworkAddress> m_blockedAddresses; /**< See blockAddress()/unblockAddress()/blockedAddresses()/isAddressBlocked(). Checked by attemptConnectionTo()/onIncomingSocketDescriptor(); in-memory only. */
   QList<HostToContact> m_hostsToContact; /**< See setHostsToContact(). */
+  QList<HostToContact> m_addedHosts; /**< See setAddedHosts(). */
+  int m_roundUnicastsLost{ 0 }; /**< This round's unicast Announces the socket did not write whole: said in one line at the end, reportRoundUnicastsLost(). */
   SmartHelloRefusals m_helloRefusals; /**< Inbound Hellos that did not open, per host -- see onConnectionHelloNotOpened(). */
   QElapsedTimer m_helloRefusalClock; /**< The monotonic clock m_helloRefusals reads, started with this manager. */
-  SmartOtherPasswordHosts m_otherPasswordHosts; /**< Computers under another network password on a private network -- see noteOtherPassword(). */
-  QElapsedTimer m_otherPasswordClock; /**< The monotonic clock m_otherPasswordHosts reads. */
+  SmartOtherPasswordHosts m_otherPasswordHosts; /**< Computers under another network password, on any network -- see noteOtherPassword(). */
+  QElapsedTimer m_otherPasswordClock; /**< The monotonic clock m_otherPasswordHosts and m_ownPasswordHosts read. */
+  SmartOtherPasswordHosts m_ownPasswordHosts; /**< Computers under our own saved password while it does not apply: the same counting, in memory only. */
   SmartLocalNetworkReach m_localNetworkReach; /**< Whether every discovery broadcast is refused as unreachable -- see onDiscoveryDatagramReady(). */
   QElapsedTimer m_localNetworkClock; /**< The monotonic clock m_localNetworkReach reads. */
   bool m_isLocalNetworkRefusedPublished{ false }; /**< What localNetworkUnreachableChanged() said last. */
   ListedHostsPolicy m_listedHosts; /**< See setListedHostsPolicy(); its name lookups are noted by lookUpHost(), forgotten by stop(). */
   ListedHostsPolicy m_contactedHosts; /**< Every hosts-to-contact line, the user's and the administrator's, for its matching only (answersAnnounceFrom()); its name lookups noted with m_listedHosts'. */
-  DiscoverySilence m_discoverySilence;    /**< The administrator's AnnounceOnlyOnPrivateNetworks: where Announces, Byes and Bonjour may go (applyDiscoverySilence()). */
-  QStringList m_silencedNetworksLogged; /**< The networks last logged as kept silent: the line is written once per change. */
   QList<NetworkAddress> m_announceTargets; /**< The `udp` hosts to contact, looked up in this round: every Announce that asks to be dialed goes to each (onNewHereAnnounced()). */
-  CircleNetworkRule m_circleNetworkRule;   /**< Where circles count (setCircleNetworkRule()): the variant each discovery target hears. */
-  mutable QHash<QHostAddress, bool> m_circlesCountFromSource; /**< A memo, so mutable: this round's answers of m_circleNetworkRule by source address (CircleNetworkRule::countsTowards()): emptied at each round and with the rule. */
   SmartNewcomerDials m_newcomerDials; /**< The budget of dials to identities not yet known -- see isNewcomerDialAllowed(). */
   QSet<QUuid> m_linkedPeerUuids; /**< Every peer that proved its identity on a link of this manager: not a newcomer any more. */
   QElapsedTimer m_newcomerDialClock; /**< The monotonic clock m_newcomerDials reads. */
+  QHash<int, QString> m_joinedInterfaceNetworks; /**< Each joined interface's index and its network (its id, or its name while it has none): the 5.x group's interfaces. */
+  QSet<QString> m_legacyGroupJoinFailuresLogged; /**< The networks a failed join of the 5.x group was said for, once each. */
   QList<QNetworkAddressEntry> m_ownSubnets; /**< Our joined networks' address entries (setJoinedNetworks()), what a search's own-subnet run sweeps: the same interfaces the presence datagrams leave from. */
   AnnounceConfig m_searchAnnounceConfig; /**< The numbers a search's own-subnet run is sized by (`announceOwnSubnetRadius`, `announceSearchMediumNetworks`, `announceSearchFarNetworks`; setAnnounceConfig()). */
   bool m_ownSubnetRunArmed{ false }; /**< A search asked for the own-subnet run: started when its "new here" Announce leaves (onNewHereAnnounced()). */
@@ -2035,16 +2122,13 @@ private:
   LegacyInboundSniffer* mp_legacySniffer = Q_NULLPTR; // likewise
   QList<NetworkAddress> m_legacyAddresses; /**< Addresses known to speak the old protocol (saved as Legacy, or confirmed this run): connectToAddress() dials them legacy. */
   QList<NetworkAddress> m_otherProtocolTriedAddresses; /**< Addresses where one protocol failed and the other was already tried this run (either direction): no further retry until a handshake succeeds there. */
-  QHash<QString, qint64> m_legacyPasswordRefusedDialAt; /**< 5.x addresses (NetworkAddress::toString()) refused for the network password, and the last old dial there on m_legacyDialClock -- see onLegacyOutboundRefusedForPassword(). Only handshakes add entries. */
-  QSet<QString> m_legacyDatagramsHeld;          /**< Of those, the addresses whose datagram waits for the end of the redial interval; emptied by stop(). */
-  QList<NetworkAddress> m_legacyDiscoveriesWaiting; /**< 5.x discoveries heard while DialConfig::legacyDiscoveryDialsInFlightMax old dials were in flight, oldest first, each once: dialed as those end (dialWaitingLegacyDiscoveries()). */
-  QSet<QString> m_legacyDatagramsDuringNativeDial; /**< Addresses whose 5.x datagram came while a native dial there was in flight: dialed the old way if that dial ends without a handshake. */
+  QSet<QString> m_legacyPasswordRefusedAddresses; /**< 5.x addresses (NetworkAddress::toString()) refused for the network password this run: never dialed again, only dialing in (onLegacyOutboundRefusedForPassword()). Only handshakes add entries. */
   QSet<QString> m_legacyDialSkipsLogged;        /**< "address|cause" already logged by logLegacyDialSkippedOnce(); bounded, emptied when full. */
-  QElapsedTimer m_legacyDialClock;              /**< The monotonic clock m_legacyPasswordRefusedDialAt reads. */
   SmartLegacyBeep m_legacyBeep;                 /**< When the old datagram goes again, and whether a 5.x datagram was heard this run (sendLegacyBeep()). */
+  QElapsedTimer m_legacyAnswerClock;            /**< The monotonic clock m_legacyBeep's answers read. */
   QSet<QString> m_legacyInboundRefusedLogged;   /**< Hosts whose dial in under another password was logged this run (onLegacyInboundRefusedForPassword()); bounded, emptied by stop(). */
 
-  void attemptLegacyConnectionTo( const NetworkAddress& network_address, bool via_discovery, const CircleList& last_declared = CircleList() );
+  void attemptLegacyConnectionTo( const NetworkAddress& network_address, const CircleList& last_declared = CircleList() );
 #endif
 };
 

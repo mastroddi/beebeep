@@ -90,14 +90,26 @@ Item
    * the first frame of Back's slide, so what stands under the list (the
    * bottom bar) comes back while the column slides away, not after it.
    */
-  readonly property bool listCovered: tab_pane.detailCovers && !( slide_animation.running && slide_animation.closing )
+  readonly property bool listCovered: tab_pane.detailCovers && !tab_pane.detailClosing
 
   signal conversationRequested( var props )
   signal settingsSectionRequested( string source, string name )
 
-  /** Replaces whatever the right column holds with source; on a narrow window the column slides in over the list. */
+  /** The right column is sliding out and empties at the end: what it holds is already gone for the person. */
+  readonly property bool detailClosing: slide_animation.running && slide_animation.closing
+
+  /**
+   * Replaces whatever the right column holds with source; on a narrow window the column slides in over the list.
+   *
+   * **A column on its way out counts as empty**: its slide would otherwise go on and clear the new page too.
+   */
   function openInDetail( source, props )
   {
+    if( tab_pane.detailClosing )
+    {
+      slide_animation.stop()
+      detail_stack.clear( StackView.Immediate )
+    }
     const was_empty = detail_stack.depth === 0
     const item = was_empty ? detail_stack.push( source, props, StackView.Immediate )
                            : detail_stack.replace( null, source, props, StackView.Immediate )
@@ -109,7 +121,7 @@ Item
   /** source pushed over what the right column holds, or opened in it when it holds nothing. */
   function pushInDetail( source, props )
   {
-    return detail_stack.depth === 0 ? tab_pane.openInDetail( source, props ) : detail_stack.push( source, props )
+    return detail_stack.depth === 0 || tab_pane.detailClosing ? tab_pane.openInDetail( source, props ) : detail_stack.push( source, props )
   }
 
   /** What the list opens (ScreenStack.showDetail()): the right column on a tab that splits, over the list on one that does not. */
@@ -173,19 +185,28 @@ Item
     onFinished:
     {
       if( slide_animation.closing )
+      {
         detail_stack.clear( StackView.Immediate )
+        // The page had the keyboard and is gone: on a computer the list it
+        // covered takes it back, unless a dialog opened meanwhile.
+        const focused = tab_pane.Window.window ? tab_pane.Window.window.activeFocusItem : null
+        if( tab_pane.current && tab_pane.lastListFocus && !tab_pane.holds( focused, tab_pane.Overlay.overlay ) && Qt.platform.os !== "android" && Qt.platform.os !== "ios" )
+          tab_pane.lastListFocus.forceActiveFocus()
+      }
       detail_slide.x = 0
     }
   }
 
   // The focus the tab had when it was left, given back when it is shown again.
   property Item lastFocus: null
+  /** The same, among the left column's screens alone. */
+  property Item lastListFocus: null
 
-  function holds( item )
+  function holds( item, within = tab_pane )
   {
     for( let parent_item = item; parent_item; parent_item = parent_item.parent )
     {
-      if( parent_item === tab_pane )
+      if( parent_item === within )
         return true
     }
     return false
@@ -197,8 +218,11 @@ Item
     function onActiveFocusItemChanged()
     {
       const item = tab_pane.Window.window.activeFocusItem
-      if( tab_pane.current && item && tab_pane.holds( item ) )
-        tab_pane.lastFocus = item
+      if( !tab_pane.current || !item || !tab_pane.holds( item ) )
+        return
+      tab_pane.lastFocus = item
+      if( tab_pane.holds( item, master_stack ) )
+        tab_pane.lastListFocus = item
     }
   }
 
@@ -219,22 +243,28 @@ Item
     tab_pane.openFirstDetail()
   }
 
+  onCurrentChanged:
+  {
+    if( tab_pane.current )
+      tab_pane.giveFocusBack()
+  }
+
   // Given back only when nothing inside the tab took the focus meanwhile: a
   // chat opened from another tab (Users) shows this one and focuses its new
   // composer in the same moment, and the old focus must not steal it back.
-  onCurrentChanged:
+  // Never to a page sliding out, which is about to go.
+  function giveFocusBack()
   {
-    if( tab_pane.current && tab_pane.lastFocus )
+    if( !tab_pane.lastFocus )
+      return
+    Qt.callLater( function() // after the tab button's own click focus
     {
-      Qt.callLater( function() // after the tab button's own click focus
-      {
-        const window = tab_pane.Window.window
-        if( window && window.activeFocusItem && tab_pane.holds( window.activeFocusItem ) )
-          return
-        if( tab_pane.lastFocus && tab_pane.lastFocus.visible )
-          tab_pane.lastFocus.forceActiveFocus()
-      } )
-    }
+      const window = tab_pane.Window.window
+      if( !tab_pane.current || ( window && window.activeFocusItem && tab_pane.holds( window.activeFocusItem ) ) )
+        return
+      if( tab_pane.lastFocus && tab_pane.lastFocus.visible && !slide_animation.running )
+        tab_pane.lastFocus.forceActiveFocus()
+    } )
   }
 
   ScreenStack

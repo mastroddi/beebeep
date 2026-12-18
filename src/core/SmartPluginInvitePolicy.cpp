@@ -33,8 +33,8 @@ SmartPluginInvitePolicy::Verdict SmartPluginInvitePolicy::verdict( const PluginM
     return Verdict::Blocked;
   if( facts.keyChangeUnconfirmed )
     return Verdict::KeyChangeUnconfirmed; // before the relationship: the change itself suspends a Contact, and this is why
-  if( !facts.isContact )
-    return Verdict::NotAContact;
+  if( !facts.isContact && !facts.becomesContact )
+    return Verdict::ContactToVerify;
   if( facts.isLegacy )
   {
     // A 5.x has no plugins; a mode that rings is still told to it, as a line in its chat (the bridge words it). Online, it
@@ -103,7 +103,7 @@ QString SmartPluginInvitePolicy::verdictName( Verdict verdict )
   case Verdict::Invitable: return QStringLiteral( "invitable" );
   case Verdict::InvitableCapabilityUnknown: return QStringLiteral( "capabilityUnknown" );
   case Verdict::NoCapability: return QStringLiteral( "noCapability" );
-  case Verdict::NotAContact: return QStringLiteral( "notAContact" );
+  case Verdict::ContactToVerify: return QStringLiteral( "contactToVerify" );
   case Verdict::Blocked: return QStringLiteral( "blocked" );
   case Verdict::InLiveSession: return QStringLiteral( "inLiveSession" );
   case Verdict::Offline: return QStringLiteral( "offline" );

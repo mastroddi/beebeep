@@ -36,6 +36,7 @@
 #include <QRectF>
 #include <QSize>
 #include <QStringList>
+#include <QSvgRenderer>
 #include <QTextBoundaryFinder>
 #include <QTextLayout>
 
@@ -49,6 +50,10 @@ constexpr qreal c_safeTextWidthRatio = 0.78;
 constexpr int c_minFontPointSize = 6;
 constexpr int c_fontSizeReductionPixels = 2;
 constexpr qreal c_cornerRadiusRatio = 0.20;
+/** The people glyph a group with no picture shows, recoloured at runtime. */
+constexpr auto c_groupGlyphResource = ":/icons/users-fill.svg";
+/** The glyph's side, of the avatar's: a little more than the initials' letters, so that two heads read at 40 pixels. */
+constexpr qreal c_groupGlyphSideRatio = 0.55;
 
 /** @brief The first visible character of word that starts with a letter or a digit; empty if none does. */
 QString firstLetterOrDigit( const QString& word, qsizetype* end_position = nullptr )
@@ -81,6 +86,31 @@ QColor contrastingPenColor( const QColor& background )
   // initials on them.
   const double luminance = ColorContrast::relativeLuminance( background );
   return ColorContrast::contrastRatio( luminance, 0.0 ) >= ColorContrast::contrastRatio( luminance, 1.0 ) ? QColor( Qt::black ) : QColor( Qt::white );
+}
+
+void drawShape( QPainter& painter, const QRectF& avatar_rect, const QColor& background, Avatar::Shape shape )
+{
+  painter.setPen( Qt::NoPen );
+  painter.setBrush( background );
+
+  switch( shape )
+  {
+  case Avatar::Shape::Square:
+    painter.drawRect( avatar_rect );
+    break;
+
+  case Avatar::Shape::SquareRounded:
+  {
+    const qreal corner_radius = avatar_rect.width() * c_cornerRadiusRatio;
+    painter.drawRoundedRect( avatar_rect, corner_radius, corner_radius );
+    break;
+  }
+
+  case Avatar::Shape::Round:
+  default:
+    painter.drawEllipse( avatar_rect );
+    break;
+  }
 }
 
 QFont fittingFont( const QString& initials, int diameter )
@@ -179,27 +209,7 @@ QImage generate( const QString& display_name, const QString& background_color_he
 
   const QRectF avatar_rect( ( size.width() - diameter ) / 2.0, ( size.height() - diameter ) / 2.0, diameter, diameter );
 
-  painter.setPen( Qt::NoPen );
-  painter.setBrush( background );
-
-  switch( shape )
-  {
-  case Shape::Square:
-    painter.drawRect( avatar_rect );
-    break;
-
-  case Shape::SquareRounded:
-  {
-    const qreal corner_radius = diameter * c_cornerRadiusRatio;
-    painter.drawRoundedRect( avatar_rect, corner_radius, corner_radius );
-    break;
-  }
-
-  case Shape::Round:
-  default:
-    painter.drawEllipse( avatar_rect );
-    break;
-  }
+  drawShape( painter, avatar_rect, background, shape );
 
   if( !text.isEmpty() )
   {
@@ -212,6 +222,36 @@ QImage generate( const QString& display_name, const QString& background_color_he
     }
   }
 
+  return image;
+}
+
+QImage generateGroup( const QString& background_color_hex, const QSize& size, Shape shape )
+{
+  if( size.isEmpty() )
+    return QImage();
+
+  const int diameter = std::min( size.width(), size.height() );
+  const QColor background = backgroundColor( background_color_hex );
+
+  QImage image( size, QImage::Format_ARGB32_Premultiplied );
+  image.fill( Qt::transparent );
+  QPainter painter( &image );
+  painter.setRenderHint( QPainter::Antialiasing );
+  const QRectF avatar_rect( ( size.width() - diameter ) / 2.0, ( size.height() - diameter ) / 2.0, diameter, diameter );
+  drawShape( painter, avatar_rect, background, shape );
+
+  // The glyph is drawn alone, then filled with the pen where it covers: the SVG's own colour never shows.
+  const qreal side = diameter * c_groupGlyphSideRatio;
+  QImage glyph( QSizeF( side, side ).toSize(), QImage::Format_ARGB32_Premultiplied );
+  glyph.fill( Qt::transparent );
+  {
+    QPainter glyph_painter( &glyph );
+    QSvgRenderer renderer( QString::fromLatin1( c_groupGlyphResource ) );
+    renderer.render( &glyph_painter );
+    glyph_painter.setCompositionMode( QPainter::CompositionMode_SourceIn );
+    glyph_painter.fillRect( glyph.rect(), contrastingPenColor( background ) );
+  }
+  painter.drawImage( QPointF( avatar_rect.center().x() - glyph.width() / 2.0, avatar_rect.center().y() - glyph.height() / 2.0 ), glyph );
   return image;
 }
 

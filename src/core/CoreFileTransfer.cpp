@@ -38,6 +38,7 @@
 #include "DownloadOriginMark.h"
 #include "FileChunkAckPayload.h"
 #include "FileChunkPayload.h"
+#include "FileMimeType.h"
 #include "FileTransferControlPayload.h"
 #include "FileTransferDestination.h"
 #include "FileTransferPolicyWords.h"
@@ -416,7 +417,7 @@ SmartAttachmentQuality::Verdict Core::attachmentQualityFor( VNumber chat_id, con
   if( file_info.isFile() )
   {
     facts.fileSize = file_info.size();
-    facts.mimeType = QMimeDatabase().mimeTypeForFile( file_info ).name();
+    facts.mimeType = FileMimeType::nameOf( file_info );
   }
   facts.readableMimeTypes = readable_mime_types;
   facts.animated = animated;
@@ -494,6 +495,12 @@ QUuid Core::offerCreatedAttachment( VNumber chat_id, const QString& file_name, c
   const bool is_voice_message = kind == VaultKind::Voice;
   if( !isKnownVaultKind( kind ) )
     return QUuid();
+  if( is_voice_message && !mayRecordVoiceMessages() )
+  {
+    qCInfo( lcCore ) << qPrintable( objectName() ) << "refusing to send a voice note -- the administrator's beebeep.rc sets [Chat] VoiceMessages=false";
+    emit fileTransferError( QUuid(), chat_id, FileTransferPreparationWords::voiceMessageNotSent() );
+    return QUuid();
+  }
 
   QUuid group_uuid;
   VNumberSet recipients;
@@ -686,13 +693,13 @@ QUuid Core::offerFileAttachment( VNumber chat_id, const QString& local_path, boo
     qCWarning( lcCore ) << qPrintable( objectName() ) << "refusing to offer unreadable" << attachment_kind << ":" << qPrintable( LogText::path( local_path ) );
     // A file the person chose is told, never dropped in silence; a voice note's file is our own recording, its failure said where it is made.
     if( !is_voice_message )
-      emit fileTransferError( QUuid(), chat_id, FileTransferPreparationWords::reasonFor( FileTransferPreparationResult::Failure::Unreadable, file_info.fileName() ) );
+      emit fileTransferError( QUuid(), chat_id, FileTransferPreparationWords::reasonFor( FileTransferPreparationResult::Failure::Unreadable, file_info.fileName().isEmpty() ? local_path : file_info.fileName() ) );
     return QUuid();
   }
 
   const QUuid message_id = QUuid::createUuid();
   const QString original_file_name = forwarded_from && !forwarded_from->fileName.isEmpty() ? forwarded_from->fileName : file_info.fileName();
-  const QString mime_type = forwarded_from && !forwarded_from->mimeType.isEmpty() ? forwarded_from->mimeType : QMimeDatabase().mimeTypeForFile( file_info ).name();
+  const QString mime_type = forwarded_from && !forwarded_from->mimeType.isEmpty() ? forwarded_from->mimeType : FileMimeType::nameOf( file_info );
   const qint64 file_size = file_info.size();
 
   // Its place in the chat's queue is taken now, in the order the files

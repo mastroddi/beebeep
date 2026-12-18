@@ -51,6 +51,21 @@ void PrefixFilterProxyModel::setFilterRoleName( const QString& role_name )
   emit filterRoleNameChanged();
 }
 
+QString PrefixFilterProxyModel::alsoFilterRoleName() const noexcept
+{
+  return m_rowFilter.alsoFilterRoleName();
+}
+
+void PrefixFilterProxyModel::setAlsoFilterRoleName( const QString& role_name )
+{
+  if( m_rowFilter.alsoFilterRoleName() == role_name )
+    return;
+
+  beginFilterChange();
+  (void)m_rowFilter.setAlsoFilterRoleName( role_name );
+  endFilterChange( QSortFilterProxyModel::Direction::Rows ); // filterAcceptsRow() only affects rows
+}
+
 QString PrefixFilterProxyModel::filterPrefix() const noexcept
 {
   return m_rowFilter.filterPrefix();

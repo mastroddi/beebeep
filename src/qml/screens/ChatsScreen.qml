@@ -26,6 +26,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../components/ListKeyboard.js" as ListKeyboard
 
 // Every chat the local user can open, bound to the chatListFilterModel
 // context property -- a PrefixFilterProxyModel wrapping the real
@@ -70,8 +71,47 @@ Item
   // Opens the list's search (ListSearchHeader.qml): the magnifier, typing, Ctrl+F through Shell.showSearch().
   function revealSearch( first_text )
   {
-    if( chats_list_view.headerItem )
+    if( chats_pinned_search.pinned )
+      chats_pinned_search.reveal( first_text )
+    else if( chats_list_view.headerItem )
       chats_list_view.headerItem.reveal( first_text )
+  }
+
+  // The unread chats the Chats tab led to last: the one only shown, the one opened.
+  property var shownUnreadId: 0
+  property var openedUnreadId: 0
+
+  // The badged Chats tab pressed (Shell.chooseTab()): the next unread chat
+  // (chatListModel.nextUnreadChatId()) brought into view, and opened when
+  // opens. from_elsewhere: the first one, the person comes from another tab.
+  // A filter or a search that hides it is taken off: the badge counts it.
+  // False when nothing is unread.
+  function showNextUnread( opens, from_elsewhere )
+  {
+    const chat_id = chatListModel.nextUnreadChatId( from_elsewhere ? 0 : opens ? chats_screen.openedUnreadId : chats_screen.shownUnreadId )
+    if( !chat_id )
+      return false
+    if( chatListFilterModel.rowOf( "chatId", chat_id ) < 0 )
+    {
+      chat_filter_pills.currentIndex = 0
+      if( chats_list_view.headerItem )
+        chats_list_view.headerItem.close()
+    }
+    const row = chatListFilterModel.rowOf( "chatId", chat_id )
+    if( row >= 0 )
+    {
+      chats_list_view.currentIndex = row // the arrows go on from here
+      chats_list_view.positionViewAtIndex( row, ListView.Contain )
+    }
+    chats_screen.shownUnreadId = chat_id
+    if( opens )
+    {
+      chats_screen.openedUnreadId = chat_id
+      const chat = chatListModel.chatAsMap( chat_id )
+      chats_screen.StackView.view.openConversation(
+        { chatId: chat.chatId, chatTitle: chat.title, chatColorHex: chat.colorHex, chatAvatarVersion: chat.avatarVersion } )
+    }
+    return true
   }
 
   // On the desktop the list holds the keyboard focus while its screen is
@@ -106,12 +146,12 @@ Item
       alignedTitleHeight: chats_screen.StackView.view ? chats_screen.StackView.view.detailHeaderHeight : 0
 
       actions: [
-        // On a computer only (a phone or a tablet pulls), while the list is longer than the window and its search is
+        // On a computer only (a phone or a tablet pulls), without the field always in sight, while the list is longer than the window and its search is
         // closed (ListSearchHeader.qml).
         IconButton
         {
           objectName: "chatsSearchButton"
-          visible: !formFactor.isTouch && !!chats_list_view.headerItem && chats_list_view.headerItem.needed
+          visible: !formFactor.isTouch && !chats_pinned_search.pinned && !!chats_list_view.headerItem && chats_list_view.headerItem.needed
                    && !chats_list_view.headerItem.shown
           name: "search"
           //: The verb: a button, or the hint of a search field.
@@ -134,6 +174,18 @@ Item
           onClicked: chats_screen.StackView.view.showDetail( Qt.resolvedUrl( "CreateGroupScreen.qml" ) )
         }
       ]
+
+      // The search always in sight, over the pills: out of the list, which scrolls under it.
+      PinnedSearchField
+      {
+        id: chats_pinned_search
+        objectName: "chatsPinnedSearch"
+        Layout.fillWidth: true
+        list: chats_list_view
+        //: The verb: a button, or the hint of a search field.
+        placeholderText: qsTr( "Search" )
+        onTextChanged: if( pinned || text.length === 0 ) chatListFilterModel.filterPrefix = text
+      }
 
       // "Waiting" only while some chat has messages waiting to be sent: an
       // always-empty filter would be one more pill to read for nothing.
@@ -286,6 +338,20 @@ Item
       clip: true
       model: chatListFilterModel
       focus: true
+      activeFocusOnTab: true // in by Tab at the current row; from there the arrows
+      // On a computer in sight while the list overflows, a phone's with the finger (PageScrollBar.qml).
+      ScrollBar.vertical: PageScrollBar { objectName: "chatsScrollBar"; flickable: chats_list_view }
+
+      // The current row, in sight at the bottom, stays in sight when the list gets shorter: the header grows by a
+      // few pixels when its magnifier comes back, right after the row was brought there.
+      property real heightBefore: 0
+      onHeightChanged:
+      {
+        if( currentItem && height < heightBefore && currentItem.y >= contentY
+            && currentItem.y + currentItem.height <= contentY + heightBefore )
+          positionViewAtIndex( currentIndex, ListView.Contain )
+        heightBefore = height
+      }
 
       // A chat whose activity got newer slides to its place, the rows it
       // passes slide to make room, as Telegram's chat list does; a row
@@ -297,18 +363,21 @@ Item
       // The search field, above the first row, only when the list needs it (ListSearchHeader.qml).
       header: ListSearchHeader
       {
+        id: chats_search_header
         list: chats_list_view
+        replaced: chats_pinned_search.pinned
         //: The verb: a button, or the hint of a search field.
         placeholderText: qsTr( "Search" )
         onTextChanged: chatListFilterModel.filterPrefix = text
         // The tip of the day at the head of the list, scrolling away with it: at most once a day at the start, once
         // nothing is on top of the window, or the one the desktop's "Tip of the day" asked for.
-        below: TipCard {}
+        below: TipCard { spaceAbove: chats_search_header.shown ? 0 : 8 } // the open field has its own space under it
       }
 
       // Typing while the list has focus opens the search with that first character.
       Keys.onPressed: function( event )
       {
+        ListKeyboard.showRowReached( chats_list_view, event )
         if( event.text.length > 0 && event.text.charCodeAt( 0 ) > 32
             && !( event.modifiers & ( Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier ) ) )
         {

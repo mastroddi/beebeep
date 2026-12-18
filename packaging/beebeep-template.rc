@@ -31,19 +31,18 @@ Version=1
 [Network]
 ; false: BeeBEEP looks for other computers on its own network only.
 ;SearchBeyondOwnNetwork=true
-; true: BeeBEEP announces itself only on networks classified Private (not on Public ones, nor on one not classified yet).
-;AnnounceOnlyOnPrivateNetworks=false
 ; The weakest network password allowed: medium or strong. Not set: any.
 ;MinimumPasswordProtection=strong
-; false: no notice that a computer here uses another network password.
-;OtherPasswordNotice=true
+; true: everyone connected with this network password counts as a contact while connected, never stored as one.
+;PasswordHoldersAreContacts=false
+
+[Office]
+; true: Settings > Office stays on -- the network password in use, the circles not paused -- and its switches cannot be changed.
+;Locked=false
 
 [Circles]
 ; The circles of every user, locked; empty: no circles. Not set: the user's own.
 ;Names=Doctors, Nurses
-; true: circles count on every network, public ones too, where anyone can read their names; locked.
-; Not set: the user's own choice (off unless chosen).
-;OnEveryNetwork=false
 
 [PublicAnnouncements]
 ; Over Bluetooth. false: the BEEPs of people nearby who are not contacts are not received; locked.
@@ -72,10 +71,53 @@ Version=1
 ; false: the composer's Screenshot entry is turned off. Pasted pictures follow AllowedExtensions above.
 ;Enabled=true
 
+[Chat]
+; false: no voice message is recorded or accepted; true or false locks "Accept voice messages".
+;VoiceMessages=true
+; How long every chat's messages stay on this computer: Forever, 1Year, 6Months, 1Month or UntilClose (until BeeBEEP closes).
+; A rule deletes messages without asking anybody, from the next day BeeBEEP is used, and they cannot be recovered. Any word locks "Auto-delete messages".
+;KeepMessages=Forever
+
+[BEEP]
+; false: this computer only receives in BEEP -- no text field, nothing sent from the window or the console.
+;Send=true
+
+[Identity]
+; Where every user's name comes from: smart (Windows in a domain: the name the domain gives;
+; anywhere else the account's, tidied), account (the system account, as it is), fullname (the
+; profile's first and last name) or directory (the name the domain gives, or the account's as it
+; is). It is a proposal: a name the user chose stays.
+;DisplayNameSource=smart
+; false: nobody changes the name, the one DisplayNameSource gives or, with no source, the one there is.
+;AllowDisplayNameChange=true
+; With fullname: firstLast or lastFirst.
+;FullNameOrder=firstLast
+
+[Appearance]
+; How large BeeBEEP writes, beside the system's own text size: Small, Default, Large, Larger or Largest. A user who chooses another size keeps it.
+;TextSize=Default
+; false: on a computer the Chats and Users lists show their search field only when they are long. A user who chooses otherwise keeps it.
+;AlwaysShowSearch=true
+
+[Users]
+; The pill the Users list starts on at each start: all, contacts, online or favorites. The person may still change it.
+;Filter=all
+; The Users list's order at each start: byReach (online first) or byName. The person may still change it.
+;Sort=byReach
+; false: the Users and Chats lists show each person's initials, never their photo; true or false locks "Show profile photos in the lists".
+;ShowPhotos=true
+; true: the Users list starts with each person on one line, for a long list. The person may still change it.
+;CompactList=false
+; true: the Users list starts with the name of each person's device beside their state ("Online, PC-03"). The person may still change it.
+;ShowDeviceNames=false
+; How many minutes whoever a search found is tagged "Just found", 0 (no tag) to 1440. No screen shows it: this value wins.
+;JustFoundMinutes=30
+
 [Plugins]
 ; false: no plugin and no Mini App runs.
 ;Enabled=true
-; Categories turned off: game, utility, communication (voice calls and screen sharing).
+; Categories turned off: game, utility, communication (voice calls and screen sharing); none turns nothing off.
+; Without this line games are off on a computer until the person turns them on. With it, the list decides and is locked.
 ;DisabledCategories=game
 ; false: no plugin may capture the screen.
 ;AllowScreenCapture=true
@@ -93,6 +135,7 @@ Version=1
 ;liveInviteExpirySecs=30
 ;ringingInviteExpirySecs=30
 ;maxPendingInvitesPerPlugin=5
+;nonContactAttemptLineSecs=600
 ;maxPendingInvitesFromContact=3
 ;endedSessionKeepDays=7
 ;liveChannelPort=6475
@@ -135,18 +178,22 @@ Version=1
 ;Source=https://www.beebeep.net/updates/latest.json
 
 [Catalogue]
-; off: the Mini Apps catalogue is never read.
+; Where the Mini Apps catalogue is read, an https folder of signed files. Empty: there is no catalogue.
+;Source=
+; off: the catalogue of Source is never read.
 ;Fetch=on
-; Where the catalogue is read, an https folder (a mirror of the signed files).
-;Source=https://www.beebeep.net/apps/
 
 [CrashReport]
 ; off: no notice after a run that did not end; the report is still made.
 ;Notice=on
 
 [Window]
+; false: the first start asks nothing and goes straight to the Users list. Not set: the welcome is shown.
+;ShowWelcome=true
 ; The first start's "Start at login" switch. Not set: BeeBEEP's own default.
 ;StartAtLogin=true
+; How the window comes up at every start: normal (open), minimized or tray; locks "At start" in Settings.
+;Start=normal
 
 [Presence]
 ; The minutes without input before a computer shows its person as Away, 0 never,
@@ -158,6 +205,13 @@ Version=1
 ; beep) or system (the notification's own, where the system can). Not set:
 ; beebeep. A default: each person can still change it. "own" is refused here.
 ;BeepSound=beebeep
+; On a computer, for who has not chosen; each person can still change them.
+; The window's button flashes in the taskbar with a notification.
+;FlashWindow=true
+; A new message shows the window, without taking the keyboard.
+;ShowWindow=false
+; A small bar by the taskbar's clock says how many new messages wait.
+;NewMessagesBar=false
 
 ; ---------------------------------------------------------------------------
 ; The numbers. Each is also a name --param and the console's set_parameter
@@ -228,6 +282,7 @@ Version=1
 ;localNetworkRefusedMsecs=10000
 ;pendingBytesBeforeIdentityMax=4194304
 ;inboundNotReadyMax=64
+;lastSeenSaveIntervalMsecs=60000
 ;circlesHoldWaitMsecs=5000
 ;circlesHoldBytesPerPeer=1048576
 ;circlesHoldBytesTotal=16777216
@@ -278,8 +333,6 @@ Version=1
 ;knownAddressNetworksPerUserMax=4
 ;knownAddressMaxAgeDays=30
 ;knownAddressDialWaitMsecs=2000
-;legacyDiscoveryDialsInFlightMax=20
-;legacyPasswordRefusedRedialMsecs=60000
 ;maxOtherKeyLinksPerUser=4
 ; New identities one address (an IPv6 /64) may bring at once, then one each
 ; newIdentityRefillSecs: raise it for a terminal server or a NAT with many
@@ -316,11 +369,15 @@ Version=1
 ;announceSearchMediumNetworks=4
 ;announceSearchFarNetworks=16
 ;announceOwnSubnetRunAnswerWaitMsecs=5000
+;announceSearchNetworkWaitMsecs=30000
 ;legacyBeepPeriodSecs=60
+;legacyBeepAnswerSourcesMax=256
+;outOfSightRedialsMax=256
 ;leaseWirelessStretchPercent=133
 ;bonjourRetryFirstMsecs=2000
 ;bonjourRetryMaxMsecs=60000
 ;bonjourDeniedRetryMsecs=3000
+;announceIdentityWaitMsecs=2000
 ;bluetoothSearchMsecs=30000
 ;defaultChatMaxOnlineUsers=100
 ;defaultChatResumeOnlineUsers=80
@@ -335,6 +392,7 @@ Version=1
 ;compactReassemblyMsecs=600000
 ;compactReassemblyGroups=32
 ;bluetoothBeaconRotateSecs=900
+;bluetoothMetRotateSecs=20
 ;bluetoothNearbyLeaseSecs=30
 ;bluetoothScanOnMsecs=5000
 ;bluetoothScanOffMsecs=10000
@@ -408,6 +466,9 @@ Version=1
 ;updateCheckStartDelaySecs=120
 ;updateCheckPeriodHours=24
 ;queuedCopyMaxActiveDays=30
+;deletedMessageMarkActiveDays=365
+;keepMessagesBatchRows=500
+;keepMessagesAtQuitMsecs=2000
 ;databaseBatchWrites=1
 ;databaseBatchMaxWrites=500
 ;databaseSynchronousNormal=0
@@ -425,7 +486,6 @@ Version=1
 [Networks]
 ; The joined networks' classification (the settings reference, [Networks]).
 ;networkIdentificationHoldSecs=20
-;vpnCirclesPrivate=1
 
 [ConnectionTest]
 ; How long a connection test waits (the settings reference, [ConnectionTest]).

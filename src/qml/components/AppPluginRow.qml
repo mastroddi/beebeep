@@ -30,39 +30,39 @@ import QtQuick.Layouts
 // One game or utility plugin in the Apps tab (AppsScreen.qml), as a row of
 // a SettingsSection card: a Mini App's own icon, masked as everywhere
 // (image://miniapp, MiniAppIconProvider), or its category's when it brings
-// none; its name, then under it Start where a mode is for one person and
-// Start with... where a mode seats more. **A Mini App's row opens its
+// none; its name, then under it how it is used (MiniAppWays: alone, with
+// others) and **one Start**, which asks when there is more than one way
+// (MiniAppStarter, the caller's). **A Mini App's row opens its
 // info card** (opensInfo: its tap, its accessible action, Info in its menu
 // -- a right click, a long press); only Start starts. A tool's row, which has
-// no card, does what its first button does, as before.
+// no card, does what its button does.
 //
-// **Every row the same shape**: the name, the buttons
+// **Every row the same shape**: the name, the icons and the button
 // under it starting where it starts, a phone's chevron at the right edge --
-// no line of modes, which the card lists with their players and pace, and
-// Play asks for when there are several. The buttons are never folded into a
-// menu, so what a game can do is always in sight and a full touch target,
-// as WhatsApp's and Telegram's mini-app rows show their Open; a Flow, so a
-// large text size puts the second on a line of its own instead of cutting it.
-// Each button is named with the game ("Start Bee2048", "Start BeeChess
-// with..."). A row that opens a card is a button named by the app, first in
-// the Tab order before its own buttons; a tool's row takes no focus, its
-// buttons do.
+// no line of modes, which the card lists with their players and pace.
+// The button is named with the Mini App ("Start 2048"). A row that opens a card is a button named by the app, first in
+// the Tab order before its own button; a tool's row takes no focus, its
+// button does.
 Item
 {
   id: app_plugin_row
 
-  /** A plugin map of pluginController.plugins: id, name, modes, soloModes, groupModes. */
+  /** A plugin map of pluginController.plugins: id, name, listName, modes, soloModes, groupModes. */
   property var plugin: ( {} )
-  /** The line over the buttons: the plugin's name, or what just happened to it ("Bee2048 is installed."). */
-  property string title: app_plugin_row.plugin.name || ""
+  /** The name in BeeBEEP's own lists ("Chess", not "Chess for BeeBEEP"): the row's and its button's. */
+  readonly property string listName: app_plugin_row.plugin.listName || app_plugin_row.plugin.name || ""
+  /** The line over the button: the plugin's name, or what just happened to it ("Bee2048 is installed."). */
+  property string title: app_plugin_row.listName
   property string iconName: "ball"
+  /** True: the line says that something went well, with a check before it in place of the icon. */
+  property bool checked: false
   /** The Mini App's own icon (the plugin map's iconUrl), shown in the category icon's place; empty: iconName's. */
   property string iconSource: app_plugin_row.plugin.iconUrl || ""
   // What SettingsSection sets on its rows: the divider under every row but the last, the rounded first row.
   property bool showDivider: true
   property bool firstInCard: false
   property bool dividerHooked: false
-  /** True: the row opens the Mini App's info card (infoRequested); false: its tap does what its first button does. */
+  /** True: the row opens the Mini App's info card (infoRequested); false: its tap does what its button does. */
   property bool opensInfo: false
   /** The row whose card is open beside the list: lit. */
   property bool selected: false
@@ -70,12 +70,11 @@ Item
   property bool showsChevron: opensInfo
 
   // A Mini App turned off plays nothing: its row only opens its card, to turn it on again.
-  readonly property bool canPlay: app_plugin_row.plugin.turnedOff !== true && ( app_plugin_row.plugin.soloModes || [] ).length > 0
-  readonly property bool canPlayWith: app_plugin_row.plugin.turnedOff !== true && ( app_plugin_row.plugin.groupModes || [] ).length > 0
+  readonly property bool canStart: app_plugin_row.plugin.turnedOff !== true
+                                   && ( app_plugin_row.plugin.soloModes || [] ).length + ( app_plugin_row.plugin.groupModes || [] ).length > 0
 
-  /** Play pressed (or the row tapped first): anchor is the button, for a menu of modes. */
-  signal playRequested( Item anchor )
-  signal playWithRequested( Item anchor )
+  /** Start pressed: anchor is the button, for a menu of the ways to use it. */
+  signal startRequested( Item anchor )
   /** The info card asked for: the tap, the accessible action or the menu's Info. */
   signal infoRequested()
   /** The row's menu asked for, at x, y in the row: a right click or a long press. */
@@ -85,10 +84,8 @@ Item
   {
     if( app_plugin_row.opensInfo )
       app_plugin_row.infoRequested()
-    else if( app_plugin_row.canPlay )
-      app_plugin_row.playRequested( play_button )
-    else if( app_plugin_row.canPlayWith )
-      app_plugin_row.playWithRequested( play_with_button )
+    else if( app_plugin_row.canStart )
+      app_plugin_row.startRequested( start_button )
   }
 
   objectName: "appPluginRow_" + ( app_plugin_row.plugin.id || "" )
@@ -118,7 +115,7 @@ Item
   {
     id: row_area
     anchors.fill: parent
-    enabled: app_plugin_row.opensInfo || app_plugin_row.canPlay || app_plugin_row.canPlayWith
+    enabled: app_plugin_row.opensInfo || app_plugin_row.canStart
     onClicked: app_plugin_row.activate()
     onPressAndHold: function( mouse ) { if( app_plugin_row.opensInfo ) app_plugin_row.menuRequested( mouse.x, mouse.y ) }
   }
@@ -146,6 +143,7 @@ Item
 
     Item
     {
+      visible: !app_plugin_row.checked
       Layout.row: 0
       Layout.column: 0
       Layout.preferredWidth: 32
@@ -191,51 +189,45 @@ Item
       Layout.fillWidth: true
       spacing: 2
 
-      PlainLabel
+      CheckedLine
       {
-        id: name_label
         objectName: "appPluginRowName"
         Layout.fillWidth: true
         text: app_plugin_row.title
-        horizontalAlignment: Text.AlignLeft
-        wrapMode: Text.WordWrap
+        checked: app_plugin_row.checked
         color: theme.textPrimaryColor
       }
 
     }
 
-    Flow
+    RowLayout
     {
-      id: buttons_row
       Layout.row: 1
       Layout.column: 1
       Layout.fillWidth: true
-      spacing: 8
+      visible: app_plugin_row.canStart
+      spacing: 12
+
+      MiniAppWays
+      {
+        objectName: "appPluginRowWays"
+        inColumns: true
+        plugin: app_plugin_row.plugin
+      }
 
       ActionButton
       {
-        id: play_button
-        objectName: "appPlayButton"
-        visible: app_plugin_row.canPlay
+        id: start_button
+        objectName: "appStartButton"
         iconName: "play"
         //: A button: the verb.
         text: qsTr( "Start" )
-        //: The Apps tab's button that plays a game alone; %1 is the game ("Bee2048").
-        Accessible.name: qsTr( "Start %1" ).arg( app_plugin_row.plugin.name || "" )
-        onClicked: app_plugin_row.playRequested( play_button )
+        //: The Apps tab's button that starts a Mini App; %1 is its name ("2048").
+        Accessible.name: qsTr( "Start %1" ).arg( app_plugin_row.listName )
+        onClicked: app_plugin_row.startRequested( start_button )
       }
 
-      ActionButton
-      {
-        id: play_with_button
-        objectName: "appPlayWithButton"
-        visible: app_plugin_row.canPlayWith
-        iconName: "users"
-        text: qsTr( "Start with…" )
-        //: The Apps tab's button that invites people to a game; %1 is the game ("BeeChess").
-        Accessible.name: qsTr( "Start %1 with…" ).arg( app_plugin_row.plugin.name || "" )
-        onClicked: app_plugin_row.playWithRequested( play_with_button )
-      }
+      Item { Layout.fillWidth: true }
     }
 
     // It opens a page: at the row's right edge, across the name and the buttons.

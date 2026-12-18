@@ -24,12 +24,14 @@
 
 #include "UpdateChecker.h"
 #include "Ed25519Utils.h"
+#include "InstallationPackage.h"
 #include "Log.h"
 #include "PluginSigningKey.h"
 #include "ReleaseFile.h"
 #include "SiteRequest.h"
 #include "SmartUpdateNotice.h"
 #include "SmartUpdateTrust.h"
+#include "UpdateCheckFacts.h"
 #include "UpdateFileSignatures.h"
 #include "UpdateOfflineKey.h"
 
@@ -37,6 +39,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QUrlQuery>
 #include <QRandomGenerator>
 
 #include <chrono>
@@ -53,12 +56,6 @@ constexpr qint64 c_periodJitterMsecs = 60 * 60 * 1000;
 constexpr auto c_signatureSuffix = ".sig";
 
 } // namespace
-
-#if defined( Q_OS_IOS ) || defined( Q_OS_ANDROID )
-const bool UpdateChecker::c_checksOnThisPlatform = false;
-#else
-const bool UpdateChecker::c_checksOnThisPlatform = true;
-#endif
 
 UpdateChecker::UpdateChecker( QObject* parent )
   : QObject( parent )
@@ -77,6 +74,15 @@ UpdateChecker::~UpdateChecker()
 {
   if( mp_reply )
     mp_reply->abort();
+}
+
+bool UpdateChecker::checksOn( const QString& platform, const QString& package )
+{
+  if( platform == QLatin1String( "ios" ) )
+    return false;
+  if( platform == QLatin1String( "android" ) )
+    return package == QLatin1String( "apk" );
+  return true;
 }
 
 void UpdateChecker::setPolicy( const UpdatePolicy& policy )
@@ -123,9 +129,9 @@ void UpdateChecker::start()
 {
   if( m_running )
     return;
-  if( !c_checksOnThisPlatform )
+  if( const QString package = InstallationPackage::detect(); !checksOn( ReleaseFile::platformName(), package ) )
   {
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "no check on this platform: its store updates it";
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "no check for this package:" << qPrintable( package );
     return;
   }
   if( !m_policy.checks )
@@ -162,15 +168,25 @@ void UpdateChecker::checkNow()
   if( !m_running || mp_reply )
     return;
 
-  const QUrl url( m_policy.source, QUrl::StrictMode );
+  QUrl url( m_policy.source, QUrl::StrictMode );
   if( !isSourceAllowed( url ) )
   {
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "the source is not https:" << qPrintable( m_policy.source );
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "the source is not https:" << qPrintable( QUrl( m_policy.source ).host() );
     emit checkFinished( false );
     return;
   }
+  // The file's request alone tells the six facts (the signature's is not counted), after any query the source has.
+  QUrlQuery query( url );
+  for( const auto& [ key, value ] : UpdateCheckFacts::ofThisInstallation( m_interfaceLanguage ).toQuery().queryItems() )
+    query.addQueryItem( key, value );
+  url.setQuery( query );
   mp_reply = get( url );
   connect( mp_reply, &QNetworkReply::finished, this, &UpdateChecker::onFileFinished );
+}
+
+void UpdateChecker::setInterfaceLanguage( const QString& translation_language )
+{
+  m_interfaceLanguage = translation_language;
 }
 
 void UpdateChecker::setSigningPublicKeysForTesting( const QByteArray& online_key, const QByteArray& offline_key )
@@ -265,7 +281,7 @@ void UpdateChecker::onFileFinished()
   noteServerAnswered( reply );
   if( reply->error() != QNetworkReply::NoError )
   {
-    finish( false, QStringLiteral( "the file could not be read: %1" ).arg( reply->errorString() ) );
+    finish( false, QStringLiteral( "the file could not be read: %1" ).arg( SiteRequest::failureText( *reply ) ) );
     return;
   }
   m_fileBytes = reply->read( ReleaseFile::c_maxBytes + 1 );
@@ -289,7 +305,7 @@ void UpdateChecker::onSignatureFinished()
 
   if( reply->error() != QNetworkReply::NoError )
   {
-    finish( false, QStringLiteral( "the signature could not be read: %1" ).arg( reply->errorString() ) );
+    finish( false, QStringLiteral( "the signature could not be read: %1" ).arg( SiteRequest::failureText( *reply ) ) );
     return;
   }
   const QByteArray signatures = reply->read( qint64( UpdateFileSignatures::c_maxSignatures ) * Ed25519Utils::c_signatureSize + 1 );
@@ -297,7 +313,7 @@ void UpdateChecker::onSignatureFinished()
   const UpdateFileSigner signer = UpdateFileSignatures::verify( file_bytes, signatures, m_onlinePublicKey, m_offlinePublicKey );
   if( signer == UpdateFileSigner::None )
   {
-    qCWarning( lcCore ) << qPrintable( objectName() ) << "the file's signature does not verify:" << qPrintable( m_policy.source );
+    qCWarning( lcCore ) << qPrintable( objectName() ) << "the file's signature does not verify:" << qPrintable( QUrl( m_policy.source ).host() );
     emit checkFinished( false );
     return;
   }

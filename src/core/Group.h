@@ -281,6 +281,9 @@ public:
    */
   [[nodiscard]] inline bool isAdmin( VNumber user_id ) const;
 
+  /** @brief Whether the local user may take user_id out of this group: a custom one, administered here, with them among its members. */
+  [[nodiscard]] inline bool isAdministeredHereWith( VNumber user_id ) const;
+
   /**
    * @brief Removes a single user from the administrator set.
    * @param user_id The user identifier to remove.
@@ -520,6 +523,10 @@ inline VNumberSet& Group::adminsId() noexcept { return m_adminsId; }
 inline bool Group::addAdmin( VNumber user_id ) { return m_adminsId.add( user_id ); }
 inline int Group::addAdmins( const VNumberSet& user_ids ) { return m_adminsId.add( user_ids ); }
 inline bool Group::isAdmin( VNumber user_id ) const { return m_adminsId.contains( user_id ); }
+inline bool Group::isAdministeredHereWith( VNumber user_id ) const
+{
+  return m_groupType == CustomGroup && user_id != ID_LOCAL_USER && isAdmin( ID_LOCAL_USER ) && hasUser( user_id );
+}
 inline bool Group::removeAdmin( VNumber user_id ) { return m_adminsId.remove( user_id ); }
 inline int Group::removeAdmins( const VNumberSet& user_ids ) { return m_adminsId.remove( user_ids ); }
 

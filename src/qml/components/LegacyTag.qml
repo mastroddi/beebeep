@@ -46,6 +46,14 @@ Rectangle
   property string version
   /** Whether the peer is a pre-native BeeBEEP 6 met as a 5.x: LegacyPeerNote's preNative. */
   property bool preNative: false
+  /** Whether the peer runs a 5.x before 5.8.6: LegacyPeerNote's tooOld. */
+  property bool tooOld: false
+
+  /** A tap or a long press on it is tapped() or longPressed(), not the row's: for a row whose own tap does something else. */
+  property bool takesTaps: false
+
+  signal tapped()
+  signal longPressed()
 
   readonly property string explanation: legacy_tag_note.text
 
@@ -55,6 +63,7 @@ Rectangle
     personName: legacy_tag.personName
     version: legacy_tag.version
     preNative: legacy_tag.preNative
+    tooOld: legacy_tag.tooOld
   }
 
   implicitWidth: legacy_tag_label.implicitWidth + 12
@@ -79,6 +88,16 @@ Rectangle
   }
 
   HoverHandler { id: legacy_tag_hover }
+
+  TapHandler
+  {
+    enabled: legacy_tag.takesTaps
+    margin: 6
+    gesturePolicy: TapHandler.ReleaseWithinBounds // an exclusive grab: the row under it does not see the press
+    onTapped: legacy_tag.tapped()
+    onLongPressed: legacy_tag.longPressed()
+  }
+
   PlainToolTip
   {
     visible: legacy_tag_hover.hovered

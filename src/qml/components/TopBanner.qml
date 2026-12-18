@@ -31,7 +31,7 @@ import QtQuick.Layouts
 // stacks them in its top column, the most serious first. The text says the
 // consequence in its own words (never a colour alone), wrapping whole; an
 // optional second line, smaller and elided in the middle, names what it is
-// about (a folder). The icon and the text are centred together while they
+// about (a folder) -- or, with detailWraps, says what to do, whole. The icon and the text are centred together while they
 // fit on one line, and start at the edge once the text wraps.
 // A banner that can lead somewhere useful is clickable -- a click, Enter or
 // Space -- and announced as a button; the others are alert messages; each
@@ -52,6 +52,8 @@ Rectangle
   property string iconName
   property string text
   property string detail
+  /** The detail is a sentence (what to do), wrapping whole, not a name elided in the middle. */
+  property bool detailWraps: false
   // Read whole by a screen reader where the strip shows less.
   property string accessibleText: detail.length > 0 ? text + ": " + detail : text
   property bool clickable: false
@@ -158,7 +160,8 @@ Rectangle
         text: top_banner.detail
         color: top_banner.foregroundColor
         font.pixelSize: 12
-        elide: Text.ElideMiddle
+        wrapMode: top_banner.detailWraps ? Text.WordWrap : Text.NoWrap
+        elide: top_banner.detailWraps ? Text.ElideNone : Text.ElideMiddle
         Accessible.ignored: true
       }
     }

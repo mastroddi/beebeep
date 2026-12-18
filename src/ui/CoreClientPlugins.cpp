@@ -87,6 +87,11 @@ void CoreClient::suspendSession( const QUuid& session_id )
   post( [ session_id ]( Core& core ) { core.pluginHost().suspendSession( session_id ); } );
 }
 
+void CoreClient::setGamesTurnedOff( bool turned_off )
+{
+  post( [ turned_off ]( Core& core ) { core.pluginHost().setGamesTurnedOff( turned_off ); } );
+}
+
 void CoreClient::setPluginTurnedOff( const QString& plugin_id, bool turned_off )
 {
   post( [ plugin_id, turned_off ]( Core& core ) { core.pluginHost().setPluginTurnedOff( plugin_id, turned_off ); } );
@@ -143,7 +148,14 @@ void CoreClient::askInviteVerdicts( const QList<QUuid>& user_uuids, QObject* con
 
 void CoreClient::startInviting( const QString& plugin_id, const QString& mode_id, const QList<QUuid>& invitees, QObject* context, std::function<void( PluginInviteOutcome )> then )
 {
-  ask<PluginInviteOutcome>( [ plugin_id, mode_id, invitees ]( Core& core ) { return core.pluginHost().startInviting( plugin_id, mode_id, invitees ); }, context, std::move( then ) );
+  ask<PluginInviteOutcome>( [ plugin_id, mode_id, invitees ]( Core& core )
+  {
+    // "Add and go on": whoever is not a contact yet and would count as one is added first, in the same step.
+    const QList<QUuid> added = core.addContactsToGoOn( invitees );
+    PluginInviteOutcome outcome = core.pluginHost().startInviting( plugin_id, mode_id, invitees );
+    outcome.addedAsContacts = added;
+    return outcome;
+  }, context, std::move( then ) );
 }
 
 void CoreClient::playAlone( const QString& plugin_id, const QString& mode_id, QObject* context, std::function<void( std::pair<QUuid, bool> )> then )

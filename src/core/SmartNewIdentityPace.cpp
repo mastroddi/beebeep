@@ -40,8 +40,17 @@ void SmartNewIdentityPace::setConfig( const NetworkLimitsConfig& config ) noexce
 
 bool SmartNewIdentityPace::trySpend( const QHostAddress& host )
 {
+  return trySpendFrom( hostKey( host ) );
+}
+
+bool SmartNewIdentityPace::trySpendOverBluetooth()
+{
+  return trySpendFrom( QByteArrayLiteral( "bluetooth" ) ); // 9 bytes: never a host's, which has 4 or 8
+}
+
+bool SmartNewIdentityPace::trySpendFrom( const QByteArray& key )
+{
   const qint64 now_msecs = m_now();
-  const QByteArray key = hostKey( host );
   auto it = m_buckets.find( key );
   if( it == m_buckets.end() )
   {

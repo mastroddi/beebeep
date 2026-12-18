@@ -25,6 +25,7 @@
 
 #include "SupportRedaction.h"
 
+#include <QRegularExpression>
 #include <QSettings>
 #include <QStringList>
 #include <QVariant>
@@ -51,6 +52,20 @@ QString valueText( const QVariant& value )
   if( value.canConvert<QString>() )
     return value.toString();
   return QStringLiteral( "<%1>" ).arg( QString::fromLatin1( value.typeName() ) );
+}
+
+/** @brief "https://host:port/<removed>" for text that is an address with more than its host; an empty string for text that is no address. */
+QString addressText( const QString& text )
+{
+  static const QRegularExpression address( QStringLiteral( "^\\s*([A-Za-z][A-Za-z0-9+.-]*://)([^/?#\\\\\\s]*)(.*)$" ), QRegularExpression::DotMatchesEverythingOption );
+  const QRegularExpressionMatch match = address.match( text );
+  if( !match.hasMatch() )
+    return QString();
+  const QString authority = match.captured( 2 );
+  const QString host = authority.mid( authority.lastIndexOf( QLatin1Char( '@' ) ) + 1 ); // a user and its password are no host
+  const QString rest = match.captured( 3 ).trimmed();
+  const bool host_alone = host == authority && ( rest.isEmpty() || rest == QLatin1String( "/" ) );
+  return match.captured( 1 ) + host + ( host_alone ? rest : QLatin1Char( '/' ) + QLatin1String( SupportRedaction::c_removed ) );
 }
 
 bool isFilled( const QVariant& value )
@@ -89,7 +104,13 @@ QString SupportRedaction::shownValue( const QString& key, const QVariant& value 
   {
     case Rule::Remove: shown = QLatin1String( c_removed ); break;
     case Rule::SayIfFilled: shown = QLatin1String( isFilled( value ) ? c_set : c_empty ); break;
-    case Rule::Keep: shown = valueText( value ); break;
+    case Rule::Keep:
+      shown = valueText( value );
+      if( const QString address = addressText( shown ); !address.isEmpty() )
+        shown = address;
+      else if( key.endsWith( QLatin1String( "/source" ), Qt::CaseInsensitive ) )
+        shown = QLatin1String( isFilled( value ) ? c_set : c_empty ); // an address written without its scheme
+      break;
   }
   // One line per key: a value's own line breaks would read as other keys.
   shown.replace( QLatin1Char( '\n' ), QLatin1String( "\\n" ) ).replace( QLatin1Char( '\r' ), QLatin1String( "\\r" ) );

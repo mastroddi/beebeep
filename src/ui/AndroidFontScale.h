@@ -28,15 +28,16 @@
 #include <functional>
 
 /**
- * @brief Gives the application's font Android's font scale: Settings > Display > Font size.
+ * @brief Android's font scale, Settings > Display > Font size, as the system's text size ThemeController starts from.
  *
  * Qt for Android takes its default font from the Android style it extracts
  * once and keeps (cached by screen density and dark mode only): a pixel
  * size frozen at whatever font scale the extraction met, never followed
  * after, and with no point size, which every text size BeeBEEP derives is
- * counted in. Here the application's font becomes, in points, the size
- * Android draws a native app's body text at now; whatever follows the
- * application's font follows the scale with it.
+ * counted in. Here the size is, in points, the size Android draws a
+ * native app's body text at now, handed to ThemeController
+ * (setSystemPointSizeSource()), the one writer of the application's font:
+ * the theme's sizes, and the font, follow the scale with it.
  *
  * **Deliberately a fixed body size, not Qt's own**: Qt's is the frozen one
  * -- the same at every scale once extracted, or already scaled when the
@@ -67,13 +68,16 @@ public:
 
   /** @brief @p scaled_size replaces the system's conversion (tests). */
   explicit AndroidFontScale( ScaledSizeFunction scaled_size = {} );
-  /** @brief Asks the system the size of its body text now and sets the application's font to it, in points, when it differs; true when it did. */
+  /** @brief Asks the system the size of its body text now; true when pointSize() changed. */
   bool update();
   [[nodiscard]] double scale() const noexcept { return m_scale; }
+  /** @brief The size of Android's body text at the last update(), in points; 0 before the first. */
+  [[nodiscard]] double pointSize() const noexcept { return m_pointSize; }
 
 private:
   ScaledSizeFunction m_scaledSize;
   double m_scale{ 1 };
+  double m_pointSize{ 0 };
 };
 
 #endif // MM_ANDROIDFONTSCALE_H

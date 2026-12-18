@@ -24,6 +24,8 @@
 
 #include "AppBadge.h"
 
+#include "MainThreadStage.h"
+
 #include <QStringList>
 
 #include <algorithm>
@@ -43,6 +45,7 @@ void AppBadge::setUnreadCount( int count )
   if( count == m_count )
     return;
   m_count = count;
+  const MainThreadStage stage( "setting the app's badge" ); // the Dock's or the launcher's number, the tray's icon
   if( m_numberSink )
     m_numberSink( m_count );
   if( m_traySink )
@@ -55,6 +58,7 @@ void AppBadge::setAttention( bool attention )
   if( attention == m_attention )
     return;
   m_attention = attention;
+  const MainThreadStage stage( "setting the app's badge" );
   if( m_traySink )
     m_traySink( m_count, m_attention );
   emit toolTipLineChanged();

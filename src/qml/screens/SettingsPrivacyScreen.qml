@@ -29,43 +29,28 @@ import "../components"
 import "../components/PresenceText.js" as PresenceText
 
 // Settings > Privacy: who sees the profile details, group
-// invitations, the contacts not seen for a while, the networks that decide
-// who counts as a contact, and the circles -- whom, of those on this
-// network, one sees at all.
+// invitations, the contacts not seen for a while, and BEEP over Bluetooth;
+// the circles are Settings > Office's.
 SettingsPage
 {
   id: privacy_page
   objectName: "settingsPrivacy"
   title: qsTr( "Privacy" )
 
-  /** A circle whose removal is asked as its icon asks it -- the console's gui_show, for the screenshots. */
-  property string removalAsked
-  onRemovalAskedChanged: if( removalAsked.length > 0 ) remove_circle_dialog.ask( removalAsked )
-  /** "circles" or "nearby": that card scrolled into view, as a swipe brings it -- the console's gui_show, for the screenshots. */
+  /** "nearby": that card scrolled into view, as a swipe brings it -- the console's gui_show, for the screenshots. */
   property string scrolledTo
-  onScrolledToChanged: if( scrolledTo === "circles" || scrolledTo === "nearby" ) circles_scroll_timer.start()
+  onScrolledToChanged: if( scrolledTo === "nearby" ) nearby_scroll_timer.start()
 
   // Set as the page is pushed, before its first layout: applied once it has slid in.
   Timer
   {
-    id: circles_scroll_timer
+    id: nearby_scroll_timer
     interval: 300
-    onTriggered: privacy_page.scrollToCard( privacy_page.scrolledTo === "nearby" ? nearby_section : circles_section )
-  }
-
-  // The network this machine is on and its category, under the Networks row.
-  function currentNetworkSummary( networks )
-  {
-    for( var i = 0; i < networks.length; ++i )
-    {
-      if( networks[ i ].joined )
-        return qsTr( "%1 · %2" ).arg( networks[ i ].name ).arg( networkController.categoryTitle( networks[ i ].category ) )
-    }
-    return ""
+    onTriggered: privacy_page.scrollToCard( nearby_section )
   }
 
   // Everything this card holds turns on who is a contact: what they see,
-  // whose invitations arrive, and the networks that make one.
+  // and whose invitations arrive.
   SettingsSection
   {
     Layout.fillWidth: true
@@ -109,8 +94,11 @@ SettingsPage
       objectName: "bluetoothRecognitionRow"
       iconName: "bluetooth"
       title: qsTr( "Who can recognize me over Bluetooth" )
+      unavailableBecause: appController.bluetoothTurnedOffNote
+      subtitle: unavailableBecause
       value: appController.bluetoothRecognisedBy === "Nobody" ? qsTr( "Nobody" )
              : appController.bluetoothRecognisedBy === "ContactsAndGroupMembers" ? qsTr( "Contacts and group members" )
+             : appController.bluetoothRecognisedBy === "Everyone" ? qsTr( "Everyone" )
              : qsTr( "Contacts" )
       navigates: true
       onClicked: privacy_page.StackView.view.push( Qt.resolvedUrl( "BluetoothRecognitionScreen.qml" ) )
@@ -322,15 +310,6 @@ SettingsPage
         Accessible.ignored: true
       }
     }
-
-    SettingsRow
-    {
-      iconName: "wifi"
-      title: qsTr( "Networks" )
-      subtitle: privacy_page.currentNetworkSummary( networkController.networks )
-      navigates: true
-      onClicked: privacy_page.StackView.view.push( Qt.resolvedUrl( "NetworksScreen.qml" ) )
-    }
   }
 
   // BEEP over Bluetooth from whoever is not a contact: people nearby (on by
@@ -347,6 +326,14 @@ SettingsPage
     //: A Privacy card: BEEP over Bluetooth from people and businesses that are not contacts.
     title: qsTr( "Nearby over Bluetooth" )
 
+    // Where Bluetooth is turned off: why, once for the whole card, whose rows are all held back.
+    SettingsRow
+    {
+      objectName: "nearbyTurnedOffNote"
+      visible: title.length > 0
+      title: appController.bluetoothTurnedOffNote
+    }
+
     SettingsRow
     {
       id: hear_people_row
@@ -354,12 +341,13 @@ SettingsPage
       iconName: "bluetooth"
       lockedByAdministrator: appController.hearPeopleNearbyLocked
       title: qsTr( "Hear people nearby over Bluetooth" )
+      unavailableBecause: appController.bluetoothTurnedOffNote
       subtitle: qsTr( "BEEPs from people who are not your contacts. Your device passes them on too. A contact's BEEP and a call for help always reach you." )
       trailing: ToggleSwitch
       {
         objectName: "hearPeopleNearbySwitch"
         Accessible.name: hear_people_row.title // the row's title: the switch has no text of its own
-        checked: appController.hearsPeopleNearbyOverBluetooth
+        checked: appController.hearsPeopleNearbyOverBluetooth && appController.bluetoothTurnedOffNote.length === 0
         onToggled: appController.updateHearsPeopleNearbyOverBluetooth( checked )
       }
     }
@@ -371,12 +359,13 @@ SettingsPage
       iconName: "flag"
       lockedByAdministrator: appController.showBusinessesLocked
       title: qsTr( "Show announcements from businesses" )
+      unavailableBecause: appController.bluetoothTurnedOffNote
       subtitle: qsTr( "Offers and news from businesses nearby, shown in BEEP. Your device passes them on too." )
       trailing: ToggleSwitch
       {
         objectName: "showBusinessesSwitch"
         Accessible.name: show_businesses_row.title // the row's title: the switch has no text of its own
-        checked: appController.showsBusinessesAnnouncements
+        checked: appController.showsBusinessesAnnouncements && appController.bluetoothTurnedOffNote.length === 0
         onToggled: appController.updateShowsBusinessesAnnouncements( checked )
       }
     }
@@ -388,6 +377,7 @@ SettingsPage
       iconName: "walkie-talkie"
       lockedByAdministrator: appController.beepDistanceLocked
       title: qsTr( "How far your BEEPs travel over Bluetooth" )
+      unavailableBecause: appController.bluetoothTurnedOffNote
       subtitle: qsTr( "A call for help always travels as far as it can." )
       value: appController.beepDistanceOverBluetooth === "Near" ? qsTr( "Near" )
              : appController.beepDistanceOverBluetooth === "Far" ? qsTr( "Far" )
@@ -404,6 +394,7 @@ SettingsPage
       iconName: "clock"
       lockedByAdministrator: appController.earlierBeepsLocked
       title: qsTr( "Earlier BEEPs over Bluetooth" )
+      unavailableBecause: appController.bluetoothTurnedOffNote
       subtitle: qsTr( "BEEPs you missed in the last quarter of an hour, handed over when you meet someone." )
       value: appController.earlierBeepsOverBluetooth === 0 ? qsTr( "None" )
              : [ 5, 10, 20 ].indexOf( appController.earlierBeepsOverBluetooth ) >= 0 ? String( appController.earlierBeepsOverBluetooth )
@@ -417,148 +408,10 @@ SettingsPage
       objectName: "blockedBusinessesRow"
       iconName: "block"
       title: qsTr( "Blocked businesses" )
+      unavailableBecause: appController.bluetoothTurnedOffNote
       value: appController.blockedBusinesses.length > 0 ? String( appController.blockedBusinesses.length ) : qsTr( "None" )
       navigates: true
       onClicked: privacy_page.StackView.view.push( Qt.resolvedUrl( "BlockedBusinessesScreen.qml" ) )
     }
-  }
-
-  // A circle is a name, and people who share one see each other. Each
-  // circle a row with its grey remove icon; "Add a circle" opens the
-  // circles heard on this network and a field for a new one. Set by the
-  // administrator's rc: shown, nothing to remove or add.
-  SettingsSection
-  {
-    id: circles_section
-    objectName: "circlesSection"
-    Layout.fillWidth: true
-    title: qsTr( "Circles" )
-
-    Repeater
-    {
-      model: circlesController.circles
-
-      SettingsRow
-      {
-        required property string modelData
-        required property int index
-
-        objectName: "circleRow"
-        iconName: "circle"
-        title: modelData
-        // Past the tenth: kept and shown, never announced -- said in words, never by colour alone.
-        subtitle: index >= circlesController.announcedCount ? qsTr( "Not used: only your first ten circles count." ) : ""
-        lockedByAdministrator: circlesController.locked
-        // The icon keeps its 44-px target, overhanging the row's own
-        // margins: the row stays as tall as "Add a circle" under it.
-        trailing: Item
-        {
-          visible: !circlesController.locked // the administrator's mark in its place
-          implicitWidth: visible ? remove_button.implicitWidth : 0
-          implicitHeight: 24
-
-          IconButton
-          {
-            id: remove_button
-            objectName: "removeCircleButton"
-            anchors.centerIn: parent
-            visible: !circlesController.locked
-            subtle: true
-            name: "close"
-            text: qsTr( "Remove %1" ).arg( modelData )
-            onClicked: remove_circle_dialog.ask( modelData )
-          }
-        }
-      }
-    }
-
-    // Locked with no circles: the card still says what is in force.
-    SettingsRow
-    {
-      objectName: "noCirclesRow"
-      visible: circlesController.locked && circlesController.circles.length === 0
-      iconName: "circle"
-      title: qsTr( "You are not in any circle" ) // as the profile says it
-    }
-
-    SettingsRow
-    {
-      objectName: "addCircleRow"
-      visible: !circlesController.locked
-      iconName: "plus"
-      title: qsTr( "Add a circle" )
-      navigates: true
-      onClicked: privacy_page.StackView.view.push( Qt.resolvedUrl( "AddCircleScreen.qml" ) )
-    }
-
-    // Circles count on private networks only, unless the person (or the administrator's rc) says every network:
-    // their tokens then go out there too, and whoever knows a circle's name can test them, which the caption says.
-    SettingsRow
-    {
-      id: circles_on_every_network_row
-      objectName: "circlesOnEveryNetworkRow"
-      iconName: "globe"
-      lockedByAdministrator: circlesController.onEveryNetworkLocked
-      title: qsTr( "Use circles on public networks too" )
-      subtitle: qsTr( "Anyone on those networks who knows a circle's name can tell whether you are in it." )
-      trailing: ToggleSwitch
-      {
-        objectName: "circlesOnEveryNetworkSwitch"
-        Accessible.name: circles_on_every_network_row.title // the row's title: the switch has no text of its own
-        checked: circlesController.onEveryNetwork
-        onToggled: circlesController.onEveryNetwork = checked
-      }
-    }
-  }
-
-  // A circle removed hides whoever shares only that one with us: asked first.
-  ConfirmDialog
-  {
-    id: remove_circle_dialog
-    objectName: "removeCircleDialog"
-
-    property string circle
-
-    function ask( name )
-    {
-      remove_circle_dialog.circle = name
-      remove_circle_dialog.open()
-    }
-
-    anchors.centerIn: Overlay.overlay
-    width: Math.min( privacy_page.width * 0.9, 320 )
-    heading: qsTr( "Remove %1" ).arg( remove_circle_dialog.circle )
-    actions: ConfirmAction
-    {
-      text: qsTr( "Remove" )
-      accessibleName: qsTr( "Remove the circle %1" ).arg( remove_circle_dialog.circle )
-      destructive: true
-      onTriggered: circlesController.remove( remove_circle_dialog.circle )
-    }
-
-    PlainLabel
-    {
-      // availableWidth, not parent.width -- GroupDetailScreen.qml's leave_group_dialog says why.
-      width: remove_circle_dialog.availableWidth
-      wrapMode: Text.WordWrap
-      text: circlesController.circles.length > 1
-            ? qsTr( "You will no longer see the people who share only this circle with you." )
-            : qsTr( "It is your last circle: you will see only the people who have none." )
-    }
-
-    onClosed: privacy_page.removalAsked = "" // asked again, it opens again
-  }
-
-  PlainLabel
-  {
-    objectName: "circlesExplanation"
-    Layout.fillWidth: true
-    Layout.topMargin: -10 // under its card, closer than the next card
-    Layout.leftMargin: 14
-    Layout.rightMargin: 14
-    wrapMode: Text.WordWrap
-    font.pointSize: theme.fontSizeCaption
-    color: theme.textSecondaryColor
-    text: qsTr( "You see only the people who share a circle with you. With no circles you see those who have none." )
   }
 }

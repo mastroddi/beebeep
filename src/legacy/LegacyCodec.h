@@ -69,6 +69,15 @@ inline constexpr quint64 c_bridgeProtocolVersion = 100;
 inline constexpr quint64 c_minimumProtocolVersion = 90;
 
 /**
+ * The first old protocol with the delivery receipt, BEE-RECV (5.8.6): a peer
+ * below it never acknowledges a message, and never knows the receipt.
+ */
+inline constexpr quint64 c_receivedProtocolVersion = 93;
+
+/** The first old protocol known to have BEE-HELP: 5.8.6's (none of 5.8.4 has it). */
+inline constexpr quint64 c_helpProtocolVersion = 95;
+
+/**
  * The protocol version the bridge answers a pre-native BeeBEEP 6 with (see
  * isPreNativeNewGeneration()): below c_bridgeProtocolVersion, so that peer's
  * own bridge, which refuses a HELLO at c_bridgeProtocolVersion or above,
@@ -92,6 +101,16 @@ inline constexpr int c_bridgeDatastreamVersion = 18;
  * @return An empty string for Undefined and NumTypes, which have no header.
  */
 [[nodiscard]] QString headerForType( LegacyMessage::Type type );
+
+/**
+ * @brief True when an old peer speaking protocol_version knows type.
+ *
+ * **Deliberately one gate for every frame**: before 5.9.2 an old client closes its
+ * connection on a message type it does not know, and the link comes back
+ * only to be closed again at the next one. Everything the bridge writes
+ * was known at c_minimumProtocolVersion but BEE-RECV and BEE-HELP.
+ */
+[[nodiscard]] bool isKnownToProtocol( LegacyMessage::Type type, quint64 protocol_version ) noexcept;
 
 /** @brief Returns the type whose header is header, or Undefined for anything the old generation does not know either. */
 [[nodiscard]] LegacyMessage::Type typeForHeader( const QString& header );
@@ -148,12 +167,13 @@ inline constexpr int c_bridgeDatastreamVersion = 18;
 [[nodiscard]] LegacyHello helloFromMessage( const LegacyMessage& message, bool* ok = nullptr );
 
 /**
- * @brief Whether app_version, as a HELLO or a native profile carries it ("5.99.0-4669"), names a BeeBEEP 6 that cannot link natively with this one: below the first version that speaks today's native protocol (today the 5.99.0 beta).
+ * @brief Whether app_version, as a HELLO or a native profile carries it ("5.99.0-4669"), names a BeeBEEP 6 that cannot link natively with this one: below the first version that speaks today's native protocol (today the 5.99.0 and 5.99.1 betas).
  *
  * **Deliberately general**: a BeeBEEP 6 below that version meets this one
  * only through this bridge, as 5.x and 5.x, never through compatibility
- * code in the native protocol. Today it is the 5.99.0 beta, whose native wire
- * changed in place in 5.99.1 (its use removed at 6.0.0); a native protocol
+ * code in the native protocol. Today they are the 5.99.0 beta, whose native
+ * wire changed in place in 5.99.1, and the 5.99.1 beta, whose link declares
+ * no circles (their use removed at 6.0.0); a native protocol
  * break after 6.0.0 raises the one constant, and the door stays.
  */
 [[nodiscard]] bool isPreNativeVersion( const QString& app_version );

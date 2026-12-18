@@ -116,10 +116,10 @@ void AppActions::applyShortcuts( const ShortcutSettings& shortcuts )
   mp_presetMessages->setKeySequence( shortcuts.isEnabled() ? shortcuts.key( QLatin1String( ShortcutSettings::c_presetMessages ) ) : QKeySequence() );
 }
 
-void AppActions::requestApp( const QString& plugin_id, bool with_others )
+void AppActions::requestApp( const QString& plugin_id )
 {
   if( m_shellReady && !plugin_id.isEmpty() )
-    emit appRequested( plugin_id, with_others );
+    emit appRequested( plugin_id );
 }
 
 void AppActions::updateEnabled()

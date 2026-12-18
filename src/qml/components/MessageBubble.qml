@@ -26,6 +26,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "DateTimeFormat.js" as DateTimeFormat
+import "FileSizeText.js" as FileSizeText
 
 // One row in ConversationScreen.qml's ListView, bound to
 // ChatMessageListModel's roles (see src/ui/ChatMessageListModel.h). Own
@@ -216,7 +217,11 @@ Item
       case "accepted":    return qsTr( "Accepted: waiting for the others" );
       case "declined":    return qsTr( "Declined" );
       case "busy":        return qsTr( "%1 is already in a session" ).arg( fields.otherName );
-      case "unavailable": return qsTr( "%1 does not have %2" ).arg( fields.otherName ).arg( fields.pluginName );
+      case "unavailable":
+        if( fields.isGame === true )
+          //: An invitation to a game the other person could not accept: %1 who was invited, %2 the game ("BeeChess").
+          return qsTr( "%1 does not have %2, or has games turned off." ).arg( fields.otherName ).arg( fields.pluginName )
+        return qsTr( "%1 does not have %2" ).arg( fields.otherName ).arg( fields.pluginName );
       case "noMicrophone": return qsTr( "%1 has no microphone" ).arg( fields.otherName );
       //: A status line of an invitation, a session or a file transfer.
       case "expired":     return qsTr( "Expired" );
@@ -270,6 +275,17 @@ Item
   }
 
   /** Opens the bubble's menu; page 1 (optional) opens it on its second page, "More" already pressed. */
+  /** Reply is offered: a message someone wrote that is still there to quote -- the menu's, the swipe's and the hover icon's one test. */
+  readonly property bool replyOffered: !message_bubble.isAnswerLine && !message_bubble.isMissedAttempt && !message_bubble.isDefaultChatPreview
+                                       && !model.isDeleted
+
+  /** Starts a reply to this message where one is offered: the menu's Reply, the swipe to the right and the hover icon. */
+  function startReplyHere()
+  {
+    if( message_bubble.replyOffered )
+      chatMessageListModel.startReply( model.messageUuid )
+  }
+
   function openActions( page )
   {
     message_bubble.openActionsAt( page, null )
@@ -280,6 +296,7 @@ Item
   {
     if( message_bubble.isAnswerLine || message_bubble.isMissedAttempt || message_bubble.isDefaultChatPreview )
       return
+    message_bubble.selectedPartAtMenu = text_label.selectedText
     const actions_popup = message_bubble.popup( "actions" )
     const anchor = anchor_item ? anchor_item : bubble_rect
     actions_popup.anchorRect = anchor.mapToItem( actions_popup.parent, 0, 0, anchor.width, anchor.height )
@@ -358,29 +375,6 @@ Item
   readonly property bool retriesDownload: !message_bubble.isOwn && model.transferState === message_bubble.transferStateFailed
     && model.transferRejectReason !== message_bubble.rejectReasonNoLongerAvailable && !model.senderIsLegacy
 
-  function formatFileSize( bytes )
-  {
-    if( bytes < 1024 )
-      return qsTr( "%1 B" ).arg( bytes );
-    if( bytes < 1024 * 1024 )
-      return qsTr( "%1 KB" ).arg( ( bytes / 1024 ).toFixed( 1 ) );
-    if( bytes < 1024 * 1024 * 1024 )
-      return qsTr( "%1 MB" ).arg( ( bytes / ( 1024 * 1024 ) ).toFixed( 1 ) );
-    return qsTr( "%1 GB" ).arg( ( bytes / ( 1024 * 1024 * 1024 ) ).toFixed( 1 ) );
-  }
-
-  // "file://" + a plain local path -- the standard cross-platform QML
-  // idiom: a POSIX path already starts with "/" (so "file://" alone
-  // yields the correct three-slash "file:///..." form), while a Windows
-  // path ("C:/Users/...") needs the extra slash "file:///" itself
-  // provides, with backslashes normalized first since Image.source/
-  // Qt.openUrlExternally() both require forward slashes in the URL.
-  function localFileUrl( local_path )
-  {
-    const normalized = local_path.replace( /\\/g, "/" );
-    return normalized.startsWith( "/" ) ? "file://" + normalized : "file:///" + normalized;
-  }
-
   // A click on an attachment, the card or the preview: the file the model
   // decided (the original, a sent file's copy, a finished download); a text,
   // code or screenshot this side made, with no file, in the app from the
@@ -389,7 +383,11 @@ Item
   function openAttachment()
   {
     if( !!model.attachmentOpenPath )
-      attachmentOpener.openFile( model.attachmentOpenPath, model.senderDisplayName ) // what runs or installs is asked about first, one's own message too
+    {
+      // What runs or installs is asked about first, one's own message too. Gone since the row was drawn: said as below.
+      if( attachmentOpener.openFile( model.attachmentOpenPath, model.senderDisplayName ) === "missing" )
+        message_bubble.popup( "attachmentGone" ).open()
+    }
     else if( model.attachmentInVault === true && message_bubble.ListView.view )
       message_bubble.ListView.view.openVaultAttachment( model.messageUuid, model.attachmentMimeType || "", model.attachmentFileName || "" )
     else if( isOwn || model.transferState === transferStateCompleted )
@@ -439,7 +437,7 @@ Item
   function showAttachmentFolder()
   {
     if( !!model.attachmentLastFolder )
-      Qt.openUrlExternally( localFileUrl( model.attachmentLastFolder ) ) // own: the folder this side saved the file in
+      Qt.openUrlExternally( fileTransferController.fileUrl( model.attachmentLastFolder ) ) // own: the folder this side saved the file in
   }
 
   // A computer: a file manager to show a folder in, a path worth copying.
@@ -543,16 +541,20 @@ Item
 
     onReleased: ( mouse ) =>
     {
-      const dx = mouse.x - swipe_area.pressX;
-      const dy = mouse.y - swipe_area.pressY;
+      // **A finger's gesture only**: a mouse drags to select, as on every desktop chat -- it opened the info instead.
+      if( mouse.source !== Qt.MouseEventNotSynthesized )
+        swipe_area.swipeEnded( mouse.x - swipe_area.pressX, mouse.y - swipe_area.pressY );
+    }
 
+    /** A swipe of dx, dy ended, here or on the text (text_touch_area): the info to the left, a reply to the right. */
+    function swipeEnded( dx, dy )
+    {
       if( Math.abs( dx ) < swipe_area.swipeThreshold || Math.abs( dx ) <= Math.abs( dy ) )
         return; // not a deliberate, dominantly-horizontal swipe
-
       if( dx < 0 && message_bubble.ListView.view && message_bubble.ListView.view.openMessageInfo )
         message_bubble.ListView.view.openMessageInfo( model.messageUuid );
-      else if( dx > 0 && !model.isDeleted ) // a placeholder has nothing to quote
-        chatMessageListModel.startReply( model.messageUuid );
+      else if( dx > 0 )
+        message_bubble.startReplyHere();
     }
 
     // Once multi-select mode is active, a plain tap anywhere on the
@@ -582,6 +584,9 @@ Item
   // every row in sight, and these -- a dozen buttons each, most never
   // opened -- were half of what a bubble cost to make, which a phone paid
   // for every chat it opened. Parented to the bubble, they go with it.
+  // The text selected when the menu opened: the menu takes the focus, and the selection with it.
+  property string selectedPartAtMenu: ""
+
   property var popupsMade: ({})
   readonly property var popupComponents: ({
     actions: actions_popup_component,
@@ -627,7 +632,7 @@ Item
         switch( action )
         {
         case "reply":
-          chatMessageListModel.startReply( model.messageUuid );
+          message_bubble.startReplyHere();
           break;
         case "select":
           chatMessageListModel.enterSelectionMode( model.messageUuid );
@@ -638,7 +643,8 @@ Item
           break;
         case "copy":
           if( message_bubble.ListView.view && message_bubble.ListView.view.copyMessages )
-            message_bubble.ListView.view.copyMessages( [ chatMessageListModel.copyTextOf( model.messageUuid ) ] );
+            message_bubble.ListView.view.copyMessages( [ message_bubble.selectedPartAtMenu.length > 0 ? message_bubble.selectedPartAtMenu
+                                                                                                   : chatMessageListModel.copyTextOf( model.messageUuid ) ] );
           break;
         case "info":
           if( message_bubble.ListView.view && message_bubble.ListView.view.openMessageInfo )
@@ -679,7 +685,7 @@ Item
           message_bubble.showAttachmentFolder();
           break;
         case "copyPath":
-          clipboardController.setText( model.attachmentLastPath );
+          clipboardController.setText( model.attachmentLastPath ); // copies: the message menu's "Copy path"
           break;
         case "share":
           systemShare.share( model.attachmentOpenPath, model.attachmentMimeType || "", bubble_rect );
@@ -1178,14 +1184,13 @@ Item
       // replyToSenderName/replyToTextExcerpt read straight off
       // ChatMessageListModel's own roles (baked in at send time, never
       // a live lookup, see the model's own class comment). Tapping it
-      // tries to jump to the original message via message_list_view's
-      // own jumpToMessage() -- a silent no-op if it isn't currently
-      // loaded (indexOfMessage() returns -1), the same honest
-      // limitation indexOfOldestUnreadMessage() already documents for a
-      // different case.
+      // jumps to the original message via message_list_view's own
+      // jumpToMessage(), which loads it first when it is older than the
+      // rows loaded.
       Rectangle
       {
         id: reply_quote_block
+        objectName: "replyQuoteBlock"
         visible: model.isReply
         width: parent.width
         height: reply_quote_column.implicitHeight + 8
@@ -1440,14 +1445,20 @@ Item
             readonly property color toneColor: !fields ? message_bubble.secondaryWordsColor
                                                : fields.badgeTone === "taken" ? theme.accentColor
                                                : fields.badgeTone === "missed" ? message_bubble.dangerWordsColor : message_bubble.secondaryWordsColor
-            readonly property string hint: tapAction === "callBack" ? ( formFactor.isPhone ? qsTr( "Tap to call back" ) : qsTr( "Click to call back" ) )
+            readonly property string hint: fields && fields.actionText ? fields.actionText
+                                         : tapAction === "callBack" ? ( formFactor.isPhone ? qsTr( "Tap to call back" ) : qsTr( "Click to call back" ) )
                                          : tapAction === "return" ? ( formFactor.isPhone ? qsTr( "Tap to return" ) : qsTr( "Click to return" ) ) : ""
             readonly property string subtitle: !fields ? "" : ( hint.length > 0 ? qsTr( "%1 · %2", "where a call stands, then what a tap does" ).arg( fields.badgeSubtitle ).arg( hint ) : fields.badgeSubtitle )
 
             function activate()
             {
-              if( call_badge_block.tapAction === "callBack" )
+              // "Add to contacts and call back" calls as Call back does: the call itself adds them first.
+              if( call_badge_block.tapAction === "callBack" || call_badge_block.tapAction === "addAndCallBack" )
                 ringController.call( call_badge_block.fields.pluginId, call_badge_block.fields.modeId, call_badge_block.fields.otherId )
+              else if( call_badge_block.tapAction === "addContact" )
+                userListModel.setContact( call_badge_block.fields.otherId, true )
+              else if( call_badge_block.tapAction === "verify" && message_bubble.ListView.view && message_bubble.ListView.view.openPersonDetails )
+                message_bubble.ListView.view.openPersonDetails( call_badge_block.fields.otherId )
               else if( call_badge_block.tapAction === "return" )
                 pluginController.requestOpenSession( call_badge_block.fields.sessionId )
             }
@@ -1510,6 +1521,9 @@ Item
               {
                 id: call_badge_title
                 width: parent.width
+                // Two lines before it is cut: "%1 wanted to share their screen with you" in a long language, or larger text.
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
                 elide: Text.ElideRight
                 color: theme.textPrimaryColor
                 font.bold: true
@@ -1729,13 +1743,19 @@ Item
                 wrapMode: Text.Wrap
                 color: message_bubble.secondaryWordsColor
                 font.pointSize: theme.fontSizeCaption
-                text: plugin_invitation_fallback.visible ? qsTr( "You do not have %1." ).arg( message_bubble.pluginInvitationFields.pluginName ) : ""
+                text: !plugin_invitation_fallback.visible ? ""
+                      //: On an invitation to a game received with the games off. 'Apps' is the tab of that name.
+                      : message_bubble.pluginInvitationFields.gamesOff === "person" ? qsTr( "Games are turned off. You can turn them on in Apps." )
+                      //: The same where the person cannot turn them on.
+                      : message_bubble.pluginInvitationFields.gamesOff === "administrator" ? qsTr( "Games are turned off. Only your administrator can turn them on." )
+                      : qsTr( "You do not have %1." ).arg( message_bubble.pluginInvitationFields.pluginName )
               }
 
               ActionButton
               {
                 objectName: "pluginInvitationGetItButton"
                 visible: plugin_invitation_fallback.visible && message_bubble.pluginInvitationFields.storeUrl.length > 0
+                         && message_bubble.pluginInvitationFields.gamesOff.length === 0 // nothing to get before the games are on
                 kind: "text"
                 //: The button that installs the missing plugin.
                 text: qsTr( "Get it" )
@@ -1806,7 +1826,7 @@ Item
             fields: message_bubble.isCode ? message_bubble.codeFields : ({})
             onCopyRequested:
             {
-              clipboardController.setText( model.text )
+              clipboardController.setText( model.text ) // copies: a code block's Copy, confirmed on its own button
               code_block.confirmCopied()
             }
             onOpenRequested:
@@ -1886,7 +1906,7 @@ Item
                 objectName: "defaultChatPreviewLine"
                 width: parent.width - ( default_chat_preview_icon.visible ? default_chat_preview_icon.width + parent.spacing : 0 )
                 text: !message_bubble.isDefaultChatPreview ? ""
-                      : default_chat_preview_icon.visible ? message_bubble.defaultChatPreviewFields.fileName + " (" + message_bubble.formatFileSize( message_bubble.defaultChatPreviewFields.fileSize ) + ")"
+                      : default_chat_preview_icon.visible ? message_bubble.defaultChatPreviewFields.fileName + " (" + FileSizeText.ofBytes( message_bubble.defaultChatPreviewFields.fileSize ) + ")"
                       : message_bubble.defaultChatPreviewFields.line
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
@@ -1912,21 +1932,81 @@ Item
         }
       }
 
-      Text
+      // The text a mouse selects in part, as WhatsApp and Telegram Desktop:
+      // a word, a password, a ticket number, copied with Ctrl+C or the
+      // menu's Copy. Read-only, never reached by Tab (the bubble is). A
+      // finger keeps the swipe and the long press: a touch selects nothing.
+      // In multi-select mode a click on the text picks the message.
+      TextEdit
       {
         id: text_label
+        objectName: "messageTextLabel"
         readonly property bool isStyled: model.richText.length > 0
+        readonly property string shownText: text_label.isStyled ? model.richText : model.text
         visible: !model.isDeleted && !model.hasAttachment && !message_bubble.isMissedAttempt && !message_bubble.isPoll && !message_bubble.isDefaultChatPreview && !message_bubble.isCode && !( ( message_bubble.isInvitation || message_bubble.isPluginInvitation ) && model.text.length === 0 )
         width: parent.width
-        text: text_label.isStyled ? model.richText : model.text
-        textFormat: text_label.isStyled ? Text.RichText : Text.PlainText
-        wrapMode: Text.Wrap
+        text: text_label.shownText
+        textFormat: text_label.isStyled ? TextEdit.RichText : TextEdit.PlainText
+        // **Deliberately the text set again at each change of format**: a
+        // text edit turned from rich to plain keeps its document's HTML as
+        // the new plain text (the qrichtext header first), and the text's
+        // own binding, evaluated before, does not run again. A plain
+        // message stays plain text: never HTML to escape.
+        onTextFormatChanged: if( text_label.text !== text_label.shownText ) text_label.text = Qt.binding( function() { return text_label.shownText } )
+        wrapMode: TextEdit.Wrap
         color: theme.textPrimaryColor
+        readOnly: true
+        selectByMouse: true
+        enabled: !chatMessageListModel.selectionActive
+        activeFocusOnTab: false
+        selectionColor: theme.accentColor
+        Accessible.role: Accessible.StaticText
+        Accessible.name: model.text
+        // A web address in the text is a link (the model's rich text): a
+        // click opens it in the system's browser, a drag still selects.
+        onLinkActivated: function( link ) { attachmentOpener.openLink( link ) }
         // Only a large emoji changes the size: every other text keeps the font it always had.
         Binding on font.pointSize
         {
           when: message_bubble.isLargeEmoji
           value: theme.fontSizeBody * message_bubble.largeEmojiScale
+        }
+
+        // A finger on the text: the bubble's swipe and long press, as anywhere
+        // on it -- the text would take the touch and do nothing with it. A
+        // mouse's press is passed on to the text, which selects.
+        MouseArea
+        {
+          id: text_touch_area
+          anchors.fill: parent
+          enabled: swipe_area.enabled
+          property real pressX: 0
+          property real pressY: 0
+          onPressed: ( mouse ) =>
+          {
+            if( mouse.source === Qt.MouseEventNotSynthesized )
+            {
+              mouse.accepted = false;
+              return;
+            }
+            text_touch_area.pressX = mouse.x;
+            text_touch_area.pressY = mouse.y;
+          }
+          onReleased: ( mouse ) => swipe_area.swipeEnded( mouse.x - text_touch_area.pressX, mouse.y - text_touch_area.pressY )
+          // A finger's tap on a link opens it: a tap, never a swipe nor a long press.
+          onClicked: ( mouse ) =>
+          {
+            const link = text_label.linkAt( mouse.x, mouse.y );
+            if( link.length > 0 )
+              attachmentOpener.openLink( link );
+          }
+          onPressAndHold: message_bubble.openActions()
+        }
+
+        // A pointing hand over a link, the text cursor elsewhere: the mouse shows what a click does.
+        HoverHandler
+        {
+          cursorShape: text_label.hoveredLink.length > 0 ? Qt.PointingHandCursor : Qt.IBeamCursor
         }
       }
 
@@ -2051,7 +2131,7 @@ Item
             {
               width: parent.width
               fileName: model.attachmentFileName
-              meta: message_bubble.formatFileSize( model.attachmentFileSize )
+              meta: FileSizeText.ofBytes( model.attachmentFileSize )
               onClicked: message_bubble.openAttachment()
               onPressAndHold: message_bubble.openActions()
             }
@@ -2912,6 +2992,50 @@ Item
         }
       }
     }
+  }
+
+  // The mouse over the row, never a finger: what shows the Reply icon below.
+  HoverHandler
+  {
+    id: bubble_hover
+    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+  }
+
+  // Reply beside the bubble while the mouse is over its row, on the side
+  // toward the middle of the chat, as WhatsApp Desktop's: a grey arrow in a
+  // small round chip of the bubble's colour. **A mouse convenience,
+  // deliberately no Tab stop**: the keyboard and a screen reader reach the
+  // menu's Reply, the same action; a finger swipes. Its name is the menu's
+  // own word, in the menu's translation.
+  Rectangle
+  {
+    id: hover_reply_chip
+    objectName: "hoverReplyChip"
+    width: 32
+    height: 32
+    radius: 16
+    color: message_bubble.isOwn ? theme.bubbleOwnColor : theme.bubbleReceivedColor
+    border.color: theme.bubbleBorderColor
+    border.width: 1
+    visible: bubble_hover.hovered && message_bubble.replyOffered && !chatMessageListModel.selectionActive && !message_bubble.isAlbumHiddenRow
+    anchors.verticalCenter: bubble_rect.verticalCenter
+    anchors.left: message_bubble.isOwn ? undefined : bubble_rect.right
+    anchors.leftMargin: 6
+    anchors.right: message_bubble.isOwn ? bubble_rect.left : undefined
+    anchors.rightMargin: 6
+  }
+
+  IconButton
+  {
+    id: hover_reply
+    objectName: "hoverReplyButton"
+    name: "reply"
+    subtle: true
+    tabStop: false
+    text: qsTranslate( "MessageActionsPopup", "Reply" )
+    visible: hover_reply_chip.visible
+    anchors.centerIn: hover_reply_chip
+    onClicked: message_bubble.startReplyHere()
   }
 
   // The per-bubble selection toggle. **Always on the left, regardless of

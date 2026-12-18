@@ -116,9 +116,12 @@ void CoreClient::prefillLocalProfileFromLegacy( const LegacyInstallation& instal
     // (the OS account name, a random color): the user confirms them on the
     // screen. The rest, and the photo, only fill what is still empty. A
     // --display-name is no default but an explicit choice: it keeps its name.
+    // A nickname that is only the account's name was the old side's own
+    // default: no choice, and what is proposed here stays. One longer than a
+    // name may be here is proposed up to its last whole word.
     UserProfile profile = core.userManager().localUser().profile();
-    const QString nickname = installation.nickname.trimmed();
-    if( !display_name_given && !nickname.isEmpty() && TextRules::validateName( nickname ) == TextRules::NameProblem::None )
+    const QString nickname = TextRules::cleanNameToWholeWords( installation.nickname );
+    if( !display_name_given && !nickname.isEmpty() && !LocalIdentity::isAccountsOwnName( nickname, core.displayNameRule().accountName() ) && TextRules::validateName( nickname ) == TextRules::NameProblem::None )
       profile.setDisplayName( nickname );
     if( installation.color.startsWith( QLatin1Char( '#' ) ) && QColor::isValidColorName( installation.color ) )
       profile.setColor( installation.color.toLower() );

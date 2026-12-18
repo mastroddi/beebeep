@@ -47,3 +47,8 @@ bool SmartWindowsQuietJudge::isQuiet( const WindowsQuietFacts& facts ) noexcept
 
   return facts.sessionLocked;
 }
+
+bool SmartWindowsQuietJudge::isPersonAway( const WindowsQuietFacts& facts ) noexcept
+{
+  return facts.sessionLocked || facts.notificationState == WindowsQuietFacts::NotificationState::NotPresent;
+}

@@ -41,9 +41,8 @@ import QtQuick.Controls
 // Telegram on macOS, and AppShortcuts carries the person's own hide key. Edit:
 // Find... (the list's search). Apps, the Apps tab's in a menu: its tools
 // (File transfers, Preset messages, Import from BeeBEEP 5.x... only where an
-// old installation can be imported), then every game and utility plugin --
-// its name to play alone where it has a mode for one, "<name> with..." for
-// its Play with... (plugins), through appActions.requestApp() as every other
+// old installation can be imported), then every game and utility plugin, one
+// entry each: what its Start does in the Apps tab (plugins), through appActions.requestApp() as every other
 // entry through its action. "?": Tip of the day, About. On macOS Qt moves Settings, Quit and
 // About into the application menu by their text, in every language through the words each
 // translation gives Qt's "QCocoaMenuItem" (MacApplicationMenuWords); the help menu is titled
@@ -58,7 +57,7 @@ MenuBar
   required property bool showLegacyImport
   /** pluginController.plugins where the window has it (Main.qml); empty, the Apps menu lists its tools alone. */
   property var plugins: []
-  // The Apps menu's plugin entries, as AppMenuItem reads an action: a game's name plays it alone, "<name> with..." invites.
+  // The Apps menu's plugin entries, as AppMenuItem reads an action: its name starts it, and the Apps tab asks how when there is more than one way.
   readonly property var pluginEntries:
   {
     const entries = []
@@ -66,13 +65,9 @@ MenuBar
     {
       if( plugin.category !== "game" && plugin.category !== "utility" )
         continue // a call, a screen share: in a chat, never here
-      if( ( plugin.soloModes || [] ).length > 0 )
+      if( ( plugin.soloModes || [] ).length + ( plugin.groupModes || [] ).length > 0 )
         entries.push( { key: plugin.id, text: plugin.name, iconName: "play", shortcut: undefined, shortcutText: "", enabled: appActions.shellReady,
-                        trigger: function() { appActions.requestApp( plugin.id, false ) } } )
-      if( ( plugin.groupModes || [] ).length > 0 )
-        //: The menu bar's Apps menu: invite people to a game; %1 is the game ("BeeChess").
-        entries.push( { key: plugin.id + "/with", text: qsTr( "%1 with…" ).arg( plugin.name ), iconName: "users", shortcut: undefined, shortcutText: "",
-                        enabled: appActions.shellReady, trigger: function() { appActions.requestApp( plugin.id, true ) } } )
+                        trigger: function() { appActions.requestApp( plugin.id ) } } )
     }
     return entries
   }

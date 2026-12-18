@@ -53,7 +53,7 @@ struct JoinedNetwork;
  *
  * **Deliberately the address BeeBEEP announces on**: chooseShownAddress()
  * reads the networks the presence datagrams leave from
- * (NetworkClassifier::joinedNetworks(): up, running, not virtual -- a VPN or
+ * (LocalNetworks::joinedNetworks(): up, running, not virtual -- a VPN or
  * a container bridge is never shown), IPv4 only, the cable before the
  * Wi-Fi. A device on two networks shows the first; ownAddresses() keeps
  * them all, for a screen that would show more than one.
@@ -77,7 +77,7 @@ struct JoinedNetwork;
 class FirstContactController : public QObject
 {
   Q_OBJECT
-  /** @brief True for patienceMsecs after the start, a new address, or restart(): the first time, "looking"; false, the second, "not found yet". */
+  /** @brief True for patienceMsecs after the start, a new address, or restart(), and while a search somebody asked for runs: the first time, "looking"; false, the second, "not found yet". */
   Q_PROPERTY( bool looking READ isLooking NOTIFY lookingChanged )
   /** @brief This device's address as a colleague would type it; empty when no network gives one. */
   Q_PROPERTY( QString ownAddress READ ownAddress NOTIFY ownAddressChanged )
@@ -210,7 +210,7 @@ public:
 
   /**
    * @brief The IPv4 addresses of networks, ranked: a cable first, then a Wi-Fi, then the rest, each group in networks' order.
-   * @param networks What NetworkClassifier::joinedNetworks() holds.
+   * @param networks What LocalNetworks::joinedNetworks() holds.
    * @param type_of The kind of the interface with that QNetworkInterface::index().
    * @return One entry per address, its prefix length with it; empty when no network has an IPv4 address.
    */
@@ -234,6 +234,7 @@ private:
 
   CoreClient& m_coreClient;
   QTimer m_patienceTimer;
+  bool m_isSearching{ false }; /**< A search somebody asked for is running: looking() as long as it does. */
   bool m_isSystemQuestionPending{ false };
   QList<QNetworkAddressEntry> m_ranked;
   QString m_ownAddress;

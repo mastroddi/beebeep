@@ -78,10 +78,7 @@ constexpr ParameterBinding c_bindings[] = {
   { "knownAddressNetworksPerUserMax",     &DialConfig::knownAddressNetworksPerUserMax,     1 },
   { "knownAddressMaxAgeDays",             &DialConfig::knownAddressMaxAgeDays,             1 },
   // Zero is a meaning: the saved addresses dialed at once, as before the unicast Announce.
-  { "knownAddressDialWaitMsecs",          &DialConfig::knownAddressDialWaitMsecs,          0 },
-  { "legacyDiscoveryDialsInFlightMax",    &DialConfig::legacyDiscoveryDialsInFlightMax,    1 },
-  // Zero is a meaning: a 5.x refused for the password is dialed again at each of its datagrams.
-  { "legacyPasswordRefusedRedialMsecs",   &DialConfig::legacyPasswordRefusedRedialMsecs,   0 }
+  { "knownAddressDialWaitMsecs",          &DialConfig::knownAddressDialWaitMsecs,          0 }
 };
 
 /** @brief The binding named name, or nullptr. */

@@ -108,11 +108,6 @@ qsizetype LegacyManager::notReadyInboundCount() const
   return connections + ( mp_fileTransferServer ? mp_fileTransferServer->pendingCount() : 0 );
 }
 
-void LegacyManager::setCirclesCountFrom( std::function<bool( const QHostAddress& local_address )> counts )
-{
-  m_config.circlesCountFrom = std::move( counts );
-}
-
 void LegacyManager::setFileTransferAdmission( LegacyFileTransferServer::Admission admission )
 {
   m_fileTransferAdmission = std::move( admission );
@@ -213,14 +208,13 @@ LegacyConnection* LegacyManager::adoptInbound( qintptr socket_descriptor )
   return connection;
 }
 
-void LegacyManager::connectTo( const NetworkAddress& network_address, bool via_discovery, const CircleList& last_declared )
+void LegacyManager::connectTo( const NetworkAddress& network_address, const CircleList& last_declared )
 {
   if( hasConnectionTo( network_address ) )
     return;
 
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "dialing legacy peer at" << qPrintable( network_address.toString() );
   LegacyConnection* connection = createConnection();
-  connection->setViaDiscovery( via_discovery );
   connection->setPeerCirclesLastDeclared( last_declared );
   connection->connectToNetworkAddress( network_address );
 }
@@ -258,16 +252,6 @@ bool LegacyManager::hasConnectionTo( const NetworkAddress& network_address ) con
       return true;
   }
   return false;
-}
-
-int LegacyManager::discoveryDialsInFlight() const
-{
-  return static_cast<int>( std::ranges::count_if( m_connections, []( const LegacyConnection* connection )
-  {
-    const bool is_live = connection->state() == QAbstractSocket::ConnectedState || connection->state() == QAbstractSocket::ConnectingState
-                         || connection->state() == QAbstractSocket::HostLookupState;
-    return connection->viaDiscovery() && is_live && !connection->isHandshakeCompleted();
-  } ) );
 }
 
 LegacyConnection* LegacyManager::createConnection()
@@ -361,7 +345,7 @@ void LegacyManager::onIdentityAnnounced( const QUuid& peer_uuid )
 {
   LegacyConnection* connection = qobject_cast<LegacyConnection*>( sender() );
   if( connection )
-    emit identityResolutionRequested( peer_uuid, connection );
+    emit identityResolutionRequested( peer_uuid, connection, connection->networkAddress() );
 }
 
 void LegacyManager::resolveIdentity( LegacyConnection* connection, VNumber user_id )
@@ -386,8 +370,6 @@ void LegacyManager::resolveIdentity( LegacyConnection* connection, VNumber user_
     }
   }
 
-  connection->setReadyForUse( user_id );
-
   LegacyUserRecord seen_user;
   seen_user.nickname = connection->peerHello().nickname;
   seen_user.accountName = connection->peerHello().accountName;
@@ -396,21 +378,22 @@ void LegacyManager::resolveIdentity( LegacyConnection* connection, VNumber user_
   seen_user.lastSeenAt = QDateTime::currentDateTimeUtc();
   m_directory.noteHello( seen_user );
 
-  // Same rule as a native known address: one found through discovery is found again that way.
-  if( !connection->viaDiscovery() )
-  {
-    KnownAddress address;
-    address.userUuid = connection->peerUuid();
-    address.networkAddress = connection->networkAddress();
-    address.lastConnectedAt = seen_user.lastSeenAt;
-    m_directory.noteAddress( address );
-  }
+  // Kept to be dialed at the next start: a 5.x is never dialed from what is only heard.
+  KnownAddress address;
+  address.userUuid = connection->peerUuid();
+  address.networkAddress = connection->networkAddress();
+  address.lastConnectedAt = seen_user.lastSeenAt;
+  m_directory.noteAddress( address );
 
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "legacy peer" << qPrintable( connection->networkAddress().toString() )
                        << "ready for use as user id" << user_id;
-  // peerAddressConfirmed() first: Core marks the user legacy before it hears the peer is online.
-  emit peerAddressConfirmed( user_id, connection->networkAddress(), connection->viaDiscovery() );
-  emit peerConnected( user_id, NetworkAddress(), !connection->isServerSocket(), connection->viaDiscovery() );
+  // **Deliberately in this order**: peerAddressConfirmed() first, so Core marks
+  // the user legacy before any of its messages -- the HELLO's preferences carry
+  // its workgroups as circles, which Core keeps only from a peer it knows as a
+  // 5.x; then the queue the connection held for the identity; then online.
+  emit peerAddressConfirmed( user_id, connection->networkAddress(), connection->peerHello().protocolVersion >= LegacyCodec::c_receivedProtocolVersion );
+  connection->setReadyForUse( user_id );
+  emit peerConnected( user_id, NetworkAddress(), !connection->isServerSocket() );
 }
 
 void LegacyManager::onConnectionClosed()
@@ -471,7 +454,7 @@ void LegacyManager::onConnectionClosed()
     return;
   }
 
-  const bool retry_natively = refused_outbound_handshake && !connection->viaDiscovery();
+  const bool retry_natively = refused_outbound_handshake;
   closeAndForget( connection, true );
 
   if( retry_natively )

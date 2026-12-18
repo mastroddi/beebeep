@@ -113,6 +113,10 @@ public:
   [[nodiscard]] QString filterRoleName() const noexcept;
   void setFilterRoleName( const QString& role_name );
 
+  /** @brief A second role the search reads, a row found by either; empty for none. See RowFilter. */
+  [[nodiscard]] QString alsoFilterRoleName() const noexcept;
+  void setAlsoFilterRoleName( const QString& role_name );
+
   [[nodiscard]] QString filterPrefix() const noexcept;
   void setFilterPrefix( const QString& prefix );
 

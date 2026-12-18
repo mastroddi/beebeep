@@ -32,6 +32,10 @@ CoreStateSettings CoreStateSettings::fromCore( const Core& core )
   settings.m_searchMechanisms = core.searchMechanisms();
   settings.m_useNetworkPassword = core.useNetworkPassword();
   settings.m_networkPasswordOverridden = core.isNetworkPasswordOverridden();
+  settings.m_networkPasswordApplied = core.isNetworkPasswordApplied();
+  settings.m_officeEnabled = core.isOfficeEnabled();
+  settings.m_officeLocked = core.isOfficeLocked();
+  settings.m_circlesPaused = core.areCirclesPaused();
   settings.m_minimumPasswordProtection = core.minimumPasswordProtection() ? static_cast<int>( *core.minimumPasswordProtection() ) : -1;
   settings.m_panicModeEnabled = core.panicModeEnabled();
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
@@ -45,6 +49,15 @@ CoreStateSettings CoreStateSettings::fromCore( const Core& core )
   settings.m_hearsPeopleNearby = core.hearsPeopleNearbyOverBluetooth();
   settings.m_deletesSecurely = core.deletesSecurely();
   settings.m_secureDeleteLocked = core.isSecureDeleteLocked();
+  settings.m_voiceMessagesLocked = core.isVoiceMessagesLocked();
+  settings.m_mayRecordVoiceMessages = core.mayRecordVoiceMessages();
+  settings.m_mayBeepSend = core.mayBeepSend();
+  settings.m_displayNameLocked = core.isDisplayNameLocked();
+  if( core.displayNameRule().source() != DisplayNameRule::Source::Smart )
+  {
+    settings.m_displayNameSource = DisplayNameRule::sourceWord( core.displayNameRule().source() );
+    settings.m_fullNameOrder = DisplayNameRule::orderWord( core.displayNameRule().order() );
+  }
   settings.m_hearPeopleNearbyLocked = core.isHearPeopleNearbyLocked();
   settings.m_showsBusinesses = core.showsBusinessesAnnouncements();
   settings.m_showBusinessesLocked = core.isShowBusinessesLocked();
@@ -65,6 +78,8 @@ CoreStateSettings CoreStateSettings::fromCore( const Core& core )
   settings.m_beepSound = core.beepSound();
   settings.m_ownBeepFilePath = core.ownBeepFilePath();
   settings.m_windowAlertEnabled = core.windowAlertEnabled();
+  settings.m_windowShownOnMessage = core.windowShownOnMessage();
+  settings.m_newMessagesBarEnabled = core.newMessagesBarEnabled();
   settings.m_fileTransferPolicy = core.fileTransferPolicy();
   return settings;
 }

@@ -25,63 +25,66 @@
 
 #include "PendingSightTable.h"
 
-void PendingSightTable::open( VNumber user_id, bool minted, qint64 deadline_msecs )
+#include <algorithm>
+
+void PendingSightTable::open( const SightPeer& peer, bool minted, qint64 deadline_msecs )
 {
-  if( m_entries.contains( user_id ) )
+  if( m_entries.contains( peer ) )
     return;
 
   Entry entry;
   entry.minted = minted;
   entry.deadlineMsecs = deadline_msecs;
   entry.openedOrder = m_nextOpenedOrder++;
-  m_entries.insert( user_id, entry );
+  m_entries.insert( peer, entry );
+  m_keysOf[ peer.userId ].append( peer.key );
 }
 
-bool PendingSightTable::isWaiting( VNumber user_id ) const noexcept
+bool PendingSightTable::isWaiting( const SightPeer& peer ) const noexcept
 {
-  const auto it = m_entries.constFind( user_id );
+  const auto it = m_entries.constFind( peer );
   return it != m_entries.cend() && it->state == State::Waiting;
 }
 
-bool PendingSightTable::isMinted( VNumber user_id ) const noexcept
+bool PendingSightTable::isMinted( const SightPeer& peer ) const noexcept
 {
-  const auto it = m_entries.constFind( user_id );
+  const auto it = m_entries.constFind( peer );
   return it != m_entries.cend() && it->minted;
 }
 
-bool PendingSightTable::isRefused( VNumber user_id ) const noexcept
+bool PendingSightTable::isRefused( const SightPeer& peer ) const noexcept
 {
-  const auto it = m_entries.constFind( user_id );
+  const auto it = m_entries.constFind( peer );
   return it != m_entries.cend() && it->state == State::Refused;
 }
 
-void PendingSightTable::noteNetworkArrival( VNumber user_id, const NetworkArrival& arrival )
+void PendingSightTable::noteNetworkArrival( const SightPeer& peer, const NetworkArrival& arrival )
 {
-  const auto it = m_entries.find( user_id );
+  const auto it = m_entries.find( peer );
   if( it != m_entries.end() )
     it->network = arrival;
 }
 
-void PendingSightTable::noteBluetoothArrival( VNumber user_id )
+void PendingSightTable::noteBluetoothArrival( const SightPeer& peer )
 {
-  const auto it = m_entries.find( user_id );
+  const auto it = m_entries.find( peer );
   if( it != m_entries.end() )
     it->bluetooth = true;
 }
 
-bool PendingSightTable::takePreferencesToSend( VNumber user_id )
+bool PendingSightTable::takeDeclarationToSend( const SightPeer& peer )
 {
-  const auto it = m_entries.find( user_id );
-  if( it == m_entries.end() || it->state != State::Waiting || it->preferencesSent )
+  const auto it = m_entries.find( peer );
+  if( it == m_entries.end() || it->state != State::Waiting || it->declarationSent )
     return false;
-  it->preferencesSent = true;
+  it->declarationSent = true;
   return true;
 }
 
-PendingSightTable::Hold PendingSightTable::hold( VNumber user_id, const Message& message, qint64 message_bytes, qint64 bytes_per_peer_max, bool relayed,
+PendingSightTable::Hold PendingSightTable::hold( const SightPeer& peer, const Message& message, qint64 message_bytes, qint64 bytes_per_peer_max, bool relayed,
                                                 bool plaintext_relay )
 {
-  const auto it = m_entries.find( user_id );
+  const auto it = m_entries.find( peer );
   if( it == m_entries.end() || it->state != State::Waiting || it->held.size() >= c_maxHeldMessages )
     return Hold::Full;
   if( it->heldBytes + message_bytes > bytes_per_peer_max )
@@ -92,15 +95,15 @@ PendingSightTable::Hold PendingSightTable::hold( VNumber user_id, const Message&
   return Hold::Held;
 }
 
-qint64 PendingSightTable::heldBytesOf( VNumber user_id ) const noexcept
+qint64 PendingSightTable::heldBytesOf( const SightPeer& peer ) const noexcept
 {
-  const auto it = m_entries.constFind( user_id );
+  const auto it = m_entries.constFind( peer );
   return it == m_entries.cend() ? 0 : it->heldBytes;
 }
 
-VNumber PendingSightTable::largestHolder() const noexcept
+std::optional<SightPeer> PendingSightTable::largestHolder() const noexcept
 {
-  VNumber largest = ID_INVALID;
+  std::optional<SightPeer> largest;
   qint64 largest_bytes = 0;
   quint64 largest_order = 0;
   for( auto it = m_entries.cbegin(); it != m_entries.cend(); ++it )
@@ -124,9 +127,9 @@ void PendingSightTable::dropHeld( Entry& entry ) noexcept
   entry.held.clear();
 }
 
-void PendingSightTable::refuse( VNumber user_id, LinkByeReason reason, qint64 deadline_msecs )
+void PendingSightTable::refuse( const SightPeer& peer, LinkByeReason reason, qint64 deadline_msecs )
 {
-  const auto it = m_entries.find( user_id );
+  const auto it = m_entries.find( peer );
   if( it == m_entries.end() )
     return;
   it->state = State::Refused;
@@ -135,20 +138,50 @@ void PendingSightTable::refuse( VNumber user_id, LinkByeReason reason, qint64 de
   dropHeld( *it );
 }
 
-std::optional<PendingSightTable::Entry> PendingSightTable::take( VNumber user_id )
+std::optional<PendingSightTable::Entry> PendingSightTable::take( const SightPeer& peer )
 {
-  const auto it = m_entries.find( user_id );
+  const auto it = m_entries.find( peer );
   if( it == m_entries.end() )
     return std::nullopt;
   m_heldBytes -= it->heldBytes; // what it held leaves with it, delivered or not
   Entry entry = std::move( *it );
   m_entries.erase( it );
+  const auto keys = m_keysOf.find( peer.userId );
+  if( keys != m_keysOf.end() )
+  {
+    keys->removeAll( peer.key );
+    if( keys->isEmpty() )
+      m_keysOf.erase( keys );
+  }
   return entry;
 }
 
-std::optional<PendingSightTable::Entry> PendingSightTable::noteTransportGone( VNumber user_id, bool bluetooth )
+bool PendingSightTable::isUserMinted( VNumber user_id ) const
 {
-  const auto it = m_entries.find( user_id );
+  return std::ranges::any_of( m_keysOf.value( user_id ), [ this, user_id ]( const QByteArray& key ) { return isMinted( SightPeer{ user_id, key } ); } );
+}
+
+void PendingSightTable::setMinted( const SightPeer& peer, bool minted )
+{
+  const auto it = m_entries.find( peer );
+  if( it != m_entries.end() )
+    it->minted = minted;
+}
+
+void PendingSightTable::rekey( const SightPeer& peer, const QByteArray& new_key )
+{
+  const SightPeer renamed{ peer.userId, new_key };
+  if( peer == renamed || !m_entries.contains( peer ) || m_entries.contains( renamed ) )
+    return;
+  const SightPeer old = peer;
+  m_entries.insert( renamed, m_entries.take( old ) );
+  QList<QByteArray>& keys = m_keysOf[ old.userId ];
+  keys.replace( keys.indexOf( old.key ), new_key );
+}
+
+std::optional<PendingSightTable::Entry> PendingSightTable::noteTransportGone( const SightPeer& peer, bool bluetooth )
+{
+  const auto it = m_entries.find( peer );
   if( it == m_entries.end() )
     return std::nullopt;
 
@@ -159,20 +192,20 @@ std::optional<PendingSightTable::Entry> PendingSightTable::noteTransportGone( VN
 
   if( it->bluetooth || it->network.has_value() )
     return std::nullopt;
-  return take( user_id );
+  return take( peer );
 }
 
-std::optional<PendingSightTable::Entry> PendingSightTable::entry( VNumber user_id ) const
+std::optional<PendingSightTable::Entry> PendingSightTable::entry( const SightPeer& peer ) const
 {
-  const auto it = m_entries.constFind( user_id );
+  const auto it = m_entries.constFind( peer );
   if( it == m_entries.cend() )
     return std::nullopt;
   return *it;
 }
 
-QList<VNumber> PendingSightTable::waiting() const
+QList<SightPeer> PendingSightTable::waiting() const
 {
-  QList<VNumber> result;
+  QList<SightPeer> result;
   for( auto it = m_entries.cbegin(); it != m_entries.cend(); ++it )
   {
     if( it->state == State::Waiting )
@@ -181,9 +214,9 @@ QList<VNumber> PendingSightTable::waiting() const
   return result;
 }
 
-QList<VNumber> PendingSightTable::due( qint64 now_msecs ) const
+QList<SightPeer> PendingSightTable::due( qint64 now_msecs ) const
 {
-  QList<VNumber> result;
+  QList<SightPeer> result;
   for( auto it = m_entries.cbegin(); it != m_entries.cend(); ++it )
   {
     if( it->deadlineMsecs <= now_msecs )

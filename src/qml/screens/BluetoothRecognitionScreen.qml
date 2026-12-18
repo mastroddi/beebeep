@@ -32,14 +32,19 @@ import "../components"
 // computer, one hop away, can tell that this device is theirs -- a slot in
 // the presence it serves, and its name on a link that no search opened.
 // Shaped as WhatsApp's Privacy > "Last seen and online": the page's title
-// is the row's question, the value under it the choice. **Deliberately no
-// "Everyone"**: recognising needs the key of a contact, so a stranger
-// recognises nobody whatever this page says. Applies instantly on tap,
-// like every other choice in Settings.
+// is the row's question, the value under it the choice. "Everyone", a
+// phone's and a tablet's default, lets whoever searches nearby find this
+// device; the line on top follows the choice, since with the other three a
+// stranger learns only that a BeeBEEP device is around, and gives way to
+// BluetoothFoundNote while "Bluetooth always on" is off. Applies instantly on tap, like every
+// other choice in Settings.
 Item
 {
   id: bluetooth_recognition_screen
   objectName: "bluetoothRecognitionScreen"
+
+  // The choice marked as the default: this device's own.
+  property string defaultChoice: appController.bluetoothRecognisedByDefault
 
   ColumnLayout
   {
@@ -72,15 +77,29 @@ Item
         y: 16
         spacing: 14
 
+        // One paragraph on top, always a true one: the intro speaks of a
+        // device on the air whenever BeeBEEP is open, so with "Bluetooth
+        // always on" off the note takes its place.
+        BluetoothFoundNote
+        {
+          Layout.fillWidth: true
+          Layout.leftMargin: 4
+          Layout.rightMargin: 4
+        }
+
         Label
         {
+          objectName: "bluetoothRecognitionIntro"
+          visible: appController.bluetoothAlwaysOn
           textFormat: Text.PlainText
           Layout.fillWidth: true
           Layout.leftMargin: 4
           Layout.rightMargin: 4
           wrapMode: Text.WordWrap
           color: theme.textSecondaryColor
-          text: qsTr( "While BeeBEEP is open, the people you choose can tell you are near, with no connection and no Wi-Fi. Anyone else only sees that a BeeBEEP device is around, never who." )
+          text: appController.bluetoothRecognisedBy === "Everyone"
+            ? qsTr( "While BeeBEEP is open, whoever searches near you over Bluetooth finds you, even without Wi-Fi." )
+            : qsTr( "While BeeBEEP is open, the people you choose can tell you are near, with no connection and no Wi-Fi. Anyone else only sees that a BeeBEEP device is around, never who." )
         }
 
         SettingsSection
@@ -90,6 +109,8 @@ Item
           Repeater
           {
             model: [
+              { choice: "Everyone", title: qsTr( "Everyone" ),
+                description: qsTr( "Anyone who searches near you finds you and sees your name. They do not become a contact." ) },
               { choice: "Contacts", title: qsTr( "Only my contacts" ),
                 description: qsTr( "People who count as your contacts where you meet them." ) },
               { choice: "ContactsAndGroupMembers", title: qsTr( "My contacts and group members" ),
@@ -103,7 +124,7 @@ Item
               objectName: "bluetoothRecognition" + modelData.choice + "Row"
               title: modelData.title
               description: modelData.description
-              isDefault: modelData.choice === "Contacts"
+              isDefault: modelData.choice === bluetooth_recognition_screen.defaultChoice
               checked: appController.bluetoothRecognisedBy === modelData.choice
               onClicked: appController.updateBluetoothRecognisedBy( modelData.choice )
             }

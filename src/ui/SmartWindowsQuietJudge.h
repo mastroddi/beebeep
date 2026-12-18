@@ -59,6 +59,9 @@ public:
 
   /** @brief True when these facts ask for no sound. */
   [[nodiscard]] static bool isQuiet( const WindowsQuietFacts& facts ) noexcept;
+
+  /** @brief Whether nobody can be looking: the session locked, or Windows' "not present" (locked, the screen saver, another user's session). */
+  [[nodiscard]] static bool isPersonAway( const WindowsQuietFacts& facts ) noexcept;
 };
 
 #endif // MM_SMARTWINDOWSQUIETJUDGE_H

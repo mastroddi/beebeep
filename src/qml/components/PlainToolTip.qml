@@ -35,12 +35,18 @@ import QtQuick.Controls
 // image fetched -- before a later textFormat could help. So text is bound
 // to plainText only once the format is set. Not a content item of our own:
 // each style colours its tooltip its own way.
+// **The palette read again at every opening**, by setting a role of its own,
+// as ThemedMenu.qml does: a popup of a window that is no ApplicationWindow
+// keeps the colours it read first, across a change of the theme.
 ToolTip
 {
   id: plain_tool_tip
 
   /** The words, shown as written. */
   property string plainText
+
+  palette.window: theme.surfaceColor
+  onAboutToShow: palette.window = Qt.binding( () => theme.surfaceColor )
 
   Component.onCompleted:
   {

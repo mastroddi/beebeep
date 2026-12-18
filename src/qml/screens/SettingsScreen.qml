@@ -72,11 +72,14 @@ Item
 
     Flickable
     {
+      id: settings_list_flickable
       Layout.fillWidth: true
       Layout.fillHeight: true
       contentWidth: width
       contentHeight: content_column.implicitHeight + 28
       clip: true
+      // On a computer in sight while the list overflows, a phone's with the finger (PageScrollBar.qml).
+      ScrollBar.vertical: PageScrollBar { objectName: "settingsListScrollBar"; flickable: settings_list_flickable }
 
       ColumnLayout
       {

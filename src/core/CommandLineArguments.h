@@ -64,6 +64,8 @@ struct CommandLineArguments
   bool formFactorWithoutValue = false;          /**< --form-factor given bare: refused by the bootstrap. */
   QString firewallFacts;                        /**< --firewall-facts: the firewall case every read answers with (PresetFirewallProbe; development builds only, CoreBootstrap::firewallFactsError()); null when not given. */
   bool firewallFactsWithoutValue = false;       /**< --firewall-facts given bare: refused by the bootstrap. */
+  QString bluetooth;                            /**< --bluetooth: "on" or "off" in place of this system's answer (BluetoothTurnedOff; development builds only, CoreBootstrap::bluetoothError()); null when not given. */
+  bool bluetoothWithoutValue = false;           /**< --bluetooth given bare: refused by the bootstrap. */
   bool startedAtLogin = false;                  /**< --started-at-login: the system's login entry started this run, so the window stays out of the way. */
   bool hideMenuBar = false;                     /**< --hide-menu-bar: the window shows no menu bar (development builds only, CoreBootstrap::hideMenuBarError()); for the screenshots. */
   bool syntheticMicrophone = false;             /**< --synthetic-microphone: a synthetic microphone listed, voice notes recorded from its voice (development builds only, CoreBootstrap::syntheticMicrophoneError()); for the tests. */

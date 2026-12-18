@@ -32,6 +32,8 @@ namespace
 
 //: The name of the room that writes to everyone online right now: a name, keep BEEP as it is.
 constexpr auto c_title = QT_TRANSLATE_NOOP( "DefaultChatName", "BEEP" );
+//: The room's name over its chat and in the list of chats. %1 is BEEP; "Everyone" is all the people who can be reached now, as the one chat that writes to all of them: the word for people, never for "all the chats". Short: it shares its line with the time.
+constexpr auto c_titleWithAudience = QT_TRANSLATE_NOOP( "DefaultChatName", "%1 (Everyone)" );
 
 } // anonymous namespace
 
@@ -41,6 +43,11 @@ namespace DefaultChatName
 QString title()
 {
   return QCoreApplication::translate( "DefaultChatName", c_title );
+}
+
+QString titleWithAudience()
+{
+  return QCoreApplication::translate( "DefaultChatName", c_titleWithAudience ).arg( title() );
 }
 
 QString englishTitle()

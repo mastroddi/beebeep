@@ -38,14 +38,19 @@
 #include <QGlyphRun>
 #include <QAccessibilityHints>
 #include <QGuiApplication>
+#include <QMetaProperty>
 #include <QQmlApplicationEngine>
 #include <QQmlComponent>
 #include <QQmlContext>
+#include <QScreen>
 #include <QSettings>
 #include <QStyleHints>
 #include <QTextLayout>
 #include <QUrl>
 #include <QWindow>
+
+#include <algorithm>
+#include <cmath>
 
 namespace
 {
@@ -55,6 +60,7 @@ constexpr auto c_compiledThemeUrl = "qrc:/themes/beebeep-custom-theme.qml";
 constexpr auto c_themeContextPropertyName = "theme";
 constexpr auto c_themeDarkPropertyName = "dark";
 constexpr auto c_themeSystemFontPropertyName = "systemFontPointSize";
+constexpr auto c_themeBodyFontPropertyName = "fontSizeBody";
 constexpr auto c_themePlatformPropertyName = "platform";
 constexpr auto c_themeWindowClassPropertyName = "windowClass";
 constexpr auto c_themeReducedMotionPropertyName = "reducedMotion";
@@ -63,6 +69,10 @@ constexpr qreal c_mediumWidth = 600;
 constexpr qreal c_expandedWidth = 840;
 constexpr qreal c_largeWidth = 1200;
 constexpr auto c_themeModeSettingsKey = "Appearance/Theme";
+constexpr auto c_textSizeSettingsKey = "Appearance/TextSize";
+// The largest body text a step gives, in device-independent pixels: what every screen was proved to hold in the longest
+// words of every language on a phone's width (23 points at 96 dots per inch).
+constexpr qreal c_largestSteppedPixels = 30;
 
 } // anonymous namespace
 
@@ -73,6 +83,7 @@ ThemeController::ThemeController( const QDir& themes_dir, QSettings& settings, S
  , m_systemColorScheme( system_color_scheme )
  , m_platform( buildPlatform() )
 {
+  m_systemPointSize = []() { return QFontDatabase::systemFont( QFontDatabase::GeneralFont ).pointSizeF(); };
   setObjectName( QStringLiteral( "ThemeController" ) );
 
   bool ok = false;
@@ -80,6 +91,15 @@ ThemeController::ThemeController( const QDir& themes_dir, QSettings& settings, S
   m_themeMode = themeModeFromString( stored_mode, &ok );
   if( !ok )
     qCWarning( lcUi ) << qPrintable( objectName() ) << "ignoring unknown persisted theme mode" << stored_mode << "-- using" << themeModeToString( m_themeMode );
+
+  if( const QString stored_size = m_settings.value( QLatin1String( c_textSizeSettingsKey ) ).toString(); !stored_size.isEmpty() )
+  {
+    const TextSize size = textSizeFromString( stored_size, &ok );
+    if( ok )
+      m_ownTextSize = size;
+    else
+      qCWarning( lcUi ) << qPrintable( objectName() ) << "ignoring unknown persisted text size" << stored_size << "-- using" << textSizeName();
+  }
 
   // Before any window exists, so the platform style's first frame is
   // already in the scheme in effect.
@@ -97,11 +117,29 @@ void ThemeController::setOnlyOursRoot( const QString& root )
   m_onlyOursRoot = root;
 }
 
+void ThemeController::setSystemPointSizeSource( SystemPointSizeFunction source )
+{
+  if( source )
+    m_systemPointSize = std::move( source );
+}
+
+void ThemeController::setTextSizeDefault( const std::optional<QString>& name )
+{
+  m_defaultTextSize = textSizeFromString( name.value_or( QString() ) );
+}
+
 void ThemeController::publishTo( QQmlApplicationEngine& engine )
 {
   mp_engine = &engine;
   loadTheme();
-  followApplicationFontInQuickStyle( engine );
+  if( mp_theme != nullptr )
+  {
+    // A theme that moves its body while running (the console's gui_theme) moves the application's font with it.
+    const QMetaProperty body = mp_theme->metaObject()->property( mp_theme->metaObject()->indexOfProperty( c_themeBodyFontPropertyName ) );
+    if( body.hasNotifySignal() )
+      connect( mp_theme, body.notifySignal(), this, metaObject()->method( metaObject()->indexOfMethod( "applyBodyFont()" ) ) );
+  }
+  followSystemFont();
 
   // Always applied once here, even when m_dark is still false: the theme
   // object's own "dark" property starts at whatever literal its file
@@ -231,6 +269,48 @@ void ThemeController::setThemeModeName( const QString& name )
   setThemeMode( mode );
 }
 
+ThemeController::TextSize ThemeController::textSize() const noexcept
+{
+  return m_ownTextSize.value_or( m_defaultTextSize );
+}
+
+void ThemeController::setTextSize( TextSize size )
+{
+  if( size >= TextSize::NumTextSizes )
+  {
+    qCWarning( lcUi ) << qPrintable( objectName() ) << "ignoring out-of-range text size" << static_cast<int>( size );
+    return;
+  }
+
+  if( m_ownTextSize == size )
+    return;
+
+  const bool is_changed = textSize() != size;
+  m_ownTextSize = size;
+  m_settings.setValue( QLatin1String( c_textSizeSettingsKey ), textSizeToString( size ) );
+  if( !is_changed )
+    return;
+  followSystemFont();
+  emit textSizeChanged();
+}
+
+QString ThemeController::textSizeName() const
+{
+  return textSizeToString( textSize() );
+}
+
+void ThemeController::setTextSizeName( const QString& name )
+{
+  bool ok = false;
+  const TextSize size = textSizeFromString( name, &ok );
+  if( !ok )
+  {
+    qCWarning( lcUi ) << qPrintable( objectName() ) << "ignoring unknown text size name" << name;
+    return;
+  }
+  setTextSize( size );
+}
+
 bool ThemeController::isDark() const noexcept
 {
   return m_dark;
@@ -356,6 +436,60 @@ ThemeController::ThemeMode ThemeController::themeModeFromString( const QString& 
   return ThemeMode::System;
 }
 
+QString ThemeController::textSizeToString( TextSize size )
+{
+  switch( size )
+  {
+  case TextSize::Small: return QStringLiteral( "Small" );
+  case TextSize::Default: return QStringLiteral( "Default" );
+  case TextSize::Large: return QStringLiteral( "Large" );
+  case TextSize::Larger: return QStringLiteral( "Larger" );
+  case TextSize::Largest: return QStringLiteral( "Largest" );
+  case TextSize::NumTextSizes: break;
+  }
+  return QStringLiteral( "Default" );
+}
+
+ThemeController::TextSize ThemeController::textSizeFromString( const QString& text, bool* ok )
+{
+  for( quint8 raw = 0; raw < static_cast<quint8>( TextSize::NumTextSizes ); ++raw )
+  {
+    if( text == textSizeToString( static_cast<TextSize>( raw ) ) )
+    {
+      if( ok )
+        *ok = true;
+      return static_cast<TextSize>( raw );
+    }
+  }
+  if( ok )
+    *ok = false;
+  return TextSize::Default;
+}
+
+qreal ThemeController::textSizeFactor( TextSize size ) noexcept
+{
+  switch( size )
+  {
+  case TextSize::Small: return 0.9;
+  case TextSize::Large: return 1.15;
+  case TextSize::Larger: return 1.3;
+  case TextSize::Largest: return 1.5;
+  case TextSize::Default:
+  case TextSize::NumTextSizes: break;
+  }
+  return 1.0;
+}
+
+qreal ThemeController::steppedPointSize( qreal system_points, TextSize size, qreal largest_points ) noexcept
+{
+  if( size == TextSize::Default )
+    return system_points;
+  // To the half point, as Qt Quick draws: a text measured at 11.7 points and drawn at 11.5 does not fit its own box.
+  const qreal stepped = std::round( system_points * textSizeFactor( size ) * 2 ) / 2;
+  // The bound is the step's, never the system's: a system already over it keeps the size it asks for.
+  return stepped <= system_points ? stepped : std::max( system_points, std::min( stepped, largest_points ) );
+}
+
 void ThemeController::requestPlatformColorScheme()
 {
   // **Deliberately Unknown for System, never the OS's current value**: a
@@ -388,32 +522,61 @@ bool ThemeController::computeDark() const
 
 bool ThemeController::eventFilter( QObject* watched, QEvent* event )
 {
-  // ThemeChange: Qt has read the system's fonts again; ApplicationFontChange:
-  // BeeBEEP set the application's font itself (Android's font scale).
+  // ThemeChange: Qt has read the system's fonts again (iOS's Larger Text,
+  // Windows' text size). ApplicationFontChange: the application's font was
+  // set -- by applyBodyFont() itself, which reads nothing again.
   if( watched == qApp && ( event->type() == QEvent::ThemeChange || event->type() == QEvent::ApplicationFontChange ) )
   {
-    applySystemFont();
+    if( !m_writingFont )
+      followSystemFont();
     ++m_fontRevision;
     emit fontRevisionChanged(); // its face may have changed: every drawsItalic() binding asks again
   }
   return QObject::eventFilter( watched, event );
 }
 
-void ThemeController::applySystemFont()
+void ThemeController::followSystemFont()
 {
-  // **Deliberately pushed, not bound**: the theme's sizes start from
-  // Qt.application.font, which QML reads once; a plain Label follows the
-  // system's new size by itself, so without this the named sizes (a row's
-  // preview, the time, a screen's title) would stay at the old one.
-  if( mp_engine != nullptr )
-    followApplicationFontInQuickStyle( *mp_engine );
-  if( mp_theme == nullptr )
+  // **Deliberately pushed, not bound**: QML reads Qt.application.font once,
+  // so the theme's sizes would stay at the system's first size.
+  if( mp_theme != nullptr )
+  {
+    const qreal system_size = m_systemPointSize();
+    const QScreen* screen = QGuiApplication::primaryScreen();
+    const qreal largest = c_largestSteppedPixels * 72 / ( screen != nullptr ? screen->logicalDotsPerInchY() : 96 );
+    const qreal point_size = steppedPointSize( system_size, textSize(), largest );
+    if( point_size > 0 && !qFuzzyCompare( mp_theme->property( c_themeSystemFontPropertyName ).toReal(), point_size ) )
+    {
+      mp_theme->setProperty( c_themeSystemFontPropertyName, point_size );
+      qCDebug( lcUi ) << qPrintable( objectName() ) << "the text size is now" << point_size << "points: the system's" << system_size << "at" << textSizeName();
+    }
+  }
+  applyBodyFont();
+}
+
+void ThemeController::applyBodyFont()
+{
+  if( mp_theme != nullptr )
+  {
+    const qreal body = mp_theme->property( c_themeBodyFontPropertyName ).toReal();
+    QFont font = QGuiApplication::font();
+    if( body > 0 && !( font.pointSizeF() > 0 && qFuzzyCompare( font.pointSizeF(), body ) ) )
+    {
+      font.setPointSizeF( body ); // a pixel-sized font (Qt's on Android) becomes point-sized
+      m_writingFont = true;
+      QGuiApplication::setFont( font );
+      m_writingFont = false;
+      qCDebug( lcUi ) << qPrintable( objectName() ) << "the application's font is the theme's body size," << body << "points";
+    }
+  }
+  if( mp_engine == nullptr )
     return;
-  const qreal point_size = QGuiApplication::font().pointSizeF();
-  if( point_size <= 0 || qFuzzyCompare( mp_theme->property( c_themeSystemFontPropertyName ).toReal(), point_size ) )
-    return;
-  mp_theme->setProperty( c_themeSystemFontPropertyName, point_size );
-  qCDebug( lcUi ) << qPrintable( objectName() ) << "the system's text size is now" << point_size << "points";
+  followApplicationFontInQuickStyle( *mp_engine );
+  // Compared with what was last carried, not with what was just written: the system sets the font itself on some platforms.
+  const qreal points = QGuiApplication::font().pointSizeF();
+  if( m_carriedPointSize > 0 && !qFuzzyCompare( m_carriedPointSize, points ) )
+    followApplicationFontInOpenWindows( m_carriedPointSize );
+  m_carriedPointSize = points;
 }
 
 void ThemeController::applyPlatform()

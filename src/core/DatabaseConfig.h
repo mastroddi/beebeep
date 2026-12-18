@@ -43,6 +43,27 @@ struct DatabaseConfig
   int queuedCopyMaxActiveDays{ 30 };
 
   /**
+   * The mark of a received message deleted here is forgotten this many of
+   * this installation's active days later: until then a copy its sender
+   * sends again is acknowledged and not shown. 0: never forgotten.
+   */
+  int deletedMessageMarkActiveDays{ 365 };
+
+  /**
+   * The messages one batch of a sweep by the rule "Auto-delete messages" judges
+   * at most: each batch is a task of its own, so a page asked for or a
+   * message received passes between two of them. 500 hold the thread
+   * under 50 ms, 1000 up to 64 (100,000 messages, NVMe).
+   */
+  int keepMessagesBatchRows{ 500 };
+
+  /**
+   * How many ms a quit gives to deleting the messages kept until BeeBEEP
+   * closes: the rest goes at the next start, before anything is shown.
+   */
+  int keepMessagesAtQuitMsecs{ 2000 };
+
+  /**
    * 1: the writes queued for the database thread are committed together,
    * one transaction (one fsync) per drain of the queue, each outcome told
    * only after its commit. 0: one commit per write. Never fewer fsyncs

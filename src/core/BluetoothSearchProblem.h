@@ -50,6 +50,7 @@ enum class BluetoothSearchProblem : quint8
   PasswordKeysMemory = 7, /**< The network password's keys could not be derived for want of free memory; the next search tries again. */
   PasswordUnreadable = 8, /**< A network password is wanted but the keyring did not give it: no Bluetooth, never the open air. */
   PasswordMissing = 9,    /**< A network password is wanted but none is stored on this device: no Bluetooth, never the open air. */
+  TurnedOff = 10,         /**< This BeeBEEP leaves Bluetooth alone on this system (BluetoothTurnedOff): from the start, for the whole run. */
   NumBluetoothSearchProblems
 };
 

@@ -58,7 +58,9 @@ void Core::refreshLocalLanEndpoints()
         break;
       QHostAddress address = entry.ip();
       address.setScopeId( QString() );
-      endpoints.append( LanEndpoint{ address, entry.prefixLength(), m_localListenPort, m_networkClassifier.networkIdForAddress( address ) } );
+      // **No fingerprint told**: the neighbour judges "same network" by the
+      // subnet; a gateway's MAC is where we are, and never leaves memory.
+      endpoints.append( LanEndpoint{ address, entry.prefixLength(), m_localListenPort, QString() } );
     }
   }
 
@@ -107,7 +109,13 @@ quint64 Core::provenBluetoothLinkId( VNumber user_id ) const
 
 void Core::sendLanEndpointsIfDue( VNumber user_id )
 {
+  // **Never before our verdict**: a peer held until judged, or one we are
+  // closing out of sight, has our declaration and nothing else of ours;
+  // admitPeer() sends them once it is accepted.
   const User user = m_userManager.findUser( user_id );
+  const SightPeer peer{ user_id, user.e2ePublicKey() }; // they go on a link proving the pin
+  if( m_pendingSight.contains( peer ) || m_linksClosingForSight.contains( peer ) )
+    return;
   if( !user.isValid() || isUserBlocked( user.privateUuid() ) || !user.preferences().hasLinkCapability( LinkCapability::LanEndpoints ) )
     return;
   const quint64 link_id = provenBluetoothLinkId( user_id );
@@ -162,7 +170,8 @@ void Core::dialLanFromBluetooth( VNumber user_id, bool report_skipped )
   SmartLanFromBluetooth::Facts facts;
   facts.peerEndpoints = *endpoints;
   facts.ownAddresses = m_ownLanAddresses;
-  for( const JoinedNetwork& network : m_networkClassifier.joinedNetworks() )
+  // An earlier build still tells its network's fingerprint: matched as before.
+  for( const JoinedNetwork& network : m_localNetworks.joinedNetworks() )
   {
     if( !network.networkId.isEmpty() )
       facts.ownNetworkIds.append( network.networkId );

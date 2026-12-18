@@ -28,6 +28,7 @@
 #include "LegacyImport.h"
 #include "LegacyInstallation.h"
 #include "LegacyInstallationLocations.h"
+#include "LegacySettingsSource.h"
 
 #include <QByteArray>
 #include <QString>
@@ -56,11 +57,14 @@
  * installation sees whom it saw -- into the user's own circles, never
  * locked.
  *
- * **Deliberately not supported**: an old client told by its `beebeep.rc`
- * to keep settings in the system's native store
- * (`UseConfigurationFileIni=false`, the registry on Windows), and the
- * `AddNicknameToDataFolder` rule beyond looking one folder deeper. Both
- * are rare, and a user can still pick the folder by hand.
+ * **Settings in the registry** (findSettings()): an old client told by its
+ * `beebeep.rc` (`UseConfigurationFileIni=false`) keeps on Windows the same
+ * groups and keys in the registry, and only its other files in the data
+ * folder.
+ *
+ * **Deliberately not supported**: the system store of the other systems,
+ * the profile photo kept in the registry, and the
+ * `AddNicknameToDataFolder` rule beyond looking one folder deeper.
  */
 namespace LegacyInstallationImporter
 {
@@ -82,6 +86,12 @@ namespace LegacyInstallationImporter
  * rcPathsTrusted is false for any other folder. A folder copied from
  * another computer is imported by choosing the folder that holds its
  * `beebeep.ini`.
+ *
+ * **This user's own standard data folder stays theirs when chosen by
+ * hand**: the system store is read for it as for this machine's search;
+ * for any other folder only when its own `beebeep.rc` says the settings are
+ * there -- a yes or no that names no other place (systemStoreNeedsRc). The
+ * paths are compared as text, so no other host is asked.
  * @param folder The folder chosen: the old executable's or its data folder.
  * @param own_locations This machine's locations (defaultLocations()).
  */
@@ -106,6 +116,28 @@ namespace LegacyInstallationImporter
 /** @return The first old `beebeep.ini` found in candidateDataFolders(); empty when there is none. */
 [[nodiscard]] QString findSettingsFile( const LegacyInstallationLocations& locations );
 
+/** @return True if settings were written by an old client: the same `[Version]` test as isLegacySettingsFile(), wherever they are kept. */
+[[nodiscard]] bool areLegacySettings( const QSettings& settings );
+
+/** @return True when rc_file_path tells the old client to keep its settings in the system store (`UseConfigurationFileIni=false`). */
+[[nodiscard]] bool keepsSettingsInSystemStore( const QString& rc_file_path );
+
+/**
+ * @brief Where the old settings are: the `beebeep.ini` of findSettingsFile(), or the system store.
+ *
+ * **As the old client chose**: it read the system store only when its
+ * `beebeep.rc` said so, and never moved the settings from one to the other,
+ * so a forgotten `beebeep.ini` and a live store may both exist. This
+ * machine's own rc saying so puts the store first, and the ini is the
+ * fallback when the store holds no old settings. **Otherwise the ini comes
+ * first**, and the store is read when there is none: nothing but an old
+ * client told to writes there, so its settings are proof enough when its
+ * rc is not where we look (a portable copy). What was passed over is
+ * logged.
+ * @return Not found (LegacySettingsSource::isFound()) when there is neither.
+ */
+[[nodiscard]] LegacySettingsSource findSettings( const LegacyInstallationLocations& locations );
+
 /**
  * @brief The old `beebeep.rc` whose values the old client put before the user's: the first found, as it searched.
  * @param locations The folders to search, as defaultLocations() fills them for this machine.
@@ -124,6 +156,17 @@ namespace LegacyInstallationImporter
  */
 [[nodiscard]] LegacyInstallation read( const QString& settings_file_path, bool* ok = nullptr, const QString& rc_file_path = QString(),
                                        bool rc_paths_trusted = true );
+
+/**
+ * @brief Reads an old installation from where findSettings() found its settings.
+ *
+ * **The photo is left out of the system store**: it is a picture as Qt 5
+ * wrote it, which QSettings cannot hand back here; the log says so.
+ * @param source What findSettings() returned for locations.
+ * @param locations The places it was searched in: the store's opener, and whether its rc's paths are believed.
+ * @param ok Set to false when there are no old settings there.
+ */
+[[nodiscard]] LegacyInstallation read( const LegacySettingsSource& source, const LegacyInstallationLocations& locations, bool* ok = nullptr );
 
 /**
  * @brief Turns what read() found into what the new client stores (LegacyImport).

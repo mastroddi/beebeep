@@ -27,6 +27,7 @@ import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import "../components"
+import "../components/KeepMessagesText.js" as KeepMessagesText
 import "../components/NameListText.js" as NameListText
 import "../components/DateTimeFormat.js" as DateTimeFormat
 import "../components/PresenceText.js" as PresenceText
@@ -73,7 +74,21 @@ Item
   // if chatId is still the current value -- see its own doc comment on the
   // fast chat-to-chat navigation race this guards against.
   readonly property bool seen: StackView.status === StackView.Active && StackView.view !== null && StackView.view.shown
-                               && Window.active && Window.visibility !== Window.Minimized && Window.visibility !== Window.Hidden
+                               && Window.active && notificationController.applicationInFront
+                               && Window.visibility !== Window.Minimized && Window.visibility !== Window.Hidden
+
+  /** The chat list shows beside this chat (two columns): it says by itself what arrives in the others. */
+  readonly property bool besideList: StackView.view !== null && StackView.view.besideList === true
+
+  // NotificationController picks by it where a message of another chat is said.
+  Binding
+  {
+    target: notificationController
+    property: "chatListInSight"
+    value: conversation_screen.besideList
+    when: conversation_screen.seen
+    restoreMode: Binding.RestoreNone
+  }
 
   // The header's plugin buttons and the Play / Tools entries follow the
   // chat on screen -- on top of its stack, shown --, whether or not the
@@ -265,9 +280,9 @@ Item
     conversation_screen.stagedFiles = conversation_screen.stagedFiles.concat( [ {
       path: path,
       name: path.substring( path.lastIndexOf( "/" ) + 1 ),
-      url: conversation_screen.localFileUrl( path ),
+      url: fileTransferController.fileUrl( path ),
       thumbnailPath: thumbnail,
-      thumbnailUrl: thumbnail.length > 0 ? conversation_screen.localFileUrl( thumbnail ) : "",
+      thumbnailUrl: thumbnail.length > 0 ? fileTransferController.fileUrl( thumbnail ) : "",
       video: video === true,
       picture: picture !== false,
       origin: origin
@@ -692,6 +707,8 @@ Item
   // someone to accept". Above the cap the chat with all contacts stays
   // readable, and its composer gives way to the reason ("use a group").
   readonly property bool isDefaultChatCapped: conversation_screen.isDefaultChat && !appController.defaultChatSendingAllowed
+  // The administrator's rc lets this computer only receive in BEEP: one line in the composer's place.
+  readonly property bool isDefaultChatReceiveOnly: conversation_screen.isDefaultChat && !appController.mayBeepSend
   readonly property bool isWaitingForAcceptance: conversation_screen.isCustomGroup && conversation_screen.isLocalUserMember
                                                   && ( conversation_screen.groupFields.memberIds || [] ).length === 1
                                                   && ( conversation_screen.groupFields.pendingInvitations || [] ).length > 0
@@ -724,6 +741,13 @@ Item
     target: chatMessageListModel
     property: "mentionMeBackgroundColor"
     value: theme.accentSoftColor
+  }
+  // A web address's colour, the theme's accent as the mentions'.
+  Binding
+  {
+    target: chatMessageListModel
+    property: "linkColor"
+    value: theme.accentColor
   }
   // The fill behind a word the search found, the theme's too.
   Binding
@@ -858,10 +882,15 @@ Item
   property string legacyVersion
   // That peer is the 5.99.0 beta met as a 5.x: the note asks it to update.
   property bool legacyPreNative: false
+  // That peer runs a 5.x before 5.8.6: the note asks to update it.
+  property bool legacyTooOld: false
   // The Contact BeeBEEP suggests this chat's new identity may be, and its
   // name: the line above the messages asks. Refreshed with the subtitle.
   property var linkSuggestionId: 0
   property string linkSuggestionName
+
+  // The room of whoever is online says whom it writes to, as its row in the list does.
+  readonly property string headerTitle: conversation_screen.isDefaultChat ? appController.defaultChatTitleWithAudience : conversation_screen.chatTitle
 
   // The name, colour and picture the header shows, when the lists know newer ones.
   function showHeaderIdentity( title, color_hex, avatar_version )
@@ -882,6 +911,7 @@ Item
     conversation_screen.isLegacyPeer = false
     conversation_screen.legacyVersion = ""
     conversation_screen.legacyPreNative = false
+    conversation_screen.legacyTooOld = false
     conversation_screen.headerOverBluetooth = false
     conversation_screen.headerNearby = false
     conversation_screen.headerPresence = ""
@@ -909,6 +939,7 @@ Item
     conversation_screen.isLegacyPeer = user.isLegacy === true
     conversation_screen.legacyVersion = user.legacyVersion || ""
     conversation_screen.legacyPreNative = user.legacyPreNative === true
+    conversation_screen.legacyTooOld = user.legacyTooOld === true
     conversation_screen.linkSuggestionId = user.linkSuggestionId || 0
     conversation_screen.linkSuggestionName = user.linkSuggestionName || ""
     if( Object.keys( user ).length === 0 )
@@ -967,6 +998,15 @@ Item
   readonly property bool defaultChatOverLimit: conversation_screen.isDefaultChat && conversation_screen.defaultChatBytesLeft < 0
   property bool defaultChatPausing: false
   property string defaultChatNotice: ""
+
+  /** Moves when a rule of "Auto-delete messages" changes: the notice asks its own again. */
+  property int keepMessagesRevision: 0
+
+  Connections
+  {
+    target: keepMessagesController
+    function onRulesChanged() { ++conversation_screen.keepMessagesRevision }
+  }
   // Edit mode: what the composer held before the edit, given back when it
   // ends (saved, cancelled, or ended by the model: the message deleted, the
   // chat changed). The draft is not touched meanwhile.
@@ -1456,16 +1496,18 @@ Item
   // room to spare, so there is no item at the very top edge) falls back to
   // "every currently loaded row", the same "everything visible" outcome a
   // literal edge hit would have produced anyway.
+  function oldestVisibleIndex()
+  {
+    const index = message_list_view.indexAt( message_list_view.contentX + 1, message_list_view.contentY + 1 )
+    return index === -1 ? message_list_view.count - 1 : index
+  }
+
   function markVisibleMessagesRead()
   {
     if( message_list_view.count === 0 || !conversation_screen.seen )
       return
 
-    var oldest_visible_index = message_list_view.indexAt( message_list_view.contentX + 1, message_list_view.contentY + 1 )
-    if( oldest_visible_index === -1 )
-      oldest_visible_index = message_list_view.count - 1
-
-    chatMessageListModel.markMessagesReadUpToIndex( oldest_visible_index )
+    chatMessageListModel.markMessagesReadUpToIndex( conversation_screen.oldestVisibleIndex() )
   }
 
   // The compose-side half of the typing indicator. wasComposeEmpty
@@ -1487,6 +1529,9 @@ Item
    * sendCurrentText() commits the preedit before it reads the text.
    */
   readonly property bool hasTextToSend: ( message_text_area.text + message_text_area.preeditText ).trim().length > 0
+  /** Something here is the person's and not sent yet: a text, an edit, files put in the strip, a voice note being recorded. */
+  readonly property bool holdsUnsentWork: conversation_screen.hasTextToSend || conversation_screen.editing
+                                          || conversation_screen.stagedFiles.length > 0 || conversation_screen.recordingVoiceMessage
   property bool isTypingAnnounced: false
   // True only while Component.onCompleted puts the chat's draft back into
   // the composer: text coming back is not someone typing, so it announces
@@ -1718,16 +1763,6 @@ Item
   // The preview is the loaded note of the one player (voicePlaybackController), played from the recorder's memory.
   readonly property bool voicePreviewLoaded: !!conversation_screen.voicePreviewToken
     && String( voicePlaybackController.currentMessageUuid ) === String( conversation_screen.voicePreviewToken )
-
-  // Same "file://" + local-path idiom MessageBubble.qml's own
-  // localFileUrl() already establishes -- fileTransferController.sendVoiceMessage()
-  // and sendFile() need a QUrl, and an Image a URL: a Windows path ("C:/...")
-  // after a bare "file://" reads as a host named "c" and opens nothing.
-  function localFileUrl( local_path )
-  {
-    var normalized = local_path.replace( /\\/g, "/" )
-    return normalized.startsWith( "/" ) ? "file://" + normalized : "file:///" + normalized
-  }
 
   // Stops the preview in the one player before the note is sent or thrown away.
   function resetVoicePreviewPlayer()
@@ -2173,6 +2208,7 @@ Item
         AbstractButton
         {
           id: header_identity_button
+          objectName: "headerIdentityButton"
           readonly property bool opensSomething: !conversation_screen.isDefaultChat || appController.defaultChatReach > 0
           Layout.fillWidth: true
           Layout.preferredHeight: Math.max( theme.touchTargetSize, header_identity_row.implicitHeight ) // the platform's tap, the row centred in it
@@ -2181,8 +2217,10 @@ Item
           hoverEnabled: false
           background: null
           Accessible.role: header_identity_button.opensSomething ? Accessible.Button : Accessible.StaticText
-          Accessible.name: conversation_screen.chatTitle
-          Accessible.description: conversation_screen.headerSubtitleLine
+          Accessible.name: conversation_screen.headerTitle
+          //: Said first by a screen reader on a group's row and header, before the rest of what it reads.
+          Accessible.description: ( conversation_screen.isCustomGroup ? qsTr( "Group." ) + " " : "" )
+                                  + conversation_screen.headerSubtitleLine
           Accessible.focusable: header_identity_button.opensSomething
           Accessible.onPressAction: header_identity_button.clicked()
           Keys.onReturnPressed: header_identity_button.clicked()
@@ -2256,7 +2294,7 @@ Item
                   objectName: "headerTitle"
                   Layout.fillWidth: true
                   Layout.maximumWidth: Math.ceil( implicitWidth )
-                  text: conversation_screen.chatTitle
+                  text: conversation_screen.headerTitle
                   elide: Text.ElideRight
                   font.bold: true
                   font.pointSize: theme.fontSizeBody + 1
@@ -2274,6 +2312,7 @@ Item
                   personName: conversation_screen.chatTitle
                   version: conversation_screen.legacyVersion
                   preNative: conversation_screen.legacyPreNative
+                  tooOld: conversation_screen.legacyTooOld
                 }
 
                 Item { Layout.fillWidth: true }
@@ -2749,20 +2788,18 @@ Item
     // even the "mark all as read" banner below, and persistently
     // visible while scrolling the conversation (unlike the reply
     // banner/selection bar, this isn't gated on any compose-time or
-    // multi-select state). Tapping the text tries to jump to the pinned
-    // message via message_list_view's own jumpToMessage() -- a harmless
-    // no-op if it isn't currently loaded, same honest limitation the
-    // reply quote's own tap-to-jump already has
-    // (ChatMessageListModel::pinnedMessagePreviewText()'s own doc
-    // comment). The ✕ button unpins outright, no confirmation dialog --
-    // unlike Elimina, unpinning loses nothing (the message itself is
-    // untouched), so none is asked for here.
+    // multi-select state). Tapping the text jumps to the pinned message
+    // via message_list_view's own jumpToMessage(), loading it first when
+    // it is older than the rows loaded. The ✕ button unpins outright, no
+    // confirmation dialog -- unlike Elimina, unpinning loses nothing (the
+    // message itself is untouched), so none is asked for here.
     Rectangle
     {
       id: pinned_message_bar
+      objectName: "pinnedMessageBar"
       Layout.fillWidth: true
       visible: chatMessageListModel.hasPinnedMessage
-      height: visible ? pinned_message_row.implicitHeight + 12 : 0
+      implicitHeight: visible ? pinned_message_row.implicitHeight + 12 : 0
       color: theme.pinnedBannerColor
       border.color: theme.pinnedBannerBorderColor
       border.width: visible ? 1 : 0
@@ -2794,6 +2831,7 @@ Item
         PlainLabel
         {
           id: pinned_message_label
+          objectName: "pinnedMessageLabel"
           Layout.fillWidth: true
           elide: Text.ElideRight
           text: chatMessageListModel.pinnedMessagePreviewText
@@ -2906,11 +2944,10 @@ Item
         // Flow, not RowLayout: two buttons with translated labels don't
         // always fit side by side on a phone, and wrap onto a second line
         // instead of pushing past the right edge.
-        Flow
+        ButtonFlow
         {
           id: e2e_warning_buttons
           Layout.fillWidth: true
-          layoutDirection: Qt.RightToLeft
           spacing: 8
 
           ActionButton
@@ -3010,10 +3047,9 @@ Item
         }
 
         // Flow, not RowLayout: e2e_warning_bar's buttons say why.
-        Flow
+        ButtonFlow
         {
           Layout.fillWidth: true
-          layoutDirection: Qt.RightToLeft
           spacing: 8
 
           ActionButton
@@ -3108,7 +3144,7 @@ Item
     {
       Layout.fillWidth: true
       visible: chatMessageListModel.unreadCount > 0 && message_list_view.hasEngagedWithHistory
-      height: visible ? mark_all_read_row.implicitHeight + 16 : 0
+      implicitHeight: visible ? mark_all_read_row.implicitHeight + 16 : 0
       color: theme.infoBannerColor
       border.color: theme.infoBannerBorderColor
       border.width: visible ? 1 : 0
@@ -3149,6 +3185,7 @@ Item
     ListView
     {
       id: message_list_view
+      objectName: "messageListView"
       Layout.fillWidth: true
       Layout.fillHeight: true
       clip: true
@@ -3287,7 +3324,8 @@ Item
       {
         width: message_list_view.width
         height: ( archive_card.visible ? archive_card.height + 12 : 0 ) + encrypted_chip.height + ( legacy_chip.visible ? legacy_chip.height + 8 : 0 )
-                + ( joined_chip.visible ? joined_chip.height + 8 : 0 ) + 20 + older_messages_line.height
+                + ( joined_chip.visible ? joined_chip.height + 8 : 0 ) + ( keep_messages_notice.visible ? keep_messages_notice.height + 8 : 0 )
+                + 20 + older_messages_line.height
 
         // The chat's history from BeeBEEP 5.x, when it has one: above
         // everything else in it, before its first message.
@@ -3335,6 +3373,7 @@ Item
             personName: conversation_screen.chatTitle
             version: conversation_screen.legacyVersion
             preNative: conversation_screen.legacyPreNative
+            tooOld: conversation_screen.legacyTooOld
           }
         }
 
@@ -3352,6 +3391,78 @@ Item
           iconName: "info"
           maxWidth: message_list_view.width * 0.86
           text: qsTr( "You joined. Earlier messages are not available." )
+        }
+
+        // How long the messages stay on this device, in every chat not kept
+        // forever, whoever chose it: "on this device", or a person would
+        // believe the others lose their copy too. A tap opens the choice;
+        // BEEP has none of its own, so there the general one. Set by the
+        // administrator there is nothing to choose: words to read, no button.
+        Item
+        {
+          id: keep_messages_notice
+          objectName: "keepMessagesNotice"
+          readonly property string rule: { conversation_screen.keepMessagesRevision; return keepMessagesController.ruleOf( conversation_screen.chatId ) }
+          readonly property string text: KeepMessagesText.notice( keep_messages_notice.rule )
+          readonly property Item shownItem: keepMessagesController.locked ? keep_messages_locked_chip : keep_messages_button
+          visible: keep_messages_notice.rule !== "Forever"
+          anchors.horizontalCenter: parent.horizontalCenter
+          anchors.top: joined_chip.visible ? joined_chip.bottom : legacy_chip.visible ? legacy_chip.bottom : encrypted_chip.bottom
+          anchors.topMargin: 8
+          width: shownItem.implicitWidth
+          height: shownItem.implicitHeight
+
+          InfoChip
+          {
+            id: keep_messages_locked_chip
+            objectName: "keepMessagesLockedNotice"
+            visible: keepMessagesController.locked
+            iconName: "clock"
+            maxWidth: message_list_view.width * 0.86
+            text: keep_messages_notice.text + "\n" + qsTr( "Set by your administrator." )
+          }
+
+          AbstractButton
+          {
+            id: keep_messages_button
+            objectName: "keepMessagesNoticeButton"
+            visible: !keepMessagesController.locked
+            implicitWidth: keep_messages_chip.implicitWidth
+            implicitHeight: Math.max( theme.touchTargetSize, keep_messages_chip.implicitHeight )
+            padding: 0
+            background: null
+            focusPolicy: Qt.TabFocus
+            Accessible.role: Accessible.Button
+            Accessible.name: keep_messages_chip.text
+            Accessible.description: qsTr( "Change when messages are deleted" )
+            Accessible.onPressAction: keep_messages_button.clicked()
+            Keys.onReturnPressed: keep_messages_button.clicked()
+            Keys.onEnterPressed: keep_messages_button.clicked()
+            onClicked: conversation_screen.StackView.view.push( Qt.resolvedUrl( "KeepMessagesScreen.qml" ),
+                                                                { chatId: conversation_screen.isDefaultChat ? 0 : conversation_screen.chatId } )
+
+            InfoChip
+            {
+              id: keep_messages_chip
+              anchors.centerIn: parent
+              iconName: "clock"
+              navigates: true
+              maxWidth: message_list_view.width * 0.86
+              text: keep_messages_notice.text
+            }
+
+            Rectangle
+            {
+              objectName: "focusRing"
+              visible: keep_messages_button.visualFocus
+              anchors.fill: keep_messages_chip
+              anchors.margins: -3
+              radius: theme.chipRadius + 3
+              color: "transparent"
+              border.width: 2
+              border.color: theme.accentColor
+            }
+          }
         }
 
         // Between the chips and the oldest loaded message: what the paging
@@ -3485,6 +3596,12 @@ Item
         conversation_screen.StackView.view.push( Qt.resolvedUrl( "CodeViewerScreen.qml" ), { code: code, language: language, subtitle: sender_name } )
       }
 
+      /** A line's "Verify %1": the person's details, where Mark as verified contact is. */
+      function openPersonDetails( user_id )
+      {
+        conversation_screen.StackView.view.push( Qt.resolvedUrl( "ContactDetailScreen.qml" ), { userId: user_id } )
+      }
+
       function openMessageInfo( message_uuid )
       {
         conversation_screen.StackView.view.push(
@@ -3538,25 +3655,26 @@ Item
         // hide/disable Copy in that case.
         if( texts.length === 0 )
           return
-        clipboardController.setText( texts.join( "\n" ) )
+        clipboardController.setText( texts.join( "\n" ) ) // copies: a message menu's Copy or the selection's, its banner counting them
         copied_banner.show( texts.length )
       }
 
-      // Tapping the quote inside a reply bubble can still try to jump
-      // to the original: MessageBubble.qml's own reply_quote_block
-      // calls this. indexOfMessage() is the honest "not currently
-      // loaded" check; positionViewAtIndex() itself is a ListView
-      // action, hence living here rather than on the model, same split
-      // openMessageInfo() and the unread jump chip's own MouseArea
-      // already establish.
+      // Tapping a reply's quote (MessageBubble.qml's reply_quote_block) or
+      // the pinned-message bar: the original is brought into view and
+      // pointed out for a moment, as WhatsApp and Telegram do. The same
+      // way as BEEP's "More...": older than the rows loaded, the model
+      // loads the page that holds it first; gone from the chat, a banner
+      // says so.
       function jumpToMessage( message_uuid )
       {
-        const target_index = chatMessageListModel.indexOfMessage( message_uuid )
-        if( target_index >= 0 )
-        {
-          message_list_view.readsNewest = false
-          message_list_view.positionViewAtIndex( target_index, ListView.Contain )
-        }
+        const asked = String( message_uuid )
+        if( asked.length === 0 )
+          return
+        message_list_view.readsNewest = false
+        conversation_screen.flashShownMessage = true
+        conversation_screen.shownMessageSought = false
+        conversation_screen.shownMessage = ""
+        conversation_screen.shownMessage = asked
       }
 
       // Whether the reader is at the newest message (the view's end, under
@@ -3608,7 +3726,7 @@ Item
       // A sent file's original edited since: sent again as it is now, an ordinary new offer.
       function sendChangedFile( local_path )
       {
-        fileTransferController.sendFile( conversation_screen.chatId, conversation_screen.localFileUrl( local_path ) )
+        fileTransferController.sendFile( conversation_screen.chatId, fileTransferController.fileUrl( local_path ) )
       }
 
       function savePresetMessage( text )
@@ -3642,6 +3760,21 @@ Item
       // screen. positionViewAtIndex() (the jump chip below) does not
       // engage moving either -- that MouseArea sets this flag directly.
       property bool hasEngagedWithHistory: false
+
+      // Whether an unread message is somewhere the jump chips can take to. **Unread is not out of view**: with another
+      // program in front, a message arrives in plain sight and waits unread for the person to come back -- an arrow
+      // beside it would lead nowhere. Asked after the layout, so a message that arrives at the bottom never flashes a chip.
+      property bool unreadOutOfView: false
+      property bool mentionOutOfView: false // the same, for the oldest unread mention of me
+      function lookForUnreadOutOfView()
+      {
+        const oldest_visible_index = conversation_screen.oldestVisibleIndex()
+        unreadOutOfView = chatMessageListModel.unreadCount > 0 && !( atYEnd && chatMessageListModel.isEveryUnreadUpTo( oldest_visible_index ) )
+        const mention_index = chatMessageListModel.indexOfOldestUnreadMention()
+        mentionOutOfView = chatMessageListModel.unreadMentionCount > 0 && !( atYEnd && mention_index >= 0 && mention_index <= oldest_visible_index )
+      }
+      onHeightChanged: Qt.callLater( message_list_view.lookForUnreadOutOfView )
+      onContentHeightChanged: Qt.callLater( message_list_view.lookForUnreadOutOfView )
 
       // WhatsApp/Telegram's own floating "sticky" day pill -- names
       // whichever day is currently scrolled through, shown only while a
@@ -3692,6 +3825,7 @@ Item
       onContentYChanged:
       {
         mark_read_settle_timer.restart()
+        Qt.callLater( message_list_view.lookForUnreadOutOfView )
 
         if( message_list_view.moving )
           message_list_view.updateStickyDayPill()
@@ -3699,6 +3833,7 @@ Item
       onCountChanged:
       {
         mark_read_settle_timer.restart()
+        Qt.callLater( message_list_view.lookForUnreadOutOfView )
         conversation_screen.openNewestOwnInfo() // a request made before the rows arrived
         conversation_screen.showAskedMessage() // the same
         conversation_screen.actOnNewestOwn( "edit" ) // the same
@@ -3760,7 +3895,7 @@ Item
       {
         id: unread_banner
         objectName: "unreadChip"
-        visible: chatMessageListModel.unreadCount > 0
+        visible: chatMessageListModel.unreadCount > 0 && message_list_view.unreadOutOfView
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 12
@@ -3780,17 +3915,10 @@ Item
           color: theme.accentColor
         }
 
-        // Same shape/sizing as ChatListDelegate.qml's own unread badge
-        // (radius: height/2, white bold 12px text), just overlaid on
-        // this chip's top-right corner instead of sitting inline next to
-        // a title -- but blue (#0277BD, the same darker stop every
-        // gradient icon in assets/icons/ already uses), not that badge's
-        // own green (#2ecc71), for uniformity with the header's icon
-        // family this chip sits right next to. Leaves
-        // ChatListDelegate.qml's own badge still green -- an intentional
-        // deviation, not reconciled yet.
+        // The unread pill of the rows and the tab, on the chip's corner, ringed with the chip's ground.
         Rectangle
         {
+          objectName: "unreadJumpBadge"
           visible: chatMessageListModel.unreadCount > 0
           anchors.top: parent.top
           anchors.right: parent.right
@@ -3842,6 +3970,8 @@ Item
               message_list_view.positionViewAtIndex( row, ListView.Contain )
           }
           function onOlderMessagesChanged() { conversation_screen.scrollToTheStart() }
+          function onUnreadCountChanged() { Qt.callLater( message_list_view.lookForUnreadOutOfView ) }
+          function onUnreadMentionCountChanged() { Qt.callLater( message_list_view.lookForUnreadOutOfView ) }
         }
       }
 
@@ -3852,7 +3982,7 @@ Item
       {
         id: mention_chip
         objectName: "mentionChip"
-        visible: chatMessageListModel.unreadMentionCount > 0
+        visible: chatMessageListModel.unreadMentionCount > 0 && message_list_view.mentionOutOfView
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.rightMargin: 12 + ( unread_banner.width - width ) / 2
@@ -3863,9 +3993,12 @@ Item
         text: qsTr( "Go to the oldest unread mention of you" )
         Accessible.name: mention_chip.text
         Accessible.onPressAction: mention_chip.clicked()
-        ToolTip.visible: hovered
-        ToolTip.delay: 600
-        ToolTip.text: mention_chip.text // plain: the chip's own words
+        PlainToolTip
+        {
+          visible: mention_chip.hovered
+          delay: 600
+          plainText: mention_chip.text
+        }
         hoverEnabled: true
 
         background: Rectangle
@@ -3979,11 +4112,28 @@ Item
       text: qsTr( "Waiting for someone to accept the invitation." )
     }
 
+    // What replaces the composer when the rc lets this computer only receive in BEEP; a screen reader reads it in the composer's place.
+    PlainLabel
+    {
+      objectName: "beepReceiveOnlyLine"
+      Layout.fillWidth: true
+      Layout.margins: 8
+      visible: conversation_screen.isDefaultChatReceiveOnly
+      horizontalAlignment: Text.AlignHCenter
+      wrapMode: Text.Wrap
+      color: theme.textSecondaryColor
+      font.italic: themeController.drawsItalic( text, themeController.fontRevision )
+      //: %1 is the room's name, BEEP.
+      text: qsTr( "You can only receive messages in %1." ).arg( appController.defaultChatTitle )
+      Accessible.role: Accessible.StaticText
+      Accessible.name: text
+    }
+
     PlainLabel
     {
       Layout.fillWidth: true
       Layout.margins: 8
-      visible: conversation_screen.isDefaultChatCapped
+      visible: conversation_screen.isDefaultChatCapped && !conversation_screen.isDefaultChatReceiveOnly
       horizontalAlignment: Text.AlignHCenter
       wrapMode: Text.Wrap
       color: theme.textSecondaryColor
@@ -4005,7 +4155,7 @@ Item
       Layout.rightMargin: 12
       Layout.topMargin: 6
       Layout.bottomMargin: 6
-      visible: conversation_screen.isDefaultChat && !conversation_screen.isDefaultChatCapped && appController.clockLooksWrong
+      visible: conversation_screen.isDefaultChat && !conversation_screen.isDefaultChatCapped && !conversation_screen.isDefaultChatReceiveOnly && appController.clockLooksWrong
       spacing: 6
 
       Icon
@@ -4106,6 +4256,7 @@ Item
     Rectangle
     {
       id: copied_banner
+      objectName: "copiedBanner"
 
       function show( count )
       {
@@ -4129,7 +4280,7 @@ Item
 
       Layout.fillWidth: true
       Layout.margins: opacity > 0 ? 8 : 0
-      height: opacity > 0 ? copied_banner_label.implicitHeight + 12 : 0
+      implicitHeight: opacity > 0 ? copied_banner_label.implicitHeight + 12 : 0
       opacity: 0
       visible: opacity > 0
       color: theme.infoBannerColor
@@ -4167,9 +4318,10 @@ Item
     Rectangle
     {
       id: selection_bar
+      objectName: "selectionBar"
       Layout.fillWidth: true
       visible: chatMessageListModel.selectionActive
-      height: visible ? selection_bar_row.implicitHeight + 16 : 0
+      implicitHeight: visible ? selection_bar_row.implicitHeight + 16 : 0
       color: theme.infoBannerColor
       border.color: theme.infoBannerBorderColor
       border.width: visible ? 1 : 0
@@ -4191,6 +4343,7 @@ Item
         PlainLabel
         {
           Layout.fillWidth: true
+          objectName: "selectionBarLabel"
           font.bold: true
           text: qsTr( "%n selected", "", chatMessageListModel.selectedCount )
           elide: Text.ElideRight
@@ -4209,7 +4362,7 @@ Item
       {
         id: selection_actions_menu_component
 
-        Menu
+        ThemedMenu
         {
           id: selection_actions_menu
           y: selection_menu_button.height
@@ -4560,6 +4713,9 @@ Item
       Layout.topMargin: 6
       Layout.preferredHeight: implicitHeight
       showsCurrent: conversation_screen.isDesktop
+      groupId: conversation_screen.chatId
+      groupAvatarVersion: conversation_screen.chatAvatarVersion
+      groupColorHex: conversation_screen.chatColorHex
       onPicked: ( candidate ) => conversation_screen.pickMention( candidate )
       onClosed: conversation_screen.mentionAt = -1
     }
@@ -4615,7 +4771,7 @@ Item
       Layout.leftMargin: 4
       spacing: 4
       visible: ( !conversation_screen.isCustomGroup || conversation_screen.isLocalUserMember ) && !conversation_screen.isWaitingForAcceptance
-               && !conversation_screen.isDefaultChatCapped && !chatMessageListModel.selectionActive
+               && !conversation_screen.isDefaultChatCapped && !conversation_screen.isDefaultChatReceiveOnly && !chatMessageListModel.selectionActive
       onVisibleChanged: if( !send_row.visible ) preset_message_picker.close() // it goes with the composer
 
       // TextArea's own natural line height, used below to cap growth at 5
@@ -4911,7 +5067,7 @@ Item
             objectName: "messageTextArea"
             wrapMode: TextArea.Wrap
             color: theme.textPrimaryColor
-            placeholderTextColor: theme.textSecondaryColor
+            placeholderTextColor: "transparent" // FieldHint shows it
             background: null
             // Short on purpose -- the field is narrow enough on a phone-
             // width window (attach/send buttons + margins on both sides)
@@ -4920,6 +5076,11 @@ Item
             placeholderText: conversation_screen.isDefaultChat ? qsTr( "Send a BEEP…" ) : qsTr( "Message" )
             // Named by what it shows when empty: the field has no label of its own.
             Accessible.name: placeholderText
+
+            FieldHint
+            {
+              field: message_text_area
+            }
 
             // The compose-side hook --
             // conversation_screen.handleComposeTextChanged() does all the
@@ -5174,10 +5335,13 @@ Item
          * button, in the dark theme above all; the glyph keeps its colour on it, as on the accent.
          */
         readonly property bool unusable: !send_button.enabled || send_button.microphoneMissing
+        /** Nothing to send would make it the mic; never while the administrator turns voice messages off: then a Send with nothing to send. */
+        readonly property bool sendsWhenIdle: conversation_screen.hasTextToSend || conversation_screen.isDefaultChat
+          || conversation_screen.stagedFiles.length > 0 || !appController.mayRecordVoiceMessages
         name: conversation_screen.editing ? "check"
           : conversation_screen.recordingVoiceMessage ? "stop"
           : conversation_screen.voicePreviewReady ? "send"
-          : ( conversation_screen.hasTextToSend || conversation_screen.isDefaultChat || conversation_screen.stagedFiles.length > 0 ) ? "send"
+          : send_button.sendsWhenIdle ? "send"
           : "mic"
         color: theme.textOnAccentColor
         icon.color: theme.textOnAccentColor // disabled too: on the grey disc, never IconButton's disabled grey on grey
@@ -5203,7 +5367,7 @@ Item
         text: conversation_screen.editing ? qsTr( "Save edit" )
           : conversation_screen.recordingVoiceMessage ? qsTr( "Stop recording" )
           : conversation_screen.voicePreviewReady ? qsTr( "Send" )
-          : ( conversation_screen.hasTextToSend || conversation_screen.isDefaultChat || conversation_screen.stagedFiles.length > 0 ) ? qsTr( "Send" )
+          : send_button.sendsWhenIdle ? qsTr( "Send" )
           : qsTr( "Record a voice message" )
         // The mic works for a legacy peer too: the old side receives the
         // voice note as a downloadable file and plays it.
@@ -5211,7 +5375,8 @@ Item
           : conversation_screen.recordingVoiceMessage || conversation_screen.voicePreviewReady
           || ( conversation_screen.hasTextToSend && !text_limit_row.isOverLimit
                && !conversation_screen.defaultChatOverLimit && !conversation_screen.defaultChatPausing )
-          || ( !conversation_screen.hasTextToSend && !conversation_screen.isDefaultChat )
+          || ( !conversation_screen.hasTextToSend && !conversation_screen.isDefaultChat
+               && ( appController.mayRecordVoiceMessages || conversation_screen.stagedFiles.length > 0 ) )
         // The room's pause after a BEEP, said in words: the dimmed button alone would be a state told by its look.
         Accessible.description: send_button.microphoneMissing ? send_button.microphoneMissingText
           : conversation_screen.isDefaultChat && conversation_screen.defaultChatPausing ? qsTr( "Wait a moment before the next BEEP" ) : ""
@@ -5249,6 +5414,17 @@ Item
       Accessible.role: Accessible.AlertMessage
       Accessible.name: text
     }
+  }
+
+  // A message of another chat, while this one covers the chat list: one
+  // line over the top of the messages, under whatever the chat keeps there.
+  OtherChatLine
+  {
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.margins: 8
+    y: message_list_view.y + 8
+    shown: conversation_screen.onScreen && !conversation_screen.besideList && notificationController.inChatNotice.shown
   }
 
   // Files dragged from the desktop onto the open chat wait in its strip until Send

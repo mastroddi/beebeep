@@ -54,6 +54,16 @@ public:
    * const, so an adapter may refresh a cached answer.
    */
   [[nodiscard]] virtual bool isQuiet() = 0;
+
+  /**
+   * @brief Whether nobody can be looking: the session locked, its screen saver, another user's session on the screen.
+   *
+   * Apart from isQuiet(), which is also true in front of a presentation:
+   * what waits for the person's return asks this one. False where the
+   * system's lock is known another way (SessionActivityWatcher, on Linux)
+   * or not at all.
+   */
+  [[nodiscard]] virtual bool isPersonAway() { return false; }
 };
 
 #endif // MM_SYSTEMQUIETPROBE_H

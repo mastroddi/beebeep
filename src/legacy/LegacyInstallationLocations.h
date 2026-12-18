@@ -25,8 +25,12 @@
 #ifndef MM_LEGACYINSTALLATIONLOCATIONS_H
 #define MM_LEGACYINSTALLATIONLOCATIONS_H
 
+#include <QSettings>
 #include <QString>
 #include <QStringList>
+
+#include <functional>
+#include <memory>
 
 /**
  * @struct LegacyInstallationLocations
@@ -41,6 +45,16 @@ struct LegacyInstallationLocations
   QString accountName;        ///< The OS account name, for the old `AddAccountNameToDataFolder` rule.
   QString downloadsFolder;    ///< QStandardPaths::DownloadLocation: an old download folder equal to it is nothing to import (downloadFolderToImport()).
   bool rcPathsTrusted = true; ///< False for a folder handed over (LegacyInstallationImporter::locationsForFolder()): its `beebeep.rc` names no folder elsewhere.
+
+  /**
+   * @brief Opens the system store where an old client told so by its `beebeep.rc` kept this user's settings; null when there is none, the function itself empty on a system whose store is not read.
+   *
+   * **The tests' seam**: defaultLocations() gives the registry on Windows,
+   * a test a file of its own.
+   */
+  std::function<std::unique_ptr<QSettings>()> openSystemStore;
+  QString systemStoreDataFolder; ///< The data folder that goes with the system store when no folder searched holds the old files: this user's own standard one, also when another folder was chosen.
+  bool systemStoreNeedsRc = false; ///< True for a folder that is not this user's own: the system store is read only when that folder's `beebeep.rc` says the settings are there.
 };
 
 #endif // MM_LEGACYINSTALLATIONLOCATIONS_H

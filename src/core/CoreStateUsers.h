@@ -100,12 +100,6 @@ public:
   /** @brief Core::isCirclesLocked(): the administrator's rc sets our circles. */
   [[nodiscard]] inline bool isCirclesLocked() const noexcept;
 
-  /** @brief Core::circlesOnEveryNetwork(): circles count on every network, public ones too. */
-  [[nodiscard]] inline bool circlesOnEveryNetwork() const noexcept;
-
-  /** @brief Core::isCirclesOnEveryNetworkLocked(): the administrator's rc sets it. */
-  [[nodiscard]] inline bool isCirclesOnEveryNetworkLocked() const noexcept;
-
   /** @brief The chat with all contacts. */
   [[nodiscard]] inline const Group& defaultGroup() const noexcept;
 
@@ -137,8 +131,6 @@ private:
   VNumberSet m_defaultChatReachableUsers;
   CircleList m_circles;
   bool m_circlesLocked{ false };
-  bool m_circlesOnEveryNetwork{ false };
-  bool m_circlesOnEveryNetworkLocked{ false };
   Group m_defaultGroup;
   QHash<VNumber, Group> m_groups;
 };
@@ -148,8 +140,6 @@ inline const UserList& CoreStateUsers::remoteUsers() const noexcept { return m_r
 inline const VNumberSet& CoreStateUsers::defaultChatReachableUsers() const noexcept { return m_defaultChatReachableUsers; }
 inline const CircleList& CoreStateUsers::circles() const noexcept { return m_circles; }
 inline bool CoreStateUsers::isCirclesLocked() const noexcept { return m_circlesLocked; }
-inline bool CoreStateUsers::circlesOnEveryNetwork() const noexcept { return m_circlesOnEveryNetwork; }
-inline bool CoreStateUsers::isCirclesOnEveryNetworkLocked() const noexcept { return m_circlesOnEveryNetworkLocked; }
 inline const Group& CoreStateUsers::defaultGroup() const noexcept { return m_defaultGroup; }
 inline const QHash<VNumber, Group>& CoreStateUsers::groups() const noexcept { return m_groups; }
 

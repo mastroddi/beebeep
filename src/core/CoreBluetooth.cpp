@@ -50,7 +50,7 @@ namespace
 /** Local-only, never synced -- see isBluetoothAlwaysOnEnabled(). */
 constexpr auto c_bluetoothAlwaysOnSettingsKey = "Network/BluetoothAlwaysOn";
 
-/** Local-only, never synced -- see bluetoothRecognisedBy(). Any other word reads as Contacts. */
+/** Local-only, never synced -- see bluetoothRecognisedBy(). Not set: the device's default; a word that is none of ours: Contacts. */
 constexpr auto c_recogniseMeSettingsKey = "Privacy/RecogniseMeOverBluetooth";
 constexpr auto c_hearPeopleNearbySettingsKey = "Privacy/HearPeopleNearbyOverBluetooth";
 constexpr auto c_showBusinessesSettingsKey = "Privacy/ShowBusinessesAnnouncements";
@@ -106,7 +106,7 @@ bool Core::isReachableOnlyOverMesh( VNumber user_id ) const
 }
 
 void Core::onBluetoothRecognitionRequested( const QUuid& peer_uuid, const QByteArray& peer_static_key, BluetoothConnection* connection,
-                                            const QByteArray& peer_run_id )
+                                            const QByteArray& peer_run_id, BluetoothLinkStart started_by )
 {
   if( peer_uuid.isNull() || connection == Q_NULLPTR )
     return;
@@ -119,19 +119,42 @@ void Core::onBluetoothRecognitionRequested( const QUuid& peer_uuid, const QByteA
     return;
   }
 
+  // **Everyone: met as a search would meet them**, by the ordinary way: a Discovered row, the key rules of any
+  // link. The choice is read here, again, so one made since the handshake began already counts.
+  // **A blocked key never goes that way**, whichever uuid it comes under (a blocked uuid is refused on it, as on any
+  // link): our name stays unsaid.
+  if( started_by == BluetoothLinkStart::Stranger && bluetoothRecognisedBy() == BluetoothRecognisedBy::Everyone && !isBlockedKey( peer_static_key ) )
+  {
+    onBluetoothIdentityResolutionRequested( peer_uuid, peer_static_key, connection, peer_run_id );
+    return;
+  }
+
   // **No row is made from here**: whoever is not already known by the key
   // they proved learns nothing, and leaves nothing behind.
   const User user = m_userManager.findUserByUuid( peer_uuid );
   const bool is_allowed = user.isValid() && !user.isLocal() && !peer_static_key.isEmpty() && user.e2ePublicKey() == peer_static_key
-                          && !isUserBlocked( peer_uuid ) && isAllowedToRecogniseMe( user );
+                          && !isUserBlocked( peer_uuid )
+                          && ( started_by == BluetoothLinkStart::Us || isAllowedToRecogniseMe( user ) ); // our own dial has said who we are
   if( !is_allowed )
   {
     qCDebug( lcCore ) << qPrintable( objectName() ) << "does not disclose itself over Bluetooth to" << qPrintable( peer_uuid.toString( QUuid::WithoutBraces ) )
-                       << "-- not someone allowed to recognise this device under the key the link proved";
+                       << "-- not the key pinned for them, or not someone allowed to recognise this device";
     emit bluetoothIdentityResolved( connection, ID_INVALID );
     return;
   }
   onBluetoothIdentityResolutionRequested( peer_uuid, peer_static_key, connection, peer_run_id );
+}
+
+bool Core::isBlockedKey( const QByteArray& static_key ) const
+{
+  if( static_key.isEmpty() )
+    return false;
+  for( const User& user : m_userManager.remoteUsers() )
+  {
+    if( user.e2ePublicKey() == static_key && isUserBlocked( user.privateUuid() ) )
+      return true;
+  }
+  return false;
 }
 
 void Core::onBluetoothPresenceRead( const QByteArray& key, const QByteArray& presence, int rssi )
@@ -194,8 +217,45 @@ bool Core::isAllowedToRecogniseMe( const User& user ) const
   case BluetoothRecognisedBy::Nobody:                  return false;
   case BluetoothRecognisedBy::Contacts:                return effectiveRelationship( user.id() ) == User::Contact;
   case BluetoothRecognisedBy::ContactsAndGroupMembers: return isRelayContact( user.id() ); // a contact or a co-member of a group of ours
+  case BluetoothRecognisedBy::Everyone:                return true; // whoever we met: they know our name already
   }
   return false;
+}
+
+bool Core::isOnlyMet( const User& user ) const
+{
+  return !isRelayContact( user.id() );
+}
+
+void Core::onBluetoothLinkPersonNearby( const QUuid& owner, const QByteArray& static_key )
+{
+  // The link proved static_key: near is whoever it is pinned to, never who else came under their uuid.
+  if( static_key.isEmpty() || m_userManager.findUserByUuid( owner ).e2ePublicKey() != static_key )
+    return;
+  onBluetoothNearbyHeard( owner, QByteArray(), 0 );
+}
+
+void Core::noteMetOverBluetooth( const User& user )
+{
+  if( !m_bluetoothAlwaysOn || user.e2ePublicKey().isEmpty() || m_ownBluetoothPresenceSlots.contains( user.privateUuid() )
+      || !isAllowedToRecogniseMe( user ) || !isOnlyMet( user ) )
+    return;
+  if( m_metWithoutSlot.isEmpty() )
+    m_metRotationAtMsecs = m_monotonicClock.elapsed() + qint64( m_meshConfig.bluetoothMetRotateSecs ) * 1000;
+  m_metWithoutSlot.insert( user.privateUuid() );
+}
+
+QList<SmartPresenceSlots::Candidate> Core::bluetoothPresenceCandidates() const
+{
+  QList<SmartPresenceSlots::Candidate> candidates;
+  for( const User& user : m_userManager.remoteUsers() )
+  {
+    if( user.e2ePublicKey().isEmpty() || !isAllowedToRecogniseMe( user ) )
+      continue;
+    const qint64 last_connection_msecs = user.lastConnection().isValid() ? user.lastConnection().toMSecsSinceEpoch() : 0;
+    candidates.append( SmartPresenceSlots::Candidate{ user.privateUuid(), m_outbox.countFor( user.id() ) > 0, user.isFavorite(), isOnlyMet( user ), last_connection_msecs } );
+  }
+  return candidates;
 }
 
 QList<BluetoothRecognition::Contact> Core::bluetoothRecognisable() const
@@ -269,6 +329,8 @@ void Core::setApplicationForeground( bool in_front )
 
 bool Core::isBluetoothAlwaysOnEnabled() const
 {
+  if( isBluetoothTurnedOff() )
+    return false;
   if( !mp_settings )
     return BluetoothDefaults::c_alwaysOnByDefault;
   return mp_settings->value( QLatin1String( c_bluetoothAlwaysOnSettingsKey ), BluetoothDefaults::c_alwaysOnByDefault ).toBool();
@@ -276,8 +338,8 @@ bool Core::isBluetoothAlwaysOnEnabled() const
 
 void Core::setBluetoothAlwaysOnEnabled( bool enabled )
 {
-  if( !mp_settings || isBluetoothAlwaysOnEnabled() == enabled )
-    return;
+  if( !mp_settings || isBluetoothTurnedOff() || isBluetoothAlwaysOnEnabled() == enabled )
+    return; // turned off: the choice kept is not written over
   mp_settings->setValue( QLatin1String( c_bluetoothAlwaysOnSettingsKey ), enabled );
   reconsiderBluetoothAlwaysOn();
   emit bluetoothAlwaysOnSettingsChanged();
@@ -285,24 +347,30 @@ void Core::setBluetoothAlwaysOnEnabled( bool enabled )
 
 BluetoothRecognisedBy Core::bluetoothRecognisedBy() const
 {
-  if( !mp_settings )
-    return BluetoothRecognisedBy::Contacts;
+  if( !mp_settings || !mp_settings->contains( QLatin1String( c_recogniseMeSettingsKey ) ) )
+    return BluetoothDefaults::c_recognisedByDefault;
+  // **A word that is none of ours reads as Contacts, not as a phone's Everyone**: somebody chose, and the narrower reading never shows them to more people.
   BluetoothRecognisedBy recognised_by = BluetoothRecognisedBy::Contacts;
-  (void)BluetoothRecognisedByWords::recognisedByFromWord( mp_settings->value( QLatin1String( c_recogniseMeSettingsKey ) ).toString(), &recognised_by ); // any other word: Contacts
+  (void)BluetoothRecognisedByWords::recognisedByFromWord( mp_settings->value( QLatin1String( c_recogniseMeSettingsKey ) ).toString(), &recognised_by );
   return recognised_by;
 }
 
 void Core::setBluetoothRecognisedBy( BluetoothRecognisedBy recognised_by )
 {
-  if( !mp_settings || bluetoothRecognisedBy() == recognised_by )
+  if( !mp_settings )
     return;
+  // **Kept even when it is what the default gives**: a choice made stays the person's if the default changes one day.
+  const bool is_change = bluetoothRecognisedBy() != recognised_by;
   mp_settings->setValue( QLatin1String( c_recogniseMeSettingsKey ), BluetoothRecognisedByWords::recognisedByWord( recognised_by ) );
+  if( !is_change )
+    return;
   qCDebug( lcCore ) << qPrintable( objectName() ) << "may be recognised over Bluetooth by:" << qPrintable( BluetoothRecognisedByWords::recognisedByWord( recognised_by ) );
   // At once, not at the next rotation: "nobody" must leave the air now.
   if( m_bluetoothAlwaysOn )
     rotateOwnBluetoothPresence();
   m_bluetoothAnswerableKeysDirty = true;
   publishBluetoothAnswerableKeys();
+  emit bluetoothAnswersStrangersChanged( recognised_by == BluetoothRecognisedBy::Everyone );
   emit bluetoothAlwaysOnSettingsChanged();
 }
 
@@ -487,34 +555,35 @@ void Core::rotateOwnBluetoothPresence()
   m_ownBluetoothPresence.clear();
   mp_bluetoothSessionKey.reset(); // the beeps' key goes with the beacon id: a new one at the next beep
 
-  QList<SmartPresenceSlots::Candidate> candidates;
-  QHash<QUuid, QByteArray> keys;
-  if( mp_bluetoothRecognition )
-  {
-    for( const User& user : m_userManager.remoteUsers() )
-    {
-      if( user.e2ePublicKey().isEmpty() || !isAllowedToRecogniseMe( user ) )
-        continue;
-      candidates.append( SmartPresenceSlots::Candidate{ user.privateUuid(), m_outbox.countFor( user.id() ) > 0, user.isFavorite() } );
-      keys.insert( user.privateUuid(), user.e2ePublicKey() );
-    }
-  }
+  const QList<SmartPresenceSlots::Candidate> candidates = mp_bluetoothRecognition ? bluetoothPresenceCandidates() : QList<SmartPresenceSlots::Candidate>();
 
   // **Nobody, or nobody to recognise this device: nothing on the air** --
   // a presence no slot of which is real would only say a BeeBEEP is here.
   QList<BluetoothRecognition::Contact> recipients;
-  m_ownBluetoothPresenceRecipients.clear();
+  QList<BluetoothRecognition::Contact> mesh_recipients;
+  m_ownMeshPresenceRecipients.clear();
+  m_ownBluetoothPresenceSlots.clear();
+  m_metWithoutSlot.clear(); // whoever waited for a slot was a candidate of this one
   if( !candidates.isEmpty() )
   {
     for( const QUuid& uuid : SmartPresenceSlots::choose( candidates, m_ownBluetoothPresenceRotation ) )
-      recipients.append( BluetoothRecognition::Contact{ uuid, keys.value( uuid ) } );
+    {
+      const User user = m_userManager.findUserByUuid( uuid );
+      recipients.append( BluetoothRecognition::Contact{ uuid, user.e2ePublicKey() } );
+      if( !isOnlyMet( user ) )
+        mesh_recipients.append( recipients.constLast() );
+    }
     const quint16 validity_minutes = static_cast<quint16>( std::clamp( ( m_meshConfig.bluetoothBeaconRotateSecs + 59 ) / 60, 1, 0xffff ) );
     m_ownBluetoothBeaconId = BluetoothBeaconId::fresh();
     m_ownBluetoothPresence = mp_bluetoothRecognition->presenceFor( m_ownBluetoothBeaconId, CompactTimeSlot::at( m_clockGuard.nowUtc() ), validity_minutes, recipients );
     if( m_ownBluetoothPresence.isEmpty() )
       m_ownBluetoothBeaconId.clear();
     else
-      m_ownBluetoothPresenceRecipients = recipients;
+    {
+      m_ownMeshPresenceRecipients = mesh_recipients;
+      for( const BluetoothRecognition::Contact& recipient : std::as_const( recipients ) )
+        m_ownBluetoothPresenceSlots.insert( recipient.user );
+    }
   }
 
   qCDebug( lcCore ) << qPrintable( objectName() ) << "Bluetooth presence rotated:" << ( m_ownBluetoothBeaconId.isEmpty() ? 0 : recipients.size() )
@@ -527,16 +596,19 @@ void Core::rotateOwnBluetoothPresence()
 void Core::floodOwnMeshPresence()
 {
   m_ownMeshPresenceAtMsecs = m_monotonicClock.elapsed();
-  if( !mp_bluetoothRecognition || m_ownBluetoothBeaconId.isEmpty() || m_ownBluetoothPresenceRecipients.isEmpty() )
+  if( !mp_bluetoothRecognition || m_ownBluetoothBeaconId.isEmpty() || m_ownMeshPresenceRecipients.isEmpty() )
     return; // nobody may recognise this device: nothing on the air, as for the beacon
 
-  // **The same slots as the beacon's presence, a new time slot and new
+  // **Never for those only met**: the mesh tells it hops away, and carries
+  // no text between strangers. The beacon's presence is for who is near.
+  //
+  // **Otherwise the beacon's presence's slots, a new time slot and new
   // filler each time**: new bytes, so no relay's seen-set takes it for the
   // last one. Flooded under power saving too: a contact far away learns
   // this device is reachable only this way.
   const quint16 validity_minutes = static_cast<quint16>( std::clamp( ( m_meshConfig.meshPresenceValiditySecs + 59 ) / 60, 1, 0xffff ) );
   const QByteArray presence = mp_bluetoothRecognition->presenceFor( m_ownBluetoothBeaconId, CompactTimeSlot::at( m_clockGuard.nowUtc() ), validity_minutes,
-                                                                    m_ownBluetoothPresenceRecipients,
+                                                                    m_ownMeshPresenceRecipients,
                                                                     static_cast<quint8>( std::clamp( m_meshConfig.meshPresenceHopLimit, 0, 15 ) ) );
   if( !presence.isEmpty() )
     emit meshEnvelopeSendRequested( presence, m_meshConfig.meshPresenceHopLimit );
@@ -552,6 +624,16 @@ void Core::rotateOwnBluetoothPresenceWhenDue( qint64 now_msecs )
 {
   if( m_bluetoothAlwaysOn && now_msecs - m_ownBluetoothPresenceAtMsecs >= qint64( m_meshConfig.bluetoothBeaconRotateSecs ) * 1000 )
     rotateOwnBluetoothPresence();
+
+  // **A rotation early, for whoever was just met**: a device reads a
+  // presence once per beacon id, so only a new id gives them a slot. Only
+  // when the next choice has one for them -- sixteen contacts leave none.
+  if( m_metWithoutSlot.isEmpty() || now_msecs < m_metRotationAtMsecs )
+    return;
+  const QList<QUuid> next = m_bluetoothAlwaysOn ? SmartPresenceSlots::choose( bluetoothPresenceCandidates(), m_ownBluetoothPresenceRotation + 1 ) : QList<QUuid>();
+  if( std::ranges::any_of( next, [ this ]( const QUuid& uuid ) { return m_metWithoutSlot.contains( uuid ); } ) )
+    rotateOwnBluetoothPresence();
+  m_metWithoutSlot.clear();
 }
 
 void Core::dialNearbyForQueuedMessages( const User& user )

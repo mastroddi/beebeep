@@ -33,7 +33,7 @@
 #include <algorithm>
 
 #if defined( Q_OS_WIN )
-#include <QSettings>
+#include "WindowsRegistryKey.h"
 #include <qt_windows.h>
 #elif defined( Q_OS_MACOS )
 #include <mach-o/dyld.h>
@@ -83,10 +83,7 @@ QStringList registeredWebView2Versions()
 {
   QStringList versions;
   for( const char* root : { "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\", "HKEY_LOCAL_MACHINE\\SOFTWARE\\", "HKEY_CURRENT_USER\\Software\\" } )
-  {
-    const QSettings client( QLatin1String( root ) + QLatin1String( c_webView2ClientKey ), QSettings::NativeFormat );
-    versions.append( client.value( QStringLiteral( "pv" ) ).toString() );
-  }
+    versions.append( WindowsRegistryKey::valueOf( QLatin1String( root ) + QLatin1String( c_webView2ClientKey ), QStringLiteral( "pv" ) ).toString() );
   return versions;
 }
 #endif

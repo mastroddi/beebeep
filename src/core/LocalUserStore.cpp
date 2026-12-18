@@ -39,6 +39,9 @@
 namespace
 {
 constexpr auto c_displayNameKey = "Identity/LocalDisplayName";
+constexpr auto c_proposedDisplayNameKey = "Identity/ProposedDisplayName";
+constexpr auto c_directoryNameKey = "Identity/DirectoryDisplayName";
+constexpr auto c_directoryNameAccountKey = "Identity/DirectoryDisplayNameAccount";
 constexpr auto c_firstNameKey = "Identity/LocalFirstName";
 constexpr auto c_lastNameKey = "Identity/LocalLastName";
 constexpr auto c_birthDateKey = "Identity/LocalBirthDate";
@@ -53,9 +56,9 @@ constexpr auto c_acceptsFileTransfersKey = "Identity/LocalAcceptsFileTransfers";
 constexpr auto c_acceptsVoiceMessagesKey = "Identity/LocalAcceptsVoiceMessages";
 constexpr auto c_relayModeKey = "Identity/LocalRelayMode";
 constexpr auto c_circlesNamesKey = "Circles/Names";
-constexpr auto c_circlesOnEveryNetworkKey = "Circles/OnEveryNetwork";
 constexpr auto c_avatarLastModifiedKey = "Identity/LocalAvatarLastModified";
 constexpr auto c_firstRunConfirmedKey = "Identity/LocalProfileConfirmed";
+constexpr auto c_legacyImportToOfferKey = "Identity/LegacyImportToOffer";
 constexpr auto c_avatarFileName = "avatar.png";
 
 }
@@ -284,19 +287,6 @@ void save( QSettings& settings, const User& local_user )
   }
 }
 
-bool loadCirclesOnEveryNetwork( const QSettings& settings )
-{
-  return settings.value( QLatin1String( c_circlesOnEveryNetworkKey ), false ).toBool();
-}
-
-void saveCirclesOnEveryNetwork( QSettings& settings, bool on_every_network )
-{
-  if( on_every_network )
-    settings.setValue( QLatin1String( c_circlesOnEveryNetworkKey ), true );
-  else
-    settings.remove( QLatin1String( c_circlesOnEveryNetworkKey ) ); // the default: nothing kept
-}
-
 void saveCircles( QSettings& settings, const CircleList& circles )
 {
   if( circles.isEmpty() )
@@ -307,7 +297,39 @@ void saveCircles( QSettings& settings, const CircleList& circles )
 
 bool hasDisplayName( const QSettings& settings )
 {
-  return !settings.value( QLatin1String( c_displayNameKey ) ).toString().trimmed().isEmpty();
+  return !TextRules::cleanName( settings.value( QLatin1String( c_displayNameKey ) ).toString() ).isEmpty(); // as loadOrCreate() reads it
+}
+
+QString proposedDisplayName( const QSettings& settings )
+{
+  return TextRules::cleanName( settings.value( QLatin1String( c_proposedDisplayNameKey ) ).toString() );
+}
+
+void saveProposedDisplayName( QSettings& settings, const QString& name )
+{
+  if( name.isEmpty() )
+    settings.remove( QLatin1String( c_proposedDisplayNameKey ) );
+  else
+    settings.setValue( QLatin1String( c_proposedDisplayNameKey ), name );
+}
+
+QString lastDirectoryName( const QSettings& settings, const QString& account_name )
+{
+  if( account_name.isEmpty() || settings.value( QLatin1String( c_directoryNameAccountKey ) ).toString().compare( account_name, Qt::CaseInsensitive ) != 0 )
+    return QString();
+  return settings.value( QLatin1String( c_directoryNameKey ) ).toString();
+}
+
+void saveDirectoryName( QSettings& settings, const QString& account_name, const QString& directory_name )
+{
+  settings.setValue( QLatin1String( c_directoryNameKey ), directory_name );
+  settings.setValue( QLatin1String( c_directoryNameAccountKey ), account_name );
+}
+
+void forgetDirectoryName( QSettings& settings )
+{
+  settings.remove( QLatin1String( c_directoryNameKey ) );
+  settings.remove( QLatin1String( c_directoryNameAccountKey ) );
 }
 
 bool hasBeenConfigured( const QSettings& settings )
@@ -319,6 +341,19 @@ void markConfigured( QSettings& settings )
 {
   settings.setValue( QLatin1String( c_firstRunConfirmedKey ), true );
   settings.sync();
+}
+
+bool isLegacyImportToOffer( const QSettings& settings )
+{
+  return settings.value( QLatin1String( c_legacyImportToOfferKey ), false ).toBool();
+}
+
+void setLegacyImportToOffer( QSettings& settings, bool to_offer )
+{
+  if( to_offer )
+    settings.setValue( QLatin1String( c_legacyImportToOfferKey ), true );
+  else
+    settings.remove( QLatin1String( c_legacyImportToOfferKey ) );
 }
 
 } // namespace LocalUserStore

@@ -61,6 +61,11 @@ struct ParameterBinding
 constexpr ParameterBinding c_bindings[] = {
   // Zero is a meaning here: a copy waits for ever.
   { "queuedCopyMaxActiveDays", &DatabaseConfig::queuedCopyMaxActiveDays, 0, std::numeric_limits<int>::max(), false },
+  // Zero is a meaning here too: kept for ever.
+  { "deletedMessageMarkActiveDays", &DatabaseConfig::deletedMessageMarkActiveDays, 0, std::numeric_limits<int>::max(), false },
+  { "keepMessagesBatchRows", &DatabaseConfig::keepMessagesBatchRows, 1, 100000, false },
+  // Zero is a meaning here: all of it at the next start.
+  { "keepMessagesAtQuitMsecs", &DatabaseConfig::keepMessagesAtQuitMsecs, 0, 60000, false },
   { "databaseBatchWrites", &DatabaseConfig::databaseBatchWrites, 0, 1, false },
   { "databaseBatchMaxWrites", &DatabaseConfig::databaseBatchMaxWrites, 1, std::numeric_limits<int>::max(), false },
   { "databaseSynchronousNormal", &DatabaseConfig::databaseSynchronousNormal, 0, 1, true },

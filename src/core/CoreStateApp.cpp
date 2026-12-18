@@ -33,7 +33,8 @@ CoreStateApp CoreStateApp::fromCore( const Core& core, const ConsoleServer* cons
 {
   CoreStateApp app;
   app.m_online = core.networkMonitor().isOnline();
-  app.m_searching = core.isSearching();
+  app.m_searchProgress = core.searchProgress();
+  app.m_officeOffer = core.officeOffer();
   app.m_bluetoothSearchProblem = core.bluetoothSearchProblem();
   app.m_reachablePeerSetQuietAt = QDeadlineTimer( std::max<qint64>( 0, core.gossipConfig().quietMsecs - core.msecsSinceReachablePeerSetChanged() ) );
   app.m_connectionProblemInterfaces = core.connectionProblemInterfaces();
@@ -62,8 +63,8 @@ CoreStateApp CoreStateApp::fromCore( const Core& core, const ConsoleServer* cons
   app.m_dataFolderNotPrivate = core.isDataFolderNotPrivate();
   app.m_masterKeptWithData = core.isMasterKeptWithData();
   app.m_masterWithoutKeyring = core.isMasterWithoutKeyring();
-  app.m_otherPasswordHosts = core.otherPasswordHosts();
   app.m_localNetworkUnreachable = core.isLocalNetworkUnreachable();
+  app.m_legacyOwnProfileSeen = core.isLegacyOwnProfileSeen();
   app.m_networkStartProblem = core.networkStartProblem();
   app.m_networkStartProblemPort = core.networkStartProblemPort();
   app.m_lowDiskSpace = core.isLowDiskSpace();

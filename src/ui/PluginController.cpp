@@ -41,6 +41,7 @@
 #include "PluginGuiPartLink.h"
 #include "PluginInterface.h"
 #include "PluginSessionMirror.h"
+#include "PluginShownName.h"
 
 #include <QFileInfo>
 #include <QIcon>
@@ -100,6 +101,7 @@ QVariantMap manifestMap( const PluginManifest& manifest, const CoreStatePlugins&
   return {
     { QStringLiteral( "id" ), manifest.id },
     { QStringLiteral( "name" ), manifest.name },
+    { QStringLiteral( "listName" ), PluginShownName::inList( manifest.id, manifest.name ) },
     { QStringLiteral( "version" ), static_cast<int>( manifest.version ) },
     { QStringLiteral( "category" ), categoryWord( manifest.category ) },
     { QStringLiteral( "bundle" ), plugins.isBundle( manifest.id ) },
@@ -200,6 +202,11 @@ QVariantList PluginController::turnedOffPlugins() const
   return list;
 }
 
+QVariantList PluginController::sortedForList( const QVariantList& plugins ) const
+{
+  return PluginShownName::sortedForList( plugins, QStringLiteral( "listName" ) );
+}
+
 bool PluginController::isEmpty() const
 {
   return m_client.state().plugins().manifests().isEmpty();
@@ -209,6 +216,36 @@ bool PluginController::miniAppsAllowed() const
 {
   const PluginPolicy& policy = m_client.state().plugins().policy();
   return policy.allows( PluginManifest::Category::Game ) || policy.allows( PluginManifest::Category::Utility );
+}
+
+bool PluginController::hasGamesSwitch() const
+{
+  const PluginPolicy& policy = m_client.state().plugins().policy();
+  return policy.enabled && policy.gamesDecider != PluginPolicy::GamesDecider::Domain;
+}
+
+bool PluginController::gamesSwitchLocked() const
+{
+  return m_client.state().plugins().policy().gamesDecider != PluginPolicy::GamesDecider::Person;
+}
+
+bool PluginController::gamesOn() const
+{
+  const CoreStatePlugins& plugins = m_client.state().plugins();
+  return plugins.policy().allows( PluginManifest::Category::Game ) && !plugins.areGamesTurnedOff();
+}
+
+int PluginController::gamesUnderWay() const
+{
+  const CoreStatePlugins& plugins = m_client.state().plugins();
+  int count = 0;
+  for( const PluginSession& session : plugins.sessions() )
+  {
+    const std::optional<PluginManifest> manifest = session.isEnded() ? std::nullopt : plugins.findManifest( session.pluginId );
+    if( manifest && manifest->category == PluginManifest::Category::Game )
+      ++count;
+  }
+  return count;
 }
 
 QVariantMap PluginController::plugin( const QString& plugin_id ) const
@@ -242,6 +279,7 @@ QVariantList PluginController::candidatesList( const QString& plugin_id, const Q
   const CoreState& state = m_client.state();
   const std::optional<PluginManifest> manifest = state.plugins().findManifest( plugin_id );
   const QString plugin_name = manifest ? manifest->name : plugin_id;
+  const bool is_game = manifest && manifest->category == PluginManifest::Category::Game;
   QVariantList list;
   for( const PluginInviteCandidate& candidate : candidates )
   {
@@ -259,7 +297,9 @@ QVariantList PluginController::candidatesList( const QString& plugin_id, const Q
       { QStringLiteral( "isOnline" ), user.status() == User::Online },
       { QStringLiteral( "verdict" ), SmartPluginInvitePolicy::verdictName( candidate.verdict ) },
       { QStringLiteral( "invitable" ), candidate.isInvitable() },
-      { QStringLiteral( "reasonText" ), reason.isEmpty() ? reasonText( candidate.verdict, plugin_name ) : reason },
+      // Not a contact yet, and picking them adds them ("add and go on"): the row says so, and stays pickable.
+      { QStringLiteral( "becomesContact" ), candidate.isInvitable() && !state.users().facts( user.id() ).effectiveContact },
+      { QStringLiteral( "reasonText" ), reason.isEmpty() ? reasonText( candidate.verdict, plugin_name, is_game ) : reason },
     } );
   }
   return list;
@@ -285,6 +325,7 @@ QVariantMap PluginController::reportInviteOutcome( const QString& plugin_id, con
   const CoreState& state = m_client.state();
   const std::optional<PluginManifest> manifest = state.plugins().findManifest( plugin_id );
   const QString plugin_name = manifest ? manifest->name : plugin_id;
+  const bool is_game = manifest && manifest->category == PluginManifest::Category::Game;
   QVariantList invited;
   for( const QUuid& uuid : outcome.invited )
     invited.append( static_cast<qulonglong>( state.users().findUserByUuid( uuid ).id() ) );
@@ -295,11 +336,14 @@ QVariantMap PluginController::reportInviteOutcome( const QString& plugin_id, con
     refused.append( QVariantMap{
       { QStringLiteral( "userId" ), static_cast<qulonglong>( user.id() ) },
       { QStringLiteral( "displayName" ), user.profile().displayName() },
-      { QStringLiteral( "reasonText" ), reasonText( candidate.verdict, plugin_name ) },
+      { QStringLiteral( "reasonText" ), reasonText( candidate.verdict, plugin_name, is_game ) },
     } );
   }
   if( outcome.isValid() )
     emit sessionsChanged();
+  QStringList notices;
+  if( const QString added = addedAsContactsText( state.users(), outcome ); !added.isEmpty() )
+    notices.append( added );
   if( !refused.isEmpty() )
   {
     QStringList lines;
@@ -308,8 +352,10 @@ QVariantMap PluginController::reportInviteOutcome( const QString& plugin_id, con
       const QVariantMap map = entry.toMap();
       lines.append( tr( "%1: %2", "who could not be invited: why" ).arg( map.value( QStringLiteral( "displayName" ) ).toString(), map.value( QStringLiteral( "reasonText" ) ).toString() ) );
     }
-    emit noticeRequested( tr( "Could not invite %1" ).arg( lines.join( QStringLiteral( "; " ) ) ) );
+    notices.append( tr( "Could not invite %1" ).arg( lines.join( QStringLiteral( "; " ) ) ) );
   }
+  if( !notices.isEmpty() )
+    emit noticeRequested( notices.join( u'\n' ) );
   return {
     { QStringLiteral( "sessionId" ), outcome.isValid() ? outcome.sessionId.toString( QUuid::WithoutBraces ) : QString() },
     { QStringLiteral( "invited" ), invited },
@@ -516,14 +562,31 @@ QVariantList PluginController::loadNoticeItems() const
   return items;
 }
 
-QString PluginController::reasonText( SmartPluginInvitePolicy::Verdict verdict, const QString& plugin_name )
+QString PluginController::addedAsContactsText( const CoreStateUsers& users, const PluginInviteOutcome& outcome )
+{
+  QStringList names;
+  for( const QUuid& uuid : outcome.addedAsContacts )
+    names.append( users.findUserByUuid( uuid ).profile().displayName() );
+  if( names.isEmpty() )
+    return QString();
+  if( names.size() == 1 )
+    //: The toast after a call, a screen share or an invitation made someone a contact first ("add and go on").
+    return tr( "%1 is now one of your contacts" ).arg( names.first() );
+  //: The same toast when an invitation added several people: %1 their names, comma-separated.
+  return tr( "%1 are now your contacts" ).arg( names.join( QStringLiteral( ", " ) ) );
+}
+
+QString PluginController::reasonText( SmartPluginInvitePolicy::Verdict verdict, const QString& plugin_name, bool is_game )
 {
   switch( verdict )
   {
   case SmartPluginInvitePolicy::Verdict::Invitable: return QString();
   case SmartPluginInvitePolicy::Verdict::InvitableCapabilityUnknown: return tr( "May not have %1" ).arg( plugin_name );
-  case SmartPluginInvitePolicy::Verdict::NoCapability: return tr( "Does not have %1" ).arg( plugin_name );
-  case SmartPluginInvitePolicy::Verdict::NotAContact: return tr( "Not one of your contacts" );
+  case SmartPluginInvitePolicy::Verdict::NoCapability:
+    //: A greyed line under a contact who cannot be invited to a game: %1 the game ("BeeChess").
+    return is_game ? tr( "Does not have %1, or has games turned off" ).arg( plugin_name ) : tr( "Does not have %1" ).arg( plugin_name );
+  //: An invitation picker's row, greyed: no connection has proved who this person is yet.
+  case SmartPluginInvitePolicy::Verdict::ContactToVerify: return tr( "Once a connection proves it's really them" );
   case SmartPluginInvitePolicy::Verdict::Blocked: return tr( "Blocked" );
   //: %1 is the plugin that already runs a live session here.
   case SmartPluginInvitePolicy::Verdict::InLiveSession: return tr( "You are using %1: finish it first" ).arg( plugin_name );
@@ -674,7 +737,9 @@ void PluginController::setBundleInstaller( MiniAppInstaller* installer )
     } );
     connect( installer, &MiniAppInstaller::installFinished, this, [ this ]( const MiniAppInstaller::Result& result )
     {
-      emit bundleInstallFinished( { { QStringLiteral( "ok" ), result.status != MiniAppInstaller::Status::Refused }, { QStringLiteral( "message" ), result.message.translated() },
+      emit bundleInstallFinished( { { QStringLiteral( "ok" ), result.status != MiniAppInstaller::Status::Refused },
+                                    { QStringLiteral( "installed" ), result.status == MiniAppInstaller::Status::Installed || result.status == MiniAppInstaller::Status::Replaced },
+                                    { QStringLiteral( "message" ), result.message.translated() },
                                     { QStringLiteral( "name" ), result.name }, { QStringLiteral( "pluginId" ), result.pluginId } } );
     } );
   }
@@ -718,6 +783,11 @@ void PluginController::uninstallBundle( const QString& plugin_id )
 void PluginController::setTurnedOff( const QString& plugin_id, bool turned_off )
 {
   m_client.setPluginTurnedOff( plugin_id, turned_off );
+}
+
+void PluginController::setGamesOn( bool on )
+{
+  m_client.setGamesTurnedOff( !on );
 }
 
 void PluginController::uninstallFolder( const QString& path )

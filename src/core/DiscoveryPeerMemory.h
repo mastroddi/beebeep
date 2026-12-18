@@ -113,10 +113,11 @@ public:
    * is the one that dials it, as when its own circles change. Without
    * this, an id in sight before our change and again in sight at its
    * next Announce (both sides changed in between) would never be dialed.
+   * Only for Announces whose tokens judge, those heard sealed under a
+   * network password: the caller asks it only then.
    * @param local Our new circles and node class.
-   * @param circles_count_on Whether circles count on a local interface (CircleNetworkRule): an id last heard where they do not is in sight whatever either side's circles; empty, they count everywhere.
    */
-  void judgeSightAgain( const CircleSight::Facts& local, const std::function<bool( int )>& circles_count_on = {} );
+  void judgeSightAgain( const CircleSight::Facts& local );
 
   /** @brief Records a verified Bye: the id stops counting as heard, and counter is its last one. False for an id not remembered. */
   bool noteBye( const QByteArray& id, quint64 counter );

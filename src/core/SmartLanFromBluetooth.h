@@ -45,10 +45,10 @@
  * whether the peer has a network link already -- and this class says, for
  * each endpoint, dial it or why not.
  *
- * **The same Wi-Fi, likely**: the same network fingerprint on both sides
- * (desktops, where NetworkClassifier knows one), or else the endpoint's
- * address inside the subnet of one of our own addresses (phones, which
- * know no fingerprint). **An endpoint in no network of ours is never
+ * **The same Wi-Fi, likely**: the endpoint's address inside the subnet of
+ * one of our own addresses, or the same network fingerprint on both sides,
+ * which only an earlier build still tells (one sends none: a gateway's MAC
+ * names a place). **An endpoint in no network of ours is never
  * dialed**: it is someone else's LAN, and a dial there would leave
  * through our router to a stranger's address.
  *

@@ -45,6 +45,16 @@ FileTransferPreparationResult FileTransferPreparer::prepare( const QString& sour
     return result;
   }
 
+  // **A stream with no size of its own** (a document another app's provider
+  // pours through a pipe) says 0 bytes and cannot be read again at an
+  // offset: it would go as an empty file.
+  if( source_file.isSequential() )
+  {
+    result.failure = FileTransferPreparationResult::Failure::Unreadable;
+    result.errorMessage = QStringLiteral( "the source is a stream: it has no size and cannot be read at an offset" );
+    return result;
+  }
+
   // Single-pass hashing -- Qt reads the device in its own internal chunks;
   // see UserMedia::computeHashOfFile() for the same idiom.
   QCryptographicHash hasher( QCryptographicHash::Sha256 );

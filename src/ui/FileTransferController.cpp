@@ -31,6 +31,7 @@
 #include "FileTransferPolicyWords.h"
 #include "Log.h"
 #include "LogText.h"
+#include "PickedFile.h"
 #include "PictureConverter.h"
 #include "SafePictureReader.h"
 #include "ScreenshotTaker.h"
@@ -121,14 +122,19 @@ void FileTransferController::setConvertUnreadablePictures( bool convert )
 void FileTransferController::sendFile( VNumber chat_id, const QUrl& file_url )
 {
   // Core says it when the chat refuses it (fileTransferWarning()): nothing to wait for here.
-  offerWithQuality( chat_id, file_url.toLocalFile(), std::nullopt, QUuid::createUuid(), []( const QUuid& ) {} );
+  if( file_url.isEmpty() )
+  {
+    qCWarning( lcUi ) << qPrintable( objectName() ) << "was given no file to send to chat id" << chat_id; // no name to say
+    return;
+  }
+  offerWithQuality( chat_id, PickedFile::pathOf( file_url ), std::nullopt, QUuid::createUuid(), []( const QUuid& ) {} );
 }
 
 void FileTransferController::sendFiles( VNumber chat_id, const QList<QUrl>& file_urls )
 {
   const QUuid action_id = QUuid::createUuid();
   for( const QUrl& file_url : file_urls )
-    offerWithQuality( chat_id, file_url.toLocalFile(), std::nullopt, action_id, []( const QUuid& ) {} );
+    offerWithQuality( chat_id, PickedFile::pathOf( file_url ), std::nullopt, action_id, []( const QUuid& ) {} );
 }
 
 void FileTransferController::answerSameFileQuestion( const QString& action_id, VNumber chat_id, bool cancel_previous )
@@ -357,6 +363,11 @@ QString FileTransferController::dropRefusal( VNumber chat_id, const QList<QUrl>&
   if( every_one_refused )
     return QStringLiteral( "fileType" );
   return QString();
+}
+
+QUrl FileTransferController::fileUrl( const QString& path )
+{
+  return PickedFile::urlOf( path );
 }
 
 QVariantList FileTransferController::stageableFiles( const QList<QUrl>& urls ) const

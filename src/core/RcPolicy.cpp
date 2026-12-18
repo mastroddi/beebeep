@@ -177,6 +177,32 @@ bool rcBool( const RcFile& rc, const RcKey& key, bool fallback, QStringList* war
     warnings->append( QStringLiteral( "%1: \"%2\" is not a boolean (true/false, yes/no, on/off, 1/0) -- left at %3" ).arg( key.path(), word, fallback ? QStringLiteral( "true" ) : QStringLiteral( "false" ) ) );
   return fallback;
 }
+
+/** @brief One of words as written in the list, the file's case aside; nullopt when absent or empty, or, with a warning, another word. */
+std::optional<QString> rcWord( const RcFile& rc, const RcKey& key, const QStringList& words, QStringList* warnings )
+{
+  const QString written = rc.value( key ).toString().trimmed();
+  if( written.isEmpty() )
+    return std::nullopt;
+  for( const QString& word : words )
+  {
+    if( written.compare( word, Qt::CaseInsensitive ) == 0 )
+      return word;
+  }
+  if( warnings != nullptr )
+    warnings->append( QStringLiteral( "%1: \"%2\" is not %3 -- ignored" ).arg( key.path(), written, words.join( QStringLiteral( ", " ) ) ) );
+  return std::nullopt;
+}
+
+/** A boolean word of key, nullopt when the rc does not say or says another word (a warning, which names otherwise as what stays). */
+std::optional<bool> rcBoolStart( const QString& rc_file_path, const RcKey& key, bool otherwise, QStringList* warnings )
+{
+  const RcFile rc = RcFile::read( rc_file_path );
+  // Read against both fallbacks: the same answer is the rc's own, two answers are an empty or an unknown word.
+  const bool value = rcBool( rc, key, otherwise, warnings );
+  return value == rcBool( rc, key, !otherwise, nullptr ) ? std::optional<bool>( value ) : std::nullopt;
+}
+
 } // anonymous namespace
 
 PluginPolicy pluginPolicy( const QString& rc_file_path, QStringList* warnings )
@@ -193,18 +219,35 @@ PluginPolicy pluginPolicy( const QString& rc_file_path, QStringList* warnings )
   policy.allowScreenCapture = rcBool( rc, RcKeys::c_pluginsAllowScreenCapture, true, warnings );
 
   // The file gives "game, utility" back as a list already and "game" as one string: toStringList() covers both.
+  // **Written, it is the whole list**: the games on or off by it, whatever the platform's default. With nothing after it, or
+  // "none", it disables nothing. Words that all name nothing are a slip, not a choice: as if not written.
   const QStringList words = rc.value( RcKeys::c_pluginsDisabledCategories ).toStringList();
+  bool says_something = false;
+  bool has_unknown_word = false;
   for( const QString& raw_word : words )
   {
     for( const QString& word : raw_word.split( QLatin1Char( ',' ), Qt::SkipEmptyParts ) )
     {
       PluginManifest::Category category = PluginManifest::Category::Game;
+      if( word.trimmed().isEmpty() )
+        continue;
       if( PluginManifestFile::categoryFromName( word.trimmed(), &category ) )
+      {
         policy.disabledCategories.insert( category );
-      else if( warnings != nullptr )
-        warnings->append( QStringLiteral( "%1: \"%2\" names no plugin category (game, utility, communication) -- ignored" ).arg( RcKeys::c_pluginsDisabledCategories.path(), word.trimmed() ) );
+        says_something = true;
+      }
+      else if( word.trimmed().compare( QLatin1String( "none" ), Qt::CaseInsensitive ) == 0 )
+        says_something = true;
+      else
+      {
+        has_unknown_word = true;
+        if( warnings != nullptr )
+          warnings->append( QStringLiteral( "%1: \"%2\" names no plugin category (game, utility, communication, none) -- ignored" ).arg( RcKeys::c_pluginsDisabledCategories.path(), word.trimmed() ) );
+      }
     }
   }
+  if( says_something || ( rc.contains( RcKeys::c_pluginsDisabledCategories ) && !has_unknown_word ) )
+    policy.gamesDecider = PluginPolicy::GamesDecider::Administrator;
   return policy;
 }
 
@@ -219,7 +262,6 @@ HostsPolicy hostsPolicy( const QString& rc_file_path, QStringList* warnings )
   policy.acceptOnlyFromListed = rcBool( rc, RcKeys::c_hostsAcceptOnlyFromListed, false, warnings );
   policy.announceOnlyToListed = rcBool( rc, RcKeys::c_hostsAnnounceOnlyToListed, false, warnings );
   policy.searchBeyondOwnNetwork = rcBool( rc, RcKeys::c_networkSearchBeyondOwnNetwork, true, warnings );
-  policy.announceOnlyOnPrivateNetworks = rcBool( rc, RcKeys::c_networkAnnounceOnlyOnPrivateNetworks, false, warnings );
   return policy;
 }
 
@@ -236,15 +278,6 @@ std::optional<SmartPasswordProtection::Level> minimumPasswordProtection( const Q
   if( !minimum && stored.toString().trimmed().toLower() != QLatin1String( "weak" ) && warnings != nullptr )
     warnings->append( QStringLiteral( "[Network] MinimumPasswordProtection=%1 is neither medium nor strong: no minimum" ).arg( stored.toString() ) );
   return minimum;
-}
-
-bool otherPasswordNoticeAllowed( const QString& rc_file_path, QStringList* warnings )
-{
-  const RcFile rc = RcFile::read( rc_file_path );
-  if( rc.format() == RcFile::Format::Missing )
-    return true;
-
-  return rcBool( rc, RcKeys::c_networkOtherPasswordNotice, true, warnings );
 }
 
 bool screenshotsAllowed( const QString& rc_file_path, QStringList* warnings )
@@ -290,7 +323,7 @@ UpdatePolicy updatePolicy( const QString& rc_file_path, QStringList* warnings )
     if( url.isValid() && url.scheme() == QLatin1String( "https" ) && !url.host().isEmpty() )
       policy.source = source;
     else if( warnings != nullptr )
-      warnings->append( QStringLiteral( "[Updates] Source=%1 is not an https URL: reading the default one" ).arg( source ) );
+      warnings->append( QStringLiteral( "[Updates] Source is not an https URL (host \"%1\"): reading the default one" ).arg( url.host() ) ); // never its path, which may be private
   }
   return policy;
 }
@@ -315,7 +348,7 @@ CataloguePolicy cataloguePolicy( const QString& rc_file_path, QStringList* warni
     if( url.isValid() && url.scheme() == QLatin1String( "https" ) && !url.host().isEmpty() )
       policy.source = source;
     else if( warnings != nullptr )
-      warnings->append( QStringLiteral( "[Catalogue] Source=%1 is not an https address: reading the default one" ).arg( source ) );
+      warnings->append( QStringLiteral( "[Catalogue] Source is not an https address (host \"%1\"): not used" ).arg( url.host() ) ); // never its path, which may be private
   }
   return policy;
 }
@@ -355,9 +388,6 @@ CirclesPolicy circlesPolicy( const QString& rc_file_path, QStringList* warnings 
     }
     policy.circles = circles;
   }
-  // Locked only by a word: "OnEveryNetwork=" leaves the choice to the user.
-  if( !rc.value( RcKeys::c_circlesOnEveryNetwork ).toString().trimmed().isEmpty() )
-    policy.onEveryNetwork = rcBool( rc, RcKeys::c_circlesOnEveryNetwork, false, warnings );
   return policy;
 }
 
@@ -385,6 +415,55 @@ std::optional<bool> alwaysDeleteSecurely( const QString& rc_file_path, QStringLi
   return rcBool( rc, RcKeys::c_securityAlwaysDeleteSecurely, false, warnings );
 }
 
+std::optional<bool> voiceMessages( const QString& rc_file_path, QStringList* warnings )
+{
+  const RcFile rc = RcFile::read( rc_file_path );
+  if( rc.format() == RcFile::Format::Missing || rc.value( RcKeys::c_chatVoiceMessages ).toString().trimmed().isEmpty() )
+    return std::nullopt; // locked only by a word
+  return rcBool( rc, RcKeys::c_chatVoiceMessages, false, warnings );
+}
+
+std::optional<MessageRetention::Rule> keepMessages( const QString& rc_file_path, QStringList* warnings )
+{
+  const RcFile rc = RcFile::read( rc_file_path );
+  // A comma makes a list of the value, which has no text of its own: it would read as no rule at all.
+  const QString written = rc.value( RcKeys::c_chatKeepMessages ).toStringList().join( QStringLiteral( ", " ) ).trimmed();
+  if( written.isEmpty() )
+    return std::nullopt; // locked only by a word
+  bool ok = false;
+  const MessageRetention::Rule rule = MessageRetention::ruleFromWord( written, &ok );
+  if( !ok && warnings != nullptr )
+  {
+    QStringList words;
+    for( int i = 0; i < static_cast<int>( MessageRetention::Rule::NumRules ); ++i )
+      words.append( MessageRetention::wordOf( static_cast<MessageRetention::Rule>( i ) ) );
+    warnings->append( QStringLiteral( "%1: \"%2\" is not %3 -- the messages are kept forever, and nobody here can change it" )
+                        .arg( RcKeys::c_chatKeepMessages.path(), written, words.join( QStringLiteral( ", " ) ) ) );
+  }
+  return rule;
+}
+
+DisplayNameRule displayNameRule( const QString& rc_file_path, QStringList* warnings )
+{
+  const RcFile rc = RcFile::read( rc_file_path );
+  DisplayNameRule::Source source = DisplayNameRule::Source::Smart;
+  if( const std::optional<QString> written = rcWord( rc, RcKeys::c_identityDisplayNameSource,
+                                                     { QStringLiteral( "smart" ), QStringLiteral( "account" ), QStringLiteral( "fullname" ), QStringLiteral( "directory" ) }, warnings ) )
+    source = *written == QLatin1String( "fullname" )    ? DisplayNameRule::Source::FullName
+             : *written == QLatin1String( "directory" ) ? DisplayNameRule::Source::Directory
+             : *written == QLatin1String( "account" )   ? DisplayNameRule::Source::Account
+                                                        : DisplayNameRule::Source::Smart;
+  const std::optional<QString> order = rcWord( rc, RcKeys::c_identityFullNameOrder, { QStringLiteral( "firstLast" ), QStringLiteral( "lastFirst" ) }, warnings );
+  DisplayNameRule rule( source, order == QStringLiteral( "lastFirst" ) ? DisplayNameRule::Order::LastFirst : DisplayNameRule::Order::FirstLast, order.has_value() );
+  rule.setChangeAllowed( rcBool( rc, RcKeys::c_identityAllowDisplayNameChange, true, warnings ) );
+  return rule;
+}
+
+bool beepSend( const QString& rc_file_path, QStringList* warnings )
+{
+  return rcBool( RcFile::read( rc_file_path ), RcKeys::c_beepSend, true, warnings );
+}
+
 bool keyChangesWaitForThePerson( const QString& rc_file_path, QStringList* warnings )
 {
   const RcFile rc = RcFile::read( rc_file_path );
@@ -397,6 +476,22 @@ bool keyChangesWaitForThePerson( const QString& rc_file_path, QStringList* warni
     warnings->append( QStringLiteral( "%1: only false is an administrator's choice (every changed key waits for the person) -- true is ignored, the person decides" )
                         .arg( RcKeys::c_securityAutoAcceptKeyChanges.path() ) );
   return false;
+}
+
+bool passwordHoldersAreContacts( const QString& rc_file_path, QStringList* warnings )
+{
+  const RcFile rc = RcFile::read( rc_file_path );
+  if( rc.format() == RcFile::Format::Missing )
+    return false;
+  return rcBool( rc, RcKeys::c_networkPasswordHoldersAreContacts, false, warnings );
+}
+
+bool officeLocked( const QString& rc_file_path, QStringList* warnings )
+{
+  const RcFile rc = RcFile::read( rc_file_path );
+  if( rc.format() == RcFile::Format::Missing )
+    return false;
+  return rcBool( rc, RcKeys::c_officeLocked, false, warnings );
 }
 
 std::optional<bool> startAtLoginDefault( const QString& rc_file_path )
@@ -444,6 +539,21 @@ std::optional<QString> beepSoundDefault( const QString& rc_file_path, QStringLis
   return value;
 }
 
+std::optional<bool> flashWindowDefault( const QString& rc_file_path, QStringList* warnings )
+{
+  return rcBoolStart( rc_file_path, RcKeys::c_notificationsFlashWindow, true, warnings );
+}
+
+std::optional<bool> showWindowDefault( const QString& rc_file_path, QStringList* warnings )
+{
+  return rcBoolStart( rc_file_path, RcKeys::c_notificationsShowWindow, false, warnings );
+}
+
+std::optional<bool> newMessagesBarDefault( const QString& rc_file_path, QStringList* warnings )
+{
+  return rcBoolStart( rc_file_path, RcKeys::c_notificationsNewMessagesBar, false, warnings );
+}
+
 FileTransferPolicy fileTransferPolicy( const QString& rc_file_path )
 {
   FileTransferPolicy policy;
@@ -489,6 +599,71 @@ QList<QPair<QString, QString>> namedParameters( const QString& rc_file_path )
     }
   }
   return parameters;
+}
+
+std::optional<QString> usersFilterStart( const QString& rc_file_path, QStringList* warnings )
+{
+  return rcWord( RcFile::read( rc_file_path ), RcKeys::c_usersFilter,
+                 { QStringLiteral( "all" ), QStringLiteral( "contacts" ), QStringLiteral( "online" ), QStringLiteral( "favorites" ),
+                   QStringLiteral( "groups" ) }, warnings );
+}
+
+std::optional<QString> usersSortStart( const QString& rc_file_path, QStringList* warnings )
+{
+  return rcWord( RcFile::read( rc_file_path ), RcKeys::c_usersSort, { QStringLiteral( "byReach" ), QStringLiteral( "byName" ) }, warnings );
+}
+
+std::optional<QString> textSizeDefault( const QString& rc_file_path, QStringList* warnings )
+{
+  return rcWord( RcFile::read( rc_file_path ), RcKeys::c_appearanceTextSize,
+                 { QStringLiteral( "Small" ), QStringLiteral( "Default" ), QStringLiteral( "Large" ), QStringLiteral( "Larger" ), QStringLiteral( "Largest" ) }, warnings );
+}
+
+std::optional<bool> alwaysShowSearchDefault( const QString& rc_file_path, QStringList* warnings )
+{
+  return rcBoolStart( rc_file_path, RcKeys::c_appearanceAlwaysShowSearch, true, warnings );
+}
+
+std::optional<bool> listPhotosShown( const QString& rc_file_path, QStringList* warnings )
+{
+  const RcFile rc = RcFile::read( rc_file_path );
+  if( rc.format() == RcFile::Format::Missing || rc.value( RcKeys::c_usersShowPhotos ).toString().trimmed().isEmpty() )
+    return std::nullopt; // locked only by a word
+  return rcBool( rc, RcKeys::c_usersShowPhotos, true, warnings );
+}
+
+std::optional<bool> usersCompactListStart( const QString& rc_file_path, QStringList* warnings )
+{
+  return rcBoolStart( rc_file_path, RcKeys::c_usersCompactList, false, warnings );
+}
+
+std::optional<bool> usersShowDeviceNamesStart( const QString& rc_file_path, QStringList* warnings )
+{
+  return rcBoolStart( rc_file_path, RcKeys::c_usersShowDeviceNames, false, warnings );
+}
+
+std::optional<int> usersJustFoundMinutes( const QString& rc_file_path, QStringList* warnings )
+{
+  const QString written = RcFile::read( rc_file_path ).value( RcKeys::c_usersJustFoundMinutes ).toString().trimmed();
+  if( written.isEmpty() )
+    return std::nullopt;
+  bool ok = false;
+  const int minutes = written.toInt( &ok );
+  if( ok )
+    return minutes;
+  if( warnings != nullptr )
+    warnings->append( QStringLiteral( "%1: \"%2\" is not a whole number of minutes -- ignored" ).arg( RcKeys::c_usersJustFoundMinutes.path(), written ) );
+  return std::nullopt;
+}
+
+bool showsWelcome( const QString& rc_file_path, QStringList* warnings )
+{
+  return rcBoolStart( rc_file_path, RcKeys::c_windowShowWelcome, true, warnings ).value_or( true );
+}
+
+std::optional<QString> windowStart( const QString& rc_file_path, QStringList* warnings )
+{
+  return rcWord( RcFile::read( rc_file_path ), RcKeys::c_windowStart, { QStringLiteral( "normal" ), QStringLiteral( "minimized" ), QStringLiteral( "tray" ) }, warnings );
 }
 
 } // namespace RcPolicy

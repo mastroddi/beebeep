@@ -41,9 +41,9 @@
  * carries their identity cards, and the digest and the request that lead
  * to one say which groups there are, so the whole resync waits, our
  * answers to its GroupRequest included. **What the contact was shown
- * waits as well**: our profile and photo, and when we read what it
+ * waits as well**: our profile, and when we read what it
  * wrote. All of it is queued, and leaves at the confirmation in the
- * order it was queued; a newer profile or photo replaces the one still
+ * order it was queued; a newer profile replaces the one still
  * waiting, and "all read" in a chat replaces that chat's earlier reads
  * (supersedes()). **Typing is dropped** (drops()): shown at the
  * confirmation it would be false; so is the presence status, told fresh
@@ -52,7 +52,11 @@
  * identity exchange that lets the person verify, our preferences (the
  * link needs them), the identity cards (the ones the gossip already
  * names to that peer, as to anyone linked, and our own, which it seals
- * to us with) and every transport frame. A plugin session's traffic and
+ * to us with), our photo and every transport frame. **What is written
+ * to everyone leaves too** (isForEveryone()): a message of the room of
+ * all the people reachable now, its edits, deletions and reactions, go
+ * to any stranger on the network, so holding them from a colleague
+ * still to confirm protected nobody. A plugin session's traffic and
  * a live channel's frames wait too: a game's moves can wait, and a call
  * or a screen share is refused and ended in PluginHost besides.
  *
@@ -72,13 +76,22 @@ public:
   /** @brief Whether a message of type waits for an unconfirmed key change. */
   [[nodiscard]] static bool holds( Message::Type type ) noexcept;
 
+  /**
+   * @brief Whether message is written to everyone: a message of the room named by room_uuid, its edit, its deletion or a reaction to it.
+   *
+   * Such a message leaves though holds() holds its type. **Fails closed**:
+   * bytes that cannot be read, another chat's uuid, none, or a null
+   * room_uuid are not the room's.
+   */
+  [[nodiscard]] static bool isForEveryone( const Message& message, const QUuid& room_uuid );
+
   /** @brief Whether a held message of type is dropped instead of queued: what is false once late (typing). */
   [[nodiscard]] static bool drops( Message::Type type ) noexcept;
 
   /**
    * @brief Whether newer, held, makes queued pointless: the same state told again.
    *
-   * Our profile or photo replaces the one still waiting (a person editing
+   * Our profile replaces the one still waiting (a person editing
    * the profile ten times queues one); "all read" in a chat replaces that
    * chat's earlier reads. A read naming messages replaces nothing: each
    * names others.

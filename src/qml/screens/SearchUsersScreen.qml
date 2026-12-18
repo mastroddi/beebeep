@@ -27,150 +27,162 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
 
-// Pushed by ContactsScreen.qml's own "+" -- the single "find/add a
-// user" entry point, a page rather than a Dialog: the app's own
-// standing rule is that a Dialog is only for a yes/no confirmation ("do
-// you really want to...", see e.g. DatabaseRecoveryScreen.qml's "start
-// fresh" prompt or GroupDetailScreen.qml's leave-group one), never for
-// real content like this screen's switches and fields -- that belongs
-// on a full mobile page instead.
+// "Add users", pushed by ContactsScreen.qml's own "+": a page rather than
+// a Dialog, which here is only for a yes/no confirmation.
 //
-// Two actions, each with its own button, never one press doing both:
-// "Search" runs whichever discovery mechanism(s) are switched on, and
-// pops back to the live Users list; "Add a user", under the address, dials
-// that host:port -- an address or a host name, a Tailscale MagicDNS one
-// too -- for a colleague outside this LAN's own broadcast/multicast reach.
-// "Search" is pinned at the bottom, never scrolled away; under it, how
-// far the network search looks (SearchDistanceControl.qml, the
-// first-contact panel's own), when a step
-// can reach further than this device's own block of addresses; with the
-// Network switch off there is no network search to set, and it is greyed.
-// At the bottom, this device's own address(es) with a copy icon each --
-// what a colleague asks for when it is their turn to add us -- the ones
-// BeeBEEP announces on, a cable first (firstContactController).
-// Every discovery mechanism (Bluetooth/broadcast/multicast) in one
-// place, **the switches kept** (appController.searchBy*, the person's last
-// choice): the Users list pulled down and "Search again" search the same
-// ways; the address fields start empty on every visit (this screen is
-// popped, not cached). All the actual search timing lives in
-// Core::searchUsers()/isSearching()/searchCompleted() -- one shared
-// window, 8 s, or longer with Bluetooth (a device is visible only while
-// it searches), which the Search button follows.
+// **One question, one filled button**, pinned: somebody's address, or a
+// network to look in. One field under two tabs, User and Network; the same
+// button adds the one or adds the other and searches it. A search of our own
+// network is "Refresh users", in the Users list; how every search looks is
+// the last row's own page (SearchWaysScreen.qml).
 //
-// **The answer where the question was asked**: after Add a user the screen
-// stays, and the line under the button says what happens -- the name
-// looked up, the dial on its way, no answer yet (it keeps trying), the
-// name not found (manualConnectController.state); once the colleague is
-// online it pops back to the Users list. Add a user is enabled only for an
-// address or a name spelled right and a port in range; a refusal of the
-// network not started yet (the first second of a start) is said on the
-// same line, the dial never held. **Deliberately scrolled, not moved**: on a
-// phone the line starts at the bottom edge of the page, so a press brings the
-// button and the whole line into sight (and again whenever the line grows, or
-// the keyboard changes the page's height), until the person scrolls or edits
-// the address; the line stays under the button, where an answer is looked for,
-// and the button never moves from under the finger.
+// **The tab follows the text** until the person picks one: what can only be
+// a network moves to Network, and back when the text goes on into something
+// else. The focus never leaves the field; the tab's name is said. Picked by
+// hand, a tab stays until the field is emptied. Where the administrator lets
+// no network be added there are no tabs.
+//
+// **Nothing is refused while typing**: a refusal comes at the press, under
+// the field in place of its help, and goes at the next change. The button
+// is off only while the field is empty; Enter does what the button does.
+//
+// **The answer where the question was asked**: a person is added at the
+// press and the line under the field says how it goes -- the name looked up,
+// the dial on its way, no answer yet (it keeps trying), the name not found
+// (manualConnectController.state); once they are online the page pops back
+// to Users. A network pops back at once: the banner there counts. A dial
+// asked in the first second of a start is said on the same line.
+//
+// **"Added addresses" is a list of addresses, not of people**: who answers
+// at each, and Remove, with no confirmation since writing it again brings it
+// back. The hosts file's lines and the administrator's are read-only.
+//
+// At the bottom, this device's own address(es) with a copy icon each, what
+// a colleague asks for when it is their turn to add us
+// (firstContactController).
 Item
 {
   id: search_screen
 
-  readonly property bool networkEnabled: appController.searchByNetwork
-  readonly property bool bluetoothEnabled: appController.searchByBluetooth
-  readonly property bool multicastEnabled: appController.searchByMulticast
-  property string refusalText: ""
+  readonly property int userTab: 0
+  readonly property int networkTab: 1
+
+  /** The tab shown: userTab or networkTab. */
+  property int tab: userTab
+  /** The person picked the tab: the text moves it no more, until the field is emptied. */
+  property bool tabPicked: false
+  /** Why the last press added nothing (AddressFieldReader's word), shown until the text changes. */
+  property string refusal: ""
   property string testRefusalText: ""
-  /** The address field's first characters: this network's prefix ("192.168.1."), when opened by the Users tab's "Add a user" on a /24. */
+  /** The field's first characters: this network's prefix ("192.168.1."), when opened by the Users tab's "Add a user" on a /24. */
   property string hostPrefix: ""
-  /** While true, every layout pass scrolls the address section into sight; the person's own scroll ends it. */
-  property bool addressInSight: false
-  /** After a press of Add a user: while true, the button and the line under it are kept in sight; the person's own scroll, or an edit of the address, ends it. */
+  /** After a press: while true, the line under the field is kept in sight; the person's own scroll, or a change of the text, ends it. */
   property bool statusInSight: false
-  /** After a press of Test connection: while true, the test's button and its list are kept in sight as the list grows; the person's own scroll, or an edit of the address, ends it. */
+  /** After a press of Test connection: while true, the test's button and its list are kept in sight as the list grows; the person's own scroll, or a change of the text, ends it. */
   property bool testInSight: false
-  /** "end": the page scrolled to its last card, This device -- the console's gui_show, for the screenshots. */
+  /** "list" or "end": the page scrolled to the added addresses, or to its last card -- the console's gui_show, for the screenshots. */
   property string scrolledTo
-  onScrolledToChanged: if( scrolledTo === "end" ) scroll_timer.start()
-  /** "host:port" written in the address field and Add a user pressed, as a person would -- gui_show again, for the screenshots. */
+  onScrolledToChanged: if( scrolledTo.length > 0 ) scroll_timer.start()
+  /** Written in the field, as a person would, and nothing pressed -- gui_show again, for the screenshots. */
+  property string textAsked
+  onTextAskedChanged: if( textAsked.length > 0 ) address_row.text = textAsked
+  /** The tab picked, as a person would: "user" or "network" -- gui_show again, for the screenshots. */
+  property string tabAsked
+  onTabAskedChanged: if( tabAsked.length > 0 ) pickTab( tabAsked === "network" ? networkTab : userTab )
+  /** Written in the field and the button pressed, as a person would -- gui_show again, for the screenshots. */
   property string connectAsked
   onConnectAskedChanged:
   {
     if( search_screen.connectAsked.length === 0 )
       return
-    host_row.text = search_screen.connectAsked
+    address_row.text = search_screen.connectAsked
     search_screen.connectAsked = "" // asked again, it dials again
-    search_screen.splitPort()
-    search_screen.performConnect()
+    search_screen.performAdd()
   }
 
-  /** "host:port" written in the address field and Test connection pressed, as a person would -- gui_show again, for the screenshots. */
+  /** Written in the field and Test connection pressed, as a person would -- gui_show again, for the screenshots. */
   property string testAsked
   onTestAskedChanged:
   {
     if( search_screen.testAsked.length === 0 )
       return
-    host_row.text = search_screen.testAsked
+    address_row.text = search_screen.testAsked
     search_screen.testAsked = ""
-    search_screen.splitPort()
     search_screen.performTest()
   }
 
-  readonly property bool anyMechanismEnabled: networkEnabled || bluetoothEnabled || multicastEnabled
   readonly property string connectState: manualConnectController.state
-  readonly property bool connectBusy: connectState === "lookingUp" || connectState === "connecting"
-  readonly property bool hostValid: manualConnectController.isValid( host_row.text.trim(), parseInt( port_row.text, 10 ) )
+  readonly property bool networkChosen: tab === networkTab && addedAddressesController.networksAllowed
+  readonly property bool fieldEmpty: address_row.composedText.trim().length === 0
 
   Component.onCompleted:
   {
     manualConnectController.reset()
     connectionTestController.reset()
+    addedAddressesController.active = true
     // Opened to add a user: the prefix written, the cursor after it, the
     // keyboard up for the last number.
     if( search_screen.hostPrefix.length > 0 )
     {
-      host_row.text = search_screen.hostPrefix
+      address_row.text = search_screen.hostPrefix
       Qt.callLater( function()
       {
-        host_row.field.forceActiveFocus()
-        host_row.field.cursorPosition = host_row.text.length
+        address_row.field.forceActiveFocus()
+        address_row.field.cursorPosition = address_row.text.length
       } )
-      search_screen.addressInSight = true
-      search_screen.bringAddressInSight()
     }
   }
+  Component.onDestruction: addedAddressesController.active = false
 
-  // The address section in sight, not the discovery switches above it, and
-  // the button with the line under it: 60 px above the field when the page
-  // has room, less (never past the field's own top) when the line would
-  // otherwise fall under the fold -- a page shortened by the keyboard, a
-  // banner over it, a font that wraps one more line.
-  // **Deliberately repeated on every size change** until the person
-  // scrolls: one try at the start ran before the page had its height (a
-  // push sizes it after onCompleted) and left the address under the fold.
-  function bringAddressInSight()
+  function pickTab( index )
   {
-    if( !search_screen.addressInSight )
-      return
-    const margin = 16
-    const field_y = host_row.mapToItem( content_flickable.contentItem, 0, 0 ).y
-    const status_bottom = connect_status.mapToItem( content_flickable.contentItem, 0, connect_status.height ).y
-    const wanted = Math.min( Math.max( field_y - 60, status_bottom + margin - content_flickable.height ), field_y )
-    const last = Math.max( 0, content_flickable.contentHeight - content_flickable.height )
-    content_flickable.contentY = Math.max( 0, Math.min( wanted, last ) )
+    search_screen.tabPicked = !search_screen.fieldEmpty || index === search_screen.networkTab
+    search_screen.showTab( index )
   }
 
-  // The button and the line under it in sight, scrolling down only as far as
-  // that takes (never past the button's own top, never when they already are).
+  function showTab( index )
+  {
+    if( search_screen.tab === index )
+      return
+    search_screen.tab = index
+    search_screen.refusal = ""
+    search_screen.testRefusalText = ""
+    manualConnectController.reset()
+    connectionTestController.reset()
+  }
+
+  // The text changed: what was said of the one before goes, and the tab follows what it is now.
+  function followText()
+  {
+    search_screen.statusInSight = false
+    search_screen.testInSight = false
+    search_screen.refusal = ""
+    search_screen.testRefusalText = ""
+    manualConnectController.reset()
+    const empty = address_row.text.trim().length === 0 // read here: fieldEmpty may not have followed yet
+    if( empty )
+      search_screen.tabPicked = false
+    if( search_screen.tabPicked || empty || !addedAddressesController.networksAllowed )
+      return
+    const index = addedAddressesController.isOnlyNetwork( address_row.text ) ? search_screen.networkTab : search_screen.userTab
+    if( index === search_screen.tab )
+      return
+    search_screen.showTab( index )
+    address_row.Accessible.announce( kind_tabs.tabs[ index ].text, Accessible.Polite )
+  }
+
+  // The line under the field in sight, scrolling only as far as that takes.
   function bringStatusInSight()
   {
     if( !search_screen.statusInSight )
       return
     const margin = 16
-    const button_top = connect_button.mapToItem( content_flickable.contentItem, 0, 0 ).y
+    const field_top = address_row.mapToItem( content_flickable.contentItem, 0, 0 ).y
     const status_bottom = connect_status.mapToItem( content_flickable.contentItem, 0, connect_status.height ).y
-    const wanted = Math.min( status_bottom + margin - content_flickable.height, button_top - margin )
     const last = Math.max( 0, content_flickable.contentHeight - content_flickable.height )
-    if( wanted > content_flickable.contentY )
-      content_flickable.contentY = Math.min( wanted, last )
+    const lowest = Math.max( 0, field_top - margin )
+    const wanted = Math.min( status_bottom + margin - content_flickable.height, lowest )
+    content_flickable.contentY = Math.max( 0, Math.min( last, Math.min( lowest, Math.max( content_flickable.contentY, wanted ) ) ) )
   }
 
   // The test's button at the top of the page, its list under it: as much
@@ -185,13 +197,9 @@ Item
     content_flickable.contentY = Math.max( 0, Math.min( button_top - margin, last ) )
   }
 
-  // What a change of the page's size or of the line asks for: the address
-  // first (the start of the visit), then the answer (after a press).
   function keepInSight()
   {
-    if( search_screen.addressInSight )
-      search_screen.bringAddressInSight()
-    else if( search_screen.testInSight )
+    if( search_screen.testInSight )
       search_screen.bringTestInSight()
     else
       search_screen.bringStatusInSight()
@@ -202,42 +210,69 @@ Item
   {
     id: scroll_timer
     interval: 300
-    onTriggered: content_flickable.contentY = Math.max( 0, content_flickable.contentHeight - content_flickable.height )
+    onTriggered:
+    {
+      const last = Math.max( 0, content_flickable.contentHeight - content_flickable.height )
+      content_flickable.contentY = search_screen.scrolledTo === "list" ? Math.min( last, added_section.mapToItem( content_flickable.contentItem, 0, 0 ).y - 12 ) : last
+    }
   }
 
-  function performSearch()
+  // The button, and Enter in the field: what the tab shown does.
+  function performAdd()
   {
-    appController.searchUsersAgain()
-    search_screen.StackView.view.back()
-  }
-
-  // An address with its port (pasted from "Your address", say): the port
-  // into its own field, so the two fields never say different things.
-  function splitPort()
-  {
-    const parts = manualConnectController.splitPort( host_row.text )
-    if( parts.port === undefined )
+    if( search_screen.fieldEmpty )
       return
-    port_row.text = String( parts.port )
-    host_row.text = parts.host
-  }
-
-  function performConnect()
-  {
-    search_screen.addressInSight = false // the press is the person's own: the answer wins
     search_screen.testInSight = false
     search_screen.statusInSight = true
-    search_screen.refusalText = ""
-    manualConnectController.connectTo( host_row.text.trim(), parseInt( port_row.text, 10 ) )
+    search_screen.refusal = ""
+    if( search_screen.networkChosen )
+      addedAddressesController.addNetwork( address_row.text )
+    else if( manualConnectController.connectTo( address_row.text.trim() ).length > 0 )
+      search_screen.refuse( "notAnAddressOrName" )
     Qt.callLater( search_screen.bringStatusInSight )
   }
 
-  // What the line under Add a user says: the refusal, else the dial's state,
-  // else the caption.
+  function refuse( refusal )
+  {
+    search_screen.refusal = refusal
+    address_row.Accessible.announce( search_screen.refusalText( refusal ), Accessible.Polite )
+    Qt.callLater( search_screen.bringStatusInSight ) // a refusal changes the line without changing the page
+  }
+
+  function refusalText( refusal )
+  {
+    const app = Qt.application.name
+    switch( refusal )
+    {
+    case "notAnAddressOrName": return qsTr( "This is neither an address nor a computer name." )
+    case "thisDevice": return qsTr( "That is this device: write the other device's address." )
+    case "blocked": return qsTr( "You blocked this address: unblock it to reach it." )
+    case "notListed": return qsTr( "%2 connects only to the addresses your administrator listed, and %1 is not one of them. Ask your administrator to add it." ).arg( address_row.text.trim() ).arg( app )
+    case "usersFull": return qsTr( "The list is full: remove an address you no longer use." )
+    //: 'User' is the name of the other tab: use exactly its translation.
+    case "nameNotNetwork": return qsTr( "A name is one computer: add it under User." )
+    case "notANetwork": return qsTr( "This is not a network. Write it as 192.168.205.0/24." )
+    //: 'User' is the name of the other tab: use exactly its translation.
+    case "ipv6Network": return qsTr( "Only IPv4 networks can be searched. Add the person's address under User." )
+    //: 'User' is the name of the other tab: use exactly its translation.
+    case "oneComputer": return qsTr( "This is one computer, not a network: add it under User." )
+    case "publicNetwork": return qsTr( "This is a public network: %1 searches only private ones." ).arg( app )
+    case "tooLarge": return qsTr( "This network is too large: the largest is a /20, about 4,000 addresses." )
+    case "networksFull": return qsTr( "There is no room for this network: remove one you no longer use." )
+    //: Names the switch 'Network' and the page 'How %1 searches': use exactly their translations.
+    case "networkSearchOff": return qsTr( "The Network search is off: turn it on in \"How %1 searches\"." ).arg( app )
+    case "networkNotStarted": return qsTr( "The network is not started yet: try again in a moment." )
+    }
+    return ""
+  }
+
+  // What the line under the field says when nothing is refused: how the dial goes, else the tab's help.
   function statusText()
   {
-    if( search_screen.refusalText.length > 0 )
-      return search_screen.refusalText
+    if( search_screen.networkChosen )
+      return search_screen.networkHelp()
+    if( manualConnectController.targetBlocked && search_screen.connectState !== "idle" )
+      return search_screen.refusalText( "blocked" ) // a name that leads to a blocked address: nothing is dialed
     switch( search_screen.connectState )
     {
     case "lookingUp":
@@ -254,7 +289,7 @@ Item
       // BeeBEEP: what keeps the two apart is that device's firewall or a
       // Wi-Fi that keeps its devices apart, and there are ways round both.
       if( manualConnectController.targetOnOwnNetwork )
-        return qsTr( "No answer from %1 yet, though it is on this network: still trying. Most likely a firewall on that device, or a Wi-Fi that keeps its devices apart (guest networks do). To connect anyway: plug this device, or the other one, into the network with a cable, or use Bluetooth. Another %2 on the cable that both of you can reach also works: it acts as a bridge." ).arg( manualConnectController.address ).arg( Qt.application.name )
+        return ( appController.bluetoothTurnedOffNote.length > 0 ? qsTr( "No answer from %1 yet, though it is on this network: still trying. Most likely a firewall on that device, or a Wi-Fi that keeps its devices apart (guest networks do). To connect anyway: plug this device, or the other one, into the network with a cable. Another %2 on the cable that both of you can reach also works: it acts as a bridge." ) : qsTr( "No answer from %1 yet, though it is on this network: still trying. Most likely a firewall on that device, or a Wi-Fi that keeps its devices apart (guest networks do). To connect anyway: plug this device, or the other one, into the network with a cable, or use Bluetooth. Another %2 on the cable that both of you can reach also works: it acts as a bridge." ) ).arg( manualConnectController.address ).arg( Qt.application.name )
       return qsTr( "No answer from %1 yet: still trying. Check the address and the port, and that %2 is running there." ).arg( manualConnectController.address ).arg( Qt.application.name )
     case "notFound":
       return qsTr( "\"%1\" was not found on the network. Check the name." ).arg( manualConnectController.host )
@@ -262,8 +297,88 @@ Item
       // Nothing was dialed: the rc allows links only with the administrator's list.
       return qsTr( "%2 connects only to the addresses your administrator listed, and %1 is not one of them. Ask your administrator to add it." ).arg( manualConnectController.host ).arg( Qt.application.name )
     }
-    // Where a colleague finds theirs needs no words: "This device" is right below.
-    return qsTr( "An IPv4/IPv6 address or a host name (a Tailscale name works too) and its port." )
+    return qsTr( "For example 192.168.205.32 or office-pc.example.com. Add the port after a colon if it is not 6475." )
+  }
+
+  // Where the network written would be looked in and for how long, before anything is pressed.
+  function networkHelp()
+  {
+    const reach = search_screen.fieldEmpty ? {} : addedAddressesController.networkReach( address_row.text )
+    if( reach.seconds === undefined )
+      return qsTr( "For example 192.168.205.0/24, or a colleague's address. Your IT department knows the network of an office." )
+    if( reach.seconds < 60 )
+      //: Where and for how long a network would be searched: its first and last address.
+      return qsTr( "Looks from %1 to %2, about %n second(s).", "", reach.seconds ).arg( reach.first ).arg( reach.last )
+    //: Where and for how long a network would be searched: its first and last address.
+    return qsTr( "Looks from %1 to %2, about %n minute(s).", "", Math.round( reach.seconds / 60 ) ).arg( reach.first ).arg( reach.last )
+  }
+
+  // Who answers at an added address, or who wrote the line.
+  function rowText( row )
+  {
+    if( row.origin === "hostsFile" )
+      return qsTr( "From beehosts.ini" )
+    if( row.origin === "administrator" )
+      return qsTr( "From your administrator" )
+    const app = Qt.application.name
+    switch( row.state )
+    {
+    case "online": return qsTr( "%1, online" ).arg( row.userName )
+    case "notOnline": return qsTr( "%1, not online" ).arg( row.userName )
+    case "nameNotFound": return qsTr( "Name not found: %1 tries again" ).arg( app )
+    case "blocked": return search_screen.refusalText( "blocked" )
+    case "network": return row.onlineUsers > 0 ? qsTr( "%n person(s) online", "", row.onlineUsers ) : qsTr( "Nobody online" )
+    case "notSearched": return qsTr( "Not searched: your administrator does not allow it" )
+    }
+    return qsTr( "No answer yet: %1 keeps trying" ).arg( app )
+  }
+
+  // **A second press in a row does nothing**: the next row has come under the finger, and it is another address.
+  Timer { id: removed_timer; interval: 500 }
+
+  function removeRow( index )
+  {
+    if( removed_timer.running )
+      return
+    removed_timer.start()
+    const row = addedAddressesController.rows[ index ]
+    const by_keyboard = added_rows.itemAt( index ).removeButton.visualFocus
+    const rows_left = addedAddressesController.rows.filter( other => other.origin === "added" ).length - 1
+    addedAddressesController.remove( row.line )
+    added_section.Accessible.announce( qsTr( "%1 removed" ).arg( row.title ), Accessible.Polite )
+    // The keyboard's place: the row that comes up, else the one above, else the field. **Only for the keyboard**: a
+    // finger's press would bring a phone's own keyboard up with the field.
+    if( by_keyboard && rows_left === 0 )
+      address_row.field.forceActiveFocus( Qt.TabFocusReason )
+    else if( by_keyboard )
+      search_screen.rowToFocus = Math.min( index, rows_left - 1 ) // once the rows are made again, with their number
+  }
+
+  /** The row whose Remove takes the keyboard when the list has changed; -1 none. */
+  property int rowToFocus: -1
+
+  function focusRow()
+  {
+    const row = added_rows.itemAt( search_screen.rowToFocus )
+    search_screen.rowToFocus = -1
+    if( row )
+      row.removeButton.forceActiveFocus( Qt.TabFocusReason )
+  }
+
+  // "Near · Network, Bluetooth": what is on, never what is off.
+  function searchWaysText()
+  {
+    const ways = []
+    if( appController.searchByNetwork )
+      ways.push( qsTr( "Network" ) )
+    if( appController.searchByBluetooth )
+      ways.push( qsTr( "Bluetooth" ) )
+    if( appController.searchByMulticast )
+      ways.push( qsTr( "Multicast" ) )
+    if( ways.length === 0 )
+      return qsTr( "No search is on" )
+    const distance = [ qsTr( "Near" ), qsTr( "Medium" ), qsTr( "Far" ) ][ firstContactController.searchDistance ]
+    return ( appController.searchByNetwork && firstContactController.searchDistanceMatters ? distance + " · " : "" ) + ways.join( ", " )
   }
 
   // Test connection: the same address and port, tested step by step
@@ -271,11 +386,11 @@ Item
   // steps under the button, never a notification.
   function performTest()
   {
-    search_screen.addressInSight = false
     search_screen.statusInSight = false
     search_screen.testInSight = true
-    search_screen.testRefusalText = ""
-    connectionTestController.start( host_row.text.trim(), parseInt( port_row.text, 10 ) ) // Core's refusal comes as startRefused()
+    search_screen.refusal = ""
+    search_screen.testRefusalText = connectionTestController.start( address_row.text.trim() ).length > 0
+      ? search_screen.refusalText( "notAnAddressOrName" ) : "" // Core's own refusal comes as startRefused()
     Qt.callLater( search_screen.bringTestInSight )
   }
 
@@ -386,7 +501,7 @@ Item
     case "notAllowed": return qsTr( "%1 connects only to the addresses your administrator listed. Ask your administrator to add it." ).arg( app )
     case "blocked": return qsTr( "You blocked this address: unblock it to reach it." )
     case "notRunning": return qsTr( "Check the port, and that %1 is running there." ).arg( app )
-    case "firewallOrIsolation": return qsTr( "Most likely a firewall on that device, or a Wi-Fi that keeps its devices apart (guest networks do). To connect anyway: plug this device, or the other one, into the network with a cable, or use Bluetooth. Another %1 on the cable that both of you can reach also works: it acts as a bridge." ).arg( app )
+    case "firewallOrIsolation": return ( appController.bluetoothTurnedOffNote.length > 0 ? qsTr( "Most likely a firewall on that device, or a Wi-Fi that keeps its devices apart (guest networks do). To connect anyway: plug this device, or the other one, into the network with a cable. Another %1 on the cable that both of you can reach also works: it acts as a bridge." ) : qsTr( "Most likely a firewall on that device, or a Wi-Fi that keeps its devices apart (guest networks do). To connect anyway: plug this device, or the other one, into the network with a cable, or use Bluetooth. Another %1 on the cable that both of you can reach also works: it acts as a bridge." ) ).arg( app )
     case "routerOrVpn": return qsTr( "A router or a VPN on the way does not let it through: ask whoever runs that network." )
     case "notThere": return qsTr( "Nothing answers at that address: the device may be off or away." )
     case "networkPassword": return qsTr( "The two use different network passwords: with the same one on both, they meet." )
@@ -416,15 +531,23 @@ Item
     return lines.join( "\n" )
   }
 
-  // Core's refusal of the dial comes a turn after the press.
+  // Core's answers come a turn after the press.
   Connections
   {
     target: manualConnectController
-    function onDialRefused( refusal )
+    function onDialRefused( refusal ) { search_screen.refuse( refusal ) }
+  }
+
+  Connections
+  {
+    target: addedAddressesController
+    function onChanged()
     {
-      search_screen.refusalText = refusal === "networkNotStarted" ? qsTr( "The network is not started yet: try again in a moment." ) : ""
-      Qt.callLater( search_screen.bringStatusInSight ) // a refusal changes the line without changing the page
+      if( search_screen.rowToFocus >= 0 )
+        Qt.callLater( search_screen.focusRow )
     }
+    function onNetworkAdded() { search_screen.StackView.view.back() } // the Users list's banner counts
+    function onNetworkRefused( refusal ) { search_screen.refuse( refusal ) }
   }
 
   Connections
@@ -449,7 +572,7 @@ Item
   }
 
   // Connected: the colleague is on the Users list now. A result that
-  // stays on this screen is also said: the focus is still on the button.
+  // stays on this screen is also said: the focus is elsewhere.
   onConnectStateChanged:
   {
     if( connectState === "connected" )
@@ -466,7 +589,7 @@ Item
     PageHeader
     {
       Layout.fillWidth: true
-      title: qsTr( "Find or add users" )
+      title: qsTr( "Add users" )
       onBackRequested: search_screen.StackView.view.back()
     }
 
@@ -486,7 +609,6 @@ Item
       {
         if( moving )
         {
-          search_screen.addressInSight = false
           search_screen.statusInSight = false
           search_screen.testInSight = false
         }
@@ -501,103 +623,95 @@ Item
         y: 20
         spacing: 18
 
-        // What Medium and Far do, said where it scrolls: under the pinned Search it would make the pinned piece tall on a phone.
-        PlainLabel
-        {
-          objectName: "searchUsersBeyondLine"
-          visible: search_distance_control.visible && search_distance_control.beyondOwnNetwork
-          Layout.fillWidth: true
-          wrapMode: Text.WordWrap
-          font.pointSize: theme.fontSizeCaption
-          color: theme.textSecondaryColor
-          text: search_distance_control.beyondLineText
-        }
-
         SettingsSection
         {
           objectName: "addByAddressSection"
           Layout.fillWidth: true
-          title: qsTr( "Add a user by address" )
+          title: qsTr( "Add by address" )
 
-          FieldRow
+          Item
           {
-            id: host_row
-            /** The text's length before its last change: a jump of more than one character is a paste. */
-            property int previousLength: 0
-            label: qsTr( "IP address or host name" )
-            placeholderText: qsTr( "e.g. 192.168.1.42 or office-pc.example.com" )
-            // Split at once when it arrives whole (a paste, a dictation);
-            // typed one character at a time, only when the field is left --
-            // "office-pc:6" on its way to ":6475" is not a port yet.
-            onTextChanged:
+            objectName: "addKindTabsRow"
+            visible: addedAddressesController.networksAllowed
+            Layout.fillWidth: true
+            implicitHeight: kind_tabs.implicitHeight + 12
+
+            SegmentedTabs
             {
-              search_screen.statusInSight = false // another address: the line is the caption again
-              search_screen.testInSight = false
-              search_screen.refusalText = ""
-              search_screen.testRefusalText = ""
-              if( text.length - previousLength > 1 )
-                search_screen.splitPort()
-              previousLength = text.length
+              id: kind_tabs
+              objectName: "addKindTabs"
+              anchors.left: parent.left
+              anchors.right: parent.right
+              anchors.bottom: parent.bottom
+              anchors.leftMargin: 14
+              anchors.rightMargin: 14
+              Accessible.name: qsTr( "Add by address" )
+              //: A tab of the "Add users" page: the field below takes one person's address.
+              tabs: [ { text: qsTr( "User" ), iconName: "user" }, { text: qsTr( "Network" ), iconName: "wifi" } ]
+              currentIndex: search_screen.tab
+              onPicked: index => search_screen.pickTab( index )
             }
-            field.onEditingFinished: search_screen.splitPort()
-            field.onAccepted: if( connect_button.enabled ) search_screen.performConnect()
           }
 
           FieldRow
           {
-            id: port_row
-            field.onAccepted: if( connect_button.enabled ) search_screen.performConnect() // Enter connects, as from the address
-            label: qsTr( "Port" )
-            text: "6475"
-            field.inputMethodHints: Qt.ImhDigitsOnly
-            field.validator: IntValidator { bottom: 1; top: 65535 }
+            id: address_row
+            objectName: "addressRow"
+            label: search_screen.networkChosen ? qsTr( "Network, or an address in it" ) : qsTr( "Address or computer name" )
+            field.inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+            onTextChanged: search_screen.followText()
+            field.onAccepted: search_screen.performAdd() // Enter adds, as the button
           }
-        }
 
-        // The first-contact panel's own large button, the same look.
-        ActionButton
-        {
-          id: connect_button
-          wide: true
-          kind: "filled"
-          Layout.alignment: Qt.AlignHCenter
-          Layout.preferredWidth: Math.min( content_column.width, 320 )
-          text: qsTr( "Add a user" )
-          iconName: "person-add"
-          enabled: search_screen.hostValid && !search_screen.connectBusy
-          onClicked: search_screen.performConnect()
-        }
+          PlainLabel
+          {
+            id: connect_status
+            objectName: "connectStatus"
+            readonly property bool refused: search_screen.refusal.length > 0
+            readonly property bool failed: !search_screen.networkChosen && ( search_screen.connectState === "notFound" || search_screen.connectState === "notAllowed"
+                                                                            || ( search_screen.connectState !== "idle" && manualConnectController.targetBlocked ) )
+            Layout.fillWidth: true
+            Layout.leftMargin: 14
+            Layout.rightMargin: 14
+            Layout.topMargin: -4
+            Layout.bottomMargin: 12
+            horizontalAlignment: Text.AlignLeft
+            wrapMode: Text.WordWrap
+            color: refused || failed ? theme.dangerColor : theme.textSecondaryColor
+            font.pointSize: theme.fontSizeCaption
+            text: refused ? search_screen.refusalText( search_screen.refusal ) : search_screen.statusText()
+            onYChanged: search_screen.bringStatusInSight()
+            onHeightChanged: search_screen.bringStatusInSight()
+          }
 
-        PlainLabel
-        {
-          id: connect_status
-          objectName: "connectStatus"
-          Layout.fillWidth: true
-          Layout.leftMargin: 14
-          Layout.rightMargin: 14
-          Layout.topMargin: -8
-          wrapMode: Text.WordWrap
-          horizontalAlignment: Text.AlignHCenter
-          color: search_screen.refusalText.length > 0 || search_screen.connectState === "notFound" || search_screen.connectState === "notAllowed" ? theme.dangerColor : theme.textSecondaryColor
-          font.pointSize: theme.fontSizeCaption
-          text: search_screen.statusText()
-          onYChanged: search_screen.bringStatusInSight()
-          onHeightChanged: search_screen.bringStatusInSight()
-        }
+          // Another thing to do with the same address, quieter: a test adds nobody.
+          Item
+          {
+            visible: !search_screen.networkChosen
+            Layout.fillWidth: true
+            implicitHeight: test_button.implicitHeight + 4
 
-        // The other action on the same address: a test, not a contact --
-        // outlined, second to Add a user.
-        ActionButton
-        {
-          id: test_button
-          objectName: "testConnectionButton"
-          wide: true
-          Layout.alignment: Qt.AlignHCenter
-          Layout.preferredWidth: Math.min( content_column.width, 320 )
-          text: connectionTestController.running ? qsTr( "Testing..." ) : qsTr( "Test connection" )
-          iconName: "check"
-          enabled: search_screen.hostValid && !connectionTestController.running
-          onClicked: search_screen.performTest()
+            Rectangle
+            {
+              anchors.left: parent.left
+              anchors.right: parent.right
+              anchors.top: parent.top
+              height: 1
+              color: theme.dividerColor
+            }
+
+            ActionButton
+            {
+              id: test_button
+              objectName: "testConnectionButton"
+              kind: "text"
+              anchors.centerIn: parent
+              width: Math.min( implicitWidth, parent.width - 28 )
+              text: connectionTestController.running ? qsTr( "Testing..." ) : qsTr( "Test connection" )
+              enabled: !search_screen.fieldEmpty && !connectionTestController.running
+              onClicked: search_screen.performTest()
+            }
+          }
         }
 
         PlainLabel
@@ -754,7 +868,7 @@ Item
             Accessible.description: qsTr( "The test, step by step, as text" )
             onClicked:
             {
-              clipboardController.setText( search_screen.testReportText() )
+              clipboardController.setText( search_screen.testReportText() ) // copies: "Copy results", a button that says it
               copied_timer.restart()
               copy_test_button.Accessible.announce( qsTr( "Copied" ), Accessible.Polite )
             }
@@ -773,67 +887,64 @@ Item
             visible: connectionTestController.cause === "none"
             text: qsTr( "Add this user" )
             iconName: "person-add"
-            enabled: !search_screen.connectBusy
-            onClicked: search_screen.performConnect()
+            onClicked: search_screen.performAdd()
           }
         }
 
-        // The ways Search looks, after the address form: the empty panel's
-        // "Add a user" sends the person here for the form, which comes first.
         SettingsSection
         {
+          id: added_section
+          objectName: "addedAddressesSection"
           Layout.fillWidth: true
-          title: qsTr( "Discovery" )
+          title: qsTr( "Added addresses" )
 
-          SettingsRow
+          PlainLabel
           {
-            iconName: "wifi"
-            title: qsTr( "Network" )
-            subtitle: qsTr( "Look for people on this Wi-Fi or cable." )
-            trailing: ToggleSwitch
-            {
-              Accessible.name: qsTr( "Network" ) // the row's title: the switch has no text of its own
-              checked: search_screen.networkEnabled
-              onToggled: appController.searchByNetwork = checked
-            }
+            objectName: "addedAddressesEmpty"
+            visible: addedAddressesController.rows.length === 0
+            Layout.fillWidth: true
+            Layout.margins: 14
+            horizontalAlignment: Text.AlignLeft
+            wrapMode: Text.WordWrap
+            font.pointSize: theme.fontSizeCaption
+            color: theme.textSecondaryColor
+            text: qsTr( "The addresses and networks you add stay here. %1 tries them at every start and every search." ).arg( Qt.application.name )
           }
 
-          // Refused at the last search: where the system allows it, in place
-          // of the explanation; off the air for another cause: why, and what
-          // to do -- a warning when the network password's keys are missing,
-          // since then there is no Bluetooth at all.
-          SettingsRow
+          // **Counted, not listed**: the rows change whenever somebody comes or goes, and a new list each time would
+          // make every row again and take the keyboard's focus from its button. Only a row more or less makes them again.
+          Repeater
           {
-            id: bluetooth_search_row
-            objectName: "bluetoothSearchRow"
-            readonly property bool warns: appController.bluetoothRefusal.length === 0 && appController.bluetoothSearchProblemIsWarning
-            iconName: warns ? "alert" : "bluetooth"
-            title: qsTr( "Bluetooth" )
-            //: Beside the "Bluetooth" switch of a search on a computer, where Bluetooth is off until turned on and not final yet.
-            tag: appController.bluetoothExperimental ? qsTr( "Experimental" ) : ""
-            subtitle: appController.bluetoothRefusal.length > 0 ? appController.bluetoothRefusal
-                    : appController.bluetoothSearchProblem.length > 0 ? appController.bluetoothSearchProblem
-                    : qsTr( "Find nearby devices directly, without a shared Wi-Fi network." )
-            subtitleColor: warns ? theme.dangerColor : theme.textSecondaryColor
-            trailing: ToggleSwitch
-            {
-              Accessible.name: qsTr( "Bluetooth" ) // the row's title: the switch has no text of its own
-              Accessible.description: bluetooth_search_row.tag // its tag, "Experimental" on a computer
-              checked: search_screen.bluetoothEnabled
-              onToggled: appController.searchByBluetooth = checked
-            }
-          }
+            id: added_rows
+            model: addedAddressesController.rows.length
+            onItemAdded: Qt.callLater( added_section.updateDividers )
+            onItemRemoved: Qt.callLater( added_section.updateDividers )
 
-          SettingsRow
-          {
-            iconName: "transfer"
-            title: qsTr( "Multicast" )
-            subtitle: qsTr( "Also look across the office's other networks. Some networks block it." )
-            trailing: ToggleSwitch
+            delegate: SettingsRow
             {
-              Accessible.name: qsTr( "Multicast" ) // the row's title: the switch has no text of its own
-              checked: search_screen.multicastEnabled
-              onToggled: appController.searchByMulticast = checked
+              id: added_row
+
+              required property int index
+
+              readonly property var rowData: addedAddressesController.rows[ index ] ?? ( {} )
+              readonly property alias removeButton: remove_button
+
+              objectName: "addedAddressRow" + index
+              iconName: rowData.network ? "wifi" : "user"
+              title: rowData.title ?? ""
+              subtitle: rowData.origin ? search_screen.rowText( rowData ) : ""
+              subtitleColor: rowData.state === "blocked" ? theme.dangerColor : theme.textSecondaryColor
+
+              trailing: ActionButton
+              {
+                id: remove_button
+                objectName: "removeAddedAddressButton" + added_row.index
+                visible: added_row.rowData.origin === "added"
+                kind: "danger"
+                text: qsTr( "Remove" )
+                Accessible.name: qsTr( "Remove %1" ).arg( added_row.title )
+                onClicked: search_screen.removeRow( added_row.index )
+              }
             }
           }
         }
@@ -866,65 +977,51 @@ Item
               title: modelData + ( appController.localListenPort > 0 ? " : " + appController.localListenPort : "" )
               subtitle: index === 0 ? qsTr( "Tell it to whoever adds you by address." ) : ""
 
-              trailing: IconButton
+              trailing: CopyButton
               {
                 objectName: "copyOwnAddressButton" + own_address_row.index
-                subtle: true
-                name: "copy"
-                text: qsTr( "Copy" ) // the accessible name and the tooltip: the picture's word
-                Accessible.description: own_address_row.title
-                onClicked:
-                {
-                  clipboardController.setText( own_address_row.copyText )
-                  confirm( qsTr( "Copied" ) )
-                }
+                value: own_address_row.copyText
+                valueName: own_address_row.title
               }
             }
+          }
+        }
+
+        SettingsSection
+        {
+          Layout.fillWidth: true
+          title: qsTr( "More" )
+
+          SettingsRow
+          {
+            objectName: "searchWaysRow"
+            iconName: "search"
+            title: qsTr( "How %1 searches" ).arg( Qt.application.name )
+            subtitle: search_screen.searchWaysText()
+            navigates: true
+            onClicked: search_screen.StackView.view.push( Qt.resolvedUrl( "SearchWaysScreen.qml" ) )
           }
         }
       }
     }
 
-    // The one action this whole screen exists for, pinned at the bottom: the
-    // wide filled button, never scrolled away by the sections under it. "Add
-    // a user" and "Test connection" are their sections' own.
+    // The page's one action, never scrolled away by the list under the field.
     PinnedActionBar
     {
       Layout.fillWidth: true
       readableWidth: 320
 
-      // Search with how far it reaches under it, one pinned piece, as on the Users list's own panel.
-      ColumnLayout
+      ActionButton
       {
+        id: add_button
+        objectName: "addButton"
         Layout.fillWidth: true
-        spacing: 0
-
-        ActionButton
-        {
-          id: search_button
-          objectName: "searchButton"
-          Layout.fillWidth: true
-          wide: true
-          kind: "filled"
-          iconName: "search"
-          text: appController.isSearching
-            ? qsTr( "Searching..." )
-            //: The verb: a button, or the hint of a search field.
-            : qsTr( "Search" )
-          enabled: search_screen.anyMechanismEnabled && !appController.isSearching
-          onClicked: search_screen.performSearch()
-        }
-
-        SearchDistanceControl
-        {
-          id: search_distance_control
-          objectName: "searchDistanceControl"
-          showsBeyondLine: false // said at the top of the content instead
-          visible: firstContactController.searchDistanceMatters
-          enabled: search_screen.networkEnabled
-          opacity: enabled ? 1 : 0.5
-          Layout.fillWidth: true
-        }
+        wide: true
+        kind: "filled"
+        iconName: search_screen.networkChosen ? "search" : "person-add"
+        text: search_screen.networkChosen ? qsTr( "Add network and search" ) : qsTr( "Add a user" )
+        enabled: !search_screen.fieldEmpty
+        onClicked: search_screen.performAdd()
       }
     }
   }

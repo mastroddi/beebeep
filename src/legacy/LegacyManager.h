@@ -181,10 +181,9 @@ public:
   /**
    * @brief Dials a legacy peer, unless a connection to network_address is already open or opening.
    * @param network_address The peer's chat address (host and TCP port).
-   * @param via_discovery True when the address came from a discovery datagram rather than a saved contact.
-   * @param last_declared The circles the peer at that address last declared, as Core saved them; empty when unknown (a discovery dial).
+   * @param last_declared The circles the peer at that address last declared, as Core saved them; empty when unknown.
    */
-  void connectTo( const NetworkAddress& network_address, bool via_discovery, const CircleList& last_declared = CircleList() );
+  void connectTo( const NetworkAddress& network_address, const CircleList& last_declared = CircleList() );
 
   /**
    * @brief Our circles changed: every later HELLO carries them, and every peer met whose workgroups they no longer accept is closed.
@@ -198,8 +197,6 @@ public:
 
   /** @return True if a connection to network_address is open or opening. */
   [[nodiscard]] bool hasConnectionTo( const NetworkAddress& network_address ) const;
-  /** @brief The dials connectTo() started for a datagram or a Bonjour record (via_discovery) that are still connecting or waiting for their handshake. */
-  [[nodiscard]] int discoveryDialsInFlight() const;
 
   /** @brief Closes and forgets connection, emitting nothing. */
   void removeConnection( LegacyConnection* connection );
@@ -226,9 +223,6 @@ public:
   /** @brief Accepted 5.x connections not ready, and requests on the file port not taken yet, from every host together. */
   [[nodiscard]] qsizetype notReadyInboundCount() const;
 
-  /** @brief LegacyConnectionSocketConfig::circlesCountFrom for every connection made from now on. */
-  void setCirclesCountFrom( std::function<bool( const QHostAddress& local_address )> counts );
-
   /** @brief The file port's door (LegacyFileTransferServer::setAdmission()), kept for a server made later. */
   void setFileTransferAdmission( LegacyFileTransferServer::Admission admission );
 
@@ -237,18 +231,20 @@ public slots:
   void resolveIdentity( LegacyConnection* connection, VNumber user_id );
 
 signals:
-  void identityResolutionRequested( const QUuid& peer_uuid, LegacyConnection* connection );
+  void identityResolutionRequested( const QUuid& peer_uuid, LegacyConnection* connection, const NetworkAddress& peer_address );
   void newMessage( VNumber user_id, const Message& message );
-  void peerConnected( VNumber user_id, const NetworkAddress& network_address, bool was_outbound_dial, bool via_discovery );
+  void peerConnected( VNumber user_id, const NetworkAddress& network_address, bool was_outbound_dial );
   void peerDisconnected( VNumber user_id );
 
   /**
    * @brief Emitted right before peerConnected() with the peer's real, dialable legacy address, which peerConnected() leaves empty.
    *
-   * Unless the connection came from discovery, the address is also saved
-   * in the directory by then, to be dialed again at the next start.
+   * The address is also saved in the directory by then, to be dialed again
+   * at the next start. sends_receipts is false for a 5.x below the
+   * delivery receipt (LegacyCodec::c_receivedProtocolVersion), which never
+   * acknowledges a message.
    */
-  void peerAddressConfirmed( VNumber user_id, const NetworkAddress& network_address, bool via_discovery );
+  void peerAddressConfirmed( VNumber user_id, const NetworkAddress& network_address, bool sends_receipts );
 
   /**
    * @brief The users last met as old-generation peers in earlier runs (LegacyDirectory::oldGenerationPeerUuids()), emitted once by openDirectory() when there are any, before savedAddressesLoaded().

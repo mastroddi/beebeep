@@ -152,12 +152,6 @@ QString eventWord( ConsoleEvent event )
     return QStringLiteral( "fileTransferUnavailable" );
   case ConsoleEvent::FileTransferRecordRemoved:
     return QStringLiteral( "fileTransferRecordRemoved" );
-  case ConsoleEvent::UnclassifiedNetworkJoined:
-    return QStringLiteral( "unclassifiedNetworkJoined" );
-  case ConsoleEvent::NetworkCategoryChanged:
-    return QStringLiteral( "networkCategoryChanged" );
-  case ConsoleEvent::NetworkPromotionsRevocable:
-    return QStringLiteral( "networkPromotionsRevocable" );
   case ConsoleEvent::ClockStateChanged:
     return QStringLiteral( "clockStateChanged" );
   case ConsoleEvent::DataFolderUnwritable:
@@ -190,6 +184,8 @@ QString eventWord( ConsoleEvent event )
     return QStringLiteral( "connectionTestFinished" );
   case ConsoleEvent::ChatCleared:
     return QStringLiteral( "chatCleared" );
+  case ConsoleEvent::ChatMessagesExpired:
+    return QStringLiteral( "chatMessagesExpired" );
   case ConsoleEvent::ChatPollVoteChanged:
     return QStringLiteral( "chatPollVoteChanged" );
   case ConsoleEvent::ChatPollClosed:

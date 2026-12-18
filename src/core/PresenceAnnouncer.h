@@ -27,7 +27,6 @@
 #define MM_PRESENCEANNOUNCER_H
 
 #include "AnnounceConfig.h"
-#include "CircleNetworkRule.h"
 #include "DiscoveryDatagramKey.h"
 #include "DiscoveryDatagramRefusal.h"
 #include "DiscoveryPeerMemory.h"
@@ -82,8 +81,9 @@ class NetworkStats;
  * answer. Nothing about a datagram is logged above debug or reaches a
  * connection; every drop is counted.
  *
- * **Sight before the dial**: where circles count (CircleNetworkRule), an
- * Announce carries one CircleToken per circle, and one out of sight of ours
+ * **Sight before the dial**: under a network password, sealed by it, an
+ * Announce carries one CircleToken per circle (none in clear: there the
+ * link judges), and one out of sight of ours
  * (CircleSight on the tokens) is neither dialed nor answered: the two
  * installations do not exist for each other. An id that comes into sight,
  * by its change or ours, is dialed at its next Announce
@@ -121,8 +121,10 @@ public:
    * @brief Starts the burst, under fresh ids.
    * @param listen_port The TCP port the Announce tells peers to dial.
    * @param key The datagram key of this start (NetworkManager derives it); invalid: datagrams in clear (Open form).
+   * @param listen_only_key The saved network password's key while it does not apply: a datagram it opens is only
+   *        told (ownPasswordHeard()), never read; invalid: none.
    */
-  void start( quint16 listen_port, const DiscoveryDatagramKey& key );
+  void start( quint16 listen_port, const DiscoveryDatagramKey& key, const DiscoveryDatagramKey& listen_only_key = DiscoveryDatagramKey() );
 
   /**
    * @brief Sends the Bye pair -- the second one after AnnounceConfig::byeRepeatMsecs, **blocking** this thread -- then forgets everything.
@@ -140,16 +142,24 @@ public:
   [[nodiscard]] bool isAnnouncing() const noexcept;
 
   /**
-   * @brief The last Announce of the unicast scope, as framed; empty before the first. What a listed host, a saved address or a subnet line hears.
-   * @param with_circles The variant carrying our circle tokens, for a target where circles count (CircleNetworkRule); the one without them when we have none.
+   * @brief The unicast scope's Announce for the addresses a round asks one by one: always "new here"; empty while nothing is announced.
+   *
+   * **Never lastAnnounceDatagram()**: a round lasts minutes, and the last
+   * Announce stops being "new here" at the next one, seconds later. Who
+   * hears that one dials us but never answers, and where no dial reaches
+   * us (a NAT, our own firewall) the answer is the only way to meet.
+   * **Signed again after each Announce of ours**, at the first address
+   * that needs it, and whenever the id or the circles change: its
+   * counter, validity and tokens are never older than one renewal. A
+   * receiver reads no clock in it, only a counter that grows.
    */
-  [[nodiscard]] inline const QByteArray& lastAnnounceDatagram( bool with_circles = false ) const noexcept;
+  [[nodiscard]] QByteArray roundAnnounceDatagram();
+
+  /** @brief The last Announce of the unicast scope, as framed; empty before the first. */
+  [[nodiscard]] inline const QByteArray& lastAnnounceDatagram() const noexcept;
 
   /** @brief The last Announce of each interface's scope, as framed: re-sent unchanged to a transport that starts later (a multicast search). */
   [[nodiscard]] inline const QHash<int, QByteArray>& lastAnnounceDatagrams() const noexcept;
-
-  /** @brief Where circles count: an Announce heard on an interface where they do not is in sight whatever either side's circles, and ours carries no tokens there. */
-  void setCircleNetworkRule( const CircleNetworkRule& rule );
 
   /**
    * @brief The networks this machine is on: one scope per interface, keyed by its network's id.
@@ -216,7 +226,7 @@ public slots:
 signals:
   /**
    * @brief One datagram per local interface, for every active discovery transport.
-   * @param per_interface Interface index -> the datagram for it (its scope's id, tokens only where circles count); an interface not in it hears nothing.
+   * @param per_interface Interface index -> the datagram for it (its scope's id, circle tokens only under a network password); an interface not in it hears nothing.
    */
   void datagramReady( const QHash<int, QByteArray>& per_interface );
 
@@ -250,11 +260,19 @@ signals:
   /**
    * @brief A discovery datagram of a BeeBEEP under another network password: our shape, a seal that did not open or the form our key does not take.
    *
-   * On any network: whether the network is one where this is worth saying is NetworkManager's to judge.
+   * On any network, every one counted alike.
    * @param sender_address Where it came from (unsigned: a hint, never a claim).
-   * @param interface_index The local interface it arrived on.
    */
-  void otherPasswordHeard( const QHostAddress& sender_address, int interface_index );
+  void otherPasswordHeard( const QHostAddress& sender_address );
+
+  /**
+   * @brief A discovery datagram sealed with our saved network password, which does not apply now: the listen-only key opened it.
+   *
+   * **Only told, never read**: what it carries is dropped, no peer is
+   * learned, announced to or dialed from it.
+   * @param sender_address Where it came from (unsigned: a hint, never a claim).
+   */
+  void ownPasswordHeard( const QHostAddress& sender_address );
 
 private:
   /**
@@ -270,12 +288,21 @@ private:
     int interfaceIndex{ 0 }; /**< Heard there: the answer is that interface's Announce, the unicast scope's when it has none. */
   };
 
+  /** @brief Whether a datagram unpackDatagram() refused opens under the listen-only key: our saved password, not applied now. */
+  [[nodiscard]] bool isOfOwnPasswordNotApplied( const QByteArray& datagram ) const;
   /** @brief Whether a datagram unpackDatagram() refused is a BeeBEEP's under another network password: a seal that did not open, or the other form with a payload that decodes. */
   [[nodiscard]] bool isOfOtherPassword( const QByteArray& datagram, DiscoveryDatagramRefusal refusal ) const;
+
+  /** @brief Whether circles judge here: sealed under a network password, the only place our tokens go and theirs are read. */
+  [[nodiscard]] bool circlesCount() const noexcept;
 
   void service();
   void sendAnnounce( const SmartAnnounceSchedule::Due& due );
 
+  /** @brief Whether our Announces carry our circles' tokens now. */
+  [[nodiscard]] bool announcesTokens() const;
+  /** @brief What every Announce of ours says, whichever scope it goes under: framedAnnounce() adds the rest. */
+  [[nodiscard]] AnnouncePayload announceOfOurs( bool new_here, quint32 validity_secs ) const;
   /** @brief One Announce of scope's current id, framed; empty when it cannot be signed or framed. Takes the id's next counter. */
   [[nodiscard]] QByteArray framedAnnounce( const QString& scope, AnnouncePayload& announce, bool with_tokens );
 
@@ -307,7 +334,6 @@ private:
   AnswerAdmission m_answerAdmission;   ///< See setAnswerAdmission().
   SmartAnswerBudget m_answerBudget;    ///< Answers per source address a window (answersPerSource).
   NetworkStats* mp_networkStats{ Q_NULLPTR };
-  CircleNetworkRule m_circleNetworkRule;
   QHash<int, QString> m_scopeOfInterface;  /**< setJoinedNetworks(): each interface's scope key. */
   QHash<QByteArray, QUuid> m_bindings;     /**< setBindings(): bounded by Core (its linked peers' ids). */
 
@@ -316,12 +342,15 @@ private:
   bool m_isDeparted{ false };     /**< Between depart() and restart(): what arrives is not read either. */
   quint16 m_listenPort{ 0 };
   DiscoveryDatagramKey m_key;
+  DiscoveryDatagramKey m_listenOnlyKey; /**< The saved password's while it does not apply: start()'s listen_only_key. */
   SmartAnnounceSchedule m_schedule;
   SmartAnnounceIdSchedule m_ids;
   QHash<QByteArray, qint64> m_ownIds;   /**< Every id of ours still worth dropping when heard back -> when it stopped being current or next (0 while it is); pruned after validityMaxSecs. */
   QHash<int, QByteArray> m_lastAnnounces;
   QByteArray m_lastUnicastAnnounce;
-  QByteArray m_lastUnicastWithCircles; /**< The same round's unicast variant carrying our tokens; empty when we have no circles. */
+  quint32 m_lastValiditySecs{ 0 };  /**< What the last Announce declared: a round's says the same. */
+  QByteArray m_roundAnnounce;       /**< See roundAnnounceDatagram(); empty when it must be signed again. */
+  QByteArray m_roundAnnounceId;     /**< The id m_roundAnnounce went under. */
   QHash<int, QByteArray> m_departureDatagrams; /**< The Byes of a depart(), re-sent once by m_byeRepeatTimer while still departed. */
   QTimer m_byeRepeatTimer;
   QTimer m_dueTimer;              /**< Serves the schedules and the answers between ticks: a burst at ~1 s and an answer inside [0, N/100 s) need finer than a tick. */
@@ -336,9 +365,9 @@ private:
 
 // Inline Functions
 inline bool PresenceAnnouncer::isStarted() const noexcept { return m_isStarted; }
-inline const QByteArray& PresenceAnnouncer::lastAnnounceDatagram( bool with_circles ) const noexcept
+inline const QByteArray& PresenceAnnouncer::lastAnnounceDatagram() const noexcept
 {
-  return with_circles && !m_lastUnicastWithCircles.isEmpty() ? m_lastUnicastWithCircles : m_lastUnicastAnnounce;
+  return m_lastUnicastAnnounce;
 }
 inline const QHash<int, QByteArray>& PresenceAnnouncer::lastAnnounceDatagrams() const noexcept { return m_lastAnnounces; }
 

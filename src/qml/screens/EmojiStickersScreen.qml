@@ -83,6 +83,7 @@ SettingsPage
   SettingsSection
   {
     Layout.fillWidth: true
+    visible: catalogueController.available
 
     SettingsRow
     {

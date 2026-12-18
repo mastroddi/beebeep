@@ -28,6 +28,7 @@
 #include "NetworkAddress.h"
 
 #include <QByteArray>
+#include <QList>
 #include <QUuid>
 
 /**
@@ -77,15 +78,12 @@ struct GossipEntry
   QByteArray e2ePublicKey;
   bool withdrawn = false;
   /**
-   * Only on a withdrawn entry: the reporter, linked to both, says the
-   * receiver and userUuid share no circle -- why the route is taken back.
-   * Bit 1 of the flags byte, so a reader that keeps bit 0 alone still
-   * takes the route back. A later ordinary entry about userUuid undoes
-   * it. Sent only about a peer the receiver already knows (a fellow
-   * member of a group, or one it was told about in sight), and it reveals
-   * nothing the Announce's tokens do not: that the two share no circle.
+   * The subject's own list of circle tokens (CircleSubjectToken), copied
+   * from its preferences by the reporter, which never reads it: the
+   * receiver judges it against its own circles. Empty for a subject whose
+   * preferences have not reached the reporter, which reads as no circles.
    */
-  bool outOfSight = false;
+  QList<QByteArray> subjectTokens;
 };
 
 #endif // MM_GOSSIPENTRY_H

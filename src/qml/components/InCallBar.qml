@@ -102,9 +102,12 @@ Rectangle
       border.color: bar_button.visualFocus ? theme.accentColor : bar_button.tint
     }
 
-    ToolTip.visible: hovered && text.length > 0
-    ToolTip.text: text // plain: each bar button's own word (Mute, Hang up)
-    ToolTip.delay: 500
+    PlainToolTip
+    {
+      visible: bar_button.hovered && bar_button.text.length > 0
+      delay: 500
+      plainText: bar_button.text
+    }
   }
 
   RowLayout

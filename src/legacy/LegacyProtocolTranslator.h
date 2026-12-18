@@ -151,6 +151,17 @@ public:
   /** @brief Translates one message Core sends to the peer, answering on the peer's behalf where the old generation has no counterpart. */
   [[nodiscard]] Output fromCore( const Message& message );
 
+  /**
+   * @brief The receipt a peer without BEE-RECV cannot send, for messages of ours it is proven to have read.
+   *
+   * Meant for a 5.x below LegacyCodec::c_receivedProtocolVersion, once a
+   * PONG answered a PING written after them. An id we never gave, or one
+   * already acknowledged, is skipped.
+   * @param legacy_ids The old ids the messages went under.
+   * @return The ChatMessageReceipts in toCore, none when no id was ours.
+   */
+  [[nodiscard]] Output deliveredWithoutReceipt( const QList<quint64>& legacy_ids );
+
   /** @return The display name Core was last told for the peer: the VCard nickname, else the HELLO nickname. */
   [[nodiscard]] inline const QString& peerDisplayName() const noexcept { return m_displayName; }
 

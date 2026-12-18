@@ -25,6 +25,7 @@
 #ifndef MM_LOCALIDENTITY_H
 #define MM_LOCALIDENTITY_H
 
+#include "DirectoryNames.h"
 #include "User.h"
 
 #include <QString>
@@ -107,6 +108,16 @@ struct OsAccountInfo
  * @return accountName empty if nothing usable was found.
  */
 [[nodiscard]] OsAccountInfo detectOsAccount();
+
+/**
+ * @brief Platform-specific: what the Windows domain calls the signed-in user (`GetUserNameExW`), empty where there is none.
+ *
+ * Empty off a domain, on every other system, or when the domain cannot be
+ * asked. Only shown, never the identity. **May block**: Windows may look
+ * for a domain controller, with no time limit it tells, so never on a
+ * thread somebody waits for (DirectoryNamesAsker).
+ */
+[[nodiscard]] DirectoryNames directoryNames();
 
 /**
  * @brief Tries to derive a stable QUuid from whatever detectOsAccount() finds.
@@ -197,13 +208,28 @@ struct OsAccountInfo
 [[nodiscard]] OsAccountInfo accountToAnnounce( const OsAccountInfo& os_account, const QUuid& local_uuid, bool legacy_bridge_enabled );
 
 /**
+ * @brief The name a first run proposes for an account: "mario.rossi" is "Mario Rossi".
+ *
+ * A dot and an underscore are spaces, and each word starts with a capital
+ * letter; an account all in capitals is lowered first, any other keeps its
+ * own. A hyphen stays. **Only a proposal**: what the person types is kept
+ * exactly as typed, and an administrator's `DisplayNameSource` gives the
+ * account exactly as it is.
+ * @return The name, cleaned; empty when nothing of the account is left.
+ */
+[[nodiscard]] QString tidiedAccountName( const QString& account_name );
+
+/** @brief Whether name is only what account_name gives, as it is or tidied, capitals aside: nobody chose it, in BeeBEEP 5.x either. */
+[[nodiscard]] bool isAccountsOwnName( const QString& name, const QString& account_name );
+
+/**
  * @brief Assembles a best-effort local User from whatever OS account detection can find.
  *
  * A pure convenience built on the rest of this namespace: the returned
  * User's privateUuid() is what tryDeriveFromOsAccount() would return for
  * the same detection (null if nothing was found), and its
- * profile().displayName() is the detected account name verbatim (empty
- * likewise). Meant as a starting point a first-run screen can pre-fill and
+ * profile().displayName() is the detected account's tidiedAccountName()
+ * (empty likewise). Meant as a starting point a first-run screen can pre-fill and
  * the user is free to edit -- not a final answer. A null privateUuid()
  * means the caller still needs a fallback (LocalIdentityStore) before this
  * can actually be used as the local User.

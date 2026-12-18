@@ -27,6 +27,7 @@
 #define MM_RINGTONE_H
 
 #include <QAudioDevice>
+#include <QAudioFormat>
 #include <QByteArray>
 #include <QObject>
 
@@ -40,13 +41,17 @@ class QBuffer;
  * @brief BeeBEEP's own ring, generated in code: a telephone's double ring, repeated until stop().
  *
  * **No third-party file**: two bursts of 440 + 480 Hz (0.4 s each, 0.2 s
- * apart) then 2 s of silence, synthesized once into 16-bit PCM and played
+ * apart) then 2 s of silence, synthesized once into PCM and played
  * by a QAudioSink, stopped and started again each time the cycle has played. Whether it
  * plays at all -- the system's quiet, a muted chat -- is RingController's
  * decision; this class only sounds.
  *
  * **It plays on the person's speaker** (setDeviceProvider(), read at
  * each start): a speaker chosen while it is silent is the next ring's.
+ * **In a format the speaker takes**: 16-bit mono at c_sampleRate when the
+ * device says it supports it, else the device's preferred format
+ * (formatFor()), the cycle synthesized in it -- a sink opened on a format
+ * the device refuses plays nothing, with no error a person sees.
  *
  * **The sound is behind startSound()/stopSound()**, as NotificationSound's
  * beep is, so a test counts the rings without a sound card.
@@ -76,8 +81,18 @@ public:
   void playOnce();
   [[nodiscard]] bool isPlayingOnce() const noexcept { return m_playingOnce; }
 
-  /** @brief One cycle of the ring as 16-bit mono PCM at c_sampleRate: what is played, and what a test reads. */
-  [[nodiscard]] static QByteArray cycle();
+  /** @brief The format the ring is made in when the speaker takes it: 16-bit mono at c_sampleRate. */
+  [[nodiscard]] static QAudioFormat wantedFormat();
+
+  /** @brief wantedFormat() when device supports it (or is null), else device's preferred format. */
+  [[nodiscard]] static QAudioFormat formatFor( const QAudioDevice& device );
+
+  /**
+   * @brief One cycle of the ring as PCM in format: what is played, and what a test reads.
+   * @param format Its sample rate, channels (each the same sample) and sample format; native byte order.
+   * @return The cycle; empty for an invalid format.
+   */
+  [[nodiscard]] static QByteArray cycle( const QAudioFormat& format = wantedFormat() );
 
 protected:
   /** @brief Plays the cycle in a loop. A test overrides it. */

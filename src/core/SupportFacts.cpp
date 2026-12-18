@@ -30,12 +30,14 @@
 #include "NetworkStartProblemWords.h"
 #include "NetworkStatsJson.h"
 #include "SmartFirewallJudge.h"
+#include "UpdateCheckFacts.h"
 
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QSet>
 #include <QSysInfo>
+#include <QNetworkInterface>
 #include <QTimeZone>
 
 namespace
@@ -61,8 +63,10 @@ QString searchDistanceName( SearchDistance distance )
   }
 }
 
-QJsonObject aboutObject( const QDateTime& made_at )
+QJsonObject aboutObject( const QDateTime& made_at, const QString& translation_language )
 {
+  // The interface's language and the package as the update check tells them: one place, so the two never disagree.
+  const UpdateCheckFacts check_facts = UpdateCheckFacts::ofThisInstallation( translation_language );
   return QJsonObject{
     { "application", QCoreApplication::applicationName() },
     { "version", QCoreApplication::applicationVersion() },
@@ -81,6 +85,8 @@ QJsonObject aboutObject( const QDateTime& made_at )
     { "kernel", QSysInfo::kernelType() + QLatin1Char( ' ' ) + QSysInfo::kernelVersion() },
     { "cpu", QSysInfo::currentCpuArchitecture() },
     { "abi", QSysInfo::buildAbi() },
+    { "language", check_facts.language },
+    { "package", check_facts.package },
     { "madeAt", made_at.toString( Qt::ISODateWithMs ) },
     { "utcOffsetSecs", made_at.offsetFromUtc() }
   };
@@ -88,28 +94,17 @@ QJsonObject aboutObject( const QDateTime& made_at )
 
 QJsonObject networksObject( const Core& core )
 {
-  const NetworkClassifier& classifier = core.networkClassifier();
-  QSet<QString> joined_ids;
+  // **No network's fingerprint**: the file is mailed out, and a gateway's
+  // MAC or a Wi-Fi's name is where its maker was. The name, the interface
+  // and the system's own category (what the firewall reads) are enough.
   QJsonArray joined_networks;
-  for( const JoinedNetwork& joined : classifier.joinedNetworks() )
+  for( const JoinedNetwork& joined : core.localNetworks().joinedNetworks() )
   {
-    joined_ids.insert( joined.networkId );
-    joined_networks.append( QJsonObject{ { "networkId", joined.networkId }, { "name", joined.name } } );
+    joined_networks.append( QJsonObject{ { "name", joined.name },
+                                         { "interface", QNetworkInterface::interfaceNameFromIndex( joined.interfaceIndex ) },
+                                         { "systemCategory", categoryName( joined.systemCategory ) } } );
   }
-  QJsonArray networks;
-  for( const NetworkClassification& classification : classifier.classifications() )
-  {
-    networks.append( QJsonObject{
-      { "networkId", classification.networkId },
-      { "name", classification.name },
-      { "category", categoryName( classification.category ) },
-      { "decidedBySystem", classification.decidedBySystem },
-      { "decidedByRule", classification.decidedByRule },
-      { "joined", joined_ids.contains( classification.networkId ) },
-      { "firstSeen", classification.firstSeen.isValid() ? classification.firstSeen.toMSecsSinceEpoch() : 0 },
-      { "lastSeen", classification.lastSeen.isValid() ? classification.lastSeen.toMSecsSinceEpoch() : 0 } } );
-  }
-  return QJsonObject{ { "joinedNetworks", joined_networks }, { "networks", networks } };
+  return QJsonObject{ { "joinedNetworks", joined_networks } };
 }
 
 QJsonObject stateObject( const Core& core )
@@ -132,7 +127,6 @@ QJsonObject stateObject( const Core& core )
     { "bluetoothSearchProblem", BluetoothSearchProblemWords::problemWord( core.bluetoothSearchProblem() ) },
     { "searchDistance", searchDistanceName( core.searchDistance() ) },
     { "searchesBeyondOwnNetwork", core.searchesBeyondOwnNetwork() },
-    { "announcesOnlyOnPrivateNetworks", core.announcesOnlyOnPrivateNetworks() },
     { "searchByNetwork", mechanisms.network },
     { "searchByBluetooth", mechanisms.bluetooth },
     { "searchByMulticast", mechanisms.multicast },
@@ -183,7 +177,7 @@ SupportFacts SupportFacts::fromCore( Core& core )
 {
   SupportFacts facts;
   facts.madeAt = QDateTime::currentDateTime();
-  facts.about = aboutObject( facts.madeAt );
+  facts.about = aboutObject( facts.madeAt, core.interfaceLanguage() );
   facts.state = stateObject( core );
   facts.networks = networksObject( core );
   facts.networkStats = NetworkStatsJson::of( core );

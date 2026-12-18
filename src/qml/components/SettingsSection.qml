@@ -108,7 +108,7 @@ ColumnLayout
     Layout.fillWidth: true
     Layout.leftMargin: 14
     Layout.rightMargin: 14
-    wrapMode: Text.WordWrap
+    wrapMode: Text.Wrap // a person's name in it may be one long word
     text: settings_section.title
     font.pointSize: theme.fontSizeCaption
     font.bold: true

@@ -182,6 +182,16 @@ QString cleanName( const QString& text )
   return truncateAtByte( cleanSingleLine( text, c_maxNameLength ), c_maxNameUtf8Bytes ).trimmed();
 }
 
+QString cleanNameToWholeWords( const QString& text )
+{
+  const QString whole = cleanSingleLine( text, std::numeric_limits<int>::max() );
+  const QString cut = cleanName( text );
+  if( cut.size() >= whole.size() || whole.at( cut.size() ) == QLatin1Char( ' ' ) )
+    return cut;
+  const qsizetype last_space = cut.lastIndexOf( QLatin1Char( ' ' ) );
+  return last_space > 0 ? cut.left( last_space ) : cut;
+}
+
 UserProfile cleanProfile( const UserProfile& profile )
 {
   UserProfile cleaned = profile;
@@ -203,6 +213,11 @@ QString fallbackName( const QUuid& uuid )
 QString nameOrFallback( const QString& name, const QUuid& uuid )
 {
   return name.isEmpty() ? fallbackName( uuid ) : name;
+}
+
+bool isOwnName( const QString& name, const QUuid& uuid )
+{
+  return !name.trimmed().isEmpty() && name != fallbackName( uuid );
 }
 
 QString groupFallbackName( const QUuid& uuid )

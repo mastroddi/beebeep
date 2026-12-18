@@ -30,6 +30,7 @@
 #include "PluginHost.h"
 #include "SiteRequest.h"
 #include "Log.h"
+#include "PluginInterface.h"
 #include "SmartUpdateNotice.h"
 
 #include <QCoreApplication>
@@ -84,7 +85,25 @@ void Core::startCatalogue( const CataloguePolicy& policy, const QString& folder,
     m_catalogueReader.setFolder( folder );
     m_catalogueReader.setMaxBundleBytes( pluginHost().config().bundleMaxBytes );
     (void)m_catalogueReader.loadKept();
+    m_catalogueReader.setConfig( m_updateConfig );
+    m_catalogueReader.startDailyReads( [ this ]() { return catalogueCheckFacts(); } );
   }, Qt::AutoConnection );
+}
+
+CatalogueCheckFacts Core::catalogueCheckFacts()
+{
+  CatalogueCheckFacts facts;
+  facts.catalogueOffered = m_catalogueReader.hasCatalogue() && m_catalogueReader.fetches() && CataloguePolicy::offersMiniApps();
+  facts.updateChecksOn = m_updateChecker.checksAllowed();
+  facts.gamesOn = pluginHost().policy().allows( PluginManifest::Category::Game ) && !pluginHost().areGamesTurnedOff();
+  const QList<CatalogueEntry>& entries = m_catalogueReader.entries();
+  facts.listKnown = !entries.isEmpty();
+  facts.listedInstalled = std::any_of( entries.cbegin(), entries.cend(), [ this ]( const CatalogueEntry& entry ) { return pluginHost().miniAppVersion( entry.id ) > 0; } );
+  const QList<PluginInterface*> registered = pluginHost().registeredPlugins();
+  facts.miniAppInstalled = std::any_of( registered.cbegin(), registered.cend(), [ this ]( const PluginInterface* plugin ) { return pluginHost().miniAppVersion( plugin->manifest().id ) > 0; } );
+  facts.today = m_clockGuard.isClamped() ? QDate() : m_clockGuard.now().date();
+  facts.lastReadDay = m_catalogueReader.lastRead().toLocalTime().date();
+  return facts;
 }
 
 void Core::onCatalogueAccepted( qint64 serial, const QDateTime& when )
@@ -109,6 +128,7 @@ void Core::startUpdateChecks( const UpdatePolicy& policy )
 void Core::setUpdateConfig( const UpdateConfig& update_config )
 {
   m_updateConfig = update_config;
+  m_catalogueReader.setConfig( m_updateConfig );
   m_updateChecker.setConfig( m_updateConfig );
 }
 
@@ -148,9 +168,9 @@ void Core::onUpdateCheckDateChanged( const QDate& date )
 
 void Core::noteNewerVersion( const QString& version, const QString& page )
 {
-  if( !SmartUpdateNotice::isNewer( version, QCoreApplication::applicationVersion() ) )
+  if( !SmartUpdateNotice::offers( version, QCoreApplication::applicationVersion() ) )
   {
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "BeeBEEP" << version << "is not newer than this build's" << QCoreApplication::applicationVersion();
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "BeeBEEP" << version << "is not offered to this build's" << QCoreApplication::applicationVersion() << "-- not newer, or a beta to a stable version";
     return;
   }
   if( version == m_newerVersion && page == m_newerVersionPage )

@@ -74,6 +74,7 @@ public:
   void showRing( const QString& title, const QString& text, VNumber chat_id, const QUuid& ring_id ) override;
   void withdrawChat( VNumber chat_id ) override;
   void setChatUnreadCount( VNumber chat_id, int unread_count ) override;
+  [[nodiscard]] bool keepsWhatIsUnread() const noexcept override { return true; }
 
   /** @brief Takes back everything shown: BeeBEEP quits. */
   void withdrawAll();

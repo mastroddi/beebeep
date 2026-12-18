@@ -27,6 +27,7 @@
 #include "DiskSpace.h"
 #include "Log.h"
 #include "LogText.h"
+#include <QCryptographicHash>
 #include <QFileInfo>
 #include <QScopeGuard>
 #include <QSqlDatabase>
@@ -323,6 +324,7 @@ constexpr int c_messagesSchemaVersion = 1;
 
 /** The savepoint every multi-statement write of a message takes. */
 const QString c_messageSavepointName = QStringLiteral( "beebeep_message" );
+const QString c_retentionSavepointName = QStringLiteral( "beebeep_retention" );
 
 /** The savepoint of a user's or a group's save: the other row holding its uuid removed, and its own written, together. */
 const QString c_ownerRowSavepointName = QStringLiteral( "beebeep_owner_row" );
@@ -852,8 +854,38 @@ QStringList messageSchemaStatements()
       "  recipient_id INTEGER NOT NULL,"
       "  queued_active_day INTEGER NOT NULL DEFAULT 0," // as the reaction outbox's
       "  PRIMARY KEY (message_id, recipient_id)"
-      ") WITHOUT ROWID;" )
+      ") WITHOUT ROWID;" ),
+    // The received messages deleted here: a copy their sender sends again
+    // is known by its mark. No row names a message, a person or a chat.
+    QStringLiteral(
+      "CREATE TABLE IF NOT EXISTS deleted_messages ("
+      "  mark BLOB PRIMARY KEY," // deletedMessageMark()
+      "  active_day INTEGER NOT NULL DEFAULT 0," // the day it was deleted, what expireDeletedMessageMarks() counts from; 0 until stamped
+      "  was_read INTEGER NOT NULL DEFAULT 0" // read before it was deleted: what a sender who missed our read is answered
+      ") WITHOUT ROWID;" ),
+    QStringLiteral( "CREATE INDEX IF NOT EXISTS idx_deleted_messages_day ON deleted_messages(active_day);" ),
+    // A message its chat's rule makes due, held by something still pending
+    // (MessageRetention): since which active day, so that it is not for ever.
+    QStringLiteral(
+      "CREATE TABLE IF NOT EXISTS message_pending_holds ("
+      "  message_id INTEGER PRIMARY KEY REFERENCES messages(id) ON DELETE CASCADE,"
+      "  since_active_day INTEGER NOT NULL"
+      ");" )
   };
+}
+
+/** Bytes of a mark: far past any chance of two messages sharing one. */
+constexpr int c_deletedMessageMarkBytes = 16;
+
+/**
+ * @brief What is kept of a message deleted here: a hash of its uuid and its sender's, from which neither is read back.
+ *
+ * **The sender is in it**: another person's message under the same uuid is
+ * another message, and must be neither swallowed nor acknowledged.
+ */
+QByteArray deletedMessageMark( const QUuid& message_uuid, const QUuid& sender_uuid )
+{
+  return QCryptographicHash::hash( sender_uuid.toRfc4122() + message_uuid.toRfc4122(), QCryptographicHash::Sha256 ).left( c_deletedMessageMarkBytes );
 }
 
 }
@@ -1590,23 +1622,16 @@ bool DatabaseMain::initializeSchema()
     return false;
   }
 
-  // Encrypted, unlike the two tables above: the networks this installation
-  // has joined are a location history. Keyed by a random row id, not by the
-  // network's fingerprint -- see NetworkClassification's own class comment.
-  QSqlQuery create_networks_table_query( db );
-  const QString sql_create_networks_table =
-    "CREATE TABLE IF NOT EXISTS networks ("
-    "  row_id  TEXT PRIMARY KEY,"
-    "  payload BLOB NOT NULL"
-    ");";
+  // **The networks table of the 5.99 betas is dropped, not kept**: each row
+  // held a network this installation had joined -- its fingerprint (a
+  // gateway's MAC, a Wi-Fi's name), its name, when it was first and last
+  // seen -- a location history that nothing reads any more and that must
+  // not stay on disk. A failure is only logged: nothing depends on it.
+  QSqlQuery drop_networks_table_query( db );
+  if( !drop_networks_table_query.exec( "DROP TABLE IF EXISTS networks;" ) )
+    qCWarning( lcDatabase ) << "DatabaseMain failed to drop the networks table of earlier builds:" << drop_networks_table_query.lastError().text();
 
-  if( !create_networks_table_query.exec( sql_create_networks_table ) )
-  {
-    qCWarning( lcDatabase ) << "DatabaseMain failed to create networks table:" << create_networks_table_query.lastError().text();
-    return false;
-  }
-
-  // Encrypted like the networks: the groups we are joining. One row per
+  // Encrypted: the groups we are joining. One row per
   // group uuid.
   QSqlQuery create_group_acceptances_table_query( db );
   const QString sql_create_group_acceptances_table =
@@ -2078,6 +2103,13 @@ ChatMessageSaveOutcome DatabaseMain::saveChatMessageIfAbsent( const ChatMessage&
                               << "before inserting it:" << query.lastError().text();
     else if( query.next() )
       return ChatMessageSaveOutcome{ query.value( 0 ).toULongLong(), false, true, query.value( 1 ).toULongLong(), query.value( 2 ).toULongLong() };
+  }
+
+  if( message.senderId() != ID_LOCAL_USER && wasDeletedHere( message.messageUuid(), { storedUserUuid( message.senderId() ) } ) )
+  {
+    ChatMessageSaveOutcome outcome;
+    outcome.deletedHere = true;
+    return outcome;
   }
 
   return saveChatMessage( message );
@@ -3716,7 +3748,7 @@ QList<QUuid> DatabaseMain::loadOwnMessageUuidsAwaitingReadBy( VNumber group_id, 
   return uuids;
 }
 
-QList<QUuid> DatabaseMain::loadReadMessageUuids( const QList<QUuid>& message_uuids )
+QList<QUuid> DatabaseMain::loadReadMessageUuids( const QList<QUuid>& message_uuids, const QUuid& asker_uuid )
 {
   QList<QUuid> read_uuids;
   if( message_uuids.isEmpty() )
@@ -3740,6 +3772,28 @@ QList<QUuid> DatabaseMain::loadReadMessageUuids( const QList<QUuid>& message_uui
       }
       while( query.next() )
         read_uuids.append( QUuid( query.value( 0 ).toString() ) );
+      query.finish();
+
+      if( asker_uuid.isNull() )
+        continue;
+      // Deleted here once read: the asker's own messages only, by their marks.
+      QHash<QByteArray, QUuid> uuid_by_mark;
+      for( const QUuid& message_uuid : chunk )
+        uuid_by_mark.insert( deletedMessageMark( message_uuid, asker_uuid ), message_uuid );
+      query.prepare( QStringLiteral( "SELECT mark FROM deleted_messages WHERE mark IN (%1) AND was_read <> 0;" ).arg( placeholders( uuid_by_mark.size() ) ) );
+      for( auto it = uuid_by_mark.cbegin(); it != uuid_by_mark.cend(); ++it )
+        query.addBindValue( it.key() );
+      if( !query.exec() )
+      {
+        qCWarning( lcDatabase ) << "DatabaseMain failed to check which deleted messages were read. Error:" << query.lastError().text();
+        continue;
+      }
+      while( query.next() )
+      {
+        const QUuid message_uuid = uuid_by_mark.value( query.value( 0 ).toByteArray() );
+        if( !read_uuids.contains( message_uuid ) )
+          read_uuids.append( message_uuid );
+      }
     }
   }
   else
@@ -3786,7 +3840,352 @@ QList<ChatMessage> DatabaseMain::loadUndeliveredOutgoingChatMessages()
   return readChatMessages( query, "the undelivered outgoing messages" );
 }
 
-bool DatabaseMain::removeChatMessage( const QUuid& message_uuid )
+QList<VNumber> DatabaseMain::storedChatIds( bool* ok ) const
+{
+  QList<VNumber> chat_ids;
+  QSqlQuery query( m_connection.database() );
+  *ok = query.exec( QStringLiteral( "%1 SELECT group_id FROM chats WHERE group_id IS NOT NULL;" ).arg( c_chatsSkipScan ) );
+  if( !*ok )
+    qCWarning( lcDatabase ) << "DatabaseMain failed to list the chats with messages:" << query.lastError().text();
+  while( *ok && query.next() )
+    chat_ids.append( query.value( 0 ).toULongLong() );
+  std::ranges::sort( chat_ids );
+  return chat_ids;
+}
+
+bool DatabaseMain::isInvitationAnswered( VNumber chat_id, VNumber invitation_message_id, const QUuid& invitation_id ) const
+{
+  // By id, the order they were stored in: the two dates come from two clocks.
+  QSqlQuery query( m_connection.database() );
+  query.prepare( QStringLiteral( "SELECT %1 FROM messages WHERE group_id = :group_id AND sender_id = %2 AND id > :id;" ).arg( messageColumns() ).arg( ID_LOCAL_USER ) );
+  query.bindValue( ":group_id", static_cast<qint64>( chat_id ) );
+  query.bindValue( ":id", static_cast<qint64>( invitation_message_id ) );
+  const QList<ChatMessage> own_messages = readChatMessages( query, "the answers after an invitation" );
+  return std::ranges::any_of( own_messages, [ &invitation_id ]( const ChatMessage& message )
+    { return message.isInvitationAnswer() && message.invitationAnswer().invitationId == invitation_id; } );
+}
+
+bool DatabaseMain::readPendingKinds( const QByteArray& payload, const DatabaseSealContext& context, VNumber message_id, VNumber chat_id, qint64 now_msecs, MessageRetention::Facts& facts ) const
+{
+  // The payload alone: this runs for nearly every message of a large chat, and a reaction or a receipt says nothing here.
+  const QJsonDocument json_doc = decryptPayloadToJson( payload, context );
+  if( !json_doc.isObject() )
+    return false;
+  ChatMessage message;
+  message.fromJsonObject( json_doc.object() );
+  facts.isPollOpen = message.isPoll() && !message.poll().isClosed();
+  if( message.isInvitation() )
+  {
+    const GroupInvitation& invitation = message.invitation();
+    const bool expired = invitation.expiresAt.isValid() && invitation.expiresAt.toMSecsSinceEpoch() <= now_msecs;
+    facts.isInvitationOpen = !expired && !isInvitationAnswered( chat_id, message_id, invitation.invitationId );
+  }
+  return true;
+}
+
+MessageRetentionBatch DatabaseMain::judgeDueMessages( const MessageRetentionSweep& sweep, const MessageRetentionCursor& from, int max_messages )
+{
+  MessageRetentionBatch batch;
+  batch.next = from;
+  QSqlDatabase db = m_connection.database();
+  if( !db.isOpen() || max_messages <= 0 )
+  {
+    batch.ok = false;
+    return batch;
+  }
+
+  const QList<VNumber> chat_ids = storedChatIds( &batch.ok );
+  if( !batch.ok )
+    return batch;
+
+  // Both dates before the rule's: due from the later of the two. The page
+  // index serves the first as one range, in the order the cursor keeps.
+  const auto state_number = []( FileTransferState state ) { return QString::number( static_cast<int>( state ) ); };
+  const QStringList running_states{ state_number( FileTransferState::Accepted ), state_number( FileTransferState::Requesting ), state_number( FileTransferState::Transferring ) };
+  const QStringList offered_states{ state_number( FileTransferState::Offered ), state_number( FileTransferState::Paused ) };
+  QSqlQuery query( db );
+  query.prepare( QStringLiteral(
+    "SELECT m.id, m.message_uuid, m.timestamp, m.sender_id <> %1 AND m.read_at = 0, m.starred,"
+    " m.sender_id = %1 AND EXISTS (SELECT 1 FROM message_receipts r WHERE r.message_id = m.id AND r.state IN (%2, %3)),"
+    " EXISTS (SELECT 1 FROM message_change_outbox c WHERE c.message_id = m.id)"
+    "  OR EXISTS (SELECT 1 FROM message_reaction_outbox o WHERE o.message_id = m.id)"
+    "  OR EXISTS (SELECT 1 FROM message_vote_outbox v WHERE v.message_id = m.id),"
+    " EXISTS (SELECT 1 FROM file_transfers f WHERE f.message_uuid = m.message_uuid),"
+    " EXISTS (SELECT 1 FROM file_transfers f WHERE f.message_uuid = m.message_uuid AND f.state IN (%4)),"
+    " EXISTS (SELECT 1 FROM file_transfers f WHERE f.message_uuid = m.message_uuid AND f.state IN (%5)),"
+    " COALESCE((SELECT h.since_active_day FROM message_pending_holds h WHERE h.message_id = m.id), 0),"
+    " m.sender_id, m.payload"
+    " FROM messages m WHERE m.group_id = :group_id AND (m.timestamp, m.id) > (:timestamp, :id)"
+    " AND m.timestamp < :due_before AND m.delivered_at < :due_before_too"
+    " ORDER BY m.timestamp, m.id LIMIT :limit;" )
+      .arg( ID_LOCAL_USER ).arg( static_cast<int>( ReceiptState::Pending ) ).arg( static_cast<int>( ReceiptState::Sent ) )
+      .arg( running_states.join( QLatin1Char( ',' ) ), offered_states.join( QLatin1Char( ',' ) ) ) );
+
+  for( const VNumber chat_id : chat_ids )
+  {
+    if( chat_id < from.chatId )
+      continue;
+    const qint64 due_before = sweep.dueBeforeOf( chat_id );
+    if( due_before == MessageRetention::c_nothingDue )
+      continue;
+
+    const MessageRetentionCursor start = chat_id == from.chatId ? from : MessageRetentionCursor{ chat_id };
+    const int wanted = max_messages - batch.judged;
+    query.bindValue( ":group_id", static_cast<qint64>( chat_id ) );
+    query.bindValue( ":timestamp", start.timestamp );
+    query.bindValue( ":id", static_cast<qint64>( start.messageId ) );
+    query.bindValue( ":due_before", due_before );
+    query.bindValue( ":due_before_too", due_before );
+    query.bindValue( ":limit", wanted );
+    if( !query.exec() )
+    {
+      qCWarning( lcDatabase ) << "DatabaseMain failed to read the messages due of chat" << chat_id << ":" << query.lastError().text();
+      batch = MessageRetentionBatch{};
+      batch.ok = false;
+      return batch;
+    }
+
+    int found = 0;
+    while( query.next() )
+    {
+      ++found;
+      const VNumber message_id = query.value( 0 ).toULongLong();
+      const QUuid message_uuid( query.value( 1 ).toString() );
+      batch.next = MessageRetentionCursor{ chat_id, query.value( 2 ).toLongLong(), message_id };
+
+      MessageRetention::Facts facts;
+      facts.isUnread = query.value( 3 ).toBool();
+      facts.isStarred = query.value( 4 ).toBool();
+      facts.isUndelivered = query.value( 5 ).toBool();
+      facts.isActOwed = query.value( 6 ).toBool();
+      facts.isTransferRunning = query.value( 8 ).toBool();
+      facts.isFileOffered = query.value( 9 ).toBool();
+      facts.isPinned = sweep.pinnedMessageUuids.contains( message_uuid );
+      facts.pendingSinceActiveDay = query.value( 10 ).toInt();
+
+      MessageRetention::Verdict verdict = MessageRetention::judge( facts, sweep.todayActiveDay, sweep.pendingTermActiveDays );
+      if( verdict == MessageRetention::Verdict::Delete && !MessageRetention::isPending( facts ) )
+      {
+        // Nothing in clear keeps it: only now is its payload worth opening.
+        const VNumber sender_id = query.value( 11 ).toULongLong();
+        if( !readPendingKinds( query.value( 12 ).toByteArray(), DatabaseSealContext::forMessage( message_uuid, chat_id, sender_id, batch.next.timestamp ),
+                               message_id, chat_id, sweep.nowMsecs, facts ) )
+          continue;
+        if( sender_id == ID_LOCAL_USER )
+          facts.isInvitationOpen = false; // ours: theirs to answer
+        verdict = MessageRetention::judge( facts, sweep.todayActiveDay, sweep.pendingTermActiveDays );
+      }
+
+      if( verdict == MessageRetention::Verdict::StartPending )
+        batch.startPending.append( message_uuid );
+      if( verdict != MessageRetention::Verdict::Delete )
+        continue;
+      batch.expired[ chat_id ].append( message_uuid );
+      if( query.value( 7 ).toBool() )
+        batch.withTransfers.append( message_uuid );
+    }
+    query.finish();
+    batch.judged += found;
+    if( found == wanted )
+    {
+      batch.isLast = false; // full: the next batch goes on from here, and may find nothing
+      return batch;
+    }
+  }
+  return batch;
+}
+
+MessageRetentionBatch DatabaseMain::deleteDueMessages( const MessageRetentionSweep& sweep, const MessageRetentionCursor& from, int max_messages )
+{
+  const auto failed = []()
+  {
+    MessageRetentionBatch nothing;
+    nothing.ok = false;
+    return nothing;
+  };
+  if( updateDegradedTierAndCheck() )
+    return failed(); // while writes are held, the next sweep that can write does it
+
+  QSqlDatabase db = m_connection.database();
+  DatabaseSavepoint savepoint( m_connection.connectionName(), c_retentionSavepointName );
+  if( !savepoint.isOpen() )
+    return failed();
+
+  MessageRetentionBatch batch = judgeDueMessages( sweep, from, max_messages );
+  if( !batch.ok )
+    return failed();
+
+  QSqlQuery hold_query( db );
+  hold_query.prepare( "INSERT OR IGNORE INTO message_pending_holds (message_id, since_active_day) SELECT id, :today FROM messages WHERE message_uuid = :message_uuid;" );
+  for( const QUuid& message_uuid : std::as_const( batch.startPending ) )
+  {
+    hold_query.bindValue( ":today", sweep.todayActiveDay );
+    hold_query.bindValue( ":message_uuid", message_uuid.toString( QUuid::WithoutBraces ) );
+    if( !hold_query.exec() )
+    {
+      qCWarning( lcDatabase ) << "DatabaseMain failed to write the day a message is held from:" << hold_query.lastError().text();
+      return failed();
+    }
+  }
+
+  for( const QUuid& message_uuid : std::as_const( batch.withTransfers ) )
+  {
+    const QList<FileTransferRecord> transfers = loadFileTransfersByMessageId( message_uuid );
+    for( const FileTransferRecord& transfer : transfers )
+    {
+      if( !removeFileTransfer( transfer.messageId, transfer.peerUuid, transfer.direction ) )
+        return failed();
+    }
+    batch.transfers.append( transfers );
+  }
+
+  // The recipients', reactions', outbox and hold rows go with them: ON DELETE CASCADE.
+  QList<DeletedMessage> deleted_messages;
+  QSqlQuery read_query( db );
+  read_query.prepare( "SELECT sender_id, read_at FROM messages WHERE message_uuid = :message_uuid;" );
+  QSqlQuery delete_query( db );
+  delete_query.prepare( "DELETE FROM messages WHERE message_uuid = :message_uuid;" );
+  for( const QList<QUuid>& message_uuids : std::as_const( batch.expired ) )
+  {
+    for( const QUuid& message_uuid : message_uuids )
+    {
+      const QString uuid_text = message_uuid.toString( QUuid::WithoutBraces );
+      read_query.bindValue( ":message_uuid", uuid_text );
+      delete_query.bindValue( ":message_uuid", uuid_text );
+      if( !read_query.exec() || !read_query.next() )
+      {
+        qCWarning( lcDatabase ) << "DatabaseMain failed to read a message to delete:" << read_query.lastError().text();
+        return failed();
+      }
+      deleted_messages.append( DeletedMessage{ message_uuid, read_query.value( 0 ).toULongLong(), read_query.value( 1 ).toLongLong() != 0 } );
+      read_query.finish();
+      if( !delete_query.exec() )
+      {
+        qCWarning( lcDatabase ) << "DatabaseMain failed to delete a message past its time:" << delete_query.lastError().text();
+        return failed();
+      }
+    }
+  }
+  if( !markDeletedMessages( deleted_messages, sweep.todayActiveDay ) || !savepoint.release() )
+    return failed();
+
+  for( auto it = batch.expired.constBegin(); it != batch.expired.constEnd(); ++it )
+  {
+    const QList<ChatMessage> newest = loadChatMessages( it.key(), ID_INVALID, 1 );
+    if( !newest.isEmpty() )
+      batch.lastMessages.insert( it.key(), newest.first() );
+  }
+  return batch;
+}
+
+QUuid DatabaseMain::storedUserUuid( VNumber user_id ) const
+{
+  // Held in memory while writes are held: the freshest, and maybe the only one.
+  const auto held_it = m_pendingUsers.constFind( user_id );
+  if( held_it != m_pendingUsers.constEnd() )
+    return held_it.value().privateUuid();
+
+  QSqlQuery query( m_connection.database() );
+  query.prepare( "SELECT uuid FROM users WHERE id = :id;" );
+  query.bindValue( ":id", static_cast<qint64>( user_id ) );
+  if( !query.exec() )
+  {
+    qCWarning( lcDatabase ) << "DatabaseMain failed to read the uuid of user" << user_id << ":" << query.lastError().text();
+    return QUuid();
+  }
+  return query.next() ? QUuid( query.value( 0 ).toString() ) : QUuid();
+}
+
+bool DatabaseMain::markDeletedMessages( const QList<DeletedMessage>& deleted_messages, int active_day )
+{
+  QHash<VNumber, QUuid> uuid_by_sender; // a chat has many messages and few senders
+  QSqlQuery query( m_connection.database() );
+  query.prepare( "INSERT INTO deleted_messages (mark, active_day, was_read) VALUES (:mark, :active_day, :was_read) "
+                 "ON CONFLICT(mark) DO UPDATE SET active_day = excluded.active_day, was_read = MAX(was_read, excluded.was_read);" );
+  int unknown_senders = 0;
+  for( const DeletedMessage& deleted : deleted_messages )
+  {
+    if( deleted.senderId == ID_LOCAL_USER )
+      continue; // nobody sends us our own
+    auto uuid_it = uuid_by_sender.constFind( deleted.senderId );
+    if( uuid_it == uuid_by_sender.constEnd() )
+      uuid_it = uuid_by_sender.insert( deleted.senderId, storedUserUuid( deleted.senderId ) );
+    if( uuid_it.value().isNull() )
+    {
+      ++unknown_senders; // no user to be sent it again by
+      continue;
+    }
+    query.bindValue( ":mark", deletedMessageMark( deleted.messageUuid, uuid_it.value() ) );
+    query.bindValue( ":active_day", active_day );
+    query.bindValue( ":was_read", deleted.wasRead ? 1 : 0 );
+    if( !query.exec() )
+    {
+      qCWarning( lcDatabase ) << "DatabaseMain failed to mark a deleted message:" << query.lastError().text();
+      return false;
+    }
+  }
+  if( unknown_senders > 0 )
+    qCDebug( lcDatabase ) << "DatabaseMain left no mark for" << unknown_senders << "deleted message(s) whose sender has no row";
+  return true;
+}
+
+bool DatabaseMain::wasDeletedHere( const QUuid& message_uuid, const QList<QUuid>& possible_senders )
+{
+  QSqlDatabase db = m_connection.database();
+  if( !db.isOpen() )
+    return false;
+
+  QSqlQuery query( db );
+  query.prepare( "SELECT 1 FROM deleted_messages WHERE mark = :mark;" );
+  for( const QUuid& sender_uuid : possible_senders )
+  {
+    if( sender_uuid.isNull() )
+      continue;
+    query.bindValue( ":mark", deletedMessageMark( message_uuid, sender_uuid ) );
+    if( !query.exec() )
+    {
+      qCWarning( lcDatabase ) << "DatabaseMain could not look for a deleted message's mark:" << query.lastError().text();
+      return false;
+    }
+    if( query.next() )
+      return true;
+    query.finish();
+  }
+  return false;
+}
+
+int DatabaseMain::expireDeletedMessageMarks( int today_active_day, int term_active_days )
+{
+  QSqlDatabase db = m_connection.database();
+  if( !db.isOpen() || today_active_day <= 0 || updateDegradedTierAndCheck() )
+    return 0; // while writes are held, the next sweep that can write does it
+
+  QSqlQuery stamp_query( db );
+  stamp_query.prepare( "UPDATE deleted_messages SET active_day = :today WHERE active_day = 0;" );
+  stamp_query.bindValue( ":today", today_active_day );
+  if( !stamp_query.exec() )
+  {
+    qCWarning( lcDatabase ) << "DatabaseMain failed to stamp the deleted messages' marks with today:" << stamp_query.lastError().text();
+    return 0;
+  }
+  if( term_active_days <= 0 )
+    return 0; // 0: kept for ever
+
+  QSqlQuery delete_query( db );
+  delete_query.prepare( "DELETE FROM deleted_messages WHERE active_day <= :last_day;" );
+  delete_query.bindValue( ":last_day", today_active_day - term_active_days );
+  if( !delete_query.exec() )
+  {
+    qCWarning( lcDatabase ) << "DatabaseMain failed to forget the old marks of deleted messages:" << delete_query.lastError().text();
+    return 0;
+  }
+  const int forgotten = delete_query.numRowsAffected();
+  if( forgotten > 0 )
+    qCDebug( lcDatabase ) << "DatabaseMain forgot" << forgotten << "mark(s) of messages deleted" << term_active_days << "active day(s) ago or more";
+  return forgotten;
+}
+
+bool DatabaseMain::removeChatMessage( const QUuid& message_uuid, int active_day )
 {
   QSqlDatabase db = m_connection.database();
   if( !db.isOpen() )
@@ -3795,22 +4194,47 @@ bool DatabaseMain::removeChatMessage( const QUuid& message_uuid )
     return false;
   }
 
-  // The recipients', reactions' and outbox rows go with it: ON DELETE CASCADE.
-  QSqlQuery query( db );
-  query.prepare( "DELETE FROM messages WHERE message_uuid = :message_uuid;" );
-  query.bindValue( ":message_uuid", message_uuid.toString( QUuid::WithoutBraces ) );
+  // The row and its mark together, or neither.
+  DatabaseSavepoint savepoint( m_connection.connectionName(), c_messageSavepointName );
+  if( !savepoint.isOpen() )
+    return false;
 
-  if( !query.exec() )
+  QList<DeletedMessage> deleted_messages;
+  const auto held_it = m_pendingChatMessages.constFind( message_uuid );
+  if( held_it != m_pendingChatMessages.constEnd() )
+    deleted_messages.append( DeletedMessage{ message_uuid, held_it.value().senderId(), held_it.value().recipientState( ID_LOCAL_USER ) == ReceiptState::Read } );
+
+  QSqlQuery query( db );
+  query.prepare( "SELECT sender_id, read_at FROM messages WHERE message_uuid = :message_uuid;" );
+  query.bindValue( ":message_uuid", message_uuid.toString( QUuid::WithoutBraces ) );
+  bool ok = query.exec();
+  if( ok && query.next() )
+    deleted_messages.append( DeletedMessage{ message_uuid, query.value( 0 ).toULongLong(), query.value( 1 ).toLongLong() != 0 } );
+  query.finish();
+
+  // The recipients', reactions' and outbox rows go with it: ON DELETE CASCADE.
+  if( ok )
+  {
+    query.prepare( "DELETE FROM messages WHERE message_uuid = :message_uuid;" );
+    query.bindValue( ":message_uuid", message_uuid.toString( QUuid::WithoutBraces ) );
+    ok = query.exec();
+  }
+  if( !ok )
   {
     qCWarning( lcDatabase ) << "DatabaseMain failed to remove chat message" << qPrintable( message_uuid.toString( QUuid::WithoutBraces ) )
                << "Error:" << query.lastError().text();
     return false;
   }
+  if( !markDeletedMessages( deleted_messages, active_day ) || !savepoint.release() )
+    return false;
 
+  // Held in memory while writes are held: it would be written at the next flush.
+  if( m_pendingChatMessages.remove( message_uuid ) > 0 )
+    m_pendingChatMessageOrder.removeOne( message_uuid );
   return true;
 }
 
-QList<QUuid> DatabaseMain::removeChatMessages( VNumber chat_id, bool* ok )
+QList<QUuid> DatabaseMain::removeChatMessages( VNumber chat_id, bool* ok, int active_day )
 {
   if( ok != nullptr )
     *ok = false;
@@ -3826,23 +4250,21 @@ QList<QUuid> DatabaseMain::removeChatMessages( VNumber chat_id, bool* ok )
   // **Deliberately a set beside the list**: a held message may have a row
   // as well, and the rows below are as many as the chat's messages -- a
   // search of the growing list for each would be quadratic.
+  // Dropped from memory only once the rows are gone: a delete that fails leaves them all.
   QSet<QUuid> held_removed;
-  for( auto it = m_pendingChatMessages.begin(); it != m_pendingChatMessages.end(); )
+  QList<DeletedMessage> deleted_messages; // what leaves a mark
+  for( auto it = m_pendingChatMessages.cbegin(); it != m_pendingChatMessages.cend(); ++it )
   {
     if( it.value().groupId() != chat_id )
-    {
-      ++it;
       continue;
-    }
     removed.append( it.key() );
     held_removed.insert( it.key() );
-    m_pendingChatMessageOrder.removeOne( it.key() );
-    it = m_pendingChatMessages.erase( it );
+    deleted_messages.append( DeletedMessage{ it.key(), it.value().senderId(), it.value().recipientState( ID_LOCAL_USER ) == ReceiptState::Read } );
   }
 
   const bool own_transaction = db.transaction(); // false inside a write batch: its commit covers this too
   QSqlQuery query( db );
-  query.prepare( "SELECT message_uuid FROM messages WHERE group_id = :group_id;" );
+  query.prepare( "SELECT message_uuid, sender_id, read_at FROM messages WHERE group_id = :group_id;" );
   query.bindValue( ":group_id", static_cast<qint64>( chat_id ) );
   if( !query.exec() )
   {
@@ -3856,13 +4278,14 @@ QList<QUuid> DatabaseMain::removeChatMessages( VNumber chat_id, bool* ok )
     const QUuid message_uuid( query.value( 0 ).toString() );
     if( !held_removed.contains( message_uuid ) )
       removed.append( message_uuid );
+    deleted_messages.append( DeletedMessage{ message_uuid, query.value( 1 ).toULongLong(), query.value( 2 ).toLongLong() != 0 } );
   }
   query.finish();
 
   // The recipients', reactions' and outbox rows go with them: ON DELETE CASCADE.
   query.prepare( "DELETE FROM messages WHERE group_id = :group_id;" );
   query.bindValue( ":group_id", static_cast<qint64>( chat_id ) );
-  if( !query.exec() || ( own_transaction && !commitTransaction( db ) ) )
+  if( !query.exec() || !markDeletedMessages( deleted_messages, active_day ) || ( own_transaction && !commitTransaction( db ) ) )
   {
     qCWarning( lcDatabase ) << "DatabaseMain failed to remove the messages of chat" << chat_id << "Error:" << query.lastError().text() << db.lastError().text();
     if( own_transaction )
@@ -3870,6 +4293,11 @@ QList<QUuid> DatabaseMain::removeChatMessages( VNumber chat_id, bool* ok )
     return {};
   }
 
+  for( const QUuid& message_uuid : std::as_const( held_removed ) )
+  {
+    m_pendingChatMessages.remove( message_uuid );
+    m_pendingChatMessageOrder.removeOne( message_uuid );
+  }
   if( ok != nullptr )
     *ok = true;
   return removed;
@@ -4961,6 +5389,22 @@ int DatabaseMain::pruneKnownAddresses( const KnownAddressRetention& retention, c
   return deleted_rows;
 }
 
+bool DatabaseMain::deleteKnownAddresses( const QList<KnownAddress>& rows )
+{
+  QSqlDatabase db = m_connection.database();
+  if( !db.isOpen() )
+  {
+    qCWarning( lcDatabase ) << "DatabaseMain cannot delete known addresses on closed database";
+    return false;
+  }
+
+  KnownAddressRetention::Verdict verdict;
+  verdict.removed = rows;
+  const int deleted_rows = applyKnownAddressVerdict( db, verdict );
+  qCDebug( lcDatabase ) << "DatabaseMain deleted" << deleted_rows << "known address(es) no longer wanted";
+  return deleted_rows >= 0;
+}
+
 QList<KnownAddress> DatabaseMain::loadKnownAddresses()
 {
   QSqlDatabase db = m_connection.database();
@@ -5165,126 +5609,6 @@ QList<GroupAcceptance> DatabaseMain::loadGroupAcceptances()
       continue;
 
     result_list.append( acceptance );
-  }
-
-  return result_list;
-}
-
-bool DatabaseMain::saveNetworkClassification( const NetworkClassification& classification )
-{
-  QSqlDatabase db = m_connection.database();
-  if( !db.isOpen() )
-  {
-    qCWarning( lcDatabase ) << "DatabaseMain cannot save network classification on closed database";
-    return false;
-  }
-
-  if( classification.rowId.isNull() )
-  {
-    qCWarning( lcDatabase ) << "DatabaseMain refuses to save a network classification with no row id";
-    return false;
-  }
-
-  QJsonObject json;
-  json["networkId"] = classification.networkId;
-  json["name"] = classification.name;
-  json["category"] = static_cast<int>( classification.category );
-  json["decidedBySystem"] = classification.decidedBySystem;
-  json["firstSeen"] = classification.firstSeen.isValid() ? classification.firstSeen.toMSecsSinceEpoch() : 0;
-  json["lastSeen"] = classification.lastSeen.isValid() ? classification.lastSeen.toMSecsSinceEpoch() : 0;
-
-  const QByteArray encrypted_payload = encryptPayload( QJsonDocument( json ).toJson( QJsonDocument::Compact ),
-                                                       uuidSealContext( QLatin1StringView( "networks" ), classification.rowId ) );
-  if( encrypted_payload.isEmpty() )
-  {
-    qCWarning( lcDatabase ) << "DatabaseMain failed to encrypt a network classification -- not saving it";
-    return false;
-  }
-
-  QSqlQuery query( db );
-  query.prepare( "INSERT INTO networks (row_id, payload) VALUES (:row_id, :payload) ON CONFLICT(row_id) DO UPDATE SET payload = excluded.payload;" ); // an upsert: a later build's column keeps its value
-  query.bindValue( ":row_id", classification.rowId.toString( QUuid::WithoutBraces ) );
-  query.bindValue( ":payload", encrypted_payload );
-
-  if( !query.exec() )
-  {
-    qCWarning( lcDatabase ) << "DatabaseMain failed to save network classification" << qPrintable( classification.rowId.toString( QUuid::WithoutBraces ) )
-                             << "Error:" << query.lastError().text();
-    return false;
-  }
-
-  return true;
-}
-
-bool DatabaseMain::removeNetworkClassification( const QUuid& row_id )
-{
-  QSqlDatabase db = m_connection.database();
-  if( !db.isOpen() )
-  {
-    qCWarning( lcDatabase ) << "DatabaseMain cannot remove network classification on closed database";
-    return false;
-  }
-
-  QSqlQuery query( db );
-  query.prepare( "DELETE FROM networks WHERE row_id = :row_id;" );
-  query.bindValue( ":row_id", row_id.toString( QUuid::WithoutBraces ) );
-
-  if( !query.exec() )
-  {
-    qCWarning( lcDatabase ) << "DatabaseMain failed to remove network classification" << qPrintable( row_id.toString( QUuid::WithoutBraces ) )
-                             << "Error:" << query.lastError().text();
-    return false;
-  }
-
-  return true;
-}
-
-QList<NetworkClassification> DatabaseMain::loadNetworkClassifications()
-{
-  QList<NetworkClassification> result_list;
-
-  QSqlDatabase db = m_connection.database();
-  if( !db.isOpen() )
-  {
-    qCWarning( lcDatabase ) << "DatabaseMain cannot load network classifications on closed database";
-    return result_list;
-  }
-
-  QSqlQuery query( db );
-  if( !query.exec( "SELECT row_id, payload FROM networks;" ) )
-  {
-    qCWarning( lcDatabase ) << "DatabaseMain failed to load network classifications:" << query.lastError().text();
-    return result_list;
-  }
-
-  while( query.next() )
-  {
-    const QJsonDocument json_doc = decryptPayloadToJson( query.value( 1 ).toByteArray(), uuidSealContext( QLatin1StringView( "networks" ), QUuid( query.value( 0 ).toString() ) ) );
-    if( !json_doc.isObject() )
-      continue;
-
-    const QJsonObject json = json_doc.object();
-    NetworkClassification classification;
-    classification.rowId = QUuid( query.value( 0 ).toString() );
-    classification.networkId = json["networkId"].toString();
-    classification.name = json["name"].toString();
-
-    const int category = json["category"].toInt( static_cast<int>( NetworkCategory::Unclassified ) );
-    classification.category = category >= 0 && category < static_cast<int>( NetworkCategory::NumNetworkCategories )
-      ? static_cast<NetworkCategory>( category ) : NetworkCategory::Unclassified;
-    classification.decidedBySystem = json["decidedBySystem"].toBool( false );
-
-    const qint64 first_seen_msecs = json["firstSeen"].toVariant().toLongLong();
-    if( first_seen_msecs != 0 )
-      classification.firstSeen = QDateTime::fromMSecsSinceEpoch( first_seen_msecs );
-    const qint64 last_seen_msecs = json["lastSeen"].toVariant().toLongLong();
-    if( last_seen_msecs != 0 )
-      classification.lastSeen = QDateTime::fromMSecsSinceEpoch( last_seen_msecs );
-
-    if( classification.rowId.isNull() || classification.networkId.isEmpty() )
-      continue;
-
-    result_list.append( classification );
   }
 
   return result_list;

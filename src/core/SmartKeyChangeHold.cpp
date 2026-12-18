@@ -23,6 +23,10 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "SmartKeyChangeHold.h"
+#include "ChatMessageDeletePayload.h"
+#include "ChatMessageEditPayload.h"
+#include "ChatMessagePayload.h"
+#include "ChatMessageReactionPayload.h"
 #include "ChatMessageReadPayload.h"
 
 bool SmartKeyChangeHold::holds( Message::Type type ) noexcept
@@ -64,12 +68,14 @@ bool SmartKeyChangeHold::holds( Message::Type type ) noexcept
   case Message::Type::LanEndpoints:
   case Message::Type::PreferencesExchange:
   case Message::Type::AnnounceBinding:
+  case Message::Type::SightDeclaration:
+  // Our photo goes to every linked peer, a stranger included: held, it protected nothing.
+  case Message::Type::UserAvatar:
     return false;
   case Message::Type::ChatMessageReaction:
     return c_holdsReactions;
-  // What the contact it replaced was shown: our profile and photo, when we read and type.
+  // What the contact it replaced was shown: our profile, when we read and type.
   case Message::Type::UserProfile:
-  case Message::Type::UserAvatar:
   case Message::Type::ChatMessageRead:
   case Message::Type::TypingIndicator:
   // What the person wrote, asked for, played or said.
@@ -93,6 +99,33 @@ bool SmartKeyChangeHold::holds( Message::Type type ) noexcept
   return true; // a raw value outside the enum too
 }
 
+bool SmartKeyChangeHold::isForEveryone( const Message& message, const QUuid& room_uuid )
+{
+  if( room_uuid.isNull() )
+    return false;
+
+  bool ok = false;
+  QUuid group_uuid;
+  switch( message.type() )
+  {
+  case Message::Type::ChatMessage:
+    group_uuid = ChatMessagePayload::fromByteArray( message.data(), &ok ).groupUuid();
+    break;
+  case Message::Type::ChatMessageEdit:
+    group_uuid = ChatMessageEditPayload::fromByteArray( message.data(), &ok ).groupUuid();
+    break;
+  case Message::Type::ChatMessageDelete:
+    group_uuid = ChatMessageDeletePayload::fromByteArray( message.data(), &ok ).groupUuid();
+    break;
+  case Message::Type::ChatMessageReaction:
+    group_uuid = ChatMessageReactionPayload::fromByteArray( message.data(), &ok ).groupUuid();
+    break;
+  default:
+    return false;
+  }
+  return ok && group_uuid == room_uuid;
+}
+
 bool SmartKeyChangeHold::drops( Message::Type type ) noexcept
 {
   return type == Message::Type::TypingIndicator || type == Message::Type::PresenceStatus;
@@ -105,7 +138,6 @@ bool SmartKeyChangeHold::supersedes( const Message& newer, const Message& queued
   switch( newer.type() )
   {
   case Message::Type::UserProfile:
-  case Message::Type::UserAvatar:
     return true;
   case Message::Type::ChatMessageRead:
   {

@@ -49,7 +49,7 @@
 #include "MessageChangeConfigStore.h"
 #include "MeshConfigStore.h"
 #include "MeshStatsJson.h"
-#include "NetworkClassifierConfigStore.h"
+#include "LocalNetworksConfigStore.h"
 #include "DatabaseConfigStore.h"
 #include "DatabaseOpenFailureWords.h"
 #include "DefaultChatConfigStore.h"
@@ -135,6 +135,7 @@ const CommandValueShape c_onOff{ .type = ArgType::String, .enumValues = { QStrin
 const CommandValueShape c_earlierBeeps{ .type = ArgType::Int, .minimum = 0, .maximum = 20, .description = QStringLiteral( "0, 5, 10 or 20: the earlier BEEPs taken and handed on; 0 none" ) };
 const CommandValueShape c_contactsOrNobody{ .type = ArgType::String, .enumValues = { QStringLiteral( "contacts" ), QStringLiteral( "nobody" ) }, .caseInsensitive = true };
 /** @brief set beepSound's words: "own" is set_beep_file's, with its file. */
+const CommandValueShape c_textSizes{ .type = ArgType::String, .enumValues = { QStringLiteral( "Small" ), QStringLiteral( "Default" ), QStringLiteral( "Large" ), QStringLiteral( "Larger" ), QStringLiteral( "Largest" ) }, .caseInsensitive = true };
 const CommandValueShape c_beepSounds{ .type = ArgType::String, .enumValues = { QStringLiteral( "beebeep" ), QStringLiteral( "beebeep5" ), QStringLiteral( "system" ) }, .caseInsensitive = true };
 const CommandValueShape c_everyoneOrContactsOnly{ .type = ArgType::String, .enumValues = { QStringLiteral( "everyone" ), QStringLiteral( "contactsonly" ) }, .caseInsensitive = true };
 
@@ -244,6 +245,15 @@ constexpr int c_crashNowDelayMsecs = 200;
  */
 constexpr int c_databaseQueryTimeoutMs = 5000;
 
+/** @brief As c_databaseQueryTimeoutMs, for a count that may open tens of thousands of messages, a batch at a time. */
+constexpr int c_countQueryTimeoutMs = 60000;
+
+/** @brief set_keep_messages: the chat follows the general rule again. */
+constexpr auto c_asInSettingsWord = "AsInSettings";
+
+/** @brief The rules' words, as MessageRetention::wordOf() writes them, and the chat's. */
+const QStringList c_keepMessagesWords{ "Forever", "1Year", "6Months", "1Month", "UntilClose", c_asInSettingsWord };
+
 /** @brief How many entries `get_archive` returns when its `limit` is omitted. */
 constexpr int c_defaultArchivePageEntries = 50;
 
@@ -263,6 +273,13 @@ QString archiveLinkWord( ChatArchive::LinkKind kind )
     break;
   }
   return QStringLiteral( "none" );
+}
+
+/** @brief True when chat_id names a chat of this instance -- on Core's thread. */
+bool isKnownChat( Core& core, VNumber chat_id )
+{
+  return chat_id == ID_DEFAULT_CHAT || core.groupManager().findGroup( chat_id ).isValid()
+         || ( chat_id != ID_INVALID && chat_id != ID_LOCAL_USER && core.userManager().findUser( chat_id ).isValid() );
 }
 
 /** @brief Runs func on context's thread and waits for it; at once when already there. */
@@ -385,6 +402,8 @@ QJsonObject makeSendRefusal( const Core& core, const QString& fallback )
     return makeError( core.lastDefaultChatRefusalReason(), CommandReplyCode::DefaultChatNobodyOnline );
   case DefaultChatRefusal::TextOnly:
     return makeError( core.lastDefaultChatRefusalReason(), CommandReplyCode::DefaultChatTextOnly );
+  case DefaultChatRefusal::ReceiveOnly:
+    return makeError( core.lastDefaultChatRefusalReason(), CommandReplyCode::DefaultChatReceiveOnly );
   case DefaultChatRefusal::None:
     break;
   }
@@ -422,31 +441,15 @@ QString relationshipToString( User::Relationship relationship )
   return relationship == User::Contact ? QStringLiteral( "Contact" ) : QStringLiteral( "Discovered" );
 }
 
-/** The console spelling of a User::RelationshipOrigin: "Undecided"/"PrivateNetwork"/"Manual". */
+/** The console spelling of a User::RelationshipOrigin: "Undecided"/"Manual". */
 QString relationshipOriginToString( User::RelationshipOrigin origin )
 {
   switch( origin )
   {
-  case User::PrivateNetwork:
-    return QStringLiteral( "PrivateNetwork" );
   case User::Manual:
     return QStringLiteral( "Manual" );
   default:
     return QStringLiteral( "Undecided" );
-  }
-}
-
-/** The console spelling of a NetworkCategory: "Unclassified"/"Public"/"Private". */
-QString networkCategoryToString( NetworkCategory category )
-{
-  switch( category )
-  {
-  case NetworkCategory::Public:
-    return QStringLiteral( "Public" );
-  case NetworkCategory::Private:
-    return QStringLiteral( "Private" );
-  default:
-    return QStringLiteral( "Unclassified" );
   }
 }
 
@@ -545,6 +548,7 @@ QJsonObject userToJson( const User& user, const Core& core )
   // What it announced of its build on its last connect: relearned at each, "" before the first.
   obj["appVersion"] = user.systemInfo().appVersion();
   obj["operatingSystem"] = user.systemInfo().operatingSystem();
+  obj["deviceName"] = user.systemInfo().localHostName(); // the last one told, kept while offline; "" when none was
   obj["linkCapabilities"] = linkCapabilitiesToJson( user.preferences().linkCapabilities() );
   obj["readableImageTypes"] = QJsonArray::fromStringList( user.preferences().readableImageTypes() ); // [] when unknown
   QJsonArray lan_endpoints; // what it sent over Bluetooth this run, never saved
@@ -561,7 +565,7 @@ QJsonObject userToJson( const User& user, const Core& core )
   obj["isFavorite"] = user.isFavorite();
   obj["relationship"] = relationshipToString( user.relationship() );
   obj["relationshipOrigin"] = relationshipOriginToString( user.relationshipOrigin() );
-  obj["relationshipNetworkId"] = user.relationshipNetworkId();
+  obj["contactByPolicy"] = core.isContactByPolicy( user.id() ); // counted a contact only by the rc's [Network] PasswordHoldersAreContacts, never stored
   obj["contactSuspendedByKeyChange"] = user.isContactSuspendedByKeyChange();
   obj["keyChangeUnconfirmed"] = user.isE2eKeyChangeUnconfirmed(); // its key was replaced: what we write to it waits for confirm_key_change
   obj["effectiveRelationship"] = relationshipToString( core.effectiveRelationship( user.id() ) );
@@ -907,6 +911,37 @@ VNumber jsonToVNumber( const QJsonValue& value )
   return static_cast<VNumber>( value.toVariant().toULongLong() );
 }
 
+/** @brief Where a search is, as `status` and `searchCompleted` say it. */
+QString searchStateWord( SearchProgress::State state )
+{
+  switch( state )
+  {
+  case SearchProgress::State::Searching:
+    return QStringLiteral( "searching" );
+  case SearchProgress::State::Finished:
+    return QStringLiteral( "finished" );
+  case SearchProgress::State::Stopped:
+    return QStringLiteral( "stopped" );
+  case SearchProgress::State::None:
+  case SearchProgress::State::NumStates:
+    break;
+  }
+  return QStringLiteral( "none" );
+}
+
+QJsonObject searchProgressToJson( const SearchProgress& search )
+{
+  QJsonArray found;
+  for( VNumber user_id : search.foundUsers )
+    found.append( static_cast<VNumberToJson>( user_id ) );
+  return QJsonObject{ { "state", searchStateWord( search.state ) },
+                      { "distance", static_cast<int>( search.distance ) },
+                      { "permille", search.permille },
+                      { "secondsLeft", search.secondsLeft },
+                      { "oneNetwork", search.oneNetwork },
+                      { "addressesAsked", search.addressesAsked },
+                      { "foundUserIds", found } };
+}
 } // anonymous namespace
 
 QJsonObject ConsoleServer::pollToJson( const ChatMessage& message ) const
@@ -1871,14 +1906,22 @@ void ConsoleServer::wireToCore()
                                   { "activity", chatActivityToString( activity ) } } );
   } );
 
-  connect( &m_core, &Core::searchCompleted, this, [ this ]()
+  connect( &m_core, &Core::searchCompleted, this, [ this ]( bool )
   {
-    broadcastEvent( ConsoleEvent::SearchCompleted, QJsonObject{} );
+    broadcastEvent( ConsoleEvent::SearchCompleted, searchProgressToJson( m_core.searchProgress() ) );
   } );
 
   connect( &m_core, &Core::chatCleared, this, [ this ]( VNumber chat_id )
   {
     broadcastEvent( ConsoleEvent::ChatCleared, QJsonObject{ { "chatId", static_cast<VNumberToJson>( chat_id ) } } );
+  } );
+
+  connect( &m_core, &Core::chatMessagesExpired, this, [ this ]( VNumber chat_id, const QList<QUuid>& message_uuids )
+  {
+    QJsonArray uuids;
+    for( const QUuid& message_uuid : message_uuids )
+      uuids.append( message_uuid.toString( QUuid::WithoutBraces ) );
+    broadcastEvent( ConsoleEvent::ChatMessagesExpired, QJsonObject{ { "chatId", static_cast<VNumberToJson>( chat_id ) }, { "messageUuids", uuids } } );
   } );
 
   connect( &m_core, &Core::connectionTestStepsChanged, this, &ConsoleServer::onConnectionTestStepsChanged );
@@ -1930,7 +1973,7 @@ void ConsoleServer::wireToCore()
   connect( &m_core, &Core::circlesChanged, this, [ this ]()
   {
     broadcastEvent( ConsoleEvent::CirclesChanged,
-                    QJsonObject{ { "circles", QJsonArray::fromStringList( m_core.circles().texts() ) }, { "circlesLocked", m_core.isCirclesLocked() } } );
+                    QJsonObject{ { "circles", QJsonArray::fromStringList( m_core.circleNames().texts() ) }, { "circlesLocked", m_core.isCirclesLocked() } } );
   } );
 
   connect( &m_core, &Core::notificationRaised, this, [ this ]( const Notification& notification )
@@ -2029,29 +2072,6 @@ void ConsoleServer::wireToCore()
     data["peerUuid"] = peer_uuid.toString( QUuid::WithoutBraces );
     data["direction"] = fileTransferDirectionToString( direction );
     broadcastEvent( ConsoleEvent::FileTransferRecordRemoved, data );
-  } );
-
-  // A network stopped being private while Contacts it promoted remain: the
-  // moment to offer revertNetworkPromotions().
-  connect( &m_core, &Core::networkPromotionsRevocable, this, [ this ]( const QString& network_id, int user_count )
-  {
-    broadcastEvent( ConsoleEvent::NetworkPromotionsRevocable, QJsonObject{ { "networkId", network_id }, { "userCount", user_count } } );
-  } );
-
-  connect( &m_core.networkClassifier(), &NetworkClassifier::unclassifiedNetworkJoined, this, [ this ]( const QString& network_id )
-  {
-    broadcastEvent( ConsoleEvent::UnclassifiedNetworkJoined,
-      QJsonObject{ { "networkId", network_id }, { "name", m_core.networkClassifier().classification( network_id ).name } } );
-  } );
-
-  connect( &m_core.networkClassifier(), &NetworkClassifier::categoryChanged, this,
-    [ this ]( const QString& network_id, NetworkCategory previous_category, NetworkCategory category )
-  {
-    QJsonObject data;
-    data["networkId"] = network_id;
-    data["previousCategory"] = networkCategoryToString( previous_category );
-    data["category"] = networkCategoryToString( category );
-    broadcastEvent( ConsoleEvent::NetworkCategoryChanged, data );
   } );
 }
 
@@ -2317,7 +2337,7 @@ void ConsoleServer::registerCommands()
 
   m_commandManager.registerCommand( QStringLiteral( "set_profile" ), c_scopeUser, QStringLiteral( "Updates one or more fields of the local user's own profile." ),
     {
-      { "displayName", "New display name; a changed one must follow the name rules (a letter or a digit first, at most 40 characters).", false, ArgType::String },
+      { "displayName", "New display name; a changed one must follow the name rules (a letter or a digit first, at most 50 characters).", false, ArgType::String },
       { "firstName", "New first name.", false, ArgType::String },
       { "lastName", "New last name.", false, ArgType::String },
       { "birthDate", "New birth date, YYYY-MM-DD, not in the future nor before 1900; \"\" clears it.", false, ArgType::String },
@@ -2341,12 +2361,17 @@ void ConsoleServer::registerCommands()
   m_commandManager.registerCommand( QStringLiteral( "get_circles" ), c_scopeRead, QStringLiteral( "The local user's circles, and whether the administrator's rc locks them." ),
     {}, [ this ]( const QJsonObject&, QLocalSocket* ) { return handleGetCircles(); } );
 
-  m_commandManager.registerCommand( QStringLiteral( "circles_heard" ), c_scopeRead, QStringLiteral( "The circles of the people linked now, by their preferences, each with how many of them: the ones to offer when a circle is added. An Announce carries no circle's name." ),
-    {}, [ this ]( const QJsonObject&, QLocalSocket* ) { return handleCirclesHeard(); } );
-
   m_commandManager.registerCommand( QStringLiteral( "set_circles" ), c_scopeUser, QStringLiteral( "Replaces the local user's circles; nothing changes if one name is refused." ),
     { { "circles", "The whole list of circle names, in order; [] for none. Each name: letters and digits of any script, spaces and - _ @ [ ] { } ( ) % & . : # * ! ' / + and currency signs, at most 32 characters.", true, ArgType::Array } },
     [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleSetCircles( request ); } );
+
+  m_commandManager.registerCommand( QStringLiteral( "get_office" ), c_scopeRead, QStringLiteral( "Settings > Office: the master switch, the circles' pause, whether the network password applies, the administrator's lock, the evidence heard and the Users list's offer." ),
+    {}, [ this ]( const QJsonObject&, QLocalSocket* ) { return handleGetOffice(); } );
+
+  m_commandManager.registerCommand( QStringLiteral( "set_office" ), c_scopeUser, QStringLiteral( "Turns Settings > Office on or off, or pauses the circles; refused while the administrator locks Office." ),
+    { { "enabled", "The master switch: off, neither the network password nor the circles apply.", false, ArgType::Bool },
+      { "circlesPaused", "True pauses the circles, their names kept.", false, ArgType::Bool } },
+    [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleSetOffice( request ); } );
 
   m_commandManager.registerCommand( QStringLiteral( "set_avatar" ), c_scopeUser, QStringLiteral( "Loads a local image file and sets it as the local user's own avatar." ),
     { { .name = "filePath", .description = "Local path to an image file -- a PNG of at most 512x512 pixels unless this executable converts images (the GUI beebeep does).", .required = true, .type = ArgType::String, .isLocalPath = true } },
@@ -2518,7 +2543,7 @@ void ConsoleServer::registerCommands()
 
   m_commandManager.registerCommand( QStringLiteral( "create_group" ), c_scopeUser, QStringLiteral( "Creates a new custom group owned by the local user." ),
     {
-      { "name", "The group's display name, following the name rules (not empty, a letter or a digit first, at most 40 characters).", true, ArgType::String },
+      { "name", "The group's display name, following the name rules (not empty, a letter or a digit first, at most 50 characters).", true, ArgType::String },
       { "color", "Optional explicit hex color (e.g. \"#C08040\"); auto-assigned from the curated palette if omitted.", false, ArgType::String },
       { "inviteUserIds", "Optional array of user ids: each is invited (a 5.x peer added), the creator stays the only member until someone accepts.", false, ArgType::Array },
       { "text", "Optional short text the invitations carry.", false, ArgType::String },
@@ -2583,7 +2608,7 @@ void ConsoleServer::registerCommands()
     },
     [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleInviteToPluginSession( request ); } );
 
-  m_commandManager.registerCommand( QStringLiteral( "play_plugin_alone" ), c_scopeUser, QStringLiteral( "Plays a mode for one (maxPlayers 1) alone: a session with nobody else, nothing on the wire; the one already running for the plugin is answered instead of a second, one put aside is resumed." ),
+  m_commandManager.registerCommand( QStringLiteral( "play_plugin_alone" ), c_scopeUser, QStringLiteral( "Starts a mode for one (maxPlayers 1) alone: a session with nobody else, nothing on the wire; the one already running for the plugin is answered instead of a second, one put aside is resumed." ),
     {
       { "pluginId", "A registered plugin's id (list_plugins).", true, ArgType::String },
       { "modeId", "One of its modes for one.", true, ArgType::String }
@@ -2654,7 +2679,7 @@ void ConsoleServer::registerCommands()
     { { .name = "sessionId", .description = "The active mini-app session's uuid.", .required = true, .type = ArgType::String, .limits = c_uuid } },
     [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleMiniAppSessionUrl( request ); } );
 
-  m_commandManager.registerCommand( QStringLiteral( "install_plugin_bundle" ), c_scopeUser, QStringLiteral( "Installs a mini-app game from a `.beebundle` file: checked whole (framing, manifest, key, every file's hash) before anything is written, then registered; the highest version wins." ),
+  m_commandManager.registerCommand( QStringLiteral( "install_plugin_bundle" ), c_scopeUser, QStringLiteral( "Installs a Mini App from a `.beebundle` file: checked whole (framing, manifest, key, every file's hash) before anything is written, then registered; the highest version wins." ),
     { { .name = "filePath", .description = "Local path to the .beebundle file.", .required = true, .type = ArgType::String, .isLocalPath = true } },
     [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleInstallPluginBundle( request ); } );
 
@@ -2687,6 +2712,12 @@ void ConsoleServer::registerCommands()
       { .name = "enabled", .description = "true to turn it on, false to turn it off.", .required = true, .type = ArgType::Bool }
     },
     [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleSetMiniAppEnabled( request ); } );
+
+  m_commandManager.registerCommand( QStringLiteral( "set_games_enabled" ), c_scopeUser, QStringLiteral( "Turns all the games on or off, as the Games switch of the Apps tab does: off, each is as if not installed and the games under way end for everybody -- the answer says how many. A game turned off by itself stays off. Refused where the administrator or the domain decides. Kept across restarts." ),
+    {
+      { .name = "enabled", .description = "true to turn the games on, false to turn them off.", .required = true, .type = ArgType::Bool }
+    },
+    [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleSetGamesEnabled( request ); } );
 #endif
 
   m_commandManager.registerCommand( QStringLiteral( "live_channel_probe" ), c_scopeDebug, QStringLiteral( "Sends synthetic frames on a live session's channel (--test-plugin's live mode): the receiver reports delay, loss and order as liveChannelProbeReport." ),
@@ -2798,30 +2829,17 @@ void ConsoleServer::registerCommands()
     [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleSetFavorite( request ); } );
 
   m_commandManager.registerCommand( QStringLiteral( "set_relationship" ), c_scopeUser,
-    QStringLiteral( "Sets by hand what a peer is to the local user -- Discovered or Contact; a private network never overrides it." ),
+    QStringLiteral( "Sets by hand what a peer is to the local user -- Discovered or Contact; only the person makes a contact." ),
     {
       { "userId", "The peer.", true, ArgType::Int },
       { .name = "relationship", .description = "Discovered or Contact (case-insensitive).", .required = true, .type = ArgType::String, .enumValues = { "Discovered", "Contact" }, .limits = c_anyCase }
     },
     [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleSetRelationship( request ); } );
 
-  m_commandManager.registerCommand( QStringLiteral( "list_networks" ), c_scopeRead,
-    QStringLiteral( "Lists every network this installation has joined, with its category, and the networks it is on right now." ),
-    {},
-    [ this ]( const QJsonObject&, QLocalSocket* ) { return handleListNetworks(); } );
-
-  m_commandManager.registerCommand( QStringLiteral( "set_network_category" ), c_scopeAdmin,
-    QStringLiteral( "Classifies a joined network as Private or Public -- BeeBEEP's own answer, over the operating system's category (Windows)." ),
-    {
-      { "networkId", "The network, as list_networks reports it.", true, ArgType::String },
-      { .name = "category", .description = "Private or Public (case-insensitive).", .required = true, .type = ArgType::String, .enumValues = { "Private", "Public" }, .limits = c_anyCase }
-    },
-    [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleSetNetworkCategory( request ); } );
-
-  m_commandManager.registerCommand( QStringLiteral( "revert_network_promotions" ), c_scopeAdmin,
-    QStringLiteral( "Demotes back to Discovered every peer a network made a Contact on its own; decisions made by hand are kept." ),
-    { { "networkId", "The network, as list_networks reports it.", true, ArgType::String } },
-    [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleRevertNetworkPromotions( request ); } );
+  m_commandManager.registerCommand( QStringLiteral( "remove_from_list" ), c_scopeUser,
+    QStringLiteral( "Takes a person off the lists by hand, as the person's page does: Discovered by hand, then hidden while a message or a group names them (their chat under Archive) or erased otherwise; nothing is sent, and they come back by themselves if they link again. Refused online, blocked or hidden already." ),
+    { { "userId", "The person.", true, ArgType::Int } },
+    [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleRemoveFromList( request ); } );
 
   m_commandManager.registerCommand( QStringLiteral( "request_profile_details" ), c_scopeUser, QStringLiteral( "Asks a peer for its extended profile fields and avatar, if currently online -- fire-and-forget, watch userUpdated/chatMessageAdded events." ),
     { { "userId", "The peer to ask.", true, ArgType::Int } },
@@ -2899,9 +2917,34 @@ void ConsoleServer::registerCommands()
     [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleDeleteMessage( request ); } );
 
   m_commandManager.registerCommand( QStringLiteral( "clear_chat" ), c_scopeUser,
-    QStringLiteral( "Deletes every message of one chat from this instance, as the chat's information does: the others keep theirs, nothing is sent, a copy of ours not yet left never leaves; the chat itself stays, empty -- watch chatCleared." ),
+    QStringLiteral( "Deletes every message of one chat from this instance, as the chat's details do: the others keep theirs, nothing is sent, a copy of ours not yet left never leaves; the chat itself stays, empty -- watch chatCleared." ),
     { { "chatId", "The chat: a peer's user id for the private chat, a group id, or 2 for BEEP.", true, ArgType::Int } },
     [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleClearChat( request ); } );
+
+  m_commandManager.registerCommand( QStringLiteral( "get_keep_messages" ), c_scopeRead,
+    QStringLiteral( "Returns how long the messages are kept here: the general rule, the chats with their own, whether today's date may make messages old, and the administrator's rule when beebeep.rc sets one." ),
+    {}, [ this ]( const QJsonObject&, QLocalSocket* ) { return handleGetKeepMessages(); } );
+
+  m_commandManager.registerCommand( QStringLiteral( "set_keep_messages" ), c_scopeUser,
+    QStringLiteral( "Sets how long the messages are kept on this device alone, and deletes at once those past it; never one not read, not delivered, important or pinned. On the first day after a restore a rule longer than the one in force waits for the next day -- ask count_due_messages first, watch chatMessagesExpired." ),
+    {
+      { .name = "rule", .description = "The rule; AsInSettings only with chatId, to take the chat's own away.", .required = true, .type = ArgType::String, .enumValues = c_keepMessagesWords },
+      { .name = "chatId", .description = "The chat the rule is for; omitted, the general rule, which never touches a chat with its own.", .required = false, .type = ArgType::Int }
+    },
+    [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleSetKeepMessages( request ); } );
+
+  m_commandManager.registerCommand( QStringLiteral( "count_due_messages" ), c_scopeRead,
+    QStringLiteral( "Counts the messages a rule would delete now, by the predicate that deletes them; deletes nothing." ),
+    {
+      { .name = "rule", .description = "The rule being chosen; AsInSettings, with chatId, for the general one.", .required = true, .type = ArgType::String, .enumValues = c_keepMessagesWords },
+      { .name = "chatId", .description = "The chat the rule would be for; omitted, every chat without its own.", .required = false, .type = ArgType::Int }
+    },
+    [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleCountDueMessages( request ); } );
+
+  m_commandManager.registerCommand( QStringLiteral( "run_keep_messages_sweep" ), c_scopeDebug,
+    QStringLiteral( "Runs the sweep of the messages past their time at once, as if daysLater days of use had passed, whatever the clock's guard says -- watch chatMessagesExpired." ),
+    { { "daysLater", "Days added to now and to today's active day, 0 or more; omitted, 0.", false, ArgType::Int } },
+    [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleRunKeepMessagesSweep( request ); } );
 
   m_commandManager.registerCommand( QStringLiteral( "get_unread_counts" ), c_scopeRead, QStringLiteral( "Returns every chat's current unread-message count." ),
     {}, [ this ]( const QJsonObject&, QLocalSocket* ) { return handleGetUnreadCounts(); } );
@@ -2930,12 +2973,17 @@ void ConsoleServer::registerCommands()
     { { "mode", "light, dark or system.", true, ArgType::String } },
     [ this ]( const QJsonObject& request, QLocalSocket* socket ) { return handleGuiSetTheme( request, socket ); } );
 
+  m_commandManager.registerCommand( QStringLiteral( "gui_set_text_size" ), c_scopeDebug,
+    QStringLiteral( "Puts the window's text at a size, as Settings > Appearance does: small, default, large, larger or largest." ),
+    { { "size", "small, default, large, larger or largest.", true, ArgType::String } },
+    [ this ]( const QJsonObject& request, QLocalSocket* socket ) { return handleGuiSetTextSize( request, socket ); } );
+
   m_commandManager.registerCommand( QStringLiteral( "gui_show" ), c_scopeDebug,
     QStringLiteral( "Opens a screen of the window by name, as a person reaching it would (e.g. settings/privacy); an unknown name is refused with the known ones." ),
     { { "screen", "The screen's name, e.g. \"users\", \"settings/privacy\", \"chat\".", true, ArgType::String },
       { "chatId", "For \"chat\": the chat to open.", false, ArgType::Any },
       { "userId", "For \"user\": whose details to open.", false, ArgType::Any },
-      { "properties", "Set on the screen opened, e.g. {\"typedName\": \"Doctors\"} on settings/privacy/add-circle, {\"removalAsked\": \"Doctors\"} on settings/privacy.", false, ArgType::Object } },
+      { "properties", "Set on the screen opened, e.g. {\"typedName\": \"Doctors\"} on settings/office/add-circle, {\"removalAsked\": \"Doctors\"} on settings/office.", false, ArgType::Object } },
     [ this ]( const QJsonObject& request, QLocalSocket* socket ) { return handleGuiShow( request, socket ); } );
 
   m_commandManager.registerCommand( QStringLiteral( "run_inactive_user_cleanup" ), c_scopeDebug,
@@ -2995,6 +3043,23 @@ void ConsoleServer::registerCommands()
       { .name = "port", .description = "The peer's TCP listening port (its status command reports it).", .required = true, .type = ArgType::Int, .limits = c_port }
     },
     [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleConnectToAddress( request ); } );
+
+  m_commandManager.registerCommand( QStringLiteral( "add_address" ), c_scopeAdmin,
+    QStringLiteral( "Adds a computer or a network to the added addresses, as the Add users page does: kept, tried at every start, change of network and search, and looked for now. One already there is tried again." ),
+    {
+      { "address", "A computer (\"192.168.205.32\", \"office-pc.example.com:6480\") or a network (\"192.168.205.0/24\").", true, ArgType::String },
+      { "network", "True: the network that holds the address is searched. Defaults to true only for what can be nothing else (a prefix, an address ending in .0 or .255 with no port).", false, ArgType::Bool }
+    },
+    [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleAddAddress( request ); } );
+
+  m_commandManager.registerCommand( QStringLiteral( "remove_address" ), c_scopeAdmin,
+    QStringLiteral( "Takes an address off the added ones; the addresses remembered for that computer are forgotten too. A line of beehosts.ini is never removed." ),
+    { { "line", "The address as list_addresses writes it in its line field.", true, ArgType::String } },
+    [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleRemoveAddress( request ); } );
+
+  m_commandManager.registerCommand( QStringLiteral( "list_addresses" ), c_scopeRead,
+    QStringLiteral( "Lists who is looked for and who answers there: the added addresses, then the lines of beehosts.ini, then the administrator's." ),
+    {}, [ this ]( const QJsonObject&, QLocalSocket* ) { return handleListAddresses(); } );
 
   m_commandManager.registerCommand( QStringLiteral( "test_connection" ), c_scopeUser,
     QStringLiteral( "Tests the connection to host:port, as the \"+\" screen's Test connection does: answers the test's id at once; each step comes as connectionTestStep, the end as connectionTestFinished (connection_test_status reads it any time). One test at a time: connectionTestRunning." ),
@@ -3072,6 +3137,12 @@ void ConsoleServer::registerCommands()
     QStringLiteral( "Notes one Bluetooth hearing of a user, as if their beacon id had been recognised: a Nearby claim for the lease's own time, renewed by each call -- for the screenshots and tests with no radio. A Debug build's only: a released build refuses it." ),
     { { "userId", "The user heard, as currently listed.", true, ArgType::Int } },
     [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleNoteNearby( request ); } );
+
+  m_commandManager.registerCommand( QStringLiteral( "chat_draft" ), c_scopeDebug,
+    QStringLiteral( "Types a draft into a chat's composer, as a person who has not sent it yet, and answers the draft the chat holds -- for the tests with no window. A Debug build's only: a released build refuses it." ),
+    { { "chatId", "The chat: a user's id, a group's id, or the chat with everyone.", true, ArgType::Int },
+      { "text", "The draft's text; empty clears it. Left out, the draft is only read.", false, ArgType::String } },
+    [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleChatDraft( request ); } );
 
   m_commandManager.registerCommand( QStringLiteral( "note_newer_version" ), c_scopeDebug,
     QStringLiteral( "Notes a newer BeeBEEP as if the signed file had named it: the bar on top and Settings > About say it, newerVersionAvailable follows -- for the screenshots and tests with no server. A version not newer than this build's is dropped. A Debug build's only: a released build refuses it." ),
@@ -3159,13 +3230,17 @@ void ConsoleServer::registerCommands()
     [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleDieAfterReceiveCheckpoint( request ); } );
 
   m_commandManager.registerCommand( QStringLiteral( "confirm_key_change" ), c_scopeUser,
-    QStringLiteral( "Confirms a user's new security key (keyChangeUnconfirmed in list_users): what was held for it -- messages, reactions, file requests, game moves -- leaves now, and calls and screen shares with it may start again." ),
+    QStringLiteral( "Confirms a user's new security key (keyChangeUnconfirmed in list_users): what was held for it -- messages, reactions, file requests, Mini App moves -- leaves now, and calls and screen shares with it may start again." ),
     { { "userId", "The user whose key changed, as currently listed.", true, ArgType::Int } },
     [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleConfirmKeyChange( request ); } );
 
   m_commandManager.registerCommand( QStringLiteral( "block_user" ), c_scopeAdmin,
     QStringLiteral( "Blocks a contact by identity: persisted, and refuses that peer's connections (in or out) from now on, closing its current one immediately if it has one." ),
-    { { "userId", "The contact to block, as currently listed.", true, ArgType::Int } },
+    {
+      { "userId", "The contact to block, as currently listed.", true, ArgType::Int },
+      { "emptyData", "Whether to delete what is kept of them too: the private chat's messages, the photo, the profile's details (default false). Deleted messages cannot be recovered.", false, ArgType::Bool },
+      { "removeFromGroups", "Whether to take them out of every group you administer too (default false).", false, ArgType::Bool }
+    },
     [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleBlockUser( request ); } );
 
   m_commandManager.registerCommand( QStringLiteral( "unblock_user" ), c_scopeAdmin,
@@ -3195,30 +3270,34 @@ void ConsoleServer::registerCommands()
     {}, [ this ]( const QJsonObject&, QLocalSocket* ) { return handleStopMulticastSearch(); } );
 
   m_commandManager.registerCommand( QStringLiteral( "search_users" ), c_scopeUser,
-    QStringLiteral( "Starts whichever discovery mechanism(s) are requested, all under one shared timeout (NetworkDefaults::c_searchIntervalMs, the bluetoothSearchMsecs parameter with Bluetooth) -- watch userConnected events as peers are found, and the searchCompleted event once the window closes." ),
+    QStringLiteral( "Starts one search by every way requested, each stopped when its own time is over -- watch userConnected events as peers are found, the status command's search field for how far it is, and the searchCompleted event at its end." ),
     {
       { "byNetwork", "Whether to fire one LAN subnet broadcast re-announcement. Defaults to true.", false, ArgType::Bool },
-      { "byBluetooth", "Whether to start advertising/scanning; auto-stopped when the shared timeout fires. Defaults to false.", false, ArgType::Bool },
-      { "byMulticast", "Whether to join the multicast group and announce; auto-stopped when the shared timeout fires. Defaults to false.", false, ArgType::Bool },
+      { "byBluetooth", "Whether to start advertising/scanning; stopped after the bluetoothSearchMsecs parameter. Defaults to false.", false, ArgType::Bool },
+      { "byMulticast", "Whether to join the multicast group and announce; stopped after 8 seconds. Defaults to false.", false, ArgType::Bool },
       { "distance", "How far the network search's unicast run looks: 0 near (our own /24), 1 medium, 2 far. Defaults to the user's last choice.", false, ArgType::Int }
     },
     [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleSearchUsers( request ); } );
+
+  m_commandManager.registerCommand( QStringLiteral( "stop_search" ), c_scopeUser,
+    QStringLiteral( "Stops the running search, whoever asked for it: no other address is asked, Bluetooth and multicast stop. Does nothing when none runs." ),
+    {}, [ this ]( const QJsonObject&, QLocalSocket* ) { return handleStopSearch(); } );
 
   m_commandManager.registerCommand( QStringLiteral( "help" ), c_scopeRead, QStringLiteral( "Lists every command, or describes one named command." ),
     { { "command", "The command name to describe; omit to list every command.", false, ArgType::String } },
     [ this ]( const QJsonObject& request, QLocalSocket* socket ) { return handleHelp( request, socket ); } );
 
-  m_commandManager.registerCommand( QStringLiteral( "set" ), c_scopeRead, QStringLiteral( "Sets a runtime parameter: param=beepSound (value=beebeep|beebeep5|system; a sound of one's own: set_beep_file), param=notifications|notificationsEnabled|notificationSound|flashWindow|autoAcceptKeyChanges|dropGroupInvitationsFromNonContacts|acceptGroupInvitationsFromContacts|bonjour|preferIPv6|circlesOnEveryNetwork|hearPeopleNearbyOverBluetooth|showBusinessesAnnouncements|alwaysDeleteSecurely (value=on|off), param=shareProfileWith (value=everyone|contactsonly), param=shareStatusWith (value=contacts|nobody), param=autoAcceptMaxSizeMiB (value=0 for no limit, or a size in MiB), param=inactiveUserDays (value=0 for never, or a number of active days)." ),
+  m_commandManager.registerCommand( QStringLiteral( "set" ), c_scopeRead, QStringLiteral( "Sets a runtime parameter: param=beepSound (value=beebeep|beebeep5|system; a sound of one's own: set_beep_file), param=textSize (value=Small|Default|Large|Larger|Largest; with a window only, as alwaysShowSearch, compactList and showDeviceNames), param=notifications|notificationsEnabled|notificationSound|flashWindow|showWindow|newMessagesBar|alwaysShowSearch|compactList|showDeviceNames|autoAcceptKeyChanges|dropGroupInvitationsFromNonContacts|acceptGroupInvitationsFromContacts|bonjour|preferIPv6|hearPeopleNearbyOverBluetooth|showBusinessesAnnouncements|alwaysDeleteSecurely (value=on|off), param=shareProfileWith (value=everyone|contactsonly), param=shareStatusWith (value=contacts|nobody), param=autoAcceptMaxSizeMiB (value=0 for no limit, or a size in MiB), param=inactiveUserDays (value=0 for never, or a number of active days)." ),
     {
-      { .name = "param", .description = "The parameter name; each one needs its own scope (valueScopes).", .required = true, .type = ArgType::String, .enumValues = { "notifications", "notificationsEnabled", "notificationSound", "beepSound", "flashWindow", "shareProfileWith", "shareStatusWith", "dropGroupInvitationsFromNonContacts", "acceptGroupInvitationsFromContacts", "autoAcceptKeyChanges", "autoAcceptMaxSizeMiB", "inactiveUserDays", "bonjour", "preferIPv6", "circlesOnEveryNetwork", "hearPeopleNearbyOverBluetooth", "showBusinessesAnnouncements", "earlierBeepsOverBluetooth", "alwaysDeleteSecurely", "awayAfterMinutes" },
-        .valueScopes = { { "notifications", c_scopeRead }, { "notificationsEnabled", c_scopeUser }, { "notificationSound", c_scopeUser }, { "beepSound", c_scopeUser }, { "flashWindow", c_scopeUser }, { "shareProfileWith", c_scopeUser }, { "shareStatusWith", c_scopeUser }, { "dropGroupInvitationsFromNonContacts", c_scopeUser }, { "acceptGroupInvitationsFromContacts", c_scopeUser }, { "autoAcceptKeyChanges", c_scopeAdmin }, { "autoAcceptMaxSizeMiB", c_scopeAdmin }, { "inactiveUserDays", c_scopeUser }, { "bonjour", c_scopeUser }, { "preferIPv6", c_scopeUser }, { "circlesOnEveryNetwork", c_scopeUser }, { "hearPeopleNearbyOverBluetooth", c_scopeUser }, { "showBusinessesAnnouncements", c_scopeUser }, { "earlierBeepsOverBluetooth", c_scopeUser }, { "alwaysDeleteSecurely", c_scopeAdmin }, { "awayAfterMinutes", c_scopeUser } } },
+      { .name = "param", .description = "The parameter name; each one needs its own scope (valueScopes).", .required = true, .type = ArgType::String, .enumValues = { "notifications", "notificationsEnabled", "notificationSound", "beepSound", "flashWindow", "showWindow", "newMessagesBar", "textSize", "alwaysShowSearch", "compactList", "showDeviceNames", "shareProfileWith", "shareStatusWith", "dropGroupInvitationsFromNonContacts", "acceptGroupInvitationsFromContacts", "autoAcceptKeyChanges", "autoAcceptMaxSizeMiB", "inactiveUserDays", "bonjour", "preferIPv6", "hearPeopleNearbyOverBluetooth", "showBusinessesAnnouncements", "earlierBeepsOverBluetooth", "alwaysDeleteSecurely", "awayAfterMinutes" },
+        .valueScopes = { { "notifications", c_scopeRead }, { "notificationsEnabled", c_scopeUser }, { "notificationSound", c_scopeUser }, { "beepSound", c_scopeUser }, { "flashWindow", c_scopeUser }, { "showWindow", c_scopeUser }, { "newMessagesBar", c_scopeUser }, { "textSize", c_scopeUser }, { "alwaysShowSearch", c_scopeUser }, { "compactList", c_scopeUser }, { "showDeviceNames", c_scopeUser }, { "shareProfileWith", c_scopeUser }, { "shareStatusWith", c_scopeUser }, { "dropGroupInvitationsFromNonContacts", c_scopeUser }, { "acceptGroupInvitationsFromContacts", c_scopeUser }, { "autoAcceptKeyChanges", c_scopeAdmin }, { "autoAcceptMaxSizeMiB", c_scopeAdmin }, { "inactiveUserDays", c_scopeUser }, { "bonjour", c_scopeUser }, { "preferIPv6", c_scopeUser }, { "hearPeopleNearbyOverBluetooth", c_scopeUser }, { "showBusinessesAnnouncements", c_scopeUser }, { "earlierBeepsOverBluetooth", c_scopeUser }, { "alwaysDeleteSecurely", c_scopeAdmin }, { "awayAfterMinutes", c_scopeUser } } },
       { .name = "value", .description = "\"on\"/\"off\", \"everyone\"/\"contactsonly\", \"contacts\"/\"nobody\" (case-insensitive), or a whole number of MiB -- as the param needs (valuesBy).", .required = true, .type = ArgType::Any,
         .valuesDependOn = "param",
-        .valuesBy = { { "notifications", c_onOff }, { "notificationsEnabled", c_onOff }, { "notificationSound", c_onOff }, { "beepSound", c_beepSounds }, { "flashWindow", c_onOff }, { "shareProfileWith", c_everyoneOrContactsOnly }, { "shareStatusWith", c_contactsOrNobody },
+        .valuesBy = { { "notifications", c_onOff }, { "notificationsEnabled", c_onOff }, { "notificationSound", c_onOff }, { "beepSound", c_beepSounds }, { "flashWindow", c_onOff }, { "showWindow", c_onOff }, { "newMessagesBar", c_onOff }, { "textSize", c_textSizes }, { "alwaysShowSearch", c_onOff }, { "compactList", c_onOff }, { "showDeviceNames", c_onOff }, { "shareProfileWith", c_everyoneOrContactsOnly }, { "shareStatusWith", c_contactsOrNobody },
                       { "dropGroupInvitationsFromNonContacts", c_onOff }, { "acceptGroupInvitationsFromContacts", c_onOff }, { "autoAcceptKeyChanges", c_onOff },
                       { "autoAcceptMaxSizeMiB", CommandValueShape{ .type = ArgType::Int, .minimum = 0, .maximum = Core::c_maxAutoAcceptMaxSizeMiB, .description = QStringLiteral( "MiB, 0 for no limit" ) } },
                       { "inactiveUserDays", CommandValueShape{ .type = ArgType::Int, .minimum = 0, .maximum = Core::c_maxInactiveUserDays, .description = QStringLiteral( "active days, 0 for never" ) } },
-                      { "bonjour", c_onOff }, { "preferIPv6", c_onOff }, { "circlesOnEveryNetwork", c_onOff }, { "hearPeopleNearbyOverBluetooth", c_onOff }, { "showBusinessesAnnouncements", c_onOff }, { "earlierBeepsOverBluetooth", c_earlierBeeps }, { "alwaysDeleteSecurely", c_onOff },
+                      { "bonjour", c_onOff }, { "preferIPv6", c_onOff }, { "hearPeopleNearbyOverBluetooth", c_onOff }, { "showBusinessesAnnouncements", c_onOff }, { "earlierBeepsOverBluetooth", c_earlierBeeps }, { "alwaysDeleteSecurely", c_onOff },
                       { "awayAfterMinutes", CommandValueShape{ .type = ArgType::Int, .minimum = 0, .maximum = 30, .description = QStringLiteral( "minutes without input before Away, 0 never" ) } } } }
     },
     [ this ]( const QJsonObject& request, QLocalSocket* socket ) { return handleSet( request, socket ); } );
@@ -3268,6 +3347,9 @@ QJsonObject ConsoleServer::handleStatus() const
     data["autoAcceptKeyChangesLocked"] = m_core.isAutoAcceptKeyChangesLocked();
     data["alwaysDeleteSecurely"] = m_core.deletesSecurely();
     data["alwaysDeleteSecurelyLocked"] = m_core.isSecureDeleteLocked();
+    data["acceptsVoiceMessagesLocked"] = m_core.isVoiceMessagesLocked();
+    data["beepSend"] = m_core.mayBeepSend();
+    data["displayNameLocked"] = m_core.isDisplayNameLocked();
     data["dropGroupInvitationsFromNonContacts"] = m_core.dropsGroupInvitationsFromNonContacts();
     data["acceptGroupInvitationsFromContacts"] = m_core.acceptsGroupInvitationsFromContacts();
     data["inactiveUserDays"] = m_core.inactiveUserDays();
@@ -3275,6 +3357,8 @@ QJsonObject ConsoleServer::handleStatus() const
     data["notificationSound"] = m_core.notificationSoundEnabled();
     data["beepSound"] = m_core.beepSound();
     data["flashWindow"] = m_core.windowAlertEnabled();
+    data["showWindow"] = m_core.windowShownOnMessage();
+    data["newMessagesBar"] = m_core.newMessagesBarEnabled();
     QJsonArray muted_chat_ids;
     for( const VNumber chat_id : m_core.mutedChatIds() )
       muted_chat_ids.append( static_cast<VNumberToJson>( chat_id ) );
@@ -3288,8 +3372,6 @@ QJsonObject ConsoleServer::handleStatus() const
     data["powerSaving"] = m_core.isPowerSaving();
     data["bonjour"] = m_core.useBonjour();
     data["preferIPv6"] = m_core.preferIPv6();
-    data["circlesOnEveryNetwork"] = m_core.circlesOnEveryNetwork();
-    data["circlesOnEveryNetworkLocked"] = m_core.isCirclesOnEveryNetworkLocked();
     data["hearPeopleNearbyOverBluetooth"] = m_core.hearsPeopleNearbyOverBluetooth();
     data["hearPeopleNearbyOverBluetoothLocked"] = m_core.isHearPeopleNearbyLocked();
     data["showBusinessesAnnouncements"] = m_core.showsBusinessesAnnouncements();
@@ -3310,6 +3392,7 @@ QJsonObject ConsoleServer::handleStatus() const
     data["localNetworkUnreachable"] = m_core.isLocalNetworkUnreachable();
     data["networkStartProblem"] = NetworkStartProblemWords::problemWord( m_core.networkStartProblem() );
     data["bluetoothSearchProblem"] = BluetoothSearchProblemWords::problemWord( m_core.bluetoothSearchProblem() );
+    data["search"] = searchProgressToJson( m_core.searchProgress() );
     data["lowDiskSpace"] = m_core.isLowDiskSpace();
     data["cacheUnavailable"] = m_core.isCacheUnavailable();
     data["firewall"] = SmartFirewallJudge::verdictName( m_core.firewallWatcher().verdict() );
@@ -3319,6 +3402,13 @@ QJsonObject ConsoleServer::handleStatus() const
     data["lastRunReport"] = m_core.lastRunReportFile();
     data["lastRunKind"] = m_core.lastRunReportKind();
   } );
+  // The window's own settings, absent without one. Read, not asked: the answer never waits on a busy window.
+  if( mp_gui && mp_guiContext )
+  {
+    const QJsonObject view = mp_gui->viewSettings();
+    for( auto it = view.constBegin(); it != view.constEnd(); ++it )
+      data.insert( it.key(), it.value() );
+  }
   return makeOk( data );
 }
 
@@ -3328,6 +3418,12 @@ QJsonObject ConsoleServer::handleSetProfile( const QJsonObject& request )
   runOnCoreThread( [ this, &request, &response ]()
   {
     UserProfile profile = m_core.userManager().localUser().profile();
+    // **Refused, not ignored**: the rc's name stays whatever a caller sends; the same name passes, a script sending its whole profile works.
+    if( request.contains( "displayName" ) && m_core.isDisplayNameLocked() && request.value( "displayName" ).toString() != profile.displayName() )
+    {
+      response = makeError( QStringLiteral( "displayName is set by the administrator's beebeep.rc" ), CommandReplyCode::DisplayNameLocked );
+      return;
+    }
     if( request.contains( "displayName" ) )
     {
       response = nameRefusal( request.value( "displayName" ).toString(), profile.displayName() );
@@ -3366,6 +3462,12 @@ QJsonObject ConsoleServer::handleSetPreferences( const QJsonObject& request )
   QJsonObject response;
   runOnCoreThread( [ this, &request, &response ]()
   {
+    // **Refused, not ignored**: Core keeps a locked value whatever a caller sends; a script is told why.
+    if( request.contains( "acceptsVoiceMessages" ) && m_core.isVoiceMessagesLocked() )
+    {
+      response = makeError( QStringLiteral( "acceptsVoiceMessages is set by the administrator's beebeep.rc" ), CommandReplyCode::VoiceMessagesLocked );
+      return;
+    }
     UserPreferences preferences = m_core.userManager().localUser().preferences();
     if( request.contains( "participatesInDefaultChat" ) ) preferences.setParticipatesInDefaultChat( request.value( "participatesInDefaultChat" ).toBool() );
     if( request.contains( "acceptsFileTransfers" ) ) preferences.setAcceptsFileTransfers( request.value( "acceptsFileTransfers" ).toBool() );
@@ -3383,22 +3485,64 @@ QJsonObject ConsoleServer::handleGetCircles()
   runOnCoreThread( [ this, &response ]()
   {
     response = makeOk( QJsonObject{
-      { "circles", QJsonArray::fromStringList( m_core.circles().texts() ) },
+      { "circles", QJsonArray::fromStringList( m_core.circleNames().texts() ) },
       { "circlesLocked", m_core.isCirclesLocked() } } );
   } );
   return response;
 }
 
-QJsonObject ConsoleServer::handleCirclesHeard() const
+QString ConsoleServer::officeOfferWord( OfficeOffer::Offer offer )
 {
-  QJsonArray heard;
-  runOnCoreThread( [ this, &heard ]()
+  switch( offer )
   {
-    const CircleList mine = m_core.circles();
-    for( const CircleNameCount& name : m_core.circlesOfLinkedPeers() )
-      heard.append( QJsonObject{ { "name", name.text }, { "count", name.count }, { "mine", mine.contains( name.text ) } } );
+  case OfficeOffer::TurnOfficeOff: return QStringLiteral( "off" );
+  case OfficeOffer::TurnOfficeOn: return QStringLiteral( "on" );
+  case OfficeOffer::UseCirclesAgain: return QStringLiteral( "circles" );
+  case OfficeOffer::None: case OfficeOffer::NumOffers: break;
+  }
+  return QString();
+}
+
+QJsonObject ConsoleServer::handleGetOffice()
+{
+  QJsonObject response;
+  runOnCoreThread( [ this, &response ]()
+  {
+    response = makeOk( QJsonObject{ { "enabled", m_core.isOfficeEnabled() }, { "circlesPaused", m_core.areCirclesPaused() },
+                                    { "circlesInUse", !m_core.circles().isEmpty() }, { "networkPasswordApplied", m_core.isNetworkPasswordApplied() },
+                                    { "locked", m_core.isOfficeLocked() },
+                                    { "otherPasswordHostCount", static_cast<int>( m_core.otherPasswordHosts().size() ) },
+                                    { "ownPasswordHeard", !m_core.ownPasswordHosts().isEmpty() },
+                                    { "outOfSightCount", m_core.peersOutOfSightCount() },
+                                    { "offer", officeOfferWord( m_core.officeOffer() ) } } );
   } );
-  return makeOk( QJsonObject{ { "circles", heard } } );
+  return response;
+}
+
+QJsonObject ConsoleServer::handleSetOffice( const QJsonObject& request )
+{
+  QJsonObject response;
+  runOnCoreThread( [ this, &request, &response ]()
+  {
+    // **Never a way round the lock**, in a Debug build too.
+    if( m_core.isOfficeLocked() )
+    {
+      response = makeError( QStringLiteral( "the administrator locks Office on" ), CommandReplyCode::OfficeLocked );
+      return;
+    }
+    if( request.contains( "circlesPaused" ) && m_core.isCirclesLocked() )
+    {
+      response = makeError( CircleRefusal::Locked, QString() );
+      return;
+    }
+    bool changed = false;
+    if( request.contains( "enabled" ) )
+      changed = m_core.setOfficeEnabled( request.value( "enabled" ).toBool() ) || changed;
+    if( request.contains( "circlesPaused" ) )
+      changed = m_core.setCirclesPaused( request.value( "circlesPaused" ).toBool() ) || changed;
+    response = makeOk( QJsonObject{ { "changed", changed } } );
+  } );
+  return response;
 }
 
 QJsonObject ConsoleServer::handleSetCircles( const QJsonObject& request )
@@ -3426,14 +3570,14 @@ QJsonObject ConsoleServer::handleSetCircles( const QJsonObject& request )
     }
 
     // Past the most a person may join only a list already that long, never longer: a profile from before the bound keeps its circles.
-    const CircleList circles_before = m_core.circles();
+    const CircleList circles_before = m_core.circleNames();
     if( circles.size() > CircleList::c_maxCount && circles.size() > circles_before.size() )
     {
       response = makeError( CircleRefusal::ListFull, QString() );
       return;
     }
     static_cast<void>( m_core.setCircles( circles ) ); // the lock was checked above
-    response = makeOk( QJsonObject{ { "changed", !( m_core.circles() == circles_before ) } } );
+    response = makeOk( QJsonObject{ { "changed", !( m_core.circleNames() == circles_before ) } } );
   } );
   return response;
 }
@@ -4341,7 +4485,7 @@ QJsonObject ConsoleServer::handleInviteToPluginSession( const QJsonObject& reque
       refused.append( QJsonObject{ { "userId", static_cast<VNumberToJson>( m_core.userManager().findUserByUuid( candidate.userId ).id() ) }, { "reason", SmartPluginInvitePolicy::verdictName( candidate.verdict ) } } );
     if( !outcome.isValid() )
     {
-      QJsonObject error = makeError( QStringLiteral( "nobody invited (unknown plugin or mode, a count outside the mode's players, a live session active here, or every user refused by the policy)" ) );
+      QJsonObject error = makeError( QStringLiteral( "nobody invited (unknown plugin or mode, a count outside the mode's minPlayers to maxPlayers, a live session active here, or every user refused by the policy)" ) );
       error["refused"] = refused;
       response = error;
       return;
@@ -4560,7 +4704,7 @@ QJsonObject ConsoleServer::handleMiniAppSessionUrl( const QJsonObject& request )
 QJsonObject ConsoleServer::handleInstallPluginBundle( const QJsonObject& request )
 {
   if( mp_bundleInstaller == nullptr )
-    return makeError( QStringLiteral( "this executable installs no mini-app game" ) );
+    return makeError( QStringLiteral( "this executable installs no Mini App" ) );
   QFile file( request.value( "filePath" ).toString() );
   // A bundle file is bounded by the host's own limit; one far over it is never read whole.
   qint64 max_bytes = 0;
@@ -4579,7 +4723,7 @@ QJsonObject ConsoleServer::handleInstallPluginBundle( const QJsonObject& request
 QJsonObject ConsoleServer::handleUninstallPluginBundle( const QJsonObject& request )
 {
   if( mp_bundleInstaller == nullptr )
-    return makeError( QStringLiteral( "this executable installs no mini-app game" ) );
+    return makeError( QStringLiteral( "this executable installs no Mini App" ) );
   const QString plugin_id = request.value( "pluginId" ).toString();
   const QString path = request.value( "path" ).toString();
   if( plugin_id.isEmpty() == path.isEmpty() )
@@ -4643,7 +4787,7 @@ QJsonObject ConsoleServer::handleRefreshCatalogue()
 QJsonObject ConsoleServer::handleInstallFromCatalogue( const QJsonObject& request )
 {
   if( mp_catalogueInstaller == nullptr )
-    return makeError( QStringLiteral( "this executable installs no mini-app game" ) );
+    return makeError( QStringLiteral( "this executable installs no Mini App" ) );
   const QString id = request.value( "id" ).toString();
   runOnCoreThread( [ this, &id ]() { mp_catalogueInstaller->install( id ); } );
   return makeOk();
@@ -4656,8 +4800,8 @@ QJsonObject ConsoleServer::handleListMiniApps()
   {
     const PluginHost& host = m_core.pluginHost();
     // The ones turned on first, in registration order, then the ones turned off: the Apps tab's order.
-    QList<PluginInterface*> registered = host.plugins();
-    registered.append( host.turnedOffPlugins() );
+    QList<PluginInterface*> registered = host.registeredPlugins();
+    std::ranges::stable_partition( registered, [ &host ]( const PluginInterface* plugin ) { return !host.isPluginTurnedOff( plugin->manifest().id ); } );
     QJsonArray mini_apps;
     for( const PluginInterface* plugin : std::as_const( registered ) )
     {
@@ -4675,7 +4819,12 @@ QJsonObject ConsoleServer::handleListMiniApps()
                                      { "uninstallable", enabled && mp_bundleInstaller != nullptr && mp_bundleInstaller->canUninstall( manifest.id ) },
                                      { "sessionsUnderWay", host.sessionsUnderWay( manifest.id ) } } );
     }
-    response = makeOk( QJsonObject{ { "miniApps", mini_apps } } );
+    const PluginPolicy& policy = host.policy();
+    const bool games_on = policy.allows( PluginManifest::Category::Game ) && !host.areGamesTurnedOff();
+    response = makeOk( QJsonObject{ { "miniApps", mini_apps }, { "gamesEnabled", games_on },
+                                    { "gamesDecidedBy", policy.gamesDecider == PluginPolicy::GamesDecider::Person ? QStringLiteral( "person" )
+                                                        : policy.gamesDecider == PluginPolicy::GamesDecider::Domain ? QStringLiteral( "domain" )
+                                                        : QStringLiteral( "administrator" ) } } );
   } );
   return response;
 }
@@ -4700,11 +4849,35 @@ QJsonObject ConsoleServer::handleSetMiniAppEnabled( const QJsonObject& request )
       response = makeError( QStringLiteral( "%1 is part of BeeBEEP and cannot be turned off." ).arg( name ) );
       return;
     }
+    if( enabled && host.areGamesTurnedOff() && plugin->manifest().category == PluginManifest::Category::Game )
+    {
+      response = makeError( QStringLiteral( "The games are turned off: set_games_enabled turns them on." ) );
+      return;
+    }
     // Asked nothing first, unlike the card: the caller already chose. Kept in the person's settings by the host's signal.
     int sessions_ended = 0;
     const bool changed = host.setPluginTurnedOff( plugin_id, !enabled, &sessions_ended );
     response = makeOk( QJsonObject{ { "pluginId", plugin_id }, { "name", name }, { "enabled", enabled }, { "changed", changed },
                                     { "sessionsEnded", sessions_ended } } );
+  } );
+  return response;
+}
+
+QJsonObject ConsoleServer::handleSetGamesEnabled( const QJsonObject& request )
+{
+  const bool enabled = request.value( "enabled" ).toBool();
+  QJsonObject response;
+  runOnCoreThread( [ this, enabled, &response ]()
+  {
+    PluginHost& host = m_core.pluginHost();
+    if( !host.policy().enabled || host.policy().gamesDecider != PluginPolicy::GamesDecider::Person )
+    {
+      response = makeError( QStringLiteral( "Only the administrator turns the games on or off here." ) );
+      return;
+    }
+    int sessions_ended = 0;
+    const bool changed = host.setGamesTurnedOff( !enabled, &sessions_ended );
+    response = makeOk( QJsonObject{ { "enabled", enabled }, { "changed", changed }, { "sessionsEnded", sessions_ended } } );
   } );
   return response;
 }
@@ -5193,69 +5366,33 @@ QJsonObject ConsoleServer::handleSetRelationship( const QJsonObject& request )
   return response;
 }
 
-QJsonObject ConsoleServer::handleListNetworks() const
+QJsonObject ConsoleServer::handleRemoveFromList( const QJsonObject& request )
 {
-  QJsonArray networks;
-  QJsonArray joined_networks;
-  runOnCoreThread( [ this, &networks, &joined_networks ]()
+  // "userId" presence already validated by ConsoleCommandManager::dispatch() before this handler ever runs.
+  const VNumber user_id = jsonToVNumber( request.value( "userId" ) );
+  RemovalFromList removal = RemovalFromList::UnknownUser;
+  runOnCoreThread( [ this, user_id, &removal ]() { removal = m_core.removeFromList( user_id ); } );
+  switch( removal )
   {
-    const NetworkClassifier& classifier = m_core.networkClassifier();
-    QSet<QString> joined_ids;
-    for( const JoinedNetwork& joined : classifier.joinedNetworks() )
-    {
-      joined_ids.insert( joined.networkId );
-      joined_networks.append( QJsonObject{ { "networkId", joined.networkId }, { "name", joined.name } } );
-    }
-
-    for( const NetworkClassification& classification : classifier.classifications() )
-    {
-      QJsonObject obj;
-      obj["networkId"] = classification.networkId;
-      obj["name"] = classification.name;
-      obj["category"] = networkCategoryToString( classification.category );
-      obj["decidedBySystem"] = classification.decidedBySystem;
-      obj["decidedByRule"] = classification.decidedByRule;
-      obj["joined"] = joined_ids.contains( classification.networkId );
-      obj["firstSeen"] = classification.firstSeen.isValid() ? classification.firstSeen.toMSecsSinceEpoch() : 0;
-      obj["lastSeen"] = classification.lastSeen.isValid() ? classification.lastSeen.toMSecsSinceEpoch() : 0;
-      networks.append( obj );
-    }
-  } );
-
-  QJsonObject data;
-  data["networks"] = networks;
-  data["joinedNetworks"] = joined_networks;
-  return makeOk( data );
-}
-
-QJsonObject ConsoleServer::handleSetNetworkCategory( const QJsonObject& request )
-{
-  // "category" admitted by ConsoleCommandManager::dispatch() in its registered spelling, whatever case was sent.
-  const QString network_id = request.value( "networkId" ).toString();
-  const NetworkCategory category = request.value( "category" ).toString() == QLatin1String( "Private" ) ? NetworkCategory::Private : NetworkCategory::Public;
-  QJsonObject response;
-  runOnCoreThread( [ this, &network_id, category, &response ]()
-  {
-    NetworkClassifier& classifier = m_core.networkClassifier();
-    const NetworkClassification classification = classifier.classification( network_id );
-    if( classification.rowId.isNull() )
-      response = makeError( QStringLiteral( "network not found" ) );
-    else
-      response = classifier.setCategory( network_id, category ) ? makeOk() : makeError( QStringLiteral( "not changed" ) );
-  } );
-  return response;
-}
-
-QJsonObject ConsoleServer::handleRevertNetworkPromotions( const QJsonObject& request )
-{
-  // "networkId" presence already validated by ConsoleCommandManager::dispatch() before this handler ever runs.
-  const QString network_id = request.value( "networkId" ).toString();
-  int demoted = 0;
-  runOnCoreThread( [ this, &network_id, &demoted ]() { demoted = m_core.revertNetworkPromotions( network_id ); } );
-
-  QJsonObject data;
-  data["demoted"] = demoted;
-  return makeOk( data );
+  case RemovalFromList::Hidden:
+  case RemovalFromList::Erased:
+    return makeOk( QJsonObject{ { "userId", static_cast<VNumberToJson>( user_id ) }, { "hidden", removal == RemovalFromList::Hidden },
+                                { "erased", removal == RemovalFromList::Erased } } );
+  case RemovalFromList::LocalUser:
+    return makeError( QStringLiteral( "the local user is never off its own list" ), CommandReplyCode::LocalUser );
+  case RemovalFromList::DefaultChat:
+    return makeError( QStringLiteral( "the default chat is not a person" ), CommandReplyCode::DefaultChat );
+  case RemovalFromList::AlreadyHidden:
+    return makeError( QStringLiteral( "hidden already: shown again only when they come back" ), CommandReplyCode::AlreadyHidden );
+  case RemovalFromList::UserOnline:
+    return makeError( QStringLiteral( "online now: removable once offline" ), CommandReplyCode::UserOnline );
+  case RemovalFromList::Blocked:
+    return makeError( QStringLiteral( "blocked: unblock first, the Blocked list keeps them" ), CommandReplyCode::Blocked );
+  case RemovalFromList::UnknownUser:
+  case RemovalFromList::NumRemovalsFromList:
+    break;
+  }
+  return makeError( QStringLiteral( "user not found" ), CommandReplyCode::UserNotFound );
 }
 
 QJsonObject ConsoleServer::handleSetChatMuted( const QJsonObject& request )
@@ -5289,6 +5426,106 @@ QJsonObject ConsoleServer::handleClearChat( const QJsonObject& request )
   if( !cleared )
     return makeError( QStringLiteral( "chat not found" ) );
   return makeOk( QJsonObject{ { "chatId", static_cast<VNumberToJson>( chat_id ) } } );
+}
+
+QJsonObject ConsoleServer::handleGetKeepMessages() const
+{
+  QJsonObject data;
+  runOnCoreThread( [ this, &data ]()
+  {
+    QJsonArray chats;
+    QList<VNumber> chat_ids = m_core.chatKeepMessagesRules().keys();
+    std::ranges::sort( chat_ids );
+    for( const VNumber chat_id : std::as_const( chat_ids ) )
+      chats.append( QJsonObject{ { "chatId", static_cast<VNumberToJson>( chat_id ) }, { "rule", MessageRetention::wordOf( m_core.chatKeepMessagesRules().value( chat_id ) ) } } );
+    data = QJsonObject{ { "rule", MessageRetention::wordOf( m_core.keepMessagesRule() ) },
+                        { "chats", chats },
+                        { "dateTrusted", m_core.messageRetentionClock().isTrusted() && !m_core.clockLooksWrong() },
+                        { "datesStillNeeded", m_core.messageRetentionClock().datesStillNeeded() } };
+    if( m_core.isKeepMessagesLocked() )
+      data["administratorRule"] = MessageRetention::wordOf( m_core.keepMessagesRule() );
+    if( !m_core.keepMessagesPolicyWarning().isEmpty() )
+      data["administratorWarning"] = m_core.keepMessagesPolicyWarning();
+  } );
+  return makeOk( data );
+}
+
+QJsonObject ConsoleServer::handleSetKeepMessages( const QJsonObject& request )
+{
+  const QString word = request.value( "rule" ).toString(); // one of c_keepMessagesWords: ConsoleCommandManager::dispatch() refused any other
+  const bool is_for_chat = request.contains( "chatId" );
+  const VNumber chat_id = jsonToVNumber( request.value( "chatId" ) );
+  const bool as_in_settings = word == QLatin1String( c_asInSettingsWord );
+  if( as_in_settings && !is_for_chat )
+    return makeError( QStringLiteral( "AsInSettings is a chat's, with chatId" ), CommandReplyCode::InvalidValue );
+
+  bool known = true;
+  bool locked = false;
+  runOnCoreThread( [ this, &known, &locked, &word, is_for_chat, chat_id, as_in_settings ]()
+  {
+    locked = m_core.isKeepMessagesLocked();
+    if( locked )
+      return;
+    known = !is_for_chat || isKnownChat( m_core, chat_id );
+    if( !known )
+      return;
+    const MessageRetention::Rule rule = MessageRetention::ruleFromWord( word );
+    if( !is_for_chat )
+      m_core.setKeepMessagesRule( rule );
+    else
+      m_core.setChatKeepMessagesRule( chat_id, as_in_settings ? std::nullopt : std::optional( rule ) );
+  } );
+  if( locked )
+    return makeError( QStringLiteral( "set by the administrator's beebeep.rc" ), CommandReplyCode::KeepMessagesLocked );
+  return known ? handleGetKeepMessages() : makeError( QStringLiteral( "chat not found" ) );
+}
+
+QJsonObject ConsoleServer::handleCountDueMessages( const QJsonObject& request )
+{
+  const QString word = request.value( "rule" ).toString();
+  const bool is_for_chat = request.contains( "chatId" );
+  const VNumber chat_id = jsonToVNumber( request.value( "chatId" ) );
+  const bool as_in_settings = word == QLatin1String( c_asInSettingsWord );
+  if( as_in_settings && !is_for_chat )
+    return makeError( QStringLiteral( "AsInSettings is a chat's, with chatId" ), CommandReplyCode::InvalidValue );
+
+  // Connected before it is asked: the answer comes from another thread.
+  QEventLoop loop;
+  QUuid request_id;
+  std::optional<qint64> counted;
+  const QMetaObject::Connection connection = connect( &m_core, &Core::dueMessagesCounted, &loop, [ &request_id, &counted, &loop ]( const QUuid& reply_id, qint64 count )
+  {
+    if( reply_id != request_id )
+      return;
+    counted = count;
+    loop.quit();
+  }, Qt::QueuedConnection );
+
+  bool known = true;
+  runOnCoreThread( [ this, &known, &request_id, &word, is_for_chat, chat_id, as_in_settings ]()
+  {
+    known = !is_for_chat || isKnownChat( m_core, chat_id );
+    if( known )
+      request_id = m_core.requestDueMessagesCount( is_for_chat ? chat_id : ID_INVALID, as_in_settings ? m_core.keepMessagesRule() : MessageRetention::ruleFromWord( word ) );
+  } );
+  if( known )
+  {
+    QTimer::singleShot( c_countQueryTimeoutMs, &loop, &QEventLoop::quit );
+    loop.exec();
+  }
+  disconnect( connection );
+  if( !known )
+    return makeError( QStringLiteral( "chat not found" ) );
+  if( !counted.has_value() || *counted < 0 )
+    return makeError( QStringLiteral( "the database did not say how many" ) );
+  return makeOk( QJsonObject{ { "count", *counted } } );
+}
+
+QJsonObject ConsoleServer::handleRunKeepMessagesSweep( const QJsonObject& request )
+{
+  const int days_later = request.value( "daysLater" ).toInt( 0 );
+  runOnCoreThread( [ this, days_later ]() { m_core.runDueMessagesSweepForTest( days_later ); } );
+  return makeOk();
 }
 
 QJsonObject ConsoleServer::handleSetChatArchived( const QJsonObject& request )
@@ -5613,6 +5850,17 @@ QJsonObject ConsoleServer::handleGuiSetTheme( const QJsonObject& request, QLocal
   } );
 }
 
+QJsonObject ConsoleServer::handleGuiSetTextSize( const QJsonObject& request, QLocalSocket* socket )
+{
+  const QString size = request.value( QStringLiteral( "size" ) ).toString();
+  return askGui( socket, [ size ]( ConsoleGuiInterface& gui )
+  {
+    if( !gui.setTextSize( size ) )
+      return makeError( QStringLiteral( "unknown text size \"%1\": %2" ).arg( size, gui.textSizes().join( QStringLiteral( ", " ) ) ), CommandReplyCode::InvalidValue );
+    return makeOk();
+  } );
+}
+
 QJsonObject ConsoleServer::handleGuiShow( const QJsonObject& request, QLocalSocket* socket )
 {
   return askGui( socket, [ request ]( ConsoleGuiInterface& gui )
@@ -5758,6 +6006,12 @@ QJsonObject ConsoleServer::handleSearchUsers( const QJsonObject& request )
   return makeOk();
 }
 
+QJsonObject ConsoleServer::handleStopSearch()
+{
+  runOnCoreThread( [ this ]() { m_core.stopSearch(); } );
+  return makeOk();
+}
+
 QJsonObject ConsoleServer::handleBlockAddress( const QJsonObject& request )
 {
   // "host" presence already validated by ConsoleCommandManager::dispatch() before this handler ever runs.
@@ -5883,6 +6137,51 @@ QJsonObject ConsoleServer::handleConnectToAddress( const QJsonObject& request )
   if( !asked )
     return makeError( QStringLiteral( "network not started" ), CommandReplyCode::NetworkNotStarted );
   return makeOk();
+}
+
+QJsonObject ConsoleServer::handleAddAddress( const QJsonObject& request )
+{
+  const QString address = request.value( "address" ).toString();
+  const bool is_network = request.value( "network" ).toBool( AddressFieldReader::isOnlyNetwork( address ) );
+  AddressFieldReader::Refusal refusal = AddressFieldReader::Refusal::None;
+  runOnCoreThread( [ this, &address, is_network, &refusal ]()
+  {
+    refusal = m_core.addAddress( is_network ? AddressFieldReader::Kind::Network : AddressFieldReader::Kind::User, address, SearchAskedBy::Console );
+  } );
+  if( refusal != AddressFieldReader::Refusal::None )
+    return makeError( QStringLiteral( "not added: %1" ).arg( AddressFieldReader::refusalName( refusal ) ), CommandReplyCode::InvalidValue );
+  return makeOk();
+}
+
+QJsonObject ConsoleServer::handleRemoveAddress( const QJsonObject& request )
+{
+  QString refusal;
+  const HostToContact host = HostToContact::fromLine( request.value( "line" ).toString(), &refusal );
+  bool removed = false;
+  if( refusal.isEmpty() )
+    runOnCoreThread( [ this, &host, &removed ]() { removed = m_core.removeAddedAddress( host ); } );
+  if( !removed )
+    return makeError( QStringLiteral( "no added address is written so" ), CommandReplyCode::InvalidValue );
+  return makeOk();
+}
+
+QJsonObject ConsoleServer::handleListAddresses() const
+{
+  QList<AddedAddressRow> rows;
+  runOnCoreThread( [ this, &rows ]() { rows = m_core.addedAddressRows(); } );
+  QJsonArray addresses;
+  for( const AddedAddressRow& row : std::as_const( rows ) )
+  {
+    QJsonObject address{ { "line", row.host.toLine() }, { "origin", AddedAddressRow::originName( row.origin ) }, { "state", AddedAddressRow::stateName( row.state ) } };
+    if( row.userId != ID_INVALID )
+      address.insert( "userId", static_cast<VNumberToJson>( row.userId ) );
+    if( row.state == AddedAddressRow::State::Network )
+      address.insert( "onlineUsers", row.onlineUsers );
+    addresses.append( address );
+  }
+  QJsonObject response = makeOk();
+  response.insert( "data", QJsonObject{ { "addresses", addresses } } );
+  return response;
 }
 
 QJsonObject ConsoleServer::handleListLinks( const QJsonObject& request ) const
@@ -6123,6 +6422,28 @@ QJsonObject ConsoleServer::handleNoteNearby( const QJsonObject& request )
     response = makeOk();
   } );
   return response;
+#endif
+}
+
+QJsonObject ConsoleServer::handleChatDraft( const QJsonObject& request )
+{
+#if defined( QT_NO_DEBUG )
+  // **Deliberately refused, not absent**, as note_nearby: what a person is
+  // still writing is theirs, and a released BeeBEEP never tells it.
+  Q_UNUSED( request )
+  return makeError( QStringLiteral( "a chat's draft is a Debug build's only: a released BeeBEEP never tells what is still being written" ), CommandReplyCode::DebugBuildOnly );
+#else
+  const VNumber chat_id = jsonToVNumber( request.value( "chatId" ) );
+  QString text;
+  runOnCoreThread( [ this, chat_id, &request, &text ]()
+  {
+    if( request.contains( "text" ) )
+      m_core.setChatDraft( chat_id, request.value( "text" ).toString(), QUuid() );
+    text = m_core.chatDraft( chat_id ).text;
+  } );
+  QJsonObject data;
+  data["text"] = text;
+  return makeOk( data );
 #endif
 }
 
@@ -6409,9 +6730,12 @@ QJsonObject ConsoleServer::handleBlockUser( const QJsonObject& request )
 {
   // "userId" presence already validated by ConsoleCommandManager::dispatch() before this handler ever runs.
   const VNumber user_id = jsonToVNumber( request.value( "userId" ) );
+  Core::BlockOptions options;
+  options.setFlag( Core::BlockOption::EmptyKeptData, request.value( "emptyData" ).toBool() );
+  options.setFlag( Core::BlockOption::RemoveFromGroups, request.value( "removeFromGroups" ).toBool() );
 
   QJsonObject response;
-  runOnCoreThread( [ this, user_id, &response ]()
+  runOnCoreThread( [ this, user_id, options, &response ]()
   {
     const User user = m_core.userManager().findUser( user_id );
     if( !user.isValid() || user.isLocal() )
@@ -6421,7 +6745,7 @@ QJsonObject ConsoleServer::handleBlockUser( const QJsonObject& request )
       return;
     }
 
-    m_core.blockUser( user_id );
+    m_core.blockUser( user_id, options );
     response = makeOk();
   } );
   return response;
@@ -6616,14 +6940,6 @@ QJsonObject ConsoleServer::handleSet( const QJsonObject& request, QLocalSocket* 
     return makeOk();
   }
 
-  if( param == QLatin1String( "circlesOnEveryNetwork" ) )
-  {
-    // The administrator's rc may hold it: refused as set_circles is, the value left as it is.
-    CircleRefusal refusal = CircleRefusal::None;
-    runOnCoreThread( [ this, on, &refusal ]() { refusal = m_core.setCirclesOnEveryNetwork( on ); } );
-    return refusal == CircleRefusal::None ? makeOk() : makeError( refusal, QString() );
-  }
-
   if( param == QLatin1String( "hearPeopleNearbyOverBluetooth" ) || param == QLatin1String( "showBusinessesAnnouncements" ) )
   {
     // The administrator's rc may hold it: refused, the value left as it is.
@@ -6647,6 +6963,21 @@ QJsonObject ConsoleServer::handleSet( const QJsonObject& request, QLocalSocket* 
       return makeOk();
     return makeError( QStringLiteral( "set by the administrator's beebeep.rc" ), CommandReplyCode::PublicAnnouncementsLocked );
   }
+
+  if( param == QLatin1String( "newMessagesBar" ) )
+  {
+    runOnCoreThread( [ this, on ]() { m_core.setNewMessagesBarEnabled( on ); } );
+    return makeOk();
+  }
+
+  if( param == QLatin1String( "showWindow" ) )
+  {
+    runOnCoreThread( [ this, on ]() { m_core.setWindowShownOnMessage( on ); } );
+    return makeOk();
+  }
+
+  if( param == QLatin1String( "textSize" ) || param == QLatin1String( "alwaysShowSearch" ) || param == QLatin1String( "compactList" ) || param == QLatin1String( "showDeviceNames" ) )
+    return setViewSetting( param, value.toString(), socket );
 
   if( param == QLatin1String( "flashWindow" ) )
   {
@@ -6685,6 +7016,26 @@ QJsonObject ConsoleServer::handleSet( const QJsonObject& request, QLocalSocket* 
   // here is that test's failure. Never an abort: a live debug build keeps running.
   qCWarning( lcApp ) << qPrintable( objectName() ) << "has no set branch for param" << param << "-- its enum and handleSet() disagree";
   return makeError( QStringLiteral( "internal error: set has no branch for %1" ).arg( param ) );
+}
+
+QJsonObject ConsoleServer::setViewSetting( const QString& param, const QString& value, QLocalSocket* socket )
+{
+  return askGui( socket, [ param, value ]( ConsoleGuiInterface& gui )
+  {
+    const bool on = value == QLatin1String( "on" );
+    if( param == QLatin1String( "textSize" ) )
+    {
+      if( !gui.setTextSize( value.toLower() ) ) // gui_set_text_size's spelling
+        return makeError( QStringLiteral( "unknown text size \"%1\": %2" ).arg( value, gui.textSizes().join( QStringLiteral( ", " ) ) ), CommandReplyCode::InvalidValue );
+    }
+    else if( param == QLatin1String( "alwaysShowSearch" ) )
+      gui.setAlwaysShowSearch( on );
+    else if( param == QLatin1String( "compactList" ) )
+      gui.setCompactList( on );
+    else
+      gui.setShowDeviceNames( on );
+    return makeOk();
+  } );
 }
 
 QJsonObject ConsoleServer::handleAuth( const QJsonObject& request, QLocalSocket* socket )

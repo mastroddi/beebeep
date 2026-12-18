@@ -194,17 +194,28 @@ void PluginActionsModel::apply( const QList<QUuid>& contacts, bool is_group, con
           continue;
         const SmartPluginInvitePolicy::Verdict verdict = verdict_of( manifest.id, mode.id, contact.privateUuid() );
         const bool busy_here = verdict == SmartPluginInvitePolicy::Verdict::InLiveSession;
-        // A call to someone who is not a Contact: the button stays, greyed, and says who can be called -- never hidden.
-        const bool not_a_contact = verdict == SmartPluginInvitePolicy::Verdict::NotAContact && mode.rings;
-        if( !busy_here && !not_a_contact && !SmartPluginInvitePolicy::isInvitable( verdict ) && !SmartPluginInvitePolicy::isSentAsMissed( verdict ) )
+        // Someone a connection has not proved yet: the button stays, greyed, and says why -- never hidden.
+        const bool to_verify = verdict == SmartPluginInvitePolicy::Verdict::ContactToVerify;
+        if( !busy_here && !to_verify && !SmartPluginInvitePolicy::isInvitable( verdict ) && !SmartPluginInvitePolicy::isSentAsMissed( verdict ) )
           continue;
+        // Not a contact yet: pressing adds them first ("add and go on"), and the button says so.
+        const bool adds_contact = !to_verify && !state.users().facts( contact.id() ).effectiveContact;
         const QString mode_name = mode.name.isEmpty() ? manifest.name : mode.name;
         QString text;
         if( busy_here )
           text = PluginController::liveSessionBusyText( state.plugins(), manifest.id );
-        else if( not_a_contact )
-          //: The conversation header's call button, greyed, for someone who is not a Contact: its name, tooltip and what a press says.
-          text = tr( "You can call only your contacts" );
+        else if( to_verify && mode.capturesScreen )
+          //: The screen share entry, greyed, for someone whose identity no connection has proved yet: its name, tooltip and what a press says.
+          text = tr( "You can share your screen with %1 once a connection proves it's really them." ).arg( contact.profile().displayName() );
+        else if( to_verify )
+          //: The conversation header's call button, greyed, for someone whose identity no connection has proved yet: its name, tooltip and what a press says.
+          text = tr( "You can call %1 once a connection proves it's really them." ).arg( contact.profile().displayName() );
+        else if( adds_contact && mode.capturesScreen )
+          //: The screen share entry for someone not a contact yet: its name and tooltip; pressing adds them, then shares.
+          text = tr( "Share your screen with %1: adds them to your contacts" ).arg( contact.profile().displayName() );
+        else if( adds_contact )
+          //: The conversation header's call button for someone not a contact yet: its name and tooltip; pressing adds them, then calls.
+          text = tr( "Call %1: adds them to your contacts" ).arg( contact.profile().displayName() );
         else
           //: The conversation header's button and its tooltip: %1 the mode ("Voice call"), %2 the contact.
           text = tr( "%1 with %2" ).arg( mode_name, contact.profile().displayName() );
@@ -213,11 +224,11 @@ void PluginActionsModel::apply( const QList<QUuid>& contacts, bool is_group, con
           { QStringLiteral( "modeId" ), mode.id },
           { QStringLiteral( "iconName" ), mode.iconName },
           { QStringLiteral( "userId" ), QVariant::fromValue( contact.id() ) },
-          { QStringLiteral( "enabled" ), !busy_here && !not_a_contact },
+          { QStringLiteral( "enabled" ), !busy_here && !to_verify },
           { QStringLiteral( "capturesScreen" ), mode.capturesScreen }, // BeeBEEP's confirmation first
           { QStringLiteral( "needsMicrophone" ), mode.needsMicrophone }, // with none listed, greyed and saying why (ringController.noMicrophoneText)
           { QStringLiteral( "text" ), text },
-          { QStringLiteral( "name" ), mode_name }, // a menu entry's label: the menu is already this chat's
+          { QStringLiteral( "name" ), adds_contact || to_verify ? text : mode_name }, // a menu entry's label: the menu is already this chat's
         } );
       }
     }

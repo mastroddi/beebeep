@@ -131,6 +131,8 @@ ChatListModel::ChatListModel( CoreClient& client, QObject* parent )
   connect( &m_client, &CoreClient::pictureApplied, this, &ChatListModel::catchUp );
   // A chat deleted as a whole: its preview empties (Core forgot its last message).
   connect( &m_client, &CoreClient::chatCleared, this, &ChatListModel::rebuild );
+  // Messages past their time: the last may be another, or the chat empty.
+  connect( &m_client, &CoreClient::chatMessagesExpired, this, &ChatListModel::rebuild );
   // A contact's old identity linked to her new one: one chat where there were two.
   connect( &m_client, &CoreClient::chatMerged, this, &ChatListModel::rebuild );
 
@@ -186,6 +188,7 @@ QVariant ChatListModel::data( const QModelIndex& index, int role ) const
   case LastActivityIsReactionRole:   return row.lastActivityIsReaction;
   case IsLegacyRole:                 return row.isLegacy;
   case PresenceRole:                 return row.presence;
+  case IsOnlineRole:                 return row.isOnline;
   case IsMutedRole:                  return m_client.state().chats().isChatMuted( row.chatId );
   case HasDraftRole:                 return !m_client.state().chats().chatDraft( row.chatId ).isEmpty();
   case DraftTextRole:                return firstWrittenLine( m_client.state().chats().chatDraft( row.chatId ).text );
@@ -218,6 +221,7 @@ QHash<int, QByteArray> ChatListModel::roleNames() const
     { LastActivityIsReactionRole, "lastActivityIsReaction" },
     { IsLegacyRole, "isLegacy" },
     { PresenceRole, "presence" },
+    { IsOnlineRole, "isOnline" },
     { IsMutedRole, "isMuted" },
     { IsArchivedRole, "isArchived" },
     { IsArchivedByHandRole, "isArchivedByHand" },
@@ -336,6 +340,18 @@ void ChatListModel::requestGroupMembersOutOfSight( VNumber group_id )
   } );
 }
 
+void ChatListModel::requestGroupSightBlockers( VNumber group_id )
+{
+  m_client.askGroupSightBlockers( group_id, this, [ this, group_id ]( const QHash<VNumber, VNumber>& blockers )
+  {
+    // Refused by ourselves: it shares none of our circles at all, an empty name.
+    QVariantMap names;
+    for( auto it = blockers.cbegin(); it != blockers.cend(); ++it )
+      names.insert( QString::number( it.key() ), it.value() == ID_LOCAL_USER ? QString() : UserListModel::displayNameOf( m_client.state().users().findUser( it.value() ) ) );
+    emit groupSightBlockersAnswered( group_id, names );
+  } );
+}
+
 bool ChatListModel::memberPrecedes( VNumber one_id, VNumber other_id, const QCollator& collator ) const
 {
   if( one_id == other_id )
@@ -344,6 +360,9 @@ bool ChatListModel::memberPrecedes( VNumber one_id, VNumber other_id, const QCol
     return one_id == ID_LOCAL_USER;
   const User one = m_client.state().users().findUser( one_id );
   const User other = m_client.state().users().findUser( other_id );
+  const bool one_named = TextRules::isOwnName( one.profile().displayName(), one.privateUuid() );
+  if( one_named != TextRules::isOwnName( other.profile().displayName(), other.privateUuid() ) )
+    return one_named; // "Bee-123456" after every named member
   const int by_name = collator.compare( one.profile().displayName(), other.profile().displayName() );
   if( by_name != 0 )
     return by_name < 0;
@@ -358,7 +377,7 @@ QVariantMap ChatListModel::groupAsMap( VNumber group_id ) const
   if( !group.isValid() || group.groupType() == Group::PrivateGroup )
     return {};
 
-  // You first, then by display name, the uuid between equal names: a set
+  // You first, then by display name -- who has none of their own last --, the uuid between equal names: a set
   // has no order of its own, and the same group must read the same on
   // every device.
   const QCollator collator = NameCollator::create();
@@ -704,6 +723,7 @@ ChatListModel::Row ChatListModel::makePrivateRow( const User& user, int unread_c
   // the row itself; always false in a build without the bridge.
   row.isLegacy = m_client.state().users().facts( user.id() ).legacy;
   row.legacyVersion = m_client.state().users().facts( user.id() ).legacyVersion;
+  row.isOnline = user.status() == User::Online;
   row.presence = ShownPresence::keyOf( user, m_client.state().users().facts( user.id() ) );
   return row;
 }
@@ -911,6 +931,21 @@ int ChatListModel::unreadCountOutside( VNumber chat_id ) const
   if( row < 0 || isChatArchived( chat_id ) )
     return totalUnreadCount();
   return totalUnreadCount() - m_rows.at( row ).unreadCount;
+}
+
+VNumber ChatListModel::nextUnreadChatId( VNumber chat_id ) const
+{
+  QList<VNumber> waiting;
+  QList<VNumber> muted_waiting;
+  for( const Row& row : std::as_const( m_rows ) )
+  {
+    if( row.unreadCount > 0 && !isChatArchived( row.chatId ) )
+      ( m_client.state().chats().isChatMuted( row.chatId ) ? muted_waiting : waiting ).append( row.chatId );
+  }
+  waiting.append( muted_waiting );
+  if( waiting.isEmpty() )
+    return ID_INVALID;
+  return waiting.at( ( waiting.indexOf( chat_id ) + 1 ) % waiting.size() ); // not among them: -1, the first
 }
 
 int ChatListModel::archivedUnreadCount() const

@@ -27,6 +27,7 @@
 #include "BirthDateRules.h"
 #include "CoreClient.h"
 #include "ShownPresence.h"
+#include "TextRules.h"
 #include "NetworkAddress.h"
 
 #include <QHostAddress>
@@ -41,8 +42,6 @@ QString relationshipOriginName( User::RelationshipOrigin origin )
 {
   switch( origin )
   {
-  case User::PrivateNetwork:
-    return QStringLiteral( "PrivateNetwork" );
   case User::Manual:
     return QStringLiteral( "Manual" );
   default:
@@ -87,7 +86,6 @@ UserListModel::UserListModel( CoreClient& client, QObject* parent )
     refreshDefaultChatReach(); // what it compares with follows the state
   } );
   connect( &m_client, &CoreClient::savedDataLoaded, this, &UserListModel::reload );
-  connect( &m_client, &CoreClient::networkCategoryChanged, this, &UserListModel::refreshRelationships );
   connect( &m_client, &CoreClient::joinedNetworksChanged, this, &UserListModel::refreshRelationships );
   connect( &m_client, &CoreClient::userBlockedChanged, this, [ this ]( const QUuid& user_uuid, bool )
   {
@@ -172,6 +170,10 @@ QVariant UserListModel::data( const QModelIndex& index, int role ) const
   case IsNearbyRole:       return facts.nearby;
   case PresenceRole:       return ShownPresence::keyOf( user, facts );
   case IsOverBluetoothRole: return facts.overBluetooth;
+  case IsGroupRole:        return false;
+  case MemberCountRole:    return 0;
+  case DeviceNameRole:     return facts.blocked ? QString() : user.systemInfo().localHostName();
+  case HasOwnNameRole:     return TextRules::isOwnName( user.profile().displayName(), user.privateUuid() );
   default:                 return QVariant();
   }
 }
@@ -183,6 +185,11 @@ QString UserListModel::relayNameOf( VNumber user_id ) const
 }
 
 QHash<int, QByteArray> UserListModel::roleNames() const
+{
+  return sharedRoleNames();
+}
+
+QHash<int, QByteArray> UserListModel::sharedRoleNames()
 {
   return {
     { UserIdRole, "userId" },
@@ -209,6 +216,10 @@ QHash<int, QByteArray> UserListModel::roleNames() const
     { IsNearbyRole, "isNearby" },
     { PresenceRole, "presence" },
     { IsOverBluetoothRole, "isOverBluetooth" },
+    { IsGroupRole, "isGroup" },
+    { MemberCountRole, "memberCount" },
+    { HasOwnNameRole, "hasOwnName" },
+    { DeviceNameRole, "deviceName" },
   };
 }
 
@@ -282,6 +293,7 @@ QVariantMap UserListModel::userAsMap( VNumber user_id ) const
     { QStringLiteral( "isLegacy" ), facts.legacy },
     { QStringLiteral( "legacyVersion" ), facts.legacyVersion },
     { QStringLiteral( "legacyPreNative" ), facts.legacyPreNative },
+    { QStringLiteral( "legacyTooOld" ), facts.legacyTooOld },
     { QStringLiteral( "relayName" ), relayNameOf( user.id() ) },
     { QStringLiteral( "nearby" ), facts.nearby },
     { QStringLiteral( "presence" ), ShownPresence::keyOf( user, facts ) },
@@ -293,6 +305,11 @@ QVariantMap UserListModel::userAsMap( VNumber user_id ) const
     { QStringLiteral( "acceptsVoiceMessages" ), user.preferences().acceptsVoiceMessages() },
     { QStringLiteral( "appVersion" ), user.systemInfo().appVersion() },
     { QStringLiteral( "operatingSystemName" ), operatingSystemName( user.systemInfo().operatingSystem() ) },
+    { QStringLiteral( "deviceName" ), user.systemInfo().localHostName() },
+    // Only while a link of ours reaches them there: through a relay or over Bluetooth there is none, and the last one
+    // of who is offline may be somebody else's by now.
+    { QStringLiteral( "ipAddress" ), user.status() == User::Online && facts.reportedRelayHop == ID_INVALID && !facts.overBluetooth
+                                       && user.networkAddress().isHostAddressValid() ? user.networkAddress().hostAddress().toString() : QString() },
     { QStringLiteral( "isContact" ), user.relationship() == User::Contact },
     // The Contact BeeBEEP suggests this new identity may be: the chat's line asks.
     { QStringLiteral( "linkSuggestionId" ), QVariant::fromValue( facts.linkSuggestion ) },
@@ -300,7 +317,7 @@ QVariantMap UserListModel::userAsMap( VNumber user_id ) const
     { QStringLiteral( "isBlocked" ), facts.blocked },
     { QStringLiteral( "isEffectiveContact" ), is_effective_contact },
     { QStringLiteral( "relationshipOrigin" ), relationshipOriginName( user.relationshipOrigin() ) },
-    { QStringLiteral( "relationshipNetworkName" ), facts.relationshipNetworkName },
+    { QStringLiteral( "contactByPolicy" ), facts.contactByPolicy },
     { QStringLiteral( "contactSuspended" ), user.isContactSuspendedByKeyChange() },
     { QStringLiteral( "seesProfileDetails" ), facts.profileShared },
     { QStringLiteral( "relaysThroughYou" ), relays_through_you },
@@ -340,13 +357,13 @@ void UserListModel::associateChat( VNumber from_id, VNumber to_id )
   m_client.associateChat( from_id, to_id );
 }
 
-QVariantList UserListModel::otherContacts( VNumber user_id ) const
+QVariantList UserListModel::otherPeople( VNumber user_id ) const
 {
   const CoreStateUsers& users = this->users();
   QList<User> candidates;
   for( const User& user : users.remoteUsers() )
   {
-    if( user.id() == user_id || user.relationship() != User::Contact || user.isHidden() || users.facts( user.id() ).blocked )
+    if( user.id() == user_id || user.isHidden() || users.facts( user.id() ).blocked )
       continue;
     candidates.append( user );
   }
@@ -450,7 +467,7 @@ bool UserListModel::patchUser( VNumber user_id )
                                                   IsContactRole, IsEffectiveContactRole, ContactSuspendedRole, IsLegacyRole, IsAddableToGroupRole,
                                                   IsFavoriteRole, IsBlockedRole, IsNotRespondingRole, LegacyVersionRole, RelayNameRole,
                                                   InDefaultChatReachRole, IsReachedThroughRelayRole, IsReachableRole, IsInvitableAsNewContactRole,
-                                                  IsGroupCandidateRole, IsNearbyRole, PresenceRole } );
+                                                  IsGroupCandidateRole, IsNearbyRole, PresenceRole, DeviceNameRole } );
     return false;
   }
 

@@ -123,6 +123,9 @@ public:
    */
   void setBadge( int count, bool attention );
 
+  /** @brief Where the icon is on the desktop; empty where the system does not tell (a Linux panel that takes it over D-Bus). */
+  [[nodiscard]] QRect iconGeometry() const { return m_trayIcon.geometry(); }
+
 private:
   void onActivated( QSystemTrayIcon::ActivationReason reason );
 
@@ -132,7 +135,7 @@ private:
   TrayMenu m_menuActions;
   QMenu m_menu;
   TrayClickTarget m_clickTarget;
-  QIcon m_baseIcon;   // the flat bee, what every badge is drawn on
+  QIcon m_baseIcon;   // the rich bee, what every badge is drawn on
   QString m_badgeLabel; // what the icon's disk says now; empty, no disk
   bool m_lastBalloonSounds{ false }; // Windows: the last balloon went through Qt, with Windows' sound
 

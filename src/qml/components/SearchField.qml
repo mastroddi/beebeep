@@ -31,7 +31,11 @@ import QtQuick.Controls
 // ground, the same backgroundColor, the pill alone would not read as a
 // field. A plain TextField underneath, so keyboard/IME/selection behavior
 // is the platform style's own -- only the background and the leading
-// icon are ours.
+// icon are ours. While it holds text, a cross at its end empties it (as
+// 5.x's had), the focus left in the field to type again.
+// **Deliberately out of the Tab order**: the field keeps the keyboard
+// (select all and delete, or Escape where the field closes), and a screen
+// reader still finds the cross by its name.
 // enter: each use of SearchField says what Enter does
 TextField
 {
@@ -39,7 +43,7 @@ TextField
 
   implicitHeight: 40
   leftPadding: 40
-  rightPadding: 12
+  rightPadding: clear_button.visible ? clear_button.width : 12
   color: theme.textPrimaryColor
   placeholderTextColor: theme.textSecondaryColor
   selectByMouse: true
@@ -60,5 +64,24 @@ TextField
     anchors.left: parent.left
     anchors.leftMargin: 12
     anchors.verticalCenter: parent.verticalCenter
+  }
+
+  IconButton
+  {
+    id: clear_button
+    objectName: "searchClearButton"
+    name: "close"
+    subtle: true
+    tabStop: false
+    // The word the date picker already has translated, everywhere.
+    text: qsTranslate( "DatePicker", "Clear" )
+    visible: search_field.text.length > 0 && !search_field.readOnly
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    onClicked:
+    {
+      search_field.clear()
+      search_field.forceActiveFocus()
+    }
   }
 }

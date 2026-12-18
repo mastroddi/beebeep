@@ -23,7 +23,10 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "SmartUnicastAnnounce.h"
+#include "NetworkDefaults.h"
 #include "NetworkAddress.h"
+
+#include <QSet>
 
 #include <algorithm>
 #include <array>
@@ -92,6 +95,11 @@ void SmartUnicastAnnounce::beginRound( RoundStart start )
   m_sentThisRound.clear();
   m_sentByRuns.clear();
   m_answered.clear();
+  if( std::ranges::all_of( m_queues, []( const QList<QHostAddress>& queue ) { return queue.isEmpty(); } ) )
+  {
+    m_total = 0;
+    m_sent = 0;
+  }
 
   const qint64 now_msecs = m_now();
   const int jitter_msecs = std::max( 0, m_config.unicastStartJitterMsecs );
@@ -257,7 +265,7 @@ QList<QHostAddress> SmartUnicastAnnounce::searchTargets( const QList<QNetworkAdd
 }
 
 SmartUnicastAnnounce::SearchReach SmartUnicastAnnounce::searchReach( const QList<QNetworkAddressEntry>& own_entries, const AnnounceConfig& config,
-                                                                     SearchDistance distance, bool beyond_own_network )
+                                                                     SearchDistance distance, bool beyond_own_network, const QList<QPair<QHostAddress, int>>& listed_networks )
 {
   QList<std::pair<quint32, quint32>> own_prefixes;
   for( const QNetworkAddressEntry& entry : own_entries )
@@ -273,7 +281,14 @@ SmartUnicastAnnounce::SearchReach SmartUnicastAnnounce::searchReach( const QList
   const QList<QHostAddress> targets = searchTargets( own_entries, config, distance, beyond_own_network );
   SearchReach reach;
   reach.addresses = static_cast<int>( targets.size() );
-  reach.seconds = estimatedSeconds( reach.addresses, config );
+  // The networks listed by hand are asked in the same round, at the same pace; an address in both once.
+  QSet<QHostAddress> asked( targets.cbegin(), targets.cend() );
+  if( !listed_networks.isEmpty() )
+  {
+    for( const QHostAddress& listed : subnetLineTargets( listed_networks, config.subnetLinesMaxNetworks ) )
+      asked.insert( listed );
+  }
+  reach.seconds = searchSeconds( static_cast<int>( asked.size() ), config );
   reach.beyondOwnNetwork = std::any_of( targets.cbegin(), targets.cend(), [ &own_prefixes ]( const QHostAddress& target )
   {
     const quint32 address = target.toIPv4Address();
@@ -290,6 +305,23 @@ int SmartUnicastAnnounce::estimatedSeconds( int addresses, const AnnounceConfig&
   const int after_burst = std::max( 0, addresses - std::max( 1, config.unicastBurst ) );
   const int per_second = std::max( 1, config.unicastPerSecond );
   return ( after_burst + per_second - 1 ) / per_second;
+}
+
+int SmartUnicastAnnounce::searchSeconds( int addresses, const AnnounceConfig& config ) noexcept
+{
+  const int last_answers = ( std::max( 0, config.ownSubnetRunAnswerWaitMsecs ) + 999 ) / 1000;
+  const int shortest = ( static_cast<int>( NetworkDefaults::c_searchIntervalMs ) + 999 ) / 1000;
+  return std::max( shortest, estimatedSeconds( addresses, config ) + last_answers );
+}
+
+bool SmartUnicastAnnounce::isPrivateSubnet( const QHostAddress& network, int prefix_length )
+{
+  if( network.protocol() != QAbstractSocket::IPv4Protocol || prefix_length < 0 || prefix_length > 32 )
+    return false;
+  const quint32 mask = prefix_length == 0 ? 0u : ~0u << ( 32 - prefix_length );
+  const quint32 first = network.toIPv4Address() & mask;
+  const auto range = privateRangeOf( first );
+  return range.has_value() && ( first | ~mask ) <= range->second;
 }
 
 QList<QHostAddress> SmartUnicastAnnounce::subnetLineTargets( const QList<QPair<QHostAddress, int>>& subnets, int max_networks,
@@ -350,6 +382,7 @@ void SmartUnicastAnnounce::addToRun( Kind kind, const QHostAddress& target )
   if( address.isNull() || queue.contains( address ) )
     return;
   queue.append( address );
+  ++m_total;
 }
 
 bool SmartUnicastAnnounce::isRunning( Kind kind ) const noexcept
@@ -388,6 +421,7 @@ QList<SmartUnicastAnnounce::Due> SmartUnicastAnnounce::takeDue( const IsSkipped&
       m_tokens -= cost;
       m_sentThisRound.insert( target );
       m_sentByRuns.insert( target );
+      ++m_sent;
       due.append( Due{ target, static_cast<Kind>( index ) } );
     }
   }
@@ -407,6 +441,31 @@ std::optional<qint64> SmartUnicastAnnounce::msecsUntilNextDue()
     return until_open_msecs;
   const double per_second = static_cast<double>( std::max( 1, m_config.unicastPerSecond ) );
   return std::max( until_open_msecs, static_cast<qint64>( std::ceil( ( cost - m_tokens ) * 1000.0 / per_second ) ) );
+}
+
+SmartUnicastAnnounce::Progress SmartUnicastAnnounce::progress()
+{
+  refill();
+  qsizetype waiting = 0;
+  for( const QList<QHostAddress>& queue : m_queues )
+    waiting += queue.size();
+
+  Progress progress;
+  progress.total = m_total;
+  progress.done = m_total - static_cast<int>( waiting );
+  progress.sent = m_sent;
+  const double tokens_missing = std::max( 0.0, static_cast<double>( waiting ) * m_datagramsPerTarget - m_tokens );
+  progress.msecsLeft = static_cast<qint64>( std::ceil( tokens_missing * 1000.0 / std::max( 1, m_config.unicastPerSecond ) ) );
+  if( waiting > 0 )
+    progress.msecsLeft += std::max<qint64>( 0, m_roundOpensAtMsecs - m_now() );
+  return progress;
+}
+
+void SmartUnicastAnnounce::dropRun( Kind kind )
+{
+  QList<QHostAddress>& queue = m_queues[ static_cast<size_t>( kind ) ];
+  m_total -= static_cast<int>( queue.size() );
+  queue.clear();
 }
 
 bool SmartUnicastAnnounce::noteHeardFrom( const QHostAddress& address )

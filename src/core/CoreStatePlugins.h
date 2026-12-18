@@ -115,6 +115,8 @@ public:
 
   /** @brief PluginHost::policy(): what the administrator allows. */
   [[nodiscard]] inline const PluginPolicy& policy() const noexcept;
+  /** @brief PluginHost::areGamesTurnedOff(): the person's switch for all the games. */
+  [[nodiscard]] bool areGamesTurnedOff() const noexcept { return m_gamesTurnedOff; }
 
   /** @brief PluginConfig::miniAppOpenInBrowser: a mini-app opens in the system browser even where a web view renders it. */
   [[nodiscard]] inline bool miniAppOpenInBrowser() const noexcept;
@@ -189,6 +191,7 @@ private:
   QSet<QString> m_signed;                /**< The plugins that passed a signature check (or came inside the app). */
   QSet<QString> m_installedFromFile;     /**< The plugins in the data folder's `plugins/`. */
   PluginPolicy m_policy;
+  bool m_gamesTurnedOff{ false };
   bool m_miniAppOpenInBrowser{ false };
   QList<PluginLoadNotice> m_loadNotices;
   QSet<QString> m_removableNoticeFolders; /**< The notices' paths PluginHost::isRemovableFolder() allows. */

@@ -123,6 +123,24 @@ QUuid tryDeriveRelayFromOsAccount()
   return deriveRelayFromAccountAndDomain( account.accountName, account.domainName );
 }
 
+QString tidiedAccountName( const QString& account_name )
+{
+  QString name = account_name;
+  name.replace( QLatin1Char( '.' ), QLatin1Char( ' ' ) ).replace( QLatin1Char( '_' ), QLatin1Char( ' ' ) );
+  if( name == name.toUpper() )
+    name = name.toLower();
+  QStringList words = name.simplified().split( QLatin1Char( ' ' ), Qt::SkipEmptyParts );
+  for( QString& word : words )
+    word = word.left( 1 ).toUpper() + word.mid( 1 );
+  return TextRules::cleanNameToWholeWords( words.join( QLatin1Char( ' ' ) ) );
+}
+
+bool isAccountsOwnName( const QString& name, const QString& account_name )
+{
+  return !account_name.isEmpty() && ( name.compare( account_name, Qt::CaseInsensitive ) == 0
+                                      || name.compare( tidiedAccountName( account_name ), Qt::CaseInsensitive ) == 0 );
+}
+
 User suggestLocalUser( const std::function<OsAccountInfo()>& detect )
 {
   const OsAccountInfo account = detect ? detect() : OsAccountInfo();
@@ -136,7 +154,7 @@ User suggestLocalUser( const std::function<OsAccountInfo()>& detect )
   const QString nickname = account.accountName.trimmed();
   if( !nickname.isEmpty() )
   {
-    user.profile().setDisplayName( TextRules::cleanName( nickname ) ); // an OS account can hold anything -- cleaned, but never refused: FirstRunScreen.qml asks for a valid one
+    user.profile().setDisplayName( tidiedAccountName( nickname ) ); // an OS account can hold anything -- never refused: FirstRunScreen.qml asks for a valid one
     user.systemInfo().setSystemAccount( nickname );
   }
 

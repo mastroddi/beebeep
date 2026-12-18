@@ -354,6 +354,14 @@ public:
    */
   [[nodiscard]] static ChatMessagePayload fromByteArray( const QByteArray& bytes, bool* ok = nullptr );
 
+  /**
+   * @brief The message uuid at the head of a serialized payload, read alone: null when bytes are too short or unreadable.
+   *
+   * **Deliberately the head only**: the outbox asks it of every queued chat message each time one is posted, and a
+   * whole read (the text, the attachments' fields) for a uuid would cost a long queue its square.
+   */
+  [[nodiscard]] static QUuid messageUuidOf( const QByteArray& bytes );
+
 private:
   QUuid m_messageUuid;
   QUuid m_groupUuid;

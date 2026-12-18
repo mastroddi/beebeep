@@ -47,7 +47,9 @@ import java.io.File;
  * inside BeeBEEP's folders, only a URI it was granted. The grant rides on
  * the intent's ClipData too, which is what reaches the app chosen in the
  * chooser (the extra alone reaches the chooser only), and gives the
- * Sharesheet its preview.
+ * Sharesheet its preview. A file the person chose with Android's picker and
+ * sent is a content URI already: shared as it is, the read permission kept
+ * at the choice passed on.
  */
 public final class BeeShare
 {
@@ -65,11 +67,12 @@ public final class BeeShare
   {
     if (context == null)
       return "no context to share from";
+    final boolean isContentUri = path.startsWith("content://");
     final File file = new File(path);
     final Uri uri;
     try
     {
-      uri = FileProvider.getUriForFile(context, context.getPackageName() + ".qtprovider", file);
+      uri = isContentUri ? Uri.parse(path) : FileProvider.getUriForFile(context, context.getPackageName() + ".qtprovider", file);
     }
     catch (IllegalArgumentException e)
     {
@@ -80,7 +83,7 @@ public final class BeeShare
     final Intent send = new Intent(Intent.ACTION_SEND);
     send.setType(mimeType);
     send.putExtra(Intent.EXTRA_STREAM, uri);
-    send.setClipData(ClipData.newUri(context.getContentResolver(), file.getName(), uri));
+    send.setClipData(ClipData.newUri(context.getContentResolver(), isContentUri ? null : file.getName(), uri));
     send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
     // Deliberately no title: Android 10's Sharesheet and later show none.
     final Intent chooser = Intent.createChooser(send, null);

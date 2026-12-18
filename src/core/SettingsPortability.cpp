@@ -67,7 +67,14 @@ constexpr Row c_rows[] = {
   { "Cleanup/ClockToleranceHours", Kind::Stays },
   { "Cleanup/GroupMemberDays", Kind::Travels },
   { "Cleanup/InactiveUserDays", Kind::Travels },
+  { "Cleanup/KeepMessagesHeldDay", Kind::Stays },
+  { "Cleanup/KeepMessagesHeldDayChoices", Kind::Stays },
+  { "Cleanup/KeepMessagesPolicy", Kind::Stays },
+  { "Cleanup/KeepMessagesPolicyDay", Kind::Stays },
   { "Cleanup/LastClockSeen", Kind::Stays },
+  { "Cleanup/MessagesDateJumped", Kind::Stays },
+  { "Cleanup/MessagesDatesNeeded", Kind::Stays },
+  { "Cleanup/MessagesLastDate", Kind::Stays },
   { "ConnectionTest/", Kind::Stays },                              // tunable numbers
   { "Console/", Kind::Stays },
   { "CrashReport/", Kind::Stays },
@@ -90,8 +97,11 @@ constexpr Row c_rows[] = {
   { "Gui/DownloadDirectory", Kind::Stays },
   { "Gui/ShowUsersInWorkgroups", Kind::Travels },
   { "HostsFile/", Kind::Stays },                                   // the administrator's
+  { "Identity/DirectoryDisplayName", Kind::Stays },                // the domain's last answer to this computer
+  { "Identity/DirectoryDisplayNameAccount", Kind::Stays },
   { "Identity/E2EPrivateKey", Kind::Never },
   { "Identity/E2EPublicKey", Kind::Never },
+  { "Identity/LegacyImportToOffer", Kind::Stays },                 // a question about the 5.x on this computer
   { "Identity/LocalAcceptsFileTransfers", Kind::Travels },
   { "Identity/LocalAcceptsVoiceMessages", Kind::Travels },
   { "Identity/LocalAvatarLastModified", Kind::Travels },
@@ -111,6 +121,7 @@ constexpr Row c_rows[] = {
   { "Identity/LocalUuid", Kind::Travels },
   { "Identity/LocalUuidAccount", Kind::Travels },
   { "Identity/LocalUuidDomain", Kind::Travels },
+  { "Identity/ProposedDisplayName", Kind::Travels },               // whether LocalDisplayName is the person's choice
   { "Language/Locale", Kind::Travels },
   { "Language/TranslationsFolder", Kind::Stays },
   { "LegacyRc/NoticeClosedFor", Kind::Stays },                     // this computer's 5.x beebeep.rc
@@ -122,7 +133,7 @@ constexpr Row c_rows[] = {
   { "MiniApps/", Kind::Stays },
   { "Network/AcceptConnectionsOnlyFromWorkgroups", Kind::Travels },
   { "Network/FirewallNoticeHiddenFor", Kind::Stays },              // this computer's firewall
-  { "Network/AnnounceOnlyOnPrivateNetworks", Kind::Stays },
+  { "Network/AddedAddresses", Kind::Travels },
   { "Network/BluetoothAlwaysOn", Kind::Travels },
   { "Network/BluetoothHelloEpoch", Kind::TravelsNeverLower },
   { "Network/EffortLevel", Kind::Travels },
@@ -130,7 +141,6 @@ constexpr Row c_rows[] = {
   { "Network/LegacyUpdateNoticeHidden", Kind::Stays },
   { "Network/ListenPort", Kind::Stays },
   { "Network/MinimumPasswordProtection", Kind::Stays },
-  { "Network/OtherPasswordNotice", Kind::Stays },
   { "Network/Password", Kind::Never },
   { "Network/PasswordKeyV2", Kind::Never },
   { "Network/PreferIPv6", Kind::Travels },
@@ -146,6 +156,7 @@ constexpr Row c_rows[] = {
   { "Network/Workgroups", Kind::Travels },
   { "Networks/", Kind::Stays },                                    // this computer's networks and tunable numbers
   { "Notifications/", Kind::Travels },
+  { "Office/Enabled", Kind::Travels },                             // the person's choice, as the password's use and the circles' pause
   { "Plugins/", Kind::Stays },                                     // what this computer has installed and allows
   { "Presence/", Kind::Travels },                                  // Busy and its end, the minutes before Away: the person's
   { "Privacy/", Kind::Travels },
@@ -162,6 +173,7 @@ constexpr Row c_rows[] = {
   { "Version/", Kind::Stays },                                     // the target writes its own
   { "VoiceMessage/", Kind::Travels },
   { "Window/", Kind::Stays },                                      // start at login, the last build started
+  { "Window/Start", Kind::Travels },                               // "At start": the person's, as the close button's
 };
 
 /** @return The row of key's exact name, or of its longest prefix; null when none names it. */

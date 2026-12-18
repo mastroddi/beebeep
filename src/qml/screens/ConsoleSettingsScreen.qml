@@ -91,9 +91,6 @@ Item
     }
   }
 
-  /** Said on the icon that was pressed once its value is copied: the page never moves. */
-  readonly property string copiedText: qsTr( "Copied" )
-
   Connections
   {
     target: consoleController
@@ -224,18 +221,11 @@ Item
                 wrapMode: Text.WrapAnywhere
               }
 
-              IconButton
+              CopyButton
               {
                 objectName: "copyAddressButton"
-                subtle: true
-                name: "copy"
-                text: qsTr( "Copy" ) // the accessible name and the tooltip: the picture's word
-                Accessible.description: qsTr( "Address" ) // which value: the password has its own Copy
-                onClicked:
-                {
-                  clipboardController.setText( consoleController.address )
-                  confirm( console_screen.copiedText )
-                }
+                value: consoleController.address
+                valueName: qsTr( "Address" ) // which value: the password has its own Copy
               }
             }
           }
@@ -256,11 +246,6 @@ Item
               copyable: true
               accessibleName: qsTr( "Password" )
               text: consoleController.password
-              onCopyRequested:
-              {
-                clipboardController.setText( consoleController.password )
-                confirmCopy( console_screen.copiedText )
-              }
             }
           }
 

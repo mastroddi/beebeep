@@ -27,12 +27,13 @@
 #define MM_MANUALCONNECTCONTROLLER_H
 
 #include "CoreTypes.h"
+#include "HostEndpoint.h"
 #include "ManualDialTarget.h"
 #include "NetworkAddress.h"
+#include "NetworkDefaults.h"
 
 #include <QObject>
 #include <QString>
-#include <QVariantMap>
 
 class CoreClient;
 class CoreStateUsers;
@@ -79,6 +80,8 @@ class ManualConnectController : public QObject
    * screen says, with the ways out.
    */
   Q_PROPERTY( bool targetOnOwnNetwork READ isTargetOnOwnNetwork NOTIFY stateChanged )
+  /** @brief The address is blocked, as only a name's lookup can tell by now: nothing is dialed, whatever state says. */
+  Q_PROPERTY( bool targetBlocked READ isTargetBlocked NOTIFY stateChanged )
   /**
    * @brief The relay we talk to the peer at the dialed address through, right now: its name; empty when there is none (Core::relayedUserAt()).
    *
@@ -102,6 +105,7 @@ public:
   [[nodiscard]] const QString& host() const noexcept;
   [[nodiscard]] QString address() const;
   [[nodiscard]] bool isTargetOnOwnNetwork() const;
+  [[nodiscard]] inline bool isTargetBlocked() const noexcept { return m_dialTarget.blocked; }
   [[nodiscard]] QString relayName() const;
   [[nodiscard]] QString relayedName() const;
 
@@ -113,20 +117,7 @@ public:
   [[nodiscard]] Q_INVOKABLE bool isValid( const QString& host, int port ) const;
 
   /**
-   * @brief The host and the port of text when it carries both (`192.168.1.37:6475`, `[fd7a::1]:6475`), for the screen to put each in its own field.
-   *
-   * **So the two fields never disagree**: an address copied from "Your
-   * address" holds its port, and left whole in the host field it would win
-   * over a Port field still showing another number. **Only when a port is
-   * written**: a bare IPv6 address keeps its colons, which are not a port
-   * (HostEndpoint::fromString()'s rule).
-   * @param text The host field's text, as typed or pasted.
-   * @return `host` (an IPv6 address without its brackets) and `port`; empty when text has no port or does not parse.
-   */
-  [[nodiscard]] Q_INVOKABLE QVariantMap splitPort( const QString& text ) const;
-
-  /**
-   * @brief Dials host, an address or a host name -- see Core::connectToHost().
+   * @brief Adds host, an address or a host name, to the added addresses and dials it -- see Core::addAddress().
    *
    * The host is checked for its spelling only (HostEndpoint::fromString());
    * a name is looked up on the network thread. A port written after the host
@@ -139,14 +130,14 @@ public:
    * left as it was. Accepted, the state follows the dial.
    * @return An empty string if the dial was asked for; "invalidAddress" if host/port didn't parse: nothing attempted, the state left as it was.
    */
-  [[nodiscard]] Q_INVOKABLE QString connectTo( const QString& host, int port );
+  [[nodiscard]] Q_INVOKABLE QString connectTo( const QString& host, int port = NetworkDefaults::c_listenerPort );
 
   /** @brief Back to "idle", forgetting the dial followed so far: the screen opened again. */
   Q_INVOKABLE void reset();
 
 signals:
   void stateChanged();
-  /** @brief Core refused the dial connectTo() asked for: "networkNotStarted" while the network services are not up yet. */
+  /** @brief Core refused the dial connectTo() asked for: AddressFieldReader::refusalName(), or "networkNotStarted" while the network services are not up yet (the address is in the list: the start tries it). */
   void dialRefused( const QString& refusal );
 
 private:
@@ -171,6 +162,8 @@ private:
   /** @brief The users as Core published them last. */
   [[nodiscard]] const CoreStateUsers& users() const;
 
+  /** @brief The address is in the list: what its dial does is followed from here. */
+  void follow( const HostEndpoint& endpoint );
   /** @brief "connected" when a user online now is at m_target's host, else "connecting". */
   void followTarget( const NetworkAddress& network_address );
   [[nodiscard]] bool isTargetOnline() const;

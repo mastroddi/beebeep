@@ -27,8 +27,9 @@
 # Store (Developer ID):
 #
 #   beebeep-<version>-macos-<arch>.dmg   BeeBEEP.app and a link to
-#                                        /Applications, signed, notarized
-#                                        and stapled
+#                                        /Applications over a background
+#                                        picture, signed, notarized and
+#                                        stapled
 #   beebeep-relay-<version>-macos-<arch>.zip
 #                                        the relay's folder: the executable,
 #                                        its Qt in Frameworks/ and PlugIns/,
@@ -59,7 +60,7 @@
 #                           [--skip-build] [--only dmg|relay] [--openssl-dir DIR]
 #                           [--identity ID] [--notary-key-id ID --notary-issuer ID [--notary-key FILE]]
 #                           [--notary-profile NAME] [--no-notarize] [--unsigned-plugins]
-#                           [--allow-dirty]
+#                           [--dmgbuild FILE] [--allow-dirty]
 #
 # --arch: what the packages run on -- universal by default, both slices in
 # every binary, one image for every Mac (what WhatsApp
@@ -88,6 +89,12 @@
 # plugins are left without BeeBEEP's signature, and every normal
 # installation refuses them (no calls, no screen sharing). The packages go
 # into <out>/unsigned-plugins-NOT-FOR-DISTRIBUTION/.
+# --dmgbuild: the dmgbuild that writes the image's window (default
+# $BEEBEEP_DMGBUILD, else the one on PATH), installed as
+# scripts/dmg_requirements.txt says, in the version pinned there. It writes
+# Finder's layout file itself, so no Finder, no logged-in screen and no
+# permission to drive another application is needed. Without it no image is
+# made: never a plain one in its place.
 # --allow-dirty: a local trial from uncommitted changes, NEVER for
 # distribution. Without it a tree with uncommitted changes is refused: the
 # binary would hold code its commit does not (its start line and --version
@@ -98,7 +105,8 @@
 # of scripts/build_openssl_apple.sh in ~/Sources/openssl-apple/openssl-3.5.8
 # ($BEEBEEP_OPENSSL_APPLE_DIR). The audio libraries are the ones
 # scripts/build_audio_libs.sh built. Needs cmake, ninja, Xcode's command
-# line tools and openssl 3 (Homebrew's: macOS's own is LibreSSL).
+# line tools, openssl 3 (Homebrew's: macOS's own is LibreSSL) and, for the
+# image, dmgbuild.
 #
 # The packages are universal unless --arch says one architecture, and run on
 # macOS 14.4 or newer (CMAKE_OSX_DEPLOYMENT_TARGET, the audio libraries
@@ -128,6 +136,8 @@ NOTARY_CONF="$HOME/.config/beebeep/notary-api.conf"
 NOTARIZE=1
 UNSIGNED_PLUGINS=0
 ALLOW_DIRTY=0
+DMGBUILD="${BEEBEEP_DMGBUILD:-}"
+DMG_ASSETS="$REPO_DIR/assets/macos/dmg"
 SIGNING_KEY="${BEEBEEP_PLUGIN_SIGNING_KEY:-$HOME/.config/beebeep/plugin-signing-key.pem}"
 SIGN_PLUGIN="$REPO_DIR/sdk/sign_plugin.sh"
 ENTITLEMENTS="$REPO_DIR/assets/macos/beebeep.entitlements"
@@ -148,8 +158,9 @@ while [ $# -gt 0 ]; do
     --notary-key) NOTARY_KEY="$2"; shift 2 ;;
     --no-notarize) NOTARIZE=0; shift ;;
     --unsigned-plugins) UNSIGNED_PLUGINS=1; shift ;;
+    --dmgbuild) DMGBUILD="$2"; shift 2 ;;
     --allow-dirty) ALLOW_DIRTY=1; shift ;;
-    -h|--help) sed -n '26,104p' "$0"; exit 0 ;;
+    -h|--help) sed -n '26,113p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -169,6 +180,7 @@ BUILD_DIR="$( absolute_path "$BUILD_DIR" )"
 OUT_DIR="$( absolute_path "$OUT_DIR" )"
 OPENSSL_DIR="$( absolute_path "$OPENSSL_DIR" )"
 NOTARY_KEY="$( absolute_path "${NOTARY_KEY:-}" )"
+DMGBUILD="$( absolute_path "$DMGBUILD" )"
 
 log() { echo "[deploy_macos] $*"; }
 die() { echo "[deploy_macos] ERROR: $*" >&2; exit 1; }
@@ -207,6 +219,19 @@ if command -v git > /dev/null && git -C "$REPO_DIR" ls-files --error-unmatch -- 
    && [ -n "$( git -C "$REPO_DIR" status --porcelain -- "${DIRTY_PATHSPEC[@]}" )" ]; then
   [ "$ALLOW_DIRTY" -eq 1 ] || die "uncommitted changes in $REPO_DIR: the package would name a commit it is not (commit first, or --allow-dirty for a trial never distributed)"
   log "WARNING: uncommitted changes -- a local trial, never for distribution (the binary says +dirty)"
+fi
+
+# Before anything is built: the tool and the picture of the image's window.
+if wanted dmg; then
+  [ -n "$DMGBUILD" ] || DMGBUILD="$( command -v dmgbuild || true )"
+  DMGBUILD_PINNED="$( sed -n 's/^dmgbuild==\([^ ]*\).*/\1/p' "$SCRIPT_DIR/dmg_requirements.txt" )"
+  [ -n "$DMGBUILD" ] && [ -x "$DMGBUILD" ] \
+    || die "dmgbuild is needed for the image's window (--dmgbuild FILE or PATH): python3 -m venv <folder> && <folder>/bin/pip install --require-hashes -r $SCRIPT_DIR/dmg_requirements.txt"
+  [ "$( "$DMGBUILD" --version 2> /dev/null )" = "dmgbuild $DMGBUILD_PINNED" ] \
+    || die "$DMGBUILD is not dmgbuild $DMGBUILD_PINNED, the version scripts/dmg_requirements.txt pins"
+  [ -f "$DMG_ASSETS/background.tiff" ] \
+    && [ "$( shasum -a 256 "$DMG_ASSETS/background.svg" | cut -d' ' -f1 )" = "$( cat "$DMG_ASSETS/background.svg.sha256" 2> /dev/null )" ] \
+    || die "the image's background picture is not the one of its drawing (run scripts/generate_dmg_background.sh, look at it and commit it)"
 fi
 
 # Before anything is built: without the key the image could not carry its plugins.
@@ -559,13 +584,11 @@ if wanted dmg; then
   # The disk image, notarized and stapled.
   DMG_NAME="beebeep-$VERSION-macos-$ARCH.dmg"
   DMG="$OUT_DIR/$DMG_NAME"
-  DMG_ROOT="$WORK_DIR/dmg"
-  mkdir -p "$DMG_ROOT"
-  ditto "$APP" "$DMG_ROOT/BeeBEEP.app"
-  ln -s /Applications "$DMG_ROOT/Applications"
   rm -f "$DMG"
   log "creating $DMG_NAME"
-  hdiutil create -volname "BeeBEEP $VERSION" -srcfolder "$DMG_ROOT" -ov -format UDZO "$DMG" > /dev/null
+  "$DMGBUILD" -s "$SCRIPT_DIR/dmg_settings.py" -D app="$APP" -D background="$DMG_ASSETS/background.tiff" \
+    "BeeBEEP $VERSION" "$DMG" > "$WORK_DIR/dmgbuild.log" 2>&1 \
+    || { cat "$WORK_DIR/dmgbuild.log" >&2; die "dmgbuild failed"; }
   # A disk image is signed without the hardened runtime, which is for code.
   codesign --force --timestamp --sign "$IDENTITY" "$DMG" > /dev/null 2>&1 || die "codesign failed on the disk image"
 

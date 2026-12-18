@@ -120,6 +120,10 @@ public:
     IsOverBluetoothRole,    /**< Online with Bluetooth its primary link (Core::isOverBluetooth()) -- "Online via Bluetooth" and the avatar's Bluetooth badge. Patched in place on Core::userTransportChanged(). */
     PresenceRole,           /**< ShownPresence::keyOf(): "" (nothing shown), "busy", "inCall" or "other" -- only on a contact that counts. Follows userUpdated() (each status and its end). */
     IsNearbyRole,           /**< Recognised one Bluetooth hop away (Core::isNearby()) -- "Nearby over Bluetooth" when neither online nor reached through a relay; a hint, never the "Online" pill. Patched in place on Core::nearbyHeard()/nearbyLost(). */
+    IsGroupRole,            /**< A group's row, always false here: the Users list joins UserGroupRowsModel's rows, which share these roles, after this model's (the "Groups" pill, "Groups first"). */
+    MemberCountRole,        /**< A group's members, always 0 here (UserGroupRowsModel's rows). */
+    HasOwnNameRole,         /**< TextRules::isOwnName() of the display name: false for "Bee-123456" or none -- sorted after every named row. Always true for a group's row. */
+    DeviceNameRole,         /**< The name of the device they are on, or were last (DeviceName); empty when they told none, or blocked. Always empty for a group's row. */
   };
 
   /**
@@ -147,6 +151,8 @@ public:
   [[nodiscard]] int rowCount( const QModelIndex& parent = QModelIndex() ) const override;
   [[nodiscard]] QVariant data( const QModelIndex& index, int role = Qt::DisplayRole ) const override;
   [[nodiscard]] QHash<int, QByteArray> roleNames() const override;
+  /** @brief roleNames(), without a model: whatever shares these roles (UserGroupRowsModel) names them the same. */
+  [[nodiscard]] static QHash<int, QByteArray> sharedRoleNames();
 
   /** @brief See the class's own onlineCount Q_PROPERTY doc comment. */
   [[nodiscard]] int onlineCount() const;
@@ -170,7 +176,7 @@ public:
    * full record for one screen" shape better than the list model's own
    * per-row roles. Also carries the relationship: `isContact`,
    * `isEffectiveContact`, `relationshipOrigin`
-   * ("Undecided"/"PrivateNetwork"/"Manual"), `relationshipNetworkName`,
+   * ("Undecided"/"Manual"), `contactByPolicy`,
    * `contactSuspended`, and what it allows right now --
    * `seesProfileDetails`, `relaysThroughYou` (Core's own
    * checks) and `filesDownloadAutomatically` (a Contact right now, with
@@ -229,16 +235,16 @@ public:
   Q_INVOKABLE void linkContact( VNumber new_id, VNumber old_id );
   /** @brief "Keep both" to the suggestion shown in new_id's chat (userAsMap()'s linkSuggestionId) -- Core::keepBoth(). */
   Q_INVOKABLE void keepBoth( VNumber new_id );
-  /** @brief The private chat with from_id joins the chat with to_id, a Contact -- Core::associateChat(). */
+  /** @brief The private chat with from_id joins the chat with to_id, anyone not blocked -- Core::associateChat(). */
   Q_INVOKABLE void associateChat( VNumber from_id, VNumber to_id );
   /**
-   * @brief The Contacts of the list other than user_id, most recently seen first: each a map of userId, displayName, colorHex, avatarVersion, lastConnection.
+   * @brief Everyone met other than user_id, contact or not, most recently seen first: each a map of userId, displayName, colorHex, avatarVersion, lastConnection.
    *
    * What the link and the association pickers offer: neither blocked nor
    * hidden. **Deliberately never a hidden one**: to the
-   * person, a contact the inactive sweep hid was removed, and is added again.
+   * person, someone the inactive sweep hid was removed, and is met again.
    */
-  [[nodiscard]] Q_INVOKABLE QVariantList otherContacts( VNumber user_id ) const;
+  [[nodiscard]] Q_INVOKABLE QVariantList otherPeople( VNumber user_id ) const;
 
 signals:
   void onlineCountChanged();
@@ -292,10 +298,10 @@ private:
   void reload();
 
   /**
-   * @brief Re-announces every row's relationship roles, for a change no userUpdated() reports: a network classified differently, or joined or left.
+   * @brief Re-announces every row's relationship roles, for a change no userUpdated() reports: a network joined or left.
    *
    * Core::effectiveRelationship() reads the network a peer is connected
-   * from, so it moves with NetworkClassifier alone.
+   * from, so it moves with LocalNetworks alone.
    */
   void refreshRelationships();
 

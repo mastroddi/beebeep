@@ -37,7 +37,7 @@
 #include "GroupsConfigStore.h"
 #include "KeepaliveConfigStore.h"
 #include "MeshConfigStore.h"
-#include "NetworkClassifierConfigStore.h"
+#include "LocalNetworksConfigStore.h"
 #include "PluginConfigStore.h"
 #include "UpdateConfigStore.h"
 #include "WakeConfigStore.h"
@@ -53,11 +53,10 @@ constexpr RcKey c_keys[]{
   RcKeys::c_hostsAcceptOnlyFromListed,
   RcKeys::c_hostsAnnounceOnlyToListed,
   RcKeys::c_networkSearchBeyondOwnNetwork,
-  RcKeys::c_networkAnnounceOnlyOnPrivateNetworks,
   RcKeys::c_networkMinimumPasswordProtection,
-  RcKeys::c_networkOtherPasswordNotice,
+  RcKeys::c_networkPasswordHoldersAreContacts,
+  RcKeys::c_officeLocked,
   RcKeys::c_circlesNames,
-  RcKeys::c_circlesOnEveryNetwork,
   RcKeys::c_publicAnnouncementsHearPeopleNearby,
   RcKeys::c_publicAnnouncementsShowBusinesses,
   RcKeys::c_publicAnnouncementsHearSos,
@@ -65,6 +64,20 @@ constexpr RcKey c_keys[]{
   RcKeys::c_securityAutoAcceptKeyChanges,
   RcKeys::c_fileTransferAllowedExtensions,
   RcKeys::c_screenshotEnabled,
+  RcKeys::c_chatVoiceMessages,
+  RcKeys::c_chatKeepMessages,
+  RcKeys::c_beepSend,
+  RcKeys::c_identityDisplayNameSource,
+  RcKeys::c_identityAllowDisplayNameChange,
+  RcKeys::c_identityFullNameOrder,
+  RcKeys::c_appearanceTextSize,
+  RcKeys::c_appearanceAlwaysShowSearch,
+  RcKeys::c_usersFilter,
+  RcKeys::c_usersSort,
+  RcKeys::c_usersShowPhotos,
+  RcKeys::c_usersCompactList,
+  RcKeys::c_usersShowDeviceNames,
+  RcKeys::c_usersJustFoundMinutes,
   RcKeys::c_pluginsEnabled,
   RcKeys::c_pluginsDisabledCategories,
   RcKeys::c_pluginsAllowScreenCapture,
@@ -77,8 +90,13 @@ constexpr RcKey c_keys[]{
   RcKeys::c_catalogueSource,
   RcKeys::c_crashReportNotice,
   RcKeys::c_windowStartAtLogin,
+  RcKeys::c_windowStart,
+  RcKeys::c_windowShowWelcome,
   RcKeys::c_presenceAwayAfterMinutes,
   RcKeys::c_notificationsBeepSound,
+  RcKeys::c_notificationsFlashWindow,
+  RcKeys::c_notificationsShowWindow,
+  RcKeys::c_notificationsNewMessagesBar,
 };
 
 // The sections of named parameters, each store's names in its own: as
@@ -96,7 +114,7 @@ constexpr RcParameterSection c_parameterSections[]{
   { "Scaling", &UpdateConfigStore::parameterNames },
   { "Scaling", &DatabaseConfigStore::parameterNames },
   { "Groups", &GroupsConfigStore::parameterNames },
-  { "Networks", &NetworkClassifierConfigStore::parameterNames },
+  { "Networks", &LocalNetworksConfigStore::parameterNames },
   { "ConnectionTest", &ConnectionTestConfigStore::parameterNames },
   { "Console", &ConsoleConfigStore::parameterNames },
   { "Diagnostics", &DiagnosticsConfigStore::parameterNames },

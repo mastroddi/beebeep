@@ -25,6 +25,8 @@
 #ifndef MM_QUICKSTYLEFONT_H
 #define MM_QUICKSTYLEFONT_H
 
+#include <QtTypes>
+
 class QQmlEngine;
 
 /**
@@ -43,12 +45,10 @@ class QQmlEngine;
  * **Deliberately the style's default, not a font on each window**: the
  * windows are plain `Window`s, which hand their controls no font, and a
  * `Label` with no size of its own is the common case -- one place covers
- * them all, the popups included. Every other style is left as it is.
+ * them all, the popups included. Every other style is left as it is: with
+ * no font of its own it reads the application's.
  *
- * **Deliberately the controls only, when the font changes while running**:
- * a control passes its font down to the `Label`s under it, but Qt offers no
- * way to make a `Label` with no control above it read the style again; it
- * takes the new font the next time it is made.
+ * What is already on the screen is followApplicationFontInOpenWindows()'s.
  *
  * Call it before the engine loads its first window (Qt makes the style's
  * theme at the first import of the controls, which this does through
@@ -56,5 +56,20 @@ class QQmlEngine;
  * changes.
  */
 void followApplicationFontInQuickStyle( QQmlEngine& engine );
+
+/**
+ * @brief Makes every text already made, in each window and its closed popups, take the application's font anew where it says no size of its own.
+ *
+ * Qt reads that font as a text is made and never again, whatever the style:
+ * a text size chosen while running would otherwise reach only the texts
+ * bound to the theme's sizes, and the rows beside them at the next start.
+ *
+ * Call it after followApplicationFontInQuickStyle(), when the size changed.
+ *
+ * @param previous_points  The application's size before: a bare `Text` with
+ *                         no size of its own is told by it from one whose
+ *                         font came, already sized, from another item.
+ */
+void followApplicationFontInOpenWindows( qreal previous_points );
 
 #endif // MM_QUICKSTYLEFONT_H

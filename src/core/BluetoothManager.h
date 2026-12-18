@@ -25,6 +25,7 @@
 #ifndef MM_BLUETOOTHMANAGER_H
 #define MM_BLUETOOTHMANAGER_H
 
+#include "BluetoothLinkStart.h"
 #include "BluetoothBeaconMap.h"
 #include "BluetoothConnection.h"
 #include "BluetoothHelloStampGuard.h"
@@ -48,6 +49,8 @@
 #include <QObject>
 #include <QSet>
 #include <QUuid>
+
+#include <functional>
 
 class LinkStaticKeyInterface;
 class MeshStats;
@@ -180,7 +183,7 @@ public:
    * cause of a failure: at once (the keys, a backend that refused) or later
    * (a backend's onSearchProblem()).
    * @param asked_by Who started the search, named in the line that opens it.
-   * @return True if the keys (when needed) were derived and both backends reported starting successfully.
+   * @return True if the keys (when needed) were derived and both backends reported starting successfully; false too when held for a change of the air still running (changeAir()).
    */
   bool startSearching( SearchAskedBy asked_by );
 
@@ -213,7 +216,7 @@ public:
    * startSearching() does: a peer may dial this device. Off, the reads in
    * flight are given up, and advertising and scan stop unless a search
    * runs; the links stay.
-   * @return False when the key could not be derived or the advertiser refused, reported as a search's (searchProblem()); true when off.
+   * @return False when the key could not be derived or the advertiser refused, reported as a search's (searchProblem()), or when held for a change of the air still running (changeAir()); true when off.
    */
   bool setAlwaysOn( bool always_on );
   [[nodiscard]] bool isAlwaysOn() const noexcept;
@@ -255,7 +258,8 @@ public:
    * @param owner The contact, as setBeaconOwner() recognised them.
    * @param static_key Their pinned static key: the handshake is then Noise IK, sealed to it -- nothing in clear, and
    *        nobody but its holder answers. Empty: XX, answered only by a device that searches.
-   * @return False, with nothing reported later, when they are not heard near, a dial to them is out already, or bluetoothMaxLinks are up.
+   * @return True too for a dial given up while it was being made (the adapter off meanwhile), contactDialFailed() said
+   *         already. False, with nothing reported later, when they are not heard near, a dial to them is out already, or bluetoothMaxLinks are up.
    */
   bool dialContact( const QUuid& owner, const QByteArray& static_key = QByteArray() );
 
@@ -267,9 +271,10 @@ public:
    * @param user_id The recipient.
    * @param message What to send.
    * @param link_id The link Core chose (its primary), 0 for any.
+   * @param only_key Only over a link that proved this key: what is bound to one key must never reach another's link. Empty: any.
    * @return True if a ready connection for user_id existed and the send was handed off successfully.
    */
-  bool sendMessage( VNumber user_id, const Message& message, quint64 link_id = 0 );
+  bool sendMessage( VNumber user_id, const Message& message, quint64 link_id = 0, const QByteArray& only_key = QByteArray() );
 
   /**
    * @brief Writes one mesh frame on the mesh pair of the link sendMessage() would choose, cut to the link's MTU (BluetoothMeshFraming::chunks()).
@@ -314,6 +319,14 @@ public slots:
   void setAnswerableKeys( const QHash<QByteArray, quint64>& stamp_records );
 
   /**
+   * @brief Whether a stranger's XX handshake is answered with no search running (Core::bluetoothAnswersStrangersChanged()); false until Core says.
+   *
+   * The handshake alone: who the link becomes is still Core's answer to
+   * recognitionRequested(), and this side's Identity waits for it.
+   */
+  void setAnswersStrangers( bool answers_strangers );
+
+  /**
    * @brief The counter this installation's IK message 1s are stamped from: one per start of the Bluetooth thread (Core::takeBluetoothHelloCounter()).
    *
    * Unset, a counter started at zero stamps them, which grows within this
@@ -350,9 +363,10 @@ public slots:
    * @brief Closes every Bluetooth link to user_id with a Bye carrying reason -- Core::closePeerLinksRequested().
    *
    * Reported as closeLink() reports one: linkDown() for each, then
-   * peerDisconnected(). A no-op for a peer with no link.
+   * peerDisconnected(). A no-op for a peer with no link. With only_key,
+   * only the links that proved it.
    */
-  void closePeerLinks( VNumber user_id, LinkByeReason reason );
+  void closePeerLinks( VNumber user_id, LinkByeReason reason, const QByteArray& only_key = QByteArray() );
 
   /**
    * @brief Closes every Bluetooth link, each connection with a Bye -- Core::bluetoothLinksCloseRequested(), a suspend.
@@ -406,7 +420,15 @@ signals:
    */
   void nearbyHeard( const QUuid& owner, const QByteArray& key, int rssi );
 
-  /** @brief A dialContact() never became a link: refused, unanswered in time, or the contact out of range. */
+  /**
+   * @brief owner is near, with no beacon of theirs recognised: a link still up proved them by static_key in its last handshake.
+   *
+   * Emitted when their connection ends and the link stays for the mesh,
+   * then as nearbyHeard()'s renewals. dialContact() starts on that link.
+   */
+  void linkPersonNearby( const QUuid& owner, const QByteArray& static_key );
+
+  /** @brief A dialContact() never became a link: refused by either side, unanswered in time, or the contact out of range. */
   void contactDialFailed( const QUuid& owner );
 
   /**
@@ -421,9 +443,11 @@ signals:
    *
    * This side's Identity is held back until then: a user id sends it and
    * goes on as identityResolutionRequested()'s would; ID_INVALID closes
-   * the link with this side unnamed.
+   * the link with this side unnamed. **And for a link this side started to
+   * a person it knows** (BluetoothLinkStart::Us): started_by says which.
    */
-  void recognitionRequested( const QUuid& peer_uuid, const QByteArray& peer_static_key, BluetoothConnection* connection, const QByteArray& peer_run_id );
+  void recognitionRequested( const QUuid& peer_uuid, const QByteArray& peer_static_key, BluetoothConnection* connection, const QByteArray& peer_run_id,
+                             BluetoothLinkStart started_by );
 
   /**
    * @brief Emitted once a connection's peer has proven its QUuid, asking whoever owns the user repository to resolve it to a userId.
@@ -442,7 +466,7 @@ signals:
   /**
    * @brief Emitted for every application Message received from an already-identified peer, over either backend role.
    */
-  void newMessage( VNumber user_id, const Message& message );
+  void newMessage( VNumber user_id, const Message& message, const QByteArray& link_key );
 
   /**
    * @brief Emitted for a well-formed post-handshake frame whose Message::Type value this build doesn't recognize, from an already-identified peer -- mirrors NetworkManager::newUnsupportedMessageType() exactly, same reasoning.
@@ -492,6 +516,28 @@ private:
   class PeripheralObserver;
   class CentralObserver;
 
+  /**
+   * @brief Runs a change of what is on the air -- a search, always on, the adapter, a scan window -- and holds those that come meanwhile until it has ended, in their order.
+   *
+   * **Deliberately one at a time**: on Windows Qt turns this thread's event
+   * loop while a backend starts (it waits for the adapter), so a stop, or
+   * the adapter going off, may arrive inside the start. Run there, the stop
+   * would find nothing to stop and the start go on after it, and the
+   * scanner be dropped under its own start.
+   * @param change Run before this returns, unless another change is running: then when that one ends.
+   */
+  void changeAir( std::function<void()> change );
+  /** @brief startSearching()'s work, as one change of the air. */
+  bool startSearchingNow( SearchAskedBy asked_by );
+  /** @brief stopSearching()'s work, as one change of the air. */
+  void stopSearchingNow();
+  /** @brief setAlwaysOn()'s work, as part of a change of the air. */
+  bool setAlwaysOnNow( bool always_on );
+  /** @brief setAdapterPowered()'s work, as one change of the air. */
+  void setAdapterPoweredNow( bool powered );
+  /** @brief setAdapterAbsent()'s work, as one change of the air. */
+  void setAdapterAbsentNow( bool absent );
+
   void handleLinkEstablished( BluetoothLinkInterface& link, bool is_central );
   void handleChunkReceived( BluetoothLinkInterface& link, const QByteArray& chunk );
   void handleLinkClosed( BluetoothLinkInterface& link );
@@ -534,7 +580,7 @@ private:
   void handleWriteLost( BluetoothLinkInterface& link, const QBluetoothUuid& characteristic );
 
   /** @brief The ready connection to user_id over link_id when it is still one, else any ready one; null for none. */
-  [[nodiscard]] BluetoothConnection* readyConnection( VNumber user_id, quint64 link_id ) const;
+  [[nodiscard]] BluetoothConnection* readyConnection( VNumber user_id, quint64 link_id, const QByteArray& only_key = QByteArray() ) const;
 
   /** @brief Derives the network password's Hello key once, when there is a password; false when it could not be. */
   bool deriveHelloSeal();
@@ -553,6 +599,10 @@ private:
 
   /** @brief Dials what the read queue gives now, then what the queue of dials for the mesh gives, and arms the dial timer for what comes next. */
   void dialQueued();
+  /** @brief Whether a search or always on is running, the adapter on: what any dial of the queues needs. */
+  [[nodiscard]] bool isOnTheAir() const noexcept;
+  /** @brief The dial to device_key, given up from inside its own making (the event loop turned there), is taken back now that the backend knows it. */
+  void dropDialGivenUp( const QString& device_key );
   /** @brief The dial timer fired: gives up the reads and the dials for the mesh past their deadline, then dials. */
   void onReadTimer();
   /** @brief Ends the read dialed to device_key: answered (non-empty value) or failed; returns its beacon map key, empty for none. */
@@ -577,6 +627,8 @@ private:
   [[nodiscard]] bool staysInMesh( BluetoothLinkInterface* link ) const;
   /** @brief GATT links up now, of every kind. */
   [[nodiscard]] int linksUp() const noexcept;
+  /** @brief Whether owner's nearness is to be said now, at most three times a bluetoothNearbyLeaseSecs; true notes it said. */
+  bool isNearbyReportDue( const QUuid& owner );
   /** @brief Reports owner near, unless done less than a third of a lease ago. */
   void reportNearby( const QUuid& owner, const QByteArray& key, int rssi );
   /** @brief The dialContact() to device_key ended without a link: forgotten, reported by contactDialFailed(). */
@@ -585,6 +637,14 @@ private:
   void resumeAlwaysOn();
   /** @brief Gives up every dialContact() not answered yet, each reported by contactDialFailed(). */
   void cancelContactDials();
+  /**
+   * @brief Closes the link of every connection dialContact() started that got no byte back within bluetoothReadTimeoutMsecs, a dial's own time.
+   *
+   * **Deliberately the link too, not the connection alone**: an end that
+   * answers nothing is most often gone with no word from the stack, and a
+   * link kept would take the next start, and what waits, as well.
+   */
+  void closeUnansweredStarts();
   /** @brief Closes, with a Bye, the links for traffic silent for bluetoothIdleLinkSecs. */
   void closeIdleTrafficLinks();
 
@@ -627,6 +687,10 @@ private:
   [[nodiscard]] bool isClaimed( const QByteArray& key ) const;
   /** @brief Starts a Message handshake on the accepted link a presence of owner's claims; false for none. */
   bool startOnClaimedLink( const QUuid& owner, const QByteArray& static_key );
+  /** @brief Starts a Message handshake on the link, dialed or accepted, whose last connection proved owner by static_key (m_linkPersons); false for none. */
+  bool startOnPersonsLink( const QUuid& owner, const QByteArray& static_key );
+  /** @brief linkPersonNearby() for the person of link, at reportNearby()'s pace; nothing while it carries a connection or is out of the mesh. */
+  void reportLinkPerson( BluetoothLinkInterface* link );
   /**
    * @brief Starts a Message handshake on a link to device_key kept for the mesh alone (a bare one); false for none.
    *
@@ -635,9 +699,9 @@ private:
    * end start at the same time. **Deliberately the one place** a held link
    * becomes a connection for a dial of a contact (dialed_only: the contact's
    * claim covers an accepted one) and for a search meeting a stranger on it.
-   * @param for_contact A dial of a contact (dialContact()): its connection proves the pinned key or nothing (m_contactDialConnections).
+   * @param contact Whom dialContact() dials: the connection proves their pinned key or nothing (m_contactDialConnections). Null for a search's.
    */
-  bool startConnectionOnHeldLink( const QString& device_key, bool dialed_only, bool for_contact, const QByteArray& static_key = QByteArray() );
+  bool startConnectionOnHeldLink( const QString& device_key, bool dialed_only, const QUuid& contact, const QByteArray& static_key = QByteArray() );
   /**
    * @brief Whether a notification written on link now reaches its other end: always on a link this side dialed; on an accepted one once its central subscribed to the Message pair.
    *
@@ -648,7 +712,7 @@ private:
    */
   [[nodiscard]] bool centralListensOnMessagePair( BluetoothLinkInterface* link ) const;
   /** @brief Makes the Message connection startConnectionOnHeldLink() starts on the bare link, and starts its handshake. */
-  void startOnBareLink( BluetoothLinkInterface& link, bool is_central, bool for_contact, const QByteArray& static_key );
+  void startOnBareLink( BluetoothLinkInterface& link, bool is_central, const QUuid& contact, const QByteArray& static_key );
   /** @brief Starts what waits on link for its central's subscription, once it is proven (centralListensOnMessagePair()). */
   void resumePendingStart( BluetoothLinkInterface& link );
   /** @brief Drops link's claim: its beacon id is not believed again until the next rotation. */
@@ -725,6 +789,8 @@ private:
   PeripheralObserver* mp_peripheralObserver;
   CentralObserver* mp_centralObserver;
 
+  QList<std::function<void()>> m_airChanges; /**< The changes of the air not run yet, in their order: see changeAir(). */
+  bool m_isChangingAir = false; /**< A change of the air is running, perhaps with the event loop turning inside it. */
   bool m_isSearching = false;
   bool m_dialsHeld = false; /**< dialQueued() holds the dials for an accepted link not claimed yet: logged at the hold and the release. */
   BluetoothSearchProblem m_searchProblem = BluetoothSearchProblem::None;
@@ -740,7 +806,20 @@ private:
   CompactMeshRouter::Stats m_routerCounted; /**< The router's stats MeshStats has been given so far. */
   QSet<BluetoothLinkInterface*> m_meshSubscribed; /**< The links whose mesh pair is subscribed. */
   QHash<BluetoothLinkInterface*, int> m_writesLost; /**< Writes the stack lost on each link still up, for its line at close. */
-  QSet<BluetoothLinkInterface*> m_reportedLinks; /**< Every link from handleLinkEstablished() to handleLinkClosed(), whatever it is used for. */
+  QHash<BluetoothLinkInterface*, qint64> m_reportedLinks; /**< Every link from handleLinkEstablished() to handleLinkClosed(), whatever it is used for, with when it came up. */
+  /** @brief Whom a link's last handshake proved. **Deliberately bare camelCase fields**: a plain data holder. */
+  struct LinkPerson
+  {
+    QUuid uuid;
+    QByteArray staticKey;
+  };
+  /**
+   * The links whose other end is known by a handshake, beacon or not: while
+   * one stands for the mesh alone, either end starts a connection on it.
+   * **A hint, as a claim is**: the next handshake proves the person again.
+   * Never saved; gone with the link, at a refusal, at forgetBeaconOwner().
+   */
+  QHash<BluetoothLinkInterface*, LinkPerson> m_linkPersons;
   int m_chunksOnUnknownLinks = 0; /**< See chunksOnUnknownLinks(). */
   QHash<BluetoothLinkInterface*, int> m_meshLinkIds; /**< The links in the mesh, with the router's id of each. */
   QHash<int, BluetoothLinkInterface*> m_meshLinks; /**< The same, by the router's id. */
@@ -754,15 +833,16 @@ private:
     bool isCentral{ false };
     bool isForTraffic{ false }; /**< Accepted while not searching: its connection, once made, holds back this side's Identity. */
     quint64 serial{ 0 };        /**< Tells it from a later link at the same address, for its deadline. */
+    bool hadConnection{ false }; /**< A connection ended on it: what it had on the air may still come. */
     bool holdsDials{ false };   /**< A new accepted link: no dial until it is claimed, at most bluetoothReadTimeoutMsecs after acceptedMsecs. */
-    qint64 acceptedMsecs{ 0 };  /**< When it was kept bare. */
+    qint64 acceptedMsecs{ 0 };  /**< When the link came up, whatever connections it carried since: its lifetime counts from there. */
     qint64 lastFreshMsecs{ 0 }; /**< An accepted link's last frame the router took as new; acceptedMsecs before any. */
   };
   QHash<BluetoothLinkInterface*, BareLink> m_bareLinks;
   /** @brief A start on an accepted bare link waiting for its central's subscription to the Message pair. **Deliberately bare camelCase fields**: a plain data holder. */
   struct PendingStart
   {
-    bool forContact{ false };
+    QUuid contact; // whom dialContact() dials; null for a search's start
     QByteArray staticKey;
   };
   QHash<BluetoothLinkInterface*, PendingStart> m_pendingStarts; /**< Bare accepted links whose start waits: dropped when the central starts first, at the link's bare deadline, or when it goes. */
@@ -785,7 +865,7 @@ private:
   QHash<BluetoothLinkInterface*, LinkClaim> m_linkClaims; /**< Accepted links whose central wrote its presence. */
   QHash<QByteArray, qint64> m_failedClaims; /**< Beacon ids whose claim a handshake disproved, until when they are not believed again. */
   QHash<BluetoothConnection*, BluetoothLinkInterface*> m_claimConnections; /**< Connections this side started on a claimed link, not proved yet. */
-  QSet<BluetoothConnection*> m_contactDialConnections; /**< Connections a dialContact() started: the contact's pinned key decides (recognitionRequested()), never a search's judge. */
+  QHash<BluetoothConnection*, QUuid> m_contactDialConnections; /**< Connections a dialContact() started, a claimed link's included, with whom it dials: the contact's pinned key decides (recognitionRequested()), never a search's judge. */
   SmartBluetoothReadQueue m_meshDialQueue; /**< The dials for the mesh, by the read queue's rules within bluetoothMeshLinks. */
   QHash<QString, QByteArray> m_meshDialsByDevice; /**< Dials for the mesh not answered: device key to beacon map key. */
 
@@ -816,9 +896,11 @@ private:
     qint64 deadlineMsecs{ 0 };
     QByteArray staticKey; // their pinned key, for an IK handshake once the link is up
   };
+  bool m_answersStrangers{ false }; /**< See setAnswersStrangers(). */
   BluetoothHelloStampGuard m_helloStamps; /**< See setAnswerableKeys(). */
   AnnounceCounter m_helloStampCounter{ 0, 0 }; /**< See setHelloStampCounter(). */
   QHash<QString, ContactDial> m_contactDials; /**< By device key. */
+  QHash<BluetoothConnection*, qint64> m_unansweredStarts; /**< Connections a dialContact() started on a kept link, with when: until the first byte back (closeUnansweredStarts()). */
   QHash<BluetoothConnection*, qint64> m_trafficLinks; /**< Links no search opened, and a search's once it ended, with when they last carried a Message. */
 };
 

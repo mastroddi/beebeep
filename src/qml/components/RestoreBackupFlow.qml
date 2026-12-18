@@ -59,9 +59,9 @@ Item
   {
     if( pickedFile.length === 0 )
       return
-    const path = pickedFile.replace( /\\/g, "/" )
+    const path = pickedFile
     pickedFile = ""
-    restore_flow.picked( path.startsWith( "/" ) ? "file://" + path : "file:///" + path )
+    restore_flow.picked( fileTransferController.fileUrl( path ) )
   }
 
   FileDialog

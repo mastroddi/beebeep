@@ -58,34 +58,12 @@ SettingsPage
                                 ?? ( {} )
   /** Turned off by the person: as if not installed, so nothing plays it until it is turned on again. */
   readonly property bool turnedOff: mini_app_info_screen.plugin.turnedOff === true
+  /** The games turned off all together while this card is open: it goes, as after an uninstall. */
+  readonly property bool goneWithTheGames: !pluginController.gamesOn && mini_app_info_screen.plugin.id === undefined
+  onGoneWithTheGamesChanged: if( mini_app_info_screen.goneWithTheGames && mini_app_info_screen.StackView.view ) mini_app_info_screen.StackView.view.back()
 
   /** The Mini App's sessions not over -- inviting, in progress, put aside: what the uninstall ends. */
   readonly property int sessionsUnderWay: pluginController.sessions.filter( function( s ) { return s.pluginId === mini_app_info_screen.pluginId } ).length
-
-  /** Play: the Mini App alone, or its mode for one chosen first when it has several -- as its row's Play. */
-  function play( anchor )
-  {
-    const modes = mini_app_info_screen.plugin.soloModes ?? []
-    if( modes.length === 1 )
-      pluginController.playAlone( mini_app_info_screen.pluginId, modes[ 0 ].id )
-    else
-      mode_menu.openFor( modes, true, anchor )
-  }
-
-  /** Play with...: the participant picker over the card, for its mode or the one chosen first. */
-  function playWith( anchor )
-  {
-    const modes = mini_app_info_screen.plugin.groupModes ?? []
-    if( modes.length === 1 )
-      mini_app_info_screen.invite( modes[ 0 ].id )
-    else
-      mode_menu.openFor( modes, false, anchor )
-  }
-
-  function invite( mode_id )
-  {
-    mini_app_info_screen.StackView.view.push( Qt.resolvedUrl( "PluginInviteScreen.qml" ), { pluginId: mini_app_info_screen.pluginId, modeId: mode_id } )
-  }
 
   /** The locale's short date with its year whole: Italian's "29/10/26" reads "29/10/2026". */
   readonly property string dateFormat:
@@ -222,8 +200,8 @@ SettingsPage
           color: theme.textPrimaryColor
         }
 
-        // What can be done with it, right under the description, in sight as the card opens: Start and Start
-        // with... as its row has them, and Uninstall for what was installed from a file. Centred; a second line where
+        // What can be done with it, right under the description, in sight as the card opens: how it is used and Start,
+        // as its row has them, and Uninstall for what was installed from a file. Centred; a second line where
         // they do not fit, never a button cut.
         Flow
         {
@@ -248,31 +226,27 @@ SettingsPage
           visible: actions_flow.oneLineWidth > 0
           spacing: 8
 
-          ActionButton
+          MiniAppWays
           {
-            id: play_button
-            objectName: "miniAppInfoPlayButton"
-            readonly property bool shown: !mini_app_info_screen.turnedOff && ( mini_app_info_screen.plugin.soloModes ?? [] ).length > 0
+            objectName: "miniAppInfoWays"
+            readonly property bool shown: start_button.shown
             visible: shown
-            iconName: "play"
-            //: A button: the verb.
-            text: qsTr( "Start" )
-            //: A Mini App's info card: the button that plays it alone; %1 is the Mini App ("Bee2048").
-            Accessible.name: qsTr( "Start %1" ).arg( mini_app_info_screen.plugin.name ?? "" )
-            onClicked: mini_app_info_screen.play( play_button )
+            height: start_button.height // centred on the button beside it
+            plugin: mini_app_info_screen.plugin
           }
 
           ActionButton
           {
-            id: play_with_button
-            objectName: "miniAppInfoPlayWithButton"
-            readonly property bool shown: !mini_app_info_screen.turnedOff && ( mini_app_info_screen.plugin.groupModes ?? [] ).length > 0
+            id: start_button
+            objectName: "miniAppInfoStartButton"
+            readonly property bool shown: mini_app_starter.waysOf( mini_app_info_screen.plugin ).length > 0
             visible: shown
-            iconName: "users"
-            text: qsTr( "Start with…" )
-            //: A Mini App's info card: the button that invites people to it; %1 is the Mini App ("BeeChess").
-            Accessible.name: qsTr( "Start %1 with…" ).arg( mini_app_info_screen.plugin.name ?? "" )
-            onClicked: mini_app_info_screen.playWith( play_with_button )
+            iconName: "play"
+            //: A button: the verb.
+            text: qsTr( "Start" )
+            //: A Mini App's info card: the button that starts it; %1 is the Mini App ("2048 for BeeBEEP").
+            Accessible.name: qsTr( "Start %1" ).arg( mini_app_info_screen.plugin.name ?? "" )
+            onClicked: mini_app_starter.start( mini_app_info_screen.plugin, start_button )
           }
 
           ActionButton
@@ -430,25 +404,14 @@ SettingsPage
     }
   }
 
-  // The modes of the Mini App to choose from, when Start or Start with... has more than one.
-  ContextMenu
+  // With others: the choice of people, over the card.
+  MiniAppStarter
   {
-    id: mode_menu
-    property bool solo: false
-
-    function openFor( modes, solo, anchor )
+    id: mini_app_starter
+    anchors.fill: parent
+    onInviteRequested: function( plugin_id, mode_id )
     {
-      mode_menu.solo = solo
-      mode_menu.entries = modes.map( function( mode ) { return { action: mode.id, text: mode.name, icon: "play" } } )
-      mode_menu.popupAt( anchor, 0, anchor.height )
-    }
-
-    onTriggered: function( action )
-    {
-      if( mode_menu.solo )
-        pluginController.playAlone( mini_app_info_screen.pluginId, action )
-      else
-        mini_app_info_screen.invite( action )
+      mini_app_info_screen.StackView.view.push( Qt.resolvedUrl( "PluginInviteScreen.qml" ), { pluginId: plugin_id, modeId: mode_id } )
     }
   }
 

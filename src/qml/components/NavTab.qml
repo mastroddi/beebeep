@@ -100,6 +100,21 @@ TabButton
     }
   }
 
+  // The keyboard's focus (a click never gives it), as on the lists' rows:
+  // around the whole tab, since the pill alone says "selected".
+  Rectangle
+  {
+    objectName: "focusRing"
+    visible: nav_tab.visualFocus
+    anchors.fill: parent
+    anchors.margins: 2
+    radius: theme.chipRadius
+    color: "transparent"
+    border.width: 2
+    border.color: theme.accentColor
+    Accessible.ignored: true
+  }
+
   // Overlaps the icon's own top-right corner rather than the whole
   // button's -- anchored to the button's edge it read as stuck to the nav
   // bar's boundary, anchored to the bottom it collided with the label.

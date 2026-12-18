@@ -24,7 +24,7 @@
 
 #include "CoreStateUsers.h"
 #include "Core.h"
-#include "NetworkClassifier.h"
+#include "LocalNetworks.h"
 
 namespace
 {
@@ -64,10 +64,8 @@ CoreStateUsers CoreStateUsers::containersOf( const Core& core )
   users.m_localUser = core.userManager().localUser();
   users.m_remoteUsers = core.userManager().remoteUsers();
   users.m_defaultChatReachableUsers = core.defaultChatReachableUsers();
-  users.m_circles = core.circles();
+  users.m_circles = core.circleNames();
   users.m_circlesLocked = core.isCirclesLocked();
-  users.m_circlesOnEveryNetwork = core.circlesOnEveryNetwork();
-  users.m_circlesOnEveryNetworkLocked = core.isCirclesOnEveryNetworkLocked();
   users.m_defaultGroup = core.groupManager().defaultGroup();
   users.m_groups = core.groupManager().groups();
   return users;
@@ -87,6 +85,7 @@ UserFacts CoreStateUsers::factsOf( const Core& core, const User& user )
 #endif
   facts.legacyVersion = core.legacyPeerVersion( user_id );
   facts.legacyPreNative = core.isLegacyPeerPreNative( user_id );
+  facts.legacyTooOld = core.isLegacyPeerTooOld( user_id );
   facts.reportedRelayHop = core.announcedRelayHopFor( user_id );
   facts.nearby = core.isNearby( user_id );
   facts.overBluetooth = core.isOverBluetooth( user_id );
@@ -96,7 +95,7 @@ UserFacts CoreStateUsers::factsOf( const Core& core, const User& user )
   facts.knownOutOfSight = core.isUserKnownOutOfSight( user_id );
   facts.profileShared = core.canShareProfileWith( user_id );
   facts.relayContact = core.isRelayContact( user_id );
-  facts.relationshipNetworkName = core.networkClassifier().classification( user.relationshipNetworkId() ).name;
+  facts.contactByPolicy = core.isContactByPolicy( user.id() );
   facts.linkSuggestion = core.linkSuggestionFor( user_id );
   facts.pendingE2eKey = core.pendingE2eKey( user_id );
   facts.pendingE2eKeySource = core.pendingE2eKeySource( user_id );
@@ -187,13 +186,14 @@ QStringList CoreStateUsers::factsDifferences( const CoreStateUsers& whole ) cons
     note( it.key(), a.legacy != b.legacy, "legacy" );
     note( it.key(), a.legacyVersion != b.legacyVersion, "legacyVersion" );
     note( it.key(), a.legacyPreNative != b.legacyPreNative, "legacyPreNative" );
+    note( it.key(), a.legacyTooOld != b.legacyTooOld, "legacyTooOld" );
     note( it.key(), a.reportedRelayHop != b.reportedRelayHop, "reportedRelayHop" );
     note( it.key(), a.nearby != b.nearby, "nearby" );
     note( it.key(), a.hiddenUntilJudged != b.hiddenUntilJudged, "hiddenUntilJudged" );
     note( it.key(), a.knownOutOfSight != b.knownOutOfSight, "knownOutOfSight" );
     note( it.key(), a.profileShared != b.profileShared, "profileShared" );
     note( it.key(), a.relayContact != b.relayContact, "relayContact" );
-    note( it.key(), a.relationshipNetworkName != b.relationshipNetworkName, "relationshipNetworkName" );
+    note( it.key(), a.contactByPolicy != b.contactByPolicy, "contactByPolicy" );
   }
   for( auto it = m_facts.cbegin(); it != m_facts.cend(); ++it )
     note( it.key(), !whole.m_facts.contains( it.key() ), "facts of a user Core no longer knows" );

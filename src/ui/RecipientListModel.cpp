@@ -192,12 +192,15 @@ QList<RecipientRow> RecipientListModel::computeRows() const
                                    m_users.data( user, UserListModel::ColorHexRole ).toString(),
                                    m_users.data( user, UserListModel::AvatarVersionRole ).toLongLong(),
                                    m_users.data( user, UserListModel::IsOnlineRole ).toBool(),
-                                   c_sectionContacts };
+                                   c_sectionContacts,
+                                   m_users.data( user, UserListModel::HasOwnNameRole ).toBool() };
     if( is_shown( recipient ) )
       contacts.append( recipient );
   }
   std::ranges::sort( contacts, []( const RecipientRow& left, const RecipientRow& right )
   {
+    if( left.ownName != right.ownName )
+      return left.ownName; // "Bee-123456" after every named contact, as in Users
     if( left.online != right.online )
       return left.online;
     const int by_name = left.title.localeAwareCompare( right.title );

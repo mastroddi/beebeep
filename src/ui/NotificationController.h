@@ -27,6 +27,8 @@
 
 #include "ChatNotice.h"
 #include "CoreTypes.h"
+#include "InChatNotice.h"
+#include "NoticedMessages.h"
 #include "TrayHideNotice.h"
 
 #include <QHash>
@@ -36,6 +38,7 @@
 #include <optional>
 #include <QSet>
 #include <QString>
+#include <QTimer>
 #include <QUrl>
 #include <QUuid>
 
@@ -60,13 +63,12 @@ class WindowAlertInterface;
  * message, decides: suppress it, or route it to setDesktopNotifier()'s
  * own DesktopNotifier.
  *
- * **No in-app toast** (an early snackbar-based version existed briefly
- * but sat awkwardly over the bottom nav bar and was judged more
- * distracting than useful, matching neither WhatsApp's nor Telegram's own
- * desktop behavior: while the window is focused, both rely entirely on
- * the chat list itself -- unread badge, bold/reordered row -- never a
- * separate banner, reserving an actual interruption for when the window
- * genuinely isn't being looked at). Suppressed whenever windowActive is
+ * **With the chat list in sight no message is said in the window**: its
+ * badge and its order are the cue, as in WhatsApp and Telegram on a
+ * computer. **With an open chat covering the list** (one column: a phone, a
+ * narrow window), a message of another chat is one line on top of that chat
+ * (inChatNotice()) **in place of the system's notification**, so it is said
+ * once; its beep follows as ever. Suppressed whenever windowActive is
  * true *and* the message's own chat is the one currentChatId names -- the
  * user is looking straight at it. Every other case (windowActive but a
  * *different* chat open, or the window not active at all) routes to the
@@ -110,6 +112,14 @@ class WindowAlertInterface;
  * even without a DesktopNotifier; held by the global switch like the rest,
  * and by its own (Core::windowAlertEnabled(), `Notifications/FlashWindow`).
  *
+ * **A new message may also show the window** (windowShowRequested(), off
+ * unless chosen: Core::windowShownOnMessage()), on the same decision as its
+ * notification, and never while the system asks for quiet: a window over a
+ * presentation is worse than a sound. It comes up on the message's chat, the
+ * newest one's when several arrived together. A reaction, a ring, a plugin's notice
+ * never do. **With nobody there to see** (the session locked) it waits for the
+ * return, judged then, once: up only for what arrived meanwhile and still waits.
+ *
  * **"The window is in front" is two facts** where the system can say the
  * second (setForegroundProbe(), Windows only): Qt's windowActive, and the
  * system's foreground window being one of ours. Windows' foreground lock
@@ -125,12 +135,18 @@ class NotificationController : public QObject
 {
   Q_OBJECT
   Q_PROPERTY( bool windowActive READ isWindowActive WRITE setWindowActive NOTIFY windowActiveChanged )
+  /** Whether the system has BeeBEEP in front: always on a computer, where a window's own "active" says it (setApplicationState()). */
+  Q_PROPERTY( bool applicationInFront READ isApplicationInFront NOTIFY applicationInFrontChanged )
   Q_PROPERTY( bool notificationsEnabled READ notificationsEnabled WRITE setNotificationsEnabled NOTIFY notificationsEnabledChanged )
   Q_PROPERTY( bool notificationSoundEnabled READ notificationSoundEnabled WRITE setNotificationSoundEnabled NOTIFY notificationSoundEnabledChanged )
   Q_PROPERTY( bool windowAlertEnabled READ windowAlertEnabled WRITE setWindowAlertEnabled NOTIFY windowAlertEnabledChanged )
+  Q_PROPERTY( bool windowShownOnMessage READ windowShownOnMessage WRITE setWindowShownOnMessage NOTIFY windowShownOnMessageChanged )
+  Q_PROPERTY( bool windowShowSupported READ isWindowShowSupported CONSTANT )
   Q_PROPERTY( QString beepSound READ beepSound WRITE setBeepSound NOTIFY beepSoundChanged )
   Q_PROPERTY( bool systemSoundAvailable READ isSystemSoundAvailable NOTIFY systemSoundAvailableChanged )
   Q_PROPERTY( VNumber currentChatId READ currentChatId NOTIFY currentChatIdChanged )
+  Q_PROPERTY( bool chatListInSight READ isChatListInSight WRITE setChatListInSight NOTIFY chatListInSightChanged )
+  Q_PROPERTY( InChatNotice* inChatNotice READ inChatNotice CONSTANT )
 
 public:
   /**
@@ -148,6 +164,15 @@ public:
    */
   [[nodiscard]] bool isWindowActive() const noexcept;
   void setWindowActive( bool active );
+  [[nodiscard]] bool isApplicationInFront() const noexcept;
+  /**
+   * @brief Takes the state the system gives BeeBEEP: on a phone only "active" is in front; on a computer it changes nothing.
+   *
+   * **Needed beside the window's own "active"**: on Android a window still says "active" after the screen went off with it in
+   * front (seen with Qt 6.12.1). Whoever asks whether a person is looking at a screen asks both: a message would count as seen,
+   * and make no notification.
+   */
+  void setApplicationState( Qt::ApplicationState state, bool is_phone );
 
   /** @brief Whether the person looks at the window: Qt's active, and the foreground ours when a probe can say (setForegroundProbe()). */
   [[nodiscard]] bool isWindowInFront();
@@ -198,6 +223,21 @@ public:
    */
   void setWindowAlertEnabled( bool enabled );
 
+  /** @brief Whether a new message also shows the window, without the focus -- Core::windowShownOnMessage(), persisted there. */
+  [[nodiscard]] bool windowShownOnMessage() const noexcept;
+
+  /**
+   * @brief Turns it on or off -- posted to Core::setWindowShownOnMessage(), as setNotificationsEnabled().
+   * @param shown True to have a new message show the window.
+   */
+  void setWindowShownOnMessage( bool shown );
+
+  /** @brief Whether this system lets BeeBEEP show its window without the focus: the setting's row is absent otherwise. */
+  [[nodiscard]] inline bool isWindowShowSupported() const noexcept { return m_windowShowSupported; }
+
+  /** @brief Says so, before the interface is loaded; false until then (a phone, a desktop that does not let it). */
+  inline void setWindowShowSupported( bool supported ) noexcept { m_windowShowSupported = supported; }
+
   /** @brief The chat being seen now (ConversationScreen.qml's "seen"); ID_INVALID when none -- the chat list shows no "Draft:" on that one row. */
   [[nodiscard]] VNumber currentChatId() const noexcept;
 
@@ -214,6 +254,27 @@ public:
    * @param chat_id The chat this screen itself was showing.
    */
   Q_INVOKABLE void clearCurrentChatId( VNumber chat_id );
+
+  /** @brief Whether the chat list shows beside the chat being seen (two columns); true until ConversationScreen.qml says otherwise. */
+  [[nodiscard]] bool isChatListInSight() const noexcept { return m_chatListInSight; }
+  void setChatListInSight( bool in_sight );
+
+  /**
+   * @brief BeeBEEP is left for another program: the taskbar is asked for attention once more while a message notified is still unread.
+   *
+   * Bringing the window to the front ends the flash whether the message is read or not, and nothing said it waits any
+   * more. **Once, at the leaving**: the system itself keeps the mark until the window is back. With the flash's own
+   * switch; not while the system asks for quiet; never for what was kept quiet at its arrival (NoticedMessages).
+   */
+  void remindOfUnread();
+
+  /** @brief How many messages a notice was given for are still unread. */
+  [[nodiscard]] int noticedCount() const noexcept { return m_noticed.count(); }
+  /** @brief Opens the chat of the newest of them in the window, brought forward; nothing when none waits any more. */
+  void openNewestNoticed();
+
+  /** @brief The line on top of the open chat about a message of another one: the one way the window itself says it. */
+  [[nodiscard]] InChatNotice* inChatNotice() noexcept { return &m_inChatNotice; }
 
   /**
    * @brief Records the plugin session whose screen is seen now (PluginSessionScreen.qml's "seen"), and withdraws its notice.
@@ -354,8 +415,15 @@ public:
    */
   void setQuietProbe( SystemQuietProbe* probe ) noexcept;
 
+  /** @brief Whether the session is on the screen (SessionActivityWatcher's word, after the windows are given back); true until told, and where nothing tells. */
+  void setSessionActive( bool active );
+
+  /** @brief How often a window waiting for the return asks whether the person is back; tests shorten it. */
+  void setReturnRecheckMsecs( int msecs );
+
 signals:
   void windowActiveChanged();
+  void applicationInFrontChanged();
 
   /** @brief notifyPlugin()'s in-app form while the window is active: the text for Shell.qml's snackbar, and the session it is about (empty for none). */
   void pluginNoticeRequested( const QString& text, const QString& session_id );
@@ -369,6 +437,9 @@ signals:
   /** @brief chooseOwnBeepFile()'s file passed the check but Core could not copy it. */
   void ownBeepFileRefused();
   void windowAlertEnabledChanged();
+  void windowShownOnMessageChanged();
+  /** @brief A new message of chat_id asks for the window in sight, never activated, on that chat (Shell.qml's showMessagedChat()). */
+  void windowShowRequested( VNumber chat_id );
 
   /** @brief hasAppAttention() changed: the first notice about BeeBEEP itself shown, or the last one withdrawn. */
   void appAttentionChanged();
@@ -376,6 +447,13 @@ signals:
   /** @brief A notification arrived while Qt says the window is not active: Main.qml calls the window's alert() -- see this class's own header comment. */
   void windowAlertRequested();
   void currentChatIdChanged();
+  void chatListInSightChanged();
+  /** @brief A message was just notified, or said in the open chat. */
+  void messageNoticed();
+  /** @brief noticedCount() changed. After messageNoticed() when a new one is why. */
+  void noticedCountChanged();
+  /** @brief A chat is being opened from outside the window (openNewestNoticed()): the window comes forward. */
+  void mainWindowRequested();
 
   /**
    * @brief The user clicked an OS-level notification raised through setDesktopNotifier() -- relays DesktopNotifier::clicked() verbatim.
@@ -445,6 +523,24 @@ private:
    */
   void requestWindowAlert();
 
+  /** @brief windowShowRequested(), when chosen and possible, the window not in front already and the system not asking for quiet; chat_id is the message's. With nobody there, note() keeps it for the return. */
+  void requestWindowShow( VNumber chat_id );
+
+  /** @brief Whether nobody can be looking: the session's word, or the system's when asked. */
+  [[nodiscard]] bool isPersonAway();
+
+  /**
+   * @brief What m_noticedWhileAway waits for: judged, once, when the person is back; asked again later while they are not.
+   *
+   * **The order of the two words does not matter**: the session's return
+   * comes here, and where only the system knows (Windows tells nobody, and
+   * may still say "locked" for a moment after the unlock) the timer asks.
+   */
+  void judgeTheReturn();
+
+  /** @brief Nothing waits for the return any more. */
+  void forgetTheReturn();
+
   /** @brief The probe's answer, or true without a probe. */
   [[nodiscard]] bool isForegroundOurs();
 
@@ -474,6 +570,10 @@ private:
    */
   void releaseHeldNotifications();
 
+  struct HeldNotification;
+  /** @brief Several notices at once, each in its place, with one sound for all of them at most: after a hold, after a ring. */
+  void showTogether( const QList<HeldNotification>& notifications );
+
   /** @brief A desktop notification held while something rings. A plain data holder. */
   struct HeldNotification
   {
@@ -488,6 +588,23 @@ private:
    */
   [[nodiscard]] bool usesSystemSound();
 
+  /**
+   * @brief Says notice on the line of the open chat, when that is its place; false, the system's notification is.
+   *
+   * Its place while the window is in front on a chat that covers the list, the system not asking for quiet. A
+   * notifier that keeps what is unread (a phone's) is given it too, silent: its shade and its launcher's count follow.
+   */
+  bool sayInTheOpenChat( const ChatNotice& notice );
+
+  /** @brief BeeBEEP's beep for a notice the system raised nothing for, or raised silent: none when the person chose the system's own sound. */
+  void beep();
+
+  /** @brief A chat muted or archived, or the notifications turned off: what waited there calls the person no more. */
+  void forgetQuietNoticed( VNumber chat_id );
+
+  /** @brief A notice given: remembered until it is read, and told. */
+  void note( VNumber chat_id, const QUuid& message_uuid, int how_many );
+
   /** @brief The notice message would give, by this class's rules -- none for a chat that is quiet unless calls_me, the one on screen, an own message -- with or without its sound. */
   [[nodiscard]] std::optional<HeldNotification> noticeFor( const ChatMessage& message, bool calls_me );
 
@@ -496,10 +613,18 @@ private:
   NotificationSound* mp_notificationSound{ nullptr };
   ForegroundProbeInterface* mp_foregroundProbe{ nullptr };
   WindowAlertInterface* mp_windowAlert{ nullptr };
+  bool m_windowShowSupported{ false };
   SystemQuietProbe* mp_quietProbe{ nullptr };
   bool m_windowActive{ true };
+  bool m_applicationInFront{ true };
   bool m_systemSoundFallbackSaid{ false };
   VNumber m_currentChatId{ ID_INVALID };
+  bool m_chatListInSight{ true };
+  InChatNotice m_inChatNotice;
+  NoticedMessages m_noticed;
+  bool m_sessionActive{ true };
+  NoticedMessages m_noticedWhileAway;           /**< Of m_noticed, what arrived with nobody there and "Bring BeeBEEP to the front" on. */
+  QTimer m_returnTimer;                         /**< Runs only while m_noticedWhileAway waits and the session's word is "active". */
   QUuid m_currentSessionId;                     /**< The plugin session whose screen is seen; null when none. */
   QHash<QString, QUuid> m_appNotices;            /**< notifyApp()'s notices shown (or held while it rings) and not withdrawn, by key. */
   QSet<QUuid> m_ringsShown;                      /**< The rings notifyRing() was told of and withdrawRing() not yet: one or two at a time. */

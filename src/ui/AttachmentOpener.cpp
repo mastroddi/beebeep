@@ -26,6 +26,7 @@
 #include "ChatArchiveLink.h"
 #include "Log.h"
 #include "LogText.h"
+#include "PickedFile.h"
 #include "RemoteFileName.h"
 #include "RunnableFileType.h"
 
@@ -112,7 +113,7 @@ QString AttachmentOpener::openFile( const QString& path, const QString& sender )
                                                                 { QStringLiteral( "sender" ), sender } } );
     return QStringLiteral( "asked" );
   }
-  return m_systemOpener( QUrl::fromLocalFile( path ) ) ? QStringLiteral( "opened" ) : QStringLiteral( "refused" );
+  return m_systemOpener( PickedFile::urlOf( path ) ) ? QStringLiteral( "opened" ) : QStringLiteral( "refused" );
 }
 
 QString AttachmentOpener::openLink( const QString& link, const QString& sender )
@@ -169,5 +170,5 @@ bool AttachmentOpener::openConfirmed( const QString& kind, const QString& target
   if( kind != c_kindRunnable )
     return false;
   qCDebug( lcUi ) << qPrintable( objectName() ) << "opens a" << kind << "file the person agreed to";
-  return m_systemOpener( QUrl::fromLocalFile( QDir::fromNativeSeparators( target ) ) );
+  return m_systemOpener( PickedFile::urlOf( QDir::fromNativeSeparators( target ) ) );
 }

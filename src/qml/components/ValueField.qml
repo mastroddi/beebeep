@@ -36,9 +36,9 @@ import QtQuick.Layouts
 //   birth, false again whenever the field leaves the screen (a page pushed
 //   over it, a folded section, a switch turned off) and dies with it:
 //   nothing remembers a secret shown.
-// - `copyable` adds the copy icon after it: the component only emits
-//   copyRequested(); the page copies and hands its word for it back to
-//   confirmCopy(), shown on the icon for a moment.
+// - `copyable` adds the copy icon after it, CopyButton.qml: the field's
+//   text is copied and "Copied" shows on the icon, as on every copied
+//   value.
 //
 // Neither: a plain field, the platform's own (no eye, no room kept for
 // one, no keyboard hints) but for the focus ring every field draws over its
@@ -46,7 +46,7 @@ import QtQuick.Layouts
 // accent border. Both: the console's password. **Two options, not
 // a base and a derived field**: a QML type that inherits can only append
 // children, and the eye must come before the copy. The eye and the copy are
-// IconButton's `subtle` kind, the one look of an action on a value.
+// IconButton's `subtle` kind (the copy as CopyButton), the one look of an action on a value.
 //
 // Editable, the value is the platform style's own TextField with nothing of
 // its behaviour touched (keyboard, IME, selection, paste, the platform's
@@ -86,14 +86,6 @@ Item
   property string accessibleName
   /** Said after the name: the help or the error under the field, if any; the placeholder otherwise. */
   property string accessibleDescription
-
-  signal copyRequested()
-
-  /** The page copied on copyRequested(): message ("Copied") shows on the copy icon for a moment and is said to a screen reader. */
-  function confirmCopy( message )
-  {
-    copy_button.confirm( message )
-  }
 
   /** The eye's icon: a subtle IconButton's, smaller than a toolbar's. */
   readonly property int eyeIconSize: eye_button.iconSize
@@ -221,16 +213,12 @@ Item
       }
     }
 
-    IconButton
+    CopyButton
     {
-      id: copy_button
       objectName: "copyValueButton"
       visible: value_field.copyable
-      subtle: true
-      name: "copy"
-      text: qsTr( "Copy" )
-      Accessible.description: value_field.accessibleName
-      onClicked: value_field.copyRequested()
+      value: text_field.text
+      valueName: value_field.accessibleName
     }
   }
 }

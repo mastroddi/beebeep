@@ -38,7 +38,7 @@ import QtQuick.Layouts
 // column on a wide window has nothing under it to go back to -- the list
 // is beside it, its row lit -- so the chevron goes and the title starts
 // where a tab screen's does. **Deliberately not for a form** in the same
-// place (Create group, Find or add users, a contact's detail): there the
+// place (Create group, Add users, a contact's detail): there the
 // chevron is the visible Cancel, and it stays.
 //
 // **One line with the list's header**: every page of that right column,

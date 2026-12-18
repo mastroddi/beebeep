@@ -27,13 +27,12 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
 
-// "Add a circle", pushed from Settings > Privacy's Circles card. First the
-// circles heard on this network, ours left out, each with how many
-// announce it: picking one instead of typing is what keeps three people
-// from writing three spellings of one circle. Under them a field for a new
-// name, whose refusal is said under it as it is typed; Add stays disabled
-// while the name would be refused. A circle added, the page goes back to
-// the card that shows it.
+// "Add a circle", pushed from Settings > Privacy's Circles card: a field
+// for the name, whose refusal is said under it as it is typed; Add stays
+// disabled while the name would be refused. A circle added, the page goes
+// back to the card that shows it. **No list of other people's circles**: a
+// peer tells us only which of our own circles it shares, never another's
+// name.
 Item
 {
   id: add_circle_screen
@@ -41,16 +40,6 @@ Item
 
   /** What the name's field holds -- the console's gui_show types one for the screenshots. */
   property alias typedName: name_row.text
-  /** Asked once as the page opens: a list moving under the finger would make a touch pick the wrong circle. */
-  property var heard: []
-
-  Component.onCompleted: circlesController.askHeardCircles()
-
-  Connections
-  {
-    target: circlesController
-    function onHeardCirclesAnswered( answered ) { add_circle_screen.heard = answered }
-  }
 
   function addAndGoBack( name )
   {
@@ -92,40 +81,6 @@ Item
 
         SettingsSection
         {
-          objectName: "heardSection"
-          Layout.fillWidth: true
-          title: qsTr( "Among people you're connected with" )
-
-          Repeater
-          {
-            model: add_circle_screen.heard
-
-            SettingsRow
-            {
-              required property var modelData
-
-              objectName: "heardCircleRow"
-              iconName: "circle"
-              showsChevron: false // a touch adds it: no page behind
-              title: modelData.name
-              value: qsTr( "%n person(s)", "", modelData.count )
-              subtitle: modelData.refusal
-              enabled: modelData.refusal.length === 0
-              navigates: true
-              onClicked: add_circle_screen.addAndGoBack( modelData.name )
-            }
-          }
-
-          SettingsRow
-          {
-            objectName: "nothingHeardRow"
-            visible: add_circle_screen.heard.length === 0
-            title: qsTr( "None of the people you're connected with has another circle yet." )
-          }
-        }
-
-        SettingsSection
-        {
           Layout.fillWidth: true
           title: qsTr( "New circle" )
 
@@ -141,7 +96,7 @@ Item
       }
     }
 
-    // The page's way on, pinned under the list: never scrolled away by the circles heard.
+    // The page's way on, pinned under the field: never scrolled away.
     PinnedActionBar
     {
       Layout.fillWidth: true

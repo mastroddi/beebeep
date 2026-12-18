@@ -26,6 +26,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../components/ListKeyboard.js" as ListKeyboard
 
 // Pushed by GroupDetailScreen.qml's own "Invite" row, with a groupId
 // property: an optional message for the invitation on top, then the peers
@@ -61,9 +62,23 @@ Item
   /** The user whose invitation waits for Core's answer, one turn; 0 for none. */
   property var invitingUserId: 0
 
+  /** Who our circles refuse here, by whom: the person's id as a string to the blocking member's name, "" when it shares none with us. */
+  property var sightBlockers: ( {} )
+
   function refresh()
   {
     add_group_member_screen.fields = chatListModel.groupAsMap( add_group_member_screen.groupId )
+    chatListModel.requestGroupSightBlockers( add_group_member_screen.groupId )
+  }
+
+  Connections
+  {
+    target: chatListModel
+    function onGroupSightBlockersAnswered( group_id, blockers )
+    {
+      if( group_id === add_group_member_screen.groupId )
+        add_group_member_screen.sightBlockers = blockers
+    }
   }
 
   // The answer to this screen's own invitation: back on success, the
@@ -109,13 +124,21 @@ Item
   Connections
   {
     target: userListModel
-    function onDataChanged() { add_group_member_screen.sightRevision++ }
+    function onDataChanged()
+    {
+      add_group_member_screen.sightRevision++
+      chatListModel.requestGroupSightBlockers( add_group_member_screen.groupId ) // someone's circles may have changed
+    }
   }
 
   Connections
   {
     target: circlesController
-    function onCirclesChanged() { add_group_member_screen.sightRevision++ }
+    function onCirclesChanged()
+    {
+      add_group_member_screen.sightRevision++
+      chatListModel.requestGroupSightBlockers( add_group_member_screen.groupId )
+    }
   }
 
   Connections
@@ -197,12 +220,15 @@ Item
     ListView
     {
       id: candidates_list_view
+      objectName: "groupCandidateList"
       Layout.fillWidth: true
       Layout.maximumWidth: add_group_member_screen.StackView.view?.readableWidth ?? Number.POSITIVE_INFINITY // centred, as every page's cards
       Layout.alignment: Qt.AlignHCenter
       Layout.fillHeight: true
       clip: true
       model: groupCandidateModel
+      // The row the arrows reach shows the keyboard's focus; the list moves by itself.
+      Keys.onPressed: ( event ) => ListKeyboard.showRowReached( candidates_list_view, event )
 
       delegate: MemberRow
       {
@@ -213,8 +239,12 @@ Item
         readonly property bool becomesContact: model.isInvitableAsNewContact
         // Known out of sight by what it declared lately: nothing presumed of the others.
         readonly property bool outOfSight: { add_group_member_screen.sightRevision; return !!userListModel.userAsMap( model.userId ).outOfSight }
+        // Refused by our circles: by a member it shares none of them with, or by ourselves ("" -- not visible to us).
+        readonly property var sightBlocker: add_group_member_screen.sightBlockers[ String( model.userId ) ]
+        readonly property bool refusedBySight: sightBlocker !== undefined
 
         objectName: "candidateRow"
+        choosable: true
         width: ListView.view.width
         userId: model.userId
         avatarVersion: model.avatarVersion
@@ -223,11 +253,13 @@ Item
         desaturated: !model.isOnline
         subtitle: alreadyMember ? qsTr( "Already a member" )
                   : alreadyInvited ? qsTr( "Invited: waiting for an answer" )
-                  : outOfSight ? qsTr( "Not visible to you" )
+                  : ( outOfSight || sightBlocker === "" ) ? qsTr( "Not visible to you" )
+                  //: Why a person cannot be invited: %1 is a member's name.
+                  : refusedBySight ? qsTr( "Shares none of your circles with %1" ).arg( sightBlocker )
                   : becomesContact ? qsTr( "Becomes your contact" )
                   : ( model.isOnline ? ( model.isNotResponding ? qsTr( "Not responding" ) : qsTr( "Online" ) ) : "" )
         opacity: clickable ? 1 : 0.5
-        clickable: add_group_member_screen.isLocalUserAdmin && !alreadyMember && !alreadyInvited && !outOfSight
+        clickable: add_group_member_screen.isLocalUserAdmin && !alreadyMember && !alreadyInvited && !outOfSight && !refusedBySight
         onClicked:
         {
           // Stays, with the text kept, when Core refuses (the text too
@@ -250,7 +282,7 @@ Item
         anchors.centerIn: parent
         width: parent.width * 0.8
         visible: candidates_list_view.count === 0
-        text: qsTr( "No contacts yet: they'll appear here once discovered on the network." )
+        text: qsTr( "Nobody found yet: people appear here once found on the network." )
         color: theme.textSecondaryColor
         wrapMode: Text.WordWrap
         horizontalAlignment: Text.AlignHCenter

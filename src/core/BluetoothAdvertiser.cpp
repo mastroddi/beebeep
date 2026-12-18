@@ -112,6 +112,13 @@ public:
 
   [[nodiscard]] QString deviceKey() const override { return m_deviceKey; }
 
+  /** The next central proves its own MTU and gives its own address. */
+  void centralReplaced() override
+  {
+    m_writeProof = BluetoothWriteProof();
+    m_deviceKey.clear();
+  }
+
   /** @brief Names the central once its address is known: a key already set never changes. */
   void setDeviceKey( const QString& device_key )
   {
@@ -408,11 +415,14 @@ void BluetoothAdvertiser::onControllerDisconnected()
   // the controller is not deleted inside its own signal.
   if( !mp_controller || !m_isAdvertising )
     return;
+  // Once, however many signals say it: a platform may report the end of the
+  // central's subscription, then its disconnection.
   const quint64 link_generation = m_linkGeneration;
-  QTimer::singleShot( 0, this, [ this, link_generation ]()
+  const quint64 controller_generation = m_controllerGeneration;
+  QTimer::singleShot( 0, this, [ this, link_generation, controller_generation ]()
   {
-    if( !m_isAdvertising || mp_link || link_generation != m_linkGeneration )
-      return; // stopped, or another central connected meanwhile
+    if( !m_isAdvertising || mp_link || link_generation != m_linkGeneration || controller_generation != m_controllerGeneration )
+      return; // stopped, replaced already, or another central connected meanwhile
     teardownController();
     startAdvertising();
   } );
@@ -479,16 +489,29 @@ void BluetoothAdvertiser::onDescriptorWritten( const QLowEnergyDescriptor& descr
   // StopNotify(), naming nobody. Only another descriptor's write names
   // the central there.
   takeCentralAddress();
-  if( !mp_link || !m_observer || !mp_service || !BluetoothDefaults::isNotificationSubscription( value ) )
+  if( !mp_link || !m_observer || !mp_service )
     return;
 
   const QLowEnergyDescriptor notify_configuration = mp_service->characteristic( BluetoothDefaults::c_notifyCharacteristicUuid )
                                                       .descriptor( QBluetoothUuid( QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration ) );
+  const bool is_subscription = BluetoothDefaults::isNotificationSubscription( value );
   if( notify_configuration.isValid() && descriptor == notify_configuration )
   {
-    m_observer->onMessageSubscribed( *mp_link );
+    if( is_subscription )
+    {
+      m_observer->onMessageSubscribed( *mp_link );
+      return;
+    }
+    // **The end of the Message pair's subscription is the central's going**:
+    // our central never unsubscribes on a link it keeps, and Qt's Apple
+    // peripheral, which never emits disconnected() for a central, reports
+    // this one thing when the last one went.
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "the central's subscription ended";
+    onControllerDisconnected();
     return;
   }
+  if( !is_subscription )
+    return;
 
   const QLowEnergyDescriptor mesh_notify_configuration = mp_service->characteristic( BluetoothDefaults::c_meshNotifyCharacteristicUuid )
                                                            .descriptor( QBluetoothUuid( QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration ) );

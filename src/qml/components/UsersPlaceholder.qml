@@ -81,7 +81,7 @@ Item
       color: theme.textSecondaryColor
       //: %1 is an inline icon (an image tag), not text: keep it exactly.
       text: qsTr( "Use %1 beside a user to see their details." )
-        .arg( "<img src=\"image://icon/info/" + encodeURIComponent( theme.textSecondaryColor.toString() ) + "\" width=\""
+        .arg( "<img src=\"image://icon/info/" + encodeURIComponent( theme.accentColor.toString() ) + "\" width=\""
               + iconSize + "\" height=\"" + iconSize + "\" align=\"middle\">" )
       //: %1 is an inline icon (an image tag), not text: keep it exactly.
       Accessible.name: qsTr( "Use %1 beside a user to see their details." ).arg( qsTr( "View details" ) )

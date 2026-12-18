@@ -34,12 +34,13 @@ import "IconSource.js" as IconSource
 // larger screen a menu at the pointer, closed by Escape or a click
 // outside, with no Cancel.
 //
-// entries: [ { action, text, icon, destructive, note } ], icon a file stem under
+// entries: [ { action, text, icon, destructive, note, startsGroup } ], icon a file stem under
 // assets/icons/, destructive (optional) drawing the entry's word and icon
 // in the danger colour, as a destructive SettingsRow (a delete: the word
 // says it, the colour repeats it), note (optional) muting an entry that
 // cannot act now, the reason under its label (CardMenuItem's muted) -- it
-// stays, as every action does, and still answers a press. triggered( action )
+// stays, as every action does, and still answers a press; startsGroup
+// (optional) draws a line over the entry, the first of a new group. triggered( action )
 // says which was chosen; the caller acts, the menu only closes.
 Item
 {
@@ -107,6 +108,7 @@ Item
         destructive: !!modelData.destructive
         note: modelData.note || ""
         muted: note.length > 0
+        startsGroup: !!modelData.startsGroup
         onTriggered: context_menu.triggered( modelData.action )
       }
     }
@@ -144,23 +146,77 @@ Item
 
         delegate: ItemDelegate
         {
+          id: sheet_entry
           required property var modelData
           Layout.fillWidth: true
-          implicitHeight: theme.touchTargetSize + 4
+          implicitHeight: Math.max( theme.touchTargetSize + 4 + topInset, implicitContentHeight + topPadding + bottomPadding )
+          topInset: modelData.startsGroup ? 9 : 0
+          topPadding: 8 + topInset
+          bottomPadding: 8
           leftPadding: 20
           rightPadding: 20
-          spacing: 16
-          // A muted entry's reason beside its word: a sheet's entry has one line, and the grey alone would not say it.
-          text: modelData.note ? modelData.text + " \u2014 " + modelData.note : modelData.text // plain: the menu's own words, or an installed app's mode names, which its manifest refuses with '<' or '>'
-          icon.source: IconSource.source( modelData.icon, theme.platform )
-          readonly property color entryColor: modelData.destructive ? theme.dangerColor : modelData.note ? theme.textSecondaryColor : theme.textPrimaryColor
-          icon.color: entryColor
-          palette.text: entryColor
-          palette.windowText: entryColor
-          icon.width: 22
-          icon.height: 22
+          text: modelData.text // plain: the menu's own words, or an installed app's mode names, which its manifest refuses with '<' or '>'
+          readonly property string note: modelData.note || ""
+          // Muted before destructive: an entry that cannot act now is never drawn in the colour of an act.
+          readonly property color entryColor: note ? theme.textSecondaryColor : modelData.destructive ? theme.dangerColor : theme.textPrimaryColor
           Accessible.role: Accessible.MenuItem
           Accessible.name: text
+          Accessible.description: note
+
+          Rectangle
+          {
+            objectName: "sheetGroupLine"
+            visible: !!sheet_entry.modelData.startsGroup
+            y: 4
+            width: parent.width
+            height: 1
+            color: theme.dividerColor
+          }
+
+          // A muted entry's reason under its word, wrapped, as the desktop menu's (CardMenuItem): never cut, the grey alone would not say it.
+          contentItem: RowLayout
+          {
+            spacing: 16
+
+            Icon
+            {
+              Layout.preferredWidth: 22
+              Layout.preferredHeight: 22
+              Layout.alignment: Qt.AlignVCenter
+              size: 22
+              name: sheet_entry.modelData.icon
+              color: sheet_entry.entryColor
+              Accessible.ignored: true
+            }
+
+            ColumnLayout
+            {
+              Layout.fillWidth: true
+              Layout.alignment: Qt.AlignVCenter
+              spacing: 2
+
+              PlainLabel
+              {
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignLeft
+                text: sheet_entry.text
+                font: sheet_entry.font
+                color: sheet_entry.entryColor
+                wrapMode: Text.Wrap
+              }
+
+              PlainLabel
+              {
+                Layout.fillWidth: true
+                visible: sheet_entry.note.length > 0
+                horizontalAlignment: Text.AlignLeft
+                text: sheet_entry.note
+                color: theme.textSecondaryColor
+                font.pointSize: theme.fontSizeCaption
+                wrapMode: Text.Wrap
+              }
+            }
+          }
           onClicked:
           {
             bottom_sheet.close()

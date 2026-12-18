@@ -60,7 +60,6 @@ namespace
 {
 
 /** 5.x discoveries waiting for a free old-protocol dial, at most: a flood of datagrams beyond it is not kept, and a real 5.x is heard again at its next datagram. */
-constexpr qsizetype c_legacyDiscoveriesWaitingMax = 256;
 
 /** Ticks a proposer waits for LinkRetireAck before closing the link anyway: long enough for a peer still resolving its other link, short enough that a redundant link does not linger. */
 constexpr int c_linkRetireAckTimeoutTicks = 5;
@@ -76,6 +75,9 @@ constexpr int c_maxConnectionsInHandshakePerHost = 8;
 
 // A discovery port another program holds is tried again this often: it is freed by that program, never by us.
 constexpr int c_discoveryRebindTicks = 10;
+
+/** @brief How often a search's progress is said (searchRunProgressed()). */
+constexpr int c_searchReportMsecs = 1000;
 
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
 /** Skipped legacy dials remembered as logged, at most: a datagram's source address is untrusted input. A log line, not a tunable. */
@@ -155,6 +157,18 @@ NetworkManager::NetworkManager( SecurityManager& security_manager, const LinkSta
     qCDebug( lcNetwork ) << qPrintable( objectName() ) << "own-subnet run finished:" << m_ownSubnetRunSent << "address(es) asked," << m_ownSubnetRunAnswered << "answered";
     emit ownSubnetRunEnded( m_ownSubnetRunSent, m_ownSubnetRunAnswered );
   } );
+  m_searchAnswersTimer.setParent( this );
+  m_searchAnswersTimer.setSingleShot( true );
+  connect( &m_searchAnswersTimer, &QTimer::timeout, this, [ this ]()
+  {
+    if( m_searchPhase == SearchRunProgress::Phase::NetworkGone )
+      reportSearch( SearchRunProgress::Phase::NothingToAsk ); // the next network never came
+    else
+      reportSearch( m_ownSubnetRunArmed ? SearchRunProgress::Phase::Waiting : SearchRunProgress::Phase::Ended );
+  } );
+  m_searchReportTimer.setParent( this );
+  m_searchReportTimer.setInterval( c_searchReportMsecs );
+  connect( &m_searchReportTimer, &QTimer::timeout, this, [ this ]() { reportSearch( m_searchPhase ); } );
 
   connect( &m_server, &NetworkServer::incomingSocketDescriptor, this, &NetworkManager::onIncomingSocketDescriptor );
   // Every discovery transport hands its datagrams to the one announcer,
@@ -181,11 +195,12 @@ NetworkManager::NetworkManager( SecurityManager& security_manager, const LinkSta
   connect( &m_announcer, &PresenceAnnouncer::newHereAnnounced, this, &NetworkManager::onNewHereAnnounced );
   connect( &m_announcer, &PresenceAnnouncer::announceAccepted, this, &NetworkManager::onAnnounceAccepted );
   connect( &m_announcer, &PresenceAnnouncer::otherPasswordHeard, this, &NetworkManager::onOtherPasswordDatagram );
+  connect( &m_announcer, &PresenceAnnouncer::ownPasswordHeard, this, &NetworkManager::onOwnPasswordDatagram );
   connect( &m_announcer, &PresenceAnnouncer::byeAccepted, this, &NetworkManager::byeHeard );
   connect( &m_bonjour, &BonjourDiscoverer::peerFound, this, &NetworkManager::onPeerFound );
   connect( &m_bonjour, &BonjourDiscoverer::localNetworkDeniedChanged, this, &NetworkManager::publishLocalNetworkState );
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
-  m_legacyBeep.setConfig( AnnounceConfig().legacyBeepPeriodSecs, AnnounceConfig().renewalJitterMinPercent );
+  m_legacyBeep.setConfig( AnnounceConfig().legacyBeepPeriodSecs, AnnounceConfig().renewalJitterMinPercent, AnnounceConfig().legacyBeepAnswerSourcesMax );
 #endif
 }
 
@@ -249,6 +264,17 @@ bool NetworkManager::start( quint16 listen_port, quint16 broadcast_port )
     }
   }
   m_helloSeal = HelloSeal( m_passwordKeys );
+  // **The listen-only key, from the kept master only**: no slow step for
+  // what only tells, and nothing if none is kept (a password never applied).
+  m_listenOnlyKeys = NetworkPasswordKeys();
+  if( m_connectionConfig.networkPassword.isEmpty() && !m_connectionConfig.listenOnlyMasterKey.isEmpty() )
+  {
+    bool listen_keys_ok = false;
+    m_listenOnlyKeys = NetworkPasswordKeys::fromMasterKey( m_connectionConfig.listenOnlyMasterKey, &listen_keys_ok );
+    if( !listen_keys_ok )
+      m_listenOnlyKeys = NetworkPasswordKeys();
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << ( listen_keys_ok ? "listens for the saved network password, not applied" : "cannot listen for the saved network password: its kept key is unusable" );
+  }
 
   if( !listenWithFallbacks( listen_port ) )
   {
@@ -295,7 +321,7 @@ bool NetworkManager::start( quint16 listen_port, quint16 broadcast_port )
                             << "-- this instance will not announce itself over IPv6 multicast";
 
   // After the transports: the start burst's first Announce leaves at once.
-  m_announcer.start( m_listenPort, DiscoveryDatagramKey( m_passwordKeys ) );
+  m_announcer.start( m_listenPort, DiscoveryDatagramKey( m_passwordKeys ), DiscoveryDatagramKey( m_listenOnlyKeys ) );
 
   if( m_listedHosts.announcesOnlyToListed() )
     qCDebug( lcNetwork ) << qPrintable( objectName() ) << "announces only to the administrator's list: nothing is broadcast or multicast, Bonjour stays off";
@@ -308,6 +334,7 @@ bool NetworkManager::start( quint16 listen_port, quint16 broadcast_port )
   // After the announcer: the start burst's first Announce is already out,
   // and a `udp` host gets it as soon as it is looked up.
   contactHosts();
+  applyLegacyGroupListening();
   return true;
 }
 
@@ -402,7 +429,7 @@ void NetworkManager::stop()
 
   // First, while the transports are still open: the Bye pair goes out through them.
   m_announcer.stop();
-  m_broadcaster.stopBroadcasting();
+  m_broadcaster.stopBroadcasting(); // leaves the 5.x group too
   m_multicaster.stopMulticasting();
   m_ipv6Announcer.stopMulticasting();
   m_bonjour.stop();
@@ -411,7 +438,6 @@ void NetworkManager::stop()
   m_discoveryPortBusy = false; // said again by the next start, if still held
   m_isDark = false;
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
-  m_legacyDiscoveriesWaiting.clear();
   m_legacyBeep.forgetHeard();
   m_legacyInboundRefusedLogged.clear();
 #endif
@@ -424,8 +450,12 @@ void NetworkManager::stop()
   m_unicastAnnounce.stop();
   m_unicastAnnounceTimer.stop();
   cutOwnSubnetRunShort();
+  if( m_searchPhase != SearchRunProgress::Phase::None )
+    reportSearch( SearchRunProgress::Phase::Cut );
   if( m_otherPasswordHosts.clear() )
     publishOtherPasswordHosts();
+  if( m_ownPasswordHosts.clear() )
+    publishOwnPasswordHosts();
   if( m_localNetworkReach.clear() )
     publishLocalNetworkReach();
 
@@ -434,8 +464,6 @@ void NetworkManager::stop()
     mp_legacySniffer->cancelAll();
   if( mp_legacyManager )
     mp_legacyManager->stop();
-  m_legacyDatagramsHeld.clear();
-  m_legacyDatagramsDuringNativeDial.clear();
 #endif
 
   forgetAllConnectionStats();
@@ -458,6 +486,7 @@ void NetworkManager::stop()
   // After the sockets, which held copies: the last holders wipe the keys.
   m_helloSeal = HelloSeal();
   m_passwordKeys = NetworkPasswordKeys();
+  m_listenOnlyKeys = NetworkPasswordKeys();
 }
 
 void NetworkManager::disconnectAllPeers()
@@ -562,11 +591,12 @@ void NetworkManager::disconnectPeer( VNumber user_id )
 #endif
 }
 
-void NetworkManager::closePeerLinks( VNumber user_id, LinkByeReason reason )
+void NetworkManager::closePeerLinks( VNumber user_id, LinkByeReason reason, const QByteArray& only_key )
 {
   for( Connection* connection : std::as_const( m_connections ) )
   {
-    if( connection->userId() != user_id || !connection->isReadyForUse() || connection->isAborted() || m_closingConnections.contains( connection ) )
+    if( connection->userId() != user_id || !connection->isReadyForUse() || connection->isAborted() || m_closingConnections.contains( connection )
+        || ( !only_key.isEmpty() && connection->peerStaticKey() != only_key ) )
       continue;
 
     qCDebug( lcNetwork ) << qPrintable( objectName() ) << "closing link" << connection->linkId() << "to user id" << user_id
@@ -577,11 +607,76 @@ void NetworkManager::closePeerLinks( VNumber user_id, LinkByeReason reason )
   }
 }
 
-void NetworkManager::requestBroadcast( SearchDistance distance )
+void NetworkManager::stopSearch()
 {
+  m_ownSubnetRunArmed = false;
+  dropSearchRuns();
+  endSearchReports();
+}
+
+void NetworkManager::dropSearchRuns()
+{
+  m_unicastAnnounce.dropRun( SmartUnicastAnnounce::Kind::OwnSubnet );
+  m_unicastAnnounce.dropRun( SmartUnicastAnnounce::Kind::SubnetLine );
+  cutOwnSubnetRunShort();
+  armUnicastAnnounceTimer();
+}
+
+void NetworkManager::reportSearch( SearchRunProgress::Phase phase )
+{
+  const SmartUnicastAnnounce::Progress runs = m_unicastAnnounce.progress();
+  SearchRunProgress run;
+  run.ask = m_searchAsk;
+  run.phase = phase;
+  if( phase != SearchRunProgress::Phase::Waiting && phase != SearchRunProgress::Phase::NetworkGone && phase != SearchRunProgress::Phase::NothingToAsk )
+  {
+    run.total = runs.total;
+    run.done = runs.done;
+    run.sent = runs.sent;
+  }
+  if( phase == SearchRunProgress::Phase::Asking )
+    run.msecsLeft = runs.msecsLeft + std::max( 0, m_searchAnnounceConfig.ownSubnetRunAnswerWaitMsecs );
+  else if( phase == SearchRunProgress::Phase::Answers )
+    run.msecsLeft = std::max( 0, m_searchAnswersTimer.remainingTime() );
+  m_searchPhase = phase;
+  if( run.isOver() )
+    endSearchReports();
+  else
+    m_searchReportTimer.start(); // from now: one a second, a change of phase in between
+  emit searchRunProgressed( run );
+}
+
+void NetworkManager::endSearchReports()
+{
+  m_searchPhase = SearchRunProgress::Phase::None;
+  m_searchReportTimer.stop();
+  m_searchAnswersTimer.stop();
+}
+
+void NetworkManager::followSearch()
+{
+  if( m_searchPhase == SearchRunProgress::Phase::None || m_ownSubnetRunArmed )
+    return; // armed: what runs now is an older round's, this search's own Announce has not left
+  if( m_unicastAnnounce.isRunning( SmartUnicastAnnounce::Kind::OwnSubnet ) || m_unicastAnnounce.isRunning( SmartUnicastAnnounce::Kind::SubnetLine ) )
+  {
+    m_searchAnswersTimer.stop();
+    if( m_searchPhase != SearchRunProgress::Phase::Asking )
+      reportSearch( SearchRunProgress::Phase::Asking );
+  }
+  else if( m_searchPhase == SearchRunProgress::Phase::Asking )
+  {
+    m_searchAnswersTimer.start( std::max( 0, m_searchAnnounceConfig.ownSubnetRunAnswerWaitMsecs ) );
+    reportSearch( SearchRunProgress::Phase::Answers );
+  }
+}
+
+void NetworkManager::requestBroadcast( SearchDistance distance, quint32 ask )
+{
+  m_searchAsk = ask;
   if( m_isDark )
   {
     qCDebug( lcNetwork ) << qPrintable( objectName() ) << "not searching -- dark since the Bye, until the resume";
+    reportSearch( SearchRunProgress::Phase::NothingToAsk );
     return;
   }
   // A search: when its "new here" Announce leaves, our own subnet hears it too.
@@ -589,6 +684,12 @@ void NetworkManager::requestBroadcast( SearchDistance distance )
     m_armedSearchDistance = distance;
   else
     m_armedSearchDistance = std::max( m_armedSearchDistance, distance );
+  if( !m_announcer.isAnnouncing() )
+    reportSearch( SearchRunProgress::Phase::NothingToAsk );
+  else if( m_searchPhase == SearchRunProgress::Phase::Asking || m_searchPhase == SearchRunProgress::Phase::Answers )
+    reportSearch( m_searchPhase ); // the run going is this search's too, until its own Announce leaves
+  else
+    reportSearch( SearchRunProgress::Phase::Waiting );
   m_announcer.requestAnnounce(); // the legacy datagram follows it when it leaves, deferred or not (onNewHereAnnounced())
 }
 
@@ -601,7 +702,7 @@ void NetworkManager::setAnnounceConfig( const AnnounceConfig& announce_config )
   m_bonjour.setRetryDelays( announce_config.bonjourRetryFirstMsecs, announce_config.bonjourRetryMaxMsecs );
   m_bonjour.setDeniedRetryDelay( announce_config.bonjourDeniedRetryMsecs );
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
-  m_legacyBeep.setConfig( announce_config.legacyBeepPeriodSecs, announce_config.renewalJitterMinPercent );
+  m_legacyBeep.setConfig( announce_config.legacyBeepPeriodSecs, announce_config.renewalJitterMinPercent, announce_config.legacyBeepAnswerSourcesMax );
 #endif
 }
 
@@ -633,7 +734,6 @@ void NetworkManager::restartPresence()
   // before the restarted burst's first one leaves.
   m_unicastAnnounce.beginRound( SmartUnicastAnnounce::RoundStart::Automatic );
   m_roundAsked = false;
-  m_circlesCountFromSource.clear();
   m_announcer.restart();
   // The hosts to contact are looked up again: an address a name resolves
   // to may have moved with the network.
@@ -646,9 +746,9 @@ void NetworkManager::onNewHereAnnounced()
   // A new round: every address may get one unicast Announce again,
   // whichever list names it. A search's runs go at once; a start's or a
   // restart's after the policy's delay.
+  reportRoundUnicastsLost();
   m_unicastAnnounce.beginRound( m_ownSubnetRunArmed ? SmartUnicastAnnounce::RoundStart::Asked : SmartUnicastAnnounce::RoundStart::Automatic );
   m_roundAsked = m_ownSubnetRunArmed; // the old datagram rides a person's search only, never a start's round
-  m_circlesCountFromSource.clear(); // a round asks the system again: a VPN may have come up
   for( const NetworkAddress& target : std::as_const( m_announceTargets ) )
   {
     if( m_unicastAnnounce.claim( target.hostAddress() ) )
@@ -656,8 +756,17 @@ void NetworkManager::onNewHereAnnounced()
   }
   startSavedAddressesRun();
   startSubnetLinesRun();
+  if( m_roundAsked )
+    dialHostsToContact(); // a start's and a change of network's are contactHosts()'s
   if( std::exchange( m_ownSubnetRunArmed, false ) )
+  {
     startOwnSubnetRun();
+    if( m_searchPhase == SearchRunProgress::Phase::Waiting && !m_unicastAnnounce.isRunning( SmartUnicastAnnounce::Kind::OwnSubnet )
+        && !m_unicastAnnounce.isRunning( SmartUnicastAnnounce::Kind::SubnetLine ) )
+      reportSearch( SearchRunProgress::Phase::NothingToAsk );
+    else
+      followSearch();
+  }
 
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   // Old peers dial on every BEE-BEEP: it goes with the Announces that ask to be dialed, and its own period starts again.
@@ -766,6 +875,7 @@ void NetworkManager::departPresence( const std::function<void()>& done )
 
   m_isDark = true;
   m_server.close();
+  applyLegacyGroupListening();
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   if( mp_legacyManager )
     mp_legacyManager->departPresence();
@@ -783,12 +893,58 @@ void NetworkManager::returnPresence()
 
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "back from the dark -- the listener, Bonjour and dials again";
   reopenListeners();
+  applyLegacyGroupListening();
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   if( mp_legacyManager )
     mp_legacyManager->returnPresence();
 #endif
   if( m_isDiscoveryEnabled && m_isBonjourEnabled && !m_listedHosts.announcesOnlyToListed() && !m_bonjour.isActive() )
     m_bonjour.start( m_listenPort );
+}
+
+bool NetworkManager::listensForLegacyGroup() const
+{
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  // **Only under a network password**: the one case a BeeBEEP 5.9.2 cannot
+  // read our Announce, so its start's datagram -- to 224.0.64.75 only,
+  // its subnet broadcast only when its own multicast does not come back --
+  // is the only way to hear it. Without one it dials us on our Announce.
+  // Never on a phone (no 5.x there; Android hears multicast only under a
+  // lock that costs battery), never dark, never under the administrator's
+  // list (a group is no address of it).
+  return NetworkDefaults::c_listensForLegacyGroupUnderAPassword && mp_legacyManager != Q_NULLPTR
+         && !m_connectionConfig.networkPassword.isEmpty() && m_broadcaster.isActive() && m_isDiscoveryEnabled && !m_isDark
+         && !m_listedHosts.announcesOnlyToListed();
+#else
+  return false;
+#endif
+}
+
+void NetworkManager::applyLegacyGroupListening()
+{
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  const QList<int> wanted = listensForLegacyGroup() ? m_joinedInterfaceNetworks.keys() : QList<int>();
+  const QList<int> failed = m_broadcaster.listenToGroup( QHostAddress( QLatin1String( NetworkDefaults::c_multicastGroupAddress ) ), wanted );
+  for( const int index : failed )
+  {
+    const QString network = m_joinedInterfaceNetworks.value( index );
+    if( m_legacyGroupJoinFailuresLogged.contains( network ) )
+      continue;
+    m_legacyGroupJoinFailuresLogged.insert( network );
+    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "cannot join the 5.x multicast group" << NetworkDefaults::c_multicastGroupAddress
+                           << "on interface" << index << "-- multicast is off on this network; a BeeBEEP 5.9.2 started after us is heard"
+                           << "only once a 5.x is a fact here (said once for this network)";
+  }
+#endif
+}
+
+QList<int> NetworkManager::legacyGroupInterfaces() const
+{
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  return m_broadcaster.groupInterfaces();
+#else
+  return {};
+#endif
 }
 
 bool NetworkManager::isListening() const
@@ -813,16 +969,8 @@ void NetworkManager::onDiscoveryDatagramReady( const QHash<int, QByteArray>& per
 {
   if( m_listedHosts.announcesOnlyToListed() )
     return; // the listed hosts hear the "new here" Announces by unicast (onNewHereAnnounced()); a renewal never goes unicast
-  // Each interface hears its own datagram, or nothing where the administrator keeps it silent. A Bye goes this way too, so it leaves exactly where Announces do.
-  const std::function<QByteArray( int )> datagram_for = [ this, &per_interface ]( int interface_index )
-  {
-    const QByteArray datagram = per_interface.value( interface_index );
-    if( datagram.isEmpty() || !m_discoverySilence.isEnabled() || m_discoverySilence.sendsOnInterface( interface_index ) )
-      return datagram;
-    if( mp_networkStats != Q_NULLPTR )
-      mp_networkStats->noteAnnounceWithheldNotPrivate();
-    return QByteArray();
-  };
+  // Each interface hears its own datagram. A Bye goes this way too, so it leaves exactly where Announces do.
+  const std::function<QByteArray( int )> datagram_for = [ &per_interface ]( int interface_index ) { return per_interface.value( interface_index ); };
   const DiscoveryWriteCounts counts = m_broadcaster.writeDatagram( datagram_for );
   if( !m_localNetworkClock.isValid() )
     m_localNetworkClock.start();
@@ -835,50 +983,13 @@ void NetworkManager::onDiscoveryDatagramReady( const QHash<int, QByteArray>& per
     m_multicaster.writeDatagram( datagram_for );
 }
 
-const QByteArray& NetworkManager::announceDatagramTowards( const QHostAddress& address ) const
-{
-  // The route is asked only when there is a variant to choose.
-  const QByteArray& with_circles = m_announcer.lastAnnounceDatagram( true );
-  const QByteArray& without = m_announcer.lastAnnounceDatagram( false );
-  return with_circles != without && m_circleNetworkRule.countsTowards( address, m_circlesCountFromSource ) ? with_circles : without;
-}
-
-void NetworkManager::setCircleNetworkRule( const CircleNetworkRule& rule )
-{
-  m_circleNetworkRule = rule;
-  m_circlesCountFromSource.clear();
-  m_announcer.setCircleNetworkRule( rule );
-  m_discoverySilence.setRule( rule );
-  applyDiscoverySilence();
-}
-
-void NetworkManager::applyDiscoverySilence()
-{
-  m_bonjour.setRegistrationWithheld( !m_discoverySilence.allowsBonjourRegistration() );
-  const QStringList silenced = m_discoverySilence.silencedNetworks();
-  if( silenced == m_silencedNetworksLogged )
-    return; // said once per change, never per round
-  m_silencedNetworksLogged = silenced;
-  for( const QString& network : silenced )
-    qCInfo( lcNetwork ) << qPrintable( objectName() ) << "keeps silent on" << qPrintable( network )
-                        << "-- not Private (Public, or not classified yet): no Announce, Bye or Bonjour there, by the administrator's AnnounceOnlyOnPrivateNetworks";
-}
-
-void NetworkManager::onDiscoveryUnicastReady( const QByteArray& datagram, const QHostAddress& address, quint16 port )
+bool NetworkManager::writeDiscoveryUnicast( const QByteArray& datagram, const QHostAddress& address, quint16 port )
 {
   // The last door, for the newcomer's answer above all: an Announce heard from anyone is answered here.
   if( !m_listedHosts.allowsAnnounceTo( address ) )
   {
     qCDebug( lcNetwork ) << qPrintable( objectName() ) << "does not announce to" << qPrintable( NetworkAddress( address, port ).toString() ) << "-- not on the administrator's list";
-    return;
-  }
-  // Every unicast Announce leaves here (answers, subnet runs, saved addresses, listed hosts): judged by the interface it leaves from.
-  if( !m_discoverySilence.sendsTowards( address ) )
-  {
-    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "does not announce to" << qPrintable( NetworkAddress( address, port ).toString() ) << "-- a network not Private";
-    if( mp_networkStats != Q_NULLPTR )
-      mp_networkStats->noteAnnounceWithheldNotPrivate();
-    return;
+    return false;
   }
   UnicastWriteResult result = address.protocol() == QAbstractSocket::IPv4Protocol ? m_broadcaster.writeUnicast( datagram, address, port )
                                                                                    : m_ipv6Announcer.writeUnicast( datagram, address, port );
@@ -886,12 +997,25 @@ void NetworkManager::onDiscoveryUnicastReady( const QByteArray& datagram, const 
   if( result == UnicastWriteResult::NotTried && address.protocol() != QAbstractSocket::IPv4Protocol )
     result = m_multicaster.writeUnicast( datagram, address, port );
   if( result != UnicastWriteResult::Lost )
-    return;
-  // **Deliberately at debug level**: a full send buffer loses them in bursts, and the counter is the signal.
-  qCDebug( lcNetwork ) << qPrintable( objectName() ) << "lost a unicast discovery datagram of" << datagram.size() << "bytes to"
-                        << qPrintable( NetworkAddress( address, port ).toString() ) << "-- the socket wrote less than the whole";
+    return false;
   if( mp_networkStats )
     mp_networkStats->noteUnicastWriteLost();
+  return true;
+}
+
+void NetworkManager::onDiscoveryUnicastReady( const QByteArray& datagram, const QHostAddress& address, quint16 port )
+{
+  // **Deliberately at debug level**: a full send buffer loses them in bursts, and the counter is the signal.
+  if( writeDiscoveryUnicast( datagram, address, port ) )
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "lost a unicast discovery datagram of" << datagram.size() << "bytes to"
+                          << qPrintable( NetworkAddress( address, port ).toString() ) << "-- the socket wrote less than the whole";
+}
+
+void NetworkManager::reportRoundUnicastsLost()
+{
+  // A network with no way to it refuses every address of a run: one line an address would bury the rest of the log.
+  if( const int lost = std::exchange( m_roundUnicastsLost, 0 ); lost > 0 )
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "lost" << lost << "unicast Announce(s) of this round -- the socket wrote less than the whole";
 }
 
 bool NetworkManager::legacyRidesRoundUnicast() const
@@ -903,9 +1027,10 @@ bool NetworkManager::legacyRidesRoundUnicast() const
 #endif
 }
 
-void NetworkManager::announceRoundUnicast( const QHostAddress& address, quint16 port, bool with_old_datagram )
+void NetworkManager::announceRoundUnicast( const QHostAddress& address, quint16 port, bool with_old_datagram, bool is_dialed_anyway )
 {
-  onDiscoveryUnicastReady( announceDatagramTowards( address ), address, port );
+  if( const QByteArray datagram = is_dialed_anyway ? m_announcer.lastAnnounceDatagram() : m_announcer.roundAnnounceDatagram(); !datagram.isEmpty() && writeDiscoveryUnicast( datagram, address, port ) )
+    ++m_roundUnicastsLost;
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   // Behind the same door as the native one: blocked, or off the list, it never gets here.
   if( with_old_datagram && m_listedHosts.allowsAnnounceTo( address ) )
@@ -960,7 +1085,8 @@ void NetworkManager::sendLegacyBeep( bool repeated )
       sendLegacyBeepTo( target );
     // Each subnet line's directed broadcast, as 5.x sent to its own lines; a gateway may drop it, the start's run then carries it.
     int lines = 0;
-    for( const HostToContact& host : std::as_const( m_hostsToContact ) )
+    const QList<HostToContact> hosts = hostsToContact();
+    for( const HostToContact& host : hosts )
     {
       if( host.way != HostToContact::Way::Subnet || lines >= m_subnetLinesMaxNetworks )
         continue;
@@ -1052,7 +1178,7 @@ void NetworkManager::stopMulticastDiscovery()
   m_multicaster.stopMulticasting();
 }
 
-bool NetworkManager::sendMessage( VNumber user_id, const Message& message, quint64 link_id, std::optional<SmartSendClass::Class> send_class_hint )
+bool NetworkManager::sendMessage( VNumber user_id, const Message& message, quint64 link_id, std::optional<SmartSendClass::Class> send_class_hint, const QByteArray& only_key )
 {
   // The link Core chose, if it is still usable: Core decided on another
   // thread, so the link may have closed or started retiring meanwhile, and
@@ -1073,7 +1199,8 @@ bool NetworkManager::sendMessage( VNumber user_id, const Message& message, quint
     // for one more event loop turn, but the peer drops whatever it reads after
     // the Bye: the survivor, if any, is the only connection worth a frame.
     if( connection->userId() != user_id || !connection->isReadyForUse()
-        || m_closingConnections.contains( connection ) || connection->hasReceivedBye() )
+        || m_closingConnections.contains( connection ) || connection->hasReceivedBye()
+        || ( !only_key.isEmpty() && connection->peerStaticKey() != only_key ) )
       continue;
 
     // A link being retired still delivers everything sent on it before the
@@ -1092,7 +1219,7 @@ bool NetworkManager::sendMessage( VNumber user_id, const Message& message, quint
     return retiring_fallback->sendMessage( message, send_class_hint );
 
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
-  if( mp_legacyManager )
+  if( mp_legacyManager && only_key.isEmpty() )
     return mp_legacyManager->sendMessage( user_id, message );
 #endif
   return false;
@@ -1134,7 +1261,6 @@ void NetworkManager::onTickEvent()
   // The fallback: m_dialTimer normally serves the queue on time.
   dispatchDueDials();
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
-  dialWaitingLegacyDiscoveries(); // the old protocol's dials ended this tick (refused, timed out) made room
 #endif
 
   retryBusyDiscoveryPort();
@@ -1146,6 +1272,8 @@ void NetworkManager::onTickEvent()
 
   if( m_otherPasswordClock.isValid() && m_otherPasswordHosts.expire( m_otherPasswordClock.elapsed(), otherPasswordParams( liveConnectionConfig() ) ) )
     publishOtherPasswordHosts();
+  if( m_otherPasswordClock.isValid() && m_ownPasswordHosts.expire( m_otherPasswordClock.elapsed(), otherPasswordParams( liveConnectionConfig() ) ) )
+    publishOwnPasswordHosts();
 
   // One schedule per tick, from this tick's count, handed to every native
   // socket before it ticks -- never kept from an earlier tick, so a count
@@ -1232,7 +1360,7 @@ void NetworkManager::onConnectionHelloNotOpened( Connection* connection )
   const SmartHelloRefusals::Verdict verdict = m_helloRefusals.noteRefused( host, now_msecs, params );
   if( mp_networkStats != Q_NULLPTR )
     mp_networkStats->noteHelloRefused();
-  noteOtherPassword( host, m_circleNetworkRule.countsFromLocalAddress( connection->localAddress() ) );
+  noteOtherPassword( host );
 
   if( verdict.isWarning )
   {
@@ -1263,20 +1391,27 @@ SmartOtherPasswordHosts::Params NetworkManager::otherPasswordParams( const Conne
   return params;
 }
 
-void NetworkManager::onOtherPasswordDatagram( const QHostAddress& sender_address, int interface_index )
+void NetworkManager::onOtherPasswordDatagram( const QHostAddress& sender_address )
 {
-  noteOtherPassword( NetworkAddress::normalizedHostAddress( sender_address ), m_circleNetworkRule.countsOnInterface( interface_index ) );
+  noteOtherPassword( NetworkAddress::normalizedHostAddress( sender_address ) );
 }
 
-void NetworkManager::noteOtherPassword( const QHostAddress& host, bool on_private_network )
+void NetworkManager::noteOtherPassword( const QHostAddress& host )
 {
-  // **Private only**: on a public network two groups side by side are normal, and nothing is said.
-  if( !on_private_network )
-    return;
+  // **On every network, said nowhere on screen**: the evidence the Users list's offers will weigh; until then the
+  // console and the log only (Core::reportOtherPasswordHosts()).
   if( !m_otherPasswordClock.isValid() )
     m_otherPasswordClock.start();
   if( m_otherPasswordHosts.noteFailed( host, m_otherPasswordClock.elapsed(), otherPasswordParams( liveConnectionConfig() ) ) )
     publishOtherPasswordHosts();
+}
+
+void NetworkManager::onOwnPasswordDatagram( const QHostAddress& sender_address )
+{
+  if( !m_otherPasswordClock.isValid() )
+    m_otherPasswordClock.start();
+  if( m_ownPasswordHosts.noteFailed( NetworkAddress::normalizedHostAddress( sender_address ), m_otherPasswordClock.elapsed(), otherPasswordParams( liveConnectionConfig() ) ) )
+    publishOwnPasswordHosts();
 }
 
 SmartLocalNetworkReach::Params NetworkManager::localNetworkReachParams( const Connection::Config& config ) noexcept
@@ -1318,8 +1453,17 @@ void NetworkManager::publishOtherPasswordHosts()
   QStringList hosts;
   for( const QHostAddress& host : m_otherPasswordHosts.confirmedNewestFirst() )
     hosts.append( host.toString() );
-  qCDebug( lcNetwork ) << qPrintable( objectName() ) << hosts.size() << "computer(s) on a private network use another network password:" << hosts;
+  qCDebug( lcNetwork ) << qPrintable( objectName() ) << hosts.size() << "computer(s) use another network password:" << hosts;
   emit otherPasswordHostsChanged( hosts );
+}
+
+void NetworkManager::publishOwnPasswordHosts()
+{
+  QStringList hosts;
+  for( const QHostAddress& host : m_ownPasswordHosts.confirmedNewestFirst() )
+    hosts.append( host.toString() );
+  qCDebug( lcNetwork ) << qPrintable( objectName() ) << hosts.size() << "computer(s) use our saved network password, not applied:" << hosts;
+  emit ownPasswordHostsChanged( hosts );
 }
 
 Connection* NetworkManager::createConnection()
@@ -1345,7 +1489,10 @@ Connection* NetworkManager::createConnection()
 void NetworkManager::setupConnection( Connection* connection )
 {
   connect( connection, &Connection::identityAnnounced, this, &NetworkManager::onConnectionIdentityAnnounced );
-  connect( connection, &Connection::newMessage, this, &NetworkManager::newMessage );
+  connect( connection, &Connection::newMessage, this, [ this, connection ]( VNumber user_id, const Message& message )
+  {
+    emit newMessage( user_id, message, connection->peerStaticKey() );
+  } );
   connect( connection, &Connection::newUnsupportedMessageType, this, &NetworkManager::newUnsupportedMessageType );
   connect( connection, &Connection::linkRetireReceived, this, &NetworkManager::onLinkRetireReceived );
   connect( connection, &Connection::linkRetireAckReceived, this, &NetworkManager::onLinkRetireAckReceived );
@@ -1412,8 +1559,13 @@ void NetworkManager::onIncomingSocketDescriptor( qintptr socket_descriptor )
     const QHostAddress peer_host = NetworkAddress::normalizedHostAddress( peer.first );
     const qsizetype handshaking_from_host = handshakingFrom( peer_host );
     const qsizetype not_ready_inbound = inboundNotReady();
+    const bool is_blocked = !peer.first.isNull() && isAddressBlocked( NetworkAddress( peer.first, peer.second ) );
+    const bool is_not_listed = !peer.first.isNull() && !is_blocked && !m_listedHosts.allowsLinkWith( peer_host );
+    if( is_not_listed && mp_networkStats != Q_NULLPTR )
+      mp_networkStats->noteNotListedLinkRefused(); // closed here, so acceptNativeDescriptor() never counts it again
     const char* refusal = peer.first.isNull() ? "its address could not be read"
-                        : isAddressRefused( NetworkAddress( peer.first, peer.second ) ) ? "blocked, or not on the administrator's list"
+                        : is_blocked ? "blocked"
+                        : is_not_listed ? "not on the administrator's list"
                         : handshaking_from_host >= c_maxConnectionsInHandshakePerHost ? "too many from that host are still handshaking"
                         : not_ready_inbound >= liveConnectionConfig().inboundNotReadyMax ? "too many accepted connections are not ready for use yet"
                         : nullptr;
@@ -1627,7 +1779,7 @@ void NetworkManager::connectToAddress( const NetworkAddress& network_address, Di
   if( mp_legacyManager && m_legacyAddresses.contains( network_address ) )
   {
     qCDebug( lcNetwork ) << qPrintable( objectName() ) << "asked to connect to legacy address" << qPrintable( network_address.toString() );
-    attemptLegacyConnectionTo( network_address, false );
+    attemptLegacyConnectionTo( network_address );
     return;
   }
 #endif
@@ -1826,8 +1978,8 @@ void NetworkManager::announceTo( const QList<QHostAddress>& addresses, const QSt
   const QHostAddress chosen = SmartHostAddressChoice::choose( addresses, m_preferIPv6, ownAddressesOn( m_broadcastPort, m_broadcastPort ) );
   if( chosen.isNull() )
     return; // this machine: our own discovery port is ourselves
-  if( isAnnounceRefused( chosen ) )
-    return; // a blocked host, or off the administrator's list
+  if( isUnicastAnnounceSkipped( chosen ) )
+    return; // blocked, off the administrator's list, or linked already
   if( !m_unicastAnnounce.claim( chosen ) )
     return; // already announced to in this round
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "also announces to" << qPrintable( host ) << "at" << qPrintable( NetworkAddress( chosen, m_broadcastPort ).toString() );
@@ -1837,14 +1989,41 @@ void NetworkManager::announceTo( const QList<QHostAddress>& addresses, const QSt
 void NetworkManager::setHostsToContact( const QList<HostToContact>& hosts )
 {
   m_hostsToContact = hosts;
-  m_contactedHosts = ListedHostsPolicy( HostsPolicy(), hosts ); // only its matching: a host is listed whatever the switches
+  refreshContactedHosts();
+}
+
+void NetworkManager::setAddedHosts( const QList<HostToContact>& hosts )
+{
+  m_addedHosts = hosts;
+  m_subnetLinesReported = false; // what the networks cover changed: said again
+  refreshContactedHosts();
+}
+
+void NetworkManager::refreshContactedHosts()
+{
+  ListedHostsPolicy contacted( HostsPolicy(), hostsToContact() ); // only its matching: a host is listed whatever the switches
+  contacted.keepLookupsOf( m_contactedHosts );
+  m_contactedHosts = contacted;
+}
+
+QList<HostToContact> NetworkManager::hostsToContact() const
+{
+  QList<HostToContact> hosts = m_hostsToContact;
+  for( const HostToContact& added : m_addedHosts )
+  {
+    if( added.way == HostToContact::Way::Subnet && !m_listedHosts.asksAddedNetworks() )
+      continue;
+    if( !std::ranges::any_of( m_hostsToContact, [ &added ]( const HostToContact& listed ) { return listed.isSameAs( added ); } ) )
+      hosts.append( added );
+  }
+  return hosts;
 }
 
 void NetworkManager::setListedHostsPolicy( const ListedHostsPolicy& policy )
 {
   m_listedHosts = policy;
-  m_discoverySilence.setEnabled( policy.announcesOnlyOnPrivateNetworks() );
-  applyDiscoverySilence();
+  refreshContactedHosts();
+  applyLegacyGroupListening();
 }
 
 void NetworkManager::lookUpHost( const QString& host_name, std::function<void( const QList<QHostAddress>& )> on_found )
@@ -1875,15 +2054,12 @@ void NetworkManager::contactHosts()
 {
   ++m_contactRound;
   m_announceTargets.clear();
-  for( const HostToContact& host : std::as_const( m_hostsToContact ) )
+  dialHostsToContact();
+  const QList<HostToContact> hosts = hostsToContact();
+  for( const HostToContact& host : hosts )
   {
-    if( host.way == HostToContact::Way::Subnet )
-      continue; // announced to by its run, with every "new here" Announce (startSubnetLinesRun())
-    if( host.way == HostToContact::Way::Dial )
-    {
-      connectToHost( host.endpoint, DialReason::KnownAddress );
-      continue;
-    }
+    if( host.way != HostToContact::Way::Announce )
+      continue; // dialed, or announced to by its run with every "new here" Announce (startSubnetLinesRun())
 
     if( !m_announcer.isAnnouncing() )
     {
@@ -1906,6 +2082,51 @@ void NetworkManager::contactHosts()
         addAnnounceTarget( addresses, port, host_name );
     } );
   }
+}
+
+void NetworkManager::dialHostsToContact()
+{
+  const QList<HostToContact> hosts = hostsToContact();
+  for( const HostToContact& host : hosts )
+  {
+    if( host.way == HostToContact::Way::Dial )
+      connectToHost( host.endpoint, DialReason::KnownAddress );
+  }
+}
+
+void NetworkManager::searchOneNetwork( const HostToContact& network, quint32 ask )
+{
+  m_searchAsk = ask;
+  if( m_isDark || !m_announcer.isAnnouncing() || m_announcer.lastAnnounceDatagram().isEmpty() )
+  {
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "not searching" << qPrintable( network.toLine() ) << "-- this node announces nothing now";
+    reportSearch( SearchRunProgress::Phase::NothingToAsk );
+    return;
+  }
+
+  reportRoundUnicastsLost();
+  m_unicastAnnounce.beginRound( SmartUnicastAnnounce::RoundStart::Asked );
+  m_roundAsked = true;
+  const QList<QHostAddress> targets = SmartUnicastAnnounce::subnetLineTargets( { { QHostAddress( network.endpoint.host ), network.prefixLength } }, m_subnetLinesMaxNetworks );
+  if( !m_unicastAnnounce.startRun( SmartUnicastAnnounce::Kind::SubnetLine, targets ) )
+  {
+    for( const QHostAddress& target : targets )
+      m_unicastAnnounce.addToRun( SmartUnicastAnnounce::Kind::SubnetLine, target );
+  }
+  qCDebug( lcNetwork ) << qPrintable( objectName() ) << "announces by unicast to" << targets.size() << "address(es) of" << qPrintable( network.toLine() ) << "-- just added";
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  sendLegacyBeepTo( NetworkAddress( subnetLineBroadcast( network ), m_broadcastPort ) ); // as 5.x to its own lines
+#endif
+  armUnicastAnnounceTimer();
+  if( !m_unicastAnnounce.isRunning( SmartUnicastAnnounce::Kind::SubnetLine ) )
+    reportSearch( SearchRunProgress::Phase::NothingToAsk );
+  else if( m_searchPhase == SearchRunProgress::Phase::Asking || m_searchPhase == SearchRunProgress::Phase::None || m_searchPhase == SearchRunProgress::Phase::Answers )
+  {
+    m_searchAnswersTimer.stop();
+    reportSearch( SearchRunProgress::Phase::Asking );
+  }
+  else
+    reportSearch( m_searchPhase ); // a search waiting for its own Announce: this run is part of it
 }
 
 void NetworkManager::addAnnounceTarget( const QList<QHostAddress>& addresses, quint16 port, const QString& host )
@@ -2034,7 +2255,8 @@ void NetworkManager::startSubnetLinesRun()
 {
   QList<QPair<QHostAddress, int>> subnets;
   QStringList lines;
-  for( const HostToContact& host : std::as_const( m_hostsToContact ) )
+  const QList<HostToContact> hosts = hostsToContact();
+  for( const HostToContact& host : hosts )
   {
     if( host.way != HostToContact::Way::Subnet )
       continue;
@@ -2053,20 +2275,20 @@ void NetworkManager::startSubnetLinesRun()
     {
       const SmartUnicastAnnounce::SubnetLineCoverage& covered = coverage.at( i );
       if( covered.leftOut > 0 )
-        qCWarning( lcNetwork ) << qPrintable( objectName() ) << "announces to" << covered.networks << "/24(s) of the hosts file's subnet" << qPrintable( lines.at( i ) )
+        qCWarning( lcNetwork ) << qPrintable( objectName() ) << "announces to" << covered.networks << "/24(s) of the listed network" << qPrintable( lines.at( i ) )
                                 << "and leaves out" << covered.leftOut << "-- at most" << m_subnetLinesMaxNetworks << "/24s for all subnet lines";
       else
-        qCDebug( lcNetwork ) << qPrintable( objectName() ) << "announces to" << covered.networks << "/24(s) of the hosts file's subnet" << qPrintable( lines.at( i ) );
+        qCDebug( lcNetwork ) << qPrintable( objectName() ) << "announces to" << covered.networks << "/24(s) of the listed network" << qPrintable( lines.at( i ) );
     }
   }
   if( targets.isEmpty() )
     return;
   if( !m_unicastAnnounce.startRun( SmartUnicastAnnounce::Kind::SubnetLine, targets ) )
   {
-    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "is still announcing to the hosts file's subnets -- the new round adds nothing to that run";
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "is still announcing to the listed networks -- the new round adds nothing to that run";
     return;
   }
-  qCDebug( lcNetwork ) << qPrintable( objectName() ) << "announces by unicast to" << targets.size() << "address(es) of the hosts file's subnets";
+  qCDebug( lcNetwork ) << qPrintable( objectName() ) << "announces by unicast to" << targets.size() << "address(es) of the listed networks";
   armUnicastAnnounceTimer();
 }
 
@@ -2132,11 +2354,12 @@ void NetworkManager::cutOwnSubnetRunShort()
 
 void NetworkManager::dispatchUnicastAnnounces()
 {
-  const QByteArray datagram = m_announcer.lastAnnounceDatagram();
-  if( !m_announcer.isAnnouncing() || datagram.isEmpty() )
+  if( !m_announcer.isAnnouncing() || m_announcer.lastAnnounceDatagram().isEmpty() )
   {
     m_unicastAnnounce.stop(); // nothing to say: announcing stopped meanwhile
     cutOwnSubnetRunShort();
+    if( m_searchPhase != SearchRunProgress::Phase::None )
+      reportSearch( SearchRunProgress::Phase::Cut );
     return;
   }
 
@@ -2147,7 +2370,8 @@ void NetworkManager::dispatchUnicastAnnounces()
   {
     // A subnet line's run carries the old datagram at a start's round too: 5.x lines name the far /24s of a VPN.
     announceRoundUnicast( target.address, m_broadcastPort,
-                          legacyRidesRoundUnicast() || ( target.kind == SmartUnicastAnnounce::Kind::SubnetLine && legacySweepsSubnetLines() ) );
+                          legacyRidesRoundUnicast() || ( target.kind == SmartUnicastAnnounce::Kind::SubnetLine && legacySweepsSubnetLines() ),
+                          target.kind == SmartUnicastAnnounce::Kind::SavedAddresses && !m_roundAsked );
     if( target.kind == SmartUnicastAnnounce::Kind::OwnSubnet && m_ownSubnetRunGoing )
       ++m_ownSubnetRunSent;
     if( mp_networkStats != Q_NULLPTR )
@@ -2157,6 +2381,7 @@ void NetworkManager::dispatchUnicastAnnounces()
   // Its last address sent: the answers get their wait, then the run is said finished.
   if( m_ownSubnetRunGoing && !m_unicastAnnounce.isRunning( SmartUnicastAnnounce::Kind::OwnSubnet ) && !m_ownSubnetRunEndTimer.isActive() )
     m_ownSubnetRunEndTimer.start( std::max( 0, m_searchAnnounceConfig.ownSubnetRunAnswerWaitMsecs ) );
+  followSearch();
   if( saved_addresses_running && !m_unicastAnnounce.isRunning( SmartUnicastAnnounce::Kind::SavedAddresses ) )
     emit savedAddressesAnnounced(); // the last one left: Core's wait for the answers starts now
 }
@@ -2167,6 +2392,7 @@ void NetworkManager::armUnicastAnnounceTimer()
   const std::optional<qint64> next_due_msecs = m_unicastAnnounce.msecsUntilNextDue();
   if( !next_due_msecs.has_value() )
   {
+    reportRoundUnicastsLost();
     m_unicastAnnounceTimer.stop();
     return;
   }
@@ -2225,10 +2451,48 @@ void NetworkManager::setJoinedNetworks( const QList<JoinedNetwork>& joined_netwo
   }
   network_ids.sort();
   m_dialer.setOwnSubnets( own_subnets );
+  // **Deliberately the IPv4 addresses, not the networks' ids nor IPv6**: they
+  // are what a search's targets come from; an id is filled in late or
+  // flickers, an IPv6 privacy address rotates by itself.
+  const auto swept_subnets = []( const QList<QNetworkAddressEntry>& entries )
+  {
+    QSet<std::pair<quint32, int>> subnets;
+    for( const QNetworkAddressEntry& entry : entries )
+    {
+      if( entry.ip().protocol() == QAbstractSocket::IPv4Protocol )
+        subnets.insert( { entry.ip().toIPv4Address(), entry.prefixLength() } );
+    }
+    return subnets;
+  };
+  const bool subnets_changed = swept_subnets( m_ownSubnets ) != swept_subnets( own_subnets );
   m_ownSubnets = own_subnets;
+  if( subnets_changed && m_searchPhase != SearchRunProgress::Phase::None )
+  {
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "our own subnets changed during a search -- the addresses left were the old ones'";
+    m_ownSubnetRunArmed = false;
+    dropSearchRuns();
+    m_searchAnswersTimer.stop();
+    const int wait_msecs = std::max( 0, m_searchAnnounceConfig.searchNetworkWaitMsecs );
+    if( !swept_subnets( own_subnets ).isEmpty() )
+    {
+      reportSearch( SearchRunProgress::Phase::NetworkChanged );
+    }
+    else if( wait_msecs > 0 )
+    {
+      // Another Wi-Fi is joined through a moment on none: the search waits for it.
+      m_searchAnswersTimer.start( wait_msecs );
+      reportSearch( SearchRunProgress::Phase::NetworkGone );
+    }
+    else
+    {
+      reportSearch( SearchRunProgress::Phase::NothingToAsk );
+    }
+  }
   m_announcer.setJoinedNetworks( joined_networks ); // one anonymous id per network: a new network, new ids
-  m_discoverySilence.setJoinedNetworks( joined_networks );
-  applyDiscoverySilence();
+  m_joinedInterfaceNetworks.clear();
+  for( const JoinedNetwork& network : joined_networks )
+    m_joinedInterfaceNetworks.insert( network.interfaceIndex, network.networkId.isEmpty() ? network.name : network.networkId );
+  applyLegacyGroupListening();
 
   // The side whose address changed (a DHCP renewal, a VPN reconnect) is found
   // again only if it announces. Same rule as the ids below: only a move between
@@ -2754,7 +3018,7 @@ void NetworkManager::onConnectionIdentityAnnounced( const QUuid& peer_uuid, cons
     mp_legacyManager->noteNativePeer( peer_uuid );
 #endif
 
-  emit identityResolutionRequested( peer_uuid, peer_static_key, connection, NetworkAddress::normalizedHostAddress( connection->localAddress() ), connection->peerRunId(),
+  emit identityResolutionRequested( peer_uuid, peer_static_key, connection, connection->peerRunId(),
                                     NetworkAddress::normalizedHostAddress( connection->networkAddress().hostAddress() ) );
 }
 
@@ -2800,8 +3064,13 @@ void NetworkManager::handleConnectionGone( Connection* connection )
   const bool ended_by_us = was_a_losing_duplicate || m_retiringConnections.contains( connection );
   const NetworkAddress link_listen_address = m_linkDescriptions.value( connection ).remoteAddress;
   const bool voids_claims = was_link && !ended_by_us && connectionEndFindsNobody( connection->dialEndFacts() );
-  if( connection->hasReceivedBye() && connection->byeReason() == LinkByeReason::OutOfSight && mp_networkStats != Q_NULLPTR )
-    mp_networkStats->noteLinkClosedByPeerOutOfSight();
+  if( connection->hasReceivedBye() && connection->byeReason() == LinkByeReason::OutOfSight )
+  {
+    if( mp_networkStats != Q_NULLPTR )
+      mp_networkStats->noteLinkClosedByPeerOutOfSight();
+    if( was_link )
+      emit linkRefusedByPeerOutOfSight( user_id );
+  }
   if( connection->hasReceivedBye() && connection->byeReason() == LinkByeReason::IdentityInUse )
   {
     // **The kind from what its Hello carried**: our key under another run
@@ -2838,15 +3107,8 @@ void NetworkManager::handleConnectionGone( Connection* connection )
   {
     qCDebug( lcNetwork ) << qPrintable( objectName() ) << "connection to" << qPrintable( peer_address ) << "closed before it became ready";
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
-    if( m_legacyDatagramsDuringNativeDial.remove( peer_address ) && !hasNativeDialInFlightTo( network_address ) )
-    {
-      qCDebug( lcNetwork ) << qPrintable( objectName() ) << "a 5.x datagram from" << qPrintable( peer_address ) << "came during that native dial; answering it now";
-      onLegacyPeerFound( network_address );
-    }
-    else if( unanswered_outbound_handshake )
-    {
+    if( unanswered_outbound_handshake )
       retryAsLegacyOnce( network_address );
-    }
 #endif
   }
 }
@@ -2939,7 +3201,6 @@ void NetworkManager::resolveIdentity( Connection* connection, VNumber user_id, b
   {
     m_legacyAddresses.removeAll( connection->networkAddress() );
     m_otherProtocolTriedAddresses.removeAll( connection->networkAddress() );
-    m_legacyDatagramsDuringNativeDial.remove( connection->networkAddress().toString() );
     mp_legacyManager->forgetAddress( connection->networkAddress() );
   }
 #endif
@@ -3796,7 +4057,7 @@ void NetworkManager::endConnectionTestDial( const ConnectionTestDial& dial, cons
     QMetaObject::invokeMethod( this, [ this, network_address ]()
     {
       if( mp_legacyManager )
-        mp_legacyManager->connectTo( network_address, false );
+        mp_legacyManager->connectTo( network_address );
     }, Qt::QueuedConnection );
     return;
   }
@@ -3832,18 +4093,19 @@ void NetworkManager::enableLegacyBridge( const LegacyConnectionSocketConfig& con
   mp_legacyManager->setFileTransferDownloadFolder( file_transfer_download_folder_path );
   mp_legacySniffer = new LegacyInboundSniffer( this );
   mp_legacyManager->setFileTransferAdmission( [ this ]( const QHostAddress& host, quint16 port ) { return legacyFilePortRefusal( host, port ); } );
-  // Our HELLO names our circles only where they count, by the link's own end, as an Announce does.
-  mp_legacyManager->setCirclesCountFrom( [ this ]( const QHostAddress& local_address ) { return m_circleNetworkRule.countsFromLocalAddress( local_address ); } );
 
   connect( mp_legacySniffer, &LegacyInboundSniffer::classified, this, &NetworkManager::onInboundClassified );
   connect( mp_legacyManager, &LegacyManager::identityResolutionRequested, this, &NetworkManager::legacyIdentityResolutionRequested );
-  connect( mp_legacyManager, &LegacyManager::newMessage, this, &NetworkManager::newMessage );
+  connect( mp_legacyManager, &LegacyManager::newMessage, this, [ this ]( VNumber user_id, const Message& message )
+  {
+    emit newMessage( user_id, message, QByteArray() );
+  } );
   // **Deliberately false for a bridge connection**: the legacy bridge is out
   // of the dial discipline, so a 5.x peer's queue rides the tick even when a
   // queued message dialed it.
-  connect( mp_legacyManager, &LegacyManager::peerConnected, this, [ this ]( VNumber user_id, const NetworkAddress& network_address, bool was_outbound_dial, bool via_discovery )
+  connect( mp_legacyManager, &LegacyManager::peerConnected, this, [ this ]( VNumber user_id, const NetworkAddress& network_address, bool was_outbound_dial )
   {
-    emit peerConnected( user_id, network_address, was_outbound_dial, via_discovery, false, QString(), false, false );
+    emit peerConnected( user_id, network_address, was_outbound_dial, false, false, QString(), false, false );
   } );
   connect( mp_legacyManager, &LegacyManager::peerDisconnected, this, &NetworkManager::legacyPeerDisconnected );
   connect( mp_legacyManager, &LegacyManager::peerDisconnected, this, &NetworkManager::peerDisconnected );
@@ -3981,15 +4243,12 @@ void NetworkManager::onInboundClassified( qintptr socket_descriptor, bool is_leg
 
 void NetworkManager::onLegacyPeerFound( const NetworkAddress& network_address )
 {
-  // A new-generation peer sends the old datagram too: once it is being
-  // reached natively at the same address, attemptLegacyConnectionTo()
-  // skips it, since the other side would refuse a legacy HELLO anyway
-  // (LegacyConnectionSocket rejects protocol 100+).
-  if( withholdsLegacyDialTo( network_address, "heard in a 5.x datagram or Bonjour record" ) )
-    return;
-  // **The native discovery's discipline**: on our networks only -- the address is the datagram's source and the port
-  // it names, a forged one points anywhere -- and a bound of dials in flight. Past it the address waits and leaves as
-  // a dial ends, never dropped: a 5.x office switched on together still links.
+  // **Heard, answered, never dialed, on every network**: a 5.x datagram or Bonjour record proves nothing, and its
+  // source may be forged -- one would turn every BeeBEEP there into a dialer at that address, each handing over its
+  // HELLO. Our BEE-BEEP goes back instead, at the source's discovery port: a real 5.x dials in, one dial later, and
+  // its HELLO is read before ours goes. Only on our networks, as a native discovery, and once per source per period,
+  // never to a native announcer (SmartLegacyBeep::mayAnswer()): two new-generation nodes that never link would
+  // otherwise answer each other's answer for ever.
   if( !isOnJoinedNetwork( network_address.hostAddress() ) )
   {
     logLegacyDialSkippedOnce( network_address, "a 5.x discovery from outside our networks" );
@@ -3997,29 +4256,13 @@ void NetworkManager::onLegacyPeerFound( const NetworkAddress& network_address )
       mp_networkStats->noteDiscoveryDialOffLinkDropped();
     return;
   }
-  // **On a network that is not Private, a 5.x datagram is answered, never dialed**: it proves nothing, and its source
-  // may be forged -- one datagram would turn every BeeBEEP there into a dialer at that address, each handing over its
-  // HELLO. Our BEE-BEEP goes back to it instead: a real 5.x dials in, one dial later. Private (or Domain) as before.
-  if( !m_circleNetworkRule.isPrivateTowards( network_address.hostAddress() ) )
-  {
-    logLegacyDialSkippedOnce( network_address, "a 5.x datagram on a network that is not Private -- beeped back, the 5.x dials in" );
+  if( isAddressRefused( network_address ) || hasConnectionTo( network_address ) )
+    return; // blocked or not listed, or linked already: nothing to ask of it
+  logLegacyDialSkippedOnce( network_address, "a 5.x only heard -- beeped back, the 5.x dials in" );
+  if( !m_legacyAnswerClock.isValid() )
+    m_legacyAnswerClock.start();
+  if( m_legacyBeep.mayAnswer( network_address, m_legacyAnswerClock.elapsed() ) )
     sendLegacyBeepTo( NetworkAddress( network_address.hostAddress(), m_broadcastPort ) );
-    return;
-  }
-  if( mp_legacyManager && mp_legacyManager->discoveryDialsInFlight() >= m_dialer.config().legacyDiscoveryDialsInFlightMax )
-  {
-    if( !m_legacyDiscoveriesWaiting.contains( network_address ) && m_legacyDiscoveriesWaiting.size() < c_legacyDiscoveriesWaitingMax )
-      m_legacyDiscoveriesWaiting.append( network_address );
-    return;
-  }
-  attemptLegacyConnectionTo( network_address, true );
-}
-
-void NetworkManager::dialWaitingLegacyDiscoveries()
-{
-  while( mp_legacyManager && !m_legacyDiscoveriesWaiting.isEmpty()
-         && mp_legacyManager->discoveryDialsInFlight() < m_dialer.config().legacyDiscoveryDialsInFlightMax )
-    attemptLegacyConnectionTo( m_legacyDiscoveriesWaiting.takeFirst(), true );
 }
 
 bool NetworkManager::withholdsLegacyDialTo( const NetworkAddress& network_address, const char* road )
@@ -4042,10 +4285,10 @@ void NetworkManager::connectToLegacyAddress( const NetworkAddress& network_addre
     m_legacyAddresses.append( network_address );
 
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "asked to connect to saved legacy address" << qPrintable( network_address.toString() );
-  attemptLegacyConnectionTo( network_address, false, last_declared );
+  attemptLegacyConnectionTo( network_address, last_declared );
 }
 
-void NetworkManager::attemptLegacyConnectionTo( const NetworkAddress& network_address, bool via_discovery, const CircleList& last_declared )
+void NetworkManager::attemptLegacyConnectionTo( const NetworkAddress& network_address, const CircleList& last_declared )
 {
   if( !mp_legacyManager || m_isDark )
     return;
@@ -4056,23 +4299,18 @@ void NetworkManager::attemptLegacyConnectionTo( const NetworkAddress& network_ad
   }
   if( hasConnectionTo( network_address ) )
   {
-    // The datagram says a 5.x is there: kept for the native dial's end, not lost under it.
-    if( via_discovery && hasNativeDialInFlightTo( network_address ) )
-    {
-      m_legacyDatagramsDuringNativeDial.insert( network_address.toString() );
-      logLegacyDialSkippedOnce( network_address, "a native dial there is in flight; its datagram is kept for that dial's end" );
-    }
-    else
-    {
-      logLegacyDialSkippedOnce( network_address, "a connection there exists already" );
-    }
+    logLegacyDialSkippedOnce( network_address, "a connection there exists already" );
     return;
   }
-  if( !mayDialAfterLegacyPasswordRefusal( network_address, via_discovery ) )
+  if( m_legacyPasswordRefusedAddresses.contains( network_address.toString() ) )
+  {
+    // Each old dial hands our password's token to a host that has just shown another one: it dials in, or nothing.
+    logLegacyDialSkippedOnce( network_address, "it answered under another network password; it may dial in" );
     return;
+  }
   // **Under a network password, never our HELLO first**: it carries the password's hash to whoever answers at that
   // address now. A saved 5.x gets our BEE-BEEP instead, at its discovery port: it dials in, its token is checked, and
-  // only then is ours sent. A 5.x only heard is withheld already (withholdsLegacyDialTo()).
+  // only then is ours sent. A 5.x only heard is never dialed (onLegacyPeerFound()).
   if( !m_connectionConfig.networkPassword.isEmpty() )
   {
     logLegacyDialSkippedOnce( network_address, "a network password is set: our HELLO would carry its hash -- beeped instead, the 5.x dials in" );
@@ -4080,20 +4318,17 @@ void NetworkManager::attemptLegacyConnectionTo( const NetworkAddress& network_ad
     return;
   }
 
-  qCDebug( lcNetwork ) << qPrintable( objectName() ) << ( via_discovery ? "discovered legacy peer at" : "dialing legacy address" )
-                        << qPrintable( network_address.toString() );
-  mp_legacyManager->connectTo( network_address, via_discovery, last_declared );
+  qCDebug( lcNetwork ) << qPrintable( objectName() ) << "dialing legacy address" << qPrintable( network_address.toString() );
+  mp_legacyManager->connectTo( network_address, last_declared );
 }
 
-void NetworkManager::onLegacyPeerAddressConfirmed( VNumber user_id, const NetworkAddress& network_address, bool via_discovery )
+void NetworkManager::onLegacyPeerAddressConfirmed( VNumber user_id, const NetworkAddress& network_address, bool sends_receipts )
 {
-  dialWaitingLegacyDiscoveries(); // its handshake is through: the next waiting one goes
   const QString address_key = network_address.toString();
-  m_legacyPasswordRefusedDialAt.remove( address_key );
-  m_legacyDatagramsHeld.remove( address_key );
-  m_legacyDatagramsDuringNativeDial.remove( address_key );
+  m_legacyPasswordRefusedAddresses.remove( address_key );
   const QString logged_prefix = address_key + QLatin1Char( '|' );
   m_legacyDialSkipsLogged.removeIf( [ &logged_prefix ]( const QString& logged ) { return logged.startsWith( logged_prefix ); } );
+  m_legacyBeep.forgetAnsweredHost( network_address.hostAddress(), QNetworkInterface::allAddresses() ); // a real 5.x: its next datagram, a restart, is answered at once
 
   if( const auto test = m_legacyConnectionTests.constFind( network_address.toString() ); test != m_legacyConnectionTests.constEnd() )
   {
@@ -4105,8 +4340,7 @@ void NetworkManager::onLegacyPeerAddressConfirmed( VNumber user_id, const Networ
     m_legacyAddresses.append( network_address );
   m_otherProtocolTriedAddresses.removeAll( network_address );
 
-  Q_UNUSED( via_discovery ) // LegacyManager already saved the address, or not, by the same rule
-  emit legacyPeerConnected( user_id, network_address );
+  emit legacyPeerConnected( user_id, network_address, sends_receipts );
 }
 
 void NetworkManager::onLegacyOutboundHandshakeRefused( const NetworkAddress& network_address )
@@ -4146,18 +4380,17 @@ void NetworkManager::onLegacyOutboundRefusedForPassword( const NetworkAddress& n
     return;
   }
 
-  if( !m_legacyDialClock.isValid() )
-    m_legacyDialClock.start();
-  m_legacyPasswordRefusedDialAt.insert( network_address.toString(), m_legacyDialClock.elapsed() );
+  m_legacyPasswordRefusedAddresses.insert( network_address.toString() );
+  m_legacyBeep.forgetAnsweredHost( network_address.hostAddress(), QNetworkInterface::allAddresses() ); // its HELLO proved a 5.x: a restart is answered at once
   qCWarning( lcNetwork ) << qPrintable( objectName() ) << "legacy address" << qPrintable( network_address.toString() )
-                          << "answered as a 5.x under another network password: kept as a 5.x, dialed again only on a new datagram from it, at most every"
-                          << m_dialer.config().legacyPasswordRefusedRedialMsecs << "ms";
+                          << "answered as a 5.x under another network password: kept as a 5.x, never dialed again this run -- it may dial in";
 }
 
 void NetworkManager::onLegacyInboundRefusedForPassword( const NetworkAddress& network_address )
 {
   if( mp_networkStats != Q_NULLPTR )
     mp_networkStats->noteLegacyInboundRefusedForPassword();
+  m_legacyBeep.forgetAnsweredHost( network_address.hostAddress(), QNetworkInterface::allAddresses() ); // its HELLO proved a 5.x: a restart is answered at once
   const QString host = NetworkAddress::normalizedHostAddress( network_address.hostAddress() ).toString();
   if( m_legacyInboundRefusedLogged.contains( host ) )
     return;
@@ -4166,51 +4399,6 @@ void NetworkManager::onLegacyInboundRefusedForPassword( const NetworkAddress& ne
   m_legacyInboundRefusedLogged.insert( host );
   qCWarning( lcNetwork ) << qPrintable( objectName() ) << "refuses the 5.x at" << qPrintable( host )
                          << "-- it uses another network password; said once a run, each refusal counted (legacyInboundRefusedForPassword)";
-}
-
-bool NetworkManager::mayDialAfterLegacyPasswordRefusal( const NetworkAddress& network_address, bool via_discovery )
-{
-  const QString address_key = network_address.toString();
-  const auto refused = m_legacyPasswordRefusedDialAt.find( address_key );
-  if( refused == m_legacyPasswordRefusedDialAt.end() )
-    return true;
-
-  if( !via_discovery )
-  {
-    logLegacyDialSkippedOnce( network_address, "it answered under another network password; dialed again only on a new datagram from it" );
-    return false;
-  }
-
-  const qint64 now_msecs = m_legacyDialClock.elapsed();
-  const qint64 wait_msecs = qint64( m_dialer.config().legacyPasswordRefusedRedialMsecs ) - ( now_msecs - refused.value() );
-  if( wait_msecs > 0 )
-  {
-    if( !m_legacyDatagramsHeld.contains( address_key ) )
-    {
-      m_legacyDatagramsHeld.insert( address_key );
-      qCDebug( lcNetwork ) << qPrintable( objectName() ) << "a datagram from" << qPrintable( address_key )
-                            << "refused for the network password before: dialed with the old protocol in" << wait_msecs << "ms";
-      QTimer::singleShot( wait_msecs, this, [ this, network_address, address_key ]() {
-        if( m_legacyDatagramsHeld.remove( address_key ) )
-          onLegacyPeerFound( network_address );
-      } );
-    }
-    return false;
-  }
-
-  refused.value() = now_msecs;
-  return true;
-}
-
-bool NetworkManager::hasNativeDialInFlightTo( const NetworkAddress& network_address ) const
-{
-  for( const Connection* connection : std::as_const( m_connections ) )
-  {
-    if( !connection->isServerSocket() && !connection->isHandshakeCompleted() && ( connection->isConnecting() || connection->isConnected() )
-        && connection->networkAddress() == network_address )
-      return true;
-  }
-  return false;
 }
 
 void NetworkManager::logLegacyDialSkippedOnce( const NetworkAddress& network_address, const char* cause )
@@ -4242,6 +4430,6 @@ void NetworkManager::retryAsLegacyOnce( const NetworkAddress& network_address )
   m_otherProtocolTriedAddresses.append( network_address );
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "native dial to" << qPrintable( network_address.toString() )
                         << "reached a listener but got no handshake; trying it with the old protocol";
-  attemptLegacyConnectionTo( network_address, false );
+  attemptLegacyConnectionTo( network_address );
 }
 #endif

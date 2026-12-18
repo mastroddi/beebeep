@@ -91,15 +91,19 @@ Item
     return Qt.size( own.width, own.height + session_header.height )
   }
 
+  /** A host lends this screen the session's web view: native, drawn above the scene. */
+  readonly property bool showsLentView: screen_loader.item !== null && screen_loader.item.viewHost !== undefined && screen_loader.item.viewHost !== null
+
   /**
-   * On a phone, while a host lends this screen the session's web view, the view's place ends above a band of the
+   * **Only where the system draws no banner of ours** (systemBanner.available): there the page has the whole place, to
+   * the bottom edge, and pads itself by the safe area. Otherwise, while a host lends this screen the session's web view, the view's place ends above a band of the
    * screen's own: the snackbar's place (the Shell reads it), since the view is native, drawn above the scene, and hides
    * while anything of the window is over it. **Always there while the view is lent**, a notice shown or not, so the page
    * never jumps. It holds a snackbar of two lines (the Shell cuts it there) with a gap above and below; the safe area
    * under it is the gap below where it is larger. 0 without a lent view: a desktop's window, a call, a page in the
    * browser.
    */
-  readonly property real gameNoticeClearance: screen_loader.item !== null && screen_loader.item.viewHost !== undefined && screen_loader.item.viewHost !== null
+  readonly property real gameNoticeClearance: plugin_session_screen.showsLentView && !systemBanner.available
     ? 8 + 12 * 2 + Math.ceil( notice_metrics.lineSpacing ) * 2 + Math.max( 8, plugin_session_screen.SafeArea.margins.bottom )
     : 0
   // The snackbar's own measures (Shell.qml's notification_popup): 8 to the edge, a padding of 12, its text's font.
@@ -172,7 +176,8 @@ Item
                                    ? plugin_session_screen.StackView.status === StackView.Active && plugin_session_screen.StackView.view.shown
                                    : plugin_session_screen.visible )
                                && plugin_session_screen.sessionId.length > 0
-                               && Window.active && Window.visibility !== Window.Minimized && Window.visibility !== Window.Hidden
+                               && Window.active && notificationController.applicationInFront
+                               && Window.visibility !== Window.Minimized && Window.visibility !== Window.Hidden
   /** The session this screen marked as seen: cleared by its own id, even once sessionId has moved on. */
   property string markedSeenSessionId: ""
   function stopBeingSeen()

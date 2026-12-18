@@ -26,7 +26,7 @@
 #include "CoreStateNetwork.h"
 #include "ConnectionTestRunner.h"
 #include "Core.h"
-#include "NetworkClassifier.h"
+#include "LocalNetworks.h"
 
 #include <QDir>
 
@@ -35,9 +35,7 @@
 CoreStateNetwork CoreStateNetwork::fromCore( const Core& core )
 {
   CoreStateNetwork network;
-  const NetworkClassifier& classifier = core.networkClassifier();
-  network.m_joinedNetworks = classifier.joinedNetworks();
-  network.m_classifications = classifier.classifications();
+  network.m_joinedNetworks = core.localNetworks().joinedNetworks();
   const FirewallWatcher& firewall = core.firewallWatcher();
   network.m_firewallJudgement = { firewall.verdict(), firewall.reason(), firewall.isCertain() };
   network.m_firewallAllowedAppsFileName = firewall.allowedAppsFileName();
@@ -49,6 +47,7 @@ CoreStateNetwork CoreStateNetwork::fromCore( const Core& core )
   network.m_searchDistance = core.searchDistance();
   network.m_unansweredRunAddresses = core.unansweredRunAddresses();
   network.m_searchesBeyondOwnNetwork = core.searchesBeyondOwnNetwork();
+  network.m_listedNetworks = core.listedNetworks();
   const ConnectionTestRunner& runner = core.connectionTestRunner();
   network.m_connectionTestRunning = runner.isRunning();
   network.m_connectionTestId = runner.testId();
@@ -59,28 +58,11 @@ CoreStateNetwork CoreStateNetwork::fromCore( const Core& core )
   return network;
 }
 
-NetworkClassification CoreStateNetwork::classification( const QString& network_id ) const
-{
-  const auto it = std::find_if( m_classifications.cbegin(), m_classifications.cend(), [ &network_id ]( const NetworkClassification& classification )
-  {
-    return classification.networkId == network_id;
-  } );
-  return it == m_classifications.cend() ? NetworkClassification() : *it;
-}
-
 QStringList CoreStateNetwork::differences( const CoreStateNetwork& whole ) const
 {
   QStringList differences;
   if( m_joinedNetworks != whole.m_joinedNetworks )
     differences << QStringLiteral( "joinedNetworks" );
-  // Compared as sets: the classifier keeps them in a hash.
-  QList<NetworkClassification> mine = m_classifications;
-  QList<NetworkClassification> theirs = whole.m_classifications;
-  const auto by_id = []( const NetworkClassification& one, const NetworkClassification& other ) { return one.networkId < other.networkId; };
-  std::sort( mine.begin(), mine.end(), by_id );
-  std::sort( theirs.begin(), theirs.end(), by_id );
-  if( mine != theirs )
-    differences << QStringLiteral( "classifications" );
   if( m_firewallJudgement != whole.m_firewallJudgement )
     differences << QStringLiteral( "firewallJudgement" );
   if( m_firewallAllowedAppsFileName != whole.m_firewallAllowedAppsFileName )
@@ -101,6 +83,8 @@ QStringList CoreStateNetwork::differences( const CoreStateNetwork& whole ) const
     differences << QStringLiteral( "unansweredRunAddresses" );
   if( m_searchesBeyondOwnNetwork != whole.m_searchesBeyondOwnNetwork )
     differences << QStringLiteral( "searchesBeyondOwnNetwork" );
+  if( m_listedNetworks != whole.m_listedNetworks )
+    differences << QStringLiteral( "listedNetworks" );
   if( m_connectionTestRunning != whole.m_connectionTestRunning || m_connectionTestId != whole.m_connectionTestId || m_connectionTestHost != whole.m_connectionTestHost
       || m_connectionTestPort != whole.m_connectionTestPort || m_connectionTestSteps != whole.m_connectionTestSteps || m_connectionTestCause != whole.m_connectionTestCause )
     differences << QStringLiteral( "connectionTest" );

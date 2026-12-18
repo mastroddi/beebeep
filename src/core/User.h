@@ -243,31 +243,19 @@ public:
    * @brief Who last decided relationship().
    *
    * **Deliberately kept for both values of relationship()**: `Discovered`
-   * with `Manual` is a peer the user demoted by hand, which a private
-   * network must never promote again; `Contact` with `PrivateNetwork` is a
-   * promotion relationshipNetworkId() can take back when that network is
-   * reclassified as public. Explicit numeric values since this is persisted.
+   * with `Manual` is a peer the user demoted by hand, which the
+   * administrator's rule of password holders never counts as a contact;
+   * `Contact` with `Undecided` is a contact nobody here remembers making
+   * (a row from before the person's choice was recorded), shown without a
+   * word on how. Explicit numeric values since this is persisted; **1 is
+   * retired, never reused**: a network's promotion, read as `Undecided`.
    */
-  enum RelationshipOrigin { Undecided = 0, PrivateNetwork = 1, Manual = 2, NumRelationshipOrigins };
+  enum RelationshipOrigin { Undecided = 0, Manual = 2, NumRelationshipOrigins };
 
   /** @brief Returns who last decided relationship(). */
   [[nodiscard]] inline RelationshipOrigin relationshipOrigin() const noexcept;
   /** @brief Sets who last decided relationship(). */
   inline void setRelationshipOrigin( RelationshipOrigin origin ) noexcept;
-
-  /**
-   * @brief Returns the private network that promoted this peer, when relationshipOrigin() is `PrivateNetwork`; empty otherwise.
-   *
-   * **Deliberately an opaque string**: how a network is fingerprinted
-   * (gateway MAC on desktop, SSID/BSSID on mobile) belongs to the network
-   * classification, not to User.
-   */
-  [[nodiscard]] inline const QString& relationshipNetworkId() const noexcept;
-
-  /** @brief A Contact that network_id made, by being private, and that reverting the network's promotions turns back (Core::usersPromotedByNetwork()). */
-  [[nodiscard]] inline bool isPromotedByNetwork( const QString& network_id ) const noexcept;
-  /** @brief Sets relationshipNetworkId(). */
-  inline void setRelationshipNetworkId( const QString& network_id );
 
   /**
    * @brief Whether this Contact's permissions are suspended because its pinned E2E key was replaced away from a private network.
@@ -541,12 +529,13 @@ public:
    * **Deliberately narrower than the full object**: avatar()
    * (binary image bytes -- base64-into-JSON has the same real cost the
    * network wire format avoids by staying binary, see Message's own class
-   * comment), systemInfo() (its sync is still undesigned), and the
+   * comment), systemInfo() but for its localHostName() (the rest is
+   * announced again at every link), and the
    * remaining live/session-only fields (status(), networkAddress(),
    * roles()) are never included -- fromJsonObject() leaves all
    * of those at their default-constructed value on the result.
    * lastConnection(), lastSeenActiveDay(), the relationship fields (relationship(),
-   * relationshipOrigin(), relationshipNetworkId(),
+   * relationshipOrigin(),
    * isContactSuspendedByKeyChange()), isFavorite(), keptApartFrom(), e2ePublicKey(), and
    * trustLevel() are the deliberate exceptions to "live/session-only
    * fields stay excluded" -- a relationship forgotten on every restart
@@ -599,7 +588,6 @@ private:
 
   Relationship m_relationship{ User::Discovered };
   RelationshipOrigin m_relationshipOrigin{ User::Undecided };
-  QString m_relationshipNetworkId;
   bool m_contactSuspendedByKeyChange{ false };
 
   bool m_isFavorite{ false };
@@ -672,12 +660,6 @@ inline User::Relationship User::relationship() const noexcept { return m_relatio
 inline void User::setRelationship( Relationship relationship ) noexcept { m_relationship = relationship; }
 inline User::RelationshipOrigin User::relationshipOrigin() const noexcept { return m_relationshipOrigin; }
 inline void User::setRelationshipOrigin( RelationshipOrigin origin ) noexcept { m_relationshipOrigin = origin; }
-inline const QString& User::relationshipNetworkId() const noexcept { return m_relationshipNetworkId; }
-inline bool User::isPromotedByNetwork( const QString& network_id ) const noexcept
-{
-  return !network_id.isEmpty() && m_relationship == Contact && m_relationshipOrigin == PrivateNetwork && m_relationshipNetworkId == network_id;
-}
-inline void User::setRelationshipNetworkId( const QString& network_id ) { m_relationshipNetworkId = network_id; }
 inline bool User::isContactSuspendedByKeyChange() const noexcept { return m_contactSuspendedByKeyChange; }
 inline void User::setContactSuspendedByKeyChange( bool suspended ) noexcept { m_contactSuspendedByKeyChange = suspended; }
 inline bool User::isFavorite() const noexcept { return m_isFavorite; }

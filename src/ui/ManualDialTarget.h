@@ -27,7 +27,7 @@
 #include "CoreTypes.h"
 
 /**
- * @brief What Core says of the address a manual dial follows: who is reached through a relay there and through which hop, and whether it is on one of our networks.
+ * @brief What Core says of the address a manual dial follows: who is reached through a relay there and through which hop, whether it is on one of our networks, and whether it is blocked.
  *
  * CoreClient::askManualDialTarget()'s answer, for ManualConnectController.
  * A plain data holder.
@@ -37,6 +37,8 @@ struct ManualDialTarget
   VNumber relayedUserId{ ID_INVALID }; /**< Core::relayedUserAt(): ID_INVALID when nobody is reached through a relay at that address. */
   VNumber relayHopId{ ID_INVALID };    /**< Core::relayHopFor( relayedUserId ): the hop a message to it takes now. */
   bool onOwnNetwork{ false };          /**< The address is in the subnet of one of the networks we joined. */
+
+  bool blocked{ false };               /**< Core::isNetworkAddressBlocked(): a name may lead to a blocked address, and then nothing is dialed. */
 
   [[nodiscard]] bool operator==( const ManualDialTarget& other ) const = default;
 };

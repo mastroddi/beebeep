@@ -199,11 +199,13 @@ Item
             id: code_area
             objectName: "codeTextArea"
             wrapMode: TextArea.NoWrap
+            verticalAlignment: TextArea.AlignTop // FluentWinUI3 centres a text area's text
             textFormat: TextEdit.PlainText
             font.family: themeController.fixedFontFamily
             tabStopDistance: code_metrics.averageCharacterWidth * 4
             color: theme.textPrimaryColor
             placeholderText: qsTr( "Paste the code here" )
+            placeholderTextColor: "transparent" // FieldHint shows it
             background: null
             Accessible.name: qsTr( "Code" )
             Accessible.description: limit_label.text
@@ -227,6 +229,11 @@ Item
               }
             }
             onTextChanged: code_screen.refusal = ""
+
+            FieldHint
+            {
+              field: code_area
+            }
 
             FontMetrics
             {

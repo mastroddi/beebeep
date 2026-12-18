@@ -77,12 +77,10 @@ bool DiscoveryPeerMemory::noteSight( const QByteArray& id, const QList<QByteArra
   return came_into_sight;
 }
 
-void DiscoveryPeerMemory::judgeSightAgain( const CircleSight::Facts& local, const std::function<bool( int )>& circles_count_on )
+void DiscoveryPeerMemory::judgeSightAgain( const CircleSight::Facts& local )
 {
   for( auto it = m_entries.begin(); it != m_entries.end(); ++it )
   {
-    if( circles_count_on && !circles_count_on( it->interfaceIndex ) )
-      continue;
     if( !CircleSight::inSight( local, CircleSight::heard( local.circles, it->circleTokens, it.key(), it->relay ) ) )
       it->outOfSight = true;
   }

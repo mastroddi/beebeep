@@ -166,6 +166,7 @@ Item
                 Layout.fillWidth: true
                 Layout.minimumHeight: Math.ceil( font.pixelSize * 1.3 ) * 4 + topPadding + bottomPadding
                 wrapMode: TextArea.Wrap
+                verticalAlignment: TextArea.AlignTop // FluentWinUI3 centres a text area's text
                 color: theme.textPrimaryColor
                 Accessible.name: qsTr( "Text" )
                 Accessible.description: text_row.isOverLimit ? text_limit_label.text : ""

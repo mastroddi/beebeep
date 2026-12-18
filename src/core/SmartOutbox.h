@@ -31,6 +31,8 @@
 #include "OutboxConfig.h"
 #include "OutboxMessageManager.h"
 
+#include <QUuid>
+
 #include <functional>
 
 /**
@@ -97,6 +99,13 @@
  * the back**: whatever was queued after it was queued after preferences,
  * and a receiver reading the version they carry before the requests
  * behind them still does.
+ *
+ * **A chat message is queued once per recipient, the newest copy, in the
+ * first one's place** (keyed by its message uuid): an ack retry posts it
+ * again while the first copy may still wait -- a peer away, through a
+ * relay with no key to seal to -- and every copy left at the return, each
+ * one more line on a BeeBEEP 5.x, whose bridge gives each a fresh id.
+ * Here and in requeueFront(), so no path can queue a second one.
  *
  * **Deliberately owns an OutboxMessageManager rather than being one**:
  * that class is a tested container of per-recipient queues, this is the
@@ -220,7 +229,12 @@ public:
   /** @brief Removes and returns everything queued for one recipient, oldest first, each message with its hint. */
   [[nodiscard]] QList<OutboxEntry> takeEntriesFor( VNumber recipient_id );
 
-  /** @brief Puts entries back at the front of a recipient's queue, and that recipient back at the front of the order. */
+  /**
+   * @brief Puts entries back at the front of a recipient's queue, and that recipient back at the front of the order.
+   *
+   * A chat message comes back once: a copy of it posted while it was out is removed, and the list's own repeats are
+   * dropped -- the outbox never holds two copies of one message for one recipient.
+   */
   void requeueFront( VNumber recipient_id, const QList<OutboxEntry>& entries );
 
   /** @brief Removes the messages queued for one recipient that predicate accepts (a copy that is no longer owed); returns how many. */
@@ -236,6 +250,9 @@ private:
   /** @brief True for a message that says what the sender is now, which a newer copy supersedes: only UserPreferences. */
   [[nodiscard]] static bool isState( const Message& message ) noexcept;
 
+  /** @brief A ChatMessage's own uuid, the key of its one queued copy per recipient; null for any other message. */
+  [[nodiscard]] static QUuid chatMessageUuidOf( const Message& message );
+
   OutboxConfig m_config;
 
   /** Messages sent at once through a relay since startTick() -- every message of each queue drained -- against OutboxConfig::maxRelayedFreshSendsPerTick. */
@@ -250,7 +267,6 @@ inline const OutboxConfig& SmartOutbox::config() const noexcept { return m_confi
 inline QList<VNumber> SmartOutbox::recipientsToServe() const { return m_queues.usersWithPendingMessages(); }
 inline QList<OutboxEntry> SmartOutbox::takeEntriesFor( VNumber recipient_id ) { return m_queues.takeEntriesFor( recipient_id ); }
 inline int SmartOutbox::removeIf( VNumber recipient_id, const std::function<bool( const Message& )>& predicate ) { return m_queues.removeIf( recipient_id, predicate ); }
-inline void SmartOutbox::requeueFront( VNumber recipient_id, const QList<OutboxEntry>& entries ) { m_queues.requeueFront( recipient_id, entries ); }
 inline int SmartOutbox::countFor( VNumber recipient_id ) const { return m_queues.countFor( recipient_id ); }
 inline bool SmartOutbox::isEmpty() const noexcept { return m_queues.isEmpty(); }
 

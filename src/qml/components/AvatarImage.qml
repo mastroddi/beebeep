@@ -60,6 +60,10 @@ Item
   property string displayName: ""
   property string colorHex: ""
   property bool desaturated: false
+  /** A person's generated avatar even where they set a photo ("Show profile photos in the lists" off); a group keeps its picture. */
+  property bool initialsOnly: false
+  /** A group's placeholder (the people glyph) for a group not made yet, which the provider cannot find by its id. */
+  property bool isGroup: false
 
   Image
   {
@@ -70,6 +74,7 @@ Item
     sourceSize: Qt.size( avatar_image.width, avatar_image.height )
     source: "image://useravatar/" + avatar_image.userId + "/" + avatar_image.avatarVersion + "/"
       + encodeURIComponent( avatar_image.displayName ) + "/" + encodeURIComponent( avatar_image.colorHex )
+      + ( avatar_image.initialsOnly ? "/100/initials" : avatar_image.isGroup ? "/100/group" : "" )
   }
 
   MultiEffect

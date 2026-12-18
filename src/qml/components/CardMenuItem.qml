@@ -58,18 +58,33 @@ MenuItem
   property bool unavailable: false
   /** Why a muted entry cannot act now: under its label, and said by a screen reader. */
   property string note
+  /** The first entry of a new group: a line over it, inside its own room, so the menu counts no row that is not an entry. */
+  property bool startsGroup: false
 
-  readonly property color tint: !menu_item.enabled ? theme.textDisabledColor : menu_item.destructive ? theme.dangerColor
-                                : menu_item.muted ? theme.textSecondaryColor : theme.textPrimaryColor
+  // Muted before destructive: an entry that cannot act now is never drawn in the colour of an act.
+  readonly property color tint: !menu_item.enabled ? theme.textDisabledColor : menu_item.muted ? theme.textSecondaryColor
+                                : menu_item.destructive ? theme.dangerColor : theme.textPrimaryColor
 
   implicitWidth: implicitContentWidth + leftPadding + rightPadding
-  implicitHeight: Math.max( 40, implicitContentHeight + topPadding + bottomPadding )
+  implicitHeight: Math.max( 40 + topInset, implicitContentHeight + topPadding + bottomPadding )
+  topInset: startsGroup ? 9 : 0
   leftPadding: 12
   rightPadding: 16
-  topPadding: 8
+  topPadding: 8 + topInset
   bottomPadding: 8
   Accessible.name: text
   Accessible.description: note
+
+  Rectangle
+  {
+    objectName: "cardMenuItemGroupLine"
+    visible: menu_item.startsGroup
+    x: 8
+    y: 4
+    width: parent.width - 16
+    height: 1
+    color: theme.dividerColor
+  }
 
   // A sub-menu's chevron is the row's own: the style's arrow and check indicator, out.
   arrow: null

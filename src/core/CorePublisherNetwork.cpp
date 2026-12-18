@@ -28,23 +28,21 @@
 #include "CoreStateNetwork.h"
 #include "FirewallWatcher.h"
 #include "Log.h"
-#include "NetworkClassifier.h"
+#include "LocalNetworks.h"
 
 void CorePublisher::trackNetwork()
 {
-  // A network joined, left or classified, the firewall judged again, a
+  // A network joined or left, the firewall judged again, a
   // search distance chosen, a connection test's step: the domain is copied
   // again, whole, at the turn's end.
   const auto changed = [ this ]() { noteDirty( Domain::Network ); };
-  connect( &m_core.networkClassifier(), &NetworkClassifier::joinedNetworksChanged, this, changed, Qt::DirectConnection );
-  connect( &m_core.networkClassifier(), &NetworkClassifier::categoryChanged, this, changed, Qt::DirectConnection );
-  connect( &m_core.networkClassifier(), &NetworkClassifier::classificationPersistRequested, this, changed, Qt::DirectConnection );
+  connect( &m_core.localNetworks(), &LocalNetworks::joinedNetworksChanged, this, changed, Qt::DirectConnection );
   connect( &m_core.firewallWatcher(), &FirewallWatcher::verdictChanged, this, changed, Qt::DirectConnection );
   connect( &m_core, &Core::announceConfigChanged, this, changed, Qt::DirectConnection );
+  connect( &m_core, &Core::addedAddressesChanged, this, changed, Qt::DirectConnection ); // its networks
   connect( &m_core, &Core::searchDistanceChanged, this, changed, Qt::DirectConnection );
   connect( &m_core, &Core::connectionTestStepsChanged, this, changed, Qt::DirectConnection );
   connect( &m_core, &Core::connectionTestFinished, this, changed, Qt::DirectConnection );
-  connect( &m_core, &Core::savedDataLoaded, this, changed, Qt::DirectConnection ); // the stored classifications, loaded with no signal of their own
 }
 
 void CorePublisher::rebuildNetwork( CoreState& state ) const

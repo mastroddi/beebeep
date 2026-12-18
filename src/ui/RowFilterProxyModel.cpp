@@ -121,6 +121,21 @@ void RowFilterProxyModel::setExcludedRoleName( const QString& role_name )
   emit excludedRoleNameChanged();
 }
 
+int RowFilterProxyModel::rowOf( const QString& role_name, const QVariant& value ) const
+{
+  const int role = sourceModel() == nullptr ? -1 : sourceModel()->roleNames().key( role_name.toUtf8(), -1 );
+  if( role < 0 )
+    return -1;
+
+  const QString text = value.toString();
+  for( int row = 0; row < m_sourceRows.size(); ++row )
+  {
+    if( sourceModel()->index( m_sourceRows.at( row ), 0 ).data( role ).toString() == text )
+      return row;
+  }
+  return -1;
+}
+
 int RowFilterProxyModel::countOf( const QString& role_name, const QVariant& value ) const
 {
   if( sourceModel() == nullptr || role_name.isEmpty() )

@@ -26,6 +26,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../components/KeepMessagesText.js" as KeepMessagesText
 
 // Pushed by ConversationScreen.qml's header with a groupId property, for
 // a CustomGroup (never the Default chat -- that header is inert). The
@@ -40,7 +41,7 @@ import "../components"
 // a page, not a Dialog, since a scrollable list to choose from is real
 // content), and "Leave group" alone at the bottom, in dangerColor. A
 // member out of our circles says "Not visible to you" on its row; under
-// the members, the admin reads which members do not see each other.
+// the members, the admin reads which members share none of its circles.
 Item
 {
   id: group_detail_screen
@@ -65,6 +66,15 @@ Item
     }
   }
 
+  /** Moves when a rule of "Auto-delete messages" changes: the row asks its own again. */
+  property int keepMessagesRevision: 0
+
+  Connections
+  {
+    target: keepMessagesController
+    function onRulesChanged() { ++group_detail_screen.keepMessagesRevision }
+  }
+
   readonly property var memberIds: group_detail_screen.fields.memberIds || []
   readonly property var adminIds: group_detail_screen.fields.adminIds || []
   readonly property bool isLocalUserAdmin: group_detail_screen.fields.isLocalUserAdmin === true
@@ -76,7 +86,7 @@ Item
   // read again when a member or our circles change.
   property int membersRevision: 0
 
-  // The members who do not see each other, for the admin: at most three
+  // The members sharing none of our circles, for the admin: at most three
   // pairs by name, the rest counted -- a large group can have thousands.
   function membersOutOfSightText()
   {
@@ -90,7 +100,7 @@ Item
       //: A pair is two members who do not see each other; %1 is a list like 'Alessandra and Luca'.
       ? qsTr( "%1, and %n more pair(s)", "", pairs.length - shown.length ).arg( shown.join( ", " ) )
       : shown.join( ", " )
-    return qsTr( "Some members do not see each other: %1. Each receives the group's messages only from the members they see." ).arg( listed )
+    return qsTr( "Some members share none of your circles: %1. They may not see each other, and each receives the group's messages only from the members they see." ).arg( listed )
   }
 
   function refresh()
@@ -182,8 +192,8 @@ Item
         Item
         {
           Layout.alignment: Qt.AlignHCenter
-          width: theme.avatarProfileSize
-          height: theme.avatarProfileSize
+          Layout.preferredWidth: theme.avatarProfileSize
+          Layout.preferredHeight: theme.avatarProfileSize
 
           AvatarImage
           {
@@ -332,6 +342,20 @@ Item
               colorHex: memberFields.colorHex || ""
               desaturated: !!memberFields.outOfSight
               subtitle: memberFields.outOfSight ? qsTr( "Not visible to you" ) : ""
+              // Where each one is now, as in Users; "You" reads our own status, as Telegram shows.
+              showsPresence: true
+              online: isSelf || !!memberFields.isOnline
+              notResponding: !isSelf && !!memberFields.notResponding
+              presence: isSelf ? appController.ownPresence : ( memberFields.presence || "" )
+              overBluetooth: !isSelf && !!memberFields.overBluetooth
+              relayName: isSelf ? "" : ( memberFields.relayName || "" )
+              nearby: !isSelf && !!memberFields.nearby
+              lastConnection: memberFields.lastConnection
+              showsMark: isSelf || !!memberFields.isEffectiveContact
+              isLegacy: !!memberFields.isLegacy
+              legacyVersion: memberFields.legacyVersion || ""
+              legacyPreNative: !!memberFields.legacyPreNative
+              legacyTooOld: !!memberFields.legacyTooOld
 
               trailing: IconButton
               {
@@ -392,7 +416,6 @@ Item
             {
               readonly property var memberFields: { group_detail_screen.membersRevision; return userListModel.userAsMap( modelData ) }
               readonly property bool isSelf: modelData === appController.localUserId
-              readonly property bool isAdmin: group_detail_screen.adminIds.indexOf( modelData ) !== -1
 
               objectName: "memberRow"
               userId: modelData
@@ -403,9 +426,22 @@ Item
               // Out of our circles: in the group, but nothing goes to it from
               // us, nor comes from it. Said in words, the avatar greyed too.
               desaturated: !!memberFields.outOfSight
-              subtitle: memberFields.outOfSight
-                ? ( isAdmin ? qsTr( "Admin · Not visible to you" ) : qsTr( "Not visible to you" ) )
-                : ( isAdmin ? qsTr( "Admin" ) : "" )
+              subtitle: memberFields.outOfSight ? qsTr( "Not visible to you" ) : ""
+              isAdmin: group_detail_screen.adminIds.indexOf( modelData ) !== -1
+              // Where each one is now, as in Users; "You" reads our own status, as Telegram shows.
+              showsPresence: true
+              online: isSelf || !!memberFields.isOnline
+              notResponding: !isSelf && !!memberFields.notResponding
+              presence: isSelf ? appController.ownPresence : ( memberFields.presence || "" )
+              overBluetooth: !isSelf && !!memberFields.overBluetooth
+              relayName: isSelf ? "" : ( memberFields.relayName || "" )
+              nearby: !isSelf && !!memberFields.nearby
+              lastConnection: memberFields.lastConnection
+              showsMark: isSelf || !!memberFields.isEffectiveContact
+              isLegacy: !!memberFields.isLegacy
+              legacyVersion: memberFields.legacyVersion || ""
+              legacyPreNative: !!memberFields.legacyPreNative
+              legacyTooOld: !!memberFields.legacyTooOld
 
               trailing: IconButton
               {
@@ -434,20 +470,42 @@ Item
           }
         }
 
-        // For the admin, rather than a warning when the group was made: the
-        // members whose circles keep them apart, so the admin decides.
-        PlainLabel
+        // For the admin: the pairs sharing none of its circles, which a change
+        // of circles made (an addition sharing none is refused), so it decides.
+        // **A warning, never colour alone**: the amber glyph says "look", the
+        // words say what; warningTextColor, whose light value an icon can
+        // carry on the page (warningColor's is under 3:1 there).
+        RowLayout
         {
-          objectName: "membersOutOfSightNote"
+          objectName: "membersOutOfSightRow"
           visible: group_detail_screen.isLocalUserAdmin && group_detail_screen.membersOutOfSight.length > 0
           Layout.fillWidth: true
           Layout.topMargin: -10 // under its card, closer than the next card
           Layout.leftMargin: 14
           Layout.rightMargin: 14
-          wrapMode: Text.WordWrap
-          font.pointSize: theme.fontSizeCaption
-          color: theme.textSecondaryColor
-          text: group_detail_screen.membersOutOfSightText()
+          spacing: 8
+
+          Icon
+          {
+            objectName: "membersOutOfSightIcon"
+            Layout.alignment: Qt.AlignTop
+            name: "alert"
+            size: 18
+            color: theme.warningTextColor
+            Accessible.role: Accessible.Graphic
+            //: Read by a screen reader for the warning sign before a note.
+            Accessible.name: qsTr( "Warning" )
+          }
+
+          PlainLabel
+          {
+            objectName: "membersOutOfSightNote"
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            font.pointSize: theme.fontSizeCaption
+            color: theme.textSecondaryColor
+            text: group_detail_screen.membersOutOfSightText()
+          }
         }
 
         // The group's own rules, as every member holds them: an admin
@@ -513,6 +571,25 @@ Item
                 onClicked: chatListModel.withdrawGroupInvitation( group_detail_screen.groupId, modelData.invitationId )
               }
             }
+          }
+        }
+
+        // How long this chat's messages stay on this device, as in the
+        // settings or by a choice of its own.
+        SettingsSection
+        {
+          Layout.fillWidth: true
+
+          SettingsRow
+          {
+            readonly property string choice: { group_detail_screen.keepMessagesRevision; return keepMessagesController.choiceOf( group_detail_screen.groupId ) }
+            objectName: "keepMessagesRow"
+            iconName: "clock"
+            lockedByAdministrator: keepMessagesController.locked
+            title: qsTr( "Auto-delete messages" )
+            value: choice === "AsInSettings" ? KeepMessagesText.asInSettings( keepMessagesController.rule ) : KeepMessagesText.choiceName( choice )
+            navigates: !keepMessagesController.locked
+            onClicked: group_detail_screen.StackView.view.push( Qt.resolvedUrl( "KeepMessagesScreen.qml" ), { chatId: group_detail_screen.groupId } )
           }
         }
 

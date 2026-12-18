@@ -81,9 +81,14 @@ struct AnnounceConfig
   int searchMediumNetworks{ 4 };      /**< The aligned /24s a search at the Medium distance announces to: ours and the nearest around it, across our prefix unless the administrator forbids it (~1 000 addresses, ~2 min at the default pace). Never fewer than ownSubnetRadius. */
   int searchFarNetworks{ 16 };        /**< The same at the Far distance (~4 000 addresses, ~7 min). Never fewer than searchMediumNetworks. */
   int ownSubnetRunAnswerWaitMsecs{ 5000 }; /**< After a search's own-subnet run sent its last address, how long its answers are waited for before the run is said finished, answered or not (NetworkManager::ownSubnetRunEnded()). 0: at once. */
+  int searchNetworkWaitMsecs{ 30000 }; /**< How long a search whose network went away waits for the next one before it is over: changing Wi-Fi leaves every network for some seconds (NetworkManager::setJoinedNetworks()). 0: it never waits. */
 
   // The old datagram (the legacy bridge)
   int legacyBeepPeriodSecs{ 60 };     /**< Where a 5.x is a fact (an old installation here, a 5.x linked once, or a 5.x datagram heard this run), the old `BEE-BEEP` goes again every this many seconds, by broadcast and to the hosts to contact, each wait jittered like the renewals (renewalJitterMinPercent): a 5.x dials whoever it hears, and hears only datagrams. 0: never; otherwise 10 to 3600. */
+  int legacyBeepAnswerSourcesMax{ 256 }; /**< The most sources a 5.x datagram heard is answered to within one legacyBeepPeriodSecs (SmartLegacyBeep::mayAnswer()): each source once a period; when that many are held nobody new is answered until one's period lapses, never the oldest pushed out (a forged source would buy more beeps). At least 1. */
+
+  // Peers a link found out of sight with no network password (Core's OutOfSightRedials)
+  int outOfSightRedialsMax{ 256 }; /**< The most remembered, to be dialed again when our circles bring them into sight; the oldest goes first. 0: none (one comes back at its next anonymous id, or at either side's next start). */
 
   // Core's lease table
   int leaseWirelessStretchPercent{ 133 }; /**< A claim heard on an interface that is not wired (Wi-Fi, or a kind that cannot be told) lives this % of its clamped T: x4/3, for the losses of a radio. 100 turns it off. */
@@ -92,6 +97,8 @@ struct AnnounceConfig
   int bonjourRetryFirstMsecs{ 2000 }; /**< The first pause before a lost registration or browsing is asked again; doubled after each failed attempt, the first again once a registration is confirmed. */
   int bonjourRetryMaxMsecs{ 60000 };  /**< The longest pause; one below bonjourRetryFirstMsecs is taken as it. */
   int bonjourDeniedRetryMsecs{ 3000 }; /**< The pause before a request the system refused by policy (the Local Network permission refused) is asked again; never grown, so the permission given is seen within it. */
+  // A known peer's connect-time requests (Core::postIdentityRequests())
+  int identityWaitMsecs{ 2000 }; /**< How long a known peer's identity, profile and avatar requests wait at link-up for the AnnounceBinding of the link, whose stamps may spare them; at its end they go as without one. 0: asked at link-up, never spared after a restart. */
   // A search with Bluetooth (Core::searchUsers())
   int bluetoothSearchMsecs{ 30000 };  /**< How long a search with Bluetooth advertises and scans, and so lasts: two people pressing Search up to this far apart meet. Never shorter than the network's own window (NetworkDefaults::c_searchIntervalMs). */
 

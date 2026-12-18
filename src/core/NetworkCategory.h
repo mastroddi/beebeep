@@ -30,13 +30,13 @@
 
 /**
  * @enum NetworkCategory
- * @brief Whether a network the local user joins is private (an office, home) or public (a café).
+ * @brief The operating system's own word for a network it joined: private (an office, home) or public (a café).
  *
- * **Deliberately the Windows words**, not trusted/untrusted: "trusted" is
- * kept for identity verification, so one word never means two things.
- * **Deliberately a separate `Unclassified`**: nobody answered yet, which
- * the UI asks about; it counts as public everywhere a permission is
- * decided. Explicit numeric values since this is persisted.
+ * Only Windows has one (its Network List Manager), and only its firewall's
+ * profiles follow it: BeeBEEP itself decides nothing by a network's
+ * category. **Deliberately the Windows words**, not trusted/untrusted:
+ * "trusted" is kept for identity verification, so one word never means two
+ * things. `Unclassified` where the system says nothing.
  */
 enum class NetworkCategory : quint8
 {

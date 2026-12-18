@@ -105,6 +105,9 @@ public:
    */
   [[nodiscard]] Q_INVOKABLE int countOf( const QString& role_name, const QVariant& value ) const;
 
+  /** @brief The first row shown whose role_name equals value, compared as countOf() does; -1 when none is shown. */
+  [[nodiscard]] Q_INVOKABLE int rowOf( const QString& role_name, const QVariant& value ) const;
+
   [[nodiscard]] QModelIndex index( int row, int column, const QModelIndex& parent = QModelIndex() ) const override;
   [[nodiscard]] QModelIndex parent( const QModelIndex& child ) const override;
   [[nodiscard]] QModelIndex sibling( int row, int column, const QModelIndex& idx ) const override;

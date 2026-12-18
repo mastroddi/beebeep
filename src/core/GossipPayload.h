@@ -50,6 +50,12 @@
  *
  * Each GossipEntry may also carry a cached E2E public key -- see
  * GossipEntry's own comment.
+ *
+ * **The subjects' token lists ride after every entry** (version 2): one
+ * list per entry written, in their order, in CircleSubjectToken's wire
+ * form; a reader of version 1 stops at the entries and ignores the rest.
+ * Past c_maxEntries the lists of the entries not kept are read and
+ * dropped with them; a tail cut short is a truncated payload.
  */
 class GossipPayload
 {

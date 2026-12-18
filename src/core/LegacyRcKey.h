@@ -58,7 +58,19 @@ struct LegacyRcKey
     UpdatesCheck,                  /**< `[Updates] Check`: false is `off`, true `notify`. */
     FileTransferAllowedExtensions, /**< `[FileTransfer] AllowedExtensions`, the same list. */
     PresenceAwayOn,                /**< `[Presence] AwayAfterMinutes`: false is 0, true the timeout (5.x's 10 without one). */
-    PresenceAwayTimeout            /**< The minutes of `[Presence] AwayAfterMinutes`, with the switch on. */
+    PresenceAwayTimeout,           /**< The minutes of `[Presence] AwayAfterMinutes`, with the switch on. */
+    ChatVoiceMessages,             /**< `[Chat] VoiceMessages`, the boolean inverted: disabled is false. */
+    UsersFilter,                   /**< `[Users] Filter`: true is `online`, false `all`. */
+    UsersSort,                     /**< `[Users] Sort`: 1 is `byName`, any other `byReach`. */
+    UsersShowPhotos,               /**< `[Users] ShowPhotos`, the same boolean. */
+    UsersShowDeviceNames,          /**< `[Users] ShowDeviceNames`: true shows them; false says nothing. */
+    WindowShowWelcome,             /**< `[Window] ShowWelcome`: true is false, a first start that asks nothing; false says nothing. */
+    WindowStartTray,               /**< `[Window] Start`: true is `tray`, over ShowMinimizedAtStartup. */
+    WindowStartMinimized,          /**< `[Window] Start`: true is `minimized`, unless LoadOnTrayAtStartup is true. */
+    BeepSend,                      /**< `[BEEP] Send`, the same boolean: false only receives. */
+    IdentityFullName,              /**< `[Identity] DisplayNameSource`: true is `fullname`; false says nothing. */
+    IdentityAllowNameChange,       /**< `[Identity] AllowDisplayNameChange`, the same value. */
+    NotificationsShowWindow        /**< `[Notifications] ShowWindow`: true shows it; false says nothing. */
   };
 
   const char* section;      /**< The 5.x section, as written. */

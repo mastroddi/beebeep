@@ -26,6 +26,8 @@
 #define MM_CORE_H
 
 #include "SetAsideEntry.h"
+#include "SightDeclarationPayload.h"
+#include "LocalDisplayName.h"
 #include "FirstKeyToConfirm.h"
 #include "BackupExport.h"
 #include "BackupExportResult.h"
@@ -35,6 +37,7 @@
 #include "ActiveDayCalendar.h"
 #include "ClockGuard.h"
 #include "BlockedUser.h"
+#include "BluetoothLinkStart.h"
 #include "BluetoothRecognisedBy.h"
 #include "BluetoothRecognition.h"
 #include "BluetoothSearchProblem.h"
@@ -60,9 +63,17 @@
 #include "ChatTextSearch.h"
 #include "CircleRefusal.h"
 #include "CircleSight.h"
+#include "AnnounceBindingPayload.h"
 #include "AnnounceBindingTable.h"
-#include "CircleNameCount.h"
 #include "CirclesHeard.h"
+#include "FarSightTable.h"
+#include "GroupSightRule.h"
+#include "OfficeOffer.h"
+#include "OfficeSwitches.h"
+#include "OutOfSightRedials.h"
+#include "KeptLinkWord.h"
+#include "LinkDeclaration.h"
+#include "LiveLinkWord.h"
 #include "OwnAnnounceScope.h"
 #include "CirclesPolicy.h"
 #include "PublicAnnouncementsPolicy.h"
@@ -97,6 +108,11 @@
 #include "GroupManager.h"
 #include "GroupRefusal.h"
 #include "GroupsConfig.h"
+#include "KeepMessagesHold.h"
+#include "MessageRetention.h"
+#include "MessageRetentionBatch.h"
+#include "MessageRetentionClock.h"
+#include "MessageRetentionSweep.h"
 #include "MessageChangeConfig.h"
 #include "MeshConfig.h"
 #include "MeshStats.h"
@@ -124,8 +140,12 @@
 #include "LinkByeReason.h"
 #include "LocalIdentity.h"
 #include "FirewallWatcher.h"
-#include "NetworkClassifier.h"
+#include "LocalNetworks.h"
 #include "NetworkDefaults.h"
+#include "AddedAddresses.h"
+#include "AddedAddressRow.h"
+#include "AddressFieldReader.h"
+#include "ListedHostsPolicy.h"
 #include "SearchDistance.h"
 #include "SearchMechanisms.h"
 #include "NetworkMonitor.h"
@@ -135,6 +155,7 @@
 #include "SmartAttachmentQuality.h"
 #include "SmartChatMessagePlacement.h"
 #include "SmartDefaultChatCap.h"
+#include "SmartMemberCardRequests.h"
 #include "SmartPasswordProtection.h"
 #include "SmartDefaultChatPace.h"
 #include "SmartStrangerChatPace.h"
@@ -150,10 +171,12 @@
 #include "SmartMessageChange.h"
 #include "SmartPollRules.h"
 #include "SmartPeerCheck.h"
+#include "SmartPresenceSlots.h"
 #include "SmartSendClass.h"
 #include "SendPriority.h"
 #include "PeerLinkTable.h"
 #include "PendingSightTable.h"
+#include "SightPeer.h"
 #include "UnreadCounts.h"
 #include "UserIdentityPayload.h"
 #include "PeerListDigestPayload.h"
@@ -171,6 +194,7 @@
 #include "PeerWarnOnce.h"
 #include "ReachabilityLeaseTable.h"
 #include "RelayRoutingTable.h"
+#include "RemovalFromList.h"
 #include "SecurityManager.h"
 #include "LocalAnnounce.h"
 #include "SigningIdentity.h"
@@ -179,6 +203,8 @@
 #include "WaitingMessages.h"
 #include "WakeConfig.h"
 #include "CatalogueReader.h"
+#include "SearchRunProgress.h"
+#include "SmartSearchProgress.h"
 #include "UpdateChecker.h"
 #include "UpdatePolicy.h"
 
@@ -246,6 +272,14 @@ public:
     NoLongerValid, /**< Inviter: the invitation could not be completed, "no longer valid" answered; invitee: the inviter said so. */
     Refused        /**< Inviter: the acceptance did not verify (signature or card) -- the invitation stays pending. */
   };
+
+  /** @brief What blockUser() takes with the person blocked. Local only, never persisted. */
+  enum class BlockOption
+  {
+    EmptyKeptData = 0x1,    /**< The private chat's messages, the photo, the profile's details. */
+    RemoveFromGroups = 0x2  /**< Their place in every group the local user administers. */
+  };
+  Q_DECLARE_FLAGS( BlockOptions, BlockOption )
 
   explicit Core( VNumberManager& vnumber_manager, QObject* parent = Q_NULLPTR );
   ~Core() override;
@@ -336,6 +370,17 @@ public:
   void setLocalOperatingSystem( const QString& operating_system );
 
   /**
+   * @brief The interface's language, as the loaded translation names it ("it", "pt_BR"; empty for none). Call before the update checks start.
+   *
+   * Fixed for the run (a language chosen applies at the next start): the
+   * update check's `lang` and the support file's language read it.
+   */
+  void setInterfaceLanguage( const QString& translation_language );
+
+  /** @brief See setInterfaceLanguage(). */
+  [[nodiscard]] QString interfaceLanguage() const;
+
+  /**
    * @brief The picture types this installation can draw, as its preferences tell every peer. Call before the network starts.
    *
    * QImageReader::supportedMimeTypes(), handed in by the interface: Core
@@ -364,8 +409,42 @@ public:
   /** @brief The LAN endpoints user_id last sent over its Bluetooth link this run (LanEndpointsPayload); empty when none. */
   [[nodiscard]] QList<LanEndpoint> peerLanEndpoints( VNumber user_id ) const;
 
-  /** @brief The local user's circles: the administrator's when the rc sets them, else the user's own. */
+  /**
+   * @brief The circles in use: circleNames() while they count, none while paused or Office is off (OfficeSwitches).
+   *
+   * **Every judgement of sight reads this one**: the Announce, our
+   * declarations and lists, the verdicts, the group rule. With none in use
+   * we act as an installation with no circles.
+   */
   [[nodiscard]] CircleList circles() const;
+
+  /** @brief The local user's circles as kept, in use or not: the administrator's when the rc sets them, else the user's own. What Settings lists and edits. */
+  [[nodiscard]] CircleList circleNames() const;
+
+  /** @brief Settings > Office's master switch as it reads: the stored one, or on while the administrator locks Office. */
+  [[nodiscard]] bool isOfficeEnabled() const;
+
+  /** @brief True when the administrator's `[Office] Locked` holds Office on: the switches shown, none changeable. */
+  [[nodiscard]] inline bool isOfficeLocked() const noexcept { return m_officeLocked; }
+
+  /** @brief The circles' own switch as stored: true while the person paused them (the names kept). */
+  [[nodiscard]] bool areCirclesPaused() const;
+
+  /**
+   * @brief Turns Office's master switch on or off; refused (false) while locked or when nothing changes.
+   *
+   * Off, neither the network password nor the circles apply, each keeping
+   * its own switch for the master's return. A change of what applies is
+   * applied at once: the circles judged again, the network restarted when
+   * the password's use changed.
+   */
+  bool setOfficeEnabled( bool enabled );
+
+  /** @brief Pauses the circles or takes them up again, the names kept; refused (false) while Office is locked, the rc sets the circles, or nothing changes. */
+  bool setCirclesPaused( bool paused );
+
+  /** @brief The administrator's `[Office] Locked`, read at start before the network (RcPolicy::officeLocked()). */
+  void setOfficeLockedByPolicy( bool locked );
 
   /** @brief True when the rc sets the list: shown, not editable. */
   [[nodiscard]] inline bool isCirclesLocked() const noexcept { return m_circlesPolicy.circles.has_value(); }
@@ -376,22 +455,6 @@ public:
    * @return CircleRefusal::Locked when the rc sets the list, else CircleRefusal::None (changed or not).
    */
   CircleRefusal setCircles( const CircleList& circles );
-
-  /** @brief Whether circles count on every network, public ones too: the administrator's when the rc sets it, else the user's own (off by default). */
-  [[nodiscard]] bool circlesOnEveryNetwork() const noexcept;
-
-  /** @brief True when the rc sets circlesOnEveryNetwork(): shown, not editable. */
-  [[nodiscard]] inline bool isCirclesOnEveryNetworkLocked() const noexcept { return m_circlesPolicy.onEveryNetwork.has_value(); }
-
-  /**
-   * @brief The user's choice to have circles count on every network: persisted, the rule taken again, our preferences
-   * offered again to each linked peer and every peer judged again, at once.
-   * @return CircleRefusal::Locked when the rc sets it, else CircleRefusal::None (changed or not).
-   */
-  CircleRefusal setCirclesOnEveryNetwork( bool on_every_network );
-
-  /** @brief The circles of the people we are linked with now, by their preferences, each with how many: what "Add a circle" offers -- never a name from an Announce, which carries only tokens. */
-  [[nodiscard]] QList<CircleNameCount> circlesOfLinkedPeers() const;
 
   /** @brief What the Announces of bound ids last declared of their circles (tokens) and class, in sight or not; expired with their claims. */
   [[nodiscard]] inline const CirclesHeard& circlesHeard() const noexcept { return m_circlesHeard; }
@@ -418,6 +481,20 @@ public:
    * first.
    */
   [[nodiscard]] bool isKnownOutOfSight( const QUuid& uuid ) const;
+
+  /**
+   * @brief Whether user_id is in our sight across a hop, either way: declaredInSight(), and with nothing declared, as having no circles.
+   *
+   * **No entry at all reads as a list of none**, as an entry with no list
+   * does: with circles of ours, what such a person relays to us is dropped
+   * and nothing of ours goes to them through a hop (usableRelayHopFor(),
+   * reportedRelayHopFor()) until a word -- a link, an Announce, their own
+   * list -- says they are in sight. Their own end judges us as well.
+   */
+  [[nodiscard]] bool isInSightAcrossAHop( VNumber user_id ) const;
+
+  /** @brief The same question by uuid, for someone who may have no row yet: what is asked before a relayed message makes one. */
+  [[nodiscard]] bool isInSightAcrossAHop( const QUuid& uuid ) const;
 
   /** @brief isKnownOutOfSight() for a remote user's row; false for the local user and for an id with no row. */
   [[nodiscard]] bool isUserKnownOutOfSight( VNumber user_id ) const;
@@ -448,13 +525,13 @@ public:
   [[nodiscard]] int deliveriesAwaitingCount( VNumber user_id ) const;
 
   /**
-   * @brief The pairs of group_id's members, ourselves left out, that both declared their circles to us and do not see each other.
+   * @brief The pairs of group_id's members, ourselves left out, that share none of our circles (GroupSightRule).
    *
-   * What an admin is told of the group: two such members each receive the
-   * group only from the members in their own sight, so one does not read
-   * the other. Judged on the same fresh values as isKnownOutOfSight(); a
-   * member we know nothing fresh of is in no pair. Each pair once, the
-   * smaller id first.
+   * What an admin is told of the group: two such members may not see each
+   * other, and each receives the group only from the members in its own
+   * sight. Judged as groupSightBlockerOf() judges, on the circles each last
+   * shared with us; nobody is apart while we have no circles. Each pair
+   * once, the smaller id first.
    * @return Empty for a group not known, or not a custom group.
    */
   [[nodiscard]] QList<std::pair<VNumber, VNumber>> groupMembersOutOfSightOfEachOther( VNumber group_id ) const;
@@ -486,7 +563,7 @@ public:
    *
    * A peer known from before keeps its row while held, offline as it was.
    */
-  [[nodiscard]] inline bool isHiddenUntilJudged( VNumber user_id ) const noexcept { return m_pendingSight.isMinted( user_id ); }
+  [[nodiscard]] inline bool isHiddenUntilJudged( VNumber user_id ) const noexcept { return m_pendingSight.isUserMinted( user_id ); }
 
   /**
    * @brief Sets png_bytes as the local user's own avatar, persists it, and proactively re-announces it to every currently connected peer this installation currently canShareProfileWith().
@@ -743,16 +820,35 @@ public:
   [[nodiscard]] bool isMasterWithoutKeyring() const noexcept;
 
   /**
-   * @brief Records the computers on a private network that run BeeBEEP under another network password -- the network thread's SmartOtherPasswordHosts.
+   * @brief Records the computers that run BeeBEEP under another network password, on any network -- the network thread's SmartOtherPasswordHosts.
    *
-   * **Deliberately a notice, not a state**: two groups on one network may
-   * be on purpose; the interface says it once a run, closed by the person.
+   * **Deliberately shown on no screen**: two groups on one network may be
+   * on purpose. The log and the console's status say it; the evidence the
+   * Users list's offers will weigh.
    * @param hosts Their addresses, the last confirmed first; empty when none is left.
    */
   void reportOtherPasswordHosts( const QStringList& hosts );
 
   /** @brief The addresses reportOtherPasswordHosts() last gave, the last confirmed first. */
   [[nodiscard]] const QStringList& otherPasswordHosts() const noexcept;
+
+  /**
+   * @brief Records the computers heard under our own saved network password while it does not apply (Settings > Office) -- the network thread's listen-only key.
+   *
+   * **Memory only**: no host and no count is stored; the evidence of the
+   * Users list's offer to turn Office on again (officeOffer()).
+   * @param hosts Their addresses, the last confirmed first; empty when none is left.
+   */
+  void reportOwnPasswordHosts( const QStringList& hosts );
+
+  /** @brief The addresses reportOwnPasswordHosts() last gave, the last confirmed first. */
+  [[nodiscard]] const QStringList& ownPasswordHosts() const noexcept;
+
+  /** @brief How many peers are out of sight now: known so by what they declared, kept to be dialed again, or that closed a link on our declaration. */
+  [[nodiscard]] int peersOutOfSightCount() const;
+
+  /** @brief What the Users list, empty, offers about Office now (OfficeOffer): computed on each call. */
+  [[nodiscard]] OfficeOffer::Offer officeOffer() const;
 
   /**
    * @brief Records whether the system refuses the local network -- the network thread's two roads: Bonjour refused by policy, every discovery write refused as unreachable.
@@ -767,6 +863,9 @@ public:
 
   /** @brief What reportLocalNetworkUnreachable() last said. */
   [[nodiscard]] bool isLocalNetworkUnreachable() const noexcept;
+
+  /** @brief True once a BeeBEEP 5.x open with our own profile announced itself in this run (onLegacyIdentityResolutionRequested()). */
+  [[nodiscard]] bool isLegacyOwnProfileSeen() const noexcept;
 
   /**
    * @brief The person is back in BeeBEEP, maybe from the system's settings: while the local network is refused, asked again at once (localNetworkRecheckRequested()).
@@ -896,6 +995,21 @@ public:
    */
   void reportBluetoothSearchProblem( BluetoothSearchProblem problem );
 
+  /**
+   * @brief This BeeBEEP leaves Bluetooth alone for the whole run (BluetoothTurnedOff): nothing of it is started, and bluetoothSearchProblem() says TurnedOff from now on.
+   *
+   * ServiceHost then makes no Bluetooth thread, at the start nor at a
+   * restart, so nothing here may wait for one: a search goes by its other
+   * ways, and always-on Bluetooth never starts. **What the person chose
+   * before stays in the settings, neither read as on nor written**: it
+   * counts again in a BeeBEEP that uses Bluetooth. Nothing said to peers changes.
+   * Call before the services start.
+   */
+  void turnBluetoothOff();
+
+  /** @brief True after turnBluetoothOff(). */
+  [[nodiscard]] bool isBluetoothTurnedOff() const noexcept;
+
   /** @brief Why the last Bluetooth search is off the air, BluetoothSearchProblem::None while it is on or before any -- see reportBluetoothSearchProblem(). */
   [[nodiscard]] BluetoothSearchProblem bluetoothSearchProblem() const noexcept;
 
@@ -957,8 +1071,8 @@ public:
   /**
    * @brief Records that a newer BeeBEEP is out: \p version, downloaded from \p page -- UpdateChecker's one way in, and the console's Debug seam.
    *
-   * Kept only when SmartUpdateNotice::isNewer() than this build: an equal
-   * or older one, or a version that is not one, is dropped. Kept for the
+   * Kept only when SmartUpdateNotice::offers() it to this build: an equal
+   * or older one, a version that is not one, or a beta to a stable build is dropped. Kept for the
    * run alone, never stored: the next run asks again.
    * newerVersionChanged() follows a real change.
    * @param version The version the signed file names for this platform.
@@ -989,7 +1103,7 @@ public:
   void startUpdateChecks( const UpdatePolicy& policy );
 
   /**
-   * @brief Sets the catalogue's reader up and reads its kept copy; nothing is fetched until someone opens the catalogue.
+   * @brief Sets the catalogue's reader up, reads its kept copy and arms its daily read (SmartCatalogueCheck).
    * @param policy The administrator's `[Catalogue]`.
    * @param folder Where its copy and downloads go: `<data folder>/catalogue`.
    * @param loopback_source **Debug only**: `--catalogue-source`, which also takes plain http on 127.0.0.1; empty for the policy's.
@@ -1261,9 +1375,9 @@ public:
    * reports a change; CoreServices gives it the real LocalNetworkProbe,
    * ServiceHost loads and persists its classifications.
    */
-  [[nodiscard]] inline NetworkClassifier& networkClassifier() noexcept;
+  [[nodiscard]] inline LocalNetworks& localNetworks() noexcept;
   /** @brief Returns the network classifier this Core owns (const). */
-  [[nodiscard]] inline const NetworkClassifier& networkClassifier() const noexcept;
+  [[nodiscard]] inline const LocalNetworks& localNetworks() const noexcept;
 
   /**
    * @brief Returns what the system's firewall does to our inbound traffic on the networks this machine is on.
@@ -1434,7 +1548,7 @@ public:
    * that attempt, and it is marked writtenHere so that no delivery ack,
    * read receipt or forward ever names it to anyone.
    */
-  void addPluginMissedAttempt( VNumber from_user_id, const PluginMissedAttempt& attempt, const QUuid& message_uuid );
+  void addPluginMissedAttempt( VNumber from_user_id, const PluginMissedAttempt& attempt, const QUuid& message_uuid, bool read_already = false );
 
 private:
   /**
@@ -1561,10 +1675,10 @@ public:
   /** @brief Sets `[Network] BluetoothAlwaysOn`, persisted if mp_settings is available; bluetoothAlwaysOnSettingsChanged() follows a real change. */
   void setBluetoothAlwaysOnEnabled( bool enabled );
 
-  /** @brief `[Privacy] RecogniseMeOverBluetooth`: who may recognise this device over Bluetooth, Contacts unless set (an unknown word too). */
+  /** @brief `[Privacy] RecogniseMeOverBluetooth`: who may recognise this device over Bluetooth, BluetoothDefaults::c_recognisedByDefault unless set (Everyone on a phone or a tablet, Contacts on a desktop); an unknown word reads as Contacts. */
   [[nodiscard]] BluetoothRecognisedBy bluetoothRecognisedBy() const;
 
-  /** @brief Sets `[Privacy] RecogniseMeOverBluetooth`, persisted if mp_settings is available; the presence served is made again at once, and bluetoothAlwaysOnSettingsChanged() follows a real change. */
+  /** @brief Sets `[Privacy] RecogniseMeOverBluetooth`, persisted if mp_settings is available, even when it equals the default; a real change makes the presence served again at once, and bluetoothAnswersStrangersChanged() and bluetoothAlwaysOnSettingsChanged() follow it. */
   void setBluetoothRecognisedBy( BluetoothRecognisedBy recognised_by );
 
   /**
@@ -1861,7 +1975,7 @@ public:
    * family adds one more forward here, renaming nothing a script, an rc
    * file or a measurement CSV already spells. Each store owns its own
    * names, so the two can never disagree about how one is written.
-   * @param name A parameter name, as GossipConfigStore::parameterNames(), KeepaliveConfigStore::parameterNames(), DialConfigStore::parameterNames(), AnnounceConfigStore::parameterNames(), DefaultChatConfigStore::parameterNames(), GroupsConfigStore::parameterNames(), DatabaseConfigStore::parameterNames(), NetworkClassifierConfigStore::parameterNames(), PluginConfigStore::parameterNames(), ConsoleConfigStore::parameterNames(), MeshConfigStore::parameterNames(), WakeConfigStore::parameterNames(), UpdateConfigStore::parameterNames() or DiagnosticsConfigStore::parameterNames() spells it.
+   * @param name A parameter name, as GossipConfigStore::parameterNames(), KeepaliveConfigStore::parameterNames(), DialConfigStore::parameterNames(), AnnounceConfigStore::parameterNames(), DefaultChatConfigStore::parameterNames(), GroupsConfigStore::parameterNames(), DatabaseConfigStore::parameterNames(), LocalNetworksConfigStore::parameterNames(), PluginConfigStore::parameterNames(), ConsoleConfigStore::parameterNames(), MeshConfigStore::parameterNames(), WakeConfigStore::parameterNames(), UpdateConfigStore::parameterNames() or DiagnosticsConfigStore::parameterNames() spells it.
    * @param value The new value as text.
    * @param error Optional; set to a human-readable reason when this returns false.
    * @return False for an unknown name or an unparsable value; nothing changes then.
@@ -2112,7 +2226,7 @@ public:
   [[nodiscard]] bool isRefusedKeyFor( const QUuid& peer_uuid, const QByteArray& peer_static_key );
 
   /**
-   * @brief Whether message waits instead of leaving for user_id: its key was replaced unconfirmed and SmartKeyChangeHold holds the type.
+   * @brief Whether message waits instead of leaving for user_id: its key was replaced unconfirmed and SmartKeyChangeHold holds the type, unless it is written to everyone (BEEP).
    *
    * **The one check of every road out to one user**: the outbox's drain
    * (direct and relayed), the Bluetooth mesh's compact texts and the file
@@ -2235,6 +2349,32 @@ public:
    * through the bridge's own direct path, which cannot accept anything.
    */
   [[nodiscard]] bool isAddableToGroup( VNumber user_id ) const;
+
+  /**
+   * @brief The first member of group_id that user_id shares none of our circles with -- none when the group's sight allows it.
+   *
+   * **Only among people who surely see each other** (GroupSightRule): an
+   * admin adds a member only if, with each member already there, ourselves
+   * included, it shares one of our circles. Judged on the circles of ours
+   * each one last shared with us, saved with its row: a contact offline is
+   * judged on what it last said, one that never said reads as sharing none.
+   * A 5.x peer's workgroups count the same way. Every way a member is added
+   * asks it: addUserToGroup(), inviteToGroup(), the acceptance of an
+   * invitation, the group's add rule; the pickers grey the person with its
+   * answer.
+   * **Those invited count as members**: two invitations out at once are
+   * judged against each other, as they would be once both accepted.
+   * @return The blocking person's id, ourselves first, then the members by id, then those invited; nullopt for an unknown group too.
+   */
+  [[nodiscard]] std::optional<VNumber> groupSightBlockerOf( VNumber group_id, VNumber user_id ) const;
+
+  /**
+   * @brief groupSightBlockerOf() for every person but ourselves not yet in group_id nor invited: who is refused, by whom.
+   *
+   * What the Invite page greys, asked once per change rather than per row.
+   * @return Each refused person's id to its blocker's; empty for an unknown group, or while we have no circles.
+   */
+  [[nodiscard]] QHash<VNumber, VNumber> groupSightBlockers( VNumber group_id ) const;
 
   /**
    * @brief True when group has GroupPayload::c_maxMembers members: one more would make a list every reader refuses.
@@ -2617,7 +2757,7 @@ public:
   void deleteMessageForMe( const QUuid& message_uuid );
 
   /**
-   * @brief Deletes every message of one chat from this installation -- "delete conversation" on the chat's information.
+   * @brief Deletes every message of one chat from this installation -- "delete conversation" in the chat's details.
    *
    * The other people keep theirs, and nothing is sent. What is owed for
    * the chat's messages is forgotten as deleteMessageForMe() forgets it
@@ -2635,6 +2775,79 @@ public:
    * @return False, and nothing done, when chat_id names no chat.
    */
   bool clearChat( VNumber chat_id );
+
+  /** @brief How long the messages are kept here, for every chat without a rule of its own -- see MessageRetention. The administrator's while locked. */
+  [[nodiscard]] MessageRetention::Rule keepMessagesRule() const noexcept { return m_keepMessagesPolicy.value_or( m_keepMessagesRule ); }
+
+  /**
+   * @brief The administrator's `[Chat] KeepMessages`: while set, it is the rule of every chat, the chats' own included.
+   *
+   * Called once at start, before initializeLocalUser(). **Deliberately
+   * never saved over the person's choices**: the general one and the
+   * chats' own are theirs again the day the rc drops the key.
+   *
+   * **It deletes nothing on the day it is first read**: nobody here chose
+   * it and nobody is asked, so the chats say it a day before. From the
+   * next active day it counts; a changed rule waits again. The day is an
+   * active one, never a date: a computer off for a week has its day too.
+   * @param rule None when the rc does not say.
+   * @param warning Why the rc's word was refused, for the console; empty when it was not.
+   */
+  void setKeepMessagesPolicy( std::optional<MessageRetention::Rule> rule, const QString& warning = QString() );
+
+  /** @brief True while the rc sets keepMessagesRule(): shown with the administrator's mark, not editable. */
+  [[nodiscard]] bool isKeepMessagesLocked() const noexcept { return m_keepMessagesPolicy.has_value(); }
+
+  /** @brief setKeepMessagesPolicy()'s warning. */
+  [[nodiscard]] const QString& keepMessagesPolicyWarning() const noexcept { return m_keepMessagesPolicyWarning; }
+
+  /**
+   * @brief Sets and saves keepMessagesRule(), and deletes at once what it makes due. Nothing while locked.
+   * @param rule The rule for every chat that has none of its own.
+   * @param was_asked True when the messages were counted and the person agreed: the rule counts on a restore's first day
+   * too. Without it, the console's way, only a rule shorter than the one in force does; a longer one waits that day.
+   */
+  void setKeepMessagesRule( MessageRetention::Rule rule, bool was_asked = false );
+
+  /** @brief The rule of a chat that has its own; none when it follows keepMessagesRule(), as every chat does while locked. */
+  [[nodiscard]] std::optional<MessageRetention::Rule> chatKeepMessagesRule( VNumber chat_id ) const;
+
+  /** @brief The chats with a rule of their own; none while locked. */
+  [[nodiscard]] QHash<VNumber, MessageRetention::Rule> chatKeepMessagesRules() const { return isKeepMessagesLocked() ? QHash<VNumber, MessageRetention::Rule>() : m_keepMessagesRuleByChatId; }
+
+  /** @brief Gives a chat its own rule, or takes it away, as setKeepMessagesRule(). Nothing while locked. */
+  void setChatKeepMessagesRule( VNumber chat_id, std::optional<MessageRetention::Rule> rule, bool was_asked = false );
+
+  /** @brief True in the one run that first starts after a restore: no rule deletes today (KeepMessagesHold), and the window says so. */
+  [[nodiscard]] bool keepMessagesHoldBegan() const noexcept { return m_keepMessagesHoldBegan; }
+
+  /** @brief Whether today's date may make messages old -- see MessageRetentionClock. */
+  [[nodiscard]] const MessageRetentionClock& messageRetentionClock() const noexcept { return m_messageRetentionClock; }
+
+  /**
+   * @brief What the database needs to judge the messages now: the rules' dates, the pinned messages, today.
+   * @param moment Running, or Closed for the rule "until BeeBEEP closes" alone.
+   */
+  [[nodiscard]] MessageRetentionSweep messageRetentionSweep( MessageRetention::Moment moment ) const;
+
+  /**
+   * @brief Deletes the messages past their time, batch after batch on the database thread; nothing while the date is not trusted, asked again before each batch.
+   *
+   * At the start, at each new active day and when a rule changes. Only
+   * this copy goes: nothing is sent to anyone.
+   */
+  void sweepDueMessages();
+
+  /** @brief **Testing only**: the sweep as if days_later days had passed, whatever the clock's guard says. */
+  void runDueMessagesSweepForTest( int days_later );
+
+  /**
+   * @brief Asks how many messages a rule would delete now, by the predicate that deletes them; answered by dueMessagesCounted().
+   * @param chat_id The chat the rule is for; ID_INVALID for the general rule, which never touches a chat with its own.
+   * @param rule The rule being chosen.
+   * @param request_uuid The id the caller already gave the request; null for a new one.
+   */
+  [[nodiscard]] QUuid requestDueMessagesCount( VNumber chat_id, MessageRetention::Rule rule, const QUuid& request_uuid = QUuid() );
 
   /**
    * @brief The own messages of chat_id still waiting to be sent, for whom, and why -- the facts the chat's line and the chat list show.
@@ -2906,6 +3119,17 @@ public:
   [[nodiscard]] bool isLegacyPeerPreNative( VNumber user_id ) const;
 
   /**
+   * @brief Whether a peer on the bridge runs a 5.x BeeBEEP no longer supports: before 5.8.6, 5.8.4 or 5.8.5.
+   *
+   * Read from its HELLO's protocol (below the delivery receipt's, 93),
+   * which every old HELLO carries, rather than from its version, a free
+   * text; like legacyPeerVersion(), only while it is connected, and
+   * always false in a build without the bridge.
+   * @param user_id The peer.
+   */
+  [[nodiscard]] bool isLegacyPeerTooOld( VNumber user_id ) const;
+
+  /**
    * @brief Returns the one message currently pinned in chat_id, or a null QUuid if nothing is pinned there.
    *
    * A plain lookup in the resident `m_pinnedMessageByChatId` cache,
@@ -2972,7 +3196,7 @@ public:
    * inactive-user sweep hid. **Deliberately a rule for the second, never
    * a stored flag**: a peer who comes back brings the chat back by
    * itself, and a chat archived by hand stays archived when its hidden
-   * peer returns -- nothing has to be set in hideInactiveUser() and
+   * peer returns -- nothing has to be set in hideUser() and
    * cleared again, nothing can drift. **An archived chat stays
    * archived** when a message arrives (WhatsApp's "Keep chats
    * archived"): it raises no OS notification unless it mentions the
@@ -3032,6 +3256,16 @@ public:
 
   /** @brief Asks at once for the row of every draft whose change is still waiting for the debounce -- ServiceHost::stop() calls it before the database closes. */
   void flushChatDrafts();
+
+  /**
+   * @brief Our own stop: every peer still online was last seen now -- ServiceHost::stop() calls it before the links close.
+   *
+   * **Deliberately our stop time, not the peer's**: when this BeeBEEP quits, its
+   * peers' drops are never seen, and their rows would keep whatever was last
+   * written. Asked as saves (userSaveRequested()) on the one write lane, so they
+   * commit together, ahead of the database's last flush.
+   */
+  void stampLastSeenAtStop();
 
   /**
    * @brief Whether this installation shows OS notifications at all -- `Notifications/Enabled`, true unless the user turned it off.
@@ -3096,7 +3330,7 @@ public:
   void setBeepSoundDefault( const std::optional<QString>& value );
 
   /**
-   * @brief Whether a notification also flashes the window -- `Notifications/FlashWindow`, true unless the user turned it off.
+   * @brief Whether a notification also flashes the window -- `Notifications/FlashWindow`; while the person has not chosen, the rc's default, or true.
    *
    * The taskbar button, the Dock icon or the window manager's urgency hint,
    * until the window is activated: what tells someone back at the desk that
@@ -3110,6 +3344,45 @@ public:
    * @param enabled False to never flash the window.
    */
   void setWindowAlertEnabled( bool enabled );
+
+  /** @brief The rc's `[Notifications] FlashWindow` (RcPolicy::flashWindowDefault()): the flash while the person has not chosen; nullopt on. Set before initializeLocalUser(). */
+  void setWindowAlertDefault( const std::optional<bool>& enabled ) noexcept;
+
+  /**
+   * @brief Whether a new message also shows the window, without the keyboard's focus -- `Notifications/ShowWindow`; while the person has not chosen, the rc's default, or false.
+   *
+   * For who wants BeeBEEP itself in sight rather than its notification.
+   * Below notificationsEnabled(), like the flash; only a computer acts on
+   * it. A resident value loaded by initializeLocalUser().
+   */
+  [[nodiscard]] bool windowShownOnMessage() const noexcept;
+
+  /**
+   * @brief Turns it on or off, persisted to `Notifications/ShowWindow` if mp_settings is available.
+   * @param shown True to have a new message show the window.
+   */
+  void setWindowShownOnMessage( bool shown );
+
+  /** @brief The rc's `[Notifications] ShowWindow` (RcPolicy::showWindowDefault()): the value while the person has not chosen; nullopt off. Set before initializeLocalUser(). */
+  void setWindowShownOnMessageDefault( const std::optional<bool>& shown ) noexcept;
+
+  /**
+   * @brief Whether a small bar by the taskbar's clock says how many new messages wait -- `Notifications/NewMessagesBar`; while the person has not chosen, the rc's default, or false.
+   *
+   * Below notificationsEnabled(), and below windowShownOnMessage(), which
+   * brings the window itself; only a computer acts on it. A resident value
+   * loaded by initializeLocalUser().
+   */
+  [[nodiscard]] bool newMessagesBarEnabled() const noexcept;
+
+  /**
+   * @brief Turns it on or off, persisted to `Notifications/NewMessagesBar` if mp_settings is available.
+   * @param enabled True to have the bar.
+   */
+  void setNewMessagesBarEnabled( bool enabled );
+
+  /** @brief The rc's `[Notifications] NewMessagesBar` (RcPolicy::newMessagesBarDefault()): the value while the person has not chosen; nullopt off. Set before initializeLocalUser(). */
+  void setNewMessagesBarDefault( const std::optional<bool>& enabled ) noexcept;
 
   /**
    * @brief Notifies chat_id's own current members of what the local user is now doing there -- typing, recording a voice note, or nothing any more.
@@ -3717,13 +3990,15 @@ public:
    * @brief Hides, or erases when nothing refers to them, every remote User offline and not seen for the configured number of active days.
    *
    * **Hidden when they left traces, erased only without** (hasTraces()):
-   * a peer that appears in the history, is in a group, is a Contact or is
-   * blocked is hidden (User::isHidden()) -- kept in UserManager and in the
+   * a peer that appears in the history, is in a group or is a Contact
+   * is hidden (User::isHidden()) -- kept in UserManager and in the
    * database, so every message keeps its name, colour and avatar -- and
    * its copies still waiting are Failed at once (failWaitingCopiesTo());
    * anyone else, a stranger seen once, is erased, or the table would grow
    * for ever. A hidden peer that comes back is shown again under the same
-   * id. **Never takes anyone out of a group**: only a group's own rule
+   * id. **Never takes a blocked person**: hidden, they would leave the
+   * Blocked list, and never linking again nothing would bring them back to
+   * be unblocked. **Never takes anyone out of a group**: only a group's own rule
    * removes a member for inactivity. A local, non-authoritative pass:
    * the threshold is this installation's own opinion
    * ("Cleanup/InactiveUserDays", default 30 active days), never synced;
@@ -3732,6 +4007,25 @@ public:
    * test).
    */
   void removeInactiveUsers();
+
+  /**
+   * @brief Takes user_id off the lists by hand, today: the inactive-user sweep's own act on one person, whatever their days.
+   *
+   * First the relationship goes to Discovered, decided by hand
+   * (setUserRelationship()): no administrator's rule makes them a Contact
+   * again by itself, and a presence status shared with a contact stops at
+   * once. Then the sweep's step (takeOffTheLists()): hidden while anything
+   * names them -- a message, a group, being a Contact no longer counts --,
+   * erased otherwise. **Deliberately nothing remembered and nothing
+   * sent**: they come back by themselves, as Discovered, the next time
+   * their identity links (onIdentityResolutionRequested() clears the
+   * hiding), and the other person is not told. To keep someone out for
+   * good there is blockUser(), its own act.
+   * @return Hidden or Erased; otherwise why nothing changed: the local user,
+   * the default chat, an unknown user, one hidden already, online now (linked, or
+   * reached through a relay: reportedRelayHopFor()), or blocked.
+   */
+  RemovalFromList removeFromList( VNumber user_id );
 
   /**
    * @brief Erases the rows made from an identity card whose people were never met, are named by nothing and have no route, after GossipConfig::placeholderSweepActiveDays of this installation's active days.
@@ -3842,17 +4136,28 @@ public:
    * @brief Sets what user_id is to the local user by hand: Discovered or Contact.
    *
    * **Always records `User::Manual`**, even when the relationship itself
-   * does not change: confirming a Contact a private network promoted makes
-   * it the user's own decision, which revertNetworkPromotions() never
-   * touches, and a peer demoted by hand is never promoted again by a
-   * private network. Clears relationshipNetworkId(). Persisted through
+   * does not change: confirming a Contact nobody remembered making, or one
+   * the administrator's rule counts, makes it the user's own decision, and
+   * a peer demoted by hand is never counted by that rule. Persisted through
    * userUpdated(), like setUserFavorite().
    * @return False (nothing changed or announced) for an unknown or local user, an out-of-range value, or when relationship and origin already match.
    */
   bool setUserRelationship( VNumber user_id, User::Relationship relationship );
 
   /**
-   * @brief Links new_id, an identity met now, to old_id, a Contact the local user says is the same person: the contact moves to new_id.
+   * @brief "Add and go on": makes each of user_uuids a contact by hand when it is not one and would count as one at once (wouldCountAsContact()).
+   *
+   * The one place a call, a screen share or a game to someone not a
+   * contact yet adds them, just before the invitation, on Core's thread:
+   * whoever would not count (a 5.x peer without a network password, a
+   * link proving no key, a paused or blocked person) is left as is, and
+   * the invitation then refuses them with the reason.
+   * @return Who was added, in user_uuids' order.
+   */
+  QList<QUuid> addContactsToGoOn( const QList<QUuid>& user_uuids );
+
+  /**
+   * @brief Links new_id, an identity met now, to old_id, someone of the list the local user says is the same person: who they were moves to new_id.
    *
    * Each user's own view, **no wire**: the peer is not told. What the
    * local user decided about old_id passes to new_id -- a Contact stays a
@@ -3863,7 +4168,7 @@ public:
    * hidden if it connects again -- **nothing remembers the link**. In
    * every group the local user manages, new_id is invited and old_id
    * removed; a group someone else manages is untouched.
-   * @return False, changing nothing, unless both are remote users, distinct, neither blocked, and old_id is a Contact of the list (not hidden).
+   * @return False, changing nothing, unless both are remote users, distinct, neither blocked, and old_id is in the list (not hidden).
    */
   bool linkContact( VNumber new_id, VNumber old_id );
 
@@ -3886,48 +4191,62 @@ public:
   bool keepBoth( VNumber new_id );
 
   /**
-   * @brief Moves from_id's private chat into to_id's, a Contact: its messages join that chat, from_id stays with an empty one.
+   * @brief Moves from_id's private chat into to_id's, anyone not blocked: its messages join that chat, from_id stays with an empty one.
    *
    * The person's way to put a history where it belongs later, or after
    * keepBoth(): mergeChatInto() alone, nothing else changes.
-   * @return False, changing nothing, unless both are remote users, distinct, and to_id is a Contact.
+   * @return False, changing nothing, unless both are remote users, distinct, and to_id is not blocked.
    */
   bool associateChat( VNumber from_id, VNumber to_id );
-
-  /** @brief Returns the users network_id promoted to Contact on its own (origin `PrivateNetwork`), the ones revertNetworkPromotions() would demote. */
-  [[nodiscard]] QList<VNumber> usersPromotedByNetwork( const QString& network_id ) const;
-
-  /**
-   * @brief Demotes back to an undecided Discovered every user network_id promoted on its own.
-   *
-   * The user's answer to networkPromotionsRevocable() -- **deliberately
-   * never automatic**: a network reclassified as public may just have been
-   * misclassified for a moment, and contacts made there may be real.
-   * Manual decisions are untouched.
-   * @return How many users were demoted.
-   */
-  int revertNetworkPromotions( const QString& network_id );
 
   /**
    * @brief Returns what user_id counts as right now for every permission: its stored relationship, unless the way it reaches us cannot back a Contact.
    *
-   * A stored Contact counts as Contact only when:
-   * - it is not blocked and not isContactSuspendedByKeyChange();
-   * - and either it is directly connected (native or legacy) from a joined
-   *   network classified private, **or it is not directly reachable at all**
-   *   -- whatever reaches us from it then comes through a relay, inside an
-   *   E2E envelope only the owner of the pinned key can produce.
+   * A stored Contact counts as Contact only when it is not blocked and not
+   * isContactSuspendedByKeyChange(), and:
+   * - no live direct link of it is disputed (PeerLink::isDisputed: it
+   *   proved another key);
+   * - and every live link proves the pinned key, on any network, Bluetooth
+   *   included; **or it is a 5.x peer connected directly while a network
+   *   password is set** (its HELLO proved it); **or it is not directly
+   *   reachable at all** -- whatever reaches us from it then comes through
+   *   a relay, inside an E2E envelope only the owner of the pinned key can
+   *   produce.
    *
-   * **Two rules ahead of the network, from the handshake's proven
-   * key**: while any live direct link of the user is disputed
-   * (PeerLink::isDisputed: it proved another key) it counts as
-   * Discovered, private network or not; when every live link proves the
-   * pinned key it counts as Contact on any network, Bluetooth included.
-   * **Otherwise Discovered on a public or unknown network, and over
-   * Bluetooth**, where a link proves no key (none does but a legacy
-   * one) and a declared QUuid is all there is.
+   * **Deliberately no network decides it**: a place proves nobody. Anyone
+   * else counts as Contact only by isContactByPolicy().
    */
   [[nodiscard]] User::Relationship effectiveRelationship( VNumber user_id ) const;
+
+  /**
+   * @brief Whether user_id would count as a contact once made one by hand: effectiveRelationship()'s judgement of a stored Contact.
+   *
+   * What "add and go on" asks before adding (a call, a screen share, a
+   * game to someone not a contact yet): false for a 5.x peer without a
+   * network password, a paused or blocked person, a link proving another
+   * key -- adding them would change nothing the call could use.
+   */
+  [[nodiscard]] bool wouldCountAsContact( VNumber user_id ) const;
+
+  /**
+   * @brief True when user_id counts as a Contact only by the administrator's rule: linked under the network password, not one's own.
+   *
+   * The rc's `[Network] PasswordHoldersAreContacts` (setPasswordHoldersAreContactsByPolicy()),
+   * a network password set, every live link of the peer proving its pinned
+   * key and one of them over the network (it proved the password: the
+   * wall). **Never stored**: a new password takes it away from whoever left.
+   * Never for a Contact of one's own, a peer demoted by hand (`Manual`), a
+   * blocked one or one paused by a key change.
+   *
+   * **Deliberately a Bluetooth link alone does not count**, unlike
+   * isNetworkMate(), which counts it: this one is trust in a person, earned
+   * over the office's network; that one is the network itself, which a
+   * Hello sealed by the password joins.
+   */
+  [[nodiscard]] bool isContactByPolicy( VNumber user_id ) const;
+
+  /** @brief Applies the rc's `[Network] PasswordHoldersAreContacts`, read once at start; off by default. See isContactByPolicy(). */
+  void setPasswordHoldersAreContactsByPolicy( bool count_them );
 
   /**
    * @brief Whether a live direct link of user_id proves its pinned key right now -- the console's `proven`.
@@ -3955,18 +4274,45 @@ public:
    * A blocked user never counts. A favorite no longer counts by itself.
    * Placeholder users minted for an unknown uuid have neither property, so
    * an unknown origin or recipient is never a contact.
+   *
+   * **What follows a person asks this one, never isNetworkMate()**: the
+   * AnnounceBinding's every id and next ones (they let a peer follow us
+   * across rotations) and recognition over Bluetooth. The office's network
+   * functions -- gossip, peer lists, relaying -- ask isNetworkMate().
    */
   [[nodiscard]] bool isRelayContact( VNumber user_id ) const;
 
   /**
+   * @brief Whether user_id counts for the office's network: gossip, peer lists, relaying for contacts only.
+   *
+   * isRelayContact(), or -- **while a network password is set** -- a peer
+   * linked to us under it: a native link, over the network or over
+   * Bluetooth, none in dispute. Under a password such a link exists only
+   * with a holder: the TCP handshake is the wall, and a Bluetooth Hello is
+   * refused unless sealed by the same password. **Deliberately not
+   * isContactByPolicy()'s rule**, which counts network links only: that
+   * one is trust in a person, this one is the office's network, where a
+   * Bluetooth mesh is where relaying matters most. Never a 5.x peer (it
+   * neither reads peer lists nor relays our envelopes), never one reached
+   * only through a hop (no link of its own proved the password), never a
+   * blocked one; a person demoted by hand or paused by a key change counts:
+   * the link proved the password, and gossip and relaying are not trust.
+   * Read live at each decision: the password turned off, nobody counts by
+   * it any more, even on a link still up. Without a password, the same as
+   * isRelayContact().
+   */
+  [[nodiscard]] bool isNetworkMate( VNumber user_id ) const;
+
+  /**
    * @brief Whether user_id shares this node's gossip: told who else is here, and told about to the others.
    *
-   * isRelayContact() -- an effective Contact or a member of a shared custom
-   * group, never blocked. **A stranger gets none of it**: a peer list
-   * gives every reachable peer's uuid, address and key, so a stranger who
-   * dialed one person on a public network would otherwise learn who else is
-   * here and where. A Private network promotes every direct peer to
-   * Contact, so an office's gossip is unchanged. **The one exception is a
+   * isNetworkMate() -- a contact, a member of a shared custom group, or a
+   * peer linked under our network password; never blocked. **A stranger
+   * gets none of it**: a peer list gives every reachable peer's uuid,
+   * address and key, so a stranger who dialed one person on a public
+   * network would otherwise learn who else is here and where. Under a
+   * password every holder linked to us is in it, contact or not, so an
+   * office's gossip does not shrink to its few contacts. **The one exception is a
    * node of class Relay itself**: the headless relay is infrastructure its
    * operator set up to carry whatever passes, so it shares with every peer
    * that is not blocked. Never the other way: a class a peer declares is
@@ -4114,6 +4460,78 @@ public:
 
   /** @brief The rc's `[Security] AlwaysDeleteSecurely` (RcPolicy::alwaysDeleteSecurely()), nullopt when it leaves the choice to the person; set before initializeLocalUser(). */
   void setSecureDeletePolicy( std::optional<bool> policy );
+
+  /**
+   * @brief The rc's `[Chat] VoiceMessages` (RcPolicy::voiceMessages()), nullopt when it leaves the choice to the person.
+   *
+   * Set, it is the local user's acceptsVoiceMessages() and locks it; false
+   * also refuses every voice note this installation would send
+   * (mayRecordVoiceMessages()). Called once at start, before or after
+   * initializeLocalUser(). **Deliberately never saved over the person's
+   * own choice** (saveLocalUser()): it is theirs again the day the rc
+   * drops the key.
+   */
+  void setVoiceMessagesPolicy( std::optional<bool> policy );
+
+  /** @brief True while the rc sets acceptsVoiceMessages(): shown with the administrator's mark, not editable. */
+  [[nodiscard]] inline bool isVoiceMessagesLocked() const noexcept { return m_voiceMessagesPolicy.has_value(); }
+
+  /** @brief False only while the rc turns voice messages off: no recording offered, and a voice note is never sent. */
+  [[nodiscard]] inline bool mayRecordVoiceMessages() const noexcept { return m_voiceMessagesPolicy.value_or( true ); }
+
+  /**
+   * @brief The rc's `[BEEP] Send` (RcPolicy::beepSend()): false lets this installation only receive in BEEP.
+   *
+   * **Deliberately sending only**: the room is still heard, listed and
+   * read; no message, no edit of an earlier one goes out from here,
+   * whoever asks -- the window, the console, a preset. Called once at start.
+   */
+  void setBeepSendPolicy( bool may_send );
+
+  /** @brief False while the rc lets this installation only receive in BEEP. */
+  [[nodiscard]] inline bool mayBeepSend() const noexcept { return m_beepSendAllowed; }
+
+  /**
+   * @brief The rc's `[Identity]` keys on the local user's display name (RcPolicy::displayNameRule(), the system's names filled at start).
+   *
+   * Its source proposes the name: shown, and followed at every profile
+   * change and start, until the person chooses another (LocalDisplayName).
+   * Its lock keeps the name there is, or the source's where one is named:
+   * a name asked for by the window, the console or the command line is not
+   * taken. **Deliberately never saved over the person's own**
+   * (saveLocalUser()): theirs again the day the rc drops the lock. Called
+   * once at start, before or after initializeLocalUser().
+   */
+  void setDisplayNameRule( const DisplayNameRule& rule );
+
+  /**
+   * @brief The domain's answer, whenever it comes (DirectoryNamesAsker): shown, saved and told to the peers where the name follows the domain.
+   *
+   * A name the person chose stays, as at a start; so does the name there
+   * is when the domain gives none.
+   */
+  void takeDirectoryNames( const DirectoryNames& names );
+
+  /** @brief True while the rc keeps the person from changing the local user's display name: shown with the administrator's mark. */
+  [[nodiscard]] inline bool isDisplayNameLocked() const noexcept { return m_localDisplayName.isLocked(); }
+
+  /** @brief The rule in force -- see setDisplayNameRule(). */
+  [[nodiscard]] inline const DisplayNameRule& displayNameRule() const noexcept { return m_localDisplayName.rule(); }
+
+  /** @brief The name a first run takes in place of the account's, for a front end with one of its own (the relay's host name). Before initializeLocalUser(). */
+  void setDefaultDisplayName( const QString& name );
+
+  /**
+   * @brief The name `--display-name` asks for, put there and saved as the person's choice; under the administrator's lock it is refused with a warning.
+   *
+   * **Deliberately no TextRules::validateName()**: a script's name is taken
+   * as it is, cleaned by the caller. The same name again changes nothing,
+   * its version included. After initializeLocalUser().
+   */
+  void useCommandLineDisplayName( const QString& name );
+
+  /** @brief Writes local_user to settings with the person's own choices in place of what an administrator's rule sets (LocalUserStore::save()). */
+  void saveLocalUser( QSettings& settings, const User& local_user ) const;
 
   /**
    * @brief The largest incoming file, in MiB, that downloads without asking from a peer that counts as a Contact -- `FileTransfer/AutoAcceptMaxSizeMiB`, 0 for no limit.
@@ -4269,27 +4687,28 @@ public:
   void stopMulticastSearch();
 
   /**
-   * @brief Starts whichever discovery mechanism(s) are requested, all under one shared timeout -- the single action ContactsScreen.qml's search dialog "Search" button maps to.
+   * @brief Starts whichever ways are requested as one search: the button of the Users list, Find users' Search, the console's `search_users`.
    *
-   * A thin coordinator over searchNetworkUsers()/startBluetoothSearch()/
-   * startMulticastSearch() -- those three stay independently reachable
-   * for a scripted test that wants just one mechanism with no shared
-   * timeout attached. Calling this again while a search is already
-   * running extends the shared timeout rather than stacking a second
-   * one -- see isSearching()'s own doc comment. The window is
-   * `NetworkDefaults::c_searchIntervalMs`, which NetworkManager also
-   * passes into NetworkBroadcaster's/NetworkMulticaster's own
-   * constructor, so the button's disabled window is never shorter than
-   * the backend's own anti-flood cooldown; with Bluetooth it is
-   * announceConfig().bluetoothSearchMsecs, longer: a device is visible
-   * only while it searches, and two people press Search seconds apart.
+   * A coordinator over searchNetworkUsers()/startBluetoothSearch()/
+   * startMulticastSearch(), which stay independently reachable for a
+   * scripted test that wants one way and no end. Each way is stopped when
+   * its own time is over (SmartSearchProgress): Bluetooth after
+   * announceConfig().bluetoothSearchMsecs, since a device is visible only
+   * while it searches and two people press Search seconds apart. Called
+   * again during a search, it joins it: no window is ever shortened.
    * @param asked_by Who started it, for the log line that opens a Bluetooth search.
    * @param by_network Fire one LAN subnet broadcast re-announcement (fire-and-forget, no stop needed -- see searchNetworkUsers()).
-   * @param by_bluetooth Start advertising/scanning; stopped automatically once the shared timeout fires.
-   * @param by_multicast Join the multicast group and announce; stopped automatically once the shared timeout fires.
+   * @param by_bluetooth Start advertising/scanning; stopped automatically at its window's end.
+   * @param by_multicast Join the multicast group and announce; stopped automatically at its window's end.
    * @param distance How far the network search's unicast run looks; nothing: searchDistance().
    */
   void searchUsers( SearchAskedBy asked_by, bool by_network, bool by_bluetooth, bool by_multicast, std::optional<SearchDistance> distance = std::nullopt );
+
+  /** @brief Stops the running search, whatever its ways; nothing when none is shown. What was found stays. */
+  void stopSearch();
+
+  /** @brief How far the search somebody asked for is, or how the last one ended; a blocked or hidden user is never among the found ones. */
+  [[nodiscard]] SearchProgress searchProgress() const;
 
   /**
    * @brief The addresses the last finished own-subnet run asked when nobody answered it; 0 when someone did, or before any, or once a new network search started.
@@ -4301,18 +4720,13 @@ public:
   [[nodiscard]] int unansweredRunAddresses() const noexcept { return m_unansweredRunAddresses; }
 
   /**
-   * @brief Reports whether a searchUsers() call is still within its shared timeout window.
+   * @brief Whether a search somebody asked for, the person or the console, is running: until searchCompleted().
    *
-   * True from the moment searchUsers() is called until its window ends
-   * (NetworkDefaults::c_searchIntervalMs, or
-   * announceConfig().bluetoothSearchMsecs with Bluetooth), when
-   * searchCompleted() fires -- regardless of which of the three mechanisms were actually
-   * requested (even a network-only search, which has nothing left
-   * "running" moments after the one broadcast goes out, still counts as
-   * searching for this long: the real backend reason is
-   * NetworkBroadcaster's own cooldown not accepting another call yet
-   * either, so a button bound to this property staying disabled for the
-   * same window is accurate, not just cosmetic).
+   * It lasts as long as its longest way (SmartSearchProgress): the
+   * addresses it asks and their answers, Bluetooth's window, and never
+   * less than `NetworkDefaults::c_searchIntervalMs`, the network's own
+   * cooldown. **False during one BeeBEEP started by itself**: nobody
+   * waits for it, and it must not keep the search button off.
    */
   [[nodiscard]] inline bool isSearching() const noexcept;
 
@@ -4463,6 +4877,7 @@ public:
    * "turned off" from "never touched", and a desktop ignores it. An
    * explicit choice, on or off, is kept forever, whatever the adapter does.
    * A phone or a tablet keeps the stored value, true by default.
+   * Bluetooth is off here, whatever is stored, after turnBluetoothOff().
    */
   [[nodiscard]] SearchMechanisms searchMechanisms() const;
 
@@ -4476,7 +4891,7 @@ public:
    * bar's "Don't use Bluetooth" both come here.
    * @return True if the value actually changed; a no-op otherwise, and always without mp_settings.
    */
-  bool setSearchMechanisms( const SearchMechanisms& mechanisms );
+  bool setSearchMechanisms( const SearchMechanisms& asked );
 
   /**
    * @brief The person's search, the ways searchMechanisms() says: Find users' Search button, the Users list pulled down, "Search again".
@@ -4498,11 +4913,65 @@ public:
   /** @brief See setSearchesBeyondOwnNetwork(). */
   [[nodiscard]] inline bool searchesBeyondOwnNetwork() const noexcept { return m_searchesBeyondOwnNetwork; }
 
-  /** @brief The administrator's `[Network] AnnounceOnlyOnPrivateNetworks`, kept only to be said (the Ask-for-help file); NetworkManager applies its own copy. */
-  inline void setAnnouncesOnlyOnPrivateNetworks( bool only_private ) noexcept { m_announcesOnlyOnPrivateNetworks = only_private; }
+  /**
+   * @brief The administrator's `[HostsFile]` switches and list, for what Core answers about an address before anything is dialed; NetworkManager applies its own copy.
+   *
+   * Set once at start, with setSearchesBeyondOwnNetwork()'s value inside.
+   */
+  void setListedHostsPolicy( const ListedHostsPolicy& policy );
 
-  /** @brief See setAnnouncesOnlyOnPrivateNetworks(). */
-  [[nodiscard]] inline bool announcesOnlyOnPrivateNetworks() const noexcept { return m_announcesOnlyOnPrivateNetworks; }
+  /**
+   * @brief The lines of the beehosts.ini files, shown beside the added addresses and counted in their limit; NetworkManager has its own copy.
+   * @param user_hosts The user's file's.
+   * @param administrator_hosts The administrator's.
+   */
+  void setHostsFileLines( const QList<HostToContact>& user_hosts, const QList<HostToContact>& administrator_hosts );
+
+  /** @brief The addresses blocked when the run starts (the hosts files', the command line's); blockNetworkAddress() adds to them. */
+  void setInitialBlockedAddresses( const QList<NetworkAddress>& blocked_addresses );
+
+  /**
+   * @brief Adds what a person wrote to the added addresses, kept in `[Network] AddedAddresses`, and looks for who is there now.
+   *
+   * A computer is dialed as connectToHost() does, and announced to; a
+   * network is searched alone (searchUsers()' banner, its distance
+   * aside). **Into the list at once, not at the first answer**: it is
+   * tried again at every start, change of network and search. One already
+   * there is no refusal: it is tried again now.
+   * @param kind A computer or a network.
+   * @param text What was written.
+   * @param asked_by Who asks, for the search.
+   * @return Why it was not added; None when it is in the list.
+   */
+  AddressFieldReader::Refusal addAddress( AddressFieldReader::Kind kind, const QString& text, SearchAskedBy asked_by );
+
+  /**
+   * @brief Takes host off the added addresses, and forgets the addresses remembered for that computer.
+   *
+   * Without the second the next start would try it again. The person
+   * stays in Users, their link too. What is remembered of the people met
+   * in a removed network stays: each is a computer reached on its own.
+   * @return False when the list does not hold it.
+   */
+  bool removeAddedAddress( const HostToContact& host );
+
+  /** @brief The added addresses, in order, as they are contacted. */
+  [[nodiscard]] inline const AddedAddresses& addedAddresses() const noexcept { return m_addedAddresses; }
+
+  /** @brief Who is looked for and who answers: the added addresses, then the user's hosts file, then the administrator's. */
+  [[nodiscard]] QList<AddedAddressRow> addedAddressRows() const;
+
+  /** @brief The networks every search asks besides our own, as (address, prefix length): the hosts files' and the added ones that may be asked. */
+  [[nodiscard]] QList<QPair<QHostAddress, int>> listedNetworks() const;
+
+  /** @brief Whether a network may be added: not where the administrator keeps the search to our own network or to a list. */
+  [[nodiscard]] inline bool asksAddedNetworks() const noexcept { return m_searchesBeyondOwnNetwork && m_listedHostsPolicy.asksAddedNetworks(); }
+
+  /** @brief Whether a link with address on port is blocked by address: what the network thread refuses in silence. */
+  [[nodiscard]] bool isNetworkAddressBlocked( const QHostAddress& address, quint16 port ) const;
+
+  /** @brief How many more /24s can be added: the search's cap less the hosts files' lines and the networks already added. */
+  [[nodiscard]] int networksLeft() const;
 
   /**
    * @brief The files this start read its policy from -- the administrator's beebeep.rc, the beehosts.ini files -- for the support file.
@@ -4543,7 +5012,7 @@ public:
   [[nodiscard]] QByteArray networkPassword() const;
 
   /**
-   * @brief True when this installation's connections carry a network password: useNetworkPassword() and a non-empty networkPassword().
+   * @brief True when this installation's connections carry a network password: isNetworkPasswordApplied() and a non-empty networkPassword().
    *
    * **The one question for "a password is set"**: an enabled but empty
    * password is no password on either wire (the 6.x connections send none,
@@ -4551,6 +5020,9 @@ public:
    * neither half alone answers it.
    */
   [[nodiscard]] bool hasNetworkPassword() const;
+
+  /** @brief True when the saved network password applies: its own switch and Office's (OfficeSwitches::passwordApplies()), or this run's override. */
+  [[nodiscard]] bool isNetworkPasswordApplied() const;
 
   /**
    * @brief True when a network password is wanted (useNetworkPassword(), no override) but the keyring did not give it: locked, or access refused.
@@ -4585,6 +5057,14 @@ public:
    * each start then derives again, saying so.
    */
   [[nodiscard]] QByteArray networkMasterKey() const;
+
+  /**
+   * @brief The kept master of the saved network password while it does not apply: the network thread's listen-only key, which only tells that our own password is heard; empty otherwise.
+   *
+   * Empty under this run's override, with no password saved, with none
+   * kept (a password never applied: no slow step for what only listens).
+   */
+  [[nodiscard]] QByteArray listenOnlyNetworkMasterKey() const;
 
   /**
    * @brief Keeps master_key, derived by a transport thread, beside the network password -- only when check is still that password's.
@@ -4774,22 +5254,31 @@ public:
    * attempt, from either direction -- happens in
    * resolveIncomingPeerIdentity(), the single choke point both
    * onIdentityResolutionRequested() and onBluetoothIdentityResolutionRequested()
-   * already funnel through; this method only needs to (a) remember the
-   * block and (b) close whatever connection exists *right now*, via
-   * disconnectPeerRequested().
+   * already funnel through; this method (a) remembers the block, (b) ends
+   * the contact and the favourite by hand -- unblockUser() gives neither
+   * back, the keys stay pinned -- and (c) closes whatever connection exists
+   * *right now*, via disconnectPeerRequested(). Someone hidden, blocked from
+   * their archived chat, is shown again: under Blocked, to be unblocked.
+   *
+   * **With an option, one step in this order**: their groups first, while the
+   * link is still there to carry the change; then the block; then what is
+   * kept of them, when nothing of theirs can arrive any more.
    * @param user_id The contact to block, as currently listed.
+   * @param options What goes with them; nothing by default, a block can be undone and a deletion cannot.
    */
-  void blockUser( VNumber user_id );
+  void blockUser( VNumber user_id, BlockOptions options = {} );
 
   /**
    * @brief Reverses a previous blockUser() -- this peer may connect again from now on.
    *
    * A no-op if user_uuid names no currently blocked peer. Takes the peer's
    * own QUuid, not a VNumber: a block is expected to outlive the blocked
-   * peer's User row (e.g. inactive-user cleanup could remove it while
-   * still blocked), so unblocking must work independently of whether that
+   * peer's User row, so unblocking must work independently of whether that
    * row still exists -- blockedUsers() is exactly what a "manage blocked
    * contacts" UI would list to get this uuid from in that case.
+   *
+   * Their inactive days start again today: they went on counting while
+   * blocked, and the next removeInactiveUsers() would hide them.
    * @param user_uuid The peer's own persistent identity, as recorded by blockUser().
    */
   void unblockUser( const QUuid& user_uuid );
@@ -4907,13 +5396,11 @@ public slots:
    * @param peer_uuid The peer's own persistent identity, as its Identity proof carried it.
    * @param peer_static_key The static key the link's handshake proved; empty only where a manager proves none (a test fixture), which judges nothing.
    * @param connection Opaque token, passed back unchanged to identityResolved().
-   * @param local_address This side's address on the link (circlesCountWith() until the link itself is up); null where a manager gives none.
    * @param peer_run_id The run id the peer's Hello carried (empty from a build before it): our uuid and key under another run id is a copy of this installation (identityInUseKindOf()).
    * @param peer_address Where the link comes from: an identity this node has not met spends from that host's pace (SmartNewIdentityPace), refused past it; null spends nothing (a fixture).
    */
   void onIdentityResolutionRequested( const QUuid& peer_uuid, const QByteArray& peer_static_key, Connection* connection,
-                                      const QHostAddress& local_address = QHostAddress(), const QByteArray& peer_run_id = QByteArray(),
-                                      const QHostAddress& peer_address = QHostAddress() );
+                                      const QByteArray& peer_run_id = QByteArray(), const QHostAddress& peer_address = QHostAddress() );
 
   /**
    * @brief Bluetooth-transport counterpart of onIdentityResolutionRequested(), answering via bluetoothIdentityResolved() instead.
@@ -4939,9 +5426,17 @@ public slots:
    * Then it goes on as onBluetoothIdentityResolutionRequested(); anyone
    * else is answered ID_INVALID, which closes the link with this side
    * unnamed -- no row is made for them.
+   *
+   * **A stranger's** (BluetoothLinkStart::Stranger, the peer's own XX, a
+   * search's): with BluetoothRecognisedBy::Everyone anybody not blocked goes
+   * on the ordinary way, as when this side searches.
+   *
+   * **Our own dial's** (BluetoothLinkStart::Us): the pinned key and the
+   * block decide, never who may recognise this device -- whoever writes to
+   * a person has chosen to reach them, and the dial has said who we are.
    */
   void onBluetoothRecognitionRequested( const QUuid& peer_uuid, const QByteArray& peer_static_key, BluetoothConnection* connection,
-                                        const QByteArray& peer_run_id = QByteArray() );
+                                        const QByteArray& peer_run_id = QByteArray(), BluetoothLinkStart started_by = BluetoothLinkStart::Peer );
 
   /**
    * @brief Another installation presents this one's identity: a link refused for it (with the key it proved), or a peer's Bye saying so (no key).
@@ -4990,6 +5485,8 @@ public slots:
 
   /** @brief BluetoothManager::nearbyHeard(): owner's Nearby claim added or renewed for bluetoothNearbyLeaseSecs; nearbyHeard() when it is new. */
   void onBluetoothNearbyHeard( const QUuid& owner, const QByteArray& key, int rssi );
+  /** @brief BluetoothManager::linkPersonNearby(): as onBluetoothNearbyHeard() with no beacon, only while static_key is owner's pinned key. */
+  void onBluetoothLinkPersonNearby( const QUuid& owner, const QByteArray& static_key );
 
   /** @brief BluetoothManager::contactDialFailed(): logged; a contact with messages waiting is dialed again the next time they are heard. */
   void onBluetoothContactDialFailed( const QUuid& owner );
@@ -5004,10 +5501,16 @@ public slots:
    * the directory took to the uuid -- a uuid written as the hash, the
    * account and domain, or the hash itself -- the answer is about the
    * resolved uuid.
+   * **Our own uuid is a 5.x open with our profile**: the old client of this
+   * person, here or on another computer of the network with the same account
+   * and domain. Refused as a self-connection, and said once per run
+   * (legacyOwnProfileSeen()): with both open, colleagues see one person with
+   * two links and may reach the wrong one.
    * @param peer_uuid The uuid the bridge derived for the old peer.
    * @param connection Opaque token, passed back unchanged to legacyIdentityResolved().
+   * @param peer_address Where the old peer is, for the log only.
    */
-  void onLegacyIdentityResolutionRequested( const QUuid& peer_uuid, LegacyConnection* connection );
+  void onLegacyIdentityResolutionRequested( const QUuid& peer_uuid, LegacyConnection* connection, const NetworkAddress& peer_address = NetworkAddress() );
 
   /**
    * @brief Marks user_id as a legacy peer once the bridge made it ready: User::isLegacy() and isLegacyPeer().
@@ -5021,8 +5524,9 @@ public slots:
    * the onPeerConnected() that follows has no address to judge by.
    * @param user_id The legacy peer, its identity already resolved.
    * @param network_address The address the bridge reached the peer at; only read for the private-network promotion.
+   * @param sends_receipts False for a 5.x that never acknowledges a message (5.8.4, 5.8.5: old protocol below 93).
    */
-  void onLegacyPeerConnected( VNumber user_id, const NetworkAddress& network_address = NetworkAddress() );
+  void onLegacyPeerConnected( VNumber user_id, const NetworkAddress& network_address = NetworkAddress(), bool sends_receipts = true );
 
   /**
    * @brief The bridge's link to user_id went down: its BeeBEEP 5.x is no longer online from where it was.
@@ -5164,7 +5668,7 @@ public slots:
    * Each new user gets a fresh VNumber, stays offline and is persisted
    * through userUpdated(). Its profile carries no lastModified, so the
    * user's own identity replaces it the first time they connect.
-   * @param users Users with a uuid and no VNumber; the local user and a null uuid are skipped.
+   * @param users Users with a uuid and no VNumber; the local user, a null uuid and anyone blocked (whose row may be gone) are skipped.
    * @return How many were added.
    */
   int importLegacyUsers( const QList<User>& users );
@@ -5265,6 +5769,19 @@ public slots:
   /** @brief Forgets a link reported down by NetworkManager::linkDown() or BluetoothManager::linkDown(); the best remaining link, if any, becomes the primary. */
   void onPeerLinkDown( VNumber user_id, quint64 link_id );
 
+  /**
+   * @brief user_id closed a link on our declaration (its Bye OutOfSight): remembered with its own, to be dialed when our circles change.
+   *
+   * Each side judges only whether it accepts the other, so a peer we accept
+   * may refuse us; its link going is then kept as one we refused would be.
+   */
+  void onPeerRefusedOutOfSight( VNumber user_id );
+
+  /**
+   * @brief uuid's key old_key was replaced: what it declared out of sight under it cannot be judged again -- dialed once, its new link judging afresh.
+   */
+  void redialOutOfSightAfterKeyChange( const QUuid& uuid, const QByteArray& old_key );
+
   /** @brief A manual dial kept failing until its backoff reached the cap (NetworkManager::manualDialGaveUp()): says so, as manualDialGaveUp(). */
   void onManualDialGaveUp( const NetworkAddress& network_address );
 
@@ -5285,6 +5802,23 @@ public slots:
 
   /** @brief The database removed a cleared chat's messages (clearChat()): what only a message's uuid names is forgotten, a transfer still running for one of them cancelled. */
   void onChatMessagesRemoved( VNumber chat_id, const QList<QUuid>& message_uuids );
+
+  /**
+   * @brief The database removed these transfers' rows with their messages: an offer is forgotten, a download left half done loses its part.
+   *
+   * Nothing is sent: this copy alone goes. **The rows as they were read before
+   * going**, since the part's path is in them alone; whatever its state but
+   * Completed, whose file is the person's: a link that closes while the
+   * database answers leaves a row not yet marked paused.
+   */
+  void onTransfersRemoved( const QList<FileTransferRecord>& transfers );
+
+  /**
+   * @brief A batch of a sweep is deleted: memory is put right, chatMessagesExpired() said, the next batch asked for.
+   * @param sweep_id As dueMessagesSweepRequested(): a sweep replaced by a newer one asks for nothing more.
+   * @param batch What went.
+   */
+  void onDueMessagesSwept( quint64 sweep_id, const MessageRetentionBatch& batch );
 
   /** @brief NetworkManager::connectionTestLookedUp(): where the address lies among our own networks is added here, then ConnectionTestRunner::noteLookedUp(). */
   void onConnectionTestLookedUp( const QUuid& test_id, const QList<QHostAddress>& addresses, const NetworkAddress& chosen, bool is_this_device );
@@ -5325,6 +5859,15 @@ public slots:
   void onOwnSubnetRunEnded( int addresses, int answered );
 
   /**
+   * @brief The network thread says how far the search's addresses are (NetworkManager::searchRunProgressed()).
+   *
+   * When our own network changed meanwhile, the new one is asked instead,
+   * **at searchDistance()**, never at the farther one a single search was
+   * given: that was asked for the network left behind.
+   */
+  void onSearchRunProgressed( const SearchRunProgress& run );
+
+  /**
    * @brief An Announce the network thread accepted (NetworkManager::announceHeard()): a Broadcast claim in the lease table, for whoever its id is bound to.
    *
    * **Whose it is, only a link says** (onAnnounceBindingReceived()): an
@@ -5356,7 +5899,7 @@ public slots:
 
   /** @brief Our dialer's attempt toward network_address ended without a handshake (NetworkManager::dialEndedWithoutHandshake()): every uuid heard there and still unreached is due one request for a route -- SmartHeardUnreached. */
   void onDialEndedWithoutHandshake( const NetworkAddress& network_address );
-  /** @brief NetworkManager::dialFailedOnTheWire(): a peer heard at network_address and not reached is said once per run as a warning, naming a firewall on its side or a network keeping devices apart. */
+  /** @brief NetworkManager::dialFailedOnTheWire(): a peer heard at network_address and not reached is said once per run as a warning, naming a firewall on its side or a network keeping devices apart. **One nobody ever linked** has no lease, so no name: "somebody", once per host, unless a link with that host stands. */
   void onDialFailedOnTheWire( const NetworkAddress& network_address, const QString& outcome );
   /** @brief NetworkManager::inboundLinkUp(): a peer of a joined network came in -- FirewallWatcher::noteInboundLink() with how many networks this machine is on. */
   void onInboundLinkUp( const QHostAddress& peer_host, const QHostAddress& local_host );
@@ -5458,8 +6001,9 @@ public slots:
    * origin.
    * @param user_id Numeric id of the sending peer.
    * @param message Decoded Message, as delivered by NetworkManager::newMessage().
+   * @param link_key The E2E key proved by the link it came on: what decides whether that link is in sight. Empty for a relayed message (the pinned key opened it) and for a link that proved none, a 5.x peer's (the person's own, personKeyOf()).
    */
-  void onMessageReceived( VNumber user_id, const Message& message );
+  void onMessageReceived( VNumber user_id, const Message& message, const QByteArray& link_key = QByteArray() );
 
   /**
    * @brief Reacts to a well-formed post-handshake frame whose Message::Type value this build doesn't recognize, from an already-identified peer -- wired to NetworkManager::newUnsupportedMessageType() and BluetoothManager::newUnsupportedMessageType() alike, so it never knows or needs to know which transport it came over.
@@ -5633,7 +6177,8 @@ public slots:
    * just with no id/ack yet (only onDeferredChatMessageFlushed() later
    * provides those); success stamps the real id, marks
    * `isTemporary(false)`, emits chatMessageAdded(), and only then
-   * enqueues the DeliveryAck.
+   * enqueues the DeliveryAck. A copy of one already here, or deleted here,
+   * is only acknowledged again (acknowledgeRedelivery()).
    * @param message_uuid The persisted (deferred, or genuinely failed) ChatMessage's own uuid.
    * @param outcome The database's own report -- see ChatMessageSaveOutcome's doc comment.
    */
@@ -5843,13 +6388,15 @@ public slots:
    * messages nobody may ever send. A vote on a closed poll, one naming an
    * answer out of range or more than one on a single-answer poll is
    * acknowledged and never applied: nothing is left to wait for. Applied
-   * last writer wins; **never a notification**.
+   * last writer wins; **never a notification**. A vote on a poll deleted
+   * here is acknowledged too: it will never be here again.
    * @param sender_user_id The voter.
    * @param chat_id The chat its payload named, already resolved and membership-checked.
    * @param message The vote, a Message::Type::ChatPollVote.
    * @param messages The lookup result.
+   * @param poll_deleted_here True when the poll is not among them because it was deleted here.
    */
-  void onReceivedPollVoteLookupCompleted( VNumber sender_user_id, VNumber chat_id, const Message& message, const QList<ChatMessage>& messages );
+  void onReceivedPollVoteLookupCompleted( VNumber sender_user_id, VNumber chat_id, const Message& message, const QList<ChatMessage>& messages, bool poll_deleted_here = false );
 
   /**
    * @brief Completes a reply received in the room of whoever is online now once ServiceHost has looked up the message it quotes, then tracks and saves it.
@@ -6325,8 +6872,13 @@ signals:
   void dataFolderPrivacyChanged();
   /** @brief Emitted when reportOtherPasswordHosts() changes otherPasswordHosts(). */
   void otherPasswordHostsChanged();
+
+  /** @brief Emitted when reportOwnPasswordHosts() changes ownPasswordHosts(). */
+  void ownPasswordHostsChanged();
   /** @brief Emitted when reportLocalNetworkUnreachable() changes isLocalNetworkUnreachable(). */
   void localNetworkUnreachableChanged();
+  /** @brief Emitted once per run, when isLegacyOwnProfileSeen() turns true. */
+  void legacyOwnProfileSeen();
   /** @brief recheckLocalNetwork() while the local network is refused: the network thread asks the system again (NetworkManager::recheckLocalNetwork()). */
   void localNetworkRecheckRequested();
 
@@ -6436,6 +6988,9 @@ signals:
 
   /** @brief The static keys whose Bluetooth IK handshake this device answers -- whoever may recognise it, pinned, not blocked -- each with the greatest stamp its message 1 carried (User::bluetoothHelloStamp()). Meant for BluetoothManager::setAnswerableKeys(). */
   void bluetoothAnswerableKeysChanged( const QHash<QByteArray, quint64>& stamp_records );
+
+  /** @brief Whether a stranger's handshake is answered with no search running: BluetoothRecognisedBy::Everyone, at each change of the choice. Meant for BluetoothManager::setAnswersStrangers(). */
+  void bluetoothAnswersStrangersChanged( bool answers_strangers );
 
   /** @brief At every tick: the wall clock in epoch milliseconds while ClockGuard trusts it (neither clamped nor looking wrong), -1 while it does not. Meant for BluetoothManager::setTrustedWallClock(). */
   void bluetoothWallClockSynced( qint64 trusted_epoch_msecs );
@@ -6599,6 +7154,9 @@ signals:
   /** @brief The local circles or their lock changed. */
   void circlesChanged();
 
+  /** @brief Office's master switch, the circles' pause or the lock changed. */
+  void officeChanged();
+
   /**
    * @brief Sending to the chat with all contacts was just refused or allowed again (isDefaultChatSendingAllowed()).
    *
@@ -6636,21 +7194,13 @@ signals:
   void userSightChanged( VNumber user_id );
 
   /**
-   * @brief The networks this machine is on changed (NetworkClassifier::joinedNetworksChanged()), with the list itself.
+   * @brief The networks this machine is on changed (LocalNetworks::joinedNetworksChanged()), with the list itself.
    *
    * **Carries the value** so that the network thread's dialer takes it
    * through a queued connection, as dialConfigChanged() does: nothing on
    * the network thread ever reads the classifier, which lives here.
    */
   void joinedNetworksChanged( const QList<JoinedNetwork>& joined_networks );
-
-  /**
-   * @brief Where circles count changed: a network joined or left, a class set, the VPN key changed (NetworkClassifier::circleNetworkRule()).
-   *
-   * **Carries the value**, as joinedNetworksChanged() does: the network
-   * thread chooses each Announce's variant by it.
-   */
-  void circleNetworkRuleChanged( const CircleNetworkRule& rule );
 
   /**
    * @brief uuid has no claim left in the lease table: not heard, not connected.
@@ -6739,9 +7289,11 @@ signals:
    * back to any usable link when it is gone by the time this arrives.
    * send_class_hint is the sender's in-process class wish for the link's
    * send scheduler (SmartSendClass::classFor()), never on the wire; none
-   * for almost everything.
+   * for almost everything. only_key, when not empty, names the key a link
+   * must have proved to carry it: our SightDeclaration is bound to one.
    */
-  void sendMessageRequested( VNumber user_id, const Message& message, quint64 link_id, std::optional<SmartSendClass::Class> send_class_hint );
+  void sendMessageRequested( VNumber user_id, const Message& message, quint64 link_id, std::optional<SmartSendClass::Class> send_class_hint,
+                             const QByteArray& only_key = QByteArray() );
 
   /** @brief Requests NetworkManager to close one link -- see closePeerLink(). Meant to be connected (AutoConnection) to NetworkManager::closeLink(). */
   void closeNetworkLinkRequested( VNumber user_id, quint64 link_id );
@@ -6807,9 +7359,10 @@ signals:
    * connection but does have a live Bluetooth one -- never both, and
    * never neither, for a single queued message. link_id is the primary
    * link, as for sendMessageRequested(): two Bluetooth links of one user
-   * id prove different keys, and the primary proves the pin.
+   * id prove different keys, and the primary proves the pin. only_key as
+   * for sendMessageRequested().
    */
-  void sendBluetoothMessageRequested( VNumber user_id, const Message& message, quint64 link_id );
+  void sendBluetoothMessageRequested( VNumber user_id, const Message& message, quint64 link_id, const QByteArray& only_key = QByteArray() );
 
   /**
    * @brief Requests NetworkManager to close every live connection.
@@ -6843,16 +7396,33 @@ signals:
    * @param user_id The peer.
    * Also when the person says a key is not user_id's (refuseE2EKeyChange()).
    * @param reason LinkByeReason::OutOfSight, LinkByeReason::SightNotDeclared, or LinkByeReason::IdentityNotProven for a refused key.
+   * @param only_key Only the links that proved this key; empty: every one.
    */
-  void closePeerLinksRequested( VNumber user_id, LinkByeReason reason );
+  void closePeerLinksRequested( VNumber user_id, LinkByeReason reason, const QByteArray& only_key = QByteArray() );
 
   /**
    * @brief Requests NetworkManager to send one immediate Announce -- the "search users" action (searchNetworkUsers()).
    *
    * Meant to be connected (AutoConnection) to NetworkManager::requestBroadcast().
    * @param distance How far its unicast run around our address looks.
+   * @param ask The search it is for: what the network thread's reports name (onSearchRunProgressed()).
    */
-  void broadcastRequested( SearchDistance distance );
+  void broadcastRequested( SearchDistance distance, quint32 ask );
+
+  /** @brief One added network is to be asked, and nothing else: meant to be connected to NetworkManager::searchOneNetwork(). */
+  void oneNetworkSearchRequested( const HostToContact& network, quint32 ask );
+
+  /** @brief What addedAddressRows() says may have changed, whoever is online aside: the list, a name looked up, an address blocked. */
+  void addedAddressesChanged();
+
+  /** @brief The added addresses are now hosts: meant to be connected to NetworkManager::setAddedHosts(). */
+  void addedHostsChanged( const QList<HostToContact>& hosts );
+
+  /** @brief These saved addresses are no longer wanted: meant to be connected to a deletion in the database. */
+  void knownAddressesDeleteRequested( const QList<KnownAddress>& rows );
+
+  /** @brief stopSearch(): meant to be connected to NetworkManager::stopSearch(). */
+  void searchStopRequested();
 
   /**
    * @brief Requests NetworkManager to announce from the start burst again.
@@ -6940,6 +7510,18 @@ signals:
   void chatClearRequested( VNumber chat_id );
   /** @brief chat_id was emptied here (clearChat()): a model showing it, or its preview, empties now. */
   void chatCleared( VNumber chat_id );
+  /** @brief Messages past their time were deleted here: the rows of a model go, the chat stays as it is. */
+  void chatMessagesExpired( VNumber chat_id, const QList<QUuid>& message_uuids );
+  /** @brief keepMessagesRule(), or some chat's own rule, changed. */
+  void keepMessagesRulesChanged();
+  /** @brief Delete the next batch of messages due -- meant for ServiceHost, which answers onDueMessagesSwept(). */
+  void dueMessagesSweepRequested( quint64 sweep_id, const MessageRetentionSweep& sweep, const MessageRetentionCursor& from, int max_messages );
+  /** @brief A sweep has come to its end, or was replaced: what it freed is given back -- meant for ServiceHost. */
+  void dueMessagesSweepEnded();
+  /** @brief Count the messages due, max_messages at a time -- meant for ServiceHost, which answers dueMessagesCounted(). */
+  void dueMessagesCountRequested( const QUuid& request_id, const MessageRetentionSweep& sweep, int max_messages );
+  /** @brief The answer to requestDueMessagesCount(); -1 when the database could not say. */
+  void dueMessagesCounted( const QUuid& request_id, qint64 count );
   /** @brief Move every message of from_chat_id into to_chat_id in the database, with their reactions -- meant for ServiceHost; see linkContact(). */
   void chatMergeRequested( VNumber from_chat_id, VNumber to_chat_id );
   /** @brief from_chat_id's messages now live in to_chat_id (linkContact()): a model showing either reads to_chat_id again, a preview follows. */
@@ -7031,19 +7613,21 @@ signals:
   void multicastSearchStopRequested();
 
   /**
-   * @brief Emitted when a searchUsers() window ends (see isSearching()) -- whether or not anything was actually found.
+   * @brief The search somebody asked for (isSearching()) is over -- whether or not anybody was found.
    *
-   * Bluetooth/multicast (whichever were requested) are already stopped by
-   * the time this fires -- see onSearchTimeout(). The one signal a
-   * "Search"/"Searching" button needs to flip itself back, regardless of
-   * which mechanism(s) were actually running.
+   * Never for one BeeBEEP started by itself. Bluetooth and multicast are
+   * already stopped by then.
+   * @param stopped True when whoever asked stopped it, false when it ran to its end.
    */
-  void searchCompleted();
+  void searchCompleted( bool stopped );
+
+  /** @brief searchProgress() changed: at most once a second, only while a search is shown. */
+  void searchProgressChanged();
 
   /** @brief unansweredRunAddresses() changed: a run finished, or a new search cleared it. */
   void unansweredRunAddressesChanged();
 
-  /** @brief searchUsers() started a search, whoever asked: isSearching() is true until searchCompleted(). */
+  /** @brief searchUsers() started a search, whoever asked; isSearching() is true only when somebody did. */
   void searchStarted();
 
   /**
@@ -7101,14 +7685,6 @@ signals:
 
   /** @brief awayAfterMinutes() changed: the idle watcher's deadline follows. */
   void awayAfterMinutesChanged();
-
-  /**
-   * @brief Emitted when network_id stops being private (reclassified by the user or by the system) while user_count users are still Contacts it promoted.
-   *
-   * The moment to offer revertNetworkPromotions() -- see its own doc comment
-   * for why Core never demotes on its own.
-   */
-  void networkPromotionsRevocable( const QString& network_id, int user_count );
 
   /**
    * @brief Emitted when applyE2EIdentityUpdate() finds a genuinely different E2E public key than the one already pinned for user_id, and the incoming source's trust is equal or higher than whatever established the current anchor.
@@ -7897,6 +8473,18 @@ signals:
   void windowAlertEnabledChanged( bool enabled );
 
   /**
+   * @brief Emitted whenever setWindowShownOnMessage() actually changes its switch.
+   * @param shown Its new value.
+   */
+  void windowShownOnMessageChanged( bool shown );
+
+  /**
+   * @brief Emitted whenever setNewMessagesBarEnabled() actually changes its switch.
+   * @param enabled Its new value.
+   */
+  void newMessagesBarEnabledChanged( bool enabled );
+
+  /**
    * @brief Emitted whenever setInactiveUserDays() actually changes the threshold.
    * @param days Its new value, 0 for never.
    */
@@ -8311,6 +8899,17 @@ signals:
   void waitingCopiesExpiryRequested( int today_active_day, int term_active_days );
 
   /**
+   * @brief Asks ServiceHost to forget the marks of the messages deleted here too long ago; nothing is answered.
+   *
+   * Emitted by noteActiveDay() when a new active day begins, a term of 0
+   * included (the marks are then only stamped); the start's own is
+   * ServiceHost's, with the waiting copies'.
+   * @param today_active_day Today's number in the active-day calendar.
+   * @param term_active_days How many active days a mark is kept (DatabaseConfig::deletedMessageMarkActiveDays).
+   */
+  void deletedMessageMarksExpiryRequested( int today_active_day, int term_active_days );
+
+  /**
    * @brief Requests ServiceHost to look up, on the database thread, our own current read state for specific messages, answered via onReadStateCheckCompleted().
    *
    * Emitted by onChatMessageReadRequestReceived() -- the database-backed
@@ -8324,15 +8923,6 @@ signals:
 
 private slots:
   void onNetworkOnlineStateChanged( bool is_online );
-
-  /**
-   * @brief Follows a network's category change: promotes the peers connected on it when it becomes private, offers to revert its promotions when it stops being private.
-   *
-   * Every directly connected peer is re-evaluated, legacy ones included
-   * (m_directPeerHostAddresses); a key-change suspension is lifted for the
-   * peers on a network that became private.
-   */
-  void onNetworkCategoryChanged( const QString& network_id, NetworkCategory previous_category, NetworkCategory category );
 
 private:
   /**
@@ -8394,6 +8984,99 @@ private:
    * @param message A Message already confirmed to be of Message::Type::UserPreferences.
    */
   void onUserPreferencesMessageReceived( VNumber user_id, const Message& message );
+
+  /**
+   * @brief A peer's SightDeclaration: kept, read against our circles, and judged -- the one place a link's sight is decided.
+   *
+   * The circles of ours it shares become its row's circles, its class the
+   * row's class: what the rest of Core and the UI read. Held, a peer in
+   * sight is admitted and our preferences follow; held or linked, one out
+   * of sight is closed with a Bye OutOfSight. **Only our acceptance is
+   * judged**: whether it accepts us is its own call, made on ours.
+   */
+  void onSightDeclarationReceived( const SightPeer& peer, const Message& message );
+
+  /**
+   * @brief The E2E key we talk to user under: the one a live link of it proves, the person's (personKeyOf()) when one of them proves it or none proves any.
+   *
+   * The key of the link our messages take (PeerLinkTable never elects a disputed link beside an undisputed one).
+   */
+  [[nodiscard]] QByteArray sightKeyOf( const User& user ) const;
+
+  /**
+   * @brief The E2E key that speaks for the person: the pinned one, or none while it waits to be confirmed (User::isE2eKeyChangeUnconfirmed()).
+   *
+   * **Pinned is not confirmed**: by default a new key is accepted by itself,
+   * and whoever links alone under an away contact's uuid has theirs pinned.
+   * Until the person confirms, that key is judged as any other -- its own
+   * links, on its own word -- and the row's circles, the word kept, what
+   * waits for the contact and their Announce ids stay as they were.
+   *
+   * **Empty has two meanings**: "no key is confirmed theirs" here, "every
+   * link" in closePeerLinksRequested() and in the sends' only_key. The two
+   * never meet on a native link, which always proves a key and is named by
+   * it: an empty name is left to a BeeBEEP 5.x contact's link, which those
+   * signals do not reach, and an Announce id is bound only under a confirmed
+   * key. Whoever closes or sends under this key must keep it so.
+   */
+  [[nodiscard]] static QByteArray personKeyOf( const User& user );
+
+  /** @brief user_id's key became the person's, accepted or confirmed: what it declared and the Announce ids it bound while it waited are theirs now. Nothing while it waits. */
+  void takeKeyAsPerson( VNumber user_id );
+
+  /** @brief Forgets what peer's key declared and the Announce ids it named: its last link is gone, or the person refused it. */
+  void forgetWordsOf( const SightPeer& peer );
+
+  /** @brief True while user_id's BeeBEEP 5.x is linked through the bridge: no PeerLink stands for that link, so a native one's end under the same uuid takes nobody offline. */
+  [[nodiscard]] bool hasLegacyLink( VNumber user_id ) const;
+
+  /** @brief The key link speaks for: the one its handshake proved, the person's (personKeyOf()) when it proved none. */
+  [[nodiscard]] static QByteArray linkKeyOf( const User& user, const PeerLink& link );
+
+  /** @brief The keys user_id is linked under and that are judged -- held and refused ones left out; its pin alone when it is linked with no link recorded. */
+  [[nodiscard]] QList<QByteArray> judgedKeysOf( VNumber user_id ) const;
+
+  /** @brief What key declared on a live link of user_id; nullptr when nothing. */
+  [[nodiscard]] const LiveLinkWord* liveLinkWord( const SightPeer& peer ) const;
+
+  /** @brief What word declared, as facts for CircleSight. */
+  [[nodiscard]] static CircleSight::Facts factsOf( const LiveLinkWord& word );
+
+  /** @brief Whether what arrives on peer's own links is dropped for sight: by the person's word for their key, by that key's own declaration for another. */
+  [[nodiscard]] bool isLinkOutOfSight( const SightPeer& peer ) const;
+
+  /** @brief A pin made or changed while a link that proved no key is up (a test fixture's): what was kept under the old pin follows it. */
+  void moveKeylessSight( VNumber user_id, const QByteArray& old_key, const QByteArray& new_key );
+
+  /**
+   * @brief Our SightDeclaration for user, bound to its uuid and key, the E2E key of the link it goes on.
+   *
+   * **The one place what a peer is told of our circles is decided**: no
+   * tokens when either key is unknown (it then shares none of its circles
+   * with us), and the place a class-dependent declaration would go.
+   */
+  [[nodiscard]] SightDeclarationPayload sightDeclarationFor( const User& user, const QByteArray& key ) const;
+
+  /** @brief Sends our SightDeclaration to peer at once, only on a link that proves its key: on a link held for judgement the outbox would wait for Online. */
+  void sendSightDeclaration( const SightPeer& peer );
+
+  /** @brief Those of our circles declaration says user shares, read with key, the one it was declared under. */
+  [[nodiscard]] CircleList circlesSharedBy( const User& user, const LinkDeclaration& declaration, const QByteArray& key ) const;
+
+  /** @brief user_id's row given what the declaration of the person's key says: its circles, its class. **Never another key's**, its only link included: the row is the person's. */
+  void applyLinkDeclaration( VNumber user_id );
+
+  /** @brief Keeps what the last link of the person's key declared as its KeptLinkWord, judged against our circles now: at its last link down. The far lists seen stay while the verdict does. */
+  void keepLinkWord( VNumber user_id );
+
+  /** @brief A far list of user_id's, as a hop carried it, and its verdict: news for its KeptLinkWord only if not seen since. */
+  void noteFarListAfterLinkWord( VNumber user_id, const QList<QByteArray>& tokens, bool in_sight );
+
+  /** @brief Every KeptLinkWord judged again against our circles, from the declaration it keeps: our circles changed. */
+  void judgeKeptLinkWordsAgain();
+
+  /** @brief The arrival number of user's latest link word, the link up or kept; none when neither. */
+  [[nodiscard]] std::optional<qint64> linkWordArrival( const User& user ) const;
   /** @brief Applies the preferences m_preferencesPace held whose window ended: at each tick. */
   void applyDuePreferences();
 
@@ -8458,7 +9141,7 @@ private:
    * as isToldOurPresence() admits), unless it already holds our current
    * status.
    */
-  void storeRelationship( User& user, User::Relationship relationship, User::RelationshipOrigin origin, const QString& network_id );
+  void storeRelationship( User& user, User::Relationship relationship, User::RelationshipOrigin origin );
 
   /**
    * @brief Tells every directly linked peer isToldOurPresence() admits that ownPresenceStatus() changed, when it did or when forced.
@@ -8561,16 +9244,37 @@ private:
    * delivered, or of a peer not Online.
    * @param peer_id The reporter.
    * @param user_uuids The people its gossip named that isKnownOnlyByGossip() says are known only so.
+   * @param for_group Asked as members of a group (askForMissingMemberCards()): only a card with the keys the group's admin signed is taken.
    */
-  void requestIdentityCardsFrom( VNumber peer_id, const QList<QUuid>& user_uuids );
+  void requestIdentityCardsFrom( VNumber peer_id, const QList<QUuid>& user_uuids, bool for_group = false );
+
+  /**
+   * @brief Asks, for each member of our groups whose card never came, an admin who is online, then the other members, one at a time (SmartMemberCardRequests).
+   *
+   * **Only for a member whose keys an admin signed** (Group::signedMemberKeys()):
+   * those keys are what a card is judged by, and a 5.x member, who has no
+   * card, has none. On the tick, never inside a snapshot: the cards it
+   * carries are in by then, and what came through a relay is no moment to
+   * ask. At once after a snapshot changed a group, then every
+   * GossipConfig::identityCardRequestMsecs: an ask nobody answered goes to
+   * the next person, and who has come online is asked.
+   */
+  void askForMissingMemberCards();
+
+  /** @brief Whether group's members are an admin's signed word: the local user's, or another admin's of the group. */
+  [[nodiscard]] bool areMembersSignedByAnAdmin( const Group& group ) const;
+
+  /** @brief Who is in a group of ours together with user_id, its members signed by an admin: whom user_id may ask us the card of. Empty for one blocked. */
+  [[nodiscard]] QSet<QUuid> membersOfGroupsSharedWith( VNumber user_id ) const;
 
   /**
    * @brief Answers a Message::Type::IdentityCardRequest with the cards held for the uuids asked.
    *
    * **Only a card of someone this node gossips to the asker**
-   * (peerListEntriesFor(), with its circles rule): a card is no more than
-   * the asker could already learn here, and asking for a uuid it was never
-   * told about returns nothing. Each card goes as its owner signed it.
+   * (peerListEntriesFor(), with its circles rule), **or of who is in a group
+   * with both of them** (membersOfGroupsSharedWith()): a card is no more than
+   * the asker could already learn here, the group's list being in its hands
+   * already, and asking for a uuid it was never told about returns nothing. Each card goes as its owner signed it.
    * **Always answered, even with no card**: the answer is what ends the
    * asker's wait. A relayed request is dropped -- a direct-link question.
    * @param sender_user_id The asker.
@@ -8604,7 +9308,10 @@ private:
    * pinned and nobody is introduced -- the peer handing it over can choose
    * which cards to give, never what one says. A card nobody asked that peer
    * for is dropped and counted, so a peer cannot name strangers into our
-   * list. A relayed answer is dropped.
+   * list. A relayed answer is dropped. **One asked for as a group's member**
+   * is taken as the snapshot's own cards are (applyGroupMemberCards()), or
+   * not at all: with other keys than the admin signed it is counted as
+   * rejected, whatever it says.
    * @param sender_user_id The peer answering.
    * @param message A Message already confirmed to be of Message::Type::IdentityCards.
    */
@@ -8625,7 +9332,8 @@ private:
    * OutboxConfig::relayIdentityRequestMsecs passes, so a burst of its
    * messages costs one request -- and a stamp no newer than the held
    * version asks nothing, so the exchange cannot loop. Nothing for a peer
-   * Online here (a direct link has its own exchange) or blocked.
+   * Online here (a direct link has its own exchange), blocked, or out of
+   * sight of our circles: what it sent was dropped, so nothing goes back.
    * @param user_id The envelope's origin.
    * @param profile_version The version its envelope carried; null asks nothing.
    */
@@ -8802,6 +9510,14 @@ private:
 
   /** @brief Whether user may recognise this device over Bluetooth: a slot in its presence, and its Identity on a link it dials. */
   [[nodiscard]] bool isAllowedToRecogniseMe( const User& user ) const;
+  /** @brief Whether user is neither a contact nor in a group of ours: somebody met, whom only BluetoothRecognisedBy::Everyone lets recognise this device. */
+  [[nodiscard]] bool isOnlyMet( const User& user ) const;
+  /** @brief Who may have a slot in the beacon's presence, as SmartPresenceSlots takes them. */
+  [[nodiscard]] QList<SmartPresenceSlots::Candidate> bluetoothPresenceCandidates() const;
+  /** @brief A Bluetooth link to user under their pin came up: with no slot for them yet, a rotation bluetoothMetRotateSecs from the first so met gives one. */
+  void noteMetOverBluetooth( const User& user );
+  /** @brief Whether static_key is the key pinned for somebody blocked, whichever uuid it comes under. */
+  [[nodiscard]] bool isBlockedKey( const QByteArray& static_key ) const;
 
   /** @brief Every user whose presence slot onBluetoothPresenceRead() tries: a pinned E2E key, not blocked, not local. */
   [[nodiscard]] QList<BluetoothRecognition::Contact> bluetoothRecognisable() const;
@@ -8815,7 +9531,7 @@ private:
   /** @brief What the compact inbox takes from Public envelopes, from the switches and the rc now. */
   void applyPublicListening();
 
-  /** @brief rotateOwnBluetoothPresence() once bluetoothBeaconRotateSecs have passed since the last one, while on the air -- on the tick. */
+  /** @brief rotateOwnBluetoothPresence() once bluetoothBeaconRotateSecs have passed since the last one, or early for whoever was just met (noteMetOverBluetooth()), while on the air -- on the tick. */
   void rotateOwnBluetoothPresenceWhenDue( qint64 now_msecs );
 
   /** @brief bluetoothContactDialRequested() for user when they are heard near, not online and something awaits delivery to them (hasDeliveriesAwaitingFor()). */
@@ -8823,6 +9539,18 @@ private:
 
   /** @brief user was removed, blocked or re-keyed: their pair keys, beacon ids and waiting mesh acks forgotten, the mesh inbox resynced, their Nearby claim ended (nearbyLost(), leaseExpired() when it was the last). */
   void forgetNearby( const User& user );
+
+  /**
+   * @brief BlockOption::EmptyKeptData: the private chat emptied as clearChat() does, the photo and the profile's details gone.
+   *
+   * What waits to be sent to them in that chat goes with its messages, and a
+   * transfer of one of them ends as a cancel ends it. **The versions held go
+   * back to "none" with the bytes**: a peer is asked naming them, and would
+   * answer nothing to a version it has -- unblocked and linked again, the
+   * photo and the details come back. The names, the colour and the keys stay:
+   * they are what recognises the one blocked.
+   */
+  void emptyKeptDataOf( VNumber user_id );
 
   /** @brief The pair's compact keys toward user, derived once and shared with the Bluetooth recognition; nullptr with no E2E identity here or no pinned key of theirs. */
   [[nodiscard]] const CompactPairKeys* compactPairKeysFor( const User& user );
@@ -9002,8 +9730,30 @@ private:
    * peer's own Announce says its version equals our cached one and its
    * signing key is pinned (the identity request also needs no E2E change
    * pending) -- the answer could only be empty.
+   *
+   * @param bound_now True when called at the arrival of the link's own
+   *        AnnounceBinding (postIdentityRequestsWhenBound()): its stamps are
+   *        fresh, so they count without the peer heard in broadcast.
    */
-  void postIdentityRequests( const User& user );
+  void postIdentityRequests( const User& user, bool bound_now = false );
+
+  /**
+   * @brief At a link-up: a known peer's connect-time requests wait for the link's AnnounceBinding, anybody else's go now.
+   *
+   * **Only where there is something to spare**: a peer we hold no profile
+   * or avatar version for (never met, or nothing kept) is asked at once --
+   * a new person's name and picture never come later than before. A known
+   * one waits up to AnnounceConfig::identityWaitMsecs: since an Announce
+   * is anonymous and its id new at every start, the binding is the first
+   * word that tells us a restarted peer's versions (onAnnounceBindingReceived()
+   * ends the wait). At the bound the requests go exactly as without a wait
+   * (askIdentityRequestsPastTheirWait()); a link closed first posts nothing.
+   */
+  void postIdentityRequestsWhenBound( const User& user );
+
+  /** @brief On the tick: the requests whose wait for a binding ran out go now, as at a link-up without one; a user no longer linked is dropped. */
+  void askIdentityRequestsPastTheirWait();
+
 
   /** @brief Queues a UserProfileRequest naming the version we hold the extended fields at (UserProfile::detailsLastModified()). */
   void postProfileRequest( const User& user );
@@ -9025,9 +9775,9 @@ private:
   void onBoundAnnounceHeard( const QUuid& uuid, const HeardAnnounce& heard, qint64 now_msecs );
 
   /** @brief An AnnounceBinding from user_id: its ids bound to it when every one is proved, its stamps kept, an Announce of them heard before taken now. */
-  void onAnnounceBindingReceived( VNumber user_id, const Message& message );
+  void onAnnounceBindingReceived( const SightPeer& peer, const Message& message );
 
-  /** @brief Tells user_id our Announce ids -- all of them to a person of our circle (isRelayContact()), only its link's network's current one to anybody else -- and our stamps. */
+  /** @brief Tells user_id our Announce ids -- all of them to a person of our circle (isRelayContact()), only its link's network's current one to anybody else -- and our stamps; nothing to a peer waiting for our verdict or closing out of our sight. */
   void postAnnounceBinding( VNumber user_id );
 
   /** @brief postAnnounceBinding() to every linked peer: our ids or stamps changed. */
@@ -9051,31 +9801,21 @@ private:
   void postIdentityRequest( const User& user );
 
   /**
-   * @brief Promotes user_id to Contact if host_address is on a joined network classified as private.
+   * @brief Records user_id's direct network connection from host_address: effectiveRelationship() judges a link that proves no key by it.
    *
-   * Called only for a direct connection (native or legacy), never for a
-   * peer learned through gossip, a relay or Bluetooth. Skipped for an
-   * unknown, local or blocked user and for any manual decision (either
-   * direction). A Contact a private network already promoted is re-tagged
-   * with the private network it is seen on now, so reverting an older
-   * network's promotions does not demote a peer also met on a current one.
-   * Persisted through userUpdated().
-   */
-  void promoteToContactOnPrivateNetwork( VNumber user_id, const QHostAddress& host_address );
-
-  /**
-   * @brief Records user_id's direct network connection from host_address, then applies the private-network rules to it.
-   *
-   * On a private network: lifts a key-change suspension (seen again there)
-   * and promotes to Contact.
+   * **Deliberately grants nothing**: no network, private or not, makes a
+   * peer a contact or lifts a key-change suspension -- only the person does.
    */
   void onDirectNetworkConnection( VNumber user_id, const QHostAddress& host_address );
 
-  /** @brief True if user_id is directly connected right now from a joined network classified private. */
-  [[nodiscard]] bool isDirectlyOnPrivateNetwork( VNumber user_id ) const;
+  /** @brief True while the administrator's rule of password holders applies: setPasswordHoldersAreContactsByPolicy() and a network password set. */
+  [[nodiscard]] bool isPasswordHoldersRuleInForce() const;
 
-  /** @brief Lifts user_id's key-change suspension, if any, persisting and logging why; a no-op otherwise. */
-  void liftContactSuspension( VNumber user_id, const char* reason );
+  /** @brief True when user has at least one live link and every one proves its pinned key, none disputed. */
+  [[nodiscard]] bool provesPinnedKeyOnEveryLink( const User& user ) const;
+
+  /** @brief effectiveRelationship()'s rules for a stored Contact, the stored relationship aside: whether user counts as one now. */
+  [[nodiscard]] bool storedContactCounts( const User& user ) const;
 
   /**
    * @brief Decodes a Message::Type::UserProfileRequest payload and answers with the local profile if authorized and actually newer.
@@ -9481,7 +10221,7 @@ private:
   void failLateDefaultChatCopies();
 
   /**
-   * @brief Withdraws every still-undelivered copy of our group messages whose member is now known out of sight.
+   * @brief Withdraws every still-undelivered copy of our group messages whose member is now out of sight by its own word.
    *
    * **A member out of sight is no recipient** (resolveChatParticipants()),
    * but a member we knew nothing fresh of was one when the message was
@@ -9490,6 +10230,8 @@ private:
    * recipients, and is re-persisted without it. Private chats keep theirs:
    * a message written to one person waits until the two see each other
    * again. Called where sight is judged anew, never on every Announce.
+   * **Never on a far list** (isOutOfSightByOwnWord()): a hop's unsigned
+   * word only holds a copy, it never takes it away.
    */
   void withdrawGroupCopiesOutOfSight();
 
@@ -9984,7 +10726,7 @@ private:
    *
    * Called every onTickEvent(), before the outbox drain, so a message
    * reactivated this tick is picked up the same tick rather than one
-   * tick later. Retries indefinitely -- no attempt cap, no
+   * tick later. Never for a recipient that neverAcknowledges(). Retries indefinitely -- no attempt cap, no
    * failure surfaced to the UI: as long as the recipient
    * keeps coming back online, delivery keeps being retried. Gated by a
    * tick count, not wall-clock time -- see
@@ -10001,6 +10743,17 @@ private:
    * @return How many messages were scheduled.
    */
   int scheduleChatMessageRetriesAtNextTick( VNumber user_id );
+
+  /**
+   * @brief True for a recipient that never acknowledges a message: a 5.x before the delivery receipt (5.8.4, 5.8.5).
+   *
+   * **Deliberately its copy is never sent again**, neither at the retry's
+   * interval nor at its return: such a peer shows every copy as a new
+   * line, with no id it could recognize, and no answer of its own would
+   * ever stop the retries. The bridge's receipt, given when the peer is
+   * proven to have read it, makes it Delivered; without one it stays Sent.
+   */
+  [[nodiscard]] bool neverAcknowledges( VNumber recipient_id ) const;
 
   /**
    * @brief Brings the ack retry of one relayed ChatMessage forward after its only hop refused it as RateLimited.
@@ -10191,6 +10944,20 @@ private:
   void signTrailingAspect( Group& group, quint8 aspect ) const;
 
   /**
+   * @brief As an admin, tells in group the names of the members who have no identity card (GroupMemberNames), signed; true when that changed the group.
+   *
+   * **A name another admin told stays**: here only a missing one is added,
+   * and one who is no longer a member goes. Two admins who know a person by
+   * two names would otherwise rewrite each other at every change. Only
+   * renamed_user_id, who has just told us their name themselves, replaces theirs.
+   */
+  bool refreshGroupMemberNames( Group& group, VNumber renamed_user_id = ID_INVALID ) const;
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  /** @brief A 5.x peer has told us their name: told on in the groups we are an admin of, where it is missing or another. */
+  void tellLegacyNameToGroups( VNumber user_id );
+#endif
+
+  /**
    * @brief Who speaks for each newer aspect of an incoming snapshot: a verified signer, the sender of an unsigned aspect when it cannot sign, or nobody.
    * @param any_verified Set to true when at least one signature verified.
    */
@@ -10248,6 +11015,12 @@ private:
 
   /** @brief Applies the members' cards of a snapshot against our own copy of group_id: only the keys its members aspect's admin signed make a card that member's. */
   void applyGroupMemberCards( VNumber group_id, const QList<QByteArray>& cards );
+  /**
+   * @brief Shows the names our copy of group_id tells (GroupMemberNames) on the rows of people never heard from: a stand-in name always, one told before only when names_changed.
+   *
+   * **The row's profile keeps no date**, so the person's own identity or card, whatever its date, replaces the name.
+   */
+  void applyGroupMemberNames( VNumber group_id, bool names_changed );
 
   /**
    * @brief Translates an incoming GroupPayload's uuids into local VNumbers, resolving/minting each via resolveOrMintUserId()/resolveOrMintGroupId().
@@ -10314,20 +11087,20 @@ private:
    * the one the uuid was derived from (not the live OS detection), and is
    * announced only with the legacy bridge on -- never in a build without it.
    */
-  [[nodiscard]] UserPreferencesPayload localPreferencesPayload( const UserPreferences& preferences, bool with_circles ) const;
-
-  /** @brief Our preferences as user_id gets them: with our circles only where circles count with it (circlesCountWith()), or to a 5.x peer, whose bridge has its own word for them. */
-  [[nodiscard]] QByteArray localPreferencesFor( VNumber user_id ) const;
+  [[nodiscard]] UserPreferencesPayload localPreferencesPayload( const UserPreferences& preferences ) const;
 
   /**
-   * @brief Whether circles count with user_id: one of its network links, held ones included, leaves from an interface where they count (CircleNetworkRule).
+   * @brief Our preferences as user_id gets them: the same for every peer but for our device's name, only for whoever isToldOurDeviceName() admits.
    *
-   * **Deliberately per peer, not per link**: its preferences are one value,
-   * judged and sent once. A peer reached only over Bluetooth, only through
-   * a relay, or only over networks where circles do not count, has none
-   * here and gets none of ours.
+   * What went is remembered (m_toldDeviceName), for deviceNameSharingChanged().
    */
-  [[nodiscard]] bool circlesCountWith( VNumber user_id ) const;
+  [[nodiscard]] QByteArray localPreferencesBytes( VNumber user_id );
+
+  /** @brief Whether user_id gets our device's name: a native peer that may see our profile's details (canShareProfileWith()), its key not waiting to be confirmed. */
+  [[nodiscard]] bool isToldOurDeviceName( VNumber user_id ) const;
+
+  /** @brief What user_id may see of us changed while it is online: our preferences again, with our device's name or without it, when that is what changed. */
+  void deviceNameSharingChanged( VNumber user_id );
 
   /**
    * @brief Queues group's fresh snapshot to every one of its own currently online members (never ID_LOCAL_USER), via the ordinary tick-drained outbox.
@@ -10349,8 +11122,17 @@ private:
   [[nodiscard]] QDateTime nextMembersLastModified( const Group& group ) const;
 
 
-  /** @brief preferences with the list m_circlesPolicy sets in place of the user's own. */
-  [[nodiscard]] UserPreferences withCirclesPolicy( UserPreferences preferences ) const;
+  /** @brief preferences with what the administrator's rc sets in place of the user's own: m_circlesPolicy's list, m_voiceMessagesPolicy. */
+  [[nodiscard]] UserPreferences withAdministratorsRules( UserPreferences preferences ) const;
+
+  /**
+   * @brief Puts the display name m_localDisplayName shows over local_user's, its lastModified bumped when the shown name changes.
+   * @return Whether the shown name changed.
+   */
+  bool applyDisplayNameRule( User& local_user );
+
+  /** @brief Saves the local profile as it is now and tells every online peer what changed since previous_profile. */
+  void saveAndAnnounceLocalProfile( const UserProfile& previous_profile );
 
   /** @brief updateLocalPreferences()' work on preferences taken whole, circles included: adopted, saved, announced; true if anything changed. */
   bool replaceLocalPreferences( const UserPreferences& preferences );
@@ -10398,8 +11180,15 @@ private:
    */
   [[nodiscard]] bool hasTraces( const User& user ) const;
 
-  /** @brief Hides user_id since today's active day, persists it, and fails its waiting copies -- removeInactiveUsers()' answer for a peer with traces. */
-  void hideInactiveUser( VNumber user_id );
+  /**
+   * @brief Takes user_id off the lists: hidden when hasTraces(), erased with its draft otherwise -- the one step of removeInactiveUsers() and removeFromList().
+   * @param why The log line's reason, nothing else.
+   * @return Hidden, Erased, or UnknownUser when its row could not be removed.
+   */
+  RemovalFromList takeOffTheLists( VNumber user_id, const QString& why );
+
+  /** @brief Hides user_id since today's active day, persists it, fails its waiting copies and moves its chat under Archive by the hidden-peer rule -- takeOffTheLists()' answer for a peer with traces. */
+  void hideUser( VNumber user_id, const QString& why );
 
   /**
    * @brief Turns every copy still owed to user_id (Pending or Sent) into Failed, drops it from the outbox, and re-persists each message changed.
@@ -10450,6 +11239,8 @@ private:
   void loadUpdateSettings( const QSettings& settings );
   /** @brief CatalogueReader accepted a catalogue: `[Catalogue] Serial` and `LastRead` stored. */
   void onCatalogueAccepted( qint64 serial, const QDateTime& when );
+  /** @brief What SmartCatalogueCheck decides the catalogue's daily read from, now. */
+  [[nodiscard]] CatalogueCheckFacts catalogueCheckFacts();
 
   /** @brief UpdateChecker read a signed file: its serial stored as `[Updates] Serial`, its version noted (noteNewerVersion()). */
   void onUpdateFileAccepted( qint64 serial, const QString& version, const QString& page );
@@ -10460,8 +11251,22 @@ private:
   /** @brief UpdateChecker obeyed an offline-signed file's floor reset or revocation: stored as `[Updates] FloorReset` and `OnlineKeyRevoked`. */
   void onUpdateTrustChanged( qint64 floor_reset, bool online_key_revoked );
 
+  /** @brief What a copy of a message already here, or deleted here, is answered: its receipt again, and the pace it was charged given back. */
+  void acknowledgeRedelivery( const ChatMessage& chat_message );
+
   /** @brief Tells m_activeDayCalendar today's local date and persists it if that opened a new active day -- at startup and with every hourly sweep; a new day also asks for the sweep of the waiting copies (waitingCopiesExpiryRequested()). */
   void noteActiveDay();
+
+  /** @brief Reads `[Network] AddedAddresses`, once the settings are there. */
+  void loadAddedAddresses();
+  /** @brief Searches one added network, alone, as a search asked_by somebody. */
+  void searchAddedNetwork( const HostToContact& network, SearchAskedBy asked_by );
+  /** @brief Why host is not to be dialed, as far as Core can say: a name is judged by what it resolves to, on the network thread. */
+  [[nodiscard]] AddressFieldReader::Refusal refusalOf( const HostEndpoint& endpoint ) const;
+  /** @brief The row of one computer looked for. */
+  void fillComputerRow( AddedAddressRow* row ) const;
+  /** @brief The users online over a direct link whose address matches. */
+  [[nodiscard]] QList<VNumber> directUsersAt( const std::function<bool( const NetworkAddress& )>& matches ) const;
 
   /** @brief The settings to write into: null when there are none, or when this run writes nothing into the data folder (isDataFolderReadOnly()). */
   [[nodiscard]] QSettings* writableSettings() const noexcept;
@@ -10471,17 +11276,32 @@ private:
 
   /** The administrator's `[Circles]` -- see setCirclesPolicy(). */
   CirclesPolicy m_circlesPolicy;
+  /** The administrator's `[Chat] VoiceMessages` -- see setVoiceMessagesPolicy(). */
+  std::optional<bool> m_voiceMessagesPolicy;
+  /** The administrator's `[BEEP] Send` -- see setBeepSendPolicy(). */
+  bool m_beepSendAllowed{ true };
+  /** The person's own display name and the administrator's rule over it -- see setDisplayNameRule(). */
+  LocalDisplayName m_localDisplayName;
+  QString m_defaultDisplayName; /**< See setDefaultDisplayName(). */
+  /** The person's own acceptsVoiceMessages(), saved while the rc sets the one in force. */
+  bool m_ownAcceptsVoiceMessages{ true };
   /** The administrator's `[PublicAnnouncements]` -- see setPublicAnnouncementsPolicy(). */
   PublicAnnouncementsPolicy m_publicAnnouncementsPolicy;
-  bool m_circlesOnEveryNetwork{ false }; /**< The user's own `[Circles] OnEveryNetwork`; the rc's wins (circlesOnEveryNetwork()). */
   bool m_searchesBeyondOwnNetwork{ true }; /**< See setSearchesBeyondOwnNetwork(). */
-  bool m_announcesOnlyOnPrivateNetworks{ false }; /**< See setAnnouncesOnlyOnPrivateNetworks(). */
+  ListedHostsPolicy m_listedHostsPolicy;              /**< See setListedHostsPolicy(). */
+  AddedAddresses m_addedAddresses;                    /**< See addAddress(). */
+  QList<HostToContact> m_userHostsFileLines;          /**< See setHostsFileLines(). */
+  QList<HostToContact> m_administratorHostsFileLines; /**< See setHostsFileLines(). */
+  QList<NetworkAddress> m_blockedNetworkAddresses;    /**< See setInitialBlockedAddresses(). */
+  QHash<QString, QHostAddress> m_lookedUpHosts;       /**< What each name asked for resolved to last, lower case; a null address: it was not found. */
+  std::optional<HostToContact> m_searchedNetwork;     /**< The one network the search running asks; nothing: a search of ours. */
   QString m_rcFilePath;              /**< See setPolicyFilePaths(). */
   QStringList m_hostsFilePaths;     /**< See setPolicyFilePaths(). */
 
   /** See setLocalNodeClass(). */
   NodeClass m_localNodeClass = NodeClass::Standard;
   QString m_localOperatingSystem; /**< See setLocalOperatingSystem(). */
+  QString m_interfaceLanguage; /**< See setInterfaceLanguage(). */
   QStringList m_localReadableImageTypes; /**< See setLocalReadableImageTypes(). */
 
   // The LAN found through Bluetooth (CoreLanFromBluetooth.cpp)
@@ -10503,6 +11323,15 @@ private:
 
   /** Whether the kept network master key could not be read or written once already: said once, each start then derives again. */
   mutable bool m_networkMasterKeyProblemLogged{ false };
+  /**
+   * @brief Whether the secret store held a network password when it was last read or written: officeOffer()'s fact.
+   *
+   * **Deliberately remembered, never asked of the store there**: the
+   * offer is read at every publication, and a keychain may wait on its
+   * service or ask the person. Every start reads the password before the
+   * network starts, and every change writes it, so it is current by then.
+   */
+  mutable bool m_networkPasswordSaved{ false };
 
   /** See autoAcceptsE2EKeyChanges(). */
   bool m_autoAcceptE2EKeyChanges = true;
@@ -10559,8 +11388,12 @@ private:
   bool m_masterWithoutKeyring = false;
   /** See reportOtherPasswordHosts()/otherPasswordHosts(). */
   QStringList m_otherPasswordHosts;
+  /** See reportOwnPasswordHosts()/ownPasswordHosts(). */
+  QStringList m_ownPasswordHosts;
   /** See reportLocalNetworkUnreachable()/isLocalNetworkUnreachable(). */
   bool m_localNetworkUnreachable = false;
+  /** See isLegacyOwnProfileSeen(). */
+  bool m_legacyOwnProfileSeen = false;
 
   /** See setSecretStoreIsFile(). */
   bool m_secretStoreIsFile = false;
@@ -10582,6 +11415,9 @@ private:
   QString m_previousExitReason; /**< setPreviousExitReason(): how the previous process ended, as the platform says. */
   QString m_lastRunReportFile;  /**< setLastRunReport(): the crash report this start made. */
   QString m_lastRunReportKind;  /**< setLastRunReport(): its kind. */
+
+  /** @brief searchMechanisms() as the settings hold it, Bluetooth turned off in this BeeBEEP or not. */
+  [[nodiscard]] SearchMechanisms storedSearchMechanisms() const;
 
   /** See reportBluetoothSearchProblem()/bluetoothSearchProblem(). */
   BluetoothSearchProblem m_bluetoothSearchProblem = BluetoothSearchProblem::None;
@@ -10666,9 +11502,7 @@ private:
   GroupManager m_groupManager;
   PresetMessageList m_presetMessages;
   NetworkMonitor m_networkMonitor;
-  NetworkClassifier m_networkClassifier;
-  CircleNetworkRule m_circleNetworkRule;
-  QHash<VNumber, QHostAddress> m_resolvedLinkLocalAddresses; /**< Our end of a network link whose identity was resolved, until the peer goes: circlesCountWith() before the link itself is up. */ /**< Where circles count (takeCircleNetworkRule()): an Announce heard elsewhere is judged as if neither side had circles. */
+  LocalNetworks m_localNetworks;
   FirewallWatcher m_firewallWatcher;
   UpdateChecker m_updateChecker; /**< See startUpdateChecks(). */
   CatalogueReader m_catalogueReader; /**< See startCatalogue(). */
@@ -10706,7 +11540,7 @@ private:
    * @param judged_on_link True for a native link: a peer not reachable yet is held until its circles are judged (setHoldsPeersUntilJudged()), its entry made before its row is announced.
    * @return The resolved userId, or ID_INVALID if peer_uuid was rejected.
    */
-  [[nodiscard]] VNumber resolveIncomingPeerIdentity( const QUuid& peer_uuid, bool judged_on_link );
+  [[nodiscard]] VNumber resolveIncomingPeerIdentity( const QUuid& peer_uuid, bool judged_on_link, const QByteArray& link_key = QByteArray() );
 
   /**
    * @brief Shared "a transport just became reachable" logic behind onPeerConnected()/onBluetoothPeerConnected().
@@ -10719,35 +11553,51 @@ private:
    * why a dual-reachable peer must not receive it twice.
    * @param user_id The peer that just became reachable over one transport.
    * @param reachable_users Which transport's own reachability set to update (m_networkReachableUsers or m_bluetoothReachableUsers).
-   * @param preferences_sent True when our UserPreferences already went out on its first link, while it was held (PendingSightTable).
+   * @param declaration_sent True when our SightDeclaration already went out on its first link, while it was held (PendingSightTable).
    */
-  void handleTransportUp( VNumber user_id, QSet<VNumber>& reachable_users, bool preferences_sent );
+  void handleTransportUp( VNumber user_id, QSet<VNumber>& reachable_users, bool declaration_sent );
 
   /** @brief onPeerConnected() for a peer admitted, at once or after its circles were judged: the arrival itself. */
-  void runPeerConnected( VNumber user_id, const PendingSightTable::NetworkArrival& arrival, bool preferences_sent );
+  void runPeerConnected( VNumber user_id, const PendingSightTable::NetworkArrival& arrival, bool declaration_sent );
 
   /** @brief onBluetoothPeerConnected() for a peer admitted, at once or after its circles were judged: the arrival itself. */
-  void runBluetoothPeerConnected( VNumber user_id, bool preferences_sent );
+  void runBluetoothPeerConnected( VNumber user_id, bool declaration_sent );
 
   /**
-   * @brief A held peer's link is up: our preferences go out on it once, and an Announce of it already heard judges it now.
+   * @brief A held peer's link is up: our SightDeclaration goes out on it once, and an Announce of it already heard judges it now.
    *
    * A link up for a peer already refused is closed at once, as the others were.
    */
-  void awaitSight( VNumber user_id );
+  void awaitSight( const SightPeer& peer );
 
   /** @brief A held peer is in sight: its arrival runs as any peer's, then what it sent meanwhile is delivered in order. */
-  void admitPeer( VNumber user_id );
+  void admitPeer( const SightPeer& peer );
+
+  /** @brief The key of the link a manager just reported for user_id on one transport, as peerConnected() names none: a held one first. */
+  [[nodiscard]] QByteArray arrivingKeyOf( VNumber user_id, bool bluetooth ) const;
+
+  /** @brief The pinned key's link joins a peer reached until now only under another key: what the first link brings and that one withheld goes now. */
+  void greetBesideAnotherKey( VNumber user_id );
+
+  /** @brief gone_link went and user_id has others: what its key held, said or closed goes with that key's last link, and user_id goes offline when only held links are left. */
+  void forgetKeyOfGoneLink( VNumber user_id, const PeerLink& gone_link );
+
+  /** @brief What ends with user_id's reach over the network: its last judged link there is gone. */
+  void endNetworkReach( VNumber user_id );
+
+  /** @brief The transfers and the questions to user_id that went with its network links, whether it was reachable or still held. */
+  void dropNetworkAsksOf( VNumber user_id );
 
   /**
-   * @brief Every link to user_id closes with a Bye that says why: out of sight, or its circles not declared in time.
+   * @brief Every link of peer closes with a Bye that says why: out of sight, or its circles not declared in time.
    *
    * A held peer is marked refused, so that what still arrives on its links
    * is discarded until they are gone; one already admitted is discarded by
    * onMessageReceived() as known out of sight, and goes offline as its
-   * links go.
+   * links go. **Only the links of its key**: the person's stay when another
+   * key is refused, and the reverse.
    */
-  void closeLinksForSight( VNumber user_id, LinkByeReason reason );
+  void closeLinksForSight( const SightPeer& peer, LinkByeReason reason );
 
   /**
    * @brief Keeps message, from user_id while it waits for its circles to be judged, within the hold's room; past it, a peer's links close.
@@ -10764,10 +11614,10 @@ private:
    * this build, which declares its circles first, holds a handful of small
    * messages. Each close is counted (NetworkStats::noteCirclesHoldOverflow()).
    */
-  void holdForSight( VNumber user_id, const Message& message );
+  void holdForSight( const SightPeer& peer, const Message& message );
 
-  /** @brief A held peer's last link is gone: a row this link made for it goes with it, never shown; a peer known before stays as it was. */
-  void forgetUnjudgedPeer( VNumber user_id, const PendingSightTable::Entry& entry );
+  /** @brief A held peer's last link is gone: a row this link made for it goes with it, never shown, unless another key is linked under it; a peer known before stays as it was. */
+  void forgetUnjudgedPeer( const SightPeer& peer, const PendingSightTable::Entry& entry );
 
   /** @brief The held peers past their deadline: a silent one is closed (SightNotDeclared), a refused one whose links linger, or one never linked, is forgotten -- on the tick. */
   void expirePendingSight();
@@ -10783,28 +11633,52 @@ private:
   void judgeSightAgain();
 
   /**
+   * @brief Our circles changed: the peers a link found out of sight with no network password and now in sight are dialed, once each.
+   *
+   * Without a password no Announce says a change of circles, so nothing
+   * else brings them back before their next anonymous id. Only the side
+   * whose circles changed dials; the link judges as always. Nobody still
+   * out of sight is dialed, nor one blocked or linked already.
+   */
+  void redialComingIntoSight();
+
+  /**
+   * @brief Remembers user_id as out of sight, when gone_link -- its last network link -- went while its declaration was out of our sight and no network password is set.
+   * @param user_id The peer.
+   * @param gone_link The link that went: the address it listens at and the network it was on.
+   */
+  void rememberOutOfSight( VNumber user_id, const PeerLink& gone_link );
+
+  /**
+   * @brief The key of the joined network local_address is ours on: its interface and its fingerprint; empty when on none.
+   *
+   * **The interface too**: a network not yet identified has no
+   * fingerprint, and the interface going is what drops what was learned there.
+   */
+  [[nodiscard]] QString networkKeyOf( const QHostAddress& local_address ) const;
+  /** @brief The key of joined (networkKeyOf()): its interface and its fingerprint. */
+  [[nodiscard]] static QString networkKeyOf( const JoinedNetwork& joined );
+
+  /** @brief Whether a peer that declared declared is in our sight: the one judge of a declaration, a link's and a remembered one's. */
+  [[nodiscard]] bool isDeclarationInSight( const CircleSight::Facts& declared ) const;
+
+  /**
+   * @brief Forgets every circle heard in an Announce, then judges again: the network password changed.
+   *
+   * **The tokens judge only under a password**, behind its wall: what was
+   * heard behind another one, or before there was one, is nobody's word
+   * here. Each peer is judged again by its next Announce or by its link.
+   */
+  void forgetCirclesHeard();
+
+  /**
    * @brief What a change of our circles, or of where they count, sets off: our Announce at once, every claim, held
-   * peer and link judged again, circlesChanged(). The one place both setCircles() and setCirclesOnEveryNetwork() go.
+   * peer and link judged again, circlesChanged(). The one place setCircles() and a change of the network password go.
    */
   void circlesSightChanged();
 
-  /** @brief Our preferences to every online peer, each its own: our circles only where they count with it. */
+  /** @brief Our preferences to every online peer: our circles go with them wherever it is. */
   void offerLocalPreferencesToOnlinePeers();
-
-  /** @brief Takes the classifier's circles rule as it stands (a network joined or left, a class set, the VPN key) and hands it to the network thread: the one place m_circleNetworkRule changes. */
-  void takeCircleNetworkRule();
-
-  /**
-   * @brief Takes the circles rule after the classifier's networks changed (a class set, a network joined or left)
-   * and tells each online peer whose answer to circlesCountWith() it turned: our preferences again, our circles
-   * in or out, then every link and claim judged again.
-   *
-   * **Decided by the peers, not by the rule's shape**: a peer linked before its network became Private holds
-   * the circle-less preferences it got at the link, and nothing else would send ours again. A refresh that
-   * emits both categoryChanged() and joinedNetworksChanged() for one change sends once: the second call finds
-   * no peer whose answer turned.
-   */
-  void followCircleNetworkRule();
 
   /** @brief Whether user_id is reachable over any transport -- admitted and linked. */
   [[nodiscard]] bool isLinkedPeer( VNumber user_id ) const noexcept;
@@ -10819,6 +11693,24 @@ private:
    * @param reachable_users Which transport's own reachability set to update (m_networkReachableUsers or m_bluetoothReachableUsers).
    */
   void handleTransportDown( VNumber user_id, QSet<VNumber>& reachable_users );
+
+  /**
+   * @brief We heard from user_id just now: its "last seen" (User::lastConnection()) moves to now.
+   *
+   * The one place every message received (onMessageReceived(), once the
+   * block and the sight let it through; a relayed one for its hop only) and
+   * every Announce bound to a known peer (onBoundAnnounceHeard()) passes.
+   * "Last seen" is the last time we heard from someone, as on Telegram.
+   * **Kept in memory at every call, written at most once a
+   * KeepaliveConfig::lastSeenSaveIntervalMsecs per peer** (userSaveRequested()):
+   * a crash or a power cut loses at most that much, and the drop and our own
+   * stop write it besides. **Deliberately never a relayed origin**: a hop
+   * writes a plaintext envelope's origin, and a peer heard only through a
+   * relay keeps its last direct link (its active day is stamped instead).
+   * **Never the first one**: a peer never linked keeps
+   * no lastConnection() -- "never linked" is what that means elsewhere.
+   */
+  void noteHeardFrom( VNumber user_id );
 
   /**
    * @brief Auto-pauses every resident file transfer with a disconnecting peer.
@@ -10992,8 +11884,9 @@ private:
    * drop encrypted envelopes from it. A no-op when peer_id has no known
    * dialable NetworkAddress yet.
    * @param peer_id The peer whose freshly-learned info (in particular, e2ePublicKey()) should be re-gossiped.
+   * @param to_every_mate Its list of circles changed: owed to every mate, those hearing it too (postGossipEventAbout()).
    */
-  void gossipUpdatedPeerToOthers( VNumber peer_id );
+  void gossipUpdatedPeerToOthers( VNumber peer_id, bool to_every_mate = false );
 
   /**
    * @brief Sends the join event pushConnectTimeGossip() held for peer_id, if it holds one: the identity exchange with peer_id has ended.
@@ -11010,10 +11903,11 @@ private:
   void releaseJoinEventAwaitingIdentity( VNumber peer_id );
 
   /**
-   * @brief Posts one single-entry gossip event about peer_id (its arrival, a new address, its withdrawal) to every other network-reachable peer in the gossip circle (isInGossipCircle()) and owed it (SmartGossipAudience decides who is owed it), not known to be out of its sight.
+   * @brief Posts one single-entry gossip event about peer_id (its arrival, a new address, its withdrawal) to every other network-reachable peer in the gossip circle (isInGossipCircle()) and owed it (SmartGossipAudience decides who is owed it, unless to_every_mate).
    * @param payload_bytes The GossipPayload, already serialized: the same bytes for every recipient.
+   * @param to_every_mate Past SmartGossipAudience: a new list of circles is owed even to whoever hears the subject.
    */
-  void postGossipEventAbout( VNumber peer_id, const QByteArray& payload_bytes );
+  void postGossipEventAbout( VNumber peer_id, const QByteArray& payload_bytes, bool to_every_mate = false );
 
   /**
    * @brief Tells every other network-reachable peer that this node just lost its direct link to peer_id, as one withdrawn GossipEntry.
@@ -11026,31 +11920,6 @@ private:
    * @param peer_id The peer this node is no longer directly connected to.
    */
   void gossipWithdrawnPeerToOthers( VNumber peer_id );
-
-  /**
-   * @brief Tells each pair of linked peers what this hop knows of their sight of each other, when subject_id's circles change.
-   *
-   * Two peers that are not linked cannot tell their sight of each other:
-   * an Announce names no circle, only tokens no one can read back. A hop
-   * linked to both knows both declarations. Called with each new
-   * declaration of subject_id's circles on its link (previous_facts the
-   * one before it, none at a link's first): a pair that just came into
-   * sight -- or that this hop once told was out of it -- gets an ordinary
-   * entry about each other; a pair that just fell out of sight, or that
-   * shares a group of ours, gets a withdrawn entry marked out of sight
-   * (GossipEntry::outOfSight). **Deliberately never a new name**: the out
-   * of sight word goes only about a peer the receiver already knows, and
-   * says only "you two share no circle", what the tokens already say.
-   * @param subject_id The linked peer whose circles were just declared.
-   * @param previous_facts What subject_id declared before, on a link still up; none at a link's first.
-   */
-  void gossipSightOf( VNumber subject_id, const std::optional<CircleSight::Facts>& previous_facts );
-  /** @brief gossipSightOf()'s group half: every pair of members of group_id linked to us and out of sight of each other is told so, once. Called at each groupUpdated(). */
-  void gossipSightWithinGroup( VNumber group_id );
-  /** @brief Sends recipient_id one entry about subject_id: ordinary (in sight, forgetting it was told otherwise) or withdrawn out of sight (once: m_outOfSightTold). */
-  void postSightEntry( VNumber recipient_id, VNumber subject_id, bool out_of_sight );
-  /** @brief Whether one and other are both members of a CustomGroup we hold. */
-  [[nodiscard]] bool shareACustomGroup( VNumber one, VNumber other ) const;
 
   /**
    * @brief Emits sendMessageRequested() or sendBluetoothMessageRequested() for recipient_id, on its primary link's transport (primaryLinkIsBluetooth()).
@@ -11318,7 +12187,7 @@ private:
    * **One function, so the three can never drift**: a list and a digest
    * that disagreed about which peers count would make two honest nodes
    * argue for ever.
-   * @param excluded_peer_id Whoever the list is meant for, left out of it with every peer known to be out of its sight (areKnownOutOfSight()); ID_INVALID excludes nobody, which is what peerListBaseDigest() wants.
+   * @param excluded_peer_id Whoever the list is meant for, left out of it; ID_INVALID excludes nobody, which is what peerListBaseDigest() wants.
    */
   [[nodiscard]] QList<GossipEntry> peerListEntriesFor( VNumber excluded_peer_id ) const;
 
@@ -11723,11 +12592,11 @@ private:
   /** @brief What uuid's preferences declared of its circles and class on a link still up -- the names, which an Announce never carries; none otherwise. */
   [[nodiscard]] std::optional<CircleSight::Facts> lastDeclaredSightFacts( const QUuid& uuid ) const;
 
-  /** @brief What user's preferences declared on a direct link still up; none otherwise -- one of declaredInSight()'s two sources. */
+  /** @brief What user's pinned key declared on a direct link still up; none otherwise -- one of declaredInSight()'s two sources. */
   [[nodiscard]] std::optional<CircleSight::Facts> linkDeclaredSightFacts( const User& user ) const;
 
   /**
-   * @brief Whether the peer user, of uuid, is in our sight by what it declared last: its Announce heard (tokens) or its link's preferences, **whichever arrived later**; none when neither.
+   * @brief Whether the peer user, of uuid, is in our sight by what it declared last: its Announce heard (tokens), its link's declaration -- the link up, or gone and kept (KeptLinkWord) -- or a far list not seen since that word, **whichever arrived later**; a far list alone when nothing else; none when nothing.
    *
    * Neither is always the fresher: a change goes out at once in the
    * Announce and through the outbox in the preferences, so either may
@@ -11738,15 +12607,33 @@ private:
    */
   [[nodiscard]] std::optional<bool> declaredInSight( const User& user, const QUuid& uuid ) const;
 
+  /** @brief Whether a verdict reads the lists hops carry, unsigned, beside the peer's own words. */
+  enum class FarLists
+  {
+    Counted, /**< Yes: a verdict that can change again (a dial, a way through a hop, what is shown). */
+    LeftOut  /**< No: a verdict with no way back. */
+  };
+
+  /** @brief declaredInSight(), with the far lists or without. */
+  [[nodiscard]] std::optional<bool> declaredInSight( const User& user, const QUuid& uuid, FarLists far_lists ) const;
+
+  /** @brief Whether user_id said itself that it is out of our sight -- its link's declaration or its Announce, never a list a hop carried: what a decision with no way back asks. */
+  [[nodiscard]] bool isOutOfSightByOwnWord( VNumber user_id ) const;
+
   /**
-   * @brief True when one and other both declared their circles to us and are out of each other's sight: two peers our gossip never introduces.
+   * @brief Whether a far subject's own token list (CircleSubjectToken), read with key, puts it in our sight.
    *
-   * **The reporter judges for the receiver**: a newcomer reported a peer
-   * it never heard yet knows nothing of its circles and would dial it,
-   * while we, linked to both, know both sides. Left out of the list, the
-   * digest and the events alike, so the three still agree.
+   * In sight when it shares one of our circles, or when neither of us has
+   * any. **The class does not travel**: unsigned, a hop could make anyone a
+   * relay; a far one is read as Standard.
    */
-  [[nodiscard]] bool areKnownOutOfSight( const QUuid& one, const QUuid& other ) const;
+  [[nodiscard]] bool isFarListInSight( const QUuid& subject, const QList<QByteArray>& tokens, const QByteArray& key ) const;
+
+  /** @brief The key a far subject's list is read with: its row's pin, else the key its hint holds, else reported_key. */
+  [[nodiscard]] QByteArray farSubjectKey( const User& known_user, const QUuid& subject, const QByteArray& reported_key ) const;
+
+  /** @brief Judges every far list again against our circles: rows whose verdict changed are redrawn, a subject now in sight is asked of its reporter. */
+  void judgeFarSightAgain();
 
   /**
    * @brief True when neither our own reachable set nor the gossip arriving from our peers has moved for GossipConfig::quietMsecs.
@@ -12015,9 +12902,19 @@ private:
 
   /**
    * @brief Dials user_id again at its LAN address, a Redial, when every link of it has just gone silent.
+   *
+   * **An address on a network still joined**: its address, else where its
+   * latest Announce was heard, else where any claim of it lies. A network
+   * left keeps the links over it until they time out, and its address was
+   * the one dialed again, in vain, while the peer was a few metres away on
+   * the network still joined. Nothing dialed when no address qualifies;
+   * every address qualifies while no network is known.
    * @param user_id The user updateNotRespondingState() found silent on every link.
    */
   void redialSilentPeer( VNumber user_id );
+
+  /** @brief Whether host lies on one of the networks joined now; true while none is known. */
+  [[nodiscard]] bool isOnJoinedNetwork( const QHostAddress& host ) const;
 
   /**
    * @brief Reacts to a peer requesting to start/resume streaming a file we offered.
@@ -12212,6 +13109,35 @@ private:
 
   /** @brief deleteMessageForMe()'s memory half: everything owed or remembered for message_uuid here is forgotten, nothing asked of the database. */
   void forgetMessageHere( const QUuid& message_uuid );
+
+  /** @brief Reads the rules on how long the messages are kept, and the dates MessageRetentionClock wrote. */
+  void loadKeepMessagesRules( const QSettings& settings );
+  /**
+   * @brief Tells MessageRetentionClock the date of now, and writes it down; not while the clock looks wrong, when it is a floor's and not a day lived.
+   * @param now The instant the messages' ages are read against: the same one, so that no change of the clock falls between the two.
+   * @return True when that date may make messages old.
+   */
+  bool noteDateForMessageRetention( const QDateTime& now );
+  /** @brief messageRetentionSweep() at an instant and an active day. */
+  [[nodiscard]] MessageRetentionSweep messageRetentionSweepAt( MessageRetention::Moment moment, const QDateTime& now, int today_active_day ) const;
+  /** @brief The next batch of the sweep of now: its sweep judged at this instant; nothing, the sweep over, when the date is not trusted. */
+  bool requestDueMessagesBatch( const MessageRetentionCursor& from );
+  /** @brief Asks for a sweep's first batch; any sweep before it ends where it is. */
+  void startDueMessagesSweep();
+  /** @brief Writes down the active day the administrator's rule was first read, or forgets it without one; after the day is counted, or the rule would count a day early. */
+  void noteKeepMessagesPolicy();
+  /** @brief Whether the administrator's rule, when there is one, may delete on an active day: not on the one it was first read. */
+  [[nodiscard]] bool mayKeepMessagesPolicyDelete( int today_active_day ) const noexcept;
+  /** @brief Gives a restore's hold its day, this one, or ends it once that day is past; after the day is counted, as noteKeepMessagesPolicy(). */
+  void noteKeepMessagesHeldDay();
+  /** @brief Writes m_keepMessagesHold down. */
+  void saveKeepMessagesHold();
+  /** @brief Whether a rule deletes messages another keeps: a choice that counts on a restore's first day though nobody was asked. */
+  [[nodiscard]] static bool isShorterKeepMessagesRule( MessageRetention::Rule rule, MessageRetention::Rule than );
+  /** @brief The person's own rule for a chat, whatever the administrator's. */
+  [[nodiscard]] std::optional<MessageRetention::Rule> ownChatKeepMessagesRule( VNumber chat_id ) const;
+  /** @brief Stores a chat's own rule, or takes it away, with no sweep. @return True if it changed. */
+  bool storeChatKeepMessagesRule( VNumber chat_id, std::optional<MessageRetention::Rule> rule );
   /** @brief Whether a file transfer of message_uuid is running, paused, queued or offered here, in memory -- what cancelFileTransfer() can end without the database. */
   [[nodiscard]] bool isFileTransferTrackedHere( const QUuid& message_uuid ) const;
 
@@ -12468,15 +13394,14 @@ private:
    */
   void promoteQueuedFileTransferIfSlotFree();
 
-  /**
-   * @brief Stops whichever continuous mechanism searchUsers() actually started, and emits searchCompleted().
-   *
-   * Called from onTickEvent() once m_searchTicksRemaining reaches zero --
-   * see isSearching()'s own doc comment. Network broadcast needs nothing
-   * stopped here (see searchNetworkUsers()'s own comment on why it has no
-   * running state to begin with).
-   */
-  void onSearchTimeout();
+  /** @brief Stops the ways whose time is over, publishes the search's progress, and says its end. */
+  void applySearchDue( const SmartSearchProgress::Due& due );
+
+  /** @brief Emits searchProgressChanged() when the progress is another one. */
+  void publishSearchProgress();
+
+  /** @brief The users online or reached through a relay, as the Users list counts them: never a blocked or hidden one, nor a mark of the mesh alone. */
+  [[nodiscard]] QSet<VNumber> reachableUserIds() const;
 
   /** @brief Sets unansweredRunAddresses(), emitting unansweredRunAddressesChanged() on a change. */
   void setUnansweredRunAddresses( int addresses );
@@ -12773,13 +13698,18 @@ private:
   QSet<VNumber> m_networkReachableUsers;
 
   /**
-   * The remote host address of each peer's current direct network connection, native or legacy -- what effectiveRelationship() and the private-network rules judge by.
+   * The remote host address of each peer's current direct network connection, native or legacy -- what effectiveRelationship() judges by.
    *
    * **Deliberately not User::networkAddress()**: that one outlives the
    * connection and is never set for a legacy peer, whose address is the
    * bridge's. Filled by onDirectNetworkConnection(), emptied by onPeerDisconnected().
    */
   QHash<VNumber, QHostAddress> m_directPeerHostAddresses;
+
+  /** The rc's `[Network] PasswordHoldersAreContacts` (setPasswordHoldersAreContactsByPolicy()). */
+  bool m_passwordHoldersAreContacts{ false };
+  /** The administrator's `[Office] Locked` (setOfficeLockedByPolicy()). */
+  bool m_officeLocked{ false };
 
   /** An incoming attachment's own ChatMessage, kept only for the lifetime of its async dedup round trip -- see processIncomingAttachment()/onFileTransferDedupCheckCompleted(). */
   QHash<QUuid, ChatMessage> m_pendingIncomingAttachmentChecks;
@@ -13071,10 +14001,14 @@ private:
   {
     VNumber askedOf{ ID_INVALID };
     qint64 atMsecs{ 0 };
+    bool forGroup{ false }; ///< Asked as a group's member: judged by the keys its admin signed, see onIdentityCardsReceived().
   };
 
   /** The identity cards asked and not yet arrived, by the uuid they name; dropped when they arrive or once identityCardRequestMsecs passed. */
   QHash<QUuid, AskedIdentityCard> m_identityCardsAsked;
+
+  SmartMemberCardRequests m_memberCardRequests;    ///< Whom each missing member's card was asked of: askForMissingMemberCards().
+  std::optional<qint64> m_memberCardsLookedForAt;  ///< When askForMissingMemberCards() last ran (the monotonic clock); none: at the next tick.
 
   /**
    * @struct OwedIdentityCard
@@ -13129,10 +14063,8 @@ private:
   /** Connected peers whose join event waits for the end of their identity exchange -- see pushConnectTimeGossip(), releaseJoinEventAwaitingIdentity(). Dropped with the peer's network link. */
   QSet<VNumber> m_joinEventsAwaitingIdentity;
 
-  /** As a hop: the pairs (recipient, subject's uuid) this hop told are out of sight of each other -- gossipSightOf(). An entry goes when the pair is told it is in sight again; **kept across either one's absence**, or a word the recipient still holds could never be taken back. At most c_maxOutOfSightTold. */
-  QSet<std::pair<VNumber, QUuid>> m_outOfSightTold;
-  /** As a receiver: the peers a hop linked to both said share no circle with us (GossipEntry::outOfSight), until an ordinary entry about them comes. The last word on sight when neither a link nor an Announce has one -- declaredInSight(). In memory only, at most c_maxOutOfSightTold. */
-  QSet<QUuid> m_outOfSightToldByHop;
+  /** As a receiver: each far subject's own list and our verdict on it (FarSightTable), bounded by GossipConfig::hintsMax. The third source of declaredInSight(), after a link and an Announce. */
+  FarSightTable m_farSight;
 
   /**
    * @struct RememberedPeerList
@@ -13211,6 +14143,7 @@ private:
   /** "Heard, not reached" -- see askAboutHeardUnreached(). */
   SmartHeardUnreached m_heardUnreached;
   QSet<QUuid> m_unreachableWarned; /**< Peers heard and not reached already said in the log this run (onDialFailedOnTheWire()). */
+  QSet<QHostAddress> m_unreachableHostsWarned; /**< The same for the hosts of Announces no link bound, c_unboundAnnouncesMax at most: anybody can announce. */
   /**
    * The one monotonic clock behind every gossip deadline: the quiet signal
    * and the two rate limits. **Monotonic and not the wall clock**: a
@@ -13286,6 +14219,9 @@ private:
   /** The plugin host, built in the constructor -- see pluginHost(). A pointer so that Core.h needs only a forward declaration. */
   std::unique_ptr<PluginHost> mp_pluginHost;
 
+  /** Per admin group, the member pairs apart last judged (warnGroupPairsApart()): only the groups we manage, their pairs. */
+  QHash<VNumber, QSet<std::pair<VNumber, VNumber>>> m_groupPairsApart;
+
   /** Per chat, the system lines written this run (addSystemLine()) -- runtime only, never saved: a handful per run at most (the nudge once, a "not delivered" once per peer and type). */
   QHash<VNumber, QList<ChatMessage>> m_systemLines;
 
@@ -13295,6 +14231,32 @@ private:
    * @param text The line, already translated.
    */
   void addSystemLine( VNumber chat_id, const QString& text );
+
+  /** @brief OfficeSwitches' facts as stored now, with the rc's rules. */
+  [[nodiscard]] OfficeSwitches::Facts officeFacts() const;
+
+  /** @brief Applies a change of what Office puts in use: the circles judged again, the network restarted for the password. */
+  void applyOfficeChange( bool circles_applied_before, bool password_applied_before );
+
+  /** @brief groupSightBlockerOf(), the pending invitations counted only with with_invitees: an acceptance is judged against the members alone. */
+  [[nodiscard]] std::optional<VNumber> groupSightBlocker( VNumber group_id, VNumber user_id, bool with_invitees ) const;
+
+  /** @brief One person as GroupSightRule reads it: ourselves with all our circles, anyone else with the circles of ours its row last shared. */
+  [[nodiscard]] GroupSightRule::Person groupSightPersonOf( VNumber user_id ) const;
+
+  /**
+   * @brief Warns the admin, in each group of ours that holds only_user_id (every group of ours when ID_INVALID), of a pair newly apart.
+   *
+   * **A line in our own copy, never sent**: it is our circles' verdict on
+   * two people, and nobody else's to read. One line per pair at the change
+   * that parts it, again only after it came together again. A group not
+   * judged yet is noted silently, so a start or a group just joined warns of
+   * nothing it did not see change.
+   */
+  void warnGroupPairsApart( VNumber only_user_id );
+
+  /** @brief warnGroupPairsApart() for one group, if we are its admin. */
+  void warnGroupPairsApartIn( VNumber group_id );
 
   /** Single-shot, armed for the earliest pending check of m_peerCheck: its own timer, not the 1 s tick, whose phase would bunch the jittered probes. */
   QTimer m_peerCheckTimer;
@@ -13323,6 +14285,8 @@ private:
    * chatMerged() for the models.
    */
   void mergeChatInto( VNumber from_chat_id, VNumber to_chat_id );
+  /** @brief mergeChatInto()'s part for how long the messages are kept: the longer of the two rules, with no sweep. */
+  void mergeChatKeepMessagesRules( VNumber from_chat_id, VNumber to_chat_id );
 
   /** @brief Suggests a Contact new_id may be (linkSuggestionFor()), once its card is proven; nothing when none fits. */
   void considerLinkSuggestion( VNumber new_id );
@@ -13337,8 +14301,14 @@ private:
 
   /** The tunable numbers of the lease -- see announceConfig(). */
   AnnounceConfig m_announceConfig;
-  /** Users whose UserPreferences arrived on a direct link that is still up, with the arrival number of the last (m_sightDeclarationsArrived): their circles are fresh (isKnownOutOfSight()), weighed against an Announce by which came later. Emptied as each one becomes unreachable, so bounded by the linked users. */
-  QHash<VNumber, qint64> m_circlesDeclaredOnLink;
+  /** What each key linked under a user last declared (SightDeclaration): fresh, so weighed against an Announce by which came later, read again when our circles change. **Per key**: only personKeyOf()'s is the person's. Dropped with the key's last link, so bounded by the links (PendingSightTable::c_maxOtherKeys a user, and the pin). */
+  QHash<VNumber, QHash<QByteArray, LiveLinkWord>> m_liveLinkWords;
+  /** The last AnnounceBinding of each key linked that is not the person's (yet): never bound, taken if that key becomes theirs (takeKeyAsPerson()). Dropped with the key's last link, bounded as m_liveLinkWords. */
+  QHash<VNumber, QHash<QByteArray, AnnounceBindingPayload>> m_bindingsOfOtherKeys;
+  /** What each peer's last link declared, kept once the link is gone (keepLinkWord()): its latest word until a newer one. Dropped with its key and its row, so bounded by the rows. */
+  QHash<VNumber, KeptLinkWord> m_keptLinkWords;
+  /** Linked peers that closed a link on our declaration (onPeerRefusedOutOfSight()): remembered at their last link down. Emptied as each becomes unreachable. */
+  QSet<VNumber> m_refusedByPeerOutOfSight;
   /** Numbers each declaration of circles as it arrives, an Announce or a link's preferences: which came later, where two may share a millisecond. */
   qint64 m_sightDeclarationsArrived{ 0 };
   /** Users met on a direct link for the first time whose UserPreferences have not arrived yet -- knowsPreferencesOf(); removed as they arrive or with the row, so bounded by the rows. */
@@ -13385,6 +14355,10 @@ private:
   qint64 m_ownPresenceSetAtMsecs{ 0 };
   /** The linked peers told something other than Available: they hear Available when it comes back. Forgotten with the last link. */
   QSet<VNumber> m_toldPresenceOtherwise;
+  /** The linked peers whose copy of our preferences names our device (localPreferencesBytes()). Forgotten with the last link. */
+  QSet<VNumber> m_toldDeviceName;
+  /** When each peer's "last seen" was last written (Core's monotonic clock), for noteHeardFrom()'s pace. Forgotten at the drop, which writes it. */
+  QHash<VNumber, qint64> m_lastSeenSavedAtMsecs;
   /**
    * A peer's newest status not yet shown, with when it was kept (Core's monotonic clock): one per peer. Kept for an
    * unconfirmed key, it lives with the link; kept for a sender not Online yet, only the identity's own wait
@@ -13396,7 +14370,7 @@ private:
   /** The peers held until their circles are judged -- see setHoldsPeersUntilJudged(); one entry per linked peer at most. */
   PendingSightTable m_pendingSight;
   /** Admitted peers whose links closeLinksForSight() is closing: asked once, emptied as each goes offline, so bounded by the linked users. */
-  QSet<VNumber> m_linksClosingForSight;
+  QSet<SightPeer> m_linksClosingForSight;
   /** The lease's claims -- see leases(); expired on onTickEvent(). */
   ReachabilityLeaseTable m_leases;
   /** The UI's facts and the decision they make with the switch -- see isBluetoothAlwaysOn(). */
@@ -13410,8 +14384,14 @@ private:
   QByteArray m_ownBluetoothBeaconId;
   QByteArray m_ownBluetoothPresence;
   qint64 m_ownBluetoothPresenceAtMsecs{ 0 };
-  /** Whom the presence's slots are for: the mesh's flood uses the same, until the next rotation. */
-  QList<BluetoothRecognition::Contact> m_ownBluetoothPresenceRecipients;
+  /** Whom the mesh's flood of the presence is for, until the next rotation: the beacon's slots without those only met. */
+  QList<BluetoothRecognition::Contact> m_ownMeshPresenceRecipients;
+  /** Everybody with a slot in m_ownBluetoothPresence, those only met included. */
+  QSet<QUuid> m_ownBluetoothPresenceSlots;
+  /** Met over Bluetooth since the last rotation, with no slot: noteMetOverBluetooth(). */
+  QSet<QUuid> m_metWithoutSlot;
+  /** When m_metWithoutSlot's rotation is due, on m_monotonicClock. */
+  qint64 m_metRotationAtMsecs{ 0 };
   /**
    * The key a person's public beep is signed with: random, made fresh at
    * each rotation of the beacon id (or at the first beep before one), never
@@ -13431,6 +14411,8 @@ private:
   quint64 m_ownBluetoothPresenceRotation{ 0 };
   /** What every Announce of a bound id declared of its circles (tokens), in sight or not; expired with the claims. */
   CirclesHeard m_circlesHeard;
+  /** The peers a link found out of sight with no network password, to be dialed when our circles bring them into sight. */
+  OutOfSightRedials m_outOfSightRedials;
   /** Whose each Announce id is, as linked peers proved it, and the stamps they told: onAnnounceBindingReceived(). */
   AnnounceBindingTable m_announceBindings;
   /** Our own ids per scope, from the network thread (onOwnAnnounceIdsChanged()), and when they came: the next ones' delays count from then. */
@@ -13457,6 +14439,8 @@ private:
   /** Linked users whose profile / avatar the connect-time requests asked for, until the link's first binding or the answer: what they asked is not noted again. Emptied at the disconnection, so bounded by the rows. */
   QSet<VNumber> m_profileAskedAtConnect;
   QSet<VNumber> m_avatarAskedAtConnect;
+  /** Known linked users whose connect-time requests wait for the link's AnnounceBinding, each with the monotonic time they go anyway (postIdentityRequestsWhenBound()). Emptied at the binding, the bound or the disconnection, so bounded by the rows. */
+  QHash<VNumber, qint64> m_identityRequestsAwaitingBinding;
 
   /** The tunable numbers of the chat with all contacts -- see defaultChatConfig(). */
   DefaultChatConfig m_defaultChatConfig;
@@ -13764,8 +14748,18 @@ private:
   /** See setBeepSoundDefault(). */
   QString m_beepSoundDefault;
 
-  /** See windowAlertEnabled(). */
-  bool m_windowAlertEnabled = true;
+  /** See windowAlertEnabled(): the person's choice; nullopt until they make one. */
+  std::optional<bool> m_windowAlertEnabled;
+  /** See setWindowAlertDefault(). */
+  bool m_windowAlertDefault = true;
+  /** See windowShownOnMessage(): the person's choice; nullopt until they make one. */
+  std::optional<bool> m_windowShownOnMessage;
+  /** See setWindowShownOnMessageDefault(). */
+  bool m_windowShownOnMessageDefault = false;
+  /** See newMessagesBarEnabled(): the person's choice; nullopt until they make one. */
+  std::optional<bool> m_newMessagesBarEnabled;
+  /** See setNewMessagesBarDefault(). */
+  bool m_newMessagesBarDefault = false;
 
   /**
    * Per-chat most recent reaction -- see lastReactions(). Seeded by
@@ -13778,6 +14772,8 @@ private:
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   /** Peers currently known to be reached through the legacy 5.x bridge -- see isLegacyPeer(). In-memory only; rebuilt from the bridge's saved addresses and live bridge connections. */
   VNumberSet m_legacyPeerIds;
+  /** The 5.x peers whose last HELLO had no delivery receipt (5.8.4, 5.8.5): see neverAcknowledges(). In-memory only, set at each bridge link-up. */
+  VNumberSet m_legacyPeersWithoutReceipts;
   /** The host each live bridge link of a user comes from (empty when not known), for the review of first keys: in memory only, true only while the link is up. */
   QHash<VNumber, QString> m_legacyLinkHosts;
 #endif
@@ -13815,6 +14811,17 @@ private:
 
   /** The days this installation ran, counted by itself: removeInactiveUsers() measures a peer's absence in these, never against the system clock. Loaded by initializeLocalUser(). */
   ActiveDayCalendar m_activeDayCalendar;
+  MessageRetentionClock m_messageRetentionClock;
+  MessageRetention::Rule m_keepMessagesRule{ MessageRetention::Rule::Forever }; /**< The person's own, whatever the administrator's. */
+  QHash<VNumber, MessageRetention::Rule> m_keepMessagesRuleByChatId; /**< The chats with a rule of their own, the person's too. */
+  std::optional<MessageRetention::Rule> m_keepMessagesPolicy; /**< See setKeepMessagesPolicy(). */
+  QString m_keepMessagesPolicyWarning;
+  int m_keepMessagesPolicyReadDay{ 0 }; /**< The active day m_keepMessagesPolicy was first read; 0 until it is written down: it deletes nothing. */
+  KeepMessagesHold m_keepMessagesHold; /**< The first day of use after a restore. */
+  bool m_keepMessagesHoldBegan{ false }; /**< See keepMessagesHoldBegan(). */
+  quint64 m_dueMessagesSweepId{ 0 };    /**< The sweep of now: an answer to an earlier one asks for nothing more. */
+  std::optional<int> m_dueMessagesSweepDaysLater; /**< Testing only, see runDueMessagesSweepForTest(): the days added, the clock's guard not asked. */
+  qsizetype m_dueMessagesSwept{ 0 };    /**< What the sweep of now has deleted so far. */
   ClockGuard m_clockGuard;
   bool m_lastReportedClockLooksWrong = false; /**< What clockStateChanged() last said, so the same verdict is never announced twice. */
   QString m_lastReportedClockFloor = QStringLiteral( "None" );
@@ -13822,7 +14829,7 @@ private:
   /** Ticks elapsed since sweepExpiredFileTransferOffers() last ran automatically -- same shape/reasoning as m_ticksSinceLastInactiveUserCheck just above. */
   int m_ticksSinceLastFileTransferOfferSweep = 0;
 
-  /** Ticks elapsed since m_networkClassifier was last refreshed by onTickEvent() -- same shape/reasoning as m_ticksSinceLastInactiveUserCheck above. */
+  /** Ticks elapsed since m_localNetworks was last refreshed by onTickEvent() -- same shape/reasoning as m_ticksSinceLastInactiveUserCheck above. */
   int m_ticksSinceLastNetworkRefresh = 0;
 
   /** Polled by checkPowerSaving(); not owned, nullptr when none was set. */
@@ -13834,30 +14841,11 @@ private:
   /** Ticks elapsed since checkPowerSaving() last ran -- same shape/reasoning as m_ticksSinceLastInactiveUserCheck above. */
   int m_ticksSinceLastPowerSaveCheck = 0;
 
-  /**
-   * Ticks left until onSearchTimeout() fires -- 0 means no search
-   * currently running (isSearching()'s own backing state). Set to the
-   * search's window worth of ticks by searchUsers(), never lowered by it,
-   * decremented once per onTickEvent() (TickManager's own ~1000ms
-   * cadence -- see its own class comment), same plain tick-counter shape
-   * as m_ticksSinceLastInactiveUserCheck above, just counting down
-   * instead of up.
-   */
-  int m_searchTicksRemaining = 0;
-
-  /**
-   * Ticks left of the search's window without Bluetooth (the network's),
-   * counted down beside m_searchTicksRemaining: what the search is cut
-   * to when Bluetooth goes off the air -- see reportBluetoothSearchProblem().
-   */
-  int m_searchTicksWithoutBluetooth = 0;
+  SmartSearchProgress m_searchProgress;     /**< When each way of a search is over, and what is shown of it. */
+  SearchProgress m_publishedSearchProgress; /**< What searchProgressChanged() last told. */
+  quint32 m_searchAsk{ 0 };                 /**< The last number broadcastRequested() carried. */
 
   int m_unansweredRunAddresses{ 0 }; /**< unansweredRunAddresses(). */
-  /** Whether the search currently in progress (m_searchTicksRemaining > 0) actually started Bluetooth -- onSearchTimeout() only stops what searchUsers() actually started. */
-  bool m_searchBluetoothActive = false;
-
-  /** Same as m_searchBluetoothActive, for multicast. */
-  bool m_searchMulticastActive = false;
 };
 
 // Inline Functions
@@ -13876,8 +14864,8 @@ inline const PresetMessageList& Core::presetMessages() const noexcept { return m
 inline NetworkMonitor& Core::networkMonitor() noexcept { return m_networkMonitor; }
 inline const QSet<QString>& Core::connectionProblemInterfaces() const noexcept { return m_connectionProblemInterfaces; }
 inline const NetworkMonitor& Core::networkMonitor() const noexcept { return m_networkMonitor; }
-inline NetworkClassifier& Core::networkClassifier() noexcept { return m_networkClassifier; }
-inline const NetworkClassifier& Core::networkClassifier() const noexcept { return m_networkClassifier; }
+inline LocalNetworks& Core::localNetworks() noexcept { return m_localNetworks; }
+inline const LocalNetworks& Core::localNetworks() const noexcept { return m_localNetworks; }
 inline FirewallWatcher& Core::firewallWatcher() noexcept { return m_firewallWatcher; }
 inline const FirewallWatcher& Core::firewallWatcher() const noexcept { return m_firewallWatcher; }
 inline NetworkStats& Core::networkStats() noexcept { return m_networkStats; }
@@ -13921,7 +14909,7 @@ inline MeshStats& Core::meshStats() noexcept { return m_meshStats; }
 inline const MeshStats& Core::meshStats() const noexcept { return m_meshStats; }
 inline const E2EIdentityKeyExchange* Core::e2eIdentity() const noexcept { return mp_e2eIdentity.get(); }
 inline const SigningIdentity* Core::signingIdentity() const noexcept { return mp_signingIdentity.get(); }
-inline bool Core::isSearching() const noexcept { return m_searchTicksRemaining > 0; }
+inline bool Core::isSearching() const noexcept { return m_searchProgress.isSearching(); }
 inline quint16 Core::localListenPort() const noexcept { return m_localListenPort; }
 inline void Core::setNetworkStarted( bool started ) noexcept { m_networkStarted = started; ++m_knownAddressWaitGeneration; }
 inline bool Core::isNetworkStarted() const noexcept { return m_networkStarted; }
@@ -13953,6 +14941,7 @@ inline bool Core::isLegacyPeer( VNumber user_id ) const { return m_legacyPeerIds
 // this explicit registration; nothing enum-typed in this codebase has
 // needed it before now.
 Q_DECLARE_METATYPE( Core::TrustSource )
+Q_DECLARE_OPERATORS_FOR_FLAGS( Core::BlockOptions )
 
 inline std::optional<SmartPasswordProtection::Level> Core::minimumPasswordProtection() const noexcept { return m_minimumPasswordProtection; }
 

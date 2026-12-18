@@ -91,6 +91,14 @@ public:
    */
   [[nodiscard]] bool trySpend( const QHostAddress& host );
 
+  /**
+   * @brief Spends one new identity of the one bucket every stranger met over Bluetooth shares; false if it is over the pace.
+   *
+   * **Deliberately one for the whole radio**: a Bluetooth address changes at
+   * will, so it names no host, and a bucket each would bound nothing.
+   */
+  [[nodiscard]] bool trySpendOverBluetooth();
+
   /** @brief The bucket host belongs to: the 4 bytes of an IPv4 address (IPv4-mapped included), the first 8 of an IPv6 one. */
   [[nodiscard]] static QByteArray hostKey( const QHostAddress& host );
 
@@ -108,6 +116,8 @@ private:
     qint64 countedFrom;
   };
 
+  /** @brief trySpend(), for the bucket named key. */
+  [[nodiscard]] bool trySpendFrom( const QByteArray& key );
   /** @brief Adds the tokens earned since bucket.countedFrom, never past the burst; true if the bucket is full. */
   bool refill( Bucket& bucket, qint64 now_msecs ) const noexcept;
   /** @brief Forgets every host whose bucket is full again: one not kept starts full anyway. */

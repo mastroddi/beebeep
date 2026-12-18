@@ -61,7 +61,14 @@ FirstContactController::FirstContactController( CoreClient& core_client, int pat
   setObjectName( QStringLiteral( "FirstContactController" ) );
   m_patienceTimer.setSingleShot( true );
   m_patienceTimer.setInterval( patience_msecs );
-  connect( &m_patienceTimer, &QTimer::timeout, this, [ this ]() { if( !m_isSystemQuestionPending ) emit lookingChanged(); } );
+  connect( &m_patienceTimer, &QTimer::timeout, this, [ this ]() { if( !m_isSystemQuestionPending && !m_isSearching ) emit lookingChanged(); } );
+  connect( &m_coreClient, &CoreClient::searchProgressChanged, this, [ this ]()
+  {
+    const bool was_looking = isLooking();
+    m_isSearching = m_coreClient.state().app().isSearching();
+    if( was_looking != isLooking() )
+      emit lookingChanged();
+  } );
   connect( &m_coreClient, &CoreClient::joinedNetworksChanged, this, &FirstContactController::refreshAddresses );
   connect( &m_coreClient, &CoreClient::firewallVerdictChanged, this, &FirstContactController::firewallVerdictChanged );
   connect( &m_coreClient, &CoreClient::firewallVerdictChanged, this, [ this ]()
@@ -72,6 +79,7 @@ FirstContactController::FirstContactController( CoreClient& core_client, int pat
   connect( &m_coreClient, &CoreClient::joinedNetworksChanged, this, &FirstContactController::refreshSearchSteps );
   connect( &m_coreClient, &CoreClient::announceConfigChanged, this, &FirstContactController::refreshSearchSteps );
   connect( &m_coreClient, &CoreClient::searchDistanceChanged, this, &FirstContactController::searchDistanceChanged );
+  connect( &m_coreClient, &CoreClient::addedAddressesChanged, this, &FirstContactController::refreshSearchSteps ); // an added network lengthens every search
   refreshAddresses();
   refreshSearchSteps();
   m_patienceTimer.start();
@@ -80,7 +88,7 @@ FirstContactController::FirstContactController( CoreClient& core_client, int pat
 
 bool FirstContactController::isLooking() const
 {
-  return m_isSystemQuestionPending || m_patienceTimer.isActive();
+  return m_isSystemQuestionPending || m_isSearching || m_patienceTimer.isActive();
 }
 
 bool FirstContactController::isSystemQuestionPending() const noexcept
@@ -334,7 +342,7 @@ void FirstContactController::refreshSearchSteps()
   for( int distance = 0; distance < static_cast<int>( SearchDistance::NumSearchDistances ); ++distance )
   {
     const SmartUnicastAnnounce::SearchReach reach = SmartUnicastAnnounce::searchReach( own_entries, network_state.announceConfig(), static_cast<SearchDistance>( distance ),
-                                                                                       network_state.searchesBeyondOwnNetwork() );
+                                                                                       network_state.searchesBeyondOwnNetwork(), network_state.listedNetworks() );
     steps.append( QVariantMap{ { QStringLiteral( "seconds" ), reach.seconds }, { QStringLiteral( "beyondOwnNetwork" ), reach.beyondOwnNetwork } } );
     addresses.append( reach.addresses );
   }

@@ -318,6 +318,9 @@ public:
   /** @brief Plugins: an invitation dropped silently -- over `[Plugins] maxPendingInvitesFromContact` from that contact for that plugin. */
   void notePluginInviteDropped() noexcept;
 
+  /** @brief Plugins: a non-contact's invitation whose line was written already read, another one from that person notified within `[Plugins] nonContactAttemptLineSecs`. */
+  void notePluginNonContactAttemptQuiet() noexcept;
+
   /** @brief Plugins: an invitation answered unavailable with nothing shown -- its plugin is not here and its category, or every plugin, is disabled by the rc policy. */
   void notePluginInviteSuppressed() noexcept;
 
@@ -408,7 +411,7 @@ public:
   /** @brief A row made from a card, never met and named by nothing, erased after its active days. */
   void noteUnmetCardRowSwept() noexcept;
 
-  /** @brief A verified identity card, or a sealed envelope opening with a gossiped key, that made no row: its neighbour had already made as many as it may. */
+  /** @brief A verified identity card, or a sealed envelope opening with a gossiped key, that made no row: its neighbour had already made as many as it may, or its person is out of sight of our circles. */
   void noteCardRowRefused() noexcept;
 
   /** @brief Someone known only by gossip forgotten because the table of them was full. */
@@ -485,8 +488,6 @@ public:
   void noteUnicastAnnounceAnswered() noexcept;
   /** @brief A renewal of a pair our dials never reached was answered by unicast (SmartUnreachedAnswer). */
   void noteUnreachedAnswerSent() noexcept;
-  /** @brief An Announce or a Bye not written on an interface, or to a unicast destination, not Private for discovery (DiscoverySilence). */
-  void noteAnnounceWithheldNotPrivate() noexcept;
 
   /** @brief First contact: a saved address not dialed at a start, its peer linked or heard during the wait. */
   void noteKnownAddressDialSkipped() noexcept;
@@ -542,9 +543,6 @@ public:
   /** @brief Circles: count undelivered copies of our group messages withdrawn because their member is out of sight. */
   void noteGroupCopiesWithdrawnOutOfSight( int copies ) noexcept;
 
-  /** @brief Circles: a Relay envelope this hop refused to forward -- its origin and its recipient are out of each other's sight. */
-  void noteRelayEnvelopeRefusedOutOfSight() noexcept;
-
   /** @brief Circles: a BeeBEEP 5 peer our circles do not accept, refused at its HELLO or closed when our circles changed. */
   void noteLegacyPeerRefusedOutOfSight() noexcept;
 
@@ -568,6 +566,9 @@ public:
 
   /** @brief Keepalive: a link probed because its peer's Broadcast claim expired while the link was up (ConnectionSocket::probeOnSilence()). */
   void noteProbeOnSilence() noexcept;
+
+  /** @brief Gauge: the peers kept to be dialed when our circles bring them into sight (OutOfSightRedials), set by Core at each change. Survives a reset. */
+  void setOutOfSightRedialsKept( qint64 kept ) noexcept;
 
   /** @brief Lease: publishes the announcement period last chosen and the N_local it was chosen from (gauges). */
   void noteAnnounceSchedule( qint64 period_msecs, qint64 heard_peers ) noexcept;
@@ -745,6 +746,7 @@ private:
   std::atomic<quint64> m_pluginInvitesSent{ 0 };
   std::atomic<quint64> m_pluginInvitesReceived{ 0 };
   std::atomic<quint64> m_pluginInvitesDropped{ 0 };
+  std::atomic<quint64> m_pluginNonContactAttemptsQuiet{ 0 };
   std::atomic<quint64> m_pluginInvitesSuppressed{ 0 };
   std::atomic<quint64> m_pluginBridgeLaunches{ 0 };
   std::atomic<quint64> m_pluginBridgeLaunchesFailed{ 0 };
@@ -813,7 +815,6 @@ private:
   std::array<std::atomic<quint64>, static_cast<size_t>( SmartUnicastAnnounce::Kind::NumKinds )> m_unicastAnnouncesSent{};
   std::atomic<quint64> m_unicastAnnouncesAnswered{ 0 };
   std::atomic<quint64> m_unreachedAnswersSent{ 0 };
-  std::atomic<quint64> m_announcesWithheldNotPrivate{ 0 };
   std::atomic<quint64> m_knownAddressDialsSkipped{ 0 };
   std::atomic<quint64> m_notListedDatagramsDropped{ 0 };
   std::atomic<quint64> m_notListedLinksRefused{ 0 };
@@ -832,7 +833,6 @@ private:
   std::atomic<quint64> m_circlesHoldOverflows{ 0 };
   std::atomic<quint64> m_linksClosedByPeerOutOfSight{ 0 };
   std::atomic<quint64> m_groupCopiesWithdrawnOutOfSight{ 0 };
-  std::atomic<quint64> m_relayEnvelopesRefusedOutOfSight{ 0 };
   std::atomic<quint64> m_legacyPeersRefusedOutOfSight{ 0 };
   std::atomic<quint64> m_legacyHandshakesEndedOutOfSight{ 0 };
   std::atomic<quint64> m_leasesExpired{ 0 };
@@ -849,6 +849,7 @@ private:
   std::atomic<qint64> m_prefixesFiltered{ 0 };
 
   std::atomic<qint64> m_announcePeriodMsecs{ 0 };
+  std::atomic<qint64> m_outOfSightRedialsKept{ 0 }; /**< See setOutOfSightRedialsKept(). */
   std::atomic<qint64> m_announceHeardPeers{ 0 };
 
   std::atomic<qint64> m_keepaliveNativeConnections{ 0 };

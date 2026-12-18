@@ -25,6 +25,8 @@
 #ifndef MM_BLUETOOTHDEFAULTS_H
 #define MM_BLUETOOTHDEFAULTS_H
 
+#include "BluetoothRecognisedBy.h"
+
 #include <QBluetoothUuid>
 #include <QByteArray>
 
@@ -158,6 +160,22 @@ inline constexpr bool c_alwaysOnByDefault = c_onPhoneOrTablet;
 
 /** @brief Whether the Bluetooth option is shown as experimental: on a desktop only. */
 inline constexpr bool c_isExperimental = !c_onPhoneOrTablet;
+
+/**
+ * @brief `[Privacy] RecogniseMeOverBluetooth` until the person chooses, on a phone or a tablet and on a desktop.
+ *
+ * **Everyone where Bluetooth is on from the start**: people around meet with
+ * no network in common and one of them searching. A desktop, where Bluetooth
+ * is an option turned on for one's own contacts, stays with those. A
+ * function, so that both answers are tested on any platform.
+ */
+[[nodiscard]] inline constexpr BluetoothRecognisedBy recognisedByDefaultFor( bool on_phone_or_tablet ) noexcept
+{
+  return on_phone_or_tablet ? BluetoothRecognisedBy::Everyone : BluetoothRecognisedBy::Contacts;
+}
+
+/** @brief recognisedByDefaultFor() this device: read by Core and by the interface's "default" mark. */
+inline constexpr BluetoothRecognisedBy c_recognisedByDefault = recognisedByDefaultFor( c_onPhoneOrTablet );
 
 } // namespace BluetoothDefaults
 

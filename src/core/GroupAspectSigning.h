@@ -95,6 +95,7 @@ public:
   enum class TrailingAspect : quint8
   {
     Rules = 4, /**< The group's own rules: GroupRules' value bytes. */
+    MemberNames = 5, /**< The names of the members who have no identity card: GroupMemberNames' value bytes. */
     NumTrailingAspects
   };
 

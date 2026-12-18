@@ -97,6 +97,20 @@ SettingsPage
           }
         }
 
+        // How the window comes up at every start: its own page, three choices; an administrator's rc may set it.
+        SettingsRow
+        {
+          objectName: "startWindowRow"
+          iconName: "monitor"
+          lockedByAdministrator: startWindowSetting.locked
+          title: qsTranslate( "StartWindowScreen", "At start" )
+          value: startWindowSetting.start === "minimized" ? qsTranslate( "CloseActionScreen", "Minimize it" )
+               : startWindowSetting.start === "tray" ? qsTranslate( "CloseActionScreen", "Hide it in the tray" )
+               : qsTranslate( "StartWindowScreen", "Open the window" )
+          navigates: true
+          onClicked: general_page.StackView.view.push( Qt.resolvedUrl( "StartWindowScreen.qml" ) )
+        }
+
         // What the window's close button does: its own page, three choices.
         SettingsRow
         {

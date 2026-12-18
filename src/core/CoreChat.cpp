@@ -366,6 +366,15 @@ bool Core::isDefaultChatHintMember( VNumber user_id ) const
 
 bool Core::admitDefaultChatSend( const QString& text )
 {
+  // First: the administrator's word, whatever the text.
+  if( !m_beepSendAllowed )
+  {
+    m_lastDefaultChatRefusal = DefaultChatRefusal::ReceiveOnly;
+    m_lastDefaultChatRefusalReason = QStringLiteral( "the administrator's beebeep.rc lets this computer only receive in %1" ).arg( DefaultChatName::englishTitle() );
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "refusing to send to the room of whoever is online now -- [BEEP] Send=false";
+    return false;
+  }
+
   if( !TextRules::isDefaultChatTextWithinLimit( text ) )
   {
     m_lastDefaultChatRefusal = DefaultChatRefusal::TooLong;
@@ -795,6 +804,7 @@ void Core::mergeChatInto( VNumber from_chat_id, VNumber to_chat_id )
     setChatMuted( from_chat_id, false );
     setChatMuted( to_chat_id, true );
   }
+  mergeChatKeepMessagesRules( from_chat_id, to_chat_id );
   if( isChatArchivedByHand( from_chat_id ) )
   {
     (void)setChatArchived( from_chat_id, false );
@@ -804,6 +814,7 @@ void Core::mergeChatInto( VNumber from_chat_id, VNumber to_chat_id )
   qCDebug( lcCore ) << qPrintable( objectName() ) << "chat id" << from_chat_id << "merged into chat id" << to_chat_id << "--" << owed.size()
                      << "message(s) owed forgotten," << failed << "waiting copie(s) failed";
   emit chatMergeRequested( from_chat_id, to_chat_id );
+  sweepDueMessages(); // only now: behind the move, or the old chat's messages would be judged without their rule
   emit chatMerged( from_chat_id, to_chat_id );
   if( mentions > 0 )
   {
@@ -839,6 +850,20 @@ void Core::onChatMessagesRemoved( VNumber chat_id, const QList<QUuid>& message_u
   }
   qCDebug( lcCore ) << qPrintable( objectName() ) << "chat id" << chat_id << "cleared:" << message_uuids.size() << "message(s) removed,"
                      << cancelled << "transfer(s) cancelled";
+}
+
+void Core::onTransfersRemoved( const QList<FileTransferRecord>& transfers )
+{
+  for( const FileTransferRecord& transfer : transfers )
+  {
+    const PeerTransferKey key( transfer.messageId, transfer.peerUuid );
+    if( m_activeReceiveTransfers.contains( transfer.messageId ) || m_activeSendTransfers.contains( key ) || m_queuedFileTransferActivations.contains( key ) )
+      continue; // it goes on, or its cancel removes its part
+    m_pausedFileTransferKeys.remove( key );
+    m_pendingIncomingFileOffers.remove( transfer.messageId );
+    if( transfer.direction == FileTransferRecord::Direction::Receive && transfer.state != FileTransferState::Completed && !transfer.localPath.isEmpty() )
+      emit discardReceiveFileRequested( transfer.messageId, transfer.localPath );
+  }
 }
 
 bool Core::isFileTransferTrackedHere( const QUuid& message_uuid ) const
@@ -1635,7 +1660,7 @@ void Core::withdrawGroupCopiesOutOfSight()
     {
       auto judged = out_of_sight.find( recipient_id );
       if( judged == out_of_sight.end() )
-        judged = out_of_sight.insert( recipient_id, isUserKnownOutOfSight( recipient_id ) );
+        judged = out_of_sight.insert( recipient_id, isOutOfSightByOwnWord( recipient_id ) );
       if( judged.value() && dropUndeliveredCopy( chat_message, recipient_id ) )
       {
         ++withdrawn;
@@ -2009,6 +2034,9 @@ void Core::onChatMessageReceived( VNumber sender_user_id, const Message& message
   // attempt), when this host knows the session already (the invitation
   // came: it rings, or rang, here, and this host writes its own line), or
   // when the session's row is taken already.
+  // **A non-contact's is notified once per window**, whatever the mode it
+  // names: the others are stored read, as the calls that do arrive.
+  bool is_quiet_attempt = false;
   if( payload.pluginMissedAttempt().isValid() && group_id == sender_user_id )
   {
     const QUuid session_id = payload.pluginMissedAttempt().sessionId;
@@ -2019,6 +2047,7 @@ void Core::onChatMessageReceived( VNumber sender_user_id, const Message& message
       return;
     }
     chat_message.setPluginMissedAttempt( payload.pluginMissedAttempt() );
+    is_quiet_attempt = effectiveRelationship( sender_user_id ) != User::Contact && !mp_pluginHost->takeNonContactNotice( m_userManager.findUser( sender_user_id ).privateUuid() );
   }
 
   // A poll in a group or a private chat; never in the room, where it stays
@@ -2039,7 +2068,7 @@ void Core::onChatMessageReceived( VNumber sender_user_id, const Message& message
   // it fold into the call's one row, so they are never unread -- the
   // missed attempt alone counts. Read here, before the save, so the stored
   // count says the same after a restart; no read receipt goes back.
-  if( mp_pluginHost->isReadOnArrival( chat_message ) )
+  if( is_quiet_attempt || mp_pluginHost->isReadOnArrival( chat_message ) )
   {
     chat_message.addRecipient( ID_LOCAL_USER );
     chat_message.updateRecipientState( ID_LOCAL_USER, ReceiptState::Read, receiptArrivalTime( chat_message ) );
@@ -2280,6 +2309,21 @@ VNumber Core::resolveIncomingChatId( VNumber sender_user_id, const QUuid& group_
   return group.id();
 }
 
+void Core::acknowledgeRedelivery( const ChatMessage& chat_message )
+{
+  if( chat_message.groupId() == ID_DEFAULT_CHAT )
+    m_defaultChatPace.refund( chat_message.senderId() ); // charged on arrival, but not a new message
+  else if( chat_message.groupId() == chat_message.senderId() )
+    m_strangerChatPace.refund( chat_message.senderId() ); // the same for a non-contact's private chat; nothing kept for a contact
+
+  if( chat_message.isWrittenHere() || isMeshBeep( chat_message ) )
+    return; // never sent, or a beep over the mesh: nobody waits for its ack
+
+  postDeliveryReceipt( chat_message.senderId(), chat_message.messageUuid() );
+  if( chat_message.isOverMesh() && chat_message.compactId().has_value() )
+    m_compactAckQueue.add( m_userManager.findUser( chat_message.senderId() ).privateUuid(), *chat_message.compactId(), m_monotonicClock.elapsed() );
+}
+
 void Core::onChatMessageSaved( const QUuid& message_uuid, ChatMessageSaveOutcome outcome )
 {
   // What this save pushed out of the low-disk hold: an incoming one is no longer tracked here (its sender sends it
@@ -2336,6 +2380,16 @@ void Core::onChatMessageSaved( const QUuid& message_uuid, ChatMessageSaveOutcome
     return;
   }
 
+  if( outcome.deletedHere )
+  {
+    // Its receipt never reached the sender, and the user deleted it
+    // meanwhile: only the receipt goes out again. Nothing is shown,
+    // counted, offered or announced.
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "chat message" << qPrintable( message_uuid.toString( QUuid::WithoutBraces ) ) << "was deleted here -- a re-delivery, acknowledging again and nothing else";
+    acknowledgeRedelivery( chat_message );
+    return;
+  }
+
   if( outcome.assignedId == ID_INVALID )
   {
     qCWarning( lcCore ) << qPrintable( objectName() ) << "failed to save chat message" << qPrintable( message_uuid.toString( QUuid::WithoutBraces ) ) << "from user id" << chat_message.senderId()
@@ -2364,17 +2418,7 @@ void Core::onChatMessageSaved( const QUuid& message_uuid, ChatMessageSaveOutcome
     // goes out once more.
     qCDebug( lcCore ) << qPrintable( objectName() ) << "chat message" << qPrintable( message_uuid.toString( QUuid::WithoutBraces ) ) << "was already stored as id" << outcome.assignedId << "-- a re-delivery, acknowledging again without touching the local copy";
 
-    if( chat_message.groupId() == ID_DEFAULT_CHAT )
-      m_defaultChatPace.refund( chat_message.senderId() ); // charged on arrival, but not a new message
-    else if( chat_message.groupId() == chat_message.senderId() )
-      m_strangerChatPace.refund( chat_message.senderId() ); // the same for a non-contact's private chat; nothing kept for a contact
-
-    if( !chat_message.isWrittenHere() && !isMeshBeep( chat_message ) ) // never sent, or a beep over the mesh: nobody waits for its ack
-    {
-      postDeliveryReceipt( chat_message.senderId(), chat_message.messageUuid() );
-      if( chat_message.isOverMesh() && chat_message.compactId().has_value() )
-        m_compactAckQueue.add( m_userManager.findUser( chat_message.senderId() ).privateUuid(), *chat_message.compactId(), m_monotonicClock.elapsed() );
-    }
+    acknowledgeRedelivery( chat_message );
     return;
   }
 
@@ -3124,6 +3168,9 @@ void Core::retryUnacknowledgedChatMessages()
       if( chat_message.recipientState( recipient_id ) != ReceiptState::Sent )
         continue; // still Pending (already queued, nothing to duplicate) or already Delivered/Read (nothing to retry)
 
+      if( neverAcknowledges( recipient_id ) )
+        continue; // no answer will ever come, and each copy again is a new line on its screen
+
       if( ++ticks_by_recipient[ recipient_id ] < c_chatMessageAckRetryIntervalTicks )
         continue; // still within the grace period -- give the DeliveryAck more time to arrive
 
@@ -3153,6 +3200,9 @@ void Core::retryUnacknowledgedChatMessages()
 
 int Core::scheduleChatMessageRetriesAtNextTick( VNumber user_id )
 {
+  if( neverAcknowledges( user_id ) )
+    return 0; // its copies are never sent again
+
   int scheduled = 0;
   for( auto message_it = m_pendingDeliveryAcks.cbegin(); message_it != m_pendingDeliveryAcks.cend(); ++message_it )
   {
@@ -3164,6 +3214,16 @@ int Core::scheduleChatMessageRetriesAtNextTick( VNumber user_id )
     ++scheduled;
   }
   return scheduled;
+}
+
+bool Core::neverAcknowledges( VNumber recipient_id ) const
+{
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  return m_legacyPeersWithoutReceipts.contains( recipient_id );
+#else
+  Q_UNUSED( recipient_id );
+  return false;
+#endif
 }
 
 bool Core::retrySoonAfterRateLimitedRefusal( VNumber recipient_id, const Message& inner_message, VNumber hop_id )

@@ -104,7 +104,7 @@ QDateTime stampFromFileTime( DWORD low, DWORD high )
 /**
  * Returns what the Network List Manager says about each connected adapter's network, keyed by interface index.
  *
- * **Deliberately polled from NetworkClassifier's own cadence rather than
+ * **Deliberately polled from LocalNetworks' own cadence rather than
  * subscribed through INetworkListManagerEvents**: a COM event sink is
  * far more code for a change (the user editing the category in the
  * Windows settings) that a few seconds' delay does not hurt.

@@ -30,6 +30,7 @@
 #include "NodeClass.h"
 #include "PluginCapability.h"
 
+#include <QByteArray>
 #include <QList>
 #include <QMetaType>
 #include <QString>
@@ -85,6 +86,15 @@
  * for a peer that arrives without an Announce; persisted with the User.
  * The local one is Core's (Core::setLocalNodeClass()), set on what is
  * sent, never read from here.
+ *
+ * **subjectTokens**: the user's own list of circle tokens, bound to it
+ * alone (CircleSubjectToken): what a peer list carries of the user to
+ * whoever it reaches, judged there against the receiver's circles. The
+ * same bytes for every peer, so the preferences stay one byte string.
+ * **Kept as received, never read here**: a hop copies it into its gossip
+ * entry without judging it, and the receiver decides. Not persisted: the
+ * next link brings it again. The local one is Core's, made from its
+ * circles and key on what is sent, never read from here.
  *
  * **linkCapabilities**: the LinkCapability bits this user's installation
  * announced, what it can open or understand beyond the LAN. Like nodeClass
@@ -153,6 +163,10 @@ public:
   [[nodiscard]] inline const CircleList& circles() const noexcept;
   inline void setCircles( const CircleList& circles );
 
+  /** @brief The user's own list of circle tokens, at most CircleSubjectToken::c_maxCount -- see this class's own comment. */
+  [[nodiscard]] inline const QList<QByteArray>& subjectTokens() const noexcept;
+  inline void setSubjectTokens( const QList<QByteArray>& tokens );
+
   /** @brief What kind of node this user's installation is -- see this class's own comment. */
   [[nodiscard]] inline NodeClass nodeClass() const noexcept;
   inline void setNodeClass( NodeClass node_class ) noexcept;
@@ -178,6 +192,7 @@ private:
   RelayMode m_relayMode = RelayMode::Everyone;
   QList<PluginCapability> m_pluginCapabilities;
   CircleList m_circles;
+  QList<QByteArray> m_subjectTokens;
   NodeClass m_nodeClass = NodeClass::Standard;
   quint32 m_linkCapabilities = 0;
   QStringList m_readableImageTypes;
@@ -196,6 +211,8 @@ inline const QList<PluginCapability>& UserPreferences::pluginCapabilities() cons
 inline void UserPreferences::setPluginCapabilities( const QList<PluginCapability>& capabilities ) { m_pluginCapabilities = capabilities; }
 inline const CircleList& UserPreferences::circles() const noexcept { return m_circles; }
 inline void UserPreferences::setCircles( const CircleList& circles ) { m_circles = circles; }
+inline const QList<QByteArray>& UserPreferences::subjectTokens() const noexcept { return m_subjectTokens; }
+inline void UserPreferences::setSubjectTokens( const QList<QByteArray>& tokens ) { m_subjectTokens = tokens; }
 inline NodeClass UserPreferences::nodeClass() const noexcept { return m_nodeClass; }
 inline void UserPreferences::setNodeClass( NodeClass node_class ) noexcept { m_nodeClass = node_class; }
 inline quint32 UserPreferences::linkCapabilities() const noexcept { return m_linkCapabilities; }
@@ -237,6 +254,7 @@ inline bool UserPreferences::operator==( const UserPreferences& other ) const no
       && m_relayMode == other.m_relayMode
       && m_pluginCapabilities == other.m_pluginCapabilities
       && m_circles == other.m_circles
+      && m_subjectTokens == other.m_subjectTokens
       && m_nodeClass == other.m_nodeClass
       && m_linkCapabilities == other.m_linkCapabilities
       && m_readableImageTypes == other.m_readableImageTypes;

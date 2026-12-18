@@ -37,12 +37,14 @@ body:
         - **A security problem** never goes here: report it [privately](https://github.com/mastroddi/beebeep/security/advisories/new) or by mail to bugs@beebeep.net.
         - **Do not attach a log, a crash report or the file of Ask for help.** They name the people BeeBEEP met and the addresses of their computers. If they are needed, you will be asked to send them by mail.
         - Please check the [known issues](https://www.beebeep.net/docs/known-issues/) first.
+
+        English is best, so that others can read it too; Italian is fine.
   - type: input
     id: version
     attributes:
       label: Version
       description: "Settings > About BeeBEEP shows it under the name, or run `beebeep --version`."
-      placeholder: 5.99.1-4890
+      placeholder: 5.99.2-5857
     validations:
       required: true
   - type: dropdown
@@ -56,6 +58,25 @@ body:
         - Android
         - iOS / iPadOS
         - More than one
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: What you installed
+      description: The file you downloaded.
+      options:
+        - Windows, setup (.exe)
+        - Windows, MSI
+        - Windows, portable (.zip)
+        - macOS, disk image (.dmg)
+        - Linux, .deb
+        - Linux, AppImage
+        - Linux, .tar.gz
+        - Android, APK
+        - The relay (beebeep-relay)
+        - I built it myself
+        - I do not know
     validations:
       required: true
   - type: input
@@ -110,3 +131,12 @@ body:
         - Once
     validations:
       required: true
+  - type: checkboxes
+    id: checked
+    attributes:
+      label: Before you send it
+      options:
+        - label: It is not among the known issues.
+          required: true
+        - label: It holds no log, no address and no name that should stay private.
+          required: true

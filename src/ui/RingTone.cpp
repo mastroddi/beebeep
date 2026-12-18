@@ -44,23 +44,59 @@ constexpr double c_pauseSecs = 2.0;
 constexpr double c_amplitude = 0.25;    ///< Of full scale, each tone: together they never clip
 constexpr double c_edgeSecs = 0.01;     ///< A burst fades in and out this long: no click
 
-void appendBurst( QByteArray& pcm, double seconds )
+/** Appends value (-1..1) as one sample in format's sample format, once per channel: native byte order, as QAudioSink reads it. */
+void appendSample( QByteArray& pcm, const QAudioFormat& format, double value )
 {
-  const int samples = static_cast<int>( seconds * RingTone::c_sampleRate );
-  const int edge = static_cast<int>( c_edgeSecs * RingTone::c_sampleRate );
-  for( int i = 0; i < samples; ++i )
+  for( int channel = 0; channel < format.channelCount(); ++channel )
   {
-    const double t = static_cast<double>( i ) / RingTone::c_sampleRate;
-    const double envelope = std::min( { 1.0, static_cast<double>( i ) / edge, static_cast<double>( samples - i ) / edge } );
-    const double value = c_amplitude * envelope * ( std::sin( 2.0 * std::numbers::pi * c_lowHz * t ) + std::sin( 2.0 * std::numbers::pi * c_highHz * t ) );
-    const qint16 sample = static_cast<qint16>( std::lround( value * 32767.0 ) );
-    pcm.append( reinterpret_cast<const char*>( &sample ), sizeof( sample ) ); // little-endian on every target BeeBEEP builds for
+    switch( format.sampleFormat() )
+    {
+    case QAudioFormat::UInt8:
+    {
+      const quint8 sample = static_cast<quint8>( std::lround( 128.0 + value * 127.0 ) );
+      pcm.append( reinterpret_cast<const char*>( &sample ), sizeof( sample ) );
+      break;
+    }
+    case QAudioFormat::Int32:
+    {
+      const qint32 sample = static_cast<qint32>( std::lround( value * 2147483647.0 ) );
+      pcm.append( reinterpret_cast<const char*>( &sample ), sizeof( sample ) );
+      break;
+    }
+    case QAudioFormat::Float:
+    {
+      const float sample = static_cast<float>( value );
+      pcm.append( reinterpret_cast<const char*>( &sample ), sizeof( sample ) );
+      break;
+    }
+    default:
+    {
+      const qint16 sample = static_cast<qint16>( std::lround( value * 32767.0 ) );
+      pcm.append( reinterpret_cast<const char*>( &sample ), sizeof( sample ) );
+      break;
+    }
+    }
   }
 }
 
-void appendSilence( QByteArray& pcm, double seconds )
+void appendBurst( QByteArray& pcm, const QAudioFormat& format, double seconds )
 {
-  pcm.append( QByteArray( static_cast<qsizetype>( seconds * RingTone::c_sampleRate ) * 2, '\0' ) );
+  const int rate = format.sampleRate();
+  const int samples = static_cast<int>( seconds * rate );
+  const int edge = static_cast<int>( c_edgeSecs * rate );
+  for( int i = 0; i < samples; ++i )
+  {
+    const double t = static_cast<double>( i ) / rate;
+    const double envelope = std::min( { 1.0, static_cast<double>( i ) / edge, static_cast<double>( samples - i ) / edge } );
+    appendSample( pcm, format, c_amplitude * envelope * ( std::sin( 2.0 * std::numbers::pi * c_lowHz * t ) + std::sin( 2.0 * std::numbers::pi * c_highHz * t ) ) );
+  }
+}
+
+void appendSilence( QByteArray& pcm, const QAudioFormat& format, double seconds )
+{
+  const int samples = static_cast<int>( seconds * format.sampleRate() );
+  for( int i = 0; i < samples; ++i )
+    appendSample( pcm, format, 0.0 );
 }
 }
 
@@ -76,13 +112,30 @@ RingTone::~RingTone()
     mp_sink->stop();
 }
 
-QByteArray RingTone::cycle()
+QAudioFormat RingTone::wantedFormat()
+{
+  QAudioFormat format;
+  format.setSampleRate( c_sampleRate );
+  format.setChannelCount( 1 );
+  format.setSampleFormat( QAudioFormat::Int16 );
+  return format;
+}
+
+QAudioFormat RingTone::formatFor( const QAudioDevice& device )
+{
+  const QAudioFormat wanted = wantedFormat();
+  return device.isNull() || device.isFormatSupported( wanted ) ? wanted : device.preferredFormat();
+}
+
+QByteArray RingTone::cycle( const QAudioFormat& format )
 {
   QByteArray pcm;
-  appendBurst( pcm, c_burstSecs );
-  appendSilence( pcm, c_gapSecs );
-  appendBurst( pcm, c_burstSecs );
-  appendSilence( pcm, c_pauseSecs );
+  if( !format.isValid() )
+    return pcm;
+  appendBurst( pcm, format, c_burstSecs );
+  appendSilence( pcm, format, c_gapSecs );
+  appendBurst( pcm, format, c_burstSecs );
+  appendSilence( pcm, format, c_pauseSecs );
   return pcm;
 }
 
@@ -130,12 +183,12 @@ void RingTone::startSound()
       m_unavailableReported = true;
       return;
     }
-    QAudioFormat format;
-    format.setSampleRate( c_sampleRate );
-    format.setChannelCount( 1 );
-    format.setSampleFormat( QAudioFormat::Int16 );
-    m_cycle = cycle();
+    // The device's own format when it refuses ours: a sink on a format it cannot take plays nothing.
+    const QAudioFormat format = formatFor( device );
+    m_cycle = cycle( format );
     mp_sink = new QAudioSink( device, format, this );
+    qCDebug( lcUi ) << qPrintable( objectName() ) << "plays on" << qPrintable( device.description() ) << "at" << format.sampleRate()
+                    << "Hz," << format.channelCount() << "channel(s), format" << format.sampleFormat();
     m_sinkDeviceId = device.id();
     if( mp_buffer == nullptr )
       mp_buffer = new QBuffer( &m_cycle, this );
@@ -160,6 +213,8 @@ void RingTone::playCycle()
   mp_buffer->close();
   mp_buffer->open( QIODevice::ReadOnly );
   mp_sink->start( mp_buffer );
+  if( mp_sink->error() != QAudio::NoError )
+    qCWarning( lcUi ) << qPrintable( objectName() ) << "could not start the sound, error" << mp_sink->error();
 }
 
 void RingTone::stopSound()

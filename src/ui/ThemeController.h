@@ -32,6 +32,9 @@
 #include <QString>
 #include <QStringList>
 
+#include <functional>
+#include <optional>
+
 class QQmlApplicationEngine;
 class QSettings;
 class QUrl;
@@ -88,6 +91,8 @@ class ThemeController : public QObject
   Q_OBJECT
   Q_PROPERTY( QString themeMode READ themeModeName WRITE setThemeModeName NOTIFY themeModeChanged )
   Q_PROPERTY( bool dark READ isDark NOTIFY darkChanged )
+  /** @brief How large BeeBEEP writes beside the system's own text size, by name: "Small", "Default", "Large", "Larger", "Largest". */
+  Q_PROPERTY( QString textSize READ textSizeName WRITE setTextSizeName NOTIFY textSizeChanged )
   /** @brief The system's own fixed-pitch font family, for a value a person copies by eye (ValueField.qml). */
   Q_PROPERTY( QString fixedFontFamily READ fixedFontFamily CONSTANT )
   /** @brief Grows by one at each change of the application's font: what a drawsItalic() binding passes, so it is asked again. */
@@ -105,6 +110,20 @@ public:
     NumThemeModes    /**< Sentinel one past the last real mode -- range check only, never stored. */
   };
   Q_ENUM( ThemeMode )
+
+  /**
+   * @brief How large BeeBEEP writes, a step over the system's own text size. Persisted by name (textSizeToString()), so explicit values and append-only ordering matter.
+   */
+  enum class TextSize : quint8
+  {
+    Small = 0,       /**< 0.9 times the system's size. */
+    Default = 1,     /**< The system's size. */
+    Large = 2,       /**< 1.15 times. */
+    Larger = 3,      /**< 1.3 times. */
+    Largest = 4,     /**< 1.5 times. */
+    NumTextSizes     /**< Sentinel one past the last real step -- range check only, never stored. */
+  };
+  Q_ENUM( TextSize )
 
   /**
    * @brief A window's size class by its width in device-independent pixels: Material 3's breakpoints, for every platform.
@@ -142,6 +161,45 @@ public:
    */
   explicit ThemeController( const QDir& themes_dir, QSettings& settings, SystemColorSchemeInterface& system_color_scheme, QObject* parent = nullptr );
 
+  /** The system's text size, in points; 0 or less when it cannot be told. */
+  using SystemPointSizeFunction = std::function<qreal()>;
+
+  /**
+   * @brief Where the system's text size is read: by default the platform's own font, QFontDatabase::systemFont( GeneralFont ).
+   *
+   * **Deliberately a source this controller never writes**: the
+   * application's font is the theme's body size (followSystemFont()), so
+   * reading the system's size back from it would add a theme's delta to
+   * itself at every change. Android hands its own (AndroidFontScale:
+   * Qt's is frozen there); a test hands a fixed one. Set before publishTo().
+   */
+  void setSystemPointSizeSource( SystemPointSizeFunction source );
+
+  /**
+   * @brief The administrator's step (`beebeep.rc`, `[Appearance] TextSize`), by name: the one in effect while the person has not chosen.
+   *
+   * **A default, never a lock**: the person's own choice, once made, wins
+   * at every start. nullopt, or a name textSizeFromString() does not know,
+   * leaves Default. Set before publishTo().
+   */
+  void setTextSizeDefault( const std::optional<QString>& name );
+
+  /**
+   * @brief Reads the system's text size again and makes the theme's body size the application's font.
+   *
+   * The one writer of the application's font: its point size is the theme's
+   * fontSizeBody, so every text that sets no size of its own -- a message,
+   * a list row's title, a plain Text or TextEdit, a control through the
+   * Quick style (followApplicationFontInQuickStyle()) -- takes the theme's
+   * body. Called on the application's ThemeChange, and by Android when its
+   * font scale may have changed.
+   *
+   * **The person's step (textSize()) is counted here alone**, between the
+   * system's size and the theme's: every size of the theme and the
+   * application's font come from the product, whoever told the system's.
+   */
+  void followSystemFont();
+
   /**
    * @brief The disk copy loads only when it and every folder from root down to it are this user's and nobody else can write them (PrivateFolder::isOnlyOurs()); empty, the default, checks nothing.
    *
@@ -174,6 +232,16 @@ public:
   [[nodiscard]] QString themeModeName() const;
   /** @brief Parses name with themeModeFromString(); an unknown name is ignored (logged), never coerced to a default. */
   void setThemeModeName( const QString& name );
+
+  /** @brief The step in effect: the person's, else the administrator's (setTextSizeDefault()), else Default. */
+  [[nodiscard]] TextSize textSize() const noexcept;
+  /** @brief The person's choice, persisted and applied at once; persisted even when it is what is in effect, since it then no longer follows the administrator's. */
+  void setTextSize( TextSize size );
+
+  /** @brief textSize() as the name QML binds to. */
+  [[nodiscard]] QString textSizeName() const;
+  /** @brief Parses name with textSizeFromString(); an unknown name is ignored (logged), never coerced to a default. */
+  void setTextSizeName( const QString& name );
 
   /** @brief Whether the dark palette is currently in effect (the theme object's own "dark" property mirrors this). */
   [[nodiscard]] bool isDark() const noexcept;
@@ -245,8 +313,30 @@ public:
    */
   [[nodiscard]] static ThemeMode themeModeFromString( const QString& text, bool* ok = nullptr );
 
+  [[nodiscard]] static QString textSizeToString( TextSize size );
+
+  /**
+   * @brief Parses a name produced by textSizeToString().
+   * @param text A name textSizeToString() gives.
+   * @param ok Set to false (and Default returned) for an unknown name, true otherwise.
+   */
+  [[nodiscard]] static TextSize textSizeFromString( const QString& text, bool* ok = nullptr );
+
+  /** @brief How many times the system's size a step is: 0.9, 1, 1.15, 1.3, 1.5. */
+  [[nodiscard]] static qreal textSizeFactor( TextSize size ) noexcept;
+
+  /**
+   * @brief The size BeeBEEP writes at: the system's times the step's factor, to the half point, held to largest_points.
+   *
+   * **The bound is the step's, never the system's**: a system already over
+   * it -- an iPhone at its accessibility sizes -- keeps its own size, which
+   * no step enlarges; the person asked the whole device for it.
+   */
+  [[nodiscard]] static qreal steppedPointSize( qreal system_points, TextSize size, qreal largest_points ) noexcept;
+
 signals:
   void themeModeChanged();
+  void textSizeChanged();
   void darkChanged();
   void fontRevisionChanged();
 
@@ -256,7 +346,8 @@ private:
   void requestPlatformColorScheme();
   [[nodiscard]] bool computeDark() const;
   void applyDark();
-  void applySystemFont();
+  /** @brief The theme's fontSizeBody into the application's font, then the Quick style's: what every text with no size of its own draws at. */
+  Q_SLOT void applyBodyFont();
   void applyPlatform();
   void applyWindowClass();
   /** @brief The system's motion preference into the theme's reducedMotion: every animation's one place to ask. */
@@ -277,11 +368,15 @@ private:
   bool m_loadedFromDisk = false;
   ThemeMode m_themeMode = ThemeMode::System;
   bool m_dark = false;
+  std::optional<TextSize> m_ownTextSize; /**< The person's choice; nullopt until they make one. */
+  TextSize m_defaultTextSize = TextSize::Default; /**< setTextSizeDefault(). */
   QString m_platform;
   QPointer<QWindow> mp_window;
   WindowClass m_windowClass = WindowClass::Compact;
   int m_fontRevision = 0;
-
+  SystemPointSizeFunction m_systemPointSize; /**< setSystemPointSizeSource(). */
+  bool m_writingFont = false; /**< True while applyBodyFont() sets the application's font: its own ApplicationFontChange reads nothing again. */
+  qreal m_carriedPointSize = 0; /**< The application's text size the open windows have: applyBodyFont() carries the next one to them. */
 };
 
 #endif // MM_THEMECONTROLLER_H

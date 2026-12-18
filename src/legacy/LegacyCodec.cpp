@@ -90,7 +90,7 @@ constexpr QLatin1StringView c_defaultChatName( "* BeeBEEP Chat *" );
 // and the first that speaks today's native protocol; a native protocol break
 // raises the second, and every 6.x below it becomes an old generation.
 const QVersionNumber c_firstNewGenerationVersion( 5, 99, 0 );
-const QVersionNumber c_firstCurrentNativeVersion( 5, 99, 1 );
+const QVersionNumber c_firstCurrentNativeVersion( 5, 99, 2 );
 /** Mixed into a pre-native peer's uuid-shaped hash, so the old-generation hash made of it names nobody else. */
 constexpr QLatin1StringView c_preNativeHashPrefix( "beebeep-pre-native-user:" );
 
@@ -112,6 +112,16 @@ QString headerForType( LegacyMessage::Type type )
       return QString( header );
   }
   return QString();
+}
+
+bool isKnownToProtocol( LegacyMessage::Type type, quint64 protocol_version ) noexcept
+{
+  switch( type )
+  {
+  case LegacyMessage::Type::Received: return protocol_version >= c_receivedProtocolVersion;
+  case LegacyMessage::Type::Help:     return protocol_version >= c_helpProtocolVersion;
+  default:                            return true;
+  }
 }
 
 LegacyMessage::Type typeForHeader( const QString& header )

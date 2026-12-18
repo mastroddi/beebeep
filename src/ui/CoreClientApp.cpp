@@ -46,7 +46,12 @@ void CoreClient::relayApp()
   constexpr CorePublisher::Domain c_app = CorePublisher::Domain::App;
   m_relays << m_publisher.relay( c_app, &m_core.networkMonitor(), &NetworkMonitor::onlineStateChanged, [ this ]( bool is_online ) { emit onlineStateChanged( is_online ); } );
   m_relays << m_publisher.relay( c_app, &m_core, &Core::searchStarted, [ this ]() { emit searchStarted(); } );
-  m_relays << m_publisher.relay( c_app, &m_core, &Core::searchCompleted, [ this ]() { emit searchCompleted(); } );
+  // The Office offer's evidence: CoreStateApp reads the offer at every
+  // publication, and these make one when nothing else would.
+  m_relays << m_publisher.relay( c_app, &m_core, &Core::otherPasswordHostsChanged, []() {} );
+  m_relays << m_publisher.relay( c_app, &m_core, &Core::ownPasswordHostsChanged, []() {} );
+  m_relays << m_publisher.relay( c_app, &m_core, &Core::searchCompleted, [ this ]( bool ) { emit searchCompleted(); } );
+  m_relays << m_publisher.relay( c_app, &m_core, &Core::searchProgressChanged, [ this ]() { emit searchProgressChanged(); } );
   m_relays << m_publisher.relay( c_app, &m_core, &Core::bluetoothSearchProblemChanged, [ this ]() { emit bluetoothSearchProblemChanged(); } );
   m_relays << m_publisher.relay( c_app, &m_core, &Core::localListenPortChanged, [ this ]() { emit localListenPortChanged(); } );
   m_relays << m_publisher.relay( c_app, &m_core, &Core::connectionProblemsChanged, [ this ]( const QString& interface_name, bool has_problems )
@@ -85,8 +90,8 @@ void CoreClient::relayApp()
   m_relays << m_publisher.relay( c_app, &m_core, &Core::settingsFileAccessChanged, [ this ]() { emit settingsFileAccessChanged(); } );
   m_relays << m_publisher.relay( c_app, &m_core, &Core::setAsideEntriesChanged, [ this ]() { emit setAsideEntriesChanged(); } );
   m_relays << m_publisher.relay( c_app, &m_core, &Core::dataFolderPrivacyChanged, [ this ]() { emit dataFolderPrivacyChanged(); } );
-  m_relays << m_publisher.relay( c_app, &m_core, &Core::otherPasswordHostsChanged, [ this ]() { emit otherPasswordHostsChanged(); } );
   m_relays << m_publisher.relay( c_app, &m_core, &Core::localNetworkUnreachableChanged, [ this ]() { emit localNetworkUnreachableChanged(); } );
+  m_relays << m_publisher.relay( c_app, &m_core, &Core::legacyOwnProfileSeen, [ this ]() { emit legacyOwnProfileSeen(); } );
   m_relays << m_publisher.relay( c_app, &m_core, &Core::networkStartProblemChanged, [ this ]() { emit networkStartProblemChanged(); } );
   m_relays << m_publisher.relay( c_app, &m_core, &Core::lowDiskSpaceChanged, [ this ]() { emit lowDiskSpaceChanged(); } );
   m_relays << m_publisher.relay( c_app, &m_core, &Core::cacheAvailabilityChanged, [ this ]() { emit cacheAvailabilityChanged(); } );
@@ -106,6 +111,7 @@ void CoreClient::relayApp()
 
   constexpr CorePublisher::Domain c_settings = CorePublisher::Domain::Settings;
   m_relays << m_publisher.relay( c_settings, &m_core, &Core::searchMechanismsChanged, [ this ]() { emit searchMechanismsChanged(); } );
+  m_relays << m_publisher.relay( c_settings, &m_core, &Core::officeChanged, [ this ]() { emit officeChanged(); } );
   m_relays << m_publisher.relay( c_settings, &m_core, &Core::bonjourEnabledChanged, [ this ]( bool enabled ) { emit bonjourEnabledChanged( enabled ); } );
   m_relays << m_publisher.relay( c_settings, &m_core, &Core::bluetoothAlwaysOnSettingsChanged, [ this ]() { emit bluetoothAlwaysOnSettingsChanged(); } );
   m_relays << m_publisher.relay( c_settings, &m_core, &Core::secureDeleteChanged, [ this ]( bool ) { emit secureDeleteChanged(); } );
@@ -115,6 +121,8 @@ void CoreClient::relayApp()
   m_relays << m_publisher.relay( c_settings, &m_core, &Core::notificationsEnabledChanged, [ this ]( bool enabled ) { emit notificationsEnabledChanged( enabled ); } );
   m_relays << m_publisher.relay( c_settings, &m_core, &Core::notificationSoundEnabledChanged, [ this ]( bool enabled ) { emit notificationSoundEnabledChanged( enabled ); } );
   m_relays << m_publisher.relay( c_settings, &m_core, &Core::beepSoundChanged, [ this ]( const QString& ) { emit beepSoundChanged(); } );
+  m_relays << m_publisher.relay( c_settings, &m_core, &Core::windowShownOnMessageChanged, [ this ]( bool shown ) { emit windowShownOnMessageChanged( shown ); } );
+  m_relays << m_publisher.relay( c_settings, &m_core, &Core::newMessagesBarEnabledChanged, [ this ]( bool enabled ) { emit newMessagesBarEnabledChanged( enabled ); } );
   m_relays << m_publisher.relay( c_settings, &m_core, &Core::windowAlertEnabledChanged, [ this ]( bool enabled ) { emit windowAlertEnabledChanged( enabled ); } );
   m_relays << m_publisher.relay( c_settings, &m_core, &Core::shareModesChanged, [ this ]() { emit shareModesChanged(); } );
   m_relays << m_publisher.relay( c_settings, &m_core, &Core::ownPresenceStatusChanged, [ this ]() { emit ownPresenceStatusChanged(); } );
@@ -282,6 +290,16 @@ void CoreClient::searchUsersWithoutBluetooth()
     if( mechanisms.network || mechanisms.multicast )
       core.searchUsers( SearchAskedBy::Person, mechanisms.network, false, mechanisms.multicast );
   } );
+}
+
+void CoreClient::searchUsersAt( SearchDistance distance )
+{
+  postChanging( CorePublisher::Domain::App, [ distance ]( Core& core ) { core.searchUsers( SearchAskedBy::Person, true, false, false, distance ); } );
+}
+
+void CoreClient::stopSearch()
+{
+  postChanging( CorePublisher::Domain::App, []( Core& core ) { core.stopSearch(); } );
 }
 
 void CoreClient::setBluetoothPermissionGranted( bool granted )
@@ -464,6 +482,16 @@ void CoreClient::setOwnBeepFile( const QString& source_path, QObject* context, s
   askChanging<bool>( CorePublisher::Domain::Settings, [ source_path ]( Core& core ) { return core.setOwnBeepFile( source_path ); }, context, std::move( then ) );
 }
 
+void CoreClient::setNewMessagesBarEnabled( bool enabled )
+{
+  postChanging( CorePublisher::Domain::Settings, [ enabled ]( Core& core ) { core.setNewMessagesBarEnabled( enabled ); } );
+}
+
+void CoreClient::setWindowShownOnMessage( bool shown )
+{
+  postChanging( CorePublisher::Domain::Settings, [ shown ]( Core& core ) { core.setWindowShownOnMessage( shown ); } );
+}
+
 void CoreClient::setWindowAlertEnabled( bool enabled )
 {
   postChanging( CorePublisher::Domain::Settings, [ enabled ]( Core& core ) { core.setWindowAlertEnabled( enabled ); } );
@@ -484,16 +512,20 @@ void CoreClient::setAutoAcceptMaxSizeMiB( int size_mib, QObject* context, std::f
   }, context, std::move( then ) );
 }
 
-void CoreClient::setUserBlocked( VNumber user_id, bool blocked )
+void CoreClient::blockUser( VNumber user_id, bool empties_kept_data, bool removes_from_groups )
 {
-  post( [ user_id, blocked ]( Core& core )
+  Core::BlockOptions options;
+  options.setFlag( Core::BlockOption::EmptyKeptData, empties_kept_data );
+  options.setFlag( Core::BlockOption::RemoveFromGroups, removes_from_groups );
+  post( [ user_id, options ]( Core& core ) { core.blockUser( user_id, options ); } );
+}
+
+void CoreClient::unblockUser( VNumber user_id )
+{
+  post( [ user_id ]( Core& core )
   {
     const User user = core.userManager().findUser( user_id );
-    if( !user.isValid() || user.isLocal() )
-      return;
-    if( blocked )
-      core.blockUser( user_id );
-    else
+    if( user.isValid() && !user.isLocal() )
       core.unblockUser( user.privateUuid() );
   } );
 }

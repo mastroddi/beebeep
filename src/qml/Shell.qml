@@ -117,11 +117,15 @@ Item
 
   function tabIndex( key ) { return shell.screens.findIndex( tab => tab.key === key ) }
 
-  // A tab's badge, one place for the bottom bar and the side rail: Chats the messages waiting, Users the people online, the others none.
+  readonly property CatalogueScope catalogueScope: CatalogueScope {}
+
+  // A tab's badge, one place for the bottom bar and the side rail: Chats the messages waiting, Users the people online, Apps the Mini Apps to update.
   function tabBadgeCount( index )
   {
     if( index === shell.chatsTabIndex )
       return chatListModel.totalUnreadCount
+    if( index === shell.appsTabIndex )
+      return shell.catalogueScope.updateCount
     return index === shell.usersTabIndex ? userListModel.onlineCount : 0
   }
 
@@ -133,6 +137,9 @@ Item
     if( index === shell.usersTabIndex )
       //: The Users tab's badge, for a screen reader: how many people are online now.
       return qsTr( "%n online", "", userListModel.onlineCount )
+    if( index === shell.appsTabIndex )
+      //: The Apps tab's badge, for a screen reader: how many Mini Apps installed here have a newer version.
+      return qsTr( "%n Mini App(s) to update", "", shell.catalogueScope.updateCount )
     return ""
   }
 
@@ -143,7 +150,7 @@ Item
   // "network" (on another computer) or "store" (an invitation's address to get an app). Only a yes opens it.
   function askBeforeOpening( kind, target, details )
   {
-    open_confirm_dialog.kind = kind
+    open_confirm_dialog.openKind = kind
     open_confirm_dialog.target = target
     open_confirm_dialog.details = details
     open_confirm_dialog.open()
@@ -213,6 +220,30 @@ Item
     return chat
   }
 
+  /**
+   * A new message has just shown the window ("Bring BeeBEEP to the front"): it opens on that chat, as the person finds it when they come.
+   *
+   * **Never over something the person was doing here**: a text not sent, an edit, files waiting, a voice note being
+   * recorded, a dialog, a page open in the chats' column (a group half made, a contact's page). Then everything stays
+   * as it is and the list's count says the rest. The message is not marked as read: the window is not the active one.
+   */
+  function showMessagedChat( chat_id )
+  {
+    const chat = chatListModel.chatAsMap( chat_id )
+    if( Object.keys( chat ).length === 0 )
+      return // no row for it
+    // What is open over the window is an item of the Overlay while it shows: a dialog, a menu. The snackbar is nobody's work.
+    const snackbar = notification_popup.contentItem.parent
+    if( shell.Overlay.overlay.visibleChildren.some( item => item !== snackbar ) )
+      return
+    const detail = shell.pane( shell.chatsTabIndex ).detail
+    const open_chat = detail.get( 0 )
+    if( detail.depth > 1 || ( open_chat && ( open_chat.objectName !== "conversationScreen" || ( open_chat.chatId !== chat.chatId && open_chat.holdsUnsentWork ) ) ) )
+      return
+    shell.openConversation( { chatId: chat.chatId, chatTitle: chat.title,
+      chatColorHex: chat.colorHex, chatAvatarVersion: chat.avatarVersion } )
+  }
+
   // A tab chosen from outside the tabs (a menu bar command, AppActionRouter.qml
   // below): shown as it was left, like a tab tapped.
   function showTab( index )
@@ -242,12 +273,33 @@ Item
   // the tab already shown goes back to its list (TabPane.goToRoot()), as
   // WhatsApp and iOS do. was_current is read when the press starts, before
   // the TabBar moves its own currentIndex.
+  // Chats with unread messages also leads to them (ChatsScreen's
+  // showNextUnread()): from another tab the first unread chat is brought
+  // into view, **never opened** -- opening marks it as read, and the person
+  // only came to look. Chosen again on a computer with the list in sight,
+  // the next one opens; on a phone or a tablet, and wherever the tap first
+  // had a page to close, that comes first and a row is only brought into view.
   function chooseTab( index, was_current )
   {
+    const chats_list = index === shell.chatsTabIndex ? shell.pane( index ).master.get( 0 ) : null
     if( was_current )
-      shell.pane( index ).goToRoot()
+    {
+      const pane = shell.pane( index )
+      const had_pages = pane.detailCovers || pane.master.depth > 1 || ( formFactor.isTouch && pane.detail.depth > 1 )
+      pane.goToRoot()
+      if( chats_list && !( formFactor.isTouch && had_pages )
+          && chats_list.showNextUnread( !formFactor.isTouch && !had_pages, false ) && !formFactor.isTouch && !had_pages )
+        return // in the chat just opened, the keyboard too
+      // On a computer the click left the keyboard on the tab, and the arrows did nothing in the list.
+      if( Qt.platform.os !== "android" && Qt.platform.os !== "ios" )
+        shell.pane( index ).giveFocusBack()
+    }
     else
+    {
       shell.showTab( index )
+      if( chats_list )
+        chats_list.showNextUnread( false, true )
+    }
   }
 
   // The one way into Settings from outside its list -- the menu bar's
@@ -298,9 +350,12 @@ Item
   // -- its right column first, then its list's own stack; from a list with
   // nothing open, Chats; from Chats' list it is left to the system (the app
   // goes to the background). Only enabled while there is somewhere to go
-  // back to, so the system gets the key otherwise.
+  // back to, so the system gets the key otherwise. The Users list's
+  // selection, first: Back ends it, as WhatsApp's.
   readonly property bool canGoBack:
   {
+    if( shell.usersSelecting )
+      return true
     const loader = panes.count > 0 ? panes.itemAt( tab_bar.currentIndex ) : null
     const current = loader ? loader.item : null
     if( !current )
@@ -308,10 +363,15 @@ Item
     return current.detailHasBack || current.master.depth > 1 || tab_bar.currentIndex !== shell.chatsTabIndex
   }
 
+  /** The Users tab shown, selecting: Back ends the selection before anything else. */
+  readonly property bool usersSelecting: tab_bar.currentIndex === shell.usersTabIndex && userSelection.active
+
   function goBack()
   {
     const current = shell.currentPane()
-    if( current.detailHasBack )
+    if( shell.usersSelecting )
+      userSelection.end()
+    else if( current.detailHasBack )
       current.detail.back()
     else if( current.master.depth > 1 )
       current.master.back()
@@ -323,12 +383,10 @@ Item
   {
     sequence: "Back" // the key Android's Back gesture sends, not a desktop shortcut
     // A ring's page stays: it is answered or declined. A session's page over everything goes, its session going on.
-    enabled: ( shell.canGoBack || shell.fullScreenSessionId.length > 0 || shell.networkAsked ) && !ringController.ringFullScreen
+    enabled: ( shell.canGoBack || shell.fullScreenSessionId.length > 0 ) && !ringController.ringFullScreen
     onActivated:
     {
-      if( shell.networkAsked )
-        networkController.putOffAsked() // Back out of the question: "Later"
-      else if( shell.fullScreenSessionId.length > 0 )
+      if( shell.fullScreenSessionId.length > 0 )
         shell.fullScreenSessionId = ""
       else
         shell.goBack()
@@ -355,6 +413,7 @@ Item
   // The console banner is over every screen, the Console page's too: there, nothing to do.
   function showConsoleSettings() { shell.showSettingsPage( "screens/ConsoleSettingsScreen.qml", "consoleSettingsScreen", "", "" ) }
   function showNetworkSettings() { shell.showSettingsPage( "screens/SettingsNetworkScreen.qml", "settingsNetwork", "", "" ) }
+  function showOfficeSettings() { shell.showSettingsPage( "screens/SettingsOfficeScreen.qml", "settingsOffice", "", "" ) }
   // The firewall's banner: Settings > Network, its firewall card in view.
   function showFirewallSettings()
   {
@@ -407,25 +466,16 @@ Item
   function showRestoreBackup() { restore_backup_flow.start() }
 
   /**
-   * A game or a utility chosen in the menu bar's Apps menu: alone, it plays
-   * (its mode for one; several, the Apps tab asks which); with others, the
-   * Apps tab opens on its Play with... -- the picker, or its modes first.
+   * A game or a utility chosen in the menu bar's Apps menu: what its Start does, in the Apps tab -- one way to use it, it starts at
+   * once; more, the Apps tab asks which.
    */
-  function showApp( plugin_id, with_others )
+  function showApp( plugin_id )
   {
     const plugin = pluginController.plugin( plugin_id )
     if( !plugin.id )
       return
-    if( !with_others && plugin.soloModes.length === 1 )
-    {
-      pluginController.playAlone( plugin.id, plugin.soloModes[ 0 ].id )
-      return
-    }
     const apps = shell.openScreen( "apps", {} )
-    if( with_others )
-      apps.playWith( plugin, apps )
-    else
-      apps.play( plugin, apps )
+    apps.start( plugin, apps )
   }
 
   // The screens the console's gui_show opens by name (ConsoleGuiController),
@@ -436,8 +486,6 @@ Item
     "settings/preferences": [ "screens/SettingsPreferencesScreen.qml", "settingsPreferences", "", "" ],
     "settings/preferences/auto-download": [ "screens/SettingsPreferencesScreen.qml", "settingsPreferences", "screens/AutoDownloadScreen.qml", "" ],
     "settings/privacy": [ "screens/SettingsPrivacyScreen.qml", "settingsPrivacy", "", "" ],
-    "settings/privacy/add-circle": [ "screens/SettingsPrivacyScreen.qml", "settingsPrivacy", "screens/AddCircleScreen.qml", "addCircleScreen" ],
-    "settings/privacy/networks": [ "screens/SettingsPrivacyScreen.qml", "settingsPrivacy", "screens/NetworksScreen.qml", "" ],
     "settings/privacy/bluetooth": [ "screens/SettingsPrivacyScreen.qml", "settingsPrivacy", "screens/BluetoothRecognitionScreen.qml", "bluetoothRecognitionScreen" ],
     "settings/privacy/beep-distance": [ "screens/SettingsPrivacyScreen.qml", "settingsPrivacy", "screens/BeepDistanceScreen.qml", "beepDistanceScreen" ],
     "settings/privacy/earlier-beeps": [ "screens/SettingsPrivacyScreen.qml", "settingsPrivacy", "screens/EarlierBeepsScreen.qml", "earlierBeepsScreen" ],
@@ -449,17 +497,21 @@ Item
     "settings/audio": [ "screens/SettingsAudioScreen.qml", "settingsAudio", "", "" ],
     "settings/appearance": [ "screens/SettingsAppearanceScreen.qml", "settingsAppearance", "", "" ],
     "settings/appearance/theme": [ "screens/SettingsAppearanceScreen.qml", "settingsAppearance", "screens/ThemeModeScreen.qml", "" ],
+    "settings/appearance/text-size": [ "screens/SettingsAppearanceScreen.qml", "settingsAppearance", "screens/TextSizeScreen.qml", "textSizeScreen" ],
     "settings/appearance/language": [ "screens/SettingsAppearanceScreen.qml", "settingsAppearance", "screens/LanguageScreen.qml", "" ],
     "settings/appearance/tips": [ "screens/SettingsAppearanceScreen.qml", "settingsAppearance", "screens/AllTipsScreen.qml", "" ],
     "settings/emoji-stickers": [ "screens/EmojiStickersScreen.qml", "emojiStickersScreen", "", "" ],
     "settings/general": [ "screens/SettingsGeneralScreen.qml", "settingsGeneral", "", "" ],
     "settings/general/shortcuts": [ "screens/SettingsGeneralScreen.qml", "settingsGeneral", "screens/ShortcutsScreen.qml", "" ],
     "settings/general/close-action": [ "screens/SettingsGeneralScreen.qml", "settingsGeneral", "screens/CloseActionScreen.qml", "" ],
+    "settings/office": [ "screens/SettingsOfficeScreen.qml", "settingsOffice", "", "" ],
+    "settings/office/add-circle": [ "screens/SettingsOfficeScreen.qml", "settingsOffice", "screens/AddCircleScreen.qml", "addCircleScreen" ],
     "settings/network": [ "screens/SettingsNetworkScreen.qml", "settingsNetwork", "", "" ],
     "settings/network/relay": [ "screens/SettingsNetworkScreen.qml", "settingsNetwork", "screens/RelayModeScreen.qml", "" ],
     "settings/network/effort": [ "screens/SettingsNetworkScreen.qml", "settingsNetwork", "screens/EffortLevelScreen.qml", "" ],
     "settings/security": [ "screens/SettingsSecurityScreen.qml", "settingsSecurity", "", "" ],
     "settings/data": [ "screens/SettingsDataScreen.qml", "settingsData", "", "" ],
+    "settings/data/keep-messages": [ "screens/SettingsDataScreen.qml", "settingsData", "screens/KeepMessagesScreen.qml", "keepMessagesScreen" ],
     "settings/automation": [ "screens/ConsoleSettingsScreen.qml", "consoleSettingsScreen", "", "" ],
     "settings/help": [ "screens/SettingsHelpScreen.qml", "settingsHelp", "", "" ],
     "settings/help/crashReport": [ "screens/SettingsHelpScreen.qml", "settingsHelp", "screens/CrashReportScreen.qml", "" ],
@@ -471,12 +523,13 @@ Item
     "apps/preset-messages": [ "screens/PresetMessagesScreen.qml", "presetMessagesScreen" ],
     "apps/import": [ "screens/LegacyImportScreen.qml", "legacyImportScreen" ],
     "apps/loads": [ "screens/PluginLoadNoticesScreen.qml", "pluginLoadNoticesScreen" ],
+    "apps/catalogue": [ "screens/CatalogueScreen.qml", "catalogueScreen" ],
     "apps/info": [ "screens/MiniAppInfoScreen.qml", "miniAppInfoScreen" ] // a Mini App's card: properties { pluginId }
   } )
   // The backup's dialog, its sheet and the restore's confirmation, over whatever is shown: their properties start a
   // backup ("startAsked"), make up a progress (the sheet's) or pick a file -- a Debug build's only (ConsoleGuiController).
   readonly property var debugBuildScreenNames: [ "backup", "backup/sheet", "backup/restore" ]
-  readonly property var screenNames: [ "chats", "chats/archive", "chats/new-group", "chats/transfers", "chat", "chat/details", "chat/details/invite", "chat/archive", "chat/poll", "chat/poll-votes", "chat/forward", "chat/code", "chat/code-viewer", "users", "users/add", "user", "apps", "apps/preset-messages/edit", "settings", "you", "you/profile", "you/profile/avatar-crop", "you/edit", "clock", "network-question" ]
+  readonly property var screenNames: [ "chats", "chats/archive", "chats/new-group", "chats/transfers", "chat", "chat/details", "chat/details/invite", "chat/details/keep-messages", "chat/archive", "chat/poll", "chat/poll-votes", "chat/forward", "chat/code", "chat/code-viewer", "users", "users/add", "users/search-ways", "user", "apps", "apps/preset-messages/edit", "settings", "you", "you/profile", "you/profile/avatar-crop", "you/edit", "clock" ]
     .concat( Object.keys( shell.appsScreens ) ).concat( Object.keys( shell.settingsScreens ) ).concat( shell.debugBuildScreenNames )
 
   /**
@@ -503,8 +556,6 @@ Item
   /** showScreen()'s navigation: the screen opened, or null. */
   function openScreen( name, args )
   {
-    if( name !== "network-question" )
-      networkController.closeAsked() // the page over everything would hide the screen asked for
     // The backup's dialogs too, which a tab's change leaves open: each name opens its own afresh.
     backup_dialog.close()
     backup_sheet.close()
@@ -562,12 +613,12 @@ Item
     {
       // The avatar's crop over Your profile, on the picture at properties.picture (a file's path): taken here, not set on the screen.
       const properties = args.properties || {}
-      const picture = ( properties.picture || "" ).replace( /\\/g, "/" )
+      const picture = properties.picture || ""
       delete properties.picture
       if( picture.length === 0 )
         return null
       const profile = shell.openScreen( "you/profile", args )
-      return profile ? profile.cropAvatar( picture.startsWith( "/" ) ? "file://" + picture : "file:///" + picture ) : null
+      return profile ? profile.cropAvatar( fileTransferController.fileUrl( picture ) ) : null
     }
     if( name === "chats/new-group" )
     {
@@ -636,6 +687,11 @@ Item
         return null
       return details.StackView.view.push( Qt.resolvedUrl( "screens/AddGroupMemberScreen.qml" ), { groupId: args.chatId } )
     }
+    if( name === "chat/details/keep-messages" )
+    {
+      const details = shell.openScreen( "chat/details", args )
+      return details ? details.StackView.view.push( Qt.resolvedUrl( "screens/KeepMessagesScreen.qml" ), { chatId: args.chatId } ) : null
+    }
     if( name === "chat" || name === "chat/details" )
     {
       const chat = chatListModel.chatAsMap( args.chatId )
@@ -653,19 +709,17 @@ Item
       return conversation.StackView.view.push( Qt.resolvedUrl( is_group ? "screens/GroupDetailScreen.qml" : "screens/ContactDetailScreen.qml" ),
                                                is_group ? { groupId: args.chatId } : { userId: args.chatId } )
     }
-    if( name === "users/add" || name === "user" )
+    if( name === "users/add" || name === "users/search-ways" || name === "user" )
     {
       if( name === "user" && !userListModel.userAsMap( args.userId ).displayName )
         return null
       tab_root( users_index )
-      return name === "user" ? shell.pane( users_index ).showPage( Qt.resolvedUrl( "screens/ContactDetailScreen.qml" ), { userId: args.userId } )
-                             : shell.pane( users_index ).showPage( Qt.resolvedUrl( "screens/SearchUsersScreen.qml" ), {} )
-    }
-    // The question about the joined networks with no answer, not put off.
-    if( name === "network-question" )
-    {
-      networkController.askNext()
-      return shell.networkAsked ? network_question_loader.item.screen : null
+      if( name === "user" )
+        return shell.pane( users_index ).showPage( Qt.resolvedUrl( "screens/ContactDetailScreen.qml" ), { userId: args.userId } )
+      const add_users = shell.pane( users_index ).showPage( Qt.resolvedUrl( "screens/SearchUsersScreen.qml" ), {} )
+      if( name === "users/add" )
+        return add_users
+      return add_users.StackView.view.push( Qt.resolvedUrl( "screens/SearchWaysScreen.qml" ), {}, StackView.Immediate )
     }
     if( name === "clock" )
     {
@@ -813,57 +867,6 @@ Item
   /** The session whose screen covers a phone's whole screen; empty while none does. Back leaves it, the session going on. */
   property string fullScreenSessionId: ""
 
-  /** The network question's page covers the window (networkController.askedNetworkId). */
-  readonly property bool networkAsked: networkController.askedNetworkId.length > 0
-
-  // A network joined that nobody has called private or public yet is asked
-  // the next time the window comes to the front -- a cold start's splash
-  // going, the application made active -- never while the person is in the
-  // middle of something, never as a bar. One put off ("Later") is not
-  // asked again in this run: the next start asks once more.
-  function askPendingNetwork()
-  {
-    if( shell.covered || shell.networkAsked || ringController.ringFullScreen || !networkController.pendingQuestion.networkId )
-      return
-    networkController.askNext()
-  }
-
-  Connections
-  {
-    target: Qt.application
-    function onStateChanged()
-    {
-      if( Qt.application.state === Qt.ApplicationActive )
-        shell.askPendingNetwork()
-    }
-  }
-
-  // The welcome went on without the Wi-Fi's name (a phone, the location refused or off): the line saying the Wi-Fi stays
-  // public, once the Shell is there to say it.
-  function sayWifiNameNotice()
-  {
-    if( wifiNameAccess.pendingNotice.length === 0 )
-      return
-    shell.showSnackbar( wifiNameAccess.pendingNotice, 8000 )
-    wifiNameAccess.clearPendingNotice()
-  }
-  Connections
-  {
-    target: wifiNameAccess
-    function onPendingNoticeChanged() { shell.sayWifiNameNotice() }
-  }
-
-  // The page closed after its last network: what was set, and where to change it.
-  Connections
-  {
-    target: networkController
-    function onQuestionsAnswered( count )
-    {
-      //: Names the setting 'Networks' in Settings: use exactly that setting's translation.
-      shell.showSnackbar( qsTr( "%n network(s) set. Change them in Settings > Networks.", "", count ), 5000 )
-    }
-  }
-
   /** The PluginSessionWindows open, by session id -- so a session gets one window, not one per start. */
   property var pluginSessionWindows: ( {} )
 
@@ -928,7 +931,6 @@ Item
     consoleGuiController.shell = shell // the console's gui_show reaches showScreen() below
     shell.applyStartTab() // after the first run the saved data has long landed
     shell.sayLoadNotices()
-    shell.sayWifiNameNotice() // the welcome's Wi-Fi, left public
   }
 
   /**
@@ -956,7 +958,6 @@ Item
 
   onCoveredChanged:
   {
-    shell.askPendingNetwork() // a cold start: the window comes to the front as the splash goes
     if( shell.covered || shell.waitingSnackbar === null )
       return
     const waiting = shell.waitingSnackbar
@@ -975,6 +976,41 @@ Item
     const loader = panes.count > 0 ? panes.itemAt( tab_bar.currentIndex ) : null
     const top = loader && loader.item && loader.item.detail ? loader.item.detail.currentItem : null
     return top && top.gameNoticeClearance !== undefined ? top.gameNoticeClearance : 0
+  }
+
+  /**
+   * The shown screen's content is a lent web view, above the scene, and the system can draw a notice over it: the notice
+   * goes there (systemBanner), never in the snackbar, which the view would cover. One already in the snackbar moves.
+   */
+  readonly property bool noticesGoOverAView:
+  {
+    const loader = panes.count > 0 ? panes.itemAt( tab_bar.currentIndex ) : null
+    const top = loader && loader.item && loader.item.detail ? loader.item.detail.currentItem : null
+    return systemBanner.available && top !== null && top.showsLentView === true
+  }
+  onNoticesGoOverAViewChanged:
+  {
+    if( !shell.noticesGoOverAView || !notification_popup.opened )
+      return
+    const action = shell.snackbarAction
+    notification_timer.stop()
+    notification_popup.close()
+    shell.showSnackbar( notification_label.text, notification_timer.interval, shell.snackbarSessionId, shell.snackbarScreen, action )
+  }
+
+  Connections
+  {
+    target: systemBanner
+    function onTapped()
+    {
+      if( shell.snackbarScreen.length > 0 )
+        shell.showScreen( shell.snackbarScreen, {} )
+    }
+    function onActionTriggered()
+    {
+      if( shell.snackbarAction !== null )
+        shell.snackbarAction.run()
+    }
   }
 
   /** The plugin session the snackbar's text is about; empty for any other text. */
@@ -1001,6 +1037,11 @@ Item
     shell.snackbarSessionId = session_id || ""
     shell.snackbarScreen = screen || ""
     shell.snackbarAction = action || null
+    if( shell.noticesGoOverAView )
+    {
+      systemBanner.show( text, shell.snackbarAction !== null ? shell.snackbarAction.text : "", msecs, theme.textPrimaryColor, theme.backgroundColor )
+      return // the banner says itself to a screen reader
+    }
     notification_label.text = text
     notification_timer.interval = msecs
     notification_popup.open()
@@ -1014,6 +1055,8 @@ Item
   {
     if( shell.waitingSnackbar !== null && shell.waitingSnackbar.sessionId === session_id )
       shell.waitingSnackbar = null
+    if( systemBanner.shown && shell.snackbarSessionId === session_id )
+      systemBanner.hide()
     if( notification_popup.opened && shell.snackbarSessionId === session_id )
     {
       notification_timer.stop()
@@ -1129,7 +1172,7 @@ Item
   RowLayout
   {
     objectName: "shellContent"
-    visible: !ringController.ringFullScreen && shell.fullScreenSessionId.length === 0 && !shell.networkAsked
+    visible: !ringController.ringFullScreen && shell.fullScreenSessionId.length === 0
     anchors.fill: parent
     anchors.leftMargin: shell_safe_area.SafeArea.margins.left
     anchors.rightMargin: shell_safe_area.SafeArea.margins.right
@@ -1458,10 +1501,10 @@ Item
       // fallback to an open network: the password's keys missing, or the
       // password itself unreadable in the keyring or not stored, means none.
       // Short of memory for the keys, the start is tried again by itself.
-      // Not stored, the tap opens Settings > Network, where it is typed again.
+      // Not stored, the tap opens Settings > Office, where it is typed again.
       // The discovery port held by another program is the one case with the
       // network up: links by address still work, so the tap opens Find users,
-      // whose "Add a user by address" is the way left; it clears by itself
+      // whose "Add by address" is the way left; it clears by itself
       // when the port is free.
       TopBanner
       {
@@ -1475,7 +1518,7 @@ Item
         danger: true
         iconName: "alert"
         text: appController.networkStartProblem === "discoveryPortBusy"
-          ? qsTr( "Another program is using UDP port %1, so %2 cannot find people on this network by itself, nor be found. Add them with \"Add a user by address\"." ).arg( appController.networkStartProblemPort ).arg( Qt.application.name )
+          ? qsTr( "Another program is using UDP port %1, so %2 cannot find people on this network by itself, nor be found. Add them with \"Add by address\"." ).arg( appController.networkStartProblemPort ).arg( Qt.application.name )
           : appController.networkStartProblem === "passwordKeys"
           ? qsTr( "Not connected: the encryption library failed while applying the network password. Restart BeeBEEP; if it happens again, report the problem." )
           : appController.networkStartProblem === "passwordKeysMemory"
@@ -1483,7 +1526,7 @@ Item
           : appController.networkStartProblem === "passwordUnreadable"
             ? qsTr( "Not connected: %1 could not read the network password from the keyring. Unlock the keyring (or allow %1 to use it), then restart %1." ).arg( Qt.application.name )
             : appController.networkStartProblem === "passwordMissing"
-              ? qsTr( "Not connected: the network password is not stored on this device. Type it again in Settings > Network." )
+              ? qsTr( "Not connected: the network password is not stored on this device. Type it again in Settings > Office." )
               : qsTr( "Not connected: BeeBEEP could not open a network port, so nobody can find you. Restart BeeBEEP." )
         clickable: appController.networkStartProblem === "passwordMissing" || appController.networkStartProblem === "discoveryPortBusy"
         onActivated:
@@ -1491,7 +1534,7 @@ Item
           if( appController.networkStartProblem === "discoveryPortBusy" )
             shell.showScreen( "users/add", {} )
           else
-            shell.showNetworkSettings()
+            shell.showOfficeSettings()
         }
       }
 
@@ -1849,10 +1892,38 @@ Item
           onClicked:
           {
             appController.stopUsingBluetooth()
-            //: After the Bluetooth bar's "Don't use Bluetooth", which turned off two switches: the search's Bluetooth switch, on the "Find or add users" screen, and "Bluetooth always on", in Settings > Network. Two lines at most on a phone.
-            shell.showSnackbar( qsTr( "Bluetooth is off for BeeBEEP. Turn it on in Find or add users and Settings > Network." ), 5000 )
+            //: After the Bluetooth bar's "Don't use Bluetooth", which turned off two switches: the search's Bluetooth switch, on the "Add users" screen's last row, and "Bluetooth always on", in Settings > Network. Three lines at most on a phone.
+            shell.showSnackbar( qsTr( "Bluetooth is off for BeeBEEP. Turn it on in Add users > How BeeBEEP searches and in Settings > Network." ), 5000 )
           }
         }
+      }
+
+      TopBarWish
+      {
+        bar: "legacyOwnProfileBanner"
+        wanted: legacy_own_profile_banner.wanted
+      }
+
+      // A BeeBEEP 5.x open with this person's own profile, here or on another
+      // computer of the network: colleagues see one person with two links
+      // and a message may reach the wrong one. Once per run, from its first
+      // call; closed, it stays closed until the next start. Nothing to open:
+      // what to do is in its words.
+      TopBanner
+      {
+        id: legacy_own_profile_banner
+        objectName: "legacyOwnProfileBanner"
+        readonly property bool wanted: appController.legacyOwnProfileSeen
+        visible: topBars.shownBars.includes( objectName )
+        moreStates: shell.moreStatesBeside( objectName )
+        closable: true
+        onClosed: topBars.close( objectName )
+        iconName: "alert"
+        //: Banner title: the old BeeBEEP 5.x is running with the same profile (account) as this BeeBEEP.
+        text: qsTr( "BeeBEEP 5.x - Open with your profile" )
+        detailWraps: true
+        //: Banner detail under "BeeBEEP 5.x - Open with your profile".
+        detail: qsTr( "BeeBEEP 5.x is open with your profile, on this computer or on the network: some things may not work. Close BeeBEEP 5.x, or use it with a different profile." )
       }
 
       TopBarWish
@@ -1934,50 +2005,6 @@ Item
         text: consoleController.bannerText
         clickable: true
         onActivated: shell.showConsoleSettings()
-      }
-
-      TopBarWish
-      {
-        bar: "revocableContactsNotice"
-        wanted: revocable_contacts_notice.wanted
-      }
-
-      // A network that stopped being private while contacts it made are still
-      // contacts: nobody was demoted, keeping or removing them is the user's.
-      // Over every tab, a notice among the others: a decision about contacts
-      // waits for no screen.
-      NoticeBar
-      {
-        id: revocable_contacts_notice
-        objectName: "revocableContactsNotice"
-        readonly property bool wanted: !!networkController.revocableNotice.networkId
-        visible: topBars.shownBars.includes( objectName )
-        warning: true
-        topInset: revocable_contacts_notice.SafeArea.margins.top
-        contentMaximumWidth: shell.readableWidth
-        Accessible.role: Accessible.AlertMessage
-        Accessible.name: revocable_contacts_notice.title + ". " + revocable_contacts_notice.text
-        onVisibleChanged: if( visible ) revocable_contacts_notice.Accessible.announce( revocable_contacts_notice.Accessible.name, Accessible.Polite )
-        //: %1 is a network's name.
-        title: qsTr( "%1 is now public" ).arg( networkController.revocableNotice.name || "" )
-        text: qsTr( "%n person(s) became your contacts on this network. Keep them as contacts?", "", networkController.revocableNotice.userCount || 0 )
-
-        ActionButton
-        {
-          objectName: "keepPromotedContactsButton"
-          iconName: "check"
-          text: qsTr( "Keep them" )
-          onClicked: networkController.dismissRevocableNotice()
-        }
-
-        ActionButton
-        {
-          objectName: "removePromotedContactsButton"
-          kind: "danger"
-          iconName: "trash"
-          text: qsTr( "Remove them" )
-          onClicked: networkController.revertPromotions( networkController.revocableNotice.networkId )
-        }
       }
 
       TopBarWish
@@ -2108,34 +2135,44 @@ Item
 
       TopBarWish
       {
-        bar: "otherPasswordNotice"
-        wanted: other_password_notice.wanted
+        bar: "legacyImportOffer"
+        wanted: legacy_import_offer.wanted
       }
 
-      // A computer on this private network runs BeeBEEP under another
-      // network password: the two see nothing of each other and nobody
-      // says why. One notice whatever the number, its title the addresses;
-      // Close holds for this run (OtherPasswordNotice).
+      // A first start that asked nothing (the administrator's rc) found an
+      // old BeeBEEP 5.x: its contacts and groups never come in silence. At
+      // every start until one of the two is pressed; after a no, the import
+      // is in the menu and in Settings.
       NoticeBar
       {
-        id: other_password_notice
-        objectName: "otherPasswordNotice"
-        readonly property bool wanted: typeof otherPasswordNotice !== "undefined" && otherPasswordNotice.due
+        id: legacy_import_offer
+        objectName: "legacyImportOffer"
+        readonly property bool wanted: legacyImportController.offerShown
         visible: topBars.shownBars.includes( objectName )
-        warning: true
-        topInset: other_password_notice.SafeArea.margins.top
+        topInset: legacy_import_offer.SafeArea.margins.top
         contentMaximumWidth: shell.readableWidth
         Accessible.role: Accessible.AlertMessage
-        Accessible.name: other_password_notice.title + ". " + other_password_notice.text
-        onVisibleChanged: if( visible ) other_password_notice.Accessible.announce( other_password_notice.Accessible.name, Accessible.Polite )
-        iconName: "alert"
-        // The addresses name which computers: the words stay the same whoever they are.
-        title: typeof otherPasswordNotice !== "undefined" ? otherPasswordNotice.title : ""
-        //: The notice on top while computers on this private network run BeeBEEP under another network password; their addresses are the title.
-        text: qsTr( "%n computer(s) on this network use(s) a different network password.", "", typeof otherPasswordNotice !== "undefined" ? otherPasswordNotice.count : 0 )
+        Accessible.name: legacy_import_offer.text
+        onVisibleChanged: if( visible ) legacy_import_offer.Accessible.announce( legacy_import_offer.Accessible.name, Accessible.Polite )
+        iconName: "arrow-down"
+        text: qsTranslate( "FirstRunScreen", "BeeBEEP %1 is on this computer. Bring its contacts and groups here?" ).arg( legacyImportController.programVersion )
 
-        acknowledgeable: true
-        onAcknowledged: otherPasswordNotice.close()
+        ActionButton
+        {
+          objectName: "legacyImportOfferAccept"
+          kind: "filled"
+          //: Brings the contacts and groups of the old BeeBEEP 5.x here.
+          text: qsTr( "Import" )
+          onClicked: legacyImportController.acceptOffer()
+        }
+
+        ActionButton
+        {
+          objectName: "legacyImportOfferDecline"
+          //: Beside "Import": the contacts and groups of the old BeeBEEP 5.x stay there, and it is not asked again.
+          text: qsTr( "Don't import" )
+          onClicked: legacyImportController.declineOffer()
+        }
       }
 
       TopBarWish
@@ -2257,6 +2294,45 @@ Item
         }
       }
 
+      TopBarWish
+      {
+        bar: "betaNotice"
+        wanted: beta_notice.wanted
+      }
+
+      // A beta (its second number odd): at every start, after the update's
+      // bar, until hidden for this version; the next beta says it again
+      // (BetaNotice). **Deliberately two buttons, no box**: OK, the
+      // notice's own and the default, closes it for the run; the quiet
+      // "Don't show this again" hides it for this version. Never during the
+      // welcome: the bars are the Shell's, which replaces it.
+      NoticeBar
+      {
+        id: beta_notice
+        objectName: "betaNotice"
+        readonly property bool wanted: typeof betaNotice !== "undefined" && betaNotice.due
+        visible: topBars.shownBars.includes( objectName )
+        topInset: beta_notice.SafeArea.margins.top
+        contentMaximumWidth: shell.readableWidth
+        Accessible.role: Accessible.AlertMessage
+        Accessible.name: beta_notice.text
+        onVisibleChanged: if( visible ) beta_notice.Accessible.announce( beta_notice.Accessible.name, Accessible.Polite )
+        iconName: "info"
+        text: typeof betaNotice !== "undefined" ? betaNotice.text : ""
+
+        // After OK in the slot, so on its left: read first, pressed second.
+        ActionButton
+        {
+          objectName: "betaNoticeHideButton"
+          kind: "text"
+          text: qsTr( "Don't show this again" )
+          onClicked: betaNotice.close( true )
+        }
+
+        acknowledgeable: true
+        onAcknowledged: betaNotice.close( false )
+      }
+
       // The tabs' panes, the one shown over the others. A pane is made the
       // first time its tab is shown (or shell.pane() reaches it) and kept for
       // the run, its screens alive while another tab shows: a tab chosen
@@ -2316,7 +2392,13 @@ Item
         visible: !shell.usesRail && !( ( Qt.platform.os === "android" || Qt.platform.os === "ios" ) && Qt.inputMethod.visible ) && !shell.pageCoversTabs
         // Above the home indicator / gesture handle; the background below
         // fills the whole control, so headerColor still reaches the edge.
-        bottomPadding: tab_bar.SafeArea.margins.bottom
+        // **Deliberately shell_safe_area's inset, never the bar's own**: the
+        // margin of an item grows by what of it hangs under the window's
+        // edge. With a notice on top measured before it has a width, the
+        // column is taller than the window for a moment; a bar padded by its
+        // own margin then grew by what hung out, hung out more, and the
+        // window never came to rest.
+        bottomPadding: shell_safe_area.SafeArea.margins.bottom
         // NavTab marks the current tab with its own pill: Material's TabBar
         // would add its accent underline under it too, a second marker. The
         // style's ListView gets a highlight that is never drawn -- not none:
@@ -2409,43 +2491,6 @@ Item
     }
   }
 
-  // The network question: a page over everything, the tabs included, on
-  // every window -- NetworkQuestionScreen.qml, while
-  // networkController.askedNetworkId is set. Under a ring's page.
-  Loader
-  {
-    id: network_question_loader
-    objectName: "networkQuestionPage"
-    anchors.fill: parent
-    active: shell.networkAsked
-    visible: active && !ringController.ringFullScreen
-    focus: visible
-    sourceComponent: Rectangle
-    {
-      readonly property alias screen: network_question_screen
-
-      color: theme.backgroundColor
-
-      // Every touch, click and wheel stops here: the screens under it wait.
-      MouseArea
-      {
-        anchors.fill: parent
-        acceptedButtons: Qt.AllButtons
-        onWheel: ( wheel ) => { wheel.accepted = true }
-      }
-
-      NetworkQuestionScreen
-      {
-        id: network_question_screen
-        objectName: "networkQuestionScreen"
-        anchors.fill: parent
-        anchors.bottomMargin: shell_safe_area.SafeArea.margins.bottom
-        anchors.leftMargin: shell_safe_area.SafeArea.margins.left
-        anchors.rightMargin: shell_safe_area.SafeArea.margins.right
-      }
-    }
-  }
-
   // A ring on a phone: a page over everything, the tabs included -- the
   // last child, so it lies on top. RingController decides when.
   RingScreen
@@ -2531,20 +2576,20 @@ Item
   {
     id: open_confirm_dialog
     objectName: "openConfirmDialog"
-    property string kind
+    property string openKind // askBeforeOpening()'s: never ConfirmDialog's own kind, its icon
     property string target
     property var details: ( {} )
     anchors.centerIn: parent
     width: Math.min( shell.width * 0.9, 360 )
     //: %1 is the file's name, or the other computer's, or the web site's.
-    heading: open_confirm_dialog.kind === "runnable" ? qsTr( "%1 - Open file?" ).arg( open_confirm_dialog.details.fileName || "" )
-             : open_confirm_dialog.kind === "network" ? qsTr( "%1 - Open link?" ).arg( open_confirm_dialog.details.host || "" )
+    heading: open_confirm_dialog.openKind === "runnable" ? qsTr( "%1 - Open file?" ).arg( open_confirm_dialog.details.fileName || "" )
+             : open_confirm_dialog.openKind === "network" ? qsTr( "%1 - Open link?" ).arg( open_confirm_dialog.details.host || "" )
              : qsTr( "%1 - Open in browser?" ).arg( open_confirm_dialog.details.host || "" )
     actions: ConfirmAction
     {
       //: A button: the verb.
       text: qsTr( "Open" )
-      onTriggered: attachmentOpener.openConfirmed( open_confirm_dialog.kind, open_confirm_dialog.target )
+      onTriggered: attachmentOpener.openConfirmed( open_confirm_dialog.openKind, open_confirm_dialog.target )
     }
 
     PlainLabel
@@ -2552,10 +2597,10 @@ Item
       id: open_confirm_body
       width: open_confirm_dialog.availableWidth
       wrapMode: Text.WordWrap
-      text: open_confirm_dialog.kind === "runnable"
+      text: open_confirm_dialog.openKind === "runnable"
             //: %1 is who sent the file.
             ? qsTr( "This file can run programs on your computer. Open it only if you trust %1." ).arg( open_confirm_dialog.details.sender || "" )
-            : open_confirm_dialog.kind === "network"
+            : open_confirm_dialog.openKind === "network"
               //: %1 is the other computer's name.
               ? qsTr( "This link points to another computer (%1). Opening it may send your sign-in to that computer." ).arg( open_confirm_dialog.details.host || "" )
               //: %1 is who sent the invitation, %2 the app it is for.
@@ -2570,7 +2615,7 @@ Item
   {
     id: battery_exemption_dialog
     objectName: "batteryExemptionDialog"
-    readonly property bool due: batteryExemption.askPending && !shell.covered && !shell.networkAsked && !ringController.ringFullScreen
+    readonly property bool due: batteryExemption.askPending && !shell.covered && !ringController.ringFullScreen
     anchors.centerIn: parent
     width: Math.min( shell.width * 0.9, 360 )
     closePolicy: Popup.CloseOnEscape
@@ -2591,10 +2636,11 @@ Item
     function onNotificationReceived( text ) { shell.showSnackbar( text, 3000 ) }
     function onStartTabChanged() { shell.applyStartTab() }
     function onInactiveUsersRemovedNotice( text ) { shell.showSnackbar( text, 5000 ) }
-    // Here, not on Settings > Network: leaving that page applies the password, and the answer may come after it is gone.
+    function onRemovedFromList( userId, text ) { shell.showSnackbar( text, 5000 ) }
+    // Here, not on Settings > Office: leaving that page applies the password, and the answer may come after it is gone.
     function onNetworkPasswordNotSaved()
     {
-      //: A snackbar: the network password just typed in Settings > Network was refused by the data folder's store; nothing changed.
+      //: A snackbar: the network password just typed in Settings > Office was refused by the data folder's store; nothing changed.
       shell.showSnackbar( qsTr( "The network password could not be saved in the data folder. Check the free space and that the folder can be written to, then try again." ), 8000 )
     }
   }
@@ -2602,16 +2648,18 @@ Item
   // A desktop notification/tray click: the chat opens in the Chats tab
   // (openConversation() shows it, whichever tab was showing), looking up
   // title/colorHex/avatarVersion from chatListModel itself since the click
-  // only carries a bare chatId. No in-app toast for an arrived message (see
-  // NotificationController's own header comment): while the window is active,
-  // the chat list's own unread badge/reordering is the only in-app cue,
-  // matching WhatsApp/Telegram desktop.
+  // only carries a bare chatId. The line on top of an open chat pressed
+  // (OtherChatLine.qml) comes here too: with the list in sight its unread
+  // badge and its order are the only in-app cue, as on WhatsApp's and
+  // Telegram's desktop.
   Connections
   {
     target: notificationController
     // A plugin's notify() while the window is active.
     function onPluginNoticeRequested( text, sessionId ) { shell.showSnackbar( text, 5000, sessionId ) }
     function onPluginNoticeWithdrawn( sessionId ) { shell.withdrawSessionSnackbar( sessionId ) }
+    // Later: a chat's first message is told here before its row is in the list.
+    function onWindowShowRequested( messageChatId ) { Qt.callLater( shell.showMessagedChat, messageChatId ) }
     function onChatOpenRequested( messageChatId, messageUuid )
     {
       if( messageChatId === 0 ) // no one chat (a tray balloon among several chats'): the chat list, as the Chats tab tapped again

@@ -28,7 +28,9 @@
 #include "WindowsCommunicationDevice.h"
 #endif
 
+#include <QHash>
 #include <QMediaDevices>
+#include <QMutex>
 
 namespace
 {
@@ -37,6 +39,28 @@ constexpr QByteArray::Base64Options c_settingEncoding = QByteArray::Base64UrlEnc
 const char* modeWord( QAudioDevice::Mode mode )
 {
   return mode == QAudioDevice::Input ? "microphone" : "speaker";
+}
+
+/**
+ * @brief Logs line, the device resolve() picked for mode and use, only when it differs from the last one logged for them.
+ *
+ * **Deliberately once per outcome**: every beep resolves the speaker again,
+ * and a line each time filled the log. A choice, a device plugged or gone,
+ * still shows. Resolved from more than one thread (a call's), hence the lock.
+ */
+void logOutcome( QAudioDevice::Mode mode, AudioDeviceChoice::Use use, const QString& line )
+{
+  static QMutex mutex;
+  static QHash<int, QString> last_logged;
+  const int key = static_cast<int>( mode ) * 2 + ( use == AudioDeviceChoice::Use::Voice ? 1 : 0 );
+  {
+    QMutexLocker locker( &mutex );
+    QString& last = last_logged[ key ];
+    if( last == line )
+      return;
+    last = line;
+  }
+  qCInfo( lcAudio ) << "AudioDeviceChoice:" << qPrintable( line );
 }
 }
 
@@ -100,18 +124,18 @@ QAudioDevice AudioDeviceChoice::resolveId( QAudioDevice::Mode mode, const QByteA
   {
     // No default among the list (a system that names none): Qt's own, which may still be null.
     const QAudioDevice fallback = mode == QAudioDevice::Input ? QMediaDevices::defaultAudioInput() : QMediaDevices::defaultAudioOutput();
-    qCInfo( lcAudio ) << "AudioDeviceChoice: the" << modeWord( mode ) << "is Qt's default" << qPrintable( fallback.description() );
+    logOutcome( mode, use, QStringLiteral( "the %1 is Qt's default %2" ).arg( QLatin1String( modeWord( mode ) ), fallback.description() ) );
     return fallback;
   }
   const QAudioDevice& device = devices.at( index );
+  const QLatin1String mode_word( modeWord( mode ) );
   if( !chosen_id.isEmpty() && device.id() == chosen_id )
-    qCInfo( lcAudio ) << "AudioDeviceChoice: the" << modeWord( mode ) << "is the chosen" << qPrintable( device.description() );
+    logOutcome( mode, use, QStringLiteral( "the %1 is the chosen %2" ).arg( mode_word, device.description() ) );
   else if( !chosen_id.isEmpty() )
-    qCInfo( lcAudio ) << "AudioDeviceChoice: the chosen" << modeWord( mode ) << "is not connected: the system's default"
-                      << qPrintable( device.description() );
+    logOutcome( mode, use, QStringLiteral( "the chosen %1 is not connected: the system's default %2" ).arg( mode_word, device.description() ) );
   else
-    qCInfo( lcAudio ) << "AudioDeviceChoice: the" << modeWord( mode ) << "is the system's default"
-                      << ( use == Use::Voice ? "for a voice" : "for a sound" ) << qPrintable( device.description() );
+    logOutcome( mode, use, QStringLiteral( "the %1 is the system's default %2 %3" )
+                             .arg( mode_word, use == Use::Voice ? QStringLiteral( "for a voice" ) : QStringLiteral( "for a sound" ), device.description() ) );
   return device;
 }
 

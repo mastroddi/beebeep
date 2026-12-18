@@ -95,7 +95,7 @@ LegacyConnectionSocket::LegacyConnectionSocket( const Config& config, QObject* p
   setProxy( QNetworkProxy::NoProxy ); // P2P LAN traffic must never go through a system proxy
 
   connect( this, &QAbstractSocket::connected, this, &LegacyConnectionSocket::applySocketOptions );
-  connect( this, &QAbstractSocket::connected, this, [ this ]() { sendHello( nullptr ); } ); // we dialed: we speak first
+  connect( this, &QAbstractSocket::connected, this, [ this ]() { sendHello(); } ); // we dialed: we speak first
   connect( this, &QIODevice::readyRead, this, &LegacyConnectionSocket::onReadyRead );
   connect( this, &QAbstractSocket::bytesWritten, this, &LegacyConnectionSocket::onBytesWritten );
 }
@@ -324,6 +324,8 @@ void LegacyConnectionSocket::handleFrame( const QByteArray& payload )
       qCWarning( lcNetwork ) << qPrintable( objectName() ) << "unable to send PONG to" << qPrintable( m_networkAddress.toString() );
     return;
   case LegacyMessage::Type::Pong:
+    ++m_pongsReceived;
+    emit pongReceived();
     return;
   case LegacyMessage::Type::Hello:
     qCDebug( lcNetwork ) << qPrintable( objectName() ) << "dropped a second HELLO from" << qPrintable( m_networkAddress.toString() );
@@ -403,10 +405,9 @@ void LegacyConnectionSocket::processHello( const QByteArray& payload )
   }
 
   // Where the old client checked its own filter, and like it with nothing
-  // sent back: the old protocol has no refusal message. Only where circles
-  // count from this link's end: elsewhere a peer is in sight whatever either
-  // side declares, as a native one is.
-  if( circlesCount() && !CircleSight::accepts( CircleSight::Facts{ m_config.localCircles }, CircleSight::Facts{ LegacyCodec::circlesFromWorkgroups( hello.workgroups ) } ) )
+  // sent back: the old protocol has no refusal message. On every network,
+  // as circles count everywhere.
+  if( !CircleSight::accepts( CircleSight::Facts{ m_config.localCircles }, CircleSight::Facts{ LegacyCodec::circlesFromWorkgroups( hello.workgroups ) } ) )
   {
     qCDebug( lcNetwork ) << qPrintable( objectName() ) << "refuses legacy peer" << qPrintable( m_networkAddress.toString() )
                          << "out of sight: our circles do not accept its workgroups" << hello.workgroups;
@@ -418,7 +419,7 @@ void LegacyConnectionSocket::processHello( const QByteArray& payload )
 
   if( !m_isHelloSent )
   {
-    sendHello( &hello );
+    sendHello();
     if( m_isAborted || !m_isHelloSent )
       return;
   }
@@ -453,31 +454,12 @@ void LegacyConnectionSocket::refuse( const char* reason, bool logged )
   emit abortRequest();
 }
 
-QString LegacyConnectionSocket::workgroupsToName( const CircleList& ours, bool circles_count, const LegacyHello* peer_hello )
+void LegacyConnectionSocket::sendHello()
 {
-  if( circles_count )
-    return LegacyCodec::workgroupsFromCircles( ours );
-  if( !peer_hello )
-    return QString();
-  const CircleList theirs = LegacyCodec::circlesFromWorkgroups( peer_hello->workgroups );
-  CircleList shared;
-  for( const CircleName& name : ours.names() )
-  {
-    if( theirs.contains( name.text() ) )
-      static_cast<void>( shared.add( name.text() ) );
-  }
-  return LegacyCodec::workgroupsFromCircles( shared );
-}
-
-bool LegacyConnectionSocket::circlesCount() const
-{
-  return !m_config.circlesCountFrom || m_config.circlesCountFrom( localAddress() );
-}
-
-void LegacyConnectionSocket::sendHello( const LegacyHello* peer_hello )
-{
+  // **Our circles in every HELLO, on every network**, as 5.x names its workgroups: what its
+  // AcceptConnectionsOnlyFromWorkgroups reads, whoever dialed.
   LegacyHello hello = m_config.localHello;
-  hello.workgroups = workgroupsToName( m_config.localCircles, circlesCount(), peer_hello );
+  hello.workgroups = LegacyCodec::workgroupsFromCircles( m_config.localCircles );
   // To a pre-native BeeBEEP 6, below the protocol its own bridge refuses: we answer it as a 5.x.
   hello.protocolVersion = m_isPeerPreNative ? qMin( m_config.announcedProtocolVersion, LegacyCodec::c_preNativeAnswerProtocolVersion )
                                             : m_config.announcedProtocolVersion;
@@ -530,7 +512,7 @@ int LegacyConnectionSocket::activityIdleMsecs() const
   return static_cast<int>( qBound( qint64{ 0 }, idle_msecs, qint64{ std::numeric_limits<int>::max() } ) );
 }
 
-void LegacyConnectionSocket::sendPing()
+bool LegacyConnectionSocket::sendPing()
 {
   m_suppressActivityOnNextWrite = true;
 
@@ -538,10 +520,19 @@ void LegacyConnectionSocket::sendPing()
   {
     qCWarning( lcNetwork ) << qPrintable( objectName() ) << "unable to send PING to" << qPrintable( m_networkAddress.toString() );
     m_suppressActivityOnNextWrite = false;
-    return;
+    return false;
   }
 
+  ++m_pingsSent;
   m_lastPingSentDateTime = QDateTime::currentDateTimeUtc();
+  return true;
+}
+
+quint64 LegacyConnectionSocket::sendNumberedPing()
+{
+  if( m_isRawFrameMode )
+    return 0;
+  return sendPing() ? m_pingsSent : 0;
 }
 
 bool LegacyConnectionSocket::checkHandshakeTimeout()
@@ -594,5 +585,5 @@ void LegacyConnectionSocket::onTickEvent()
       m_lastPingSentDateTime.msecsTo( QDateTime::currentDateTimeUtc() ) < m_config.pingRetryIntervalMsecs )
     return;
 
-  sendPing();
+  (void)sendPing();
 }

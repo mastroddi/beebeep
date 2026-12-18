@@ -173,8 +173,12 @@ private:
   /** @brief A device seen or heard again: remembers and reports a BeeBEEP device heard now, dials it when dialing on sight and not dialed yet, and counts what the scan heard. */
   void considerSighting( const QBluetoothDeviceInfo& info );
 
-  /** @brief Dials info out, tracked from now in m_connections. */
-  void dialDevice( const QBluetoothDeviceInfo& info );
+  /**
+   * @brief Dials info out, tracked in m_connections once its controller is made.
+   * @param info **Deliberately a copy**: on Windows the event loop turns while the controller is made, and a device heard there moves what m_heardDevices holds.
+   * @param is_on_sight A search's own dial: not made when the search ended meanwhile.
+   */
+  void dialDevice( QBluetoothDeviceInfo info, bool is_on_sight );
 
   /** @brief A dial that never became a link: forgotten, reported with onDialFailed(); its controller goes on a later turn, out of its own signal. */
   void failDial( PeerConnection* peer );

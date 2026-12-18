@@ -32,6 +32,7 @@
 #include "CoreTypes.h"
 #include "GroupAcceptance.h"
 #include "MessageChangeConfig.h"
+#include "MessageRetention.h"
 #include "VNumberSet.h"
 
 #include <QHash>
@@ -47,7 +48,7 @@ class CoreStateUsers;
 
 /**
  * @class CoreStateChats
- * @brief What the chat list and a conversation read of Core per chat: the last message and reaction, the unread counts, muted, archived, the draft, the pinned message, what waits, who is typing, the system lines, the accepted invitations.
+ * @brief What the chat list and a conversation read of Core per chat: the last message and reaction, the unread counts, muted, archived, how long the messages are kept, the draft, the pinned message, what waits, who is typing, the system lines, the accepted invitations.
  *
  * One domain of CoreState. The getters keep Core's own names, so the
  * interface reads it as it read Core.
@@ -92,6 +93,18 @@ public:
 
   /** @brief Core::isChatMuted(). */
   [[nodiscard]] bool isChatMuted( VNumber chat_id ) const;
+
+  /** @brief Core::keepMessagesRule(). */
+  [[nodiscard]] inline MessageRetention::Rule keepMessagesRule() const noexcept;
+
+  /** @brief Core::isKeepMessagesLocked(). */
+  [[nodiscard]] inline bool isKeepMessagesLocked() const noexcept;
+
+  /** @brief Core::keepMessagesHoldBegan(). */
+  [[nodiscard]] inline bool keepMessagesHoldBegan() const noexcept;
+
+  /** @brief Core::chatKeepMessagesRules(): the chats with a rule of their own. */
+  [[nodiscard]] inline const QHash<VNumber, MessageRetention::Rule>& chatKeepMessagesRules() const noexcept;
 
   /** @brief Core::isChatArchivedByHand(). */
   [[nodiscard]] bool isChatArchivedByHand( VNumber chat_id ) const;
@@ -143,6 +156,10 @@ private:
   QHash<VNumber, int> m_unreadMentionCountsAtLoad;
   QSet<VNumber> m_chatIdsWithMessages;
   QSet<VNumber> m_mutedChatIds;
+  MessageRetention::Rule m_keepMessagesRule{ MessageRetention::Rule::Forever };
+  QHash<VNumber, MessageRetention::Rule> m_chatKeepMessagesRules;
+  bool m_keepMessagesLocked{ false };
+  bool m_keepMessagesHoldBegan{ false };
   QSet<VNumber> m_archivedChatIds; /**< Archived by hand. */
   QHash<VNumber, ChatDraft> m_chatDrafts;
   QHash<VNumber, QUuid> m_pinnedMessageUuids;
@@ -162,6 +179,10 @@ inline const QHash<VNumber, int>& CoreStateChats::unreadMentionCounts() const no
 inline const QHash<VNumber, int>& CoreStateChats::unreadCountsAtLoad() const noexcept { return m_unreadCountsAtLoad; }
 inline const QHash<VNumber, int>& CoreStateChats::unreadMentionCountsAtLoad() const noexcept { return m_unreadMentionCountsAtLoad; }
 inline const QSet<VNumber>& CoreStateChats::chatIdsWithMessages() const noexcept { return m_chatIdsWithMessages; }
+inline MessageRetention::Rule CoreStateChats::keepMessagesRule() const noexcept { return m_keepMessagesRule; }
+inline bool CoreStateChats::isKeepMessagesLocked() const noexcept { return m_keepMessagesLocked; }
+inline bool CoreStateChats::keepMessagesHoldBegan() const noexcept { return m_keepMessagesHoldBegan; }
+inline const QHash<VNumber, MessageRetention::Rule>& CoreStateChats::chatKeepMessagesRules() const noexcept { return m_chatKeepMessagesRules; }
 inline const MessageChangeConfig& CoreStateChats::messageChangeConfig() const noexcept { return m_messageChangeConfig; }
 
 #endif // MM_CORESTATECHATS_H

@@ -80,6 +80,7 @@ SmartSendClass::Class SmartSendClass::classOf( Message::Type message_type ) noex
   case Message::Type::GroupNotMember:
   case Message::Type::PresenceStatus:
   case Message::Type::AnnounceBinding:
+  case Message::Type::SightDeclaration:
   case Message::Type::PeerListDigest:
   case Message::Type::PeerListRequest:
   case Message::Type::PeerCheck:

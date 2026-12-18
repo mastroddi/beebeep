@@ -503,15 +503,19 @@ void RingController::showCalling( const QString& plugin_id, const QString& mode_
       why = PluginController::liveSessionBusyText( plugins, plugin_id );
     else if( !outcome.refused.isEmpty() )
       why = outcome.refused.first().verdict == SmartPluginInvitePolicy::Verdict::InLiveSession ? PluginController::liveSessionBusyText( plugins, plugin_id )
-                                                                                                 : PluginController::reasonText( outcome.refused.first().verdict, manifest.name );
-    if( why.isEmpty() )
-      //: %1 is who could not be rung.
-      emit noticeRequested( tr( "Could not call %1" ).arg( other.profile().displayName() ) );
-    else
+                                                                                                 : PluginController::reasonText( outcome.refused.first().verdict, manifest.name, false );
+    //: %1 is who could not be rung.
+    QString notice = tr( "Could not call %1" ).arg( other.profile().displayName() );
+    if( !why.isEmpty() )
       //: %1 is who could not be rung, %2 why ("Offline", "You are already in a session").
-      emit noticeRequested( tr( "Could not call %1: %2" ).arg( other.profile().displayName(), why ) );
+      notice = tr( "Could not call %1: %2" ).arg( other.profile().displayName(), why );
+    if( const QString added = PluginController::addedAsContactsText( m_client.state().users(), outcome ); !added.isEmpty() )
+      notice = added + u'\n' + notice;
+    emit noticeRequested( notice );
     return;
   }
+  if( const QString added = PluginController::addedAsContactsText( m_client.state().users(), outcome ); !added.isEmpty() )
+    emit noticeRequested( added );
   m_outcomeTimer.stop();
   const QDateTime avatar_modified = other.avatar().lastModified();
   m_calling = {

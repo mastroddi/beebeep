@@ -126,12 +126,17 @@ void StartAtLogin::learnStart( bool started_at_login )
   emit startKnownChanged();
 }
 
-QString StartAtLogin::windowAtStart( bool tray_available, bool needs_the_person ) const
+QString StartAtLogin::windowAtStart( bool tray_available, bool needs_the_person, const QString& chosen_start ) const
 {
+  const SmartStartWindow::Chosen chosen = chosen_start == QLatin1String( "minimized" ) ? SmartStartWindow::Chosen::Minimized
+                                          : chosen_start == QLatin1String( "tray" ) ? SmartStartWindow::Chosen::Tray
+                                                                                     : SmartStartWindow::Chosen::Normal;
   const SmartStartWindow::Way way = SmartStartWindow::choose( { .startedAtLogin = m_startFacts.startedAtLogin, .trayAvailable = tray_available,
-                                                                .firstStartOfThisBuild = m_startFacts.firstStartOfThisBuild, .needsThePerson = needs_the_person } );
-  if( m_startFacts.startedAtLogin )
-    qCDebug( lcUi ) << qPrintable( objectName() ) << "started at login -- tray" << tray_available << "new build" << m_startFacts.firstStartOfThisBuild << "needs the person" << needs_the_person;
+                                                                .firstStartOfThisBuild = m_startFacts.firstStartOfThisBuild, .needsThePerson = needs_the_person,
+                                                                .chosen = chosen } );
+  if( m_startFacts.startedAtLogin || chosen != SmartStartWindow::Chosen::Normal )
+    qCDebug( lcUi ) << qPrintable( objectName() ) << "starts -- at login" << m_startFacts.startedAtLogin << "chosen" << chosen_start << "tray" << tray_available
+                    << "new build" << m_startFacts.firstStartOfThisBuild << "needs the person" << needs_the_person;
   switch( way )
   {
   case SmartStartWindow::Way::Hidden:

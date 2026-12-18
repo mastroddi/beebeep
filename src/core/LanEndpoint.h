@@ -41,7 +41,7 @@ struct LanEndpoint
   QHostAddress address;  /**< The node's own address on that network, without a scope. */
   int prefixLength{ -1 }; /**< The prefix of that address's subnet: 24 for a /24. */
   quint16 port{ 0 };     /**< The TCP port the node accepts BeeBEEP links on. */
-  QString networkId;     /**< That network's fingerprint (NetworkClassifier), empty where the node has none -- every phone. */
+  QString networkId;     /**< That network's fingerprint as earlier builds told it; written empty since, the subnet deciding "same network". */
 
   bool operator==( const LanEndpoint& ) const = default;
 };

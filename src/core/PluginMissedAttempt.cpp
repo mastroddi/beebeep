@@ -149,6 +149,7 @@ QString PluginMissedAttempt::reasonName( std::optional<Reason> reason )
   case Reason::Cancelled: return QStringLiteral( "cancelled" );
   case Reason::ArrivedLate: return QStringLiteral( "arrivedLate" );
   case Reason::NoMicrophone: return QStringLiteral( "noMicrophone" );
+  case Reason::NotAContact: return QStringLiteral( "notAContact" );
   case Reason::NumReasons: break;
   }
   return QStringLiteral( "unknown" );

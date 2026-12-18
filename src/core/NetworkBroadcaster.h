@@ -31,6 +31,7 @@
 
 #include <QByteArray>
 #include <QHostAddress>
+#include <QSet>
 #include <QUdpSocket>
 
 #include <functional>
@@ -118,6 +119,24 @@ public:
    * @return False if not enabled, the socket is not bound or the address is not IPv4.
    */
   bool writeLegacyUnicast( const QHostAddress& address, quint16 port );
+
+  /**
+   * @brief Makes the bound socket a member of group on exactly the interfaces named, listening only: joins the new, leaves the gone.
+   *
+   * **Deliberately this socket**: bound to the discovery port, which is
+   * BeeBEEP 5.x's multicast port too, so what the group carries arrives
+   * where every 5.x datagram is read already -- a datagram heard by
+   * multicast is a fact of a 5.x like a broadcast one. Nothing is written
+   * to the group: the only packet a membership costs is the system's IGMP
+   * report.
+   * @param group The multicast group's address.
+   * @param interface_indexes QNetworkInterface::index() values; empty leaves every one.
+   * @return The indexes whose join failed (multicast off on that network, an interface gone): left out, tried again at the next call.
+   */
+  QList<int> listenToGroup( const QHostAddress& group, const QList<int>& interface_indexes );
+
+  /** @brief The interfaces the socket is a member of the group on, sorted. */
+  [[nodiscard]] QList<int> groupInterfaces() const;
 #endif
 
 signals:
@@ -151,6 +170,8 @@ private:
 
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   bool m_legacyAnnounceEnabled{ false };
+  QHostAddress m_listenedGroup; /**< The group listenToGroup() joined, null before. */
+  QSet<int> m_groupInterfaces;  /**< The interfaces it is a member on. */
 #endif
 };
 

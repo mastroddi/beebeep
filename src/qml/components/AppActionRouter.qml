@@ -82,7 +82,7 @@ Item
   Connections
   {
     target: appActions
-    function onAppRequested( plugin_id, with_others ) { router.navigator.showApp( plugin_id, with_others ) }
+    function onAppRequested( plugin_id ) { router.navigator.showApp( plugin_id ) }
   }
 
   Connections

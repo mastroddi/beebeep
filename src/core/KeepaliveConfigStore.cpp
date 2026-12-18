@@ -112,6 +112,8 @@ constexpr ParameterBinding c_bindings[] = {
   { "localNetworkRefusedMsecs",    &KeepaliveConfig::localNetworkRefusedMsecs, nullptr, 0 },
   { "pendingBytesBeforeIdentityMax", &KeepaliveConfig::pendingBytesBeforeIdentityMax, nullptr, 1 },
   { "inboundNotReadyMax",          &KeepaliveConfig::inboundNotReadyMax, nullptr, 1 },
+  // A peer's "last seen" written: zero is a meaning (written at every message heard).
+  { "lastSeenSaveIntervalMsecs",   &KeepaliveConfig::lastSeenSaveIntervalMsecs, nullptr, 0 },
   // The circles hold: no zero, a peer must be given some time and some room.
   { "circlesHoldWaitMsecs",        &KeepaliveConfig::circlesHoldWaitMsecs, nullptr, 1 },
   { "circlesHoldBytesPerPeer",     &KeepaliveConfig::circlesHoldBytesPerPeer, nullptr, 1 },

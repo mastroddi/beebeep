@@ -103,6 +103,7 @@ CoreStatePlugins CoreStatePlugins::fromCore( const Core& core )
     plugins.m_turnedOff.append( plugin->manifest() );
   }
   plugins.m_policy = host.policy();
+  plugins.m_gamesTurnedOff = host.areGamesTurnedOff();
   plugins.m_miniAppOpenInBrowser = host.config().miniAppOpenInBrowser != 0;
   plugins.m_loadNotices = host.loadNotices();
   for( const PluginLoadNotice& notice : std::as_const( plugins.m_loadNotices ) )
@@ -276,7 +277,7 @@ QStringList CoreStatePlugins::differences( const CoreStatePlugins& whole ) const
   if( m_manifests != whole.m_manifests || m_pluginOrder != whole.m_pluginOrder || m_turnedOff != whole.m_turnedOff || m_bundles != whole.m_bundles || m_origins != whole.m_origins
       || m_signed != whole.m_signed || m_installedFromFile != whole.m_installedFromFile )
     differences.append( QStringLiteral( "manifests" ) );
-  if( m_policy != whole.m_policy || m_miniAppOpenInBrowser != whole.m_miniAppOpenInBrowser )
+  if( m_policy != whole.m_policy || m_gamesTurnedOff != whole.m_gamesTurnedOff || m_miniAppOpenInBrowser != whole.m_miniAppOpenInBrowser )
     differences.append( QStringLiteral( "policy" ) );
   if( m_loadNotices != whole.m_loadNotices || m_removableNoticeFolders != whole.m_removableNoticeFolders )
     differences.append( QStringLiteral( "loadNotices" ) );

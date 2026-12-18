@@ -27,14 +27,22 @@
 
 #include "ConsoleGuiInterface.h"
 
+#include <QJsonObject>
+#include <QMutex>
 #include <QObject>
 #include <QPointer>
 
+class ListSearchSetting;
 class ThemeController;
+class UserListLayout;
 
 /**
  * @class ConsoleGuiController
- * @brief The window's side of the console's `gui_*` commands: the menu bar, the theme, the screen shown -- for the screenshots of the guides and the site.
+ * @brief The window's side of the console: the settings the window keeps itself, for `status` and `set`, and the `gui_*` commands -- the menu bar, the theme, the screen shown -- for the screenshots of the guides and the site.
+ *
+ * **The window's settings are told from a copy** (viewSettings()), made
+ * again at each change of one of them, whoever made it: the console reads
+ * it on its own thread while this one may be busy.
  *
  * Main.cpp hands it to ConsoleServer::setGui() (core never links QtGui,
  * so the interface it implements has plain types only), and to QML as
@@ -47,9 +55,9 @@ class ThemeController;
  * Main.qml shows instead of the Shell until the profile is confirmed.
  * FirstRunScreen.qml sets itself as firstStartScreen; the name opens it
  * only while it is up (nothing can bring it back once the profile is
- * confirmed), and sets on it the one state a tap reaches,
- * "advancedOptionsExpanded" -- never the profile, never the database
- * password, never "Get started".
+ * confirmed), and sets on it the one state a tap reaches, its page
+ * ("step": one it shows here, refused otherwise) -- never the profile,
+ * never the database password, never "Get started".
  *
  * **And one more, "restore"**: the screen Main.qml shows while a backup
  * waits for its password (BackupRestoreScreen.qml sets itself as
@@ -80,11 +88,13 @@ class ConsoleGuiController : public QObject, public ConsoleGuiInterface
 
 public:
   /**
-   * @param theme_controller The window's theme; must outlive this controller.
+   * @param theme_controller The window's theme and text size; must outlive this controller.
+   * @param user_list_layout "Compact list" and "Show device names"; must outlive this controller.
+   * @param list_search "Always show the search field"; must outlive this controller.
    * @param menu_bar_hidden The menu bar's state at start (`--hide-menu-bar`).
    * @param parent Optional QObject parent.
    */
-  ConsoleGuiController( ThemeController& theme_controller, bool menu_bar_hidden, QObject* parent = nullptr );
+  ConsoleGuiController( ThemeController& theme_controller, UserListLayout& user_list_layout, ListSearchSetting& list_search, bool menu_bar_hidden, QObject* parent = nullptr );
 
   [[nodiscard]] bool isMenuBarHidden() const noexcept;
   [[nodiscard]] bool isConsoleBannerHidden() const noexcept;
@@ -99,6 +109,12 @@ public:
   void setConsoleBannerVisible( bool visible ) override;
   [[nodiscard]] QStringList themeModes() const override;
   bool setThemeMode( const QString& mode ) override;
+  [[nodiscard]] QStringList textSizes() const override;
+  bool setTextSize( const QString& size ) override;
+  [[nodiscard]] QJsonObject viewSettings() const override;
+  void setAlwaysShowSearch( bool always_shown ) override;
+  void setCompactList( bool compact ) override;
+  void setShowDeviceNames( bool shown ) override;
   /** @brief The Shell's screenNames while it is up, then "first-start" and "restore", always. */
   [[nodiscard]] QStringList screens() const override;
   /** @brief The Shell's debugBuildScreenNames while it is up, then "restore", always. */
@@ -113,12 +129,19 @@ signals:
   void restoreScreenChanged();
 
 private:
+  /** @brief Copies the window's settings as they are now for viewSettings(). */
+  void keepViewSettings();
+
   /** @brief "first-start": back to the screen as it comes up, then the properties given; false for one it does not take. */
   bool showFirstStartScreen( const QJsonObject& arguments );
   /** @brief "restore": the password typed, then Restore pressed if asked; false while no restore screen is up or for a property it does not take. */
   bool showRestoreScreen( const QJsonObject& arguments );
 
   ThemeController& m_themeController;
+  UserListLayout& m_userListLayout;
+  ListSearchSetting& m_listSearch;
+  mutable QMutex m_viewSettingsMutex; /**< Guards m_viewSettings alone. */
+  QJsonObject m_viewSettings;         /**< See viewSettings(): written on this object's thread, read on any. */
   bool m_menuBarHidden;
   bool m_consoleBannerHidden = false;
   QPointer<QObject> mp_shell; /**< Gone with its window: a QPointer, never a dangling call. */

@@ -57,17 +57,61 @@ bool makeStyleTheme( QQmlEngine& engine )
   return QQuickTheme::instance() != nullptr;
 }
 
-void resolveControlFonts( QQuickItem* item )
+/** A text of the templates, which takes what it does not say from the controls over it and the style. */
+[[nodiscard]] bool inheritsItsFont( const QQuickItem* item )
 {
-  // A control passes the font it resolves down to every item under it.
-  if( auto* control = qobject_cast<QQuickControl*>( item ) )
+  return item->inherits( "QQuickLabel" ) || item->inherits( "QQuickTextField" ) || item->inherits( "QQuickTextArea" );
+}
+
+/** A text of Qt Quick alone: it reads the application's font once, as it is made. */
+[[nodiscard]] bool isBareText( const QQuickItem* item )
+{
+  return item->inherits( "QQuickText" ) || item->inherits( "QQuickTextEdit" ) || item->inherits( "QQuickTextInput" );
+}
+
+/** Makes one text read again the size it does not say itself. */
+void resolveTextFont( QQuickItem* item, qreal previous_points )
+{
+  QFont font = item->property( "font" ).value<QFont>();
+  if( ( font.resolveMask() & QFont::SizeResolved ) != 0 )
+    return; // a size of its own: a binding's, which follows by itself
+  if( inheritsItsFont( item ) )
   {
-    QQuickControlPrivate::get( control )->resolveFont();
-    return;
+    // The only door Qt leaves open: a font asked for that differs makes the item resolve it, and then what it had asked.
+    QFont other = font;
+    other.setPointSizeF( previous_points + 1 );
+    item->setProperty( "font", other );
+    item->setProperty( "font", font );
   }
-  const QList<QQuickItem*> children = item->childItems();
-  for( QQuickItem* child : children )
-    resolveControlFonts( child );
+  else if( qFuzzyCompare( font.pointSizeF(), previous_points ) ) // another size came to it from some other item's font
+  {
+    const uint own = font.resolveMask();
+    font.setPointSizeF( QGuiApplication::font().pointSizeF() );
+    font.setResolveMask( own );
+    item->setProperty( "font", font );
+  }
+}
+
+void resolveFontsUnder( QQuickItem* item, qreal previous_points )
+{
+  // A control passes the font it resolves down to the templates' items under it, the sizes they say aside.
+  if( auto* control = qobject_cast<QQuickControl*>( item ) )
+    QQuickControlPrivate::get( control )->resolveFont();
+  else if( isBareText( item ) )
+    resolveTextFont( item, previous_points );
+
+  const QList<QQuickItem*> items = item->childItems();
+  for( QQuickItem* child : items )
+    resolveFontsUnder( child, previous_points );
+  // A closed popup is in no window: it hangs from the item that declares it.
+  const QObjectList& objects = item->children();
+  for( const QObject* child : objects )
+  {
+    if( !child->inherits( "QQuickPopup" ) )
+      continue;
+    if( auto* content = child->property( "contentItem" ).value<QQuickItem*>(); content != nullptr && content->window() == nullptr )
+      resolveFontsUnder( content, previous_points );
+  }
 }
 }
 
@@ -91,10 +135,14 @@ void followApplicationFontInQuickStyle( QQmlEngine& engine )
   for( int scope = QQuickTheme::System; scope <= QQuickTheme::Tumbler; ++scope )
     theme->setFont( static_cast<QQuickTheme::Scope>( scope ), application_font );
 
+  qCDebug( lcUi ) << "QuickStyleFont: the controls of" << style << "take the application's font," << qPrintable( application_font.family() )
+                  << application_font.pointSizeF() << "points";
+}
+
+void followApplicationFontInOpenWindows( qreal previous_points )
+{
   const QList<QWindow*> windows = QGuiApplication::allWindows();
   for( QWindow* window : windows )
     if( auto* quick_window = qobject_cast<QQuickWindow*>( window ) )
-      resolveControlFonts( quick_window->contentItem() );
-  qCDebug( lcUi ) << "QuickStyleFont: the controls of" << style << "take the application's font," << qPrintable( application_font.family() )
-                  << application_font.pointSizeF() << "points";
+      resolveFontsUnder( quick_window->contentItem(), previous_points );
 }

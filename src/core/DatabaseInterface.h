@@ -40,6 +40,8 @@
 #include "ChatMessageReceiptUpdate.h"
 #include "ChatMessageSaveOutcome.h"
 #include "DatabaseFlushResult.h"
+#include "MessageRetentionBatch.h"
+#include "MessageRetentionSweep.h"
 #include "DatabaseOpenFailure.h"
 #include "FileTransferRecord.h"
 #include "GivenUpOwedAct.h"
@@ -52,7 +54,6 @@
 #include "ChatDraft.h"
 #include "KnownAddress.h"
 #include "KnownAddressRetention.h"
-#include "NetworkClassification.h"
 #include "UnreadCounts.h"
 #include "User.h"
 
@@ -215,8 +216,11 @@ public:
    * else keep" is the right rule; every other save (an own message, a
    * receipt, a reaction, a star) keeps using the upsert, since those
    * callers hold the freshest copy.
+   *
+   * **A message deleted here is not stored again**: its mark (see
+   * removeChatMessage()) answers ChatMessageSaveOutcome::deletedHere.
    * @param message The freshly-decoded incoming ChatMessage.
-   * @return As saveChatMessage(), plus alreadyExisted -- see ChatMessageSaveOutcome.
+   * @return As saveChatMessage(), plus alreadyExisted and deletedHere -- see ChatMessageSaveOutcome.
    */
   virtual ChatMessageSaveOutcome saveChatMessageIfAbsent( const ChatMessage& message ) = 0;
 
@@ -554,10 +558,32 @@ public:
    * The read cursor's answering side (Core::onReadStateCheckCompleted()):
    * one query on the uuids, no message decrypted; a message still held in
    * memory for lack of disk space counts too.
+   * A message deleted here after it was read counts too, for the one who
+   * sent it: its mark says so (removeChatMessage()).
    * @param message_uuids The messages asked about.
+   * @param asker_uuid Who asks, the sender the deleted ones are looked for under; a null one looks at no deleted message.
    * @return The read ones, in no particular order.
    */
-  virtual QList<QUuid> loadReadMessageUuids( const QList<QUuid>& message_uuids ) = 0;
+  virtual QList<QUuid> loadReadMessageUuids( const QList<QUuid>& message_uuids, const QUuid& asker_uuid = QUuid() ) = 0;
+
+  /**
+   * @brief Tells whether a received message was deleted here, when only its uuid is known and not who sent it.
+   * @param message_uuid The message.
+   * @param possible_senders Who may have sent it: the mark is of the message and its sender together.
+   * @return True if one of them sent a message of this uuid that was deleted here.
+   */
+  virtual bool wasDeletedHere( const QUuid& message_uuid, const QList<QUuid>& possible_senders ) = 0;
+
+  /**
+   * @brief Forgets the marks of the messages deleted here too long ago.
+   *
+   * Counted in active days, as expireWaitingCopies(): a mark with no day of
+   * its own begins today. **Nothing is forgotten while writes are held**.
+   * @param today_active_day Today's number in the active-day calendar; 0 (none yet) does nothing.
+   * @param term_active_days How many active days a mark is kept; 0 for ever.
+   * @return How many were forgotten.
+   */
+  virtual int expireDeletedMessageMarks( int today_active_day, int term_active_days ) = 0;
 
   /**
    * @brief Loads every message with outgoing work still pending after a restart: one this local user sent that at least one recipient has not yet acknowledged as delivered (recipient still Pending or Sent), or one -- own or received -- whose local reaction, or its removal, still has to reach at least one recipient.
@@ -580,10 +606,18 @@ public:
    * codebase's only precedent (Core::clearMessagesInChat(), a whole-chat
    * clear), just scoped to one message; the peer's own copy is never
    * touched by this at all -- there is no wire message involved.
+   *
+   * **A received message leaves a mark**, in the same transaction: its
+   * sender, if our receipt was lost, sends it again, and without the mark
+   * it would come back as new. The mark is a hash of the message's uuid and
+   * its sender's, the active day and whether it was read: nothing of the
+   * message, nor of who wrote it. A message held in memory (low disk) goes
+   * as well, and leaves its own.
    * @param message_uuid The message to remove.
+   * @param active_day Today's active day, what the mark is kept from; 0 lets the next sweep stamp it.
    * @return True if the delete statement executed successfully (including if no row matched, same "not an error" precedent as removeUser()), false otherwise.
    */
-  virtual bool removeChatMessage( const QUuid& message_uuid ) = 0;
+  virtual bool removeChatMessage( const QUuid& message_uuid, int active_day = 0 ) = 0;
 
   /**
    * @brief Deletes every message of one chat outright, with their recipients', reactions' and outbox rows -- "delete conversation".
@@ -594,10 +628,33 @@ public:
    * exactly the rows that went; a message still held in memory while
    * writes are held (low disk) goes too, and is among them.
    * @param chat_id The chat: a private chat's peer id, a group's id, or BEEP's.
+   * Every received one leaves its mark, as in removeChatMessage().
    * @param ok Optional; set to false when the statement failed (nothing was deleted).
+   * @param active_day Today's active day, as in removeChatMessage().
    * @return The uuids of the messages removed; empty for a chat with none, or on failure.
    */
-  virtual QList<QUuid> removeChatMessages( VNumber chat_id, bool* ok ) = 0;
+  virtual QList<QUuid> removeChatMessages( VNumber chat_id, bool* ok, int active_day = 0 ) = 0;
+
+  /**
+   * @brief Judges the next messages due by their chat's rule, and changes nothing: the count shown before a rule is chosen.
+   *
+   * MessageRetention::judge() decides each, from what the rows say; a
+   * payload is opened only for a message nothing else keeps, to see an
+   * invitation or a poll. One that cannot be opened is kept.
+   * @param sweep Each chat's date and what the rows do not say.
+   * @param from Where the batch before ended; a default one begins.
+   * @param max_messages How many messages to judge at most.
+   */
+  virtual MessageRetentionBatch judgeDueMessages( const MessageRetentionSweep& sweep, const MessageRetentionCursor& from, int max_messages ) = 0;
+
+  /**
+   * @brief Judges as judgeDueMessages() and deletes what goes, in one transaction: the rows with their child rows, their transfers' rows, a mark for each received one.
+   *
+   * A message something pending holds for the first time has its day
+   * written. **Nothing is done while writes are held** (low disk).
+   * @return What went; its ok false, and nothing deleted, on a failure.
+   */
+  virtual MessageRetentionBatch deleteDueMessages( const MessageRetentionSweep& sweep, const MessageRetentionCursor& from, int max_messages ) = 0;
 
   /**
    * @brief Moves every message of one chat into another, with their reactions -- a contact's old identity linked to her new one.
@@ -942,6 +999,13 @@ public:
   virtual int pruneKnownAddresses( const KnownAddressRetention& retention, const QDateTime& now ) = 0;
 
   /**
+   * @brief Deletes known_addresses rows the person no longer wants tried (Core::removeAddedAddress()).
+   * @param rows The rows; only their user and address identify them.
+   * @return False on error.
+   */
+  virtual bool deleteKnownAddresses( const QList<KnownAddress>& rows ) = 0;
+
+  /**
    * @brief Loads every persisted known_addresses row.
    *
    * Backs Core::loadSavedKnownAddresses()'s own startup reconnect pass --
@@ -979,34 +1043,6 @@ public:
    * @return Every row currently in the blocked_users table, in no particular order; empty on error or if none.
    */
   virtual QList<BlockedUser> loadBlockedUsers() = 0;
-
-  /**
-   * @brief Inserts or replaces a networks row, upserted by its own rowId.
-   *
-   * **Encrypted at rest**, unlike known_addresses/blocked_users: the
-   * networks this installation has joined (gateway MACs, Wi-Fi and network
-   * names) are a location history.
-   * @param classification The NetworkClassification to persist; ignored (false) with a null rowId.
-   * @return True if the row was written successfully, false otherwise.
-   */
-  virtual bool saveNetworkClassification( const NetworkClassification& classification ) = 0;
-
-  /**
-   * @brief Deletes a networks row by its rowId: a network nobody decided about any more.
-   * @param row_id The row to delete.
-   * @return True if the delete statement executed successfully (including if no row matched), false otherwise.
-   */
-  virtual bool removeNetworkClassification( const QUuid& row_id ) = 0;
-
-  /**
-   * @brief Loads every persisted networks row.
-   *
-   * Backs NetworkClassifier::loadSaved()'s own startup pass. A row that does
-   * not decrypt, or whose category is out of range, comes back skipped or
-   * Unclassified respectively -- never an invalid value.
-   * @return Every readable row, in no particular order; empty on error or if none.
-   */
-  virtual QList<NetworkClassification> loadNetworkClassifications() = 0;
 
   /**
    * @brief Inserts or replaces a group_acceptances row, upserted by its groupUuid.

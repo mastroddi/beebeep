@@ -31,6 +31,7 @@
 #include "ConsoleSocketPlace.h"
 #include "Core.h"
 #include "DatabaseOpenFailure.h"
+#include "LocalIdentity.h"
 #include "LocalIdentityResolution.h"
 #include "LocalNetworkProbe.h"
 #include "PowerSaveProbe.h"
@@ -62,6 +63,7 @@ class GuiStallWatchdog;
 class QThread;
 
 class DefaultFolderIdentityKeeper;
+class DirectoryNamesAsker;
 class LegacyVoiceConverterInterface;
 
 /**
@@ -127,8 +129,8 @@ public:
    * @param identity_override When non-null, forces this run's local identity instead of the usual
    * OS-account/persisted derivation -- see Core::initializeLocalUser(). For running several independent
    * identities under one OS account (e.g. --identity-seed), never a normal-run code path.
-   * @param display_name_override When non-empty, overrides the local user's display name for this run only,
-   * applied in-memory before the network thread starts, so it is what peers see; never persisted.
+   * @param display_name_override When non-empty, the local user's display name from now on, set before the network
+   * thread starts and saved; refused under the administrator's lock (Core::useCommandLineDisplayName()).
    * @param initial_blocked_addresses Forwarded to ServiceHost::start(), so a peer is refused from this
    * instance's very first announcement (e.g. --block-address, beehosts.ini).
    * @param skip_first_run_review True for a front end with no first-run screen (headless). **A genuine
@@ -139,6 +141,21 @@ public:
   void startServices( quint16 listen_port = NetworkDefaults::c_listenerPort, const QUuid& identity_override = QUuid(),
                       const QString& display_name_override = QString(), const QList<NetworkAddress>& initial_blocked_addresses = QList<NetworkAddress>(),
                       bool skip_first_run_review = false );
+
+  /**
+   * @brief Whether a genuine first run waits for the first-run screen; false is the administrator's `[Window] ShowWelcome=false`, on a computer.
+   *
+   * With false startServices() confirms the profile by itself and starts
+   * the services: the name is its source's, colour and picture the
+   * proposed ones. **The screen comes all the same** with no name of its
+   * own to show (the fallback one, or one that is no name) and in a data
+   * folder this run does not write, where nothing could be kept.
+   * Call before startServices().
+   */
+  void setWelcomeShown( bool shown ) noexcept;
+
+  /** @brief True when this run's startServices() confirmed a first run's profile with no question: what the first-run screen would have applied is the front end's to do. */
+  [[nodiscard]] inline bool isFirstRunConfirmedAlone() const noexcept { return m_isFirstRunConfirmedAlone; }
 
   /**
    * @brief Turns peer discovery off for this run -- see ServiceHost::setDiscoveryEnabled().
@@ -159,6 +176,13 @@ public:
   void setHostsToContact( const QList<HostToContact>& hosts );
 
   /**
+   * @brief setHostsToContact() over the two files, the administrator's first, and Core told which line is whose.
+   * @param user_hosts The lines of the user's beehosts.ini.
+   * @param administrator_hosts The administrator's; a line in both is theirs.
+   */
+  void setHostsFileLines( const QList<HostToContact>& user_hosts, const QList<HostToContact>& administrator_hosts );
+
+  /**
    * @brief The administrator's `[HostsFile]` switches and list -- see ServiceHost::setListedHostsPolicy().
    *
    * Call before startServices(), like setHostsToContact().
@@ -176,11 +200,17 @@ public:
    */
   void setCirclesPolicy( const CirclesPolicy& policy );
 
+  /** @brief This BeeBEEP leaves Bluetooth alone for the whole run -- see Core::turnBluetoothOff(). Call before startServices(). */
+  void setBluetoothTurnedOff( bool turned_off ) noexcept;
+
   /** @brief What kind of node this process is -- see Core::setLocalNodeClass(). Call before startServices(). */
   void setNodeClass( NodeClass node_class );
 
   /** @brief The picture types this process can draw -- see Core::setLocalReadableImageTypes(). Call before startServices(). */
   void setReadableImageTypes( const QStringList& mime_types );
+
+  /** @brief The interface's language -- see Core::setInterfaceLanguage(). Call before startServices(). */
+  void setInterfaceLanguage( const QString& translation_language );
 
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   /** @brief The bridge's voice converter -- see ServiceHost::setLegacyVoiceConverter(). Call before startServices(). */
@@ -253,6 +283,16 @@ public:
    */
   void setLegacyInstallationProbe( const std::function<bool( const QString& )>& probe );
 
+  /** @brief The display name of a first run, for a front end that has one of its own (Core::setDefaultDisplayName()). Call before startServices(). */
+  void setDefaultDisplayName( const QString& name );
+
+  /**
+   * @brief The names the system gives the signed-in person; default: LocalIdentity::detectOsAccount() and directoryNames().
+   * A test passes its own: a domain that answers, late or not at all, an account renamed, a phone with none. Only the
+   * display name follows them, never the identity. directory_names runs on a thread of its own (DirectoryNamesAsker). Call before startServices().
+   */
+  void setSystemNames( const std::function<LocalIdentity::OsAccountInfo()>& account, const std::function<DirectoryNames()>& directory_names );
+
   /**
    * @brief Starts the local-machine-only JSON console on name, once startServices() has been called.
    *
@@ -290,7 +330,7 @@ public:
                           ConsoleServer::FarewellWait wait = ConsoleServer::FarewellWait::Linger );
 
   /**
-   * @brief The window every console acts on for its `gui_*` commands (ConsoleServer::setGui()): the one running now and each started later.
+   * @brief The window every console acts on for its `gui_*` commands and the settings a window keeps (ConsoleServer::setGui()): the one running now and each started later.
    *
    * **Deliberately held here**, like the avatar preparer: the front end
    * never reaches the console itself, which is Core's side's.
@@ -439,7 +479,13 @@ signals:
   /** @brief What ConsoleFacts::of( consoleServer() ) answers changed: a console started or stopped, a program came or went, or presented a password. */
   void consoleFactsChanged();
 
+  /** @brief The domain answered and the local user's name took it, or stayed: at most once, some time after a start that asked. */
+  void directoryNamesTaken();
+
 private:
+  /** @brief Asks the domain for the person's names, the answer applied and kept when it comes; a quit before it drops it. */
+  void askDirectoryNames();
+
   /**
    * @brief Opens the database and starts the network via ServiceHost::start() -- the part startServices() defers on a genuine first run.
    *
@@ -448,6 +494,8 @@ private:
    * while already active, so a genuine restart calls ServiceHost::stop() first.
    */
   void startServiceHost();
+  /** @brief A first run with setWelcomeShown( false ): the profile confirmed here, false when the first-run screen is needed after all. */
+  [[nodiscard]] bool confirmFirstRunAlone();
 
   /** @brief The secret store every consumer uses: the injected one, or the keyring/ini resolution. */
   [[nodiscard]] SecretStoreInterface& secretStore();
@@ -471,12 +519,16 @@ private:
   QList<NetworkAddress> m_initialBlockedAddresses;
   bool m_discoveryEnabled = true; /**< See setDiscoveryEnabled(). */
   QList<HostToContact> m_hostsToContact; /**< See setHostsToContact(). */
+  QList<HostToContact> m_userHostsFileLines;          /**< See setHostsFileLines(). */
+  QList<HostToContact> m_administratorHostsFileLines; /**< See setHostsFileLines(). */
   ListedHostsPolicy m_listedHostsPolicy; /**< See setListedHostsPolicy(). */
   QString m_rcFilePath;                  /**< See setPolicyFilePaths(). */
   QStringList m_hostsFilePaths;          /**< See setPolicyFilePaths(). */
   CirclesPolicy m_circlesPolicy;         /**< See setCirclesPolicy(). */
+  bool m_bluetoothTurnedOff = false;     /**< See setBluetoothTurnedOff(). */
   NodeClass m_nodeClass{ NodeClass::Standard }; /**< See setNodeClass(). */
   QStringList m_readableImageTypes; /**< See setReadableImageTypes(). */
+  QString m_interfaceLanguage; /**< See setInterfaceLanguage(). */
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   std::shared_ptr<const LegacyVoiceConverterInterface> mp_legacyVoiceConverter; /**< See setLegacyVoiceConverter(). */
 #endif
@@ -487,9 +539,14 @@ private:
   qint64 m_buildEpochSecs{ 0 }; /**< See setBuildEpochSecs(); handed to Core::initializeLocalUser() by startServices(). */
   bool m_injectedSecretStoreIsFile{ false }; /**< See setInjectedSecretStoreIsFile(). */
   DatabaseOpenFailure m_injectedDataRefused{ DatabaseOpenFailure::None }; /**< See setInjectedDataRefused(). */
+  bool m_welcomeShown{ true };               /**< See setWelcomeShown(). */
+  bool m_isFirstRunConfirmedAlone{ false };  /**< See isFirstRunConfirmedAlone(). */
   bool m_injectedDataFolderReadOnly{ false }; /**< See setInjectedDataFolderReadOnly(). */
   std::function<QUuid( const QString&, const QString& )> m_identityDerivation; /**< See setIdentityDerivation(). */
   DefaultFolderIdentityKeeper* mp_identityKeeper = nullptr; /**< See setDefaultFolderIdentityKeeper(). */
+  QString m_defaultDisplayName;          /**< See setDefaultDisplayName(). */
+  std::function<LocalIdentity::OsAccountInfo()> m_systemAccount{ &LocalIdentity::detectOsAccount }; /**< See setSystemNames(). */
+  std::function<DirectoryNames()> m_directoryNames{ &LocalIdentity::directoryNames }; /**< See setSystemNames(). */
   std::function<bool( const QString& )> m_legacyInstallationProbe; /**< See setLegacyInstallationProbe(); empty: the default search. */
   std::optional<LocalIdentityResolution> m_localIdentity; /**< See localIdentity(); stored by the first database open under it. */
   bool m_databaseRetryPending = false; /**< A retry with a re-entered password is under way: its open may store a new identity, which is warned about. */
@@ -497,7 +554,7 @@ private:
 
   SecretStoreInterface& m_secretStore; /**< The process's one secret store, the caller's. */
 
-  /** @brief The real probe behind Core::networkClassifier() -- declared before mp_core so it outlives the Core that points at it. */
+  /** @brief The real probe behind Core::localNetworks() -- declared before mp_core so it outlives the Core that points at it. */
   LocalNetworkProbe m_localNetworkProbe;
 
   /** @brief The real probe behind Core::isPowerSaving() -- declared before mp_core for the same reason. */
@@ -510,6 +567,7 @@ private:
   /** @brief What Core::firewallWatcher() reads instead under `--firewall-facts` -- declared before mp_core for the same reason. */
   PresetFirewallProbe m_presetFirewallProbe;
 
+  std::unique_ptr<DirectoryNamesAsker> mp_directoryNamesAsker; /**< See askDirectoryNames(). */
   std::unique_ptr<Core> mp_core;
   /** @brief Built right after Core, on its thread, and destroyed before it: it reads Core at each turn's end. */
   std::unique_ptr<CorePublisher> mp_corePublisher;

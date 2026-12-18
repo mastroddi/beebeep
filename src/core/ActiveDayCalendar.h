@@ -77,6 +77,9 @@ public:
   /** @brief The current active day, 1 or more. */
   [[nodiscard]] inline int today() const noexcept;
 
+  /** @brief The last local date counted as an active day; invalid before the first. */
+  [[nodiscard]] inline const QDate& lastCountedDate() const noexcept;
+
   /** @brief How many active days went by since active_day; 0 if active_day is today, not a day at all (0 or less), or somehow ahead of today. */
   [[nodiscard]] int activeDaysSince( int active_day ) const noexcept;
 
@@ -86,5 +89,6 @@ private:
 };
 
 inline int ActiveDayCalendar::today() const noexcept { return m_today; }
+inline const QDate& ActiveDayCalendar::lastCountedDate() const noexcept { return m_lastCountedDate; }
 
 #endif // MM_ACTIVEDAYCALENDAR_H

@@ -87,11 +87,9 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 ICONS_DIR="$PROJECT_ROOT/assets/icons"
 GENERATED_DIR="$ICONS_DIR/generated"
 ANDROID_RES="$PROJECT_ROOT/assets/android/res"
-FLAT_SVG="$ICONS_DIR/beebeep-flat.svg"
-# The rich bee for a light or any ground: Windows' large icons.
-RICH_SVG="$ICONS_DIR/beebeep.svg"
 MONO_SVG="$ICONS_DIR/beebeep-mono.svg"
-# The rich bee for a dark ground: the splash's, drawn again by the iOS launch screen.
+# The rich bee, its antennae outlined: it reads on a dark ground and a light one --
+# the splash's, every platform's icon, at every size.
 DARK_SVG="$ICONS_DIR/beebeep-dark.svg"
 # Opaque ground where the platform requires one (iOS, Android): the night blue
 # of the splash and of the iOS launch screen, under the dark-ground bee.
@@ -103,7 +101,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-for svg in "$FLAT_SVG" "$RICH_SVG" "$MONO_SVG" "$DARK_SVG"; do
+for svg in "$MONO_SVG" "$DARK_SVG"; do
     if [ ! -f "$svg" ]; then echo "Error: $svg not found"; exit 1; fi
 done
 
@@ -152,15 +150,12 @@ padded() {
 
 echo "Generating app icons for all platforms..."
 
-# 1. Windows .ico -- every size the shell asks for, transparent. The flat bee
-#    up to 32 px (lists and small views), where the
-#    rich bee's gloss turns to mush; the rich logo from 48 px (the desktop,
-#    the Start menu's large icons, Explorer's large views).
+# 1. Windows .ico -- every size the shell asks for, transparent: the rich bee
+#    at all of them, as on a phone (it still reads at 16 px).
 mkdir -p "$GENERATED_DIR/windows"
 ICO_PNGS=()
 for size in 16 24 32 48 64 128 256; do
-    if [ "$size" -le 32 ]; then ico_svg="$FLAT_SVG"; else ico_svg="$RICH_SVG"; fi
-    render "$ico_svg" "$size" "$WORK_DIR/ico_$size.png"
+    render "$DARK_SVG" "$size" "$WORK_DIR/ico_$size.png"
     ICO_PNGS+=("$WORK_DIR/ico_$size.png")
 done
 $MAGICK_CMD "${ICO_PNGS[@]}" "$GENERATED_DIR/windows/beebeep.ico"
@@ -296,8 +291,8 @@ XML
 
 # 5. Linux -- hicolor scalable SVG plus a 512 px PNG for tools that want a bitmap.
 mkdir -p "$GENERATED_DIR/linux/hicolor/scalable/apps" "$GENERATED_DIR/linux/hicolor/512x512/apps"
-cp "$FLAT_SVG" "$GENERATED_DIR/linux/hicolor/scalable/apps/beebeep.svg"
-render "$FLAT_SVG" 512 "$GENERATED_DIR/linux/hicolor/512x512/apps/beebeep.png"
+cp "$DARK_SVG" "$GENERATED_DIR/linux/hicolor/scalable/apps/beebeep.svg"
+render "$DARK_SVG" 512 "$GENERATED_DIR/linux/hicolor/512x512/apps/beebeep.png"
 
 # ==============================================================================
 # SUMMARY REPORT

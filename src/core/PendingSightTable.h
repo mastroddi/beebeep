@@ -30,6 +30,7 @@
 #include "LinkByeReason.h"
 #include "Message.h"
 #include "NetworkAddress.h"
+#include "SightPeer.h"
 
 #include <QHash>
 #include <QList>
@@ -49,8 +50,12 @@
  * deadline** for its declaration. A refused entry stays until its links
  * are gone, so that what still arrives on them is discarded.
  *
+ * **Per user and key** (SightPeer): another key under a person's uuid
+ * waits, is refused and runs out of time on its own, and never holds the
+ * person back nor has them refused with it.
+ *
  * **A plain container**: Core judges (CircleSight) and acts; this only
- * remembers. **Bounded**: one entry per peer with a live link, at most
+ * remembers. **Bounded**: one entry per peer and key with a live link (c_maxOtherKeys), at most
  * c_maxHeldMessages messages and the bytes Core allows each -- one more
  * is the sender's fault and hold() says so; the bytes of every entry
  * together are counted here, for Core to keep under its total
@@ -101,7 +106,7 @@ public:
     State state{ State::Waiting };
     bool minted{ false };                   /**< Its user row was made by this link: never seen before, forgotten if never admitted. */
     qint64 deadlineMsecs{ 0 };              /**< Monotonic: Waiting, when its silence ends the links; Refused, when the entry goes even if a link lingers. */
-    bool preferencesSent{ false };          /**< Ours went out on its first link. */
+    bool declarationSent{ false };          /**< Our SightDeclaration went out on its first link. */
     LinkByeReason refusal{ LinkByeReason::Unspecified }; /**< Refused: the reason its links closed with, for a link that comes up after. */
     std::optional<NetworkArrival> network;  /**< Its network links' arrival, while one is up. */
     bool bluetooth{ false };                /**< A Bluetooth link of it is up. */
@@ -119,104 +124,126 @@ public:
    */
   static constexpr int c_maxHeldMessages = 64;
 
+  /**
+   * @brief How many keys other than the pinned one a person's uuid may be linked under at once, held or admitted: the next is refused.
+   *
+   * **Never the pinned key**: whoever fills this with keys of their own
+   * must not keep the person out. One is a reinstall; the rest is room for
+   * links of it that overlap.
+   */
+  static constexpr int c_maxOtherKeys = 4;
+
   PendingSightTable() = default;
 
   /**
-   * @brief Starts waiting for user_id's declaration; a no-op when it is already here.
-   * @param user_id The peer's installation-local id, as the other calls take it.
+   * @brief Starts waiting for its declaration; a no-op when it is already here.
+   * @param peer The peer's installation-local id, as the other calls take it.
    * @param minted Its user row was made for this link.
    * @param deadline_msecs Monotonic milliseconds when its silence ends the wait.
    */
-  void open( VNumber user_id, bool minted, qint64 deadline_msecs );
+  void open( const SightPeer& peer, bool minted, qint64 deadline_msecs );
 
-  /** @brief Whether user_id has an entry, Waiting or Refused. */
-  [[nodiscard]] inline bool contains( VNumber user_id ) const noexcept { return m_entries.contains( user_id ); }
+  /** @brief Whether peer has an entry, Waiting or Refused. */
+  [[nodiscard]] inline bool contains( const SightPeer& peer ) const noexcept { return m_entries.contains( peer ); }
 
-  /** @brief Whether user_id waits for its declaration. */
-  [[nodiscard]] bool isWaiting( VNumber user_id ) const noexcept;
+  /** @brief Whether peer waits for its declaration. */
+  [[nodiscard]] bool isWaiting( const SightPeer& peer ) const noexcept;
 
-  /** @brief Whether user_id has an entry whose user row was made by its link. */
-  [[nodiscard]] bool isMinted( VNumber user_id ) const noexcept;
+  /** @brief Whether peer has an entry whose user row was made by its link. */
+  [[nodiscard]] bool isMinted( const SightPeer& peer ) const noexcept;
 
-  /** @brief Whether user_id was refused and its links are closing. */
-  [[nodiscard]] bool isRefused( VNumber user_id ) const noexcept;
+  /** @brief Whether peer was refused and its links are closing. */
+  [[nodiscard]] bool isRefused( const SightPeer& peer ) const noexcept;
 
-  /** @brief A network link of user_id is up: what Core runs on admission (the latest arrival replaces an earlier one). */
-  void noteNetworkArrival( VNumber user_id, const NetworkArrival& arrival );
+  /** @brief A network link of peer is up: what Core runs on admission (the latest arrival replaces an earlier one). */
+  void noteNetworkArrival( const SightPeer& peer, const NetworkArrival& arrival );
 
-  /** @brief A Bluetooth link of user_id is up. */
-  void noteBluetoothArrival( VNumber user_id );
+  /** @brief A Bluetooth link of peer is up. */
+  void noteBluetoothArrival( const SightPeer& peer );
 
   /**
-   * @brief Whether our preferences are still to be sent to user_id, marking them sent.
+   * @brief Whether our SightDeclaration is still to be sent to peer, marking it sent.
    * @return True only the first time it is asked for a Waiting entry.
    */
-  [[nodiscard]] bool takePreferencesToSend( VNumber user_id );
+  [[nodiscard]] bool takeDeclarationToSend( const SightPeer& peer );
 
   /**
-   * @brief Keeps message, from user_id while it waits, for its admission.
-   * @param user_id A Waiting entry; any other is answered Full.
+   * @brief Keeps message, from peer while it waits, for its admission.
+   * @param peer A Waiting entry; any other is answered Full.
    * @param message What it sent.
    * @param message_bytes Its size on the wire, which the bounds count.
-   * @param bytes_per_peer_max The most user_id may hold, in bytes.
+   * @param bytes_per_peer_max The most peer may hold, in bytes.
    * @param relayed True for one that came inside a Relay envelope, replayed as such on admission.
    * @param plaintext_relay True when that envelope was in clear.
    * @return Held; Full when it already holds c_maxHeldMessages; TooManyBytes when it would pass bytes_per_peer_max (message dropped either way).
    */
-  [[nodiscard]] Hold hold( VNumber user_id, const Message& message, qint64 message_bytes, qint64 bytes_per_peer_max, bool relayed = false,
+  [[nodiscard]] Hold hold( const SightPeer& peer, const Message& message, qint64 message_bytes, qint64 bytes_per_peer_max, bool relayed = false,
                            bool plaintext_relay = false );
 
   /**
-   * @brief Marks user_id refused: what it held is dropped and what still arrives is discarded until its links are gone.
-   * @param user_id An entry that exists or not: a peer with none is given a Refused one.
+   * @brief Marks peer refused: what it held is dropped and what still arrives is discarded until its links are gone.
+   * @param peer An entry that exists or not: a peer with none is given a Refused one.
    * @param reason What its links close with.
    * @param deadline_msecs When the entry goes even if a link lingers.
    */
-  void refuse( VNumber user_id, LinkByeReason reason, qint64 deadline_msecs );
+  void refuse( const SightPeer& peer, LinkByeReason reason, qint64 deadline_msecs );
 
-  /** @brief Removes user_id's entry and returns it; std::nullopt when it has none. */
-  [[nodiscard]] std::optional<Entry> take( VNumber user_id );
+  /** @brief Removes its entry and returns it; std::nullopt when it has none. */
+  [[nodiscard]] std::optional<Entry> take( const SightPeer& peer );
 
   /**
-   * @brief One of user_id's transports went down.
-   * @param user_id The peer whose link ended.
+   * @brief One of its transports went down.
+   * @param peer The peer whose link ended.
    * @param bluetooth Which one: Bluetooth, or the network.
    * @return Its entry, removed, when no link of it is left; std::nullopt otherwise (or when it has no entry).
    */
-  [[nodiscard]] std::optional<Entry> noteTransportGone( VNumber user_id, bool bluetooth );
+  [[nodiscard]] std::optional<Entry> noteTransportGone( const SightPeer& peer, bool bluetooth );
 
-  /** @brief A copy of user_id's entry; std::nullopt when it has none. */
-  [[nodiscard]] std::optional<Entry> entry( VNumber user_id ) const;
+  /** @brief A copy of its entry; std::nullopt when it has none. */
+  [[nodiscard]] std::optional<Entry> entry( const SightPeer& peer ) const;
 
   /** @brief Every peer waiting for its declaration, in no particular order. */
-  [[nodiscard]] QList<VNumber> waiting() const;
+  [[nodiscard]] QList<SightPeer> waiting() const;
 
   /** @brief The entries whose deadline has passed, in no particular order -- on Core's tick, no timer per entry. */
-  [[nodiscard]] QList<VNumber> due( qint64 now_msecs ) const;
+  [[nodiscard]] QList<SightPeer> due( qint64 now_msecs ) const;
 
-  /** @brief How many peers have an entry. */
+  /** @brief The keys user_id has an entry under, in the order they were opened. */
+  [[nodiscard]] inline QList<QByteArray> keysOf( VNumber user_id ) const { return m_keysOf.value( user_id ); }
+
+  /** @brief Whether user_id's row was made by one of the links held here, none of them admitted: nobody to show yet. */
+  [[nodiscard]] bool isUserMinted( VNumber user_id ) const;
+
+  /** @brief peer's entry answers for the row from now on, or no longer does. */
+  void setMinted( const SightPeer& peer, bool minted );
+
+  /** @brief peer's entry is under new_key from now on: only for links that prove no key, whose key is the pin. A no-op without one, or when new_key has its own. */
+  void rekey( const SightPeer& peer, const QByteArray& new_key );
+
+  /** @brief How many entries there are. */
   [[nodiscard]] inline int size() const noexcept { return static_cast<int>( m_entries.size() ); }
 
   /** @brief The bytes every entry holds together. */
   [[nodiscard]] inline qint64 heldBytes() const noexcept { return m_heldBytes; }
 
-  /** @brief The bytes user_id holds; 0 when it has no entry. */
-  [[nodiscard]] qint64 heldBytesOf( VNumber user_id ) const noexcept;
+  /** @brief The bytes peer holds; 0 when it has no entry. */
+  [[nodiscard]] qint64 heldBytesOf( const SightPeer& peer ) const noexcept;
 
   /**
-   * @brief The Waiting peer holding the most bytes, the one waiting longest among equals; ID_INVALID when none holds any.
+   * @brief The Waiting peer holding the most bytes, the one waiting longest among equals; std::nullopt when none holds any.
    *
    * **Deliberately the largest, never the oldest message**: whoever fills
    * the total pays for it, and a peer of this build, which declares its
    * circles first, holds a handful of small messages at most.
    */
-  [[nodiscard]] VNumber largestHolder() const noexcept;
+  [[nodiscard]] std::optional<SightPeer> largestHolder() const noexcept;
 
 private:
   /** @brief Takes entry's held bytes out of the total, emptying what it holds. */
   void dropHeld( Entry& entry ) noexcept;
 
-  QHash<VNumber, Entry> m_entries; /**< Bounded as the class comment says. */
+  QHash<SightPeer, Entry> m_entries; /**< Bounded as the class comment says. */
+  QHash<VNumber, QList<QByteArray>> m_keysOf; /**< Derived from m_entries, kept in step by open(), take() and rekey(). */
   qint64 m_heldBytes{ 0 };         /**< The sum of every entry's heldBytes. */
   quint64 m_nextOpenedOrder{ 0 };  /**< The next entry's openedOrder. */
 };

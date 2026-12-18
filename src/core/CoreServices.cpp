@@ -39,6 +39,7 @@
 #include "CorePublisher.h"
 #include "DatabaseMain.h"
 #include "DatabasePasswordStore.h"
+#include "DirectoryNamesAsker.h"
 #include "GuiStallWatchdog.h"
 #include "LastWriterStamp.h"
 #include "LocalIdentityStore.h"
@@ -74,6 +75,7 @@ CoreServices::CoreServices( QSettings& settings, SecretStoreInterface& secret_st
 
 CoreServices::~CoreServices()
 {
+  mp_directoryNamesAsker.reset(); // an answer still to come writes nothing from here on, and nobody waits for it
   // First: it counts into Core's statistics, and nothing it reports is read any more.
   stopGuiStallWatchdog();
   // The process ends in order: each program hears why before its end-of-file.
@@ -131,6 +133,31 @@ void CoreServices::setLegacyInstallationProbe( const std::function<bool( const Q
   m_legacyInstallationProbe = probe;
 }
 
+void CoreServices::setSystemNames( const std::function<LocalIdentity::OsAccountInfo()>& account, const std::function<DirectoryNames()>& directory_names )
+{
+  m_systemAccount = account;
+  m_directoryNames = directory_names;
+}
+
+void CoreServices::askDirectoryNames()
+{
+  mp_directoryNamesAsker = std::make_unique<DirectoryNamesAsker>( m_directoryNames );
+  connect( mp_directoryNamesAsker.get(), &DirectoryNamesAsker::answered, this, [ this ]( const DirectoryNames& names )
+  {
+    mp_core->takeDirectoryNames( names );
+    const QString given = mp_core->displayNameRule().directoryName();
+    if( !given.isEmpty() && !dataFolderReadOnly() )
+      LocalUserStore::saveDirectoryName( m_settings, mp_core->displayNameRule().accountName(), given );
+    emit directoryNamesTaken();
+  } );
+  mp_directoryNamesAsker->start();
+}
+
+void CoreServices::setDefaultDisplayName( const QString& name )
+{
+  m_defaultDisplayName = name;
+}
+
 void CoreServices::setIdentityDerivation( const std::function<QUuid( const QString&, const QString& )>& derive )
 {
   m_identityDerivation = derive;
@@ -147,7 +174,7 @@ bool hasLegacyInstallationOf( const QString& account_name )
     return false;
   LegacyInstallationLocations locations = LegacyInstallationImporter::defaultLocations();
   locations.accountName = account_name;
-  return !LegacyInstallationImporter::findSettingsFile( locations ).isEmpty();
+  return LegacyInstallationImporter::findSettings( locations ).isFound();
 #else
   Q_UNUSED( account_name )
   return false;
@@ -222,6 +249,11 @@ void CoreServices::setInjectedDataFolderReadOnly( bool read_only ) noexcept
   m_injectedDataFolderReadOnly = read_only;
 }
 
+void CoreServices::setWelcomeShown( bool shown ) noexcept
+{
+  m_welcomeShown = shown;
+}
+
 bool CoreServices::startBackupExport( const QString& target_path, QString&& password )
 {
   if( !mp_serviceHost )
@@ -260,7 +292,7 @@ void CoreServices::startServices( quint16 listen_port, const QUuid& identity_ove
   mp_core = std::make_unique<Core>( m_vnumberManager );
   mp_corePublisher = std::make_unique<CorePublisher>( *mp_core );
   mp_corePublisher->setServices( this );
-  mp_core->networkClassifier().setProbe( &m_localNetworkProbe );
+  mp_core->localNetworks().setProbe( &m_localNetworkProbe );
   mp_core->setPowerSaveProbe( &m_powerSaveProbe );
   const QString program_path = QDir::toNativeSeparators( QCoreApplication::applicationFilePath() );
   if( m_presetFirewallProbe.hasPreset() )
@@ -283,18 +315,43 @@ void CoreServices::startServices( quint16 listen_port, const QUuid& identity_ove
   QStringList public_announcements_warnings;
   mp_core->setPublicAnnouncementsPolicy( RcPolicy::publicAnnouncementsPolicy( m_rcFilePath, &public_announcements_warnings ) );
   mp_core->setSecureDeletePolicy( RcPolicy::alwaysDeleteSecurely( m_rcFilePath, &public_announcements_warnings ) );
+  mp_core->setVoiceMessagesPolicy( RcPolicy::voiceMessages( m_rcFilePath, &public_announcements_warnings ) );
+  QStringList keep_messages_warnings;
+  const std::optional<MessageRetention::Rule> keep_messages = RcPolicy::keepMessages( m_rcFilePath, &keep_messages_warnings );
+  for( QString& warning : keep_messages_warnings )
+    warning = QStringLiteral( "%1: %2" ).arg( LogText::ownPath( m_rcFilePath ), warning );
+  mp_core->setKeepMessagesPolicy( keep_messages, keep_messages_warnings.join( QLatin1Char( ' ' ) ) );
+  mp_core->setBeepSendPolicy( RcPolicy::beepSend( m_rcFilePath, &public_announcements_warnings ) );
+  DisplayNameRule display_name_rule = RcPolicy::displayNameRule( m_rcFilePath, &public_announcements_warnings );
+  const LocalIdentity::OsAccountInfo system_account = m_systemAccount();
+  display_name_rule.setAccountName( system_account.accountName );
+  display_name_rule.setInVerifiedDomain( system_account.domainVerified );
+  if( display_name_rule.asksDirectory() )
+    display_name_rule.setLastDirectoryName( LocalUserStore::lastDirectoryName( m_settings, display_name_rule.accountName() ) );
+  else if( !dataFolderReadOnly() )
+    LocalUserStore::forgetDirectoryName( m_settings );
+  mp_core->setDisplayNameRule( display_name_rule );
+  mp_core->setDefaultDisplayName( m_defaultDisplayName );
   mp_core->setKeyChangesWaitByPolicy( RcPolicy::keyChangesWaitForThePerson( m_rcFilePath, &public_announcements_warnings ) );
+  mp_core->setPasswordHoldersAreContactsByPolicy( RcPolicy::passwordHoldersAreContacts( m_rcFilePath, &public_announcements_warnings ) );
+  mp_core->setOfficeLockedByPolicy( RcPolicy::officeLocked( m_rcFilePath, &public_announcements_warnings ) );
   mp_core->setAwayAfterMinutesDefault( RcPolicy::awayAfterMinutesDefault( m_rcFilePath, &public_announcements_warnings ) );
   mp_core->setBeepSoundDefault( RcPolicy::beepSoundDefault( m_rcFilePath, &public_announcements_warnings ) );
+  mp_core->setWindowAlertDefault( RcPolicy::flashWindowDefault( m_rcFilePath, &public_announcements_warnings ) );
+  mp_core->setWindowShownOnMessageDefault( RcPolicy::showWindowDefault( m_rcFilePath, &public_announcements_warnings ) );
+  mp_core->setNewMessagesBarDefault( RcPolicy::newMessagesBarDefault( m_rcFilePath, &public_announcements_warnings ) );
   for( const QString& warning : std::as_const( public_announcements_warnings ) )
     qCWarning( lcApp ) << qPrintable( objectName() ) << qPrintable( QStringLiteral( "%1: %2" ).arg( LogText::ownPath( m_rcFilePath ), warning ) );
-  mp_core->setSearchesBeyondOwnNetwork( m_listedHostsPolicy.searchesBeyondOwnNetwork() );
-  mp_core->setAnnouncesOnlyOnPrivateNetworks( m_listedHostsPolicy.announcesOnlyOnPrivateNetworks() );
+  mp_core->setListedHostsPolicy( m_listedHostsPolicy );
+  mp_core->setHostsFileLines( m_userHostsFileLines, m_administratorHostsFileLines );
   mp_core->setPolicyFilePaths( m_rcFilePath, m_hostsFilePaths );
   mp_core->setFileTransferPolicy( RcPolicy::fileTransferPolicy( m_rcFilePath ) );
+  if( m_bluetoothTurnedOff )
+    mp_core->turnBluetoothOff();
   mp_core->setLocalNodeClass( m_nodeClass );
   mp_core->setLocalOperatingSystem( QSysInfo::productType() );
   mp_core->setLocalReadableImageTypes( m_readableImageTypes );
+  mp_core->setInterfaceLanguage( m_interfaceLanguage );
   mp_core->setHoldsPeersUntilJudged( true ); // nothing of a peer is shown before its circles are judged
   mp_core->setMinimumPasswordProtection( m_minimumPasswordProtection );
   // A store that writes a file in the data folder: a refused save is the folder's (Core::reportDatabasePasswordUnsaved()).
@@ -339,24 +396,9 @@ void CoreServices::startServices( quint16 listen_port, const QUuid& identity_ove
   if( display_name_override.isEmpty() != cleaned_display_name_override.isEmpty() )
     qCWarning( lcApp ) << qPrintable( objectName() ) << "ignoring --display-name: nothing visible is left of it once cleaned";
 
-  UserProfile& local_profile = mp_core->userManager().localUser().profile();
-  // **Only a name that changes** bumps the version: the same name again is
-  // no change, and a bump at every start would make every restart look
-  // like a profile change to the peers' Announce readers.
-  if( !cleaned_display_name_override.isEmpty() && cleaned_display_name_override != local_profile.displayName() )
-  {
-    local_profile.setDisplayName( cleaned_display_name_override );
-    // Bumping lastModified() too matters once this data folder already has
-    // a database from an earlier run under the same identity: without it,
-    // an already-acquainted peer's conditional fetch (UserProfileRequest,
-    // see Core::onPeerConnected()) sees the timestamp it already has and
-    // never re-requests the new name.
-    local_profile.setLastModified( LastWriterStamp::next( mp_core->clockGuard().now(), local_profile.lastModified() ) ); // never the bare clock -- Core::updateLocalProfile()'s own comment
-    // Saved with its bump, as Core::updateLocalProfile() saves: the next
-    // start with the same name then finds it unchanged.
-    if( !dataFolderReadOnly() )
-      LocalUserStore::save( m_settings, mp_core->userManager().localUser() );
-  }
+  mp_core->useCommandLineDisplayName( cleaned_display_name_override );
+  if( mp_core->displayNameRule().asksDirectory() )
+    askDirectoryNames();
 
   Core* core = mp_core.get();
   connect( core, &Core::userConnected, this, [ this, core ]( VNumber user_id )
@@ -492,6 +534,7 @@ void CoreServices::startServices( quint16 listen_port, const QUuid& identity_ove
 
   m_listenPort = listen_port;
   m_initialBlockedAddresses = initial_blocked_addresses;
+  mp_core->setInitialBlockedAddresses( initial_blocked_addresses );
 
   if( m_injectedDataRefused == DatabaseOpenFailure::RestorePending )
   {
@@ -505,6 +548,10 @@ void CoreServices::startServices( quint16 listen_port, const QUuid& identity_ove
   {
     startServiceHost();
   }
+  else if( !m_welcomeShown && confirmFirstRunAlone() )
+  {
+    startServiceHost();
+  }
   else
   {
     // Genuine first run: defer opening the database/starting the network
@@ -515,6 +562,25 @@ void CoreServices::startServices( quint16 listen_port, const QUuid& identity_ove
     connect( mp_core.get(), &Core::localProfileConfirmed, this,
       [ this ]() { startServiceHost(); }, Qt::SingleShotConnection );
   }
+}
+
+bool CoreServices::confirmFirstRunAlone()
+{
+  const User local_user = mp_core->userManager().localUser();
+  const QString name = local_user.profile().displayName();
+  if( dataFolderReadOnly() || TextRules::validateName( name ) != TextRules::NameProblem::None || name == TextRules::fallbackName( local_user.privateUuid() ) )
+  {
+    qCWarning( lcApp ) << qPrintable( objectName() ) << "the rc's [Window] ShowWelcome is false, but the first start asks all the same:"
+                       << ( dataFolderReadOnly() ? "nothing is written into the data folder this run" : "there is no name to use" );
+    return false;
+  }
+
+  qCInfo( lcApp ) << qPrintable( objectName() ) << "first start with no question ([Window] ShowWelcome=false in the rc): the profile is confirmed as"
+                  << qPrintable( LogText::quoted( name ) );
+  LocalUserStore::setLegacyImportToOffer( m_settings, true );
+  mp_core->confirmLocalProfile();
+  m_isFirstRunConfirmedAlone = true;
+  return true;
 }
 
 void CoreServices::startServiceHost()
@@ -562,6 +628,19 @@ void CoreServices::setHostsToContact( const QList<HostToContact>& hosts )
     mp_serviceHost->setHostsToContact( hosts );
 }
 
+void CoreServices::setHostsFileLines( const QList<HostToContact>& user_hosts, const QList<HostToContact>& administrator_hosts )
+{
+  m_administratorHostsFileLines = administrator_hosts;
+  m_userHostsFileLines = user_hosts;
+  m_userHostsFileLines.removeIf( [ &administrator_hosts ]( const HostToContact& host )
+  {
+    return std::ranges::any_of( administrator_hosts, [ &host ]( const HostToContact& listed ) { return listed.isSameAs( host ); } );
+  } );
+  if( mp_core )
+    mp_core->setHostsFileLines( m_userHostsFileLines, m_administratorHostsFileLines );
+  setHostsToContact( m_administratorHostsFileLines + m_userHostsFileLines );
+}
+
 void CoreServices::setPolicyFilePaths( const QString& rc_file_path, const QStringList& hosts_file_paths )
 {
   m_rcFilePath = rc_file_path;
@@ -574,10 +653,7 @@ void CoreServices::setListedHostsPolicy( const ListedHostsPolicy& policy )
 {
   m_listedHostsPolicy = policy;
   if( mp_core )
-  {
-    mp_core->setSearchesBeyondOwnNetwork( policy.searchesBeyondOwnNetwork() );
-    mp_core->setAnnouncesOnlyOnPrivateNetworks( policy.announcesOnlyOnPrivateNetworks() );
-  }
+    mp_core->setListedHostsPolicy( policy );
   if( mp_serviceHost )
     mp_serviceHost->setListedHostsPolicy( policy );
 }
@@ -587,6 +663,11 @@ void CoreServices::setCirclesPolicy( const CirclesPolicy& policy )
   m_circlesPolicy = policy;
   if( mp_core )
     mp_core->setCirclesPolicy( policy );
+}
+
+void CoreServices::setBluetoothTurnedOff( bool turned_off ) noexcept
+{
+  m_bluetoothTurnedOff = turned_off;
 }
 
 void CoreServices::setNodeClass( NodeClass node_class )
@@ -601,6 +682,13 @@ void CoreServices::setReadableImageTypes( const QStringList& mime_types )
   m_readableImageTypes = mime_types;
   if( mp_core )
     mp_core->setLocalReadableImageTypes( mime_types );
+}
+
+void CoreServices::setInterfaceLanguage( const QString& translation_language )
+{
+  m_interfaceLanguage = translation_language;
+  if( mp_core )
+    mp_core->setInterfaceLanguage( translation_language );
 }
 
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
@@ -776,6 +864,7 @@ void CoreServices::onBroughtBackToFront()
 
 void CoreServices::stopForSessionEnd()
 {
+  mp_directoryNamesAsker.reset(); // see the destructor
   if( !mp_serviceHost )
   {
     m_settings.sync(); // a genuine first run still on its first-run screen: nothing else open yet

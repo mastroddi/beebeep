@@ -43,6 +43,7 @@ struct RecipientRow
   qint64 avatarVersion{ 0 };
   bool online{ false };
   QString section;           /**< "chats" or "contacts". */
+  bool ownName{ true };      /**< A contact's TextRules::isOwnName(): one without sorts after the named ones. */
 
   bool operator==( const RecipientRow& ) const = default;
 };

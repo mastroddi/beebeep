@@ -30,7 +30,7 @@ import QtQuick.Layouts
 // the colour on a bar beside it -- never colour alone -- with a hint when
 // weak and, when the administrator set a minimum, a line when below it.
 // Only advice unless that minimum is set. Said once each time the band
-// changes, never at every keystroke. One meter for Settings > Network and
+// changes, never at every keystroke. One meter for Settings > Office and
 // the first run's network password.
 Item
 {

@@ -27,12 +27,22 @@ import QtQuick.Controls.Material
 
 // Every window of BeeBEEP's own -- the main one, a plugin session's
 // (a call, a screen share, a game) and the ring's -- is this one, so that a
-// control inside follows the theme whatever window holds it.
+// control inside follows the theme whatever window holds it, and Tab keeps
+// the focus in sight in each.
 // **Deliberately one file**: a window made as a plain Window drew its
 // native controls with the system's palette, dark text and a white switch
 // on a dark theme.
 Window
 {
+  id: themed_window
+
+  /** The focused control kept in sight on every page that scrolls, above the on-screen keyboard too. */
+  readonly property KeyboardAvoider keyboardAvoider: KeyboardAvoider
+  {
+    targetWindow: themed_window
+    pixelRatio: themed_window.Screen.devicePixelRatio
+  }
+
   // The one bridge from theme.* to the active Quick Controls style, so the
   // natively-styled controls this app keeps (TextField, Menu, Dialog, Switch,
   // ...) follow the theme too. Every style but Material reads the palette a

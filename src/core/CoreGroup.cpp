@@ -38,6 +38,7 @@
 #include "ChatMessagePayload.h"
 #include "GroupDigest.h"
 #include "GroupDigestPayload.h"
+#include "GroupMemberNames.h"
 #include "GroupPayload.h"
 #include "GroupRequestPayload.h"
 #include "IdentityCardsPayload.h"
@@ -60,6 +61,9 @@ namespace
 
 /** The least time between two snapshots of one group answering one peer's GroupRequests, and between two of ours asking one peer for one group: neither side can make the other loop. CPU and bytes, not network tuning. */
 constexpr qint64 c_minMsecsBetweenGroupAnswers = 60 * 1000;
+
+/** The trailing aspect that tells the names of who has no card. */
+constexpr quint8 c_memberNamesAspect = static_cast<quint8>( GroupAspectSigning::TrailingAspect::MemberNames );
 
 /** @brief Hands reason to a group command's caller, when it asked (Core.h, GroupRefusal); None on the way in, the first failed check on a refusal. */
 void setRefusal( GroupRefusal* refusal, GroupRefusal reason ) noexcept
@@ -169,6 +173,13 @@ bool Core::addUserToGroup( VNumber group_id, VNumber user_id, GroupRefusal* refu
     return false;
   }
 
+  if( const User user = m_userManager.findUser( user_id ); user.isValid() && isUserBlocked( user.privateUuid() ) )
+  {
+    qCWarning( lcCore ) << qPrintable( objectName() ) << "refusing to add user id" << user_id << "to group id" << group_id << "-- blocked";
+    setRefusal( refusal, GroupRefusal::Blocked );
+    return false;
+  }
+
   if( !isAddableToGroup( user_id ) )
   {
     qCWarning( lcCore ) << qPrintable( objectName() ) << "refusing to add user id" << user_id << "to group id" << group_id << "-- not one of our Contacts";
@@ -187,6 +198,13 @@ bool Core::addUserToGroup( VNumber group_id, VNumber user_id, GroupRefusal* refu
   {
     qCWarning( lcCore ) << qPrintable( objectName() ) << "refusing to add user id" << user_id << "to group id" << group_id << "-- it has" << group.usersId().size() << "members, the most a group can have";
     setRefusal( refusal, GroupRefusal::GroupFull );
+    return false;
+  }
+
+  if( const std::optional<VNumber> blocker = groupSightBlockerOf( group_id, user_id ); blocker.has_value() )
+  {
+    qCWarning( lcCore ) << qPrintable( objectName() ) << "refusing to add user id" << user_id << "to group id" << group_id << "-- shares none of our circles with user id" << *blocker;
+    setRefusal( refusal, GroupRefusal::NoCircleWithAMember );
     return false;
   }
 
@@ -243,12 +261,16 @@ ChatMessage Core::inviteToGroup( VNumber group_id, VNumber user_id, const QStrin
     reason = GroupRefusal::AlreadyAMember;
   else if( isGroupFull( group ) )
     reason = GroupRefusal::GroupFull;
+  else if( isUserBlocked( invitee.privateUuid() ) )
+    reason = GroupRefusal::Blocked;
   else if( !isAddableToGroup( user_id ) )
     reason = GroupRefusal::NotAContact;
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   else if( isLegacyPeer( user_id ) )
     reason = GroupRefusal::LegacyPeer; // a 5.x peer cannot accept anything: addUserToGroup() adds it directly
 #endif
+  else if( groupSightBlockerOf( group_id, user_id ).has_value() )
+    reason = GroupRefusal::NoCircleWithAMember;
   else if( !TextRules::isChatTextWithinLimit( text ) )
     reason = GroupRefusal::TextTooLong;
 
@@ -510,6 +532,9 @@ Core::InvitationAnswerOutcome Core::completeGroupInvitation( VNumber invitee_id,
   // invitation. The record is left as it is.
   if( answer.answer == GroupInvitationAnswer::Answer::Accept && !is_member && !isAddableToGroup( invitee_id ) )
     return answer_no_longer_valid( "no longer one of our Contacts" );
+  // Circles changed since the invitation left: the members it would join must still share one of ours with it.
+  if( answer.answer == GroupInvitationAnswer::Answer::Accept && !is_member && groupSightBlocker( group.id(), invitee_id, false ).has_value() )
+    return answer_no_longer_valid( "shares none of our circles with a member any more" );
   // Filled since the invitation left: one more would be a list every reader refuses.
   if( answer.answer == GroupInvitationAnswer::Answer::Accept && !is_member && isGroupFull( group ) )
     return answer_no_longer_valid( "the group has the most members a group can have" );
@@ -720,8 +745,11 @@ bool Core::isAddableToGroup( VNumber user_id ) const
   // really holds that person's key, so the introduction the snapshot makes
   // of her is worth something. A Contact suspended by a key change is not:
   // its key is in question.
+  // Never one blocked: blockUser() ends the contact, and this second guard
+  // holds should it be made one again while still blocked.
   const User user = m_userManager.findUser( user_id );
-  return user.isValid() && user.relationship() == User::Contact && !user.isContactSuspendedByKeyChange();
+  return user.isValid() && user.relationship() == User::Contact && !user.isContactSuspendedByKeyChange()
+         && !isUserBlocked( user.privateUuid() );
 }
 
 bool Core::isInvitableAsNewContact( VNumber user_id ) const
@@ -1069,6 +1097,12 @@ void Core::applyGroupRulesTo( VNumber group_id, VNumber only_user_id, bool with_
       const auto state = last_state.constFind( user.privateUuid() );
       if( state != last_state.constEnd() && ( state.value() == GroupInvitationRecord::State::Pending || state.value() == GroupInvitationRecord::State::Declined ) )
         continue;
+      if( const std::optional<VNumber> blocker = groupSightBlockerOf( group_id, user.id() ); blocker.has_value() )
+      {
+        qCDebug( lcCore ) << qPrintable( objectName() ) << "group id" << group_id << "does not invite user id" << user.id()
+                           << "by its rule -- shares none of our circles with user id" << *blocker;
+        continue;
+      }
       if( inviteOrAddToGroup( group_id, user.id(), QString() ) )
       {
         invited_ids.append( user.id() );
@@ -1288,6 +1322,9 @@ void Core::onGroupMessageReceived( VNumber sender_user_id, const Message& messag
   }
 
   applyGroupMemberCards( incoming.id(), payload.memberCards() );
+  applyGroupMemberNames( incoming.id(), outcome.changed );
+  if( outcome.changed )
+    m_memberCardsLookedForAt.reset(); // a group that appears, a member more: the cards it did not bring are asked for at the next tick
 
   if( outcome.changed )
     emit groupUpdated( incoming.id() );
@@ -1574,6 +1611,7 @@ void Core::signGroupAspect( Group& group, GroupAspectSigning::Aspect aspect ) co
         member_keys.append( keys );
     }
     group.setSignedMemberKeys( member_keys );
+    refreshGroupMemberNames( group );
   }
 
   // Unsigned with no signing identity: such a node's changes travel as a
@@ -1593,6 +1631,94 @@ void Core::signTrailingAspect( Group& group, quint8 aspect ) const
                                                                              trailing_aspect.signedBytes( group.privateUuid() ) )
                                                  : GroupAspectSigning::Signature();
   group.setTrailingAspect( trailing_aspect );
+}
+
+bool Core::refreshGroupMemberNames( Group& group, VNumber renamed_user_id ) const
+{
+  if( !group.isAdmin( ID_LOCAL_USER ) )
+    return false; // only an admin's word is taken: a member who leaves signs the members, never this
+
+  GroupTrailingAspect names_aspect = group.trailingAspect( c_memberNamesAspect );
+  bool reads = false;
+  const QMap<QUuid, QString> held = GroupMemberNames::fromByteArray( names_aspect.value, &reads ).names();
+  if( !reads && !names_aspect.value.isEmpty() )
+    return false; // not ours to write over
+  QMap<QUuid, QString> names;
+  for( VNumber member_id : group.usersId() )
+  {
+    if( member_id == ID_LOCAL_USER )
+      continue;
+    const User member = m_userManager.findUser( member_id );
+    const QString held_name = held.value( member.privateUuid() );
+    // Known from themselves, and with no card to say it: never a name another group told us.
+    const bool known = member.identityCard().isEmpty() && TextRules::isOwnName( member.profile().displayName(), member.privateUuid() )
+                       && ( member.profile().lastModified().isValid() || member.lastConnection().isValid() );
+    if( known && ( held_name.isEmpty() || member_id == renamed_user_id ) )
+      names.insert( member.privateUuid(), member.profile().displayName() );
+    else if( !held_name.isEmpty() )
+      names.insert( member.privateUuid(), held_name );
+  }
+
+  if( names.isEmpty() && names_aspect.value.isEmpty() )
+    return false; // none to tell, none told: no aspect at all
+  const QByteArray value = GroupMemberNames( names ).toByteArray( names_aspect.value );
+  if( value == names_aspect.value )
+    return false;
+
+  names_aspect.value = value;
+  names_aspect.lastModified = LastWriterStamp::next( m_clockGuard.nowUtc(), names_aspect.lastModified );
+  group.setTrailingAspect( names_aspect );
+  signTrailingAspect( group, c_memberNamesAspect );
+  return true;
+}
+
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+void Core::tellLegacyNameToGroups( VNumber user_id )
+{
+  if( !isLegacyPeer( user_id ) )
+    return;
+  for( const Group& held_group : m_groupManager.customGroups() )
+  {
+    if( !held_group.hasUser( user_id ) )
+      continue;
+    Group group = held_group;
+    if( !refreshGroupMemberNames( group, user_id ) )
+      continue;
+    m_groupManager.setGroup( group );
+    emit groupUpdated( group.id() );
+    broadcastGroupUpdateToMembers( group );
+  }
+}
+#endif
+
+void Core::applyGroupMemberNames( VNumber group_id, bool names_changed )
+{
+  const Group group = m_groupManager.findGroup( group_id );
+  if( !group.isValid() )
+    return;
+  const GroupTrailingAspect names_aspect = group.trailingAspect( c_memberNamesAspect );
+  if( names_aspect.value.isEmpty() )
+    return;
+
+  const QMap<QUuid, QString> names = GroupMemberNames::fromByteArray( names_aspect.value ).names();
+  for( auto it = names.cbegin(); it != names.cend(); ++it )
+  {
+    User member = m_userManager.findUserByUuid( it.key() );
+    if( !member.isValid() || member.id() == ID_LOCAL_USER || !group.hasUser( member.id() ) )
+      continue;
+    UserProfile profile = member.profile();
+    if( !member.identityCard().isEmpty() || profile.lastModified().isValid() || member.lastConnection().isValid() )
+      continue; // heard from: their own word stands
+    const QString name = TextRules::cleanName( it.value() );
+    if( name == profile.displayName() || TextRules::validateName( name ) != TextRules::NameProblem::None
+        || ( !names_changed && TextRules::isOwnName( profile.displayName(), member.privateUuid() ) ) )
+      continue;
+    profile.setDisplayName( name );
+    member.setProfile( profile );
+    m_userManager.setUser( member );
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "user id" << member.id() << "never met, named" << qPrintable( LogText::quoted( name ) ) << "by group id" << group_id;
+    emit userUpdated( member.id() );
+  }
 }
 
 bool Core::mintsGroupRows( const GroupManager::AspectAuthority& authority, const Group& local, const GroupPayload& payload, VNumber inviter_id ) const

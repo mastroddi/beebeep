@@ -57,6 +57,7 @@ constexpr ParameterBinding c_bindings[] = {
   { "liveInviteExpirySecs", &PluginConfig::liveInviteExpirySecs, 1 },
   { "ringingInviteExpirySecs", &PluginConfig::ringingInviteExpirySecs, 10, 120 },
   { "maxPendingInvitesPerPlugin", &PluginConfig::maxPendingInvitesPerPlugin, 1 },
+  { "nonContactAttemptLineSecs", &PluginConfig::nonContactAttemptLineSecs, 0, 86400 },
   { "maxPendingInvitesFromContact", &PluginConfig::maxPendingInvitesFromContact, 1 },
   { "endedSessionKeepDays", &PluginConfig::endedSessionKeepDays, 0 },
   { "liveChannelPort", &PluginConfig::liveChannelPort, 0, 65535 },

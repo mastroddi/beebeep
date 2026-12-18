@@ -49,6 +49,7 @@ LegacyConnection::LegacyConnection( const Config& config, const QUuid& default_g
   setObjectName( "LegacyConnection" );
   connect( this, &LegacyConnectionSocket::handshakeCompleted, this, &LegacyConnection::onPeerHelloAccepted );
   connect( this, &LegacyConnectionSocket::messageReceived, this, &LegacyConnection::onLegacyMessageReceived );
+  connect( this, &LegacyConnectionSocket::pongReceived, this, &LegacyConnection::onPongReceived );
   connect( this, &QAbstractSocket::connected, this, [ this ]() { m_reachedPeer = true; } );
 }
 
@@ -168,13 +169,41 @@ void LegacyConnection::onLegacyMessageReceived( const LegacyMessage& message )
     deliver( mp_translator->fromPeer( message ) );
 }
 
+void LegacyConnection::onPongReceived()
+{
+  while( !m_awaitingPong.isEmpty() && m_awaitingPong.constFirst().first <= pongsReceived() )
+  {
+    const QList<quint64> legacy_ids = m_awaitingPong.takeFirst().second;
+    if( mp_translator )
+      deliver( mp_translator->deliveredWithoutReceipt( legacy_ids ) );
+  }
+}
+
 void LegacyConnection::deliver( const LegacyProtocolTranslator::Output& output )
 {
+  const bool peer_sends_receipts = peerHello().protocolVersion >= LegacyCodec::c_receivedProtocolVersion;
+  QList<quint64> written_chat_ids;
   for( const LegacyMessage& legacy_message : output.toPeer )
   {
+    // The one door to the peer: nothing its protocol lacks, which an old client answers by closing the link.
+    if( !LegacyCodec::isKnownToProtocol( legacy_message.type, peerHello().protocolVersion ) )
+    {
+      qCDebug( lcNetwork ) << qPrintable( objectName() ) << "not sending" << qPrintable( LegacyCodec::headerForType( legacy_message.type ) )
+                           << "to legacy peer" << qPrintable( networkAddress().toString() ) << "-- unknown to its protocol" << peerHello().protocolVersion;
+      continue;
+    }
     if( !LegacyConnectionSocket::sendMessage( legacy_message ) )
       qCWarning( lcNetwork ) << qPrintable( objectName() ) << "unable to send" << qPrintable( LegacyCodec::headerForType( legacy_message.type ) )
                              << "to legacy peer" << qPrintable( networkAddress().toString() );
+    else if( !peer_sends_receipts && legacy_message.type == LegacyMessage::Type::Chat )
+      written_chat_ids.append( legacy_message.id );
+  }
+
+  // A peer without BEE-RECV: the answer to a PING written after the lines is the proof it read them.
+  if( !written_chat_ids.isEmpty() )
+  {
+    if( const quint64 ping_number = sendNumberedPing(); ping_number > 0 )
+      m_awaitingPong.append( { ping_number, written_chat_ids } );
   }
 
   if( mp_fileTransferServer )

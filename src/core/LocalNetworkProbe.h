@@ -28,7 +28,7 @@
 #include "LocalNetworkProbeInterface.h"
 
 #ifdef Q_OS_WIN
-#include "NetworkClassifierConfig.h"
+#include "LocalNetworksConfig.h"
 
 #include <QDateTime>
 #include <QHash>
@@ -51,13 +51,9 @@
  *   and category: **on Windows the system decides** whether a network is
  *   private, BeeBEEP only follows. A network NLM is still identifying is
  *   held unidentified (NetworkListManagerRules).
- * - LocalNetworkProbe_android.cpp -- the Wi-Fi alone, by its name, its
- *   gateway's address and its subnet (NetworkFingerprint's `ssid:`), read by
- *   BeeWifiName.java; the name needs the precise location permission, and
- *   without it the Wi-Fi is reported unidentified.
- * - LocalNetworkProbe_other.cpp -- iOS for now: no network is reported, so
- *   every peer is on an unknown, public network until its adapter (the
- *   Wi-Fi information entitlement, the location permission) exists.
+ * - LocalNetworkProbe_other.cpp -- a phone (Android, iOS): no network is
+ *   reported; the Wi-Fi's name, which needs the location permission, is
+ *   never asked for.
  *
  * Every desktop file falls back to NetworkFingerprint's `subnet:` id for an
  * interface without a default gateway (or, on Windows, without a network
@@ -79,7 +75,7 @@ public:
   void setIdentificationHoldSecs( int hold_secs ) override { m_identificationHoldSecs = hold_secs; }
 
 private:
-  int m_identificationHoldSecs = NetworkClassifierConfig().networkIdentificationHoldSecs; /**< See setIdentificationHoldSecs(). */
+  int m_identificationHoldSecs = LocalNetworksConfig().networkIdentificationHoldSecs; /**< See setIdentificationHoldSecs(). */
   QHash<int, std::pair<QUuid, QDateTime>> m_heldNetworks; /**< Interface index -> the network (id, creation stamp) Windows was still identifying there at the last call (NetworkListManagerRules), so each transition is logged once; rebuilt on every call from the usable interfaces, so bounded by them. */
 #endif
 };

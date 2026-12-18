@@ -25,7 +25,9 @@
 #include "WindowHider.h"
 #include "CloseActionSetting.h"
 #include "Log.h"
+#include "WindowShower.h"
 
+#include <QGuiApplication>
 #include <QWindow>
 
 WindowHider::WindowHider( std::function<bool()> tray_available, QObject* parent )
@@ -52,13 +54,40 @@ void WindowHider::hide( QWindow* window ) const
     window->showMinimized();
 }
 
-bool WindowHider::closeWindow( QWindow* window, const QString& action ) const
+void WindowHider::showAsItWas( QWindow* window ) const
+{
+  WindowShower::showAsItWas( window );
+}
+
+void WindowHider::setFirstStartPending( std::function<bool()> first_start_pending )
+{
+  m_firstStartPending = std::move( first_start_pending );
+}
+
+QString WindowHider::actionFor( QWindow* window, const QString& action ) const
+{
+  if( m_firstStartPending && m_firstStartPending() )
+  {
+    qCDebug( lcUi ) << qPrintable( objectName() ) << "the first start is not finished: the window's close ends BeeBEEP";
+    return CloseActionSetting::nameOf( CloseAction::Quit );
+  }
+  const CloseAction chosen = CloseActionSetting::fromName( action ).value_or( CloseActionSetting::defaultAction() );
+  if( chosen == CloseAction::Minimize && window != nullptr && window->windowStates().testFlag( Qt::WindowMinimized ) )
+  {
+    qCDebug( lcUi ) << qPrintable( objectName() ) << "the window is already minimized: its close goes to the tray";
+    return CloseActionSetting::nameOf( CloseAction::HideInTray );
+  }
+  return CloseActionSetting::nameOf( chosen );
+}
+
+bool WindowHider::closeWindow( QWindow* window, const QString& action )
 {
   const CloseAction chosen = CloseActionSetting::fromName( action ).value_or( CloseActionSetting::defaultAction() );
   qCDebug( lcUi ) << qPrintable( objectName() ) << "the window's close button:" << CloseActionSetting::nameOf( chosen );
   switch( chosen )
   {
   case CloseAction::Quit:
+    emit quitRequested();
     return false;
   case CloseAction::Minimize:
     if( window != nullptr )
@@ -68,4 +97,11 @@ bool WindowHider::closeWindow( QWindow* window, const QString& action ) const
     hide( window );
     return true;
   }
+}
+
+void WindowHider::endOnlyWhenAsked()
+{
+  QGuiApplication::setQuitOnLastWindowClosed( false );
+  // Queued: the window finishes closing first.
+  connect( this, &WindowHider::quitRequested, QCoreApplication::instance(), &QCoreApplication::quit, Qt::QueuedConnection );
 }

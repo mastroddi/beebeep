@@ -68,6 +68,9 @@ void CoreClient::relayChats()
     emit chatMessageReceiptChanged( chat_id, message_uuid, recipient_id, state, at, reason, summary );
   } );
   m_relays << m_publisher.relay( c_domain, &m_core, &Core::chatCleared, [ this ]( VNumber chat_id ) { emit chatCleared( chat_id ); } );
+  m_relays << m_publisher.relay( c_domain, &m_core, &Core::chatMessagesExpired, [ this ]( VNumber chat_id, const QList<QUuid>& message_uuids ) { emit chatMessagesExpired( chat_id, message_uuids ); } );
+  m_relays << m_publisher.relay( c_domain, &m_core, &Core::keepMessagesRulesChanged, [ this ]() { emit keepMessagesRulesChanged(); } );
+  m_relays << m_publisher.relay( c_domain, &m_core, &Core::dueMessagesCounted, [ this ]( const QUuid& request_id, qint64 count ) { emit dueMessagesCounted( request_id, count ); } );
   m_relays << m_publisher.relay( c_domain, &m_core, &Core::chatMerged, [ this ]( VNumber from_chat_id, VNumber to_chat_id ) { emit chatMerged( from_chat_id, to_chat_id ); } );
   m_relays << m_publisher.relay( c_domain, &m_core, &Core::chatHistoryLoaded, [ this ]( const QUuid& request_id, const QList<ChatMessage>& messages )
   {
@@ -146,6 +149,23 @@ void CoreClient::setChatArchived( VNumber chat_id, bool archived )
 void CoreClient::clearChat( VNumber chat_id )
 {
   postChanging( CorePublisher::Domain::Chats, [ chat_id ]( Core& core ) { (void)core.clearChat( chat_id ); } );
+}
+
+void CoreClient::setKeepMessagesRule( MessageRetention::Rule rule )
+{
+  postChanging( CorePublisher::Domain::Chats, [ rule ]( Core& core ) { core.setKeepMessagesRule( rule, true ); } );
+}
+
+void CoreClient::setChatKeepMessagesRule( VNumber chat_id, std::optional<MessageRetention::Rule> rule )
+{
+  postChanging( CorePublisher::Domain::Chats, [ chat_id, rule ]( Core& core ) { core.setChatKeepMessagesRule( chat_id, rule, true ); } );
+}
+
+QUuid CoreClient::requestDueMessagesCount( VNumber chat_id, MessageRetention::Rule rule )
+{
+  const QUuid request_id = QUuid::createUuid();
+  post( [ chat_id, rule, request_id ]( Core& core ) { static_cast<void>( core.requestDueMessagesCount( chat_id, rule, request_id ) ); } );
+  return request_id;
 }
 
 void CoreClient::setChatDraft( VNumber chat_id, const QString& text, const QUuid& reply_to )

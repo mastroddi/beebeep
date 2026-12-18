@@ -26,6 +26,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../components/FileSizeText.js" as FileSizeText
 
 // Pushed by ChatsScreen.qml's header transfer icon -- app-wide, not
 // scoped to whichever chat is open (a transfer may belong to any chat,
@@ -75,17 +76,6 @@ Item
     case 5: return qsTr( "Paused" );
     default: return "";
     }
-  }
-
-  function formatFileSize( bytes )
-  {
-    if( bytes < 1024 )
-      return qsTr( "%1 B" ).arg( bytes );
-    if( bytes < 1024 * 1024 )
-      return qsTr( "%1 KB" ).arg( ( bytes / 1024 ).toFixed( 1 ) );
-    if( bytes < 1024 * 1024 * 1024 )
-      return qsTr( "%1 MB" ).arg( ( bytes / ( 1024 * 1024 ) ).toFixed( 1 ) );
-    return qsTr( "%1 GB" ).arg( ( bytes / ( 1024 * 1024 * 1024 ) ).toFixed( 1 ) );
   }
 
   ColumnLayout
@@ -187,7 +177,7 @@ Item
               objectName: "transferStateText"
               //: %1 is the person at the other end who paused this transfer.
               text: model.heldByOther ? qsTr( "Paused by %1" ).arg( model.peerDisplayName ) : model.peerDisplayName + " · " + file_transfers_screen.stateLabel( model.state )
-                + " · " + file_transfers_screen.formatFileSize( model.fileSize )
+                + " · " + FileSizeText.ofBytes( model.fileSize )
               elide: Text.ElideRight
               font.pointSize: theme.fontSizeCaption
               color: theme.textSecondaryColor

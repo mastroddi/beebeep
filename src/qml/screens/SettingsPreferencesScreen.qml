@@ -47,12 +47,15 @@ SettingsPage
     SettingsRow
     {
       iconName: "users"
-      //: %1 is the room's name, BEEP.
-      title: qsTr( "Join \"%1\"" ).arg( appController.defaultChatTitle )
+      objectName: "settingsJoinRoomRow"
+      //: %1 is the room's name as the Chats list shows it, "BEEP (Everyone)".
+      title: qsTr( "Join \"%1\"" ).arg( appController.defaultChatTitleWithAudience )
+      //: Under the option 'Join "BEEP (Everyone)"': what that chat is, and what turning the option off does.
+      subtitle: qsTr( "The chat with everyone online. Turn it off and it disappears from your chats." )
       trailing: ToggleSwitch
       {
         id: participates_switch
-        Accessible.name: qsTr( "Join \"%1\"" ).arg( appController.defaultChatTitle ) // the row's title: the switch has no text of its own
+        Accessible.name: qsTr( "Join \"%1\"" ).arg( appController.defaultChatTitleWithAudience ) // the row's title: the switch has no text of its own
         checked: appController.localParticipatesInDefaultChat
         onToggled: appController.updatePreferences( checked, file_transfers_switch.checked, voice_messages_switch.checked )
       }
@@ -161,13 +164,17 @@ SettingsPage
       }
     }
 
+    // An administrator's rc may set it ([Chat] VoiceMessages): the row then shows the mark.
     SettingsRow
     {
+      objectName: "voiceMessagesRow"
       iconName: "mic"
+      lockedByAdministrator: appController.voiceMessagesLocked
       title: qsTr( "Accept voice messages" )
       trailing: ToggleSwitch
       {
         id: voice_messages_switch
+        objectName: "voiceMessagesSwitch"
         Accessible.name: qsTr( "Accept voice messages" ) // the row's title: the switch has no text of its own
         checked: appController.localAcceptsVoiceMessages
         onToggled: appController.updatePreferences( participates_switch.checked, file_transfers_switch.checked, checked )

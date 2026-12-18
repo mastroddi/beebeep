@@ -29,10 +29,15 @@
 #include <QString>
 #include <QVariantMap>
 
+#include <functional>
+#include <memory>
+
 class CoreClient;
+class QSettings;
 struct ChatArchiveImportResult;
 struct LegacyImportReport;
 struct LegacyInstallation;
+struct LegacyInstallationLocations;
 
 /**
  * @class LegacyImportController
@@ -44,7 +49,7 @@ struct LegacyInstallation;
  *
  * **At first start** (the published isLocalProfileConfigured() false when this is
  * constructed) the old installation is looked for in this machine's usual
- * places (LegacyInstallationImporter::findSettingsFile()), and when found
+ * places (LegacyInstallationImporter::findSettings()), and when found
  * its nickname, color and photo are written into the local profile right
  * away, so FirstRunScreen.qml shows them for the user to confirm, while
  * the contacts and groups wait: they need the database, which opens only
@@ -60,6 +65,10 @@ struct LegacyInstallation;
  * nothing, and a notice that "every contact and group was already here",
  * told a newcomer what was not true. Its download folder alone is a
  * preference, not data: not counted.
+ * **After a first start that asked nothing** (the administrator's
+ * `[Window] ShowWelcome=false`) nothing is taken in silence, not even the
+ * old name: offerLeftOpen() looks for the installation and offerShown
+ * raises a bar on top, at every start until it is answered.
  * **Deliberately `--display-name` beats the old nickname**: a name asked
  * for on the command line is explicit, the old one only a better default.
  *
@@ -81,6 +90,7 @@ class LegacyImportController : public QObject
   Q_PROPERTY( int userCount READ userCount NOTIFY detectionChanged )
   Q_PROPERTY( int groupCount READ groupCount NOTIFY detectionChanged )
   Q_PROPERTY( bool importAtFirstStart READ importAtFirstStart WRITE setImportAtFirstStart NOTIFY importAtFirstStartChanged )
+  Q_PROPERTY( bool offerShown READ isOfferShown NOTIFY offerShownChanged )
   Q_PROPERTY( bool importing READ isImporting NOTIFY importingChanged )
 
 public:
@@ -89,9 +99,10 @@ public:
    * @param first_start_search_folder Where the first-start detection looks instead of this machine's usual places; tests pass a fixture folder, production leaves it empty.
    * @param display_name_given True when `--display-name` was given: the first-start prefill keeps that name; the old color and the empty fields still come.
    * @param parent Optional QObject parent.
+   * @param own_locations This machine's usual places for the first-start detection; tests give their own, production leaves them null (LegacyInstallationImporter::defaultLocations()).
    */
   explicit LegacyImportController( CoreClient& core_client, const QString& first_start_search_folder = QString(), bool display_name_given = false,
-                                   QObject* parent = nullptr );
+                                   QObject* parent = nullptr, const LegacyInstallationLocations* own_locations = nullptr );
 
   /** @return True in a desktop build with the legacy bridge. */
   [[nodiscard]] bool isAvailable() const noexcept;
@@ -102,7 +113,7 @@ public:
   [[nodiscard]] inline bool importOffered() const noexcept { return m_importOffered; }
   /** @return True when installation holds a contact, a group, saved chats, a preset message or a workgroup. */
   [[nodiscard]] static bool holdsSomethingToImport( const LegacyInstallation& installation );
-  /** @return The old `[Version] Program`, e.g. "5.8.6", of the installation found at first start. */
+  /** @return The version of the installation found at first start as a person knows it, "5.8.6": the old `[Version] Program` ("5.8.6-1555-p95") without its build and protocol. */
   [[nodiscard]] inline const QString& programVersion() const noexcept { return m_programVersion; }
   /** @return The old data folder the installation found at first start lives in. */
   [[nodiscard]] inline const QString& dataFolderPath() const noexcept { return m_dataFolderPath; }
@@ -114,6 +125,21 @@ public:
   /** @return Whether the contacts and groups are imported once the database opens; on by default when an installation was found. */
   [[nodiscard]] inline bool importAtFirstStart() const noexcept { return m_importAtFirstStart; }
   void setImportAtFirstStart( bool enabled );
+
+  /**
+   * @brief Looks for an old installation when a first start that asked nothing left the question open (LocalUserStore::isLegacyImportToOffer()).
+   *
+   * Nothing there, or nothing to import: the question is closed. Call once, after construction.
+   * @param settings The GUI's own instance; must outlive this controller.
+   * @param search_folder Where to look instead of this machine's usual places; tests pass one, production leaves it empty.
+   */
+  void offerLeftOpen( QSettings& settings, const QString& search_folder = QString() );
+  /** @return True while the bar asks whether the old contacts and groups come here: until an answer, and not while they come. */
+  [[nodiscard]] inline bool isOfferShown() const noexcept { return m_offerOpen && !m_importing; }
+  /** @brief The bar's yes: the import runs and its report is a system notification; one that found nothing to read leaves the question open. */
+  Q_INVOKABLE void acceptOffer();
+  /** @brief The bar's no, for good: the settings' action stays. */
+  Q_INVOKABLE void declineOffer();
 
   /** @return True from an import's start until its report comes back. */
   [[nodiscard]] inline bool isImporting() const noexcept { return m_importing; }
@@ -131,6 +157,7 @@ signals:
   void detectionChanged();
   void importAtFirstStartChanged();
   void importingChanged();
+  void offerShownChanged();
   /** @brief The report of importFrom(), as a map (see importFrom()). */
   void importFinished( const QVariantMap& report );
   /** @brief The first-start import ran (report as importFrom() returns it); also raised as a system notification. */
@@ -139,8 +166,13 @@ signals:
   void groupUsersByCircleImported();
 
 private:
-  void detectForFirstStart( const QString& search_folder, bool display_name_given );
+  void detectForFirstStart( const QString& search_folder, bool display_name_given, const LegacyInstallationLocations* given_locations );
   void setImporting( bool importing );
+  void closeOffer();
+  /** @brief The installation findSettings() finds, its facts kept for the screens; nullptr when there is none or it cannot be read. */
+  [[nodiscard]] std::shared_ptr<LegacyInstallation> detect( const QString& search_folder, const LegacyInstallationLocations* given_locations );
+  /** @brief The import of what the detection found, its report raised as a system notification. */
+  void importDetected( std::function<void( const QVariantMap& report )> then );
   /** @brief An import's report is back: no longer importing, the circles' grouping announced; the report as a map. */
   [[nodiscard]] QVariantMap finish( const LegacyImportReport& report );
   void onNetworkReady( bool started_successfully );
@@ -164,10 +196,13 @@ private:
   bool m_importOffered{ false };
   QString m_programVersion;
   QString m_dataFolderPath;
+  QString m_searchFolder; /**< Where the first-start detection looked: what its import searches again; empty for this machine's places. */
   int m_userCount{ 0 };
   int m_groupCount{ 0 };
   bool m_importAtFirstStart{ false };
   bool m_importing{ false };
+  bool m_offerOpen{ false };
+  QSettings* mp_settings{ nullptr }; /**< offerLeftOpen()'s. */
 };
 
 #endif // MM_LEGACYIMPORTCONTROLLER_H

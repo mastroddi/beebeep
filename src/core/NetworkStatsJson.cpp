@@ -43,7 +43,7 @@
 #include "MessageChangeConfigStore.h"
 #include "StrangerChatConfigStore.h"
 #include "NetworkStats.h"
-#include "NetworkClassifierConfigStore.h"
+#include "LocalNetworksConfigStore.h"
 #include "PluginConfigStore.h"
 #include "PluginHost.h"
 #include "SmartSendClass.h"
@@ -180,6 +180,7 @@ QJsonObject NetworkStatsJson::of( Core& core )
   data["pluginInvitesSent"] = static_cast<qint64>( taken.pluginInvitesSent );
   data["pluginInvitesReceived"] = static_cast<qint64>( taken.pluginInvitesReceived );
   data["pluginInvitesDropped"] = static_cast<qint64>( taken.pluginInvitesDropped );
+  data["pluginNonContactAttemptsQuiet"] = static_cast<qint64>( taken.pluginNonContactAttemptsQuiet );
   data["pluginInvitesSuppressed"] = static_cast<qint64>( taken.pluginInvitesSuppressed );
   data["pluginBridgeLaunches"] = static_cast<qint64>( taken.pluginBridgeLaunches );
   data["pluginBridgeLaunchesFailed"] = static_cast<qint64>( taken.pluginBridgeLaunchesFailed );
@@ -272,7 +273,6 @@ QJsonObject NetworkStatsJson::of( Core& core )
   data["unicastAnnouncesSent"] = unicast_announces_sent;
   data["unicastAnnouncesAnswered"] = static_cast<qint64>( taken.unicastAnnouncesAnswered );
   data["unreachedAnswersSent"] = static_cast<qint64>( taken.unreachedAnswersSent );
-  data["announcesWithheldNotPrivate"] = static_cast<qint64>( taken.announcesWithheldNotPrivate );
   data["knownAddressDialsSkipped"] = static_cast<qint64>( taken.knownAddressDialsSkipped );
   data["notListedRefused"] = QJsonObject{ { "datagrams", static_cast<qint64>( taken.notListedDatagramsDropped ) },
                                           { "links", static_cast<qint64>( taken.notListedLinksRefused ) } };
@@ -290,7 +290,6 @@ QJsonObject NetworkStatsJson::of( Core& core )
   data["circlesHoldOverflows"] = static_cast<qint64>( taken.circlesHoldOverflows );
   data["linksClosedByPeerOutOfSight"] = static_cast<qint64>( taken.linksClosedByPeerOutOfSight );
   data["groupCopiesWithdrawnOutOfSight"] = static_cast<qint64>( taken.groupCopiesWithdrawnOutOfSight );
-  data["relayEnvelopesRefusedOutOfSight"] = static_cast<qint64>( taken.relayEnvelopesRefusedOutOfSight );
   data["legacyPeersRefusedOutOfSight"] = static_cast<qint64>( taken.legacyPeersRefusedOutOfSight );
   data["legacyHandshakesEndedOutOfSight"] = static_cast<qint64>( taken.legacyHandshakesEndedOutOfSight );
   data["leasesExpired"] = static_cast<qint64>( taken.leasesExpired );
@@ -300,6 +299,7 @@ QJsonObject NetworkStatsJson::of( Core& core )
   data["gossipEventsWithheld"] = static_cast<qint64>( taken.gossipEventsWithheld );
   data["peerListRequestsForUnreached"] = static_cast<qint64>( taken.peerListRequestsForUnreached );
   data["announcePeriodMsecs"] = taken.announcePeriodMsecs;
+  data["outOfSightRedialsKept"] = taken.outOfSightRedialsKept;
   data["announceHeardPeers"] = taken.announceHeardPeers;
   QJsonObject peer_checks_ignored;
   for( auto it = taken.peerChecksIgnored.cbegin(); it != taken.peerChecksIgnored.cend(); ++it )
@@ -351,7 +351,7 @@ QJsonObject NetworkStatsJson::scalingParameters( const Core& core )
   const QJsonObject database = DatabaseConfigStore::toJsonObject( core.databaseConfig() );
   for( auto it = database.constBegin(); it != database.constEnd(); ++it )
     parameters.insert( it.key(), it.value() );
-  const QJsonObject classifier = NetworkClassifierConfigStore::toJsonObject( core.networkClassifier().config() );
+  const QJsonObject classifier = LocalNetworksConfigStore::toJsonObject( core.localNetworks().config() );
   for( auto it = classifier.constBegin(); it != classifier.constEnd(); ++it )
     parameters.insert( it.key(), it.value() );
   const QJsonObject plugins = PluginConfigStore::toJsonObject( core.pluginConfig() );

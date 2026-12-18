@@ -546,7 +546,7 @@ void Core::onChatPollVoteReceived( VNumber sender_user_id, const Message& messag
   emit receivedPollVoteLookupRequested( sender_user_id, chat_id, payload.messageUuid(), message );
 }
 
-void Core::onReceivedPollVoteLookupCompleted( VNumber sender_user_id, VNumber chat_id, const Message& message, const QList<ChatMessage>& messages )
+void Core::onReceivedPollVoteLookupCompleted( VNumber sender_user_id, VNumber chat_id, const Message& message, const QList<ChatMessage>& messages, bool poll_deleted_here )
 {
   bool ok = false;
   const ChatPollVotePayload payload = ChatPollVotePayload::fromByteArray( message.data(), &ok );
@@ -555,6 +555,14 @@ void Core::onReceivedPollVoteLookupCompleted( VNumber sender_user_id, VNumber ch
 
   const QUuid message_uuid = payload.messageUuid();
   const auto found = std::ranges::find_if( messages, [ &message_uuid ]( const ChatMessage& candidate ) { return candidate.messageUuid() == message_uuid; } );
+  if( found == messages.cend() && poll_deleted_here )
+  {
+    // It will never be here again: the voter has nothing to wait for.
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "user id" << sender_user_id << "voted on poll" << qPrintable( message_uuid.toString( QUuid::WithoutBraces ) )
+                       << "which was deleted here -- acknowledged, not counted";
+    acknowledgeAct( sender_user_id, message_uuid, ChatMessageChangeAckPayload::Kind::Vote, payload.timestamp() );
+    return;
+  }
   if( found == messages.cend() )
   {
     qCDebug( lcCore ) << qPrintable( objectName() ) << "user id" << sender_user_id << "voted on poll" << qPrintable( message_uuid.toString( QUuid::WithoutBraces ) )

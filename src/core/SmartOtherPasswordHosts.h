@@ -37,9 +37,7 @@
  * Two passwords side by side never dial each other, so a person sees
  * nobody and nobody says why. The network thread feeds this class every
  * datagram or Hello of a BeeBEEP's shape that did not open under our
- * password (only from a network classified Private: on a public one two
- * groups side by side are normal), and it says when the set of such hosts
- * changes.
+ * password, and it says when the set of such hosts changes.
  *
  * **A host counts from its second failure, at least Params::confirmMsecs
  * after its first**: a lone datagram, or a burst of them, may be anyone's
@@ -50,6 +48,10 @@
  *
  * **Bounded** by Params::maxHosts: a new host past it takes the place of an
  * expired one first, else of a host not confirmed yet, else of the oldest.
+ *
+ * **The same counting tells the hosts heard under our own saved
+ * password while it does not apply** (a second instance, fed by the
+ * listen-only key's openings through noteFailed()).
  *
  * **Decides, never acts**: a pure object on the network thread, the clock
  * passed in.

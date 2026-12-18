@@ -213,45 +213,58 @@ Item
         Accessible.name: text
       }
 
-      // None yet: what they are, and the way to the first.
-      ColumnLayout
+      // None yet: what they are, and the way to the first; it scrolls where the text is larger than the page.
+      Flickable
       {
+        id: none_yet_view
         Layout.fillWidth: true
-        Layout.topMargin: 24
+        Layout.fillHeight: true
         visible: presetMessageListModel.count === 0
-        spacing: 12
+        contentWidth: width
+        contentHeight: none_yet_column.implicitHeight + 24
+        interactive: contentHeight > height
+        clip: interactive
+        boundsBehavior: Flickable.StopAtBounds
 
-        Label
+        ColumnLayout
         {
-          textFormat: Text.PlainText
-          Layout.fillWidth: true
-          horizontalAlignment: Text.AlignHCenter
-          wrapMode: Text.WordWrap
-          font.bold: true
-          color: theme.textPrimaryColor
-          text: qsTr( "No preset messages yet" )
-        }
+          id: none_yet_column
+          y: 24
+          width: none_yet_view.width
+          spacing: 12
 
-        Label
-        {
-          textFormat: Text.PlainText
-          Layout.fillWidth: true
-          horizontalAlignment: Text.AlignHCenter
-          wrapMode: Text.WordWrap
-          color: theme.textSecondaryColor
-          text: qsTr( "Write a text once, then send it again with a tap from the \"+\" beside the message field." )
-        }
+          Label
+          {
+            textFormat: Text.PlainText
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            font.bold: true
+            color: theme.textPrimaryColor
+            text: qsTr( "No preset messages yet" )
+          }
 
-        ActionButton
-        {
-          objectName: "presetMessagesFirstAddButton"
-          wide: true
-          kind: "filled"
-          Layout.fillWidth: true
-          //: A button: the verb.
-          text: qsTr( "Add" )
-          iconName: "plus"
-          onClicked: presets_screen.openEditor( 0 )
+          Label
+          {
+            textFormat: Text.PlainText
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            color: theme.textSecondaryColor
+            text: qsTr( "Write a text once, then send it again with a tap from the \"+\" beside the message field." )
+          }
+
+          ActionButton
+          {
+            objectName: "presetMessagesFirstAddButton"
+            wide: true
+            kind: "filled"
+            Layout.fillWidth: true
+            //: A button: the verb.
+            text: qsTr( "Add" )
+            iconName: "plus"
+            onClicked: presets_screen.openEditor( 0 )
+          }
         }
       }
 
@@ -259,6 +272,7 @@ Item
       {
         Layout.fillWidth: true
         Layout.fillHeight: true
+        visible: presetMessageListModel.count > 0
 
         Rectangle
         {

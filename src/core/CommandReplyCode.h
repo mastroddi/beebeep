@@ -68,6 +68,15 @@ enum class CommandReplyCode : quint8
   PublicAnnouncementsLocked, /**< `set` of a people-nearby switch the administrator's rc holds. */
   SecureDeleteLocked,        /**< `set alwaysDeleteSecurely` while the administrator's rc holds it. */
   AutoAcceptKeyChangesLocked, /**< `set autoAcceptKeyChanges` while the administrator's rc makes every changed key wait. */
+  VoiceMessagesLocked,        /**< `set_preferences acceptsVoiceMessages` while the administrator's rc holds it. */
+  DefaultChatReceiveOnly,     /**< `send_message` to the room while the administrator's rc lets this installation only receive there. */
+  DisplayNameLocked,          /**< `set_profile` of another displayName while the administrator's rc sets it. */
+  OfficeLocked,               /**< `set_office` while the administrator's rc locks Office on, in every build. */
+  DefaultChat,                /**< `remove_from_list` of the default chat (BEEP), not a person. */
+  AlreadyHidden,              /**< `remove_from_list` of a person hidden already, shown again only when they come back. */
+  UserOnline,                 /**< `remove_from_list` of a person online now, who would be back within seconds. */
+  KeepMessagesLocked,         /**< `set_keep_messages`, for every chat or for one, while the administrator's rc holds the rule. */
+  Blocked,                    /**< A blocked person where one is refused; the group refusals' own word. */
   NumCommandReplyCodes
 };
 

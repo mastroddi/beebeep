@@ -98,14 +98,14 @@ Popup
     ]
   ] : [
     [
-      { action: "reply", text: qsTr( "Reply" ), icon: "" },
+      { action: "reply", text: qsTr( "Reply" ), icon: "reply" },
       { action: "edit", text: qsTr( "Edit" ), icon: "edit" },
       { action: "closePoll", text: qsTr( "Close poll" ), icon: "poll" },
       //: A button: the verb.
       { action: "openFile", text: qsTr( "Open" ), icon: "file" },
       { action: "showFolder", text: qsTr( "Show folder" ), icon: "folder" },
       { action: "share", text: qsTr( "Share…" ), icon: "export" },
-      { action: "forward", text: qsTr( "Forward" ), icon: "", note: actions_popup.forwardWaitsForDownload ? qsTr( "You can forward it once it has been downloaded." ) : "" },
+      { action: "forward", text: qsTr( "Forward" ), icon: "forward", note: actions_popup.forwardWaitsForDownload ? qsTr( "You can forward it once it has been downloaded." ) : "" },
       { action: "copy", text: qsTr( "Copy" ), icon: "copy" },
       { action: "info", text: qsTr( "Info" ), icon: "info" },
       { action: "important", text: actions_popup.isImportant ? qsTr( "Not important" ) : qsTr( "Important" ), icon: "star" },
@@ -121,7 +121,7 @@ Popup
                       && ( item.action !== "share" || actions_popup.canShare )
                       && ( item.action !== "forward" || !actions_popup.isPoll ) && ( item.action !== "closePoll" || actions_popup.canClosePoll ) ),
     [
-      { action: "select", text: qsTr( "Select" ), icon: "check" },
+      { action: "select", text: qsTr( "Select" ), icon: "checklist" },
       { action: "pin", text: actions_popup.isPinned ? qsTr( "Unpin" ) : qsTr( "Pin" ), icon: "pin" },
       { action: "savePreset", text: qsTr( "Save as preset message" ), icon: "preset-message" },
       { action: "copyPath", text: qsTr( "Copy path" ), icon: "copy" },

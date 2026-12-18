@@ -54,7 +54,7 @@ constexpr LegacyRcKey c_keys[]{
   { "BeeBEEP", "UseIPv6", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "false" },
   { "BeeBEEP", "UseKeepAliveOptionInSocket", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "BeeBEEP", "MulticastGroupAddress", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "" },
-  { "BeeBEEP", "EnableChatWithAllUsers", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "true" },
+  { "BeeBEEP", "EnableChatWithAllUsers", LegacyRcKey::Verdict::Used, LegacyRcKey::Translation::BeepSend, "true" },
   { "BeeBEEP", "UseHive", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "BeeBEEP", "UseHostnameForDefaultUsername", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "false" },
   { "BeeBEEP", "DisableFileTransfer", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "false" },
@@ -62,8 +62,8 @@ constexpr LegacyRcKey c_keys[]{
   { "BeeBEEP", "DisableSendFolder", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "BeeBEEP", "DisableDesktopSharing", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "false" },
   { "BeeBEEP", "DisableSendMessage", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "false" },
-  { "BeeBEEP", "DisableVoiceMessages", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "false" },
-  { "BeeBEEP", "UseEasyConnection", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
+  { "BeeBEEP", "DisableVoiceMessages", LegacyRcKey::Verdict::Used, LegacyRcKey::Translation::ChatVoiceMessages, "false" },
+  { "BeeBEEP", "UseEasyConnection", LegacyRcKey::Verdict::Used, LegacyRcKey::Translation::WindowShowWelcome, "false" },
   { "BeeBEEP", "UseClassroomConfiguration", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "BeeBEEP", "UseCompactDataSaving", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "true" },
   { "BeeBEEP", "StartMinimized", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "false" },
@@ -74,7 +74,7 @@ constexpr LegacyRcKey c_keys[]{
   { "BeeBEEP", "UserRecognitionMethod", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "-1" },
   { "BeeBEEP", "AllowAddMembersToGroup", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "true" },
   { "BeeBEEP", "AllowRemoveMembersFromGroup", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "true" },
-  { "BeeBEEP", "AllowEditNickname", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "true" },
+  { "BeeBEEP", "AllowEditNickname", LegacyRcKey::Verdict::Used, LegacyRcKey::Translation::IdentityAllowNameChange, "true" },
   { "BeeBEEP", "DisableCreateMessage", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "BeeBEEP", "DisableMenuSettings", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "false" },
   { "BeeBEEP", "ClearCacheAfterDays", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "96" },
@@ -85,8 +85,8 @@ constexpr LegacyRcKey c_keys[]{
   { "BeeBEEP", "DisableEncryptedConnections", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "BeeBEEP", "AllowNotEncryptedConnectionsAlso", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "BeeBEEP", "AllowEncryptedConnectionsAlso", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "true" },
-  { "BeeBEEP", "UseUserFullName", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
-  { "BeeBEEP", "AppendHostNameToUserName", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
+  { "BeeBEEP", "UseUserFullName", LegacyRcKey::Verdict::Used, LegacyRcKey::Translation::IdentityFullName, "false" },
+  { "BeeBEEP", "AppendHostNameToUserName", LegacyRcKey::Verdict::Used, LegacyRcKey::Translation::UsersShowDeviceNames, "false" },
   { "BeeBEEP", "DisableConnectionSocketDataCompression", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "BeeBEEP", "AllowedFileExtensionsInFileTransfer", LegacyRcKey::Verdict::Used, LegacyRcKey::Translation::FileTransferAllowedExtensions, "" },
   { "BeeBEEP", "ConnectionKeyExchangeMethod", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "0" },
@@ -144,10 +144,10 @@ constexpr LegacyRcKey c_keys[]{
   { "Gui", "CloseMinimizeInTray", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "true" },
   { "Gui", "StayOnTop", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "Gui", "RaiseOnNewMessageArrived", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
-  { "Gui", "RaiseMainWindowOnNewMessageArrived", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
+  { "Gui", "RaiseMainWindowOnNewMessageArrived", LegacyRcKey::Verdict::Used, LegacyRcKey::Translation::NotificationsShowWindow, "false" },
   { "Gui", "AlwaysShowFileTransferProgress", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "Gui", "AlwaysOpenChatOnNewMessageArrived", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "true" },
-  { "Gui", "LoadOnTrayAtStartup", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "false" },
+  { "Gui", "LoadOnTrayAtStartup", LegacyRcKey::Verdict::Used, LegacyRcKey::Translation::WindowStartTray, "false" },
   { "Gui", "ShowNotificationOnTray", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "true" },
   { "Gui", "ShowOnlyMessageNotificationOnTray", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "true" },
   { "Gui", "ShowNotificationOnTrayTimeout", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "10000" },
@@ -161,8 +161,8 @@ constexpr LegacyRcKey c_keys[]{
   { "Gui", "ChatSaveFileTransfers", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, nullptr },
   { "Gui", "ChatSaveSystemMessages", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "Gui", "ShowChatToolbar", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "true" },
-  { "Gui", "ShowOnlyOnlineUsers", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
-  { "Gui", "ShowUserPhoto", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "true" },
+  { "Gui", "ShowOnlyOnlineUsers", LegacyRcKey::Verdict::Used, LegacyRcKey::Translation::UsersFilter, "false" },
+  { "Gui", "ShowUserPhoto", LegacyRcKey::Verdict::Used, LegacyRcKey::Translation::UsersShowPhotos, "true" },
   { "Gui", "ShowVCardOnRightClick", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "true" },
   { "Gui", "ShowEmoticonMenu", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "Gui", "ShowPresetMessages", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "false" },
@@ -172,7 +172,7 @@ constexpr LegacyRcKey c_keys[]{
   { "Gui", "EmoticonsInRecentMenu", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "48" },
   { "Gui", "UseFontEmoticons", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "Gui", "UseHighResolutionEmoticons", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, nullptr },
-  { "Gui", "ShowMinimizedAtStartup", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "false" },
+  { "Gui", "ShowMinimizedAtStartup", LegacyRcKey::Verdict::Used, LegacyRcKey::Translation::WindowStartMinimized, "false" },
   { "Gui", "PromptOnCloseEvent", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "true" },
   { "Gui", "ShowUserStatusBackgroundColor", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "Gui", "ShowUserStatusDescription", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "true" },
@@ -187,7 +187,7 @@ constexpr LegacyRcKey c_keys[]{
   { "Gui", "SavedChatListBackgroundColor", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, nullptr },
   { "Gui", "UsePreviewFileDialog", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, nullptr },
   { "Gui", "PreviewFileDialogImageSize", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "200" },
-  { "Gui", "UserSortingMode", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "0" },
+  { "Gui", "UserSortingMode", LegacyRcKey::Verdict::Used, LegacyRcKey::Translation::UsersSort, "0" },
   { "Gui", "SortUsersAscending", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "true" },
   { "Gui", "ShowChatTextInModeRTL", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "Gui", "PlayBuzzSound", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "true" },
@@ -315,6 +315,29 @@ const RcKey* newKey( LegacyRcKey::Translation translation ) noexcept
   case LegacyRcKey::Translation::PresenceAwayOn:
   case LegacyRcKey::Translation::PresenceAwayTimeout:
     return &RcKeys::c_presenceAwayAfterMinutes;
+  case LegacyRcKey::Translation::ChatVoiceMessages:
+    return &RcKeys::c_chatVoiceMessages;
+  case LegacyRcKey::Translation::UsersFilter:
+    return &RcKeys::c_usersFilter;
+  case LegacyRcKey::Translation::UsersSort:
+    return &RcKeys::c_usersSort;
+  case LegacyRcKey::Translation::UsersShowPhotos:
+    return &RcKeys::c_usersShowPhotos;
+  case LegacyRcKey::Translation::UsersShowDeviceNames:
+    return &RcKeys::c_usersShowDeviceNames;
+  case LegacyRcKey::Translation::WindowShowWelcome:
+    return &RcKeys::c_windowShowWelcome;
+  case LegacyRcKey::Translation::WindowStartTray:
+  case LegacyRcKey::Translation::WindowStartMinimized:
+    return &RcKeys::c_windowStart;
+  case LegacyRcKey::Translation::BeepSend:
+    return &RcKeys::c_beepSend;
+  case LegacyRcKey::Translation::IdentityFullName:
+    return &RcKeys::c_identityDisplayNameSource;
+  case LegacyRcKey::Translation::IdentityAllowNameChange:
+    return &RcKeys::c_identityAllowDisplayNameChange;
+  case LegacyRcKey::Translation::NotificationsShowWindow:
+    return &RcKeys::c_notificationsShowWindow;
   }
   return nullptr;
 }

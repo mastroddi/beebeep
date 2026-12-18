@@ -62,9 +62,9 @@ public:
   /** @brief Sets the operating system description string. */
   inline void setOperatingSystem( const QString& os );
 
-  /** @brief Returns the local machine network hostname. */
+  /** @brief The device's name (DeviceName): ours, or the one a peer told us because we may see its profile details; empty when none. */
   [[nodiscard]] inline const QString& localHostName() const;
-  /** @brief Sets the local machine network hostname. */
+  /** @brief Sets the device's name. */
   inline void setLocalHostName( const QString& host );
 
   /** @brief Returns the operating system account username. */
@@ -85,7 +85,7 @@ public:
 private:
   QString m_appVersion;
   QString m_operatingSystem;   // QSysInfo::productType(): "android", "windows", "debian", ...
-  QString m_localHostName;     // Machine hostname on network
+  QString m_localHostName;     // DeviceName: a computer's host name, a phone's own name
   QString m_systemAccount;     // OS login username (useful for IT support / helpdesk)
   QString m_domainName;        // OS/network domain the account belongs to, if any
 

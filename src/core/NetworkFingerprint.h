@@ -42,12 +42,6 @@
  *   BSSID; not cloned by a hotspot that merely copies a Wi-Fi name.
  * - `system:<uuid>` -- the id the operating system itself gives the network
  *   (Windows' Network List Manager), the same one it classifies.
- * - `ssid:<gateway IPv4>|<subnet>|<Wi-Fi name>` -- a phone's Wi-Fi (Android):
- *   its gateway's MAC cannot be read there, the name can, with the precise
- *   location permission. The gateway's address and the subnet keep two
- *   Wi-Fi with the same factory name in different places apart; **not the
- *   BSSID**, which changes with each access point of an office and each
- *   repeater of a home. **The name last**: an SSID may hold any character.
  * - `subnet:<interface mac>/<subnet>` -- the fallback for an interface with
  *   no default gateway (an isolated LAN). **Deliberately weaker**: the same
  *   private subnet exists in countless places, so the local interface's own
@@ -79,8 +73,6 @@ namespace NetworkFingerprint
 /** @brief Returns the `gateway:` fingerprint for a gateway's MAC address; empty for an empty or all-zero address. */
 [[nodiscard]] QString fromGatewayHardwareAddress( const QString& hardware_address );
 
-/** @brief Returns the `ssid:` fingerprint of a Wi-Fi from its gateway's IPv4 address, its subnet ("192.168.1.0/24") and its name; empty when any of the three is empty. */
-[[nodiscard]] QString fromWifi( const QString& gateway, const QString& subnet, const QString& ssid );
 /** @brief Returns the `system:` fingerprint for an operating-system network id; empty for a null uuid. */
 [[nodiscard]] QString fromSystemNetworkId( const QUuid& system_network_id );
 

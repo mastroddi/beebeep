@@ -44,7 +44,9 @@ const QStringList c_liveBars = {
 // that symptom's cause. Colleagues who moved to the new BeeBEEP after every
 // connection problem: what they wrote waits for the person, but a
 // connection that holds every message comes first; one up all day still
-// counts them in its "+N", and closed it lets them through.
+// counts them in its "+N", and closed it lets them through. The person's
+// own 5.x open with the same profile just before them: a message may reach
+// the 5.x instead, but every connection works.
 const QStringList c_states = {
   QStringLiteral( "identityInUseBanner" ),
   QStringLiteral( "networkStartBanner" ),
@@ -59,6 +61,7 @@ const QStringList c_states = {
   QStringLiteral( "connectionProblemsBanner" ),
   QStringLiteral( "firewallBanner" ),
   QStringLiteral( "bluetoothBanner" ),
+  QStringLiteral( "legacyOwnProfileBanner" ),
   QStringLiteral( "firstKeysBanner" ),
   QStringLiteral( "clockBanner" ),
   QStringLiteral( "consoleBanner" ),
@@ -66,17 +69,18 @@ const QStringList c_states = {
 
 // The first first: a decision about contacts; who else of the computer may
 // read the data, and who may read a copy of it (no keyring); then what can wait,
-// who on this network cannot reach us first, the administrator's old
-// beebeep.rc last but the update.
+// the contacts of the old BeeBEEP left to bring, who on this network cannot reach us first, the administrator's old
+// beebeep.rc, the update, and last that this is a beta: the update is the one
+// with something to do.
 const QStringList c_notices = {
-  QStringLiteral( "revocableContactsNotice" ),
   QStringLiteral( "dataFolderNotPrivateNotice" ),
   QStringLiteral( "keyringAbsentNotice" ),
   QStringLiteral( "crashNoticeBanner" ),
-  QStringLiteral( "otherPasswordNotice" ),
+  QStringLiteral( "legacyImportOffer" ),
   QStringLiteral( "legacyPeersBanner" ),
   QStringLiteral( "legacyRcNotice" ),
   QStringLiteral( "newerVersionBanner" ),
+  QStringLiteral( "betaNotice" ),
 };
 }
 

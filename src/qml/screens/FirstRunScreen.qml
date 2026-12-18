@@ -33,66 +33,86 @@ import "../components"
 // "Welcome to BeeBEEP", a filled "Get started" and, on a computer, an
 // outlined "Restore from a backup file..." under it -- a new computer's
 // backup is offered before anything is chosen (RestoreBackupFlow.qml). It
-// is no step of the counter, as a splash is not; Back on step 1 returns to
-// it. Then in two steps where the
-// network is recognised: who you are, then where you are using BeeBEEP
-// (NetworkQuestion.qml in its welcome mode), counted "1 of 2" / "2 of 2"
-// as the network question counts its pages. Step 1 is a blocking,
-// one-time review of the identity Core auto-suggested
-// (LocalUserStore::loadOrCreate(), see its own class comment), no "skip
-// for now" option: the avatar on a faint honeycomb, its letters following
-// the name as it is typed, a row of swatches, the name, the 5.x import,
-// "Advanced options", and "Next" pinned at the bottom, full width, the
-// content scrolling above it -- WhatsApp's and Telegram's first start. Step 2's answer, a place tapped (or "I don't
-// know", "Later"), is "Get started"; where there is no step 2, step 1's
-// button is. Getting started always calls both updateProfile() (only
-// actually persists/pushes if the display name was in fact edited from the
-// suggested default -- see Core::updateLocalProfile()'s own no-op
-// behavior) and confirmLocalProfile() (unconditionally, so accepting every
-// default as-is still dismisses this screen for good -- see its own doc
-// comment on why that has to be a separate persisted decision), passing
-// the network password typed under "Advanced options" along: saved as
-// Settings > Network saves it, with its switch on, before the profile is
-// confirmed -- and so before anything is heard or sent, since CoreServices
-// starts nothing until this screen confirms on a genuine first run.
-// **Nobody chooses a database password**: the only password a person types
-// by hand is the network password. Main.qml's Loader reacts to localProfileConfigured
-// flipping true and swaps to Shell on its own; this screen does not
-// navigate anywhere itself.
+// is no page of the counter, as a splash is not. **Then a wizard of two or
+// three pages, one question each** (WhatsApp's and Telegram's first start,
+// Back on every page, the counter under each title):
+// 1. who you are: the avatar on a faint honeycomb, its letters following
+//    the name as it is typed, a row of swatches, the display name Core
+//    suggested (LocalUserStore::loadOrCreate()), then the first and last
+//    name, both optional, with a line on who sees them;
+// 2. the network password and, on a computer, "Start BeeBEEP when you log
+//    in";
+// 3. only where an old BeeBEEP 5.x installation holds something: its
+//    import.
+// **A page with nothing to show is no page**: the administrator gives the
+// password on a phone, and the wizard is page 1 alone, with no counter. The
+// way on is pinned at the bottom, full width, the content scrolling above
+// it: "Next", "Get started" on the last page -- valid with everything
+// empty, the display name never being so. **No question about the
+// network**: BeeBEEP judges no network. Getting started always calls both
+// updateProfile() (only actually persists/pushes what was in fact edited
+// -- see Core::updateLocalProfile()'s own no-op behavior) and
+// confirmLocalProfile() (unconditionally, so accepting every default as-is
+// still dismisses this screen for good -- see its own doc comment on why
+// that has to be a separate persisted decision), passing the network
+// password typed on page 2 along: saved as Settings > Office saves it, with
+// its switch on, before the profile is confirmed -- and so before anything
+// is heard or sent, since CoreServices starts nothing until this screen
+// confirms on a genuine first run. **Nobody chooses a database password**:
+// the only password a person types by hand is the network password.
+// Main.qml's Loader reacts to localProfileConfigured flipping true and
+// swaps to Shell on its own; this screen does not navigate anywhere itself.
 Item
 {
   id: first_run_screen
 
+  /** The first or the last name's field, staged on the screen; shown in one of page 1's two places. */
+  component NameFieldRow: FieldRow
+  {
+    required property bool first
+    required property bool shown
+
+    visible: shown
+    objectName: shown ? ( first ? "firstRunFirstNameRow" : "firstRunLastNameRow" ) : ""
+    label: first ? qsTr( "First name" ) : qsTr( "Last name" )
+    maximumLength: first ? appController.maxFirstNameLength : appController.maxLastNameLength
+    text: first ? first_run_screen.firstName : first_run_screen.lastName
+    field.onTextEdited: if( first ) first_run_screen.firstName = text; else first_run_screen.lastName = text
+    field.onAccepted: if( wizard_button.enabled ) wizard_button.clicked() // Enter goes on, as from the display name
+  }
 
   // Staged like the display-name field below, applied only once "Get
   // started" is pressed -- see AvatarPicker.qml's own comment on why
   // colorHex/colorPicked() exist instead of AvatarPicker writing straight
   // through.
   property string selectedColorHex: appController.localColorHex
-
-  // Start at login (where the system has it) and the network password live
-  // under a closed "Advanced options" toggle, on every platform: rarely
-  // touched -- folded away, "Get started" fits the first screenful on a
-  // phone-sized window.
-  property bool advancedOptionsExpanded: false
+  // The first and last name, staged as the colour is: empty on a genuine first run, the 5.x import's when it brought them.
+  // **Deliberately the screen's, not the fields'**: the fields stand in one of two places (above or under the display name), and
+  // a page left and come back to keeps what was typed.
+  property string firstName: appController.localFirstName
+  property string lastName: appController.localLastName
+  // The display name as the person typed it, once they did: nothing proposed replaces it from then on.
+  property bool displayNameTyped: false
+  property string typedDisplayName: ""
   // Already on, or as the portable copy and the administrator say; applied at "Get started".
-  // **Deliberately the screen's, not the row's**: the panel is usually never opened, and the default must reach the system all the same.
+  // **Deliberately the screen's, not the row's**: page 2 may never be shown, and the default must reach the system all the same.
   property bool startAtLoginWanted: startAtLogin.defaultOn
 
-  /** The welcome's step: 0, the first look (no step of the counter); 1, the name; 2, where you are. */
+  /** The page: 0, the first look; 1, who you are; 2, the network password; 3, the 5.x import. */
   property int step: 0
-  /** Read once as the welcome opens: the system calls every network here private (Windows), so nothing is asked. */
-  property bool systemAnswered: false
-  /** Two steps where the network is recognised and the system answered nothing; one otherwise. */
-  readonly property int stepCount: networkController.recognisesNetworks && !first_run_screen.systemAnswered ? 2 : 1
-  /** What step 2 shows of the networks, read as it opens (NetworkController::firstLook()). */
-  property var firstLook: ( {} )
 
-  onStepChanged: if( first_run_screen.step === 2 ) first_run_screen.firstLook = networkController.firstLook()
+  /** The administrator's rule proposes the first and last name as the display name: it follows them, as typed, under them. */
+  readonly property bool nameFromFullName: appController.displayNameSource === "fullname"
+  /** Page 2 holds the password, unless the administrator gives it, and start at login where the system has it. */
+  readonly property bool networkPageShown: !appController.networkPasswordFromAdministrator || startAtLogin.available
+  /** The wizard's pages in order, page 1 always. */
+  readonly property var pages: [ 1 ].concat( networkPageShown ? [ 2 ] : [] ).concat( legacyImportController.importOffered ? [ 3 ] : [] )
+  readonly property int pageIndex: pages.indexOf( step )
+  readonly property bool onLastPage: pageIndex === pages.length - 1
 
   // The console's gui_show reaches this screen as "first-start" (debug
-  // connections only, for the screenshots): it sets advancedOptionsExpanded
-  // above, nothing else. Gone with this screen when the Shell replaces it.
+  // connections only, for the screenshots): it shows a page through
+  // showPage(), nothing else. Gone with this screen when the Shell replaces it.
   // Windows asks about BeeBEEP at its first listen, right after this screen, and while it asks the screen is dimmed and nothing
   // else can be read: so it is said here, under the last button. In the prompt's own word for the program, not its file's.
   // macOS's line says "may": an app already answered is never asked again. It asks after "Get started", about local networks
@@ -109,36 +129,51 @@ Item
   {
     consoleGuiController.firstStartScreen = first_run_screen
     networkController.readFirewallBeforeListening()
-    if( networkController.recognisesNetworks )
-      first_run_screen.systemAnswered = networkController.firstLook().answeredBySystem === true
   }
 
-  // Only the name BeeBEEP suggests gets a capital first letter -- it comes
-  // from the OS account ("mastro"). Whatever the user types instead is
-  // saved exactly as typed: someone who wants a lowercase name keeps it.
-  function capitalizedFirstLetter( text )
+  /** The name the administrator's full-name rule makes, in its order: what Core makes of the same two at "Get started". */
+  function fullName()
   {
-    return text.length > 0 ? text.charAt( 0 ).toLocaleUpperCase() + text.slice( 1 ) : text
+    const first = first_run_screen.firstName.trim()
+    const last = first_run_screen.lastName.trim()
+    const parts = appController.fullNameOrder === "lastFirst" ? [ last, first ] : [ first, last ]
+    return parts.filter( function( part ) { return part.length > 0 } ).join( " " )
   }
 
-  // The network's answer first ("Private", "Public", "Later"; empty where
-  // none is asked): it waits for the networks the first look finds, once
-  // the profile confirmed opens the database.
-  function getStarted( network_answer )
+  /** The page after this one; on the last, nothing. */
+  function goNext()
   {
-    if( appController.nameProblem( display_name_row.text ).length > 0 )
+    if( !first_run_screen.onLastPage )
+      first_run_screen.step = first_run_screen.pages[ first_run_screen.pageIndex + 1 ]
+  }
+
+  /** The console's "first-start": page shows that page when this installation has it (0, the first look, always); false otherwise. */
+  function showPage( page )
+  {
+    if( page !== 0 && first_run_screen.pages.indexOf( page ) < 0 )
+      return false
+    first_run_screen.step = page
+    return true
+  }
+
+  /** The page before this one; from page 1, the first look. */
+  function goBack()
+  {
+    first_run_screen.step = first_run_screen.pageIndex > 0 ? first_run_screen.pages[ first_run_screen.pageIndex - 1 ] : 0
+  }
+
+  function getStarted()
+  {
+    if( !appController.displayNameLocked && appController.nameProblem( display_name_row.text ).length > 0 )
       return
-
-    if( network_answer.length > 0 )
-      networkController.answerFirstRun( network_answer )
 
     if( startAtLogin.available )
       startAtLogin.setOn( first_run_screen.startAtLoginWanted )
 
     appController.updateProfile(
       display_name_row.text,
-      appController.localFirstName,
-      appController.localLastName,
+      first_run_screen.firstName.trim(),
+      first_run_screen.lastName.trim(),
       appController.localEmail,
       appController.localPhoneNumber,
       appController.localLocation,
@@ -146,7 +181,7 @@ Item
       first_run_screen.selectedColorHex,
       appController.localBirthDate
     )
-    // The screen holds the value, folded or not; the administrator's password, when given, is in force already.
+    // The screen holds the value, shown or not; the administrator's password, when given, is in force already.
     appController.confirmLocalProfile( appController.networkPasswordFromAdministrator ? "" : network_password_row.text )
   }
 
@@ -157,8 +192,7 @@ Item
     target: appController
     function onFirstRunNetworkPasswordNotSaved()
     {
-      first_run_screen.step = 1
-      first_run_screen.advancedOptionsExpanded = true
+      first_run_screen.step = 2
       //: Under the first run's network password: the data folder's store refused it; nothing started.
       network_password_row.errorText = qsTr( "The network password could not be saved in the data folder. Check the free space and that the folder can be written to, then try again." )
       network_password_row.field.forceActiveFocus()
@@ -246,7 +280,8 @@ Item
         id: start_button
         objectName: "firstRunStartButton"
         Layout.fillWidth: true
-        implicitHeight: 48
+        panelHeight: 48
+        folds: true
         wide: true
         kind: "filled"
         text: qsTr( "Get started" )
@@ -257,7 +292,8 @@ Item
       {
         objectName: "firstRunRestoreButton"
         Layout.fillWidth: true
-        implicitHeight: 48
+        panelHeight: 48
+        folds: true
         wide: true
         kind: "outlined"
         visible: appActions.backupAvailable // a computer's: a phone's BeeBEEP has no backup yet
@@ -273,57 +309,25 @@ Item
   // the scrolled content so the background still reaches the edge; the
   // pinned bar keeps clear of the bottom and the sides by itself. Read on
   // first_run_safe_area, never on the column the margin positions (a
-  // binding loop). **The way on is pinned, never scrolled away**: an import row or
-  // the database password grows the content past a short window, and a
-  // "Next" scrolled below the edge left nothing to show there was more.
-  // The content scrolls above it, a visible scroll bar on a desktop while
-  // it overflows.
+  // binding loop). **The way on is pinned, never scrolled away**: a long
+  // language or a short window grows a page past its height, and a "Next"
+  // scrolled below the edge left nothing to show there was more. The page
+  // scrolls above it, a visible scroll bar on a desktop while it overflows.
   Flickable
   {
     id: flickable
     objectName: "firstRunFlickable"
     anchors.top: parent.top
-    anchors.bottom: step_one_bar.top
+    anchors.bottom: wizard_bar.top
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.leftMargin: first_run_safe_area.SafeArea.margins.left
     anchors.rightMargin: first_run_safe_area.SafeArea.margins.right
-    visible: first_run_screen.step === 1
+    visible: first_run_screen.step > 0
     contentWidth: width
     contentHeight: Math.max( height, content_column.implicitHeight + content_column.verticalMargins )
     boundsBehavior: Flickable.StopAtBounds
     clip: true
-
-    // **The options opened by a click come into sight**: below the fold they
-    // showed only the top of their first card, cut by Next, and the person
-    // had to guess there was more. Once the opened cards are laid out the
-    // page scrolls just enough for the last of them to end above the pinned
-    // bar, never so far that the toggle itself leaves the top. Only for the
-    // click: a state set from outside (the screenshots) scrolls nothing.
-    property bool revealAdvancedPending: false
-
-    function revealAdvancedOptions()
-    {
-      const last_section = network_password_section.visible ? network_password_section : start_at_login_section
-      if( !last_section.visible )
-        return
-      const toggle_top = advanced_options_toggle.mapToItem( content_column, 0, 0 ).y + content_column.y - 8
-      const section_bottom = last_section.mapToItem( content_column, 0, last_section.height ).y + content_column.y + 12
-      const most = Math.max( 0, contentHeight - height )
-      const wanted = Math.min( section_bottom - height, toggle_top, most )
-      if( wanted > contentY )
-        contentY = wanted
-    }
-
-    onContentHeightChanged: if( revealAdvancedPending ) Qt.callLater( revealAdvancedOptions )
-
-    // How long after the click the layout may still grow (the cards, the wrapped help line): then the page is the person's again.
-    Timer
-    {
-      id: reveal_window
-      interval: 500
-      onTriggered: flickable.revealAdvancedPending = false
-    }
 
     ScrollBar.vertical: PageScrollBar
     {
@@ -331,17 +335,22 @@ Item
       flickable: flickable
     }
 
+    /** The room kept free below the content before the avatar shrinks. */
+    readonly property int fitSlack: 12
+
     /**
-     * The avatar large while step 1 fits with it, the network question's slack kept; smaller only when it would not
-     * (a long language with the 5.x import's row, a short window). **Deliberately set, never bound, and measured at the
-     * large size**, as the question's hexagon: a small avatar's room is added back, so the measure does not move with
-     * the choice, and it is read once the layout settled.
+     * The avatar large while page 1 fits with it, a slack kept; smaller only when it would not
+     * (a long language with the full-name rule, a short window). **Deliberately set, never bound, and measured at the
+     * large size**: a small avatar's room is added back, so the measure does not move with
+     * the choice, and it is read once the layout settled. Only on page 1, the one that holds it.
      */
     function fitTheAvatar()
     {
+      if( first_run_screen.step !== 1 )
+        return
       const added_back = first_run_avatar.large ? 0 : first_run_avatar.largeExtraHeight
       const needed = content_column.implicitHeight + content_column.verticalMargins + added_back
-      first_run_avatar.large = needed + network_question.fitSlack <= flickable.height
+      first_run_avatar.large = needed + flickable.fitSlack <= flickable.height
     }
 
     onHeightChanged: Qt.callLater( flickable.fitTheAvatar )
@@ -350,6 +359,13 @@ Item
     {
       target: content_column
       function onImplicitHeightChanged() { Qt.callLater( flickable.fitTheAvatar ) }
+    }
+
+    // Each page starts at its top: the one left behind may have been scrolled.
+    Connections
+    {
+      target: first_run_screen
+      function onStepChanged() { flickable.contentY = 0; Qt.callLater( flickable.fitTheAvatar ) }
     }
 
     ColumnLayout
@@ -364,370 +380,284 @@ Item
       height: flickable.contentHeight - verticalMargins
       spacing: 10
 
-      // Step 1: Back and the counter, the title, the avatar and its colour, the name, the import, the advanced options; Next
-      // under it, pinned.
+      // Every page: Back at the left, the title, the counter; then the page's own cards; the way on under it, pinned.
+      // **Every child below either fills the width or is narrow by design**
+      // (AvatarPicker, Back): a Layout pins a child without
+      // Layout.fillWidth to its implicit width and treats that as the
+      // column's minimum, so one label wider than the column made every
+      // wrapped Label here lay out past the window's right edge.
+      Item
+      {
+        Layout.fillWidth: true
+        implicitHeight: theme.touchTargetSize
+
+        ActionButton
+        {
+          id: wizard_back
+          objectName: "firstRunBack"
+          anchors.left: parent.left
+          anchors.leftMargin: -leftPadding
+          anchors.verticalCenter: parent.verticalCenter
+          kind: "text"
+          iconName: "chevron-left"
+          mirrorInRtl: true
+          text: qsTr( "Back" )
+          onClicked: first_run_screen.goBack()
+        }
+      }
+
+      // The page's title and, tight under it, where the person is: one heading, read as one.
       ColumnLayout
       {
         Layout.fillWidth: true
-        Layout.fillHeight: true
-        spacing: 10
+        spacing: 2
 
-        // Back to the first look at the left, the counter centred, on a row as tall as step 2's: it stays put
-        // between the steps.
-        Item
+          // The page's title: the welcome itself is the first look's. Page 3's is the old program's name and version, no
+          // sentence: nothing to translate.
+          Label
+          {
+            id: page_title
+            objectName: "firstRunPageTitle"
+            textFormat: Text.PlainText
+            Layout.fillWidth: true
+            visible: text.length > 0
+            text: first_run_screen.step === 1 ? qsTr( "Choose how others will see you." )
+                : first_run_screen.step === 2 ? ( appController.networkPasswordFromAdministrator ? "" : qsTr( "Network password" ) )
+                : first_run_screen.step === 3 ? "%1 %2".arg( Qt.application.name ).arg( legacyImportController.programVersion )
+                : ""
+            font.weight: Font.Bold
+            font.pointSize: theme.fontSizeBody + 2
+            color: theme.textPrimaryColor
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            Accessible.role: Accessible.Heading
+            Accessible.name: text
+          }
+
+          // Where the person is, under the title; not on a wizard of one page.
+          PlainLabel
+          {
+            objectName: "firstRunPageCounter"
+            Layout.fillWidth: true
+            visible: first_run_screen.pages.length > 1
+            //: The first run's pages: %1 this one, %2 how many.
+            text: qsTr( "Step %1 of %2" ).arg( first_run_screen.pageIndex + 1 ).arg( first_run_screen.pages.length )
+            font.pointSize: theme.fontSizeCaption
+            color: theme.textSecondaryColor
+            horizontalAlignment: Text.AlignHCenter
+            Accessible.role: Accessible.StaticText
+            Accessible.name: text
+          }
+      }
+
+      // Page 1: who you are.
+      AvatarPicker
+      {
+        id: first_run_avatar
+        objectName: "firstRunAvatarPicker"
+        Layout.alignment: Qt.AlignHCenter
+        visible: first_run_screen.step === 1
+        avatarSize: 92
+        swatchesShown: true
+        spacing: 0
+        displayName: display_name_row.text
+        colorHex: first_run_screen.selectedColorHex
+        onColorPicked: function( hex ) { first_run_screen.selectedColorHex = hex }
+      }
+
+      // Who you are, one card: the display name and, both optional, the first and last name with who sees them. The two
+      // stand above the display name while the administrator makes the one of the other two, under it otherwise: in
+      // the order they are read. Each pair is there twice, one shown: the rule is constant, and only the shown pair
+      // carries the names the tests and the console know.
+      SettingsSection
+      {
+        Layout.fillWidth: true
+        visible: first_run_screen.step === 1
+
+        NameFieldRow { first: true; shown: first_run_screen.nameFromFullName }
+        NameFieldRow { first: false; shown: first_run_screen.nameFromFullName }
+
+        FieldRow
         {
-          Layout.fillWidth: true
-          implicitHeight: theme.touchTargetSize
-
-          ActionButton
+          id: display_name_row
+          objectName: "firstRunDisplayNameRow"
+          label: qsTr( "Display name" )
+          // The person's as soon as they type it. Until then, the full name's follows the two fields as they are typed;
+          // any other is Core's already, as is the one that stands in while the two are empty.
+          text: first_run_screen.displayNameTyped ? first_run_screen.typedDisplayName
+              : first_run_screen.nameFromFullName && first_run_screen.fullName().length > 0 ? first_run_screen.fullName()
+              : appController.localDisplayName
+          field.onTextEdited:
           {
-            id: step_one_back
-            objectName: "firstRunBack"
-            anchors.left: parent.left
-            anchors.leftMargin: -leftPadding
-            anchors.verticalCenter: parent.verticalCenter
-            kind: "text"
-            iconName: "chevron-left"
-            mirrorInRtl: true
-            text: qsTranslate( "NetworkQuestion", "Back" )
-            onClicked: first_run_screen.step = 0
+            first_run_screen.typedDisplayName = field.text
+            first_run_screen.displayNameTyped = true
           }
-
-          StepCounter
-          {
-            objectName: "firstRunStep"
-            anchors.centerIn: parent
-            visible: first_run_screen.stepCount > 1
-            text: qsTr( "%1 of %2" ).arg( 1 ).arg( first_run_screen.stepCount )
-            current: 0
-            done: [ false, false ]
-            oneColor: true
-          }
+          field.readOnly: appController.displayNameLocked
+          mandatory: !field.readOnly // the one field to fill; one the administrator or the two names fill is no one's
+          errorText: appController.displayNameLocked ? "" : appController.nameProblem( text )
+          field.onAccepted: if( wizard_button.enabled ) wizard_button.clicked() // Enter goes on, as the button would
         }
-
-        // The step's title: the welcome itself is the first look's.
-        Label
+        // The administrator's rc sets the name: said under it, read with it.
+        PlainLabel
         {
-          objectName: "firstRunProfileTitle"
-          textFormat: Text.PlainText
+          objectName: "firstRunDisplayNameLockedLine"
           Layout.fillWidth: true
-          text: qsTr( "Choose how others will see you." )
-          font.weight: Font.Bold
-          font.pointSize: theme.fontSizeBody + 2
-          color: theme.textPrimaryColor
-          horizontalAlignment: Text.AlignHCenter
-          wrapMode: Text.WordWrap
-          Accessible.role: Accessible.Heading
+          Layout.leftMargin: 16
+          Layout.rightMargin: 16
+          visible: appController.displayNameLocked
+          wrapMode: Text.Wrap
+          color: theme.textSecondaryColor
+          text: qsTranslate( "HomeScreen", "Your name is set by your administrator." )
+          Accessible.role: Accessible.StaticText
           Accessible.name: text
         }
 
-        AvatarPicker
-        {
-          id: first_run_avatar
-          objectName: "firstRunAvatarPicker"
-          Layout.alignment: Qt.AlignHCenter
-          avatarSize: 92
-          swatchesShown: true
-          spacing: 0
-          displayName: display_name_row.text
-          colorHex: first_run_screen.selectedColorHex
-          onColorPicked: function( hex ) { first_run_screen.selectedColorHex = hex }
-        }
+        NameFieldRow { first: true; shown: !first_run_screen.nameFromFullName }
+        NameFieldRow { first: false; shown: !first_run_screen.nameFromFullName }
 
-        // **Every child below either fills the width or is narrow by design**
-        // (AvatarPicker, the toggle): a Layout pins a child without
-        // Layout.fillWidth to its implicit width and treats that as the
-        // column's minimum, so one label wider than the column made every
-        // wrapped Label here lay out past the window's right edge.
-        SettingsSection
+        // They travel with the profile's details, which Privacy gives to contacts only unless it says everyone.
+        PlainLabel
         {
+          objectName: "firstRunFullNameLine"
           Layout.fillWidth: true
-
-          FieldRow
-          {
-            id: display_name_row
-            objectName: "firstRunDisplayNameRow"
-            label: qsTr( "Display name" )
-            text: first_run_screen.capitalizedFirstLetter( appController.localDisplayName )
-            errorText: appController.nameProblem( text )
-            field.onAccepted: if( get_started_button.enabled ) get_started_button.clicked() // Enter goes on, as Next would
-          }
+          Layout.leftMargin: 16
+          Layout.rightMargin: 16
+          Layout.bottomMargin: 10
+          wrapMode: Text.Wrap
+          font.pointSize: theme.fontSizeCaption
+          color: theme.textSecondaryColor
+          text: qsTr( "Only your contacts see your first and last name, unless you choose everyone in Settings > Privacy." )
+          Accessible.role: Accessible.StaticText
+          Accessible.name: text
         }
-
-        // An old BeeBEEP 5.x installation on this computer:
-        // legacyImportController already put its name, color and picture
-        // into the fields above; the contacts and groups follow right
-        // after "Get started" unless switched off here. One row, not a
-        // card of its own: where the old data lives is on the import screen
-        // in the settings. Never shown on a phone or in a build without the
-        // bridge, nor for an installation that holds nothing to import.
-        SettingsSection
-        {
-          Layout.fillWidth: true
-          visible: legacyImportController.importOffered
-
-          SettingsRow
-          {
-            objectName: "firstRunImportRow"
-            iconName: "arrow-down"
-            // Three short words plus the version: with the switch beside it
-            // either line wraps past that, and a wrapped line costs the
-            // height this row is meant to save.
-            // **The version never breaks inside itself** ("5.8.6-1555-" / "p95"): a word joiner after each of its
-            // hyphens, zero-width and drawn by no font, forbids the break there; the hyphen stays the font's own.
-            //: %1 is '5.x'.
-            title: qsTr( "Import BeeBEEP %1" ).arg( legacyImportController.programVersion.replace( /-/g, "-\u2060" ) )
-            subtitle: qsTr( "%1, %2" )
-                        .arg( qsTr( "%n contact(s)", "", legacyImportController.userCount ) )
-                        .arg( qsTr( "%n group(s)", "", legacyImportController.groupCount ) )
-            showDivider: false
-            trailing: ToggleSwitch
-            {
-              //: %1 is '5.x'.
-              Accessible.name: qsTr( "Import BeeBEEP %1" ).arg( legacyImportController.programVersion ) // the row's title: the switch has no text of its own
-              checked: legacyImportController.importAtFirstStart
-              onToggled: legacyImportController.importAtFirstStart = checked
-            }
-          }
-        }
-
-        AbstractButton
-        {
-          id: advanced_options_toggle
-          objectName: "advancedOptionsToggle"
-          Layout.alignment: Qt.AlignHCenter
-          // In the Tab order, between the name and Next, as it is read: by keys alone it was out of reach.
-          focusPolicy: Qt.StrongFocus
-          padding: 6
-          Accessible.role: Accessible.Button
-          Accessible.name: qsTr( "Advanced options" )
-          Accessible.checkable: true // the state said once, as checked: the name stays the same
-          Accessible.checked: first_run_screen.advancedOptionsExpanded
-          Accessible.focusable: true
-          Accessible.onPressAction: advanced_options_toggle.clicked()
-          Accessible.onToggleAction: advanced_options_toggle.clicked()
-          Keys.onReturnPressed: advanced_options_toggle.clicked()
-          Keys.onEnterPressed: advanced_options_toggle.clicked()
-          onClicked:
-          {
-            first_run_screen.advancedOptionsExpanded = !first_run_screen.advancedOptionsExpanded
-            if( first_run_screen.advancedOptionsExpanded )
-            {
-              flickable.revealAdvancedPending = true
-              reveal_window.restart()
-              Qt.callLater( flickable.revealAdvancedOptions ) // the content may already be tall enough: no height change to wait for
-            }
-            else
-            {
-              // Folded by the person: the click's reveal is over, and a state set from outside right after scrolls nothing.
-              flickable.revealAdvancedPending = false
-              reveal_window.stop()
-            }
-          }
-
-          // The keyboard's focus (a tap never gives it), as on the settings rows.
-          background: Rectangle
-          {
-            radius: 4
-            color: "transparent"
-            border.width: 2
-            border.color: theme.accentColor
-            visible: advanced_options_toggle.visualFocus
-          }
-
-          contentItem: RowLayout
-          {
-            spacing: 6
-
-            Label
-            {
-              textFormat: Text.PlainText
-              text: qsTr( "Advanced options" ) // fits: two words, on a phone too
-              font.weight: Font.DemiBold
-              color: advanced_options_toggle.pressed ? theme.accentStrongColor : theme.accentColor
-            }
-
-            Icon
-            {
-              name: "chevron-down"
-              size: 16
-              color: advanced_options_toggle.pressed ? theme.accentStrongColor : theme.accentColor
-              rotation: first_run_screen.advancedOptionsExpanded ? 180 : 0
-
-              Behavior on rotation { NumberAnimation { duration: 150 } }
-            }
-          }
-        }
-
-        SettingsSection
-        {
-          id: start_at_login_section
-          Layout.fillWidth: true
-          visible: startAtLogin.available && first_run_screen.advancedOptionsExpanded
-
-          StartAtLoginRow
-          {
-            objectName: "firstRunStartAtLoginRow"
-            showDivider: false
-            switchOn: first_run_screen.startAtLoginWanted
-            onSwitched: function( on ) { first_run_screen.startAtLoginWanted = on }
-          }
-        }
-
-        // The network password: the one password a person types by hand. Saved at "Get started" through
-        // Settings > Network's road, its switch on, before anything is heard or sent. Hidden when the
-        // administrator gives it (--network-password-file).
-        SettingsSection
-        {
-          id: network_password_section
-          Layout.fillWidth: true
-          visible: first_run_screen.advancedOptionsExpanded && !appController.networkPasswordFromAdministrator
-          title: qsTr( "Network password" )
-
-          FieldRow
-          {
-            id: network_password_row
-            objectName: "firstRunNetworkPasswordRow"
-            field.onAccepted: if( get_started_button.enabled ) get_started_button.clicked() // Enter goes on, as from the name
-            accessibleName: qsTr( "Network password" ) // the card's title; the label is a help sentence
-            label: qsTr( "The password shared by every BeeBEEP on your network, if it has one. Leave it empty otherwise." )
-            //: The hint of a field that may stay empty.
-            placeholderText: qsTr( "Optional" ) // the line above says what leaving it empty does
-            secret: true
-
-            // A new attempt is being typed: the refusal of the last one is no longer news.
-            Connections
-            {
-              target: network_password_row.field
-              function onTextChanged() { network_password_row.errorText = "" }
-            }
-          }
-
-          PasswordMeter
-          {
-            id: first_run_password_meter
-            objectName: "firstRunNetworkPasswordMeter"
-            password: network_password_row.text
-            wanted: network_password_row.text.trim().length > 0 // empty is "no password": no minimum to reach
-          }
-        }
-
-        Item { Layout.fillHeight: true; Layout.minimumHeight: 0 }
       }
+
+      // Page 2: the network password -- the one password a person types by hand -- and start at login.
+      // Saved at "Get started" through Settings > Office's road, its switch on, before anything is heard or sent. Not
+      // there when the administrator gives it (--network-password-file).
+      SettingsSection
+      {
+        id: network_password_section
+        Layout.fillWidth: true
+        visible: first_run_screen.step === 2 && !appController.networkPasswordFromAdministrator
+
+        FieldRow
+        {
+          id: network_password_row
+          objectName: "firstRunNetworkPasswordRow"
+          field.onAccepted: if( wizard_button.enabled ) wizard_button.clicked() // Enter goes on, as from the name
+          accessibleName: qsTr( "Network password" ) // the page's title; the label is a help sentence, its description
+          label: qsTr( "If every BeeBEEP in your office uses the same network password, type it here. Leave it empty otherwise: you can set it later in Settings > Office." )
+          //: The hint of a field that may stay empty.
+          placeholderText: qsTr( "Optional" ) // the line above says what leaving it empty does
+          secret: true
+
+          // A new attempt is being typed: the refusal of the last one is no longer news.
+          Connections
+          {
+            target: network_password_row.field
+            function onTextChanged() { network_password_row.errorText = "" }
+          }
+        }
+
+        PasswordMeter
+        {
+          id: first_run_password_meter
+          objectName: "firstRunNetworkPasswordMeter"
+          password: network_password_row.text
+          wanted: network_password_row.text.trim().length > 0 // empty is "no password": no minimum to reach
+        }
+      }
+
+      SettingsSection
+      {
+        id: start_at_login_section
+        Layout.fillWidth: true
+        visible: first_run_screen.step === 2 && startAtLogin.available
+
+        StartAtLoginRow
+        {
+          objectName: "firstRunStartAtLoginRow"
+          showDivider: false
+          switchOn: first_run_screen.startAtLoginWanted
+          onSwitched: function( on ) { first_run_screen.startAtLoginWanted = on }
+        }
+      }
+
+      // Page 3: an old BeeBEEP 5.x installation on this computer.
+      // legacyImportController already put its name, color and picture
+      // into page 1's fields; the contacts and groups follow right after
+      // "Get started" unless switched off here. Where the old data lives,
+      // or another folder, is on the import screen in the settings. Never
+      // shown on a phone or in a build without the bridge, nor for an
+      // installation that holds nothing to import.
+      PlainLabel
+      {
+        objectName: "firstRunImportExplanation"
+        Layout.fillWidth: true
+        visible: first_run_screen.step === 3
+        wrapMode: Text.WordWrap
+        //: %1 is the old version, e.g. 5.8.6.
+        text: qsTr( "BeeBEEP %1 is on this computer. Bring its contacts and groups here?" ).arg( legacyImportController.programVersion )
+        Accessible.role: Accessible.StaticText
+        Accessible.name: text
+      }
+
+      SettingsSection
+      {
+        Layout.fillWidth: true
+        visible: first_run_screen.step === 3
+
+        SettingsRow
+        {
+          objectName: "firstRunImportRow"
+          iconName: "arrow-down"
+          //: %1 is '5.x'.
+          title: qsTr( "Import BeeBEEP %1" ).arg( legacyImportController.programVersion )
+          subtitle: qsTr( "%1, %2" )
+                      .arg( qsTr( "%n user(s)", "", legacyImportController.userCount ) )
+                      .arg( qsTr( "%n group(s)", "", legacyImportController.groupCount ) )
+          showDivider: false
+          trailing: ToggleSwitch
+          {
+            //: %1 is '5.x'.
+            Accessible.name: qsTr( "Import BeeBEEP %1" ).arg( legacyImportController.programVersion ) // the row's title: the switch has no text of its own
+            checked: legacyImportController.importAtFirstStart
+            onToggled: legacyImportController.importAtFirstStart = checked
+          }
+        }
+      }
+
+      Item { Layout.fillHeight: true; Layout.minimumHeight: 0 }
     }
   }
 
-  // Step 1's way on, pinned at the bottom, full width: Next to the
-  // question, or Get started where no network is asked. After the content
-  // in the tree, so Tab reaches it last, as it is seen.
+  // The way on, pinned at the bottom, full width: Next, and Get started on the last page, with the note of what the
+  // system asks right after it. After the content in the tree, so Tab reaches it last, as it is seen.
   PinnedActionBar
   {
-    id: step_one_bar
+    id: wizard_bar
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    visible: first_run_screen.step === 1
+    visible: first_run_screen.step > 0
     height: implicitHeight
-    note: first_run_screen.stepCount > 1 ? "" : first_run_screen.systemQuestionNote
+    note: first_run_screen.onLastPage ? first_run_screen.systemQuestionNote : ""
 
     ActionButton
     {
-      id: get_started_button
+      id: wizard_button
       objectName: "getStartedButton"
       Layout.fillWidth: true
-      implicitHeight: 48
+      panelHeight: 48
+      folds: true
       wide: true
       kind: "filled"
-      text: first_run_screen.stepCount > 1 ? qsTr( "Next" ) : qsTr( "Get started" )
-      Accessible.description: step_one_bar.note
+      text: first_run_screen.onLastPage ? qsTr( "Get started" ) : qsTr( "Next" )
+      Accessible.description: wizard_bar.note
+      // Everything may stay empty: only a display name that is no name, or a password typed below the minimum, stops it.
       enabled: display_name_row.errorText.length === 0 && !first_run_password_meter.belowMinimum
-      onClicked:
-      {
-        if( first_run_screen.stepCount > 1 )
-          first_run_screen.step = 2
-        else
-          first_run_screen.getStarted( "" )
-      }
-    }
-  }
-
-  // Step 2: where you are -- the network question, answered before
-  // anything is heard or sent. A place tapped is Get started; Back at its
-  // top left returns to step 1. It scrolls on its own, its ways out pinned
-  // at its bottom.
-  NetworkQuestion
-  {
-    id: network_question
-    objectName: "firstRunNetworkQuestion"
-    anchors.fill: parent
-    anchors.leftMargin: first_run_safe_area.SafeArea.margins.left
-    anchors.rightMargin: first_run_safe_area.SafeArea.margins.right
-    anchors.topMargin: first_run_safe_area.SafeArea.margins.top
-    anchors.bottomMargin: first_run_safe_area.SafeArea.margins.bottom
-    visible: first_run_screen.step === 2
-    welcome: true
-    note: first_run_screen.systemQuestionNote
-    stepText: qsTr( "%1 of %2" ).arg( 2 ).arg( first_run_screen.stepCount )
-    stepIndex: 1
-    stepsDone: [ true, false ]
-    colorIndex: 0
-    networkKind: first_run_screen.firstLook.kind || ""
-    networkName: first_run_screen.firstLook.name || ""
-    networkRange: first_run_screen.firstLook.range || ""
-    onAnswered: function( category )
-    {
-      // A phone recognises its Wi-Fi by its name, which needs the precise location: asked only now, for a private one --
-      // public is what an unrecognised network already is.
-      if( category === "Private" && wifiNameAccess.available && wifiNameAccess.state !== "readable" )
-        wifi_name_dialog.open()
-      else
-        first_run_screen.getStarted( category )
-    }
-    onPutOff: first_run_screen.getStarted( "Later" )
-    onBackRequested:
-    {
-      network_question.reset()
-      first_run_screen.step = 1
-    }
-  }
-
-  // The name not readable after all (refused, approximate, the location off): **no answer at all**, never Public -- an
-  // answer waits for the network the first look finds, and a grant later would hand it to whatever Wi-Fi the phone is on
-  // then. The Wi-Fi stays unidentified, so public, and the line saying why waits for the Shell (wifiNameAccess's notice).
-  function startWithoutWifiName( state )
-  {
-    wifiNameAccess.noteNotRead( state )
-    first_run_screen.getStarted( "" )
-  }
-
-  WifiNameDialog
-  {
-    id: wifi_name_dialog
-    objectName: "firstRunWifiNameDialog"
-    /** Continue was pressed: the system's answer decides how the welcome goes on. */
-    property bool waiting: false
-    anchors.centerIn: parent
-    width: Math.min( first_run_screen.width * 0.9, 360 )
-    closePolicy: Popup.CloseOnEscape
-    onContinued:
-    {
-      wifi_name_dialog.waiting = true
-      wifiNameAccess.request()
-    }
-    onRejected: first_run_screen.startWithoutWifiName( "refused" )
-  }
-
-  Connections
-  {
-    target: wifiNameAccess
-    enabled: wifi_name_dialog.waiting
-    function onAnswered( state )
-    {
-      wifi_name_dialog.waiting = false
-      if( state === "readable" )
-        first_run_screen.getStarted( "Private" )
-      else
-        first_run_screen.startWithoutWifiName( state )
+      onClicked: first_run_screen.onLastPage ? first_run_screen.getStarted() : first_run_screen.goNext()
     }
   }
 

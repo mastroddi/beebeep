@@ -25,6 +25,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Templates as T
 
 // A "label over a date" row inside a SettingsSection card, FieldRow's
 // sibling for a date that may be left empty -- the birth date on
@@ -47,12 +48,15 @@ import QtQuick.Layouts
 // or one past a clock running behind), and shows it in words; the picker
 // opens on the nearer bound, and a screen saves isoText only once the
 // user chose Done or Clear here.
-Item
+//
+// **A Control, not a plain Item**: it says how the focus came to it
+// (focusReason), so the page brings it into sight for the keyboard alone.
+T.Control
 {
   id: date_field_row
 
   property string label
-  /** Shown after the label while true -- the "only your contacts see this" mark (HomeScreen.qml). */
+  /** Only one's contacts see the value: FieldRow's contacts icon after the label, its meaning in the description (HomeScreen.qml). */
   property bool marked: false
   /** "" or "yyyy-MM-dd": what load() set, then what the picker's Done or Clear chose. */
   property string isoText
@@ -62,8 +66,6 @@ Item
   property alias earliestDate: date_picker.earliestDate
   property alias latestDate: date_picker.latestDate
   property alias startDate: date_picker.startDate
-  /** The picker's locale -- the month names and the wheels' order: the screen gives BeeBEEP's language (appController.languageLocale). */
-  property alias locale: date_picker.locale
   /** True once the user chose Done or Clear in the picker since the last load(). */
   property bool touched: false
   /** True while the picker was opened with Enter or Space: its closing gives the focus back to the row. */
@@ -97,7 +99,7 @@ Item
   activeFocusOnTab: true
   Accessible.role: Accessible.Button
   Accessible.name: date_field_row.label
-  Accessible.description: value_label.text
+  Accessible.description: date_field_row.marked ? value_label.text + ". " + qsTr( "Only your contacts see this value." ) : value_label.text
   Accessible.onPressAction: date_field_row.openPicker( false )
   Keys.onReturnPressed: date_field_row.openPicker( true )
   Keys.onEnterPressed: date_field_row.openPicker( true )
@@ -130,18 +132,39 @@ Item
 
     ColumnLayout
     {
+      id: content_column
       Layout.fillWidth: true
       spacing: 4
 
-      PlainLabel
+      RowLayout
       {
-        horizontalAlignment: Text.AlignLeft
         Layout.fillWidth: true
-        visible: text.length > 0
-        text: date_field_row.marked ? date_field_row.label + " *" : date_field_row.label
-        wrapMode: Text.Wrap // as FieldRow's: a longer language takes a second line, never past the row
-        font.pointSize: theme.fontSizeCaption
-        color: theme.textSecondaryColor
+        visible: date_field_row.label.length > 0
+        spacing: 4
+
+        PlainLabel
+        {
+          id: label_text
+          horizontalAlignment: Text.AlignLeft
+          // As FieldRow's: as wide as its words, the icon right after them; a longer language takes a second line.
+          // Of the column, never of this very row, which asks the label its width: the two went round each other when the text size changed.
+          Layout.maximumWidth: content_column.width - ( contacts_mark.visible ? contacts_mark.width + 4 : 0 )
+          text: date_field_row.label
+          wrapMode: Text.Wrap
+          font.pointSize: theme.fontSizeCaption
+          color: theme.textSecondaryColor
+        }
+
+        Icon
+        {
+          id: contacts_mark
+          objectName: "dateFieldRowContactsMark"
+          visible: date_field_row.marked
+          name: "users"
+          size: Math.round( label_text.font.pixelSize > 0 ? label_text.font.pixelSize * 1.15 : 14 )
+          color: theme.textSecondaryColor
+          Accessible.ignored: true // read as its meaning, in the row's description
+        }
       }
 
       PlainLabel
@@ -179,6 +202,7 @@ Item
   DatePicker
   {
     id: date_picker
+    locale: date_field_row.locale // the month names and the wheels' order: the screen gives BeeBEEP's language (appController.languageLocale)
     title: date_field_row.label
     onEdited:
     {

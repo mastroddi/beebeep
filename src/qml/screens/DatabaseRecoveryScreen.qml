@@ -188,19 +188,12 @@ Item
             wrapMode: Text.WrapAnywhere
           }
 
-          IconButton
+          CopyButton
           {
             objectName: "copyDatabaseFolderButton"
             Layout.alignment: Qt.AlignVCenter
-            subtle: true
-            name: "copy"
-            text: qsTr( "Copy" ) // the accessible name and the tooltip: the picture's word
-            Accessible.description: folder_row.title
-            onClicked:
-            {
-              clipboardController.setText( folder_row.title )
-              confirm( qsTr( "Copied" ) )
-            }
+            value: folder_row.title
+            valueName: folder_row.title
           }
         }
       }

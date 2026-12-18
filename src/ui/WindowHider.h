@@ -46,6 +46,13 @@ class QWindow;
  * extension may come or go while BeeBEEP runs. Main.cpp passes
  * QSystemTrayIcon::isSystemTrayAvailable() (Qt Widgets, which this class
  * does not link, so a test passes its own answer).
+ *
+ * **BeeBEEP ends only when asked** (endOnlyWhenAsked()): closing a window
+ * -- a game's, a call's, the ring's -- never ends it, whatever the main
+ * window is doing. Qt's own rule, the last visible window closed, does not
+ * know the main window is in the tray, and a QApplication (the tray needs
+ * one) does not even ask it. So the one close that does end BeeBEEP, the
+ * main window's with Quit chosen, asks for it: quitRequested().
  */
 class WindowHider : public QObject
 {
@@ -64,18 +71,53 @@ public:
   /** @brief Hides window to the tray, or minimizes it where the desktop has no tray; nothing for a null window. */
   Q_INVOKABLE void hide( QWindow* window ) const;
 
+  /** @brief The way back, for Main.qml: WindowShower::showAsItWas(). */
+  Q_INVOKABLE void showAsItWas( QWindow* window ) const;
+
+  /**
+   * @brief What the close button does now for window, given the action chosen (a CloseActionSetting name): its name.
+   *
+   * The action chosen, but **Minimize on a window already minimized is
+   * HideInTray**: the taskbar's "Close window" on a minimized BeeBEEP would
+   * otherwise do nothing at all. Not Quit -- a person would lose messages
+   * without knowing it.
+   *
+   * **Quit, whatever was chosen, while the first start is not finished**
+   * (setFirstStartPending()): who opened BeeBEEP to have a look can leave it,
+   * and there is no profile and no message to lose yet. The caller asks it before the tray's notice and
+   * closeWindow(), so the notice comes with it the first time.
+   */
+  [[nodiscard]] Q_INVOKABLE QString actionFor( QWindow* window, const QString& action ) const;
+
+  /** @brief Who answers whether the first start's pages are still to be finished, asked at every close; none set, they are done. Must stay callable for this object's life. */
+  void setFirstStartPending( std::function<bool()> first_start_pending );
+
   /**
    * @brief The window's close button pressed: does what action (a CloseActionSetting name) says, and logs it once.
    *
-   * Minimize: minimized to the taskbar. HideInTray: hide(). Quit: nothing
-   * here -- the caller lets the close happen. An unknown name is the
-   * platform's default.
+   * Minimize: minimized to the taskbar. HideInTray: hide(). Quit:
+   * quitRequested(), whatever other window is open -- and the caller lets
+   * the close happen. An unknown name is the platform's default.
    * @return True when the window was put away and the close must be refused; false for Quit.
    */
-  Q_INVOKABLE bool closeWindow( QWindow* window, const QString& action ) const;
+  Q_INVOKABLE bool closeWindow( QWindow* window, const QString& action );
+
+  /**
+   * @brief From now on no closed window ends the program: only quitRequested(), and whoever else asks QCoreApplication to quit.
+   *
+   * Called once, by the program that has a tray or a Dock to come back
+   * from. **Not before**: a start that stops at a window of its own (the
+   * data folder held by another computer) ends when that window is closed.
+   */
+  void endOnlyWhenAsked();
+
+signals:
+  /** @brief The main window was closed for good: BeeBEEP ends. */
+  void quitRequested();
 
 private:
   std::function<bool()> m_trayAvailable;
+  std::function<bool()> m_firstStartPending;
 };
 
 #endif // MM_WINDOWHIDER_H

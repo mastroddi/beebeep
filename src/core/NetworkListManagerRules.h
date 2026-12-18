@@ -55,7 +55,7 @@ namespace NetworkListManagerRules
  * @brief Returns whether a network NLM stamped created_stamp is still to be treated as being identified, the clock reading local_now_stamp in local wall time and utc_now_stamp in UTC.
  *
  * True while `0 <= now - created < hold_secs` against
- * either reading; a hold_secs of 0 or less holds nothing (NetworkClassifierConfig::networkIdentificationHoldSecs).
+ * either reading; a hold_secs of 0 or less holds nothing (LocalNetworksConfig::networkIdentificationHoldSecs).
  * All three are wall-clock fields held with a UTC spec and
  * **never converted between time zones**: NLM stamps local wall time
  * (measured on Windows 11, undocumented), so the stamp is compared with

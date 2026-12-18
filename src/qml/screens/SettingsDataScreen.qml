@@ -27,11 +27,12 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
 import "../components/DateTimeFormat.js" as DateTimeFormat
+import "../components/KeepMessagesText.js" as KeepMessagesText
 
 // Settings > Data: what BeeBEEP keeps of the person's data, and the way to
-// it, in this order: backup and restore, the two folders, the Archive.
-// **One list of rows** (rows below): a row is added by one line there,
-// and SettingsSectionList shows the section while any row is shown. Back
+// it, in this order: how long the messages are kept, backup and restore,
+// the two folders, the Archive.
+// **One list of rows** (rows below): a row is added by one line there. Back
 // up... and Restore from a backup file..., a computer's only, are
 // appActions' own, as the File menu has them; so are the two folders. The Archive lists what BeeBEEP set
 // aside instead of deleting (set-aside/ in the data folder), each entry by
@@ -45,8 +46,9 @@ SettingsPage
   /** A phone or a tablet: no folder to open. */
   readonly property bool isMobile: Qt.platform.os === "android" || Qt.platform.os === "ios"
 
-  /** The page's rows, in order; SettingsSectionList reads hasRows() with the same rules. */
+  /** The page's rows, in order. */
   readonly property var rows: [
+    { key: "keepMessagesRow", shown: true },
     { key: "backUpRow", shown: appActions.backupAvailable },
     { key: "restoreBackupRow", shown: appActions.backupAvailable },
     { key: "openResourceFolderRow", shown: !data_page.isMobile },
@@ -76,6 +78,24 @@ SettingsPage
       if( data_page.rows[ index ].key === key )
         return data_page.rows[ index ].shown
     return false
+  }
+
+  // How long the messages stay on this device, for every chat without a choice of its own.
+  SettingsSection
+  {
+    objectName: "keepMessagesSection"
+    Layout.fillWidth: true
+
+    SettingsRow
+    {
+      objectName: "keepMessagesRow"
+      iconName: "clock"
+      lockedByAdministrator: keepMessagesController.locked
+      title: qsTr( "Auto-delete messages" )
+      value: KeepMessagesText.choiceName( keepMessagesController.rule )
+      navigates: !keepMessagesController.locked
+      onClicked: data_page.StackView.view.push( Qt.resolvedUrl( "KeepMessagesScreen.qml" ) )
+    }
   }
 
   // The backup's two entry points, as the File menu has them: a computer's only.

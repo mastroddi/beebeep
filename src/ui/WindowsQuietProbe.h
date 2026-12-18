@@ -64,11 +64,18 @@ public:
   /** @brief True when Windows' facts, read at most c_cacheMsecs ago, ask for no sound. */
   [[nodiscard]] bool isQuiet() override;
 
+  /** @brief True when the same reading says nobody can be looking. */
+  [[nodiscard]] bool isPersonAway() override;
+
 private:
+  /** @brief Reads the facts and judges them, unless the last reading still answers. */
+  void readIfOld();
+
   WindowsQuietReaderInterface& m_reader;
   const qint64 m_cacheMsecs;
   QElapsedTimer m_sinceLastRead;
   bool m_isQuiet{ false };
+  bool m_isPersonAway{ false };
   QString m_lastSummary;
 };
 

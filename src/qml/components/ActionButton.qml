@@ -40,8 +40,7 @@ import "IconSource.js" as IconSource
 //   pressed, never filled -- a destructive action;
 // - "text": the word alone in the accent, DemiBold at the body's size, no
 //   outline but the keyboard's focus, the soft accent while pressed -- a
-//   small way out beside the answers that matter (the network question's
-//   "I don't know" and "Later"), a link to the eye.
+//   small way out beside the answers that matter, a link to the eye.
 //
 // As wide as its icon and word plus 12 px on each side, never below the
 // touch target; the touch target tall, the panel drawn 4 px inside it top
@@ -81,6 +80,14 @@ AbstractButton
   property color outlinedColor: theme.accentColor
   /** How the word is cut when the button is narrower than it: a name in the word keeps both its ends with Text.ElideMiddle. */
   property int textElide: Text.ElideRight
+  /**
+   * The word folds onto more lines, centred, and the button grows to hold
+   * them, never below panelHeight: for a page's own buttons, which the
+   * largest text must never cut.
+   */
+  property bool folds: false
+  /** The button's height while the word fits on one line. */
+  property real panelHeight: wide ? theme.touchTargetSize + 8 : theme.touchTargetSize
 
   /**
    * A wide button's icon: the size Fusion's own Button gives it, as the
@@ -100,7 +107,8 @@ AbstractButton
   // pixels, rounded down, and a word a fraction wider than its room is
   // elided ("Cl...").
   implicitWidth: Math.max( theme.touchTargetSize, Math.ceil( implicitContentWidth ) + leftPadding + rightPadding )
-  implicitHeight: wide ? theme.touchTargetSize + 8 : theme.touchTargetSize
+  // Taller than its panel only for a word larger than it, at the largest text sizes: never drawn past the outline.
+  implicitHeight: Math.max( panelHeight, Math.ceil( implicitContentHeight ) + 16 )
   topInset: wide ? 0 : 4
   bottomInset: wide ? 0 : 4
   leftPadding: 12
@@ -117,6 +125,15 @@ AbstractButton
   Accessible.role: Accessible.Button
   Accessible.name: text
   Accessible.onPressAction: action_button.click()
+  // In a ButtonFlow, Tab and Shift+Tab go as the row reads: only the focused
+  // button may take them before the default chain does, never its row.
+  Keys.onTabPressed: ( event ) => { event.accepted = action_button.parent instanceof ButtonFlow && action_button.parent.moveFocus( true ) }
+  Keys.onBacktabPressed: ( event ) => { event.accepted = action_button.parent instanceof ButtonFlow && action_button.parent.moveFocus( false ) }
+  onActiveFocusChanged:
+  {
+    if( activeFocus && action_button.parent instanceof ButtonFlow )
+      action_button.parent.focusEntered( action_button, focusReason )
+  }
 
   // The icon and the word, centred, the word elided when the button is
   // given less than they need. The implicit width from the word's own,
@@ -156,7 +173,10 @@ AbstractButton
         text: action_button.text
         font: action_button.font
         color: action_button.foregroundColor
-        elide: action_button.textElide
+        elide: action_button.folds ? Text.ElideNone : action_button.textElide
+        wrapMode: action_button.folds ? Text.Wrap : Text.NoWrap
+        // Unless folding, never set: undefined resets it to Text's own, which follows the text's direction.
+        horizontalAlignment: action_button.folds ? Text.AlignHCenter : undefined
       }
     }
   }

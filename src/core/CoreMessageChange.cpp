@@ -167,6 +167,8 @@ void Core::deleteChatMessageForEveryone( const QUuid& message_uuid )
 
 SmartMessageChange::Refusal Core::editRefusalFor( const ChatMessage& message ) const
 {
+  if( message.groupId() == ID_DEFAULT_CHAT && !m_beepSendAllowed )
+    return SmartMessageChange::Refusal::TurnedOff; // an edit is a new text sent: only receiving in the room
   const ChatMessage fresh = withResidentReceipts( message );
   return SmartMessageChange::editRefusal( fresh, m_clockGuard.nowUtc(), m_messageChangeConfig,
                                           SmartMessageChange::mayHaveArrived( fresh, m_copiesLeftBeforeStart.value( message.messageUuid() ) ) );

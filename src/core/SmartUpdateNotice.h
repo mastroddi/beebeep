@@ -39,6 +39,9 @@
  * **Versions are compared as numbers**, `x.y.z` part by part (5.99.1 is
  * older than 6.0.0, 6.0.10 newer than 6.0.9); an offered version that is
  * not one is never newer, and one is newer than an own that is not one.
+ * The own version is read with its build number ("5.99.1-5051", what every
+ * build's QCoreApplication::applicationVersion() says), which is ignored:
+ * the same version offered is not newer.
  *
  * **The serial, never a date**: the file's `serial` only grows, so a
  * lower one than the highest accepted is an older file replayed and is
@@ -57,9 +60,39 @@ public:
   /**
    * @brief True when \p offered is a version and a higher one than \p own.
    * @param offered The version the signed file names for this platform.
-   * @param own This build's version, or the version dismissed.
+   * @param own This build's version, with or without its build number ("5.99.1-5051").
    */
   [[nodiscard]] static bool isNewer( const QString& offered, const QString& own );
+
+  /**
+   * @brief True when \p version is a beta or development version: its second number is odd (5.99.x, 6.1.x), never a stable one (6.0.x, 6.2.x).
+   *
+   * **Deliberately the number alone**: no "-beta" suffix and no list of
+   * betas to keep -- the version says what it is. A text that is no version
+   * is not a beta.
+   * @param version A version, with or without its build number ("5.99.1-5051").
+   */
+  [[nodiscard]] static bool isBeta( const QString& version );
+
+  /**
+   * @brief True when \p offered is told to a person on \p own: isNewer(), and a beta only to someone already on a beta.
+   *
+   * **Never a beta to a stable version**: whoever runs 6.0.x chose the stable
+   * line, and a 6.1.x offered there would move them off it; on a beta every
+   * newer version is offered, the next stable one included.
+   * @param offered The version the signed file names for this platform.
+   * @param own This build's version, with or without its build number.
+   */
+  [[nodiscard]] static bool offers( const QString& offered, const QString& own );
+
+  /**
+   * @brief \p own without its build number ("5.99.1-5051" gives "5.99.1"); empty when it is no version.
+   *
+   * What a choice about this version is kept as: a rebuild of the same
+   * version is the same version.
+   * @param own This build's version, with or without its build number.
+   */
+  [[nodiscard]] static QString releaseOf( const QString& own );
 
   /**
    * @brief True when a file of \p serial may be read, the highest accepted so far being \p highest_accepted.

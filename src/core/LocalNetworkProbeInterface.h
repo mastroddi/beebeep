@@ -35,7 +35,7 @@
  *
  * Same seam as SecretStoreInterface: one real adapter per platform
  * (LocalNetworkProbe, one implementation file each), an in-memory fake for
- * tests. **Deliberately polled, not signal-driven**: NetworkClassifier asks
+ * tests. **Deliberately polled, not signal-driven**: LocalNetworks asks
  * on its own cadence, since what can change (a Windows category edited in
  * the system settings, a gateway's MAC appearing in the ARP cache) has no
  * portable change notification.
@@ -55,10 +55,10 @@ public:
   [[nodiscard]] virtual QList<JoinedNetwork> joinedNetworks() = 0;
 
   /**
-   * @brief Sets how long a network the operating system has just created is held unidentified -- NetworkClassifierConfig::networkIdentificationHoldSecs.
+   * @brief Sets how long a network the operating system has just created is held unidentified -- LocalNetworksConfig::networkIdentificationHoldSecs.
    *
    * **A no-op by default**: only the Windows probe sees a network the
-   * system is still identifying (NetworkListManagerRules); NetworkClassifier
+   * system is still identifying (NetworkListManagerRules); LocalNetworks
    * passes its config on to whichever probe it is given.
    */
   virtual void setIdentificationHoldSecs( int hold_secs ) { Q_UNUSED( hold_secs ) }

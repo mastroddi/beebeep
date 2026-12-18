@@ -136,6 +136,9 @@ public:
    * heard at.
    */
   [[nodiscard]] virtual QString deviceKey() const { return QString(); }
+
+  /** @brief On an accepted link: another central is at its other end, and the platform never said the first one went. What this link learnt of the first (its MTU, its address) is forgotten. */
+  virtual void centralReplaced() {}
 };
 
 #endif // MM_BLUETOOTHLINKINTERFACE_H

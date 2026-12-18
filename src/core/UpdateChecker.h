@@ -79,9 +79,10 @@ class QNetworkReply;
  * for this manager alone. What the server still sees is the address and
  * the TLS library's handshake, as for any browser.
  *
- * **Never on iOS nor Android**: the stores update them, and Apple refuses
- * an app pointing elsewhere. start() is a no-op there, as with the
- * administrator's `[Updates] Check=off`.
+ * **Never where a store updates BeeBEEP** (checksOn()): iOS, whose store
+ * also refuses an app pointing elsewhere, and Android unless it was
+ * installed from an APK file, which nothing updates by itself. start() is a
+ * no-op there, as with the administrator's `[Updates] Check=off`.
  */
 class UpdateChecker : public QObject
 {
@@ -91,14 +92,25 @@ public:
   /** @brief How long one transfer may take, the file's or the signature's. */
   static constexpr int c_transferTimeoutMsecs = SiteRequest::c_transferTimeoutMsecs;
 
-  /** @brief True where this build checks at all: not iOS, not Android. */
-  static const bool c_checksOnThisPlatform;
+  /**
+   * @brief True where an installation checks at all, from what it is.
+   *
+   * **On Android only "apk"**: "store" is updated by Google Play, and
+   * "other" is another store or a doubt, where a page with an APK signed by
+   * us may not even install over what is there.
+   * @param platform ReleaseFile::platformName()'s word.
+   * @param package InstallationPackage::detect()'s word; read on Android alone.
+   */
+  [[nodiscard]] static bool checksOn( const QString& platform, const QString& package );
 
   explicit UpdateChecker( QObject* parent = nullptr );
   ~UpdateChecker() override;
 
   /** @brief The administrator's switch and source; read at the next start() or check. */
   void setPolicy( const UpdatePolicy& policy );
+
+  /** @brief False under the administrator's `[Updates] Check=off`. Not whether a check runs here: a store's BeeBEEP never checks (checksOn()). */
+  [[nodiscard]] bool checksAllowed() const noexcept { return m_policy.checks; }
 
   /** @brief The delays; an armed timer is armed again with the new period at its next shot. */
   void setConfig( const UpdateConfig& config );
@@ -112,6 +124,9 @@ public:
   /** @brief The highest serial accepted so far: trust().floor. */
   [[nodiscard]] qint64 highestSerial() const noexcept;
 
+  /** @brief The interface's language, as the loaded translation names it ("it", "pt_BR"; empty for none): the query's `lang`. */
+  void setInterfaceLanguage( const QString& translation_language );
+
   /** @brief The local date of the last check a server answered (`[Updates] LastCheckDate`), invalid before any. */
   void setLastCheckDate( const QDate& date ) noexcept;
 
@@ -121,7 +136,7 @@ public:
   /** @brief What today is: an invalid date when the clock cannot be believed, which holds no check back. The system's date by default. */
   void setTodayFunction( std::function<QDate()> today );
 
-  /** @brief Arms the first check, unless this platform or the policy says no. Idempotent. */
+  /** @brief Arms the first check, unless this installation (checksOn()) or the policy says no. Idempotent. Requires a live QCoreApplication. */
   void start();
 
   /** @brief Disarms the timer and abandons a check under way. */
@@ -196,6 +211,7 @@ private:
   UpdateConfig m_config;
   UpdateTrust m_trust;
   QDate m_lastCheckDate;
+  QString m_interfaceLanguage; /**< See setInterfaceLanguage(). */
   std::function<QDate()> m_today;
   QByteArray m_onlinePublicKey;  /**< The plugin signing key: on the build machines. */
   QByteArray m_offlinePublicKey; /**< UpdateOfflineKey.h's: on the maintainer's stick. */

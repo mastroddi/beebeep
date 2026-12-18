@@ -33,7 +33,6 @@ namespace
 
 const QLatin1String c_gatewayPrefix( "gateway:" );
 const QLatin1String c_systemPrefix( "system:" );
-const QLatin1String c_wifiPrefix( "ssid:" );
 const QLatin1String c_subnetPrefix( "subnet:" );
 
 /** Masks address down to its first prefix_length bits -- the subnet's own network address. */
@@ -101,14 +100,6 @@ QString fromGatewayHardwareAddress( const QString& hardware_address )
     return QString();
 
   return c_gatewayPrefix + normalized;
-}
-
-QString fromWifi( const QString& gateway, const QString& subnet, const QString& ssid )
-{
-  if( gateway.isEmpty() || subnet.isEmpty() || ssid.isEmpty() )
-    return QString();
-
-  return c_wifiPrefix + gateway + QLatin1Char( '|' ) + subnet + QLatin1Char( '|' ) + ssid;
 }
 
 QString fromSystemNetworkId( const QUuid& system_network_id )

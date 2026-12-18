@@ -42,7 +42,7 @@
 #include "MessageChangeConfigStore.h"
 #include "StrangerChatConfigStore.h"
 #include "MeshConfigStore.h"
-#include "NetworkClassifierConfigStore.h"
+#include "LocalNetworksConfigStore.h"
 #include "ConsoleConfigStore.h"
 #include "DatabaseConfigStore.h"
 #include "DefaultChatConfigStore.h"
@@ -80,7 +80,7 @@ namespace
 constexpr int c_inactiveUserCheckIntervalTicks = 3600;
 
 /**
- * How often onTickEvent() refreshes m_networkClassifier, roughly every 10 s
+ * How often onTickEvent() refreshes m_localNetworks, roughly every 10 s
  * at TickManager's default 1 s cadence: soon enough to follow a Windows
  * category edited in the system settings or a gateway MAC that just entered
  * the ARP cache, rare enough that reading the routing tables costs nothing.
@@ -111,8 +111,14 @@ Core::Core( VNumberManager& vnumber_manager, QObject* parent )
   // ServiceHost, or a test's bare emit -- sets the flag, and since direct connections run in the order they were
   // made, it is set before any other listener runs: the publisher's rebuild, connected later, already reads it true.
   connect( this, &Core::savedDataLoaded, this, [ this ]() { m_savedDataLoaded = true; }, Qt::DirectConnection );
-  // Every change of a group's members, wherever it comes from, in one place: its members out of sight of each other are told.
-  connect( this, &Core::groupUpdated, this, [ this ]( VNumber group_id ) { gossipSightWithinGroup( group_id ); }, Qt::DirectConnection );
+  // The groups we manage judged once, silently: a warning is for a change seen, never for the state found at start.
+  connect( this, &Core::savedDataLoaded, this, [ this ]()
+  {
+    m_groupPairsApart.clear();
+    warnGroupPairsApart( ID_INVALID ); // each group not judged yet: noted, nothing said
+  }, Qt::DirectConnection );
+  // A member gone or come, a group we now manage: judged again.
+  connect( this, &Core::groupUpdated, this, [ this ]( VNumber group_id ) { warnGroupPairsApartIn( group_id ); }, Qt::DirectConnection );
 
   mp_pluginHost = std::make_unique<PluginHost>( *this ); // owned by the unique_ptr alone, never a QObject child too
   mp_pluginHost->setMonotonicClock( [ this ]() { return m_monotonicClock.elapsed(); } );
@@ -129,8 +135,7 @@ Core::Core( VNumberManager& vnumber_manager, QObject* parent )
   // A network appearing or disappearing is exactly when the joined networks
   // change; the tick in onTickEvent() covers the changes that don't touch
   // reachability.
-  connect( &m_networkMonitor, &NetworkMonitor::onlineStateChanged, &m_networkClassifier, &NetworkClassifier::refresh );
-  connect( &m_networkClassifier, &NetworkClassifier::categoryChanged, this, &Core::onNetworkCategoryChanged );
+  connect( &m_networkMonitor, &NetworkMonitor::onlineStateChanged, &m_localNetworks, &LocalNetworks::refresh );
   // The firewall decides per profile, and another network is another
   // profile: read it again on every change of network; the first read
   // waits for our listener (FirewallWatcher's own comment says why).
@@ -143,35 +148,26 @@ Core::Core( VNumberManager& vnumber_manager, QObject* parent )
   // start: no date then, or that machine would never check again.
   m_updateChecker.setTodayFunction( [ this ]() { return m_clockGuard.isClamped() ? QDate() : m_clockGuard.now().date(); } );
   connect( this, &Core::localListenPortChanged, &m_firewallWatcher, [ this ]() { m_firewallWatcher.onListening( m_localListenPort ); } );
-  // Another network or category is another profile: a verdict a peer set aside holds again until one comes in on it.
-  connect( &m_networkClassifier, &NetworkClassifier::categoryChanged, &m_firewallWatcher, &FirewallWatcher::forgetDisproof );
-  connect( &m_networkClassifier, &NetworkClassifier::joinedNetworksChanged, &m_firewallWatcher, &FirewallWatcher::forgetDisproof );
-  connect( &m_networkClassifier, &NetworkClassifier::categoryChanged, &m_firewallWatcher, &FirewallWatcher::recheck );
-  connect( &m_networkClassifier, &NetworkClassifier::joinedNetworksChanged, &m_firewallWatcher, [ this ]()
+  // Another network, or the system's category of one, is another profile: a verdict a peer set aside holds again until one comes in on it.
+  connect( &m_localNetworks, &LocalNetworks::joinedNetworksChanged, &m_firewallWatcher, &FirewallWatcher::forgetDisproof );
+  connect( &m_localNetworks, &LocalNetworks::joinedNetworksChanged, &m_firewallWatcher, [ this ]()
   {
-    m_firewallWatcher.setLanProfiles( FirewallWatcher::lanProfilesOf( m_networkClassifier.joinedNetworks() ) );
+    m_firewallWatcher.setLanProfiles( FirewallWatcher::lanProfilesOf( m_localNetworks.joinedNetworks() ) );
     m_firewallWatcher.recheck();
   } );
-  connect( &m_networkClassifier, &NetworkClassifier::categoryChanged, this, &Core::followCircleNetworkRule );
-  connect( &m_networkClassifier, &NetworkClassifier::joinedNetworksChanged, this, [ this ]()
+  connect( &m_localNetworks, &LocalNetworks::joinedNetworksChanged, this, [ this ]()
   {
-    followCircleNetworkRule();
-    keepLeaseInterfaces( m_networkClassifier.joinedNetworks() );
-    emit joinedNetworksChanged( m_networkClassifier.joinedNetworks() );
+    keepLeaseInterfaces( m_localNetworks.joinedNetworks() );
+    QSet<QString> network_keys;
+    for( const JoinedNetwork& joined : m_localNetworks.joinedNetworks() )
+      network_keys.insert( networkKeyOf( joined ) );
+    m_outOfSightRedials.forgetNetworksNotIn( network_keys ); // dialed only on the network each was learned on
+    m_networkStats.setOutOfSightRedialsKept( m_outOfSightRedials.size() );
+    emit joinedNetworksChanged( m_localNetworks.joinedNetworks() );
     refreshLocalLanEndpoints();
-
-    // A peer met while its network was not identified yet (Windows' network
-    // still being identified, a gateway not in the ARP cache yet) is judged
-    // again once it is: no categoryChanged() fires for a network already
-    // stored as private. Only peers now on a private network, the one place
-    // onDirectNetworkConnection() grants anything.
-    const QHash<VNumber, QHostAddress> direct_peers = m_directPeerHostAddresses;
-    for( auto it = direct_peers.cbegin(); it != direct_peers.cend(); ++it )
-    {
-      if( isDirectlyOnPrivateNetwork( it.key() ) )
-        onDirectNetworkConnection( it.key(), it.value() );
-    }
   } );
+  m_outOfSightRedials.setMax( m_announceConfig.outOfSightRedialsMax );
+  m_networkStats.setOutOfSightRedialsKept( m_outOfSightRedials.size() );
 
   // Wired once here, self-contained, exactly like m_networkMonitor's own
   // connection above -- see m_fileTransferIOWorker's own doc comment for
@@ -564,7 +560,7 @@ ChatMessage Core::sendPluginMissedAttempt( VNumber to_user_id, const PluginMisse
   }, true );
 }
 
-void Core::addPluginMissedAttempt( VNumber from_user_id, const PluginMissedAttempt& attempt, const QUuid& message_uuid )
+void Core::addPluginMissedAttempt( VNumber from_user_id, const PluginMissedAttempt& attempt, const QUuid& message_uuid, bool read_already )
 {
   if( !attempt.isValid() || message_uuid.isNull() || from_user_id == ID_LOCAL_USER || !m_userManager.findUser( from_user_id ).isValid() )
     return;
@@ -576,6 +572,12 @@ void Core::addPluginMissedAttempt( VNumber from_user_id, const PluginMissedAttem
   message.setSenderId( from_user_id );
   message.setTimestamp( m_chatMessagePlacement.placeWritten( from_user_id, m_clockGuard.now() ) );
   message.setPluginMissedAttempt( written );
+  if( read_already )
+  {
+    // Never unread and never notified: another row says it, or one like it was notified a moment ago.
+    message.addRecipient( ID_LOCAL_USER );
+    message.updateRecipientState( ID_LOCAL_USER, ReceiptState::Read, message.timestamp() );
+  }
   m_writtenHereMessageUuids.insert( message_uuid );
   qCDebug( lcCore ) << qPrintable( objectName() ) << "writing a missed attempt" << qPrintable( message.messageUuid().toString( QUuid::WithoutBraces ) ) << "from user id" << from_user_id << "-- never sent";
   // The received message's own path: persisted, then shown, counted and notified -- onChatMessageSaved() acknowledges nothing for it.
@@ -649,6 +651,11 @@ VNumber Core::reportedRelayHopFor( VNumber user_id ) const
 {
   const User user = m_userManager.findUser( user_id );
   if( !user.isValid() || user.status() == User::Online )
+    return ID_INVALID;
+  // **Out of our sight, or with no word yet, a hop changes nothing**: their
+  // route is kept, a fact, but nobody is reported through it unless in sight
+  // -- not online, not in the room -- as usableRelayHopFor() writes to nobody.
+  if( !isInSightAcrossAHop( user_id ) )
     return ID_INVALID;
 
   const auto is_contacts_only_hop = [ this ]( VNumber hop_id ) { return isContactsOnlyRelayHop( hop_id ); };
@@ -745,6 +752,7 @@ void Core::onTickEvent()
   sendDueMeshAcks( mesh_now_msecs );
   expirePendingSight(); // a no-op while no peer is held
   // Before the outbox's snapshot below, like the two above: asked this tick.
+  askIdentityRequestsPastTheirWait();
   askAnnouncedChanges();
 
   // **Before the retry below**: a copy of the room past its deadline is
@@ -857,6 +865,8 @@ void Core::onTickEvent()
   if( m_clockGuard.checkForJump() )
     emitClockStateIfChanged();
 
+  askForMissingMemberCards();
+
   // Throttled to roughly once per hour (c_inactiveUserCheckIntervalTicks)
   // rather than every tick -- see removeInactiveUsers()'s own doc comment.
   if( ++m_ticksSinceLastInactiveUserCheck >= c_inactiveUserCheckIntervalTicks )
@@ -881,7 +891,7 @@ void Core::onTickEvent()
   if( ++m_ticksSinceLastNetworkRefresh >= c_networkRefreshIntervalTicks )
   {
     m_ticksSinceLastNetworkRefresh = 0;
-    m_networkClassifier.refresh();
+    m_localNetworks.refresh();
   }
 
   if( ++m_ticksSinceLastPowerSaveCheck >= c_powerSaveCheckIntervalTicks )
@@ -890,14 +900,7 @@ void Core::onTickEvent()
     checkPowerSaving();
   }
 
-  // Counts down, not up -- 0 means no search in progress at all, so this
-  // is a no-op on every tick between searches, not just throttled like
-  // the two counters just above. See m_searchTicksRemaining's own doc
-  // comment.
-  if( m_searchTicksWithoutBluetooth > 0 )
-    --m_searchTicksWithoutBluetooth;
-  if( m_searchTicksRemaining > 0 && --m_searchTicksRemaining == 0 )
-    onSearchTimeout();
+  applySearchDue( m_searchProgress.tick( m_searchProgress.isSearching() ? reachableUserIds() : QSet<VNumber>() ) );
 
   refreshWaitingMessages(); // last: whatever this tick delivered, failed or dropped
 }
@@ -907,7 +910,11 @@ void Core::sendToReachablePeer( VNumber recipient_id, const Message& message, st
   if( isRefusedByPeer( recipient_id, message ) )
     return;
 
-  if( isReachedOnlyThroughAnotherKey( recipient_id ) )
+  // **Our declaration excepted**: bound to the key that link proves, it
+  // tells its holder only what any linked peer learns, and without it a
+  // peer whose new key waits for the person would close the link for want
+  // of it -- leaving nothing to confirm on.
+  if( message.type() != Message::Type::SightDeclaration && isReachedOnlyThroughAnotherKey( recipient_id ) )
   {
     m_networkStats.noteSendWithheldFromAnotherKey();
     qCDebug( lcCore ) << qPrintable( objectName() ) << "withholding" << static_cast<int>( message.type() ) << "from user id" << recipient_id
@@ -1041,6 +1048,8 @@ void Core::setNetworkLimitsConfig( const NetworkLimitsConfig& limits_config )
 void Core::setAnnounceConfig( const AnnounceConfig& announce_config )
 {
   m_announceConfig = announce_config;
+  m_outOfSightRedials.setMax( announce_config.outOfSightRedialsMax );
+  m_networkStats.setOutOfSightRedialsKept( m_outOfSightRedials.size() );
 
   qCDebug( lcCore ) << qPrintable( objectName() ) << "announce parameters set: period at least" << m_announceConfig.periodMinMsecs
                      << "ms, domain budget" << m_announceConfig.domainBudgetPerSecond << "per second, validity factor" << m_announceConfig.validityFactor;
@@ -1253,13 +1262,12 @@ bool Core::setNamedParameter( const QString& name, const QString& value, QString
     return true;
   }
 
-  // The joined networks' classification.
-  NetworkClassifierConfig classifier_config = m_networkClassifier.config();
+  // The joined networks' reading.
+  LocalNetworksConfig classifier_config = m_localNetworks.config();
   QString classifier_error;
-  if( NetworkClassifierConfigStore::applyNamedParameter( classifier_config, name, value, &classifier_error ) )
+  if( LocalNetworksConfigStore::applyNamedParameter( classifier_config, name, value, &classifier_error ) )
   {
-    m_networkClassifier.setConfig( classifier_config );
-    takeCircleNetworkRule();
+    m_localNetworks.setConfig( classifier_config );
     return true;
   }
 

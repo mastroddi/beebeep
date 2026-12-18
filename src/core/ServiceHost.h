@@ -65,8 +65,10 @@
 
 class BluetoothAdapterWatch;
 class BluetoothAdvertiser;
+class BluetoothCentralBackendInterface;
 class BluetoothDiscoverer;
 class BluetoothManager;
+class BluetoothPeripheralBackendInterface;
 class DatabaseInterface;
 class QThread;
 class QThreadPool;
@@ -322,6 +324,23 @@ public:
    */
   inline void setMasterKeyDeriverForTesting( NetworkPasswordKeys::MasterKeyDeriver deriver ) { m_masterKeyDeriver = std::move( deriver ); }
 
+  /** @brief What a Bluetooth manager is given for the real peripheral backend: itself, or a wrapper of it. */
+  using BluetoothPeripheralWrapper = std::function<BluetoothPeripheralBackendInterface&( BluetoothPeripheralBackendInterface& )>;
+  /** @brief The same for the real central backend. */
+  using BluetoothCentralWrapper = std::function<BluetoothCentralBackendInterface&( BluetoothCentralBackendInterface& )>;
+
+  /**
+   * @brief Puts a test's wrappers between every Bluetooth manager this host starts and its real backends: a platform's behaviour where there is none of it.
+   *
+   * Never called by the product; before start(). What they return is not
+   * owned and must outlive this host; it works on the Bluetooth thread.
+   */
+  inline void setBluetoothWrappersForTesting( BluetoothPeripheralWrapper wrap_peripheral, BluetoothCentralWrapper wrap_central )
+  {
+    m_wrapBluetoothPeripheral = std::move( wrap_peripheral );
+    m_wrapBluetoothCentral = std::move( wrap_central );
+  }
+
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
 
   /**
@@ -385,6 +404,9 @@ private:
   void importLegacyChatArchives( const LegacyInstallation& installation, const LegacyImport& import, const QString& saved_chats_file_path );
 #endif
 
+  /** @brief Counts the messages due, a batch at a time on the database thread; the total goes to Core::dueMessagesCounted(). */
+  void countDueMessages( const QUuid& request_id, const MessageRetentionSweep& sweep, const MessageRetentionCursor& from, int max_messages, qint64 counted );
+
   /**
    * @brief Seeds VNumberManager/Core from the database read, then starts the network thread -- in that exact order.
    *
@@ -421,10 +443,8 @@ private:
    * emits nothing toward `NetworkManager`, so it carries none of that
    * method's own "must be wired first" constraint.
    *
-   * `persisted_network_classifications` goes to
-   * `NetworkClassifier::loadSaved()` before
-   * `startNetworkThread()` too, so a peer connecting right away
-   * already finds its network classified.
+   * `LocalNetworks::start()` runs before `startNetworkThread()` too, so
+   * the network thread starts with the networks joined.
    *
    * `persisted_group_acceptances` goes to
    * `Core::loadSavedGroupAcceptances()` right after the groups, before
@@ -468,7 +488,6 @@ private:
                           const QList<FileTransferRecord>& persisted_pending_file_offers,
                           const QList<KnownAddress>& persisted_known_addresses,
                           const QList<BlockedUser>& persisted_blocked_users,
-                          const QList<NetworkClassification>& persisted_network_classifications,
                           const QList<GroupAcceptance>& persisted_group_acceptances,
                           const QList<PluginOutboxEntry>& persisted_plugin_outbox,
                           const QList<PluginSession>& persisted_plugin_sessions,
@@ -663,6 +682,8 @@ private:
   ListedHostsPolicy m_listedHostsPolicy; /**< See setListedHostsPolicy(). */
   SigningKeyDerivation m_signingKeyDerivation = &SigningIdentity::fromE2EIdentity; /**< See setSigningKeyDerivation(). */
   NetworkPasswordKeys::MasterKeyDeriver m_masterKeyDeriver; /**< See setMasterKeyDeriverForTesting(); empty: NetworkManager's own. */
+  BluetoothPeripheralWrapper m_wrapBluetoothPeripheral; /**< See setBluetoothWrappersForTesting(); empty: the backend itself. */
+  BluetoothCentralWrapper m_wrapBluetoothCentral; /**< See setBluetoothWrappersForTesting(); empty: the backend itself. */
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   bool m_legacyBridgeEnabled = false;
   std::shared_ptr<const LegacyVoiceConverterInterface> mp_legacyVoiceConverter; /**< See setLegacyVoiceConverter(); shared with the pool's jobs, which may outlive a call. */

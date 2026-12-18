@@ -190,6 +190,7 @@ function Required-ClientFiles
     'plugins\networkinformation\qnetworklistmanager.dll',  # a cable or a Wi-Fi going away goes unnoticed without it
     'plugins\multimedia\ffmpegmediaplugin.dll',            # voice notes
     'Qt6WebView.dll', 'plugins\webview\qtwebview_webview2.dll', # a game inside BeeBEEP: without the backend the first game aborts the process
+    'Qt6QuickTemplates2.dll', 'qml\QtQuick\Templates',     # imported by our own QML, not only by the style
     'qml\QtQuick\Controls\FluentWinUI3', 'themes'
   )
   foreach( $format in (Image-Formats) ) { $files += "plugins\imageformats\$format.dll" }

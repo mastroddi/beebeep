@@ -25,8 +25,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import "DateTimeFormat.js" as DateTimeFormat
-import "PresenceText.js" as PresenceText
 
 // One row in ContactsScreen.qml's ListView, bound to UserListModel's roles
 // (see src/ui/UserListModel.h), on the same row pattern as
@@ -38,7 +36,14 @@ import "PresenceText.js" as PresenceText
 // or a long press by touch (contextMenuRequested(), ContextMenu.qml) --
 // and from inside the chat, via ConversationScreen.qml's tappable header.
 //
-// Presence reads two ways at once: the avatar is desaturated (full
+// A group we are a member of is a row too (model.isGroup, from
+// UserGroupRowsModel): the group's glyph, in colour while another member
+// can be written to, and "N members" for its second line; it opens the
+// group's chat, its (i) the group's details; the screen never lets it be
+// ticked.
+//
+// Presence -- PresenceAvatar.qml and PresenceLine.qml, which a group's
+// members share -- reads two ways at once: the avatar is desaturated (full
 // grayscale, see AvatarImage.qml's own `desaturated` doc comment) while
 // offline and full color while online, and the second line is either
 // "Online" (green) or, offline, the last-connection date/time in secondary
@@ -58,40 +63,99 @@ import "PresenceText.js" as PresenceText
 // **Deliberately no online dot** on the avatar: it said again
 // what the colour and the second line already say.
 //
-// A contact carries a mark on its avatar's bottom corner, the people glyph of
-// a contact's detail: filled in the accent while it counts as a Contact
-// right now, outlined grey while it is stored as one but counts as
-// Discovered here (a public network, or its key changed) -- and then the
-// second line says why. Discovered, the normal state, has no mark. No word
-// after the name: beside "Last seen: ..." the name has no room left.
+// **What the row marks is chosen in one place** (tagged): "none" today --
+// nobody is tagged for not being a contact, since almost everyone met is
+// not one, and the details, a group's members and the "add and go on"
+// rows say it where it limits something. "nonContacts" tags them "Not a
+// contact"; "contacts" would mark the contacts instead (not built). Every
+// choice keeps the grey "Contact to verify", after the status, for a contact
+// that does not count now (a 5.x peer without a network password, a key
+// not yet proven, or a key changed), whose detail says why. A blocked
+// person has its own tag only, and no "Last seen". Online or not, the tag
+// is there, under the name: the status always first, then "Just found",
+// then the relationship, wrapping. The name is alone on its line.
 //
-// A contact's presence status shows on the same mark, never a second badge:
-// red with the people glyph while Busy, red with the phone while in a call,
-// filled grey for a status a newer BeeBEEP sent -- filled, so it never reads
-// as the outlined "Contact paused" -- and its word takes "Online"'s place:
+// A contact's presence status shows as a mark on its avatar's bottom
+// corner, only while it has one: red with the people glyph while Busy, red
+// with the phone while in a call, amber with the clock while away, grey for
+// a status a newer BeeBEEP sent -- and its word takes "Online"'s place:
 // shape, colour and word together.
+//
+// **Compact** (the list's "Compact list", on every device): one line with
+// the status as a small sign in the avatar's place (PresenceDot.qml), the
+// name and the (i), so that many more people fit. Blocked and "Contact to
+// verify" are signs too, in the same place; "Just found" stays a tag beside the
+// name, and "5.x" one before the (i), as in the usual row; the
+// name elides before them. The words cost
+// no room there: a tooltip over the sign or the name (which in both views
+// also tells the whole of a name the row cuts), the description a
+// screen reader reads, the person's page. 28 high on a computer, a touch
+// target's least height on a phone or a tablet, higher with larger text.
+// **Deliberately the same delegate**: a second one would drift apart.
+//
+// **The device's name** (the list's "Show device names", or a search that
+// found it) is beside the state, "Online · PC-CONTAB-03", under it when the
+// line is short; compact, in grey at the row's end, where the name elides
+// before it. It never shortens the name of the usual row.
 ItemDelegate
 {
   id: contact_delegate
 
   // A screen reader says whom the row opens a chat with.
   Accessible.name: model.displayName
-  // What the second line and the avatar's mark show, in words.
-  Accessible.description: [ model.isOnline ? ( contact_delegate.presenceWord.length > 0 ? contact_delegate.presenceWord : contact_delegate.onlineWord ) : contact_delegate.relayedLine.length > 0 ? contact_delegate.relayedLine : contact_delegate.nearbyLine,
-                            !model.isContact ? "" : model.isEffectiveContact ? qsTr( "Contact" ) : qsTr( "Contact paused" ) ]
-                          .filter( part => part.length > 0 ).join( ", " )
+  // What the second line and the tag after the name show, in words.
+  Accessible.description: model.isGroup ? member_count_label.text
+                                        : [ contact_delegate.found ? contact_delegate.foundText : "" ].concat( contact_delegate.compact ? [ contact_delegate.statusWords ]
+                                                                                                       : [ presence_line.spokenText, contact_delegate.deviceText, contact_delegate.relationshipTag, model.isBlocked ? contact_delegate.blockedText : "" ] ).filter( part => part.length > 0 ).join( ", " )
 
-  // Online: how, when Bluetooth is all that carries it.
-  //: A user's status when they are online and only Bluetooth connects you, no Wi-Fi or network.
-  readonly property string onlineWord: model.isOverBluetooth ? qsTr( "Online via Bluetooth" ) : qsTr( "Online" )
-  // The presence status's word ("Busy", "In a call"), empty while Available or not a contact that counts.
-  readonly property string presenceWord: PresenceText.word( model.presence )
-  // Reached only through a relay: its second line, empty otherwise.
-  //: A user's status when only another BeeBEEP passes our messages on: %1 is the name of whoever runs that BeeBEEP.
-  readonly property string relayedLine: !model.isOnline && model.relayName.length > 0 ? qsTr( "Online through %1" ).arg( model.relayName ) : ""
-  // Recognised over Bluetooth and neither online nor relayed: its second line, empty otherwise.
-  //: A contact's status when their phone or computer is heard one Bluetooth hop away, with no connection: a hint that they are near, not that they are online.
-  readonly property string nearbyLine: !model.isOnline && relayedLine.length === 0 && model.isNearby ? qsTr( "Nearby over Bluetooth" ) : ""
+  /** Whom the last search for users found: the list's to say. */
+  property bool found: false
+
+  /**
+   * Beside the (i), "5.x" would leave the name and its tags less than about six letters' heights of line -- a narrow
+   * phone with the system's larger text -- and they would break in the middle of a word: it goes under the name then,
+   * last. From the row's width alone, so that every row of the list does the same.
+   */
+  readonly property bool legacyUnder: !contact_delegate.compact
+    && contact_delegate.availableWidth - theme.avatarListSize - details_button.implicitWidth - legacy_tag.implicitWidth - 3 * row_layout.spacing < 6 * name_metrics.height
+
+  //: The tag of a person the last search for users found: it goes after a while.
+  readonly property string foundText: qsTr( "Just found" )
+  readonly property string blockedText: qsTr( "Blocked" )
+
+  /** The device's name is shown: the list's to say. */
+  property bool showsDevice: false
+  /** The name of the device they are on, or were last; "" while it is not shown or they told none. */
+  readonly property string deviceText: contact_delegate.showsDevice ? model.deviceName || "" : ""
+
+  /** One line each, for a list that shows more people: the list's to say. */
+  property bool compact: false
+  /** The compact row's least height: a finger's on a phone or a tablet. */
+  property int compactHeight: theme.platform === "android" ? 48 : theme.platform === "ios" ? 44 : 28
+  /** What the compact row says with a sign, in words: its tooltip and, the same text, a screen reader's description. */
+  readonly property string statusWords: model.isGroup ? member_count_label.text
+    : [ model.isBlocked ? contact_delegate.blockedText : "", contact_delegate.relationshipTag, presence_line.fullText, contact_delegate.deviceText, model.isLegacy ? "BeeBEEP 5.x" : "" ].filter( part => part.length > 0 ).join( ", " )
+
+  /** Who carries a tag for their relationship: "none" (only a contact to verify), "nonContacts" (also "Not a contact"); "contacts" is not built. */
+  readonly property string tagged: "none"
+
+  // The tag after the name: a contact to verify, or -- as tagged says -- who is not a contact; empty for a contact and for a blocked person (its own tag).
+  readonly property string relationshipTag: model.isBlocked || model.isEffectiveContact ? ""
+    : model.isContact
+      //: A tag after a person's name in the Users list: they are your contact, but BeeBEEP cannot yet be sure it is really them (their security key changed, no connection proved it yet, or BeeBEEP 5.x without a network password); their details say what to do.
+      ? qsTr( "Contact to verify" )
+      : contact_delegate.tagged === "nonContacts" ? qsTr( "Not a contact" ) : ""
+
+  /** The list is selecting: a tap ticks the row; the (i), the swipe, the file drop are off. */
+  property bool selecting: false
+  /** Ticked in the list's selection. */
+  property bool selected: false
+  /** May be ticked: a blocked person only in the Blocked list. Dimmed while selecting otherwise. */
+  property bool selectable: true
+
+  // While selecting the system names the row selected or not, in its own words.
+  Accessible.selectable: contact_delegate.selecting && contact_delegate.selectable
+  Accessible.selected: contact_delegate.selecting && contact_delegate.selected
 
   /** The (i) pressed, or the row swiped toward its trailing side: the user's details. */
   signal detailsRequested()
@@ -102,8 +166,8 @@ ItemDelegate
 
   width: ListView.view ? ListView.view.width : implicitWidth
   padding: 0
-  topPadding: 10
-  bottomPadding: 10
+  topPadding: contact_delegate.compact ? 2 : 10
+  bottomPadding: contact_delegate.compact ? 2 : 10
   // The (i)'s own touch target is the trailing margin; padding does not
   // mirror by itself under a right-to-left layout.
   leftPadding: LayoutMirroring.enabled ? 4 : 16
@@ -129,6 +193,7 @@ ItemDelegate
     target: null
     yAxis.enabled: false
     acceptedDevices: PointerDevice.TouchScreen
+    enabled: !contact_delegate.selecting
     onTranslationChanged: contact_delegate.swipePulled = Math.min( contact_delegate.width / 2, Math.max( 0, translation.x * contact_delegate.swipeSign ) )
     onActiveChanged:
     {
@@ -143,7 +208,7 @@ ItemDelegate
 
   background: Rectangle
   {
-    color: contact_delegate.down ? theme.accentSoftColor : theme.surfaceColor
+    color: contact_delegate.down || contact_delegate.selected ? theme.accentSoftColor : theme.surfaceColor
 
     // What the swipe uncovers, on the trailing side: the (i), lit once letting go opens the details.
     Rectangle
@@ -169,224 +234,379 @@ ItemDelegate
     {
       height: 1
       anchors.left: parent.left
-      anchors.leftMargin: contact_delegate.leftPadding + theme.avatarListSize + 12
+      anchors.leftMargin: contact_delegate.leftPadding + ( contact_delegate.compact ? presence_dot.implicitWidth : theme.avatarListSize ) + 12
       anchors.right: parent.right
       anchors.bottom: parent.bottom
       color: theme.dividerColor
+    }
+
+    // The keyboard's focus (a tap never gives it), as on the settings rows: the row Enter opens.
+    Rectangle
+    {
+      objectName: "rowFocusRing"
+      visible: contact_delegate.visualFocus
+      anchors.fill: parent
+      anchors.margins: 2
+      radius: 4
+      color: "transparent"
+      border.width: 2
+      border.color: theme.accentColor
+      Accessible.ignored: true
     }
   }
 
   contentItem: RowLayout
   {
+    id: row_layout
     transform: Translate { x: contact_delegate.swipeSign * contact_delegate.swipePulled }
     spacing: 12
+    opacity: contact_delegate.selecting && !contact_delegate.selectable ? 0.5 : 1
 
+    // Selecting, a round checkbox at the row's start, as WhatsApp's and Telegram's: an empty ring, filled with a
+    // check once ticked; the avatar moves aside for it. A row that cannot be ticked shows it disabled. The row
+    // itself tells a screen reader selected or not.
     Item
     {
-      Layout.preferredWidth: theme.avatarListSize
-      Layout.preferredHeight: theme.avatarListSize
+      id: selection_check
+      objectName: "selectionCheck"
+      property real shownWidth: contact_delegate.selecting ? 24 : 0
+      Layout.preferredWidth: shownWidth
+      Layout.preferredHeight: 24
       Layout.alignment: Qt.AlignVCenter
-
-      AvatarImage
-      {
-        anchors.fill: parent
-        userId: model.userId
-        avatarVersion: model.avatarVersion
-        displayName: model.displayName
-        colorHex: model.colorHex
-        desaturated: !model.isOnline && contact_delegate.relayedLine.length === 0
-      }
-
-      // Left, where the contact mark on the right leaves room (mirrored right to left).
-      BluetoothBadge
-      {
-        visible: ( model.isOnline && model.isOverBluetooth ) || contact_delegate.nearbyLine.length > 0
-        outlined: !model.isOnline
-        anchors.left: parent.left
-        anchors.bottom: parent.bottom
-        anchors.leftMargin: -2
-        anchors.bottomMargin: -2
-      }
+      Layout.rightMargin: contact_delegate.selecting ? 0 : -row_layout.spacing
+      visible: shownWidth > 0
+      clip: true
+      enabled: contact_delegate.selectable
+      Behavior on shownWidth { NumberAnimation { duration: theme.reducedMotion ? 0 : 150; easing.type: Easing.OutCubic } }
+      Accessible.ignored: true
 
       Rectangle
       {
-        objectName: "contactMark"
-        visible: model.isContact
-        width: 18
-        height: 18
-        radius: 9
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.rightMargin: -2
-        anchors.bottomMargin: -2
-        // The glyph reads at 4.5:1 or more on every fill, in both themes (PresenceText.markGlyphColor()).
-        color: !model.isEffectiveContact ? theme.surfaceColor : PresenceText.markColor( model.presence, theme )
-        border.width: model.isEffectiveContact ? 2 : 1
-        border.color: model.isEffectiveContact ? theme.surfaceColor : theme.textSecondaryColor
+        objectName: "selectionCheckBox"
+        width: 24
+        height: 24
+        radius: 12
+        color: contact_delegate.selected ? theme.accentColor : "transparent"
+        border.width: contact_delegate.selected ? 0 : 2
+        border.color: selection_check.enabled ? theme.textSecondaryColor : theme.textDisabledColor
+        Accessible.ignored: true
 
         Icon
         {
-          objectName: "contactMarkGlyph"
           anchors.centerIn: parent
-          name: model.isEffectiveContact ? PresenceText.markIcon( model.presence ) : "users"
-          size: 11
-          color: model.isEffectiveContact ? PresenceText.markGlyphColor( model.presence, theme ) : theme.textSecondaryColor
+          width: 16
+          height: 16
+          name: "check"
+          color: theme.textOnAccentColor
+          visible: contact_delegate.selected
           Accessible.ignored: true
         }
       }
+    }
+
+    PresenceDot
+    {
+      id: presence_dot
+      objectName: "rowPresenceDot"
+      visible: contact_delegate.compact
+      Layout.alignment: Qt.AlignVCenter
+      side: Math.max( 16, Math.round( name_metrics.height * 0.6 ) )
+      isGroup: model.isGroup
+      online: model.isOnline
+      relayed: presence_line.relayedLine.length > 0
+      presence: model.presence
+      blocked: model.isBlocked
+      toVerify: model.isContact && contact_delegate.relationshipTag.length > 0
+
+      HoverHandler { id: dot_hover }
+    }
+
+    PresenceAvatar
+    {
+      id: row_avatar
+      visible: !contact_delegate.compact
+      objectName: "rowAvatar"
+      Layout.preferredWidth: theme.avatarListSize
+      Layout.preferredHeight: theme.avatarListSize
+      Layout.alignment: Qt.AlignVCenter
+      userId: model.userId
+      avatarVersion: model.avatarVersion
+      displayName: model.displayName
+      colorHex: model.colorHex
+      isGroup: model.isGroup
+      initialsOnly: !listPhotos.shown
+      online: model.isOnline
+      relayed: presence_line.relayedLine.length > 0
+      nearby: presence_line.nearbyLine.length > 0
+      overBluetooth: model.isOverBluetooth
+      presence: model.presence
+      showsMark: model.isEffectiveContact
     }
 
     ColumnLayout
     {
       Layout.fillWidth: true
+      // Compact, the row's least height, unless the text is larger.
+      Layout.minimumHeight: contact_delegate.compact ? contact_delegate.compactHeight - 4 : 0
+      Layout.alignment: Qt.AlignVCenter
       spacing: 3
 
-      RowLayout
+      // The name alone on its line: two lines when it is longer, then it elides. Compact, one line, shared with
+      // whom the last search found.
+      Flow
       {
+        id: name_flow
+        objectName: "contactNameFlow"
         Layout.fillWidth: true
-        spacing: 8
+        Layout.alignment: Qt.AlignVCenter
+        spacing: 6
+
+        // Compact, what the name may take beside the tag, which is never cut; a name left with too little has the tag under it.
+        readonly property real nameRoom: contact_delegate.compact && tags_item.visible && width - tags_item.implicitWidth - spacing >= width * 0.3
+          ? width - tags_item.implicitWidth - spacing : width
 
         PlainLabel
         {
+          id: name_label
           objectName: "contactNameLabel"
           horizontalAlignment: Text.AlignLeft
-          Layout.fillWidth: !model.isLegacy && !model.isBlocked
           // Rounded up: a fractional implicit width ("Anna" in DemiBold) came out a pixel short and elided.
-          Layout.maximumWidth: Math.ceil( implicitWidth )
+          width: Math.min( Math.ceil( implicitWidth ), name_flow.nameRoom )
           text: model.displayName
           color: theme.textPrimaryColor
           font.weight: Font.DemiBold
-          // A second line before eliding, at the system's largest text sizes.
-          wrapMode: Text.Wrap
-          maximumLineCount: 2
+          wrapMode: contact_delegate.compact ? Text.NoWrap : Text.Wrap
+          maximumLineCount: contact_delegate.compact ? 1 : 2
           elide: Text.ElideRight
+
+          HoverHandler { id: name_hover }
         }
 
-        // A peer reached through the BeeBEEP 5.x bridge: its "5.x" tag.
-        // ContactDetailScreen.qml's note says what it means.
-        LegacyTag
+        // Compact, beside the name: whom the last search found.
+        Item
         {
-          visible: model.isLegacy
-          personName: model.displayName
-          version: model.legacyVersion
+          id: tags_item
+          visible: contact_delegate.compact && contact_delegate.found
+          implicitWidth: compact_found_tag.implicitWidth
+          implicitHeight: Math.max( compact_found_tag.implicitHeight, name_metrics.height )
+
+          FontMetrics
+          {
+            id: name_metrics
+            font: name_label.font
+          }
+
+          RowTag
+          {
+            id: compact_found_tag
+            objectName: "compactFoundTag"
+            anchors.verticalCenter: parent.verticalCenter
+            availableWidth: name_flow.width
+            text: contact_delegate.foundText
+            color: theme.infoBannerColor
+            border.color: theme.accentColor
+            textColor: theme.accentColor
+            bold: true
+          }
+        }
+      }
+
+      // A group's second line: how many we are in it, ourselves included.
+      PlainLabel
+      {
+        id: member_count_label
+        objectName: "groupMemberCount"
+        visible: model.isGroup && !contact_delegate.compact
+        Layout.fillWidth: true
+        text: model.isGroup ? qsTr( "%n member(s)", "", model.memberCount ) : ""
+        color: theme.textSecondaryColor
+        font.pointSize: theme.fontSizeCaption
+        elide: Text.ElideRight
+        Accessible.ignored: true
+      }
+
+      // Under the name, wrapping when the line is short: where they are now, first so that it always starts at the
+      // same place, then whom the last search found, then their relationship.
+      Flow
+      {
+        id: status_flow
+        objectName: "contactStatusFlow"
+        visible: !model.isGroup && !contact_delegate.compact && ( presence_line.hasText || contact_delegate.deviceText.length > 0 || contact_delegate.found || model.isBlocked || contact_delegate.relationshipTag.length > 0
+          || ( model.isLegacy && contact_delegate.legacyUnder ) )
+        Layout.fillWidth: true
+        spacing: 6
+
+        PresenceLine
+        {
+          id: presence_line
+          objectName: "rowPresenceLine"
+          width: Math.min( Math.ceil( implicitWidth ), status_flow.width )
+          online: model.isOnline
+          notResponding: model.isNotResponding
+          presence: model.presence
+          overBluetooth: model.isOverBluetooth
+          relayName: model.relayName
+          nearby: model.isNearby
+          // Blocked says it all: no connection of theirs is taken, when the last one was is nothing to look for.
+          lastConnection: model.isBlocked ? undefined : model.lastConnection
+        }
+
+        // After the state, with the dot between them only where both fit on one line.
+        PlainLabel
+        {
+          id: device_label
+          objectName: "deviceNameLabel"
+          readonly property bool besideState: presence_line.hasText
+            && presence_line.width + status_flow.spacing + Math.ceil( dotted_metrics.advanceWidth ) <= status_flow.width
+          visible: contact_delegate.deviceText.length > 0
+          horizontalAlignment: Text.AlignLeft
+          width: Math.min( Math.ceil( implicitWidth ), status_flow.width )
+          text: besideState ? dotted_metrics.text : contact_delegate.deviceText
+          color: theme.textSecondaryColor
+          font.pointSize: theme.fontSizeCaption
+          wrapMode: Text.Wrap
+          Accessible.ignored: true // the row's description says it
+
+          TextMetrics
+          {
+            id: dotted_metrics
+            font: device_label.font
+            text: "\u00B7 " + contact_delegate.deviceText
+          }
+        }
+
+        RowTag
+        {
+          objectName: "foundTag"
+          visible: contact_delegate.found
+          availableWidth: status_flow.width
+          text: contact_delegate.foundText
+          color: theme.infoBannerColor
+          border.color: theme.accentColor
+          textColor: theme.accentColor
+          bold: true
+        }
+
+        // Who is not a contact here, by contrast: a contact carries nothing.
+        // ContactDetailScreen.qml says why a contact is to verify.
+        RowTag
+        {
+          objectName: "relationshipTag"
+          visible: contact_delegate.relationshipTag.length > 0
+          availableWidth: status_flow.width
+          text: contact_delegate.relationshipTag
         }
 
         // Blocked: its connections are refused until it is unblocked
         // from its detail screen -- the one tag in the danger colour.
-        Rectangle
+        RowTag
         {
+          objectName: "blockedTag"
           visible: model.isBlocked
-          implicitWidth: blocked_tag_label.implicitWidth + 16
-          implicitHeight: blocked_tag_label.implicitHeight + 2
-          radius: height / 2
+          availableWidth: status_flow.width
+          text: contact_delegate.blockedText
           color: "transparent"
-          border.width: 1
           border.color: theme.dangerColor
-
-          Label
-          {
-            id: blocked_tag_label
-            textFormat: Text.PlainText
-            anchors.centerIn: parent
-            text: qsTr( "Blocked" ) // fits: one word, the pill sized to it; the name beside it elides
-            font.pointSize: theme.fontSizeCaption
-            font.weight: Font.DemiBold
-            color: theme.dangerColor
-          }
+          textColor: theme.dangerColor
+          bold: true
         }
 
-        // Always there: with no tag and no second line, nothing else in the
-        // row could take the spare width, and the layout would spread it on
-        // both sides of the name, out of column with the others.
-        Item { Layout.fillWidth: true }
-      }
-
-      PlainLabel
-      {
-        objectName: "contactOnlineLabel"
-        horizontalAlignment: Text.AlignLeft
-        Layout.fillWidth: true
-        visible: model.isOnline
-        text: model.isNotResponding
-          ? qsTr( "Not responding" )
-          : contact_delegate.presenceWord.length > 0
-            ? contact_delegate.presenceWord
-          : !model.isContact || model.isEffectiveContact
-            ? contact_delegate.onlineWord
-            : model.contactSuspended
-              ? qsTr( "Online · contact paused: security key changed" )
-              : qsTr( "Online · contact paused on this network" )
-        color: model.isNotResponding ? theme.textSecondaryColor
-             : model.presence.length > 0 ? PresenceText.wordColor( model.presence, theme )
-             : !model.isContact || model.isEffectiveContact ? theme.onlineTextColor : theme.textSecondaryColor
-        font.pointSize: theme.fontSizeCaption
-        wrapMode: Text.WordWrap
-      }
-
-      PlainLabel
-      {
-        objectName: "contactRelayedLabel"
-        horizontalAlignment: Text.AlignLeft
-        Layout.fillWidth: true
-        visible: contact_delegate.relayedLine.length > 0
-        text: contact_delegate.relayedLine
-        color: theme.onlineTextColor
-        font.pointSize: theme.fontSizeCaption
-        wrapMode: Text.WordWrap
-      }
-
-      RowLayout
-      {
-        Layout.fillWidth: true
-        visible: contact_delegate.nearbyLine.length > 0
-        spacing: 4
-
-        Icon
+        LegacyTag
         {
-          Layout.alignment: Qt.AlignTop
-          name: "bluetooth"
-          size: 14
-          color: theme.accentColor
-          Accessible.ignored: true
-        }
-
-        PlainLabel
-        {
-          objectName: "contactNearbyLabel"
-          horizontalAlignment: Text.AlignLeft
-          Layout.fillWidth: true
-          text: contact_delegate.nearbyLine
-          color: theme.accentColor
-          font.pointSize: theme.fontSizeCaption
-          font.weight: Font.Medium
-          wrapMode: Text.WordWrap
+          objectName: "legacyTagUnder"
+          visible: model.isLegacy && contact_delegate.legacyUnder
+          personName: model.displayName
+          version: model.legacyVersion
+          takesTaps: !contact_delegate.selecting
+          onTapped: contact_delegate.detailsRequested()
+          onLongPressed: contact_delegate.contextMenuRequested( x, y )
         }
       }
+    }
 
-      PlainLabel
-      {
-        horizontalAlignment: Text.AlignLeft
-        Layout.fillWidth: true
-        visible: !model.isOnline && contact_delegate.relayedLine.length === 0 && contact_delegate.nearbyLine.length === 0 && !!model.lastConnection
-        text: qsTr( "Last seen: %1" ).arg( DateTimeFormat.formatSmartTimestamp( model.lastConnection ) )
-        color: theme.textSecondaryColor
-        font.pointSize: theme.fontSizeCaption
-        // A second line before eliding, at the system's largest text sizes.
-        wrapMode: Text.WordWrap
-        maximumLineCount: 2
-        elide: Text.ElideRight
-      }
+    PlainLabel
+    {
+      id: compact_device_label
+      objectName: "compactDeviceName"
+      visible: contact_delegate.compact && contact_delegate.deviceText.length > 0
+      Layout.alignment: Qt.AlignVCenter
+      /** What it shares with the name, and with the tag beside that. */
+      readonly property real sharedRoom: contact_delegate.availableWidth - presence_dot.implicitWidth - details_button.implicitWidth
+                                         - ( legacy_tag.visible ? legacy_tag.implicitWidth : 0 ) - 4 * row_layout.spacing
+      // Whole while the name is whole beside it; otherwise two fifths, the name keeping the larger part.
+      Layout.maximumWidth: Math.ceil( Math.max( 0.4 * sharedRoom, sharedRoom - Math.ceil( name_label.implicitWidth )
+                                                                  - ( tags_item.visible ? tags_item.implicitWidth + name_flow.spacing : 0 ) ) )
+      text: contact_delegate.deviceText
+      color: theme.textSecondaryColor
+      font.pointSize: theme.fontSizeCaption
+      elide: Text.ElideRight
+      Accessible.ignored: true // the row's description says it
+
+      HoverHandler { id: device_hover }
+    }
+
+    // A peer reached through the BeeBEEP 5.x bridge: the "5.x" tags in a column of their own, before the (i), in both
+    // views; the name wraps or elides before them. A tap opens the person's page, whose note says what it means.
+    LegacyTag
+    {
+      id: legacy_tag
+      objectName: "legacyTag"
+      visible: model.isLegacy && !contact_delegate.legacyUnder
+      Layout.alignment: Qt.AlignVCenter
+      Layout.rightMargin: -6 // the (i)'s own square already leaves room
+      personName: model.displayName
+      version: model.legacyVersion
+
+      takesTaps: !contact_delegate.selecting
+      onTapped: contact_delegate.detailsRequested()
+      onLongPressed: contact_delegate.contextMenuRequested( x, y )
     }
 
     IconButton
     {
+      id: details_button
       objectName: "viewDetailsButton"
+      visible: !contact_delegate.selecting
       Layout.alignment: Qt.AlignVCenter
+      // Compact, as high as the row, which it never makes higher; as wide as ever.
+      Layout.preferredHeight: contact_delegate.compact ? 0 : implicitHeight
+      Layout.fillHeight: contact_delegate.compact
+      Layout.topMargin: contact_delegate.compact ? -2 : 0
+      Layout.bottomMargin: Layout.topMargin
+      iconSize: contact_delegate.compact && contact_delegate.compactHeight < theme.touchTargetSize ? 20 : theme.iconSize
       name: "info"
       text: qsTr( "View details" )
-      subtle: true
+      rowAction: true
       onClicked: contact_delegate.detailsRequested()
     }
+  }
+
+  // With the mouse still on the name, the whole of one the row cuts; compact, also the words the row leaves out, on the sign too.
+  PlainToolTip
+  {
+    objectName: "statusToolTip"
+    parent: name_label
+    // From the name's start, as the name reads.
+    x: name_label.LayoutMirroring.enabled ? name_label.width - width : 0
+    visible: ( dot_hover.hovered || name_hover.hovered ) && plainText.length > 0
+    delay: 600
+    plainText: [ name_label.truncated ? model.displayName : "", contact_delegate.compact ? contact_delegate.statusWords : "" ].filter( part => part.length > 0 ).join( "\n" )
+    margins: theme.popupEdgeMargin
+    // Wrapped within the window, when the column is all of it.
+    width: Overlay.overlay ? Math.min( implicitWidth, Overlay.overlay.width - 2 * theme.popupEdgeMargin ) : implicitWidth
+  }
+
+  // The whole of a device's name the compact row cuts.
+  PlainToolTip
+  {
+    objectName: "deviceToolTip"
+    parent: compact_device_label
+    x: compact_device_label.LayoutMirroring.enabled ? 0 : compact_device_label.width - width
+    visible: device_hover.hovered && compact_device_label.truncated
+    delay: 600
+    plainText: contact_delegate.deviceText
+    margins: theme.popupEdgeMargin
+    width: Overlay.overlay ? Math.min( implicitWidth, Overlay.overlay.width - 2 * theme.popupEdgeMargin ) : implicitWidth
   }
 
   onPressAndHold: contact_delegate.contextMenuRequested( pressX, pressY )
@@ -404,6 +624,7 @@ ItemDelegate
   FileDropArea
   {
     anchors.fill: parent
+    enabled: !contact_delegate.selecting
     compact: true
     chatId: model.userId
     chatTitle: model.displayName

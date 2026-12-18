@@ -117,6 +117,7 @@ public:
     IsArchivedByHandRole,         /**< Core::isChatArchivedByHand(): the local user archived it, so Unarchive can bring it back; false for a hidden peer's chat archived by the rule alone. */
     PresenceRole,                 /**< A private chat's peer as ShownPresence::keyOf() names it: "" (nothing shown), "busy", "inCall" or "other"; always "" for a group. Cached with the row, repainted at userUpdated(). */
     WaitingCountRole,             /**< Core::waitingMessageCount(): own messages of this chat still waiting to be sent -- the row's clock and number where the tick is, and the "Waiting" filter pill. Read live, patched in place on Core::waitingMessagesChanged(); never moves the row. */
+    IsOnlineRole,                 /**< A private chat's peer is linked now: the mark on the avatar's corner; always false for a group. Cached with the row, repainted at userConnected() and userDisconnected(). */
   };
 
   /**
@@ -211,6 +212,14 @@ public:
   Q_INVOKABLE void requestGroupMembersOutOfSight( VNumber group_id );
 
   /**
+   * @brief Asks who group_id refuses by our circles; groupSightBlockersAnswered() brings them.
+   *
+   * For the Invite page, which greys each with its reason rather than
+   * refusing after the tap. An ask, as requestGroupMembersOutOfSight() is.
+   */
+  Q_INVOKABLE void requestGroupSightBlockers( VNumber group_id );
+
+  /**
    * @brief The full field set for one group, for GroupDetailScreen.qml -- deliberately not extra list-model roles.
    *
    * Same "one full record for one screen" reasoning as UserListModel::
@@ -278,6 +287,17 @@ public:
    */
   [[nodiscard]] Q_INVOKABLE int unreadCountOutside( VNumber chat_id ) const;
 
+  /**
+   * @brief The unread chat after chat_id, or the first when it is none of them: what a click on the Chats tab goes to.
+   *
+   * Of the chats totalUnreadCount() counts, in the list's order, the muted
+   * ones after all the others: they called nobody. After the last, the
+   * first again.
+   * @param chat_id Where the person was taken last; 0 for nowhere.
+   * @return ID_INVALID when nothing is unread.
+   */
+  [[nodiscard]] Q_INVOKABLE VNumber nextUnreadChatId( VNumber chat_id ) const;
+
   /** @brief Sum of the unreadCount of every archived row -- the Archive row's badge. */
   [[nodiscard]] int archivedUnreadCount() const;
 
@@ -306,6 +326,9 @@ signals:
   /** @brief requestGroupMembersOutOfSight()'s answer: each pair a list of two member ids. */
   void groupMembersOutOfSightAnswered( VNumber group_id, const QVariantList& pairs );
 
+  /** @brief requestGroupSightBlockers()'s answer: the refused person's id, as a string, to the blocking member's display name; empty when we refuse it ourselves. */
+  void groupSightBlockersAnswered( VNumber group_id, const QVariantMap& blockers );
+
 private:
   struct Row
   {
@@ -325,6 +348,7 @@ private:
     bool isLegacy{ false };
     QString legacyVersion;
     QString presence;
+    bool isOnline{ false };
   };
 
   void rebuild();

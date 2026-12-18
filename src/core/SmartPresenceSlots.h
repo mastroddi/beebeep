@@ -40,6 +40,10 @@
  * delivers something to), then the favourites, then everyone else **in
  * turn**: each rotation moves the window over the tier that does not fit,
  * so over a few rotations every candidate is recognisable for a while.
+ * **Last, those only met** (isMet: known by a meeting, neither contact nor
+ * in a group of ours): whoever connected last first, **deliberately with no
+ * turn** -- the one just met is the one who may write, and an office's
+ * hundreds would otherwise share the few slots left.
  * Who is a candidate at all (the setting "who can recognise me") is the
  * caller's to say.
  *
@@ -58,6 +62,8 @@ public:
     QUuid uuid;
     bool hasQueuedMessages{ false };
     bool isFavourite{ false };
+    bool isMet{ false };             /**< Known by a meeting only: after everybody else. */
+    qint64 lastConnectionMsecs{ 0 }; /**< Read for isMet alone: the latest first. */
   };
 
   /**

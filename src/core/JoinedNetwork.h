@@ -39,7 +39,7 @@
  *
  * Plain data holder. A machine on Ethernet and Wi-Fi at once reports
  * two; a peer belongs to the one whose addressEntries contain its
- * address (NetworkClassifier::networkIdForAddress()).
+ * address (LocalNetworks::networkIdForAddress()).
  */
 struct JoinedNetwork
 {
@@ -48,7 +48,7 @@ struct JoinedNetwork
   int interfaceIndex = 0;                     /**< QNetworkInterface::index() of the local interface this network is reached through. */
   QNetworkInterface::InterfaceType interfaceType = QNetworkInterface::Unknown; /**< That interface's kind: the interface names a network by it (Wi-Fi, a cable). */
   QList<QNetworkAddressEntry> addressEntries; /**< The local interface's own addresses and prefixes -- what a peer address is matched against. */
-  NetworkCategory systemCategory = NetworkCategory::Unclassified; /**< The operating system's own classification (Windows); Unclassified where the OS has none, and then BeeBEEP asks. */
+  NetworkCategory systemCategory = NetworkCategory::Unclassified; /**< The operating system's own classification (Windows); Unclassified where the OS has none; read by the firewall watcher and told in the support file. */
 
   bool operator==( const JoinedNetwork& ) const = default;
 };

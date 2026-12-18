@@ -137,6 +137,14 @@ public:
    */
   virtual void setChatUnreadCount( VNumber chat_id, int unread_count ) { Q_UNUSED( chat_id ) Q_UNUSED( unread_count ) }
 
+  /**
+   * @brief Whether its notifications are where the person finds later what is unread (a phone's shade, its launcher's count).
+   *
+   * A message BeeBEEP says in its own window is then still given to it, silent.
+   * **False by default**: a desktop's notification only interrupts, and would say the same message twice.
+   */
+  [[nodiscard]] virtual bool keepsWhatIsUnread() const noexcept { return false; }
+
 signals:
   /** @brief The user clicked the notification just shown -- the UI layer responds by opening chat_id at message_uuid. */
   void clicked( VNumber chat_id, const QUuid& message_uuid );

@@ -67,6 +67,9 @@ constexpr quint32 c_sequenceReservation = 64;
 /** Milliseconds in a day, for endedSessionKeepDays. */
 constexpr qint64 c_msecsPerDay = 24 * 60 * 60 * 1000;
 
+/** The non-contacts whose last notified line PluginHost remembers at most: a peer minting identities pushes out the oldest. */
+constexpr qsizetype c_nonContactLinesKept = 1024;
+
 /** @brief The invite record's state an answer maps to. */
 PluginInviteRecord::State stateForAnswer( PluginInvitationAnswer::Answer answer )
 {
@@ -159,6 +162,9 @@ void PluginHost::answerSuppressedInvitation( VNumber user_id, const PluginInvita
   if( !invitation.isValid() || inviter.isNull() )
     return;
   m_core.networkStats().notePluginInviteSuppressed();
+  // A non-contact is answered nothing, as in onInvitationReceived(): the answer would tell them the office's rule.
+  if( m_core.effectiveRelationship( user_id ) != User::Contact )
+    return;
   answerByItself( inviter, invitation.sessionId, PluginInvitationAnswer::Answer::Unavailable );
   qCDebug( lcPlugins ) << qPrintable( objectName() ) << "answered unavailable to user id" << user_id << "-- plugin" << invitation.pluginId << "is of a category disabled by policy; nothing shown";
 }
@@ -442,14 +448,7 @@ bool PluginHost::setPluginTurnedOff( const QString& plugin_id, bool turned_off, 
   int ended = 0;
   if( turned_off )
   {
-    // As an uninstall: every session under way ends for everybody, as a plugin missing here would.
-    for( const PluginSession& session : sessions() )
-    {
-      if( session.pluginId == plugin_id && ( session.state == PluginSessionState::Inviting || session.state == PluginSessionState::Active
-                                             || session.state == PluginSessionState::Suspended )
-          && endSession( session.sessionId, PluginSessionControlPayload::Reason::Unavailable ) )
-        ++ended;
-    }
+    ended = endSessionsUnderWay( [ &plugin_id ]( const PluginSession& session ) { return session.pluginId == plugin_id; } );
     m_turnedOffIds.insert( plugin_id );
     if( sessions_ended != nullptr )
       *sessions_ended = ended;
@@ -470,7 +469,61 @@ bool PluginHost::setPluginTurnedOff( const QString& plugin_id, bool turned_off, 
 bool PluginHost::isPluginTurnedOff( const QString& plugin_id ) const
 {
   const RegisteredPlugin* registered = findRegistered( plugin_id );
-  return registered != nullptr && registered->turnedOff;
+  return registered != nullptr && isOff( *registered );
+}
+
+bool PluginHost::isOff( const RegisteredPlugin& registered ) const
+{
+  return registered.turnedOff || ( m_gamesTurnedOff && registered.plugin->manifest().category == PluginManifest::Category::Game );
+}
+
+int PluginHost::endSessionsUnderWay( const std::function<bool( const PluginSession& )>& matches )
+{
+  // As an uninstall: every session under way ends for everybody, as a plugin missing here would.
+  int ended = 0;
+  for( const PluginSession& session : sessions() )
+  {
+    if( matches( session ) && ( session.state == PluginSessionState::Inviting || session.state == PluginSessionState::Active
+                                || session.state == PluginSessionState::Suspended )
+        && endSession( session.sessionId, PluginSessionControlPayload::Reason::Unavailable ) )
+      ++ended;
+  }
+  return ended;
+}
+
+bool PluginHost::setGamesTurnedOff( bool turned_off, int* sessions_ended )
+{
+  if( sessions_ended != nullptr )
+    *sessions_ended = 0;
+  if( m_gamesTurnedOff == turned_off )
+    return false;
+  int ended = 0;
+  if( turned_off )
+  {
+    ended = endSessionsUnderWay( [ this ]( const PluginSession& session )
+    {
+      const RegisteredPlugin* registered = findRegistered( session.pluginId );
+      return registered != nullptr && registered->plugin->manifest().category == PluginManifest::Category::Game;
+    } );
+    if( sessions_ended != nullptr )
+      *sessions_ended = ended;
+  }
+  m_gamesTurnedOff = turned_off;
+  qCDebug( lcPlugins ) << qPrintable( objectName() ) << "the games turned" << ( turned_off ? "off --" : "on" )
+                       << ( turned_off ? QString::number( ended ) + QStringLiteral( " session(s) ended" ) : QString() );
+  announceCapabilities();
+  emit registryChanged();
+  emit gamesTurnedOffChanged( turned_off );
+  return true;
+}
+
+QList<PluginInterface*> PluginHost::registeredPlugins() const
+{
+  QList<PluginInterface*> plugins;
+  plugins.reserve( m_plugins.size() );
+  for( const RegisteredPlugin* registered : m_plugins )
+    plugins.append( registered->plugin );
+  return plugins;
 }
 
 QList<PluginInterface*> PluginHost::turnedOffPlugins() const
@@ -478,7 +531,8 @@ QList<PluginInterface*> PluginHost::turnedOffPlugins() const
   QList<PluginInterface*> plugins;
   for( const RegisteredPlugin* registered : m_plugins )
   {
-    if( registered->turnedOff )
+    const bool with_all_the_games = m_gamesTurnedOff && registered->plugin->manifest().category == PluginManifest::Category::Game;
+    if( registered->turnedOff && !with_all_the_games )
       plugins.append( registered->plugin );
   }
   return plugins;
@@ -502,7 +556,7 @@ QList<PluginInterface*> PluginHost::plugins() const
   plugins.reserve( m_plugins.size() );
   for( const RegisteredPlugin* registered : m_plugins )
   {
-    if( !registered->turnedOff )
+    if( !isOff( *registered ) )
       plugins.append( registered->plugin );
   }
   return plugins;
@@ -511,7 +565,7 @@ QList<PluginInterface*> PluginHost::plugins() const
 PluginInterface* PluginHost::findPlugin( const QString& plugin_id ) const
 {
   const RegisteredPlugin* registered = findRegistered( plugin_id );
-  return registered != nullptr && !registered->turnedOff ? registered->plugin : nullptr;
+  return registered != nullptr && !isOff( *registered ) ? registered->plugin : nullptr;
 }
 
 PluginInterface* PluginHost::findRegisteredPlugin( const QString& plugin_id ) const
@@ -526,7 +580,7 @@ QList<PluginCapability> PluginHost::capabilities() const
   capabilities.reserve( m_plugins.size() );
   for( const RegisteredPlugin* registered : m_plugins )
   {
-    if( registered->turnedOff )
+    if( isOff( *registered ) )
       continue;
     const PluginManifest manifest = registered->plugin->manifest();
     capabilities.append( PluginCapability{ manifest.id, manifest.version } );
@@ -571,7 +625,7 @@ PluginMode PluginHost::modeOf( const QString& plugin_id, const QString& mode_id 
 
 // The invite flow
 
-SmartPluginInvitePolicy::Facts PluginHost::factsAbout( const QUuid& user_uuid, const QString& plugin_id ) const
+SmartPluginInvitePolicy::Facts PluginHost::factsAbout( const QUuid& user_uuid, const QString& plugin_id, bool counting_an_add ) const
 {
   SmartPluginInvitePolicy::Facts facts;
   const User user = m_core.userManager().findUserByUuid( user_uuid );
@@ -582,6 +636,7 @@ SmartPluginInvitePolicy::Facts PluginHost::factsAbout( const QUuid& user_uuid, c
   facts.isBlocked = m_core.isUserBlocked( user_uuid );
   facts.keyChangeUnconfirmed = user.isE2eKeyChangeUnconfirmed();
   facts.isContact = m_core.effectiveRelationship( user.id() ) == User::Contact;
+  facts.becomesContact = counting_an_add && !facts.isContact && user.relationship() != User::Contact && m_core.wouldCountAsContact( user.id() );
   facts.isLegacy = m_core.isPluginPeerRefused( user.id() );
   // A peer whose preferences never reached us directly (never linked, or linked for the first time a moment ago): what it has is unknown.
   facts.capabilitiesKnown = m_core.knowsPreferencesOf( user.id() );
@@ -622,12 +677,12 @@ SmartPluginInvitePolicy::Verdict PluginHost::inviteVerdict( const QString& plugi
   const PluginMode mode = modeOf( plugin_id, mode_id );
   if( mode.id.isEmpty() )
     return SmartPluginInvitePolicy::Verdict::NoCapability;
-  return verdictOn( plugin_id, mode, user_uuid, pendingInvitesSentFor( plugin_id ), hasActiveLiveSession( plugin_id ) );
+  return verdictOn( plugin_id, mode, user_uuid, pendingInvitesSentFor( plugin_id ), hasActiveLiveSession( plugin_id ), true );
 }
 
-SmartPluginInvitePolicy::Verdict PluginHost::verdictOn( const QString& plugin_id, const PluginMode& mode, const QUuid& user_uuid, int pending_for_plugin, bool live_session_active ) const
+SmartPluginInvitePolicy::Verdict PluginHost::verdictOn( const QString& plugin_id, const PluginMode& mode, const QUuid& user_uuid, int pending_for_plugin, bool live_session_active, bool counting_an_add ) const
 {
-  SmartPluginInvitePolicy::Facts facts = factsAbout( user_uuid, plugin_id );
+  SmartPluginInvitePolicy::Facts facts = factsAbout( user_uuid, plugin_id, counting_an_add );
   facts.pendingInvitesForPlugin = pending_for_plugin;
   facts.localLiveSessionActive = live_session_active;
   facts.missedInvitationWaiting = m_missedInvitationsWaiting.contains( { plugin_id, user_uuid } );
@@ -652,7 +707,7 @@ QList<PluginInviteCandidate> PluginHost::invitableUsers( const QString& plugin_i
     return a.privateUuid() < b.privateUuid();
   } );
   for( const User& user : std::as_const( users ) )
-    candidates.append( PluginInviteCandidate{ user.privateUuid(), verdictOn( plugin_id, mode, user.privateUuid(), pending_for_plugin, live_session_active ) } );
+    candidates.append( PluginInviteCandidate{ user.privateUuid(), verdictOn( plugin_id, mode, user.privateUuid(), pending_for_plugin, live_session_active, true ) } );
   return candidates;
 }
 
@@ -740,7 +795,37 @@ bool PluginHost::sendMissedAttempt( PluginSession& record, const PluginMode& mod
   return true;
 }
 
-void PluginHost::writeMissedAttempt( const QUuid& inviter_uuid, const PluginMissedAttempt& attempt )
+bool PluginHost::takeNonContactNotice( const QUuid& user_uuid )
+{
+  // Bounded: what is past the window is forgotten, and a peer minting identities pushes out the oldest.
+  const qint64 now = nowEpochMsecs();
+  const qint64 window = static_cast<qint64>( m_config.nonContactAttemptLineSecs ) * 1000;
+  for( auto it = m_nonContactLineAt.begin(); it != m_nonContactLineAt.end(); )
+    it = now - it.value() >= window ? m_nonContactLineAt.erase( it ) : std::next( it );
+
+  if( m_nonContactLineAt.contains( user_uuid ) )
+  {
+    m_core.networkStats().notePluginNonContactAttemptQuiet();
+    return false;
+  }
+  if( m_nonContactLineAt.size() >= c_nonContactLinesKept )
+    m_nonContactLineAt.erase( std::ranges::min_element( m_nonContactLineAt.begin(), m_nonContactLineAt.end() ) );
+  m_nonContactLineAt.insert( user_uuid, now );
+  return true;
+}
+
+void PluginHost::writeNonContactLine( const QUuid& inviter_uuid, const PluginInvitation& invitation, qint64 attempt_at_msecs )
+{
+  const PluginMode mode = modeOf( invitation.pluginId, invitation.modeId );
+  if( mode.id.isEmpty() || SmartPluginInvitePolicy::isSoloMode( mode ) )
+    return; // a mode this side lacks, or one never played with someone: its saved message says so, and nobody could be added to play it
+
+  // A share's or a game's invitation, beside its line, is the unread row; a call's is stored read, so its line is.
+  const bool read_already = !mode.rings || !takeNonContactNotice( inviter_uuid );
+  writeMissedAttempt( inviter_uuid, missedAttemptFor( invitation.pluginId, invitation.modeId, invitation.sessionId, attempt_at_msecs, PluginMissedAttempt::Reason::NotAContact ), read_already );
+}
+
+void PluginHost::writeMissedAttempt( const QUuid& inviter_uuid, const PluginMissedAttempt& attempt, bool read_already )
 {
   const VNumber inviter_id = userIdOf( inviter_uuid );
   if( inviter_id == ID_INVALID || inviter_id == ID_LOCAL_USER )
@@ -750,7 +835,7 @@ void PluginHost::writeMissedAttempt( const QUuid& inviter_uuid, const PluginMiss
   const QUuid message_uuid = PluginMissedAttempt::messageUuidFor( attempt.sessionId, localUserId() ); // the invitee is this side
   qCDebug( lcPlugins ) << qPrintable( objectName() ) << "writing the missed attempt at session" << qPrintable( attempt.sessionId.toString( QUuid::WithoutBraces ) ) << "from user id" << inviter_id
                         << "--" << qPrintable( PluginMissedAttempt::reasonName( attempt.reason() ) );
-  m_core.addPluginMissedAttempt( inviter_id, attempt, message_uuid );
+  m_core.addPluginMissedAttempt( inviter_id, attempt, message_uuid, read_already );
 }
 
 PluginInviteOutcome PluginHost::startInviting( const QString& plugin_id, const QString& mode_id, const QList<QUuid>& invitees )
@@ -798,7 +883,8 @@ PluginInviteOutcome PluginHost::startInviting( const QString& plugin_id, const Q
   QList<QUuid> as_missed;
   for( const QUuid& invitee : std::as_const( wanted ) )
   {
-    const SmartPluginInvitePolicy::Verdict verdict = verdictOn( plugin_id, mode, invitee, pending_now, live_session_active );
+    // Never counting an add: whoever starts this added them first ("add and go on"), or they are no contact to invite.
+    const SmartPluginInvitePolicy::Verdict verdict = verdictOn( plugin_id, mode, invitee, pending_now, live_session_active, false );
     if( SmartPluginInvitePolicy::isSentAsMissed( verdict ) )
     {
       as_missed.append( invitee );
@@ -867,7 +953,7 @@ PluginInviteOutcome PluginHost::replaceParticipant( const QUuid& session_id, con
   }
   const PluginMode mode = modeOf( record->pluginId, record->modeId );
   const PluginInviteRecord* new_invite = record->findInvite( new_user );
-  const SmartPluginInvitePolicy::Verdict verdict = inviteVerdict( record->pluginId, record->modeId, new_user );
+  const SmartPluginInvitePolicy::Verdict verdict = verdictOn( record->pluginId, mode, new_user, pendingInvitesSentFor( record->pluginId ), hasActiveLiveSession( record->pluginId ), false );
   if( new_user == localUserId() || ( new_invite != nullptr && new_invite->isOpen() ) || !SmartPluginInvitePolicy::isInvitable( verdict ) )
   {
     outcome.refused.append( PluginInviteCandidate{ new_user, verdict } );
@@ -910,8 +996,25 @@ void PluginHost::onInvitationReceived( VNumber user_id, const ChatMessage& messa
     qCDebug( lcPlugins ) << qPrintable( objectName() ) << "invitation to session" << qPrintable( invitation.sessionId.toString( QUuid::WithoutBraces ) ) << "received again -- already known";
     return;
   }
-  // An Ended one (expired here, declined) is invited again: the same session, a fresh invite.
   const qint64 attempt_at = message.timestamp().isValid() ? message.timestamp().toMSecsSinceEpoch() : nowEpochMsecs();
+  // **The one check of a non-contact's invitation** -- a call, a screen
+  // share, a game, expired or not: nothing kept, nothing rung, no card, and
+  // **deliberately no answer of any kind**, not even the ones BeeBEEP gives
+  // a contact by itself: busy would say we are in a call now, unavailable
+  // which plugins are installed, no microphone what this computer lacks --
+  // facts for contacts or for nobody. The inviter's own expiry ends it
+  // there, as when nobody picks up. Its line in the private chat offers to
+  // add them (writeNonContactLine()). Before anything below, so nobody but
+  // a contact reaches a session of ours.
+  if( m_core.effectiveRelationship( user_id ) != User::Contact )
+  {
+    writeNonContactLine( inviter, invitation, attempt_at );
+    qCDebug( lcPlugins ) << qPrintable( objectName() ) << "invitation from user id" << user_id << "to session" << qPrintable( invitation.sessionId.toString( QUuid::WithoutBraces ) )
+                          << "of plugin" << invitation.pluginId << "-- not a contact: a line, no ring, no answer";
+    return;
+  }
+
+  // An Ended one (expired here, declined) is invited again: the same session, a fresh invite.
   if( invitation.expiresAt.isValid() && invitation.expiresAt.toMSecsSinceEpoch() <= nowEpochMsecs() )
   {
     qCDebug( lcPlugins ) << qPrintable( objectName() ) << "invitation to session" << qPrintable( invitation.sessionId.toString( QUuid::WithoutBraces ) ) << "from user id" << user_id << "already expired by our clock";
@@ -1334,10 +1437,15 @@ void PluginHost::sendStart( PluginSessionRuntime& runtime, const QUuid& particip
 
 void PluginHost::sendEndToAll( const QUuid& session_id, const QList<QUuid>& participants, PluginSessionControlPayload::Reason reason )
 {
-  // A refusal of a Start goes to everybody the Start named, not to the inviter alone: at a table of three or more the
-  // inviter closes its session on our End without relaying it (a peer's End is the peer's to spread), so we spread ours.
+  // A refusal of a Start we were invited to goes to everybody the Start named, not to the inviter alone: at a table of
+  // three or more the inviter closes its session on our End without relaying it (a peer's End is the peer's to spread),
+  // so we spread ours. **Each person once**: the list may be a peer's own, naming one of them 256 times.
+  QSet<QUuid> told;
   for( const QUuid& participant : participants )
   {
+    if( told.contains( participant ) )
+      continue;
+    told.insert( participant );
     const VNumber user_id = userIdOf( participant );
     if( participant != localUserId() && user_id != ID_INVALID )
       sendEnd( session_id, user_id, reason );
@@ -2566,9 +2674,11 @@ void PluginHost::onStartReceived( VNumber user_id, const PluginSessionControlPay
 
   if( record == nullptr )
   {
-    // Never invited, or a live invite forgotten by a restart: the sender stops re-posting and ends it.
+    // Never invited, or a live invite forgotten by a restart: the sender stops re-posting and ends it. **Its sender
+    // alone is told**: the people it names are its word, and anybody linked could have us write to them without end.
+    // At a table of three or more the host tells the players it seated (onEndReceived()).
     qCDebug( lcPlugins ) << qPrintable( objectName() ) << "Start for unknown session" << qPrintable( session_id.toString( QUuid::WithoutBraces ) ) << "from user id" << user_id << "-- answered unavailable";
-    sendEndToAll( session_id, control.participants(), PluginSessionControlPayload::Reason::Unavailable );
+    sendEnd( session_id, user_id, PluginSessionControlPayload::Reason::Unavailable );
     return;
   }
   if( record->inviterId != sender )
@@ -2690,7 +2800,19 @@ void PluginHost::onEndReceived( VNumber user_id, const PluginSessionControlPaylo
       writeInviteLine( sender, tr( "%1 did not start: %2." ).arg( readableNameOf( *record ), PluginSessionControlPayload::reasonToString( reason ).toLower() ) );
   }
   else
+  {
+    // **A guest that does not know the session tells its host alone**: the host tells the others, those it seated itself.
+    if( record->inviterId == localUserId() && reason == PluginSessionControlPayload::Reason::Unavailable )
+    {
+      QList<QUuid> others = record->participants;
+      others.removeAll( sender );
+      sendEndToAll( control.sessionId(), others, reason );
+      record = findRecord( control.sessionId() ); // Core's signals fired in there: a slot may have reached back
+      if( record == nullptr || record->isEnded() )
+        return;
+    }
     writeSessionLine( *record, tr( "%1 ended by %2." ).arg( readableNameOf( *record ), nameOf( sender ) ) );
+  }
   closeRecord( *record, reason );
 }
 
@@ -3673,15 +3795,24 @@ void PluginHost::onLiveChannelFallbackFrame( const QUuid& participant, const QBy
 quint32 PluginHost::miniAppVersion( const QString& id ) const
 {
 #if defined( BEEBEEP_USE_MINI_APPS )
-  QList<PluginInterface*> registered = plugins();
-  registered.append( turnedOffPlugins() );
-  for( const PluginInterface* plugin : std::as_const( registered ) )
-  {
-    if( dynamic_cast<const MiniAppPlugin*>( plugin ) != nullptr && plugin->manifest().id == id )
-      return plugin->manifest().version;
-  }
+  const RegisteredPlugin* registered = findRegistered( id ); // on or off
+  if( registered != nullptr && dynamic_cast<const MiniAppPlugin*>( registered->plugin ) != nullptr )
+    return registered->plugin->manifest().version;
 #else
   Q_UNUSED( id )
 #endif
   return 0;
+}
+
+QByteArray PluginHost::miniAppIconPng( const QString& id ) const
+{
+#if defined( BEEBEEP_USE_MINI_APPS )
+  const RegisteredPlugin* registered = findRegistered( id ); // on or off
+  const auto* mini_app = registered != nullptr ? dynamic_cast<const MiniAppPlugin*>( registered->plugin ) : nullptr;
+  if( mini_app != nullptr )
+    return mini_app->info().iconPng;
+#else
+  Q_UNUSED( id )
+#endif
+  return QByteArray();
 }

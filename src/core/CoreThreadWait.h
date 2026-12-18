@@ -44,6 +44,9 @@
  *   done when that is called, from any thread -- for work that finishes
  *   on yet another thread (a datagram written by the network's).
  *
+ * - endThreadWithin(): the target's thread has ended, and the work was
+ *   the last thing it ran.
+ *
  * On the target's own thread the work runs at once, in the call. On
  * another, it is posted to the target and the caller blocks on a
  * semaphore for at most the budget. Either way, a `done` that has not
@@ -91,6 +94,28 @@ public:
    * @return True if `done` was called within the budget.
    */
   static bool runUntilDoneWithin( QObject& target, std::function<void( std::function<void()> done )> work, int budget_msecs, const char* what );
+
+  /**
+   * @brief Ends @p target's thread, with @p last_work run on it once its
+   * event loop is over, waiting at most @p budget_msecs for the thread's
+   * end: where an object is deleted on the thread it lives on.
+   *
+   * What was posted to the thread before this call still runs first.
+   *
+   * **Deliberately never an event for the work itself**: a library may
+   * turn the thread's event loop from inside a call (Qt does on Windows,
+   * at each Bluetooth adapter it opens), and an event that deletes an
+   * object would then delete it under its own method. Past its loop the
+   * thread has no such call left on its stack, and still has the event
+   * dispatcher that timers and children need to go. The thread ends even
+   * when the library takes the request to end inside such a turn.
+   * @param target An object on the thread to end, never the caller's own; the last work may delete it. The thread runs its loop already.
+   * @param last_work Captures by value only: past the budget it still runs, later.
+   * @param budget_msecs How long the caller waits for the thread's end.
+   * @param what What the wait is for, in the log line of an overrun.
+   * @return True if the thread ended within the budget; false, and the thread may still be running: it must not be destroyed.
+   */
+  static bool endThreadWithin( QObject& target, std::function<void()> last_work, int budget_msecs, const char* what );
 };
 
 #endif // MM_CORETHREADWAIT_H

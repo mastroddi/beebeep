@@ -53,44 +53,6 @@ bool CirclesController::isLocked() const noexcept
   return m_coreClient.state().users().isCirclesLocked();
 }
 
-bool CirclesController::onEveryNetwork() const noexcept
-{
-  return m_coreClient.state().users().circlesOnEveryNetwork();
-}
-
-bool CirclesController::isOnEveryNetworkLocked() const noexcept
-{
-  return m_coreClient.state().users().isCirclesOnEveryNetworkLocked();
-}
-
-void CirclesController::setOnEveryNetwork( bool on_every_network )
-{
-  if( isOnEveryNetworkLocked() || on_every_network == onEveryNetwork() )
-    return;
-  qCDebug( lcUi ) << qPrintable( objectName() ) << "asks circles" << ( on_every_network ? "on every network" : "on private networks only" );
-  m_coreClient.setCirclesOnEveryNetwork( on_every_network );
-}
-
-void CirclesController::askHeardCircles()
-{
-  m_coreClient.askHeardCircles( this, [ this ]( const QList<CircleNameCount>& names )
-  {
-    const CircleList& mine = m_coreClient.state().users().circles();
-    QVariantList heard;
-    for( const CircleNameCount& name : names )
-    {
-      if( mine.contains( name.text ) )
-        continue; // ours are on the card already
-      heard.append( QVariantMap{
-        { QStringLiteral( "name" ), name.text },
-        { QStringLiteral( "count" ), name.count },
-        { QStringLiteral( "refusal" ), sentenceFor( refusalReason( name.text ), name.text ) },
-      } );
-    }
-    emit heardCirclesAnswered( heard );
-  } );
-}
-
 QString CirclesController::refusalOf( const QString& text ) const
 {
   const CircleRefusal refusal = refusalReason( text );

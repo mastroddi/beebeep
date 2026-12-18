@@ -101,6 +101,11 @@ QImage UserAvatarImageProvider::requestImage( const QString& id, QSize* size, co
   // The share of the square the avatar takes, centred in a transparent
   // margin: 100 (the whole square) when absent or out of range.
   const int share_percent = parts.size() > 4 ? parts.at( 4 ).toInt() : 100;
+  // "initials": a person's generated avatar even where they set a photo (ListPhotosSetting); a group keeps its picture.
+  // "group": a group's placeholder for a group not made yet (New group's preview), which no lookup can find.
+  const QString kind = parts.size() > 5 ? parts.at( 5 ) : QString();
+  const bool initials_only = kind == QLatin1String( "initials" );
+  bool is_group = kind == QLatin1String( "group" );
 
   const QSize target_size = requestedSize.isValid() && !requestedSize.isEmpty() ? requestedSize : QSize( c_fallbackAvatarSize, c_fallbackAvatarSize );
 
@@ -113,20 +118,22 @@ QImage UserAvatarImageProvider::requestImage( const QString& id, QSize* size, co
   }
 
   // Group ids and User ids are minted from one shared VNumberManager
-  // counter, so they can
-  // never collide -- checking Group first, then User, is an unambiguous,
-  // complete resolution, not a guess at which one is "more likely."
+  // counter, so a custom group's never collides with a person's -- checking
+  // it first, then User, is an unambiguous, complete resolution. **A private
+  // chat is the exception**: a Group of its own kind under its person's id,
+  // with no picture of its own, so it is read as the person, never as a group.
   const std::shared_ptr<const CoreState> state = m_client.sharedState();
   UserMedia avatar_media;
   const Group group = state->users().findGroup( numeric_id );
-  if( group.isValid() )
+  if( group.isValid() && group.groupType() != Group::PrivateGroup )
   {
     avatar_media = group.avatar();
+    is_group = true;
   }
   else
   {
     const User user = state->users().findUser( numeric_id );
-    if( user.isValid() )
+    if( user.isValid() && !initials_only )
       avatar_media = user.avatar().avatar();
   }
 
@@ -135,6 +142,7 @@ QImage UserAvatarImageProvider::requestImage( const QString& id, QSize* size, co
   const QSize avatar_size = inset ? ( QSizeF( target_size ) * ( share_percent / 100.0 ) ).toSize() : target_size;
   const QImage avatar = !decoded_avatar.isNull()
     ? Avatar::generate( decoded_avatar, avatar_size )
+    : is_group ? Avatar::generateGroup( color_hex, avatar_size )
     : Avatar::generate( display_name, color_hex, avatar_size );
 
   QImage image = avatar;

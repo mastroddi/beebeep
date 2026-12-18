@@ -25,6 +25,10 @@
 
 #include "SmartOutbox.h"
 
+#include "ChatMessagePayload.h"
+
+#include <QSet>
+
 SmartOutbox::SmartOutbox( const OutboxConfig& config )
   : m_config( config )
 {
@@ -32,10 +36,20 @@ SmartOutbox::SmartOutbox( const OutboxConfig& config )
 
 SmartOutbox::Verdict SmartOutbox::post( VNumber recipient_id, const Message& message, Kind kind, Reach reach, std::optional<SmartSendClass::Class> send_class_hint )
 {
-  // A state is owed once, the newest, where the older copy was queued --
-  // see the class comment.
-  const auto same_type = [ &message ]( const Message& queued ) { return queued.type() == message.type(); };
-  if( !isState( message ) || !m_queues.replaceFirst( recipient_id, OutboxEntry{ message, send_class_hint }, same_type ) )
+  // A state is owed once, the newest, where the older copy was queued;
+  // a chat message once per recipient, likewise -- see the class comment.
+  bool replaced = false;
+  if( isState( message ) )
+  {
+    const auto same_type = [ &message ]( const Message& queued ) { return queued.type() == message.type(); };
+    replaced = m_queues.replaceFirst( recipient_id, OutboxEntry{ message, send_class_hint }, same_type );
+  }
+  else if( const QUuid chat_uuid = chatMessageUuidOf( message ); !chat_uuid.isNull() )
+  {
+    replaced = m_queues.replaceFirst( recipient_id, OutboxEntry{ message, send_class_hint },
+                                      [ &chat_uuid ]( const Message& queued ) { return chatMessageUuidOf( queued ) == chat_uuid; } );
+  }
+  if( !replaced )
     m_queues.enqueue( recipient_id, message, send_class_hint );
 
   // The whole rule, and the only place it is written: one recipient who
@@ -78,6 +92,34 @@ void SmartOutbox::sentOutside( VNumber recipient_id, const Message& message )
   const Message::Type stated = message.type() == Message::Type::PreferencesExchange ? Message::Type::UserPreferences : message.type();
   if( isState( Message( stated ) ) )
     m_queues.removeIf( recipient_id, [ stated ]( const Message& queued ) { return queued.type() == stated; } );
+}
+
+void SmartOutbox::requeueFront( VNumber recipient_id, const QList<OutboxEntry>& entries )
+{
+  // Once each here too: a copy posted while these were out gives way to the one coming back, which keeps its place,
+  // and a list that names a message twice puts it back once.
+  QSet<QUuid> chat_uuids;
+  QList<OutboxEntry> kept;
+  kept.reserve( entries.size() );
+  for( const OutboxEntry& entry : entries )
+  {
+    const QUuid chat_uuid = chatMessageUuidOf( entry.message );
+    if( !chat_uuid.isNull() )
+    {
+      if( chat_uuids.contains( chat_uuid ) )
+        continue;
+      chat_uuids.insert( chat_uuid );
+    }
+    kept.append( entry );
+  }
+  if( !chat_uuids.isEmpty() )
+    (void)m_queues.removeIf( recipient_id, [ &chat_uuids ]( const Message& queued ) { return chat_uuids.contains( chatMessageUuidOf( queued ) ); } );
+  m_queues.requeueFront( recipient_id, kept );
+}
+
+QUuid SmartOutbox::chatMessageUuidOf( const Message& message )
+{
+  return message.type() == Message::Type::ChatMessage ? ChatMessagePayload::messageUuidOf( message.data() ) : QUuid();
 }
 
 bool SmartOutbox::isState( const Message& message ) noexcept

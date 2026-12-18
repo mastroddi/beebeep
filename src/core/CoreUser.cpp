@@ -33,6 +33,10 @@
  */
 
 #include "Core.h"
+#include "CircleLinkToken.h"
+#include "CircleSubjectToken.h"
+#include "DefaultChatName.h"
+#include "DeviceName.h"
 #include "X25519Utils.h"
 #include "ReleaseFile.h"
 #include "SecretBytes.h"
@@ -48,7 +52,7 @@
 #include "MessageChangeConfigStore.h"
 #include "StrangerChatConfigStore.h"
 #include "MeshConfigStore.h"
-#include "NetworkClassifierConfigStore.h"
+#include "LocalNetworksConfigStore.h"
 #include "DatabaseConfigStore.h"
 #include "DefaultChatConfigStore.h"
 #include "DiagnosticsConfigStore.h"
@@ -105,6 +109,12 @@ constexpr auto c_inactiveUserDaysSettingsKey = "Cleanup/InactiveUserDays";
 /** A local-only preference, never synced -- see groupMemberDays(). */
 constexpr auto c_groupMemberDaysSettingsKey = "Cleanup/GroupMemberDays";
 
+/** Settings > Office's master switch (OfficeSwitches): absent reads on. */
+constexpr auto c_officeEnabledSettingsKey = "Office/Enabled";
+
+/** The circles' own switch: true while paused, their names kept. */
+constexpr auto c_circlesPausedSettingsKey = "Circles/Paused";
+
 /**
  * Local-only sharing-mode settings (never UserPreferences -- see
  * canShareProfileWith()'s own doc comment). Values are "Everyone" or
@@ -126,6 +136,11 @@ constexpr auto c_notificationsEnabledSettingsKey = "Notifications/Enabled";
 constexpr auto c_notificationSoundSettingsKey = "Notifications/Sound";
 /** Local-only preference, never synced -- see windowAlertEnabled(). */
 constexpr auto c_windowAlertSettingsKey = "Notifications/FlashWindow";
+
+/** Local-only preference, never synced -- see windowShownOnMessage(). */
+constexpr auto c_windowShownOnMessageSettingsKey = "Notifications/ShowWindow";
+/** Local-only preference, never synced -- see newMessagesBarEnabled(). */
+constexpr auto c_newMessagesBarSettingsKey = "Notifications/NewMessagesBar";
 
 /** Local-only policy, never synced -- see dropsGroupInvitationsFromNonContacts(). */
 constexpr auto c_dropGroupInvitationsFromNonContactsSettingsKey = "Privacy/DropGroupInvitationsFromNonContacts";
@@ -164,8 +179,6 @@ const char* relationshipOriginLogText( User::RelationshipOrigin origin )
 {
   switch( origin )
   {
-  case User::PrivateNetwork:
-    return "by a private network";
   case User::Manual:
     return "by hand";
   default:
@@ -179,6 +192,7 @@ void Core::initializeLocalUser( QSettings& settings, SecretStoreInterface& secre
                                  const QString& app_version, qint64 build_epoch_secs )
 {
   mp_settings = &settings;
+  loadAddedAddresses();
   mp_secretStore = &secret_store;
   registerLogFolders();
 
@@ -189,11 +203,13 @@ void Core::initializeLocalUser( QSettings& settings, SecretStoreInterface& secre
   m_clockGuard.setBuildEpochSecs( build_epoch_secs );
   m_clockGuard.load( settings );
   m_clockGuard.start();
-  m_networkClassifier.setClockGuard( &m_clockGuard ); // its firstSeen/lastSeen stamps come from here too
   emitClockStateIfChanged(); // says something exactly once, and only if there is something to say
 
   m_activeDayCalendar.load( settings );
-  noteActiveDay();
+  loadKeepMessagesRules( settings ); // before the day is noted: its date is noted with it
+
+  // What a sweep is given, before anything may ask for one.
+  setDatabaseConfig( DatabaseConfigStore::load( settings ) );
 
   // The pinned-message cache is seeded here, alongside every other
   // mp_settings-backed local fact this method already loads, rather than
@@ -201,6 +217,10 @@ void Core::initializeLocalUser( QSettings& settings, SecretStoreInterface& secre
   // lookup (ChatMessageListModel::data()'s own IsPinnedRole) and must
   // never itself touch mp_settings/re-parse JSON.
   m_pinnedMessageByChatId = PinnedMessageStore::loadAll( settings );
+
+  noteActiveDay();
+  noteKeepMessagesHeldDay(); // the day counted, as below
+  noteKeepMessagesPolicy(); // the day counted: the administrator's rule, when new, waits for the next
   if( !m_dataFolderReadOnly )
     settings.remove( QLatin1String( c_retiredLastReactionsSettingsKey ) ); // the database answers it now (loadLastReactions())
   m_mutedChatIds = MutedChatStore::loadAll( settings ); // the same
@@ -210,7 +230,14 @@ void Core::initializeLocalUser( QSettings& settings, SecretStoreInterface& secre
   m_notificationsEnabled = settings.value( QLatin1String( c_notificationsEnabledSettingsKey ), true ).toBool();
   m_notificationSoundEnabled = settings.value( QLatin1String( c_notificationSoundSettingsKey ), true ).toBool();
   loadBeepSound( settings );
-  m_windowAlertEnabled = settings.value( QLatin1String( c_windowAlertSettingsKey ), true ).toBool();
+  const auto chosen = [ &settings ]( const char* key )
+  {
+    const QVariant value = settings.value( QLatin1String( key ) );
+    return value.isValid() ? std::optional<bool>( value.toBool() ) : std::nullopt;
+  };
+  m_windowAlertEnabled = chosen( c_windowAlertSettingsKey );
+  m_windowShownOnMessage = chosen( c_windowShownOnMessageSettingsKey );
+  m_newMessagesBarEnabled = chosen( c_newMessagesBarSettingsKey );
   m_autoAcceptE2EKeyChanges = settings.value( QLatin1String( c_autoAcceptE2EKeyChangesSettingsKey ), true ).toBool();
   m_deletesSecurely = settings.value( QLatin1String( c_alwaysDeleteSecurelySettingsKey ), true ).toBool(); // on for the beta, to be tried in the field
   m_dropGroupInvitationsFromNonContacts = settings.value( QLatin1String( c_dropGroupInvitationsFromNonContactsSettingsKey ), false ).toBool();
@@ -236,10 +263,7 @@ void Core::initializeLocalUser( QSettings& settings, SecretStoreInterface& secre
   setGroupsConfig( GroupsConfigStore::load( settings ) );
   setMessageChangeConfig( MessageChangeConfigStore::load( settings ) );
   setConnectionTestConfig( ConnectionTestConfigStore::load( settings ) );
-  setDatabaseConfig( DatabaseConfigStore::load( settings ) );
-  m_networkClassifier.setConfig( NetworkClassifierConfigStore::load( settings ) );
-  m_circlesOnEveryNetwork = LocalUserStore::loadCirclesOnEveryNetwork( settings );
-  takeCircleNetworkRule();
+  m_localNetworks.setConfig( LocalNetworksConfigStore::load( settings ) );
   setPluginConfig( PluginConfigStore::load( settings ) ); // the plugin host's own [Plugins] section
   setConsoleConfig( ConsoleConfigStore::load( settings ) ); // the console's own [Console] section
   setMeshConfig( MeshConfigStore::load( settings ) );
@@ -253,6 +277,12 @@ void Core::initializeLocalUser( QSettings& settings, SecretStoreInterface& secre
                                                   LocalIdentity::tryDeriveFromOsAccount, !m_dataFolderReadOnly );
   if( !identity_override.isNull() )
     local_user.setPrivateUuid( identity_override );
+  const bool has_saved_name = LocalUserStore::hasDisplayName( settings );
+  if( !has_saved_name && !m_defaultDisplayName.isEmpty() )
+    local_user.profile().setDisplayName( m_defaultDisplayName );
+  else if( !has_saved_name && !displayNameRule().accountName().isEmpty() )
+    local_user.profile().setDisplayName( LocalIdentity::tidiedAccountName( displayNameRule().accountName() ) ); // the account read at this start
+  m_ownAcceptsVoiceMessages = local_user.preferences().acceptsVoiceMessages(); // before any rule of the administrator's is applied
 
   // The local profile must never end up nameless, and every path into it
   // can produce one: an OS account name that cleans away to nothing
@@ -273,6 +303,16 @@ void Core::initializeLocalUser( QSettings& settings, SecretStoreInterface& secre
                         << qPrintable( LogText::quoted( named_profile.displayName() ) );
   }
 
+  // The name there was, or a first run's: the person's only once they change it. Saved at once when the source gave
+  // another, with its version, so the next start finds it unchanged.
+  if( has_saved_name )
+    m_localDisplayName.load( local_user.profile().displayName(), LocalUserStore::proposedDisplayName( settings ) );
+  else
+    m_localDisplayName.propose( local_user.profile().displayName() );
+  const bool name_changed = applyDisplayNameRule( local_user );
+  if( ( name_changed || m_localDisplayName.proposed() != LocalUserStore::proposedDisplayName( settings ) ) && !m_dataFolderReadOnly )
+    saveLocalUser( settings, local_user );
+
   // Not persisted (see User's own doc comment on systemInfo() staying out
   // of toJsonObject()) -- recomputed fresh every run from whatever build
   // is actually running right now, the same reasoning a remote peer's own
@@ -281,6 +321,7 @@ void Core::initializeLocalUser( QSettings& settings, SecretStoreInterface& secre
   UserSystemInfo local_system_info = local_user.systemInfo();
   local_system_info.setAppVersion( app_version );
   local_system_info.setOperatingSystem( m_localOperatingSystem );
+  local_system_info.setLocalHostName( DeviceName::detect() );
   local_user.setSystemInfo( local_system_info );
 
   // A freshly generated E2E identity (first ever run of this code on this
@@ -352,11 +393,11 @@ void Core::initializeLocalUser( QSettings& settings, SecretStoreInterface& secre
     profile.setLastModified( LastWriterStamp::next( m_clockGuard.now(), profile.lastModified() ) );
     local_user.setProfile( profile );
     if( !m_dataFolderReadOnly )
-      LocalUserStore::save( settings, local_user ); // persist the bump itself -- loadOrCreate() already saved the identity fields, this is a mutation made after it returned
+      saveLocalUser( settings, local_user ); // persist the bump itself -- loadOrCreate() already saved the identity fields, this is a mutation made after it returned
     qCDebug( lcCore ) << qPrintable( objectName() ) << "generated a fresh E2E identity -- local profile lastModified bumped so every already-known peer learns it on next reconnect";
   }
 
-  local_user.setPreferences( withCirclesPolicy( local_user.preferences() ) ); // the administrator's circles over the user's own, never saved over them
+  local_user.setPreferences( withAdministratorsRules( local_user.preferences() ) ); // the administrator's rules over the user's own, never saved over them
   m_userManager.setLocalUser( local_user );
   mp_pluginHost->announceCapabilities(); // a plugin registered before this point: the loaded preferences would not know it
 
@@ -369,18 +410,23 @@ bool Core::updateLocalProfile( const UserProfile& new_profile )
 {
   User local_user = m_userManager.localUser();
   UserProfile profile = TextRules::cleanProfile( new_profile );
+  const QString shown_name = local_user.profile().displayName();
+  // The first-character/length rules only for a name the user is changing:
+  // one saved before they existed (an OS account like "_marco") must not
+  // block editing an email, and one the administrator's source gives is not
+  // the user's to correct.
+  if( !isDisplayNameLocked() && profile.displayName() != shown_name && profile.displayName() != displayNameRule().nameFor( profile )
+      && TextRules::validateName( new_profile.displayName() ) != TextRules::NameProblem::None )
+  {
+    qCWarning( lcCore ) << qPrintable( objectName() ) << "refusing a local profile update -- the new display name breaks TextRules::validateName()";
+    return false;
+  }
+  if( m_localDisplayName.own().isEmpty() )
+    m_localDisplayName.load( shown_name, QString() );
+  profile.setDisplayName( m_localDisplayName.change( profile, shown_name ) ); // locked, not taken; a first or last name typed may recompose the source's
   if( profile == local_user.profile() )
   {
     qCDebug( lcCore ) << qPrintable( objectName() ) << "local profile update requested but nothing actually changed";
-    return false;
-  }
-
-  // The first-character/length rules only for a name the user is changing:
-  // one saved before they existed (an OS account like "_marco") must not
-  // block editing an email.
-  if( profile.displayName() != local_user.profile().displayName() && TextRules::validateName( new_profile.displayName() ) != TextRules::NameProblem::None )
-  {
-    qCWarning( lcCore ) << qPrintable( objectName() ) << "refusing a local profile update -- the new display name breaks TextRules::validateName()";
     return false;
   }
 
@@ -393,9 +439,15 @@ bool Core::updateLocalProfile( const UserProfile& new_profile )
   profile.setLastModified( LastWriterStamp::next( m_clockGuard.now(), previous_profile.lastModified() ) );
   local_user.setProfile( profile );
   m_userManager.setLocalUser( local_user );
+  saveAndAnnounceLocalProfile( previous_profile );
+  return true;
+}
 
+void Core::saveAndAnnounceLocalProfile( const UserProfile& previous_profile )
+{
+  const UserProfile profile = m_userManager.localUser().profile();
   if( mp_settings && !m_dataFolderReadOnly )
-    LocalUserStore::save( *mp_settings, local_user );
+    saveLocalUser( *mp_settings, m_userManager.localUser() );
 
   const bool identity_changed = profile.displayName() != previous_profile.displayName() || profile.color() != previous_profile.color();
 
@@ -425,7 +477,6 @@ bool Core::updateLocalProfile( const UserProfile& new_profile )
   qCDebug( lcCore ) << qPrintable( objectName() ) << "local profile updated and re-announced to every online peer (the full profile to authorized ones, the identity to the others)";
   postAnnounceBindingsToLinkedPeers(); // a new profile version: every linked peer is told at once
   emit userUpdated( ID_LOCAL_USER );
-  return true;
 }
 
 bool Core::updateLocalPreferences( const UserPreferences& new_preferences )
@@ -437,8 +488,11 @@ bool Core::updateLocalPreferences( const UserPreferences& new_preferences )
   return replaceLocalPreferences( preferences );
 }
 
-bool Core::replaceLocalPreferences( const UserPreferences& new_preferences )
+bool Core::replaceLocalPreferences( const UserPreferences& given_preferences )
 {
+  if( !isVoiceMessagesLocked() )
+    m_ownAcceptsVoiceMessages = given_preferences.acceptsVoiceMessages();
+  const UserPreferences new_preferences = withAdministratorsRules( given_preferences ); // a locked choice never moves
   User local_user = m_userManager.localUser();
   if( new_preferences == local_user.preferences() )
   {
@@ -452,7 +506,7 @@ bool Core::replaceLocalPreferences( const UserPreferences& new_preferences )
   m_userManager.setLocalUser( local_user );
 
   if( mp_settings && !m_dataFolderReadOnly )
-    LocalUserStore::save( *mp_settings, local_user );
+    saveLocalUser( *mp_settings, local_user );
 
   offerLocalPreferencesToOnlinePeers();
 
@@ -482,15 +536,12 @@ void Core::setCirclesPolicy( const CirclesPolicy& policy )
   m_circlesPolicy = policy;
   if( policy.circles )
     qCDebug( lcCore ) << qPrintable( objectName() ) << "has its circles set by the administrator:" << policy.circles->texts();
-  if( policy.onEveryNetwork )
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "has where its circles count set by the administrator: on every network" << *policy.onEveryNetwork;
-  takeCircleNetworkRule();
 
   // Before initializeLocalUser() there is nothing to apply it to yet: it applies it itself.
   if( m_userManager.localUser().isValid() )
   {
     User local_user = m_userManager.localUser();
-    local_user.setPreferences( withCirclesPolicy( local_user.preferences() ) );
+    local_user.setPreferences( withAdministratorsRules( local_user.preferences() ) );
     m_userManager.setLocalUser( local_user );
   }
   emit circlesChanged();
@@ -506,6 +557,17 @@ void Core::setLocalOperatingSystem( const QString& operating_system )
   m_localOperatingSystem = operating_system;
 }
 
+void Core::setInterfaceLanguage( const QString& translation_language )
+{
+  m_interfaceLanguage = translation_language;
+  m_updateChecker.setInterfaceLanguage( translation_language );
+}
+
+QString Core::interfaceLanguage() const
+{
+  return m_interfaceLanguage;
+}
+
 void Core::setLocalReadableImageTypes( const QStringList& mime_types )
 {
   m_localReadableImageTypes = mime_types;
@@ -518,7 +580,117 @@ quint32 Core::localLinkCapabilities() const noexcept
 
 CircleList Core::circles() const
 {
+  return OfficeSwitches::circlesApply( officeFacts() ) ? circleNames() : CircleList();
+}
+
+CircleList Core::circleNames() const
+{
   return m_userManager.localUser().preferences().circles();
+}
+
+OfficeSwitches::Facts Core::officeFacts() const
+{
+  OfficeSwitches::Facts facts;
+  facts.locked = m_officeLocked;
+  facts.enabled = mp_settings ? mp_settings->value( c_officeEnabledSettingsKey, true ).toBool() : true;
+  facts.usePassword = useNetworkPassword();
+  facts.circlesPaused = mp_settings ? mp_settings->value( c_circlesPausedSettingsKey, false ).toBool() : false;
+  facts.circlesByRc = isCirclesLocked();
+  return facts;
+}
+
+bool Core::isOfficeEnabled() const
+{
+  return OfficeSwitches::isEnabled( officeFacts() );
+}
+
+int Core::peersOutOfSightCount() const
+{
+  // One person counted once, by whichever of the three knows it.
+  QSet<QUuid> out_of_sight;
+  for( const User& user : m_userManager.remoteUsers() )
+  {
+    if( isUserKnownOutOfSight( user.id() ) )
+      out_of_sight.insert( user.privateUuid() );
+  }
+  for( const QUuid& uuid : m_outOfSightRedials.uuids() )
+    out_of_sight.insert( uuid );
+  for( VNumber user_id : m_refusedByPeerOutOfSight )
+  {
+    const User user = m_userManager.findUser( user_id );
+    if( user.isValid() )
+      out_of_sight.insert( user.privateUuid() );
+  }
+  return static_cast<int>( out_of_sight.size() );
+}
+
+OfficeOffer::Offer Core::officeOffer() const
+{
+  // **Not under this run's password** (--network-password): no switch of Office would change what applies.
+  if( m_networkPasswordOverride )
+    return OfficeOffer::None;
+
+  OfficeOffer::Facts facts;
+  facts.switches = officeFacts();
+  facts.passwordSaved = m_networkPasswordSaved; // never the store: read at every publication
+  facts.circlesNamed = !circleNames().isEmpty();
+  // Online as the Users list counts it: linked, or reported by a relay.
+  facts.nobodyOnline = std::ranges::none_of( m_userManager.remoteUsers(), [ this ]( const User& user )
+  {
+    return user.status() == User::Online || reportedRelayHopFor( user.id() ) != ID_INVALID;
+  } );
+  facts.otherPasswordHeard = !m_otherPasswordHosts.isEmpty();
+  facts.ownPasswordHeard = !m_ownPasswordHosts.isEmpty();
+  facts.peersOutOfSight = peersOutOfSightCount() > 0;
+  return OfficeOffer::offer( facts );
+}
+
+bool Core::areCirclesPaused() const
+{
+  return officeFacts().circlesPaused;
+}
+
+bool Core::setOfficeEnabled( bool enabled )
+{
+  const OfficeSwitches::Facts before = officeFacts();
+  if( !mp_settings || m_dataFolderReadOnly || !OfficeSwitches::mayChangeSwitches( before ) || before.enabled == enabled )
+    return false;
+  mp_settings->setValue( c_officeEnabledSettingsKey, enabled );
+  qCInfo( lcCore ) << qPrintable( objectName() ) << "Office" << ( enabled ? "on" : "off" );
+  applyOfficeChange( OfficeSwitches::circlesApply( before ), OfficeSwitches::passwordApplies( before ) );
+  return true;
+}
+
+bool Core::setCirclesPaused( bool paused )
+{
+  const OfficeSwitches::Facts before = officeFacts();
+  if( !mp_settings || m_dataFolderReadOnly || !OfficeSwitches::mayChangeSwitches( before ) || before.circlesByRc || before.circlesPaused == paused )
+    return false;
+  mp_settings->setValue( c_circlesPausedSettingsKey, paused );
+  qCInfo( lcCore ) << qPrintable( objectName() ) << "circles" << ( paused ? "paused" : "in use again" );
+  applyOfficeChange( OfficeSwitches::circlesApply( before ), OfficeSwitches::passwordApplies( before ) );
+  return true;
+}
+
+void Core::setOfficeLockedByPolicy( bool locked )
+{
+  if( m_officeLocked == locked )
+    return;
+  m_officeLocked = locked;
+  if( locked )
+    qCInfo( lcCore ) << qPrintable( objectName() ) << "Office is locked on by the administrator ([Office] Locked)";
+  emit officeChanged();
+}
+
+void Core::applyOfficeChange( bool circles_applied_before, bool password_applied_before )
+{
+  const OfficeSwitches::Facts after = officeFacts();
+  if( OfficeSwitches::circlesApply( after ) != circles_applied_before && !circleNames().isEmpty() )
+    circlesSightChanged();
+  // **The network restarts only for the password**: its use is read when the services start.
+  if( OfficeSwitches::passwordApplies( after ) != password_applied_before && !networkPassword().isEmpty() )
+    restartNetworkServices();
+  emit officeChanged();
 }
 
 CircleRefusal Core::setCircles( const CircleList& circles )
@@ -541,71 +713,186 @@ CircleRefusal Core::setCircles( const CircleList& circles )
   return CircleRefusal::None;
 }
 
-bool Core::circlesOnEveryNetwork() const noexcept
-{
-  return m_circlesPolicy.onEveryNetwork.value_or( m_circlesOnEveryNetwork );
-}
-
-CircleRefusal Core::setCirclesOnEveryNetwork( bool on_every_network )
-{
-  if( isCirclesOnEveryNetworkLocked() )
-  {
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "refuses to change where its circles count: the administrator sets it";
-    return CircleRefusal::Locked;
-  }
-  if( m_circlesOnEveryNetwork == on_every_network )
-    return CircleRefusal::None;
-
-  m_circlesOnEveryNetwork = on_every_network;
-  if( mp_settings && !m_dataFolderReadOnly )
-    LocalUserStore::saveCirclesOnEveryNetwork( *mp_settings, on_every_network );
-  qCDebug( lcCore ) << qPrintable( objectName() ) << "circles count" << ( on_every_network ? "on every network" : "on private networks only" );
-  takeCircleNetworkRule();
-  if( !on_every_network )
-  {
-    // What was taken only because circles counted everywhere judges no longer: a link's declaration where they no
-    // longer count, and the circles heard. **Deliberately every circle heard**: the list keeps no interface, and a
-    // Private network's peers are noted again at their next Announce.
-    const QList<VNumber> declared = m_circlesDeclaredOnLink.keys();
-    for( VNumber user_id : declared )
-    {
-      if( !circlesCountWith( user_id ) )
-        m_circlesDeclaredOnLink.remove( user_id );
-    }
-    const QList<QUuid> heard = m_circlesHeard.uuids();
-    for( const QUuid& uuid : heard )
-      m_circlesHeard.forget( uuid );
-  }
-  // Our circles now go, or no longer go, where they did not: each link's preferences say so first.
-  offerLocalPreferencesToOnlinePeers();
-  circlesSightChanged();
-  return CircleRefusal::None;
-}
-
 void Core::circlesSightChanged()
 {
-  // At once, without restarting anything: an Announce saying so, then
-  // every claim, held peer and link judged again.
+  // At once, without restarting anything: an Announce saying so, our new
+  // declaration on every link -- **before** any is judged, so a peer we
+  // now close keeps what we declare and can dial us when its circles
+  // change -- then every claim, held peer and link judged again.
   emit localAnnounceChanged( localAnnounce() );
+  for( VNumber user_id : m_networkReachableUsers | m_bluetoothReachableUsers )
+  {
+    for( const QByteArray& key : judgedKeysOf( user_id ) )
+      sendSightDeclaration( SightPeer{ user_id, key } );
+  }
+  judgeKeptLinkWordsAgain();
   judgeSightAgain();
+  redialComingIntoSight();
+  warnGroupPairsApart( ID_INVALID );
   emit circlesChanged();
 }
 
 void Core::offerLocalPreferencesToOnlinePeers()
 {
-  // Each its own: our circles only where they count with it.
   for( const User& user : m_userManager.remoteUsers() )
   {
     if( user.status() == User::Online )
-      post( user.id(), Message( Message::Type::UserPreferences, localPreferencesFor( user.id() ) ), SmartOutbox::Kind::FanOut );
+      post( user.id(), Message( Message::Type::UserPreferences, localPreferencesBytes( user.id() ) ), SmartOutbox::Kind::FanOut );
   }
 }
 
-UserPreferences Core::withCirclesPolicy( UserPreferences preferences ) const
+bool Core::isToldOurDeviceName( VNumber user_id ) const
+{
+  const User user = m_userManager.findUser( user_id );
+  return user.isValid() && !user.isLocal() && !user.isE2eKeyChangeUnconfirmed() && !isLegacyPeer( user_id ) && canShareProfileWith( user_id );
+}
+
+void Core::deviceNameSharingChanged( VNumber user_id )
+{
+  if( m_toldDeviceName.contains( user_id ) == isToldOurDeviceName( user_id ) || m_userManager.findUser( user_id ).status() != User::Online )
+    return;
+  post( user_id, Message( Message::Type::UserPreferences, localPreferencesBytes( user_id ) ), SmartOutbox::Kind::FanOut );
+}
+
+UserPreferences Core::withAdministratorsRules( UserPreferences preferences ) const
 {
   if( m_circlesPolicy.circles )
     preferences.setCircles( *m_circlesPolicy.circles );
+  if( m_voiceMessagesPolicy )
+    preferences.setAcceptsVoiceMessages( *m_voiceMessagesPolicy );
   return preferences;
+}
+
+void Core::setVoiceMessagesPolicy( std::optional<bool> policy )
+{
+  m_voiceMessagesPolicy = policy;
+  if( policy )
+    qCInfo( lcCore ) << qPrintable( objectName() ) << ( *policy ? "accepts voice messages" : "neither records nor accepts voice messages" )
+                     << "-- the administrator's beebeep.rc sets [Chat] VoiceMessages";
+
+  // Before initializeLocalUser() there is nothing to apply it to yet: it applies it itself.
+  if( m_userManager.localUser().isValid() )
+  {
+    User local_user = m_userManager.localUser();
+    UserPreferences preferences = local_user.preferences();
+    preferences.setAcceptsVoiceMessages( m_ownAcceptsVoiceMessages ); // the person's own again, unless the rule says otherwise
+    local_user.setPreferences( withAdministratorsRules( preferences ) );
+    m_userManager.setLocalUser( local_user );
+    emit userUpdated( ID_LOCAL_USER );
+  }
+}
+
+void Core::setBeepSendPolicy( bool may_send )
+{
+  m_beepSendAllowed = may_send;
+  if( !may_send )
+    qCInfo( lcCore ) << qPrintable( objectName() ) << "only receives in" << qPrintable( DefaultChatName::englishTitle() ) << "-- the administrator's beebeep.rc sets [BEEP] Send=false";
+}
+
+void Core::setDefaultDisplayName( const QString& name )
+{
+  m_defaultDisplayName = TextRules::cleanName( name );
+}
+
+void Core::useCommandLineDisplayName( const QString& name )
+{
+  if( isDisplayNameLocked() )
+  {
+    qCWarning( lcCore ) << qPrintable( objectName() ) << "ignoring the display name asked for at the start: the administrator's beebeep.rc sets [Identity] AllowDisplayNameChange=false";
+    return;
+  }
+  User local_user = m_userManager.localUser();
+  UserProfile profile = local_user.profile();
+  const QString shown_name = profile.displayName();
+  if( name.isEmpty() || name == shown_name )
+    return;
+  profile.setDisplayName( name );
+  profile.setDisplayName( m_localDisplayName.change( profile, shown_name ) );
+  // The version too: an already-acquainted peer fetches the profile again only for a later one. Never the bare clock
+  // -- see updateLocalProfile().
+  profile.setLastModified( LastWriterStamp::next( m_clockGuard.now(), profile.lastModified() ) );
+  local_user.setProfile( profile );
+  m_userManager.setLocalUser( local_user );
+  if( mp_settings && !m_dataFolderReadOnly )
+    saveLocalUser( *mp_settings, local_user );
+}
+
+void Core::setDisplayNameRule( const DisplayNameRule& rule )
+{
+  m_localDisplayName.setRule( rule );
+  if( rule.source() != DisplayNameRule::Source::Smart )
+    qCInfo( lcCore ) << qPrintable( objectName() ) << "the display name comes from" << qPrintable( DisplayNameRule::sourceWord( rule.source() ) )
+                     << "-- the administrator's beebeep.rc sets [Identity] DisplayNameSource";
+  if( isDisplayNameLocked() )
+    qCInfo( lcCore ) << qPrintable( objectName() ) << "the display name cannot be changed here -- the administrator's beebeep.rc sets [Identity] AllowDisplayNameChange=false";
+  else if( !rule.isChangeAllowed() )
+    qCWarning( lcCore ) << qPrintable( objectName() ) << "[Identity] AllowDisplayNameChange=false has no effect: the system gives no account name to stand in for the person's";
+
+  // Before initializeLocalUser() there is nothing to apply it to yet: it applies it itself.
+  if( m_userManager.localUser().isValid() )
+  {
+    User local_user = m_userManager.localUser();
+    if( applyDisplayNameRule( local_user ) )
+    {
+      m_userManager.setLocalUser( local_user );
+      emit userUpdated( ID_LOCAL_USER );
+    }
+  }
+}
+
+void Core::takeDirectoryNames( const DirectoryNames& names )
+{
+  DisplayNameRule rule = displayNameRule();
+  rule.takeDirectoryNames( names );
+  m_localDisplayName.setRule( rule );
+  User local_user = m_userManager.localUser();
+  const UserProfile previous_profile = local_user.profile();
+  const QString previous_proposed = m_localDisplayName.proposed();
+  if( applyDisplayNameRule( local_user ) )
+  {
+    m_userManager.setLocalUser( local_user );
+    qCInfo( lcCore ) << qPrintable( objectName() ) << "the domain's answer changes the display name shown";
+    saveAndAnnounceLocalProfile( previous_profile );
+  }
+  else if( m_localDisplayName.proposed() != previous_proposed && mp_settings && !m_dataFolderReadOnly )
+    saveLocalUser( *mp_settings, local_user );
+}
+
+bool Core::applyDisplayNameRule( User& local_user )
+{
+  UserProfile profile = local_user.profile();
+  const QString shown = profile.displayName();
+  if( m_localDisplayName.own().isEmpty() )
+    m_localDisplayName.load( shown, QString() );
+  const QString name = m_localDisplayName.apply( profile );
+  const QString reason = displayNameRule().fallbackReason( profile );
+  if( !reason.isEmpty() )
+    qCInfo( lcCore ) << qPrintable( objectName() ) << "display name source" << qPrintable( DisplayNameRule::sourceWord( displayNameRule().source() ) ) << "--" << qPrintable( reason );
+  if( name == shown )
+    return false;
+  profile.setDisplayName( name );
+  profile.setLastModified( LastWriterStamp::next( m_clockGuard.now(), profile.lastModified() ) ); // the peers learn the name shown
+  local_user.setProfile( profile );
+  return true;
+}
+
+void Core::saveLocalUser( QSettings& settings, const User& local_user ) const
+{
+  User own = local_user;
+  if( isDisplayNameLocked() && !m_localDisplayName.own().isEmpty() )
+  {
+    UserProfile profile = own.profile();
+    profile.setDisplayName( m_localDisplayName.own() );
+    own.setProfile( profile );
+  }
+  if( isVoiceMessagesLocked() )
+  {
+    UserPreferences preferences = own.preferences();
+    preferences.setAcceptsVoiceMessages( m_ownAcceptsVoiceMessages );
+    own.setPreferences( preferences );
+  }
+  LocalUserStore::save( settings, own );
+  LocalUserStore::saveProposedDisplayName( settings, m_localDisplayName.proposed() );
 }
 
 bool Core::updateLocalAvatar( const QByteArray& png_bytes )
@@ -632,7 +919,7 @@ bool Core::updateLocalAvatar( const QByteArray& png_bytes )
   m_userManager.setLocalUser( local_user );
 
   if( mp_settings && !m_dataFolderReadOnly )
-    LocalUserStore::save( *mp_settings, local_user );
+    saveLocalUser( *mp_settings, local_user );
 
   const UserAvatarPayload payload( avatar );
   broadcastToOnlinePeers( Message( Message::Type::UserAvatar, payload.toByteArray() ) );
@@ -645,9 +932,8 @@ bool Core::updateLocalAvatar( const QByteArray& png_bytes )
 
 LocalAnnounce Core::localAnnounce() const
 {
-  const User& local_user = m_userManager.localUser();
   LocalAnnounce local_announce;
-  local_announce.circles = local_user.preferences().circles();
+  local_announce.circles = circles();
   local_announce.nodeClass = m_localNodeClass;
   return local_announce;
 }
@@ -790,33 +1076,27 @@ void Core::requestUserProfileDetails( VNumber user_id )
   sendToReachablePeer( user_id, Message( Message::Type::UserAvatarRequest, avatar_request.toByteArray() ) );
 }
 
-bool Core::circlesCountWith( VNumber user_id ) const
+QByteArray Core::localPreferencesBytes( VNumber user_id )
 {
-  const QList<PeerLink> links = m_peerLinks.links( user_id );
-  if( std::ranges::any_of( links, [ this ]( const PeerLink& link ) {
-        // A Bluetooth link has no network of its own: it counts only where circles count on every network.
-        return link.linkClass == PeerLink::Class::Bluetooth ? m_circleNetworkRule.countsOnEveryNetwork()
-                                                           : m_circleNetworkRule.countsFromLocalAddress( link.localAddress );
-      } ) )
-    return true;
-  // **The link's own end before the link is up**: a peer's first messages are delivered as its link becomes ready,
-  // ahead of the link itself, and the answer to them must already know.
-  const auto resolved = m_resolvedLinkLocalAddresses.constFind( user_id );
-  return resolved != m_resolvedLinkLocalAddresses.cend() && m_circleNetworkRule.countsFromLocalAddress( resolved.value() );
+  UserPreferencesPayload payload = localPreferencesPayload( m_userManager.localUser().preferences() );
+  if( isToldOurDeviceName( user_id ) )
+  {
+    payload.setDeviceName( m_userManager.localUser().systemInfo().localHostName() );
+    m_toldDeviceName.insert( user_id );
+  }
+  else
+    m_toldDeviceName.remove( user_id );
+  return payload.toByteArray();
 }
 
-QByteArray Core::localPreferencesFor( VNumber user_id ) const
-{
-  return localPreferencesPayload( m_userManager.localUser().preferences(), isLegacyPeer( user_id ) || circlesCountWith( user_id ) ).toByteArray();
-}
-
-UserPreferencesPayload Core::localPreferencesPayload( const UserPreferences& preferences, bool with_circles ) const
+UserPreferencesPayload Core::localPreferencesPayload( const UserPreferences& preferences ) const
 {
   const User& local_user = m_userManager.localUser();
   const UserSystemInfo& local_system_info = local_user.systemInfo();
   UserPreferences sent = preferences;
-  if( !with_circles )
-    sent.setCircles( CircleList() ); // circles organise offices, they are not for airports
+  sent.setCircles( CircleList() ); // **never in the preferences**: a peer learns which it shares from our declaration, and only those
+  // Our own list, the same for everyone: what a peer list carries of us to whoever it reaches, judged there.
+  sent.setSubjectTokens( CircleSubjectToken::listOf( circles(), local_user.privateUuid(), mp_e2eIdentity ? mp_e2eIdentity->publicKey() : QByteArray() ) );
   sent.setNodeClass( m_localNodeClass );
   sent.setLinkCapabilities( localLinkCapabilities() );
   sent.setReadableImageTypes( m_localReadableImageTypes );
@@ -834,7 +1114,7 @@ UserPreferencesPayload Core::localPreferencesPayload( const UserPreferences& pre
 
 void Core::offerPreferences( VNumber user_id )
 {
-  const QByteArray own = localPreferencesFor( user_id );
+  const QByteArray own = localPreferencesBytes( user_id );
   if( isLegacyPeer( user_id ) )
   {
     sendToReachablePeer( user_id, Message( Message::Type::UserPreferences, own ) );
@@ -861,7 +1141,7 @@ void Core::onPreferencesExchangeReceived( VNumber user_id, const Message& messag
     warnMalformed( user_id, message.type() ); // answered all the same: our preferences go whole
 
   // Ours, whole, unless the copy it holds is our current one.
-  const QByteArray own = localPreferencesFor( user_id );
+  const QByteArray own = localPreferencesBytes( user_id );
   if( !ok || exchange.heldDigest != preferencesDigestOf( own ) )
     sendToReachablePeer( user_id, Message( Message::Type::UserPreferences, own ) );
 
@@ -896,24 +1176,22 @@ bool Core::knowsPreferencesOf( VNumber user_id ) const
 
 void Core::onUserPreferencesMessageReceived( VNumber user_id, const Message& message )
 {
-  // **What decides goes at once**: a peer held for its circles, its first preferences, or the ones an exchange said
-  // are on their way. Anything else is a repeat, or a change of a peer already judged.
-  const bool decides = m_pendingSight.isWaiting( user_id ) || m_firstPreferencesAwaited.contains( user_id ) || m_peerPreferencesOnTheirWay.contains( user_id );
-  if( !decides )
+  // **Never from a contested identity**: Core cannot tell which link sent
+  // them, and another key's preferences would rewrite the real peer's relay
+  // mode and capabilities. Whatever the real peer sends meanwhile is asked
+  // again once the other link is gone.
+  if( refusesIdentityPayload( user_id, "UserPreferences" ) )
+    return;
+
+  // **What is awaited goes at once**: its first preferences, or the ones an exchange said are on their way. Anything
+  // else is a repeat, or a change. **Never a judge of sight**: the peer's SightDeclaration is.
+  const bool awaited = m_firstPreferencesAwaited.contains( user_id ) || m_peerPreferencesOnTheirWay.contains( user_id );
+  if( !awaited )
   {
-    // The same bytes again change nothing -- no decode, no save, no redraw -- while they are still the peer's last
-    // word on its circles. **Not after an Announce of it heard since**: the last word decides, and the same
-    // preferences then say their circles again (declaredSightFacts()).
+    // The same bytes again change nothing -- no decode, no save, no redraw.
     const auto kept = m_peerPreferencesBytes.constFind( user_id );
-    if( kept != m_peerPreferencesBytes.constEnd() && *kept == message.data() )
-    {
-      const User user = m_userManager.findUser( user_id );
-      const bool still_last_word = !circlesCountWith( user_id )
-                                   || ( m_circlesDeclaredOnLink.contains( user_id )
-                                        && m_circlesDeclaredOnLink.value( user_id ) >= m_circlesHeard.heardOf( user.privateUuid() ).value_or( CirclesHeard::Heard() ).notedAt );
-      if( user.isValid() && still_last_word )
-        return;
-    }
+    if( kept != m_peerPreferencesBytes.constEnd() && *kept == message.data() && m_userManager.findUser( user_id ).isValid() )
+      return;
     // A leading-and-trailing pace: the first few in the window at once, then only the newest, at the window's end.
     if( !m_applyingPacedPreferences && !m_preferencesPace.admits( user_id, message.data(), m_monotonicClock.elapsed() ) )
     {
@@ -936,18 +1214,24 @@ void Core::onUserPreferencesMessageReceived( VNumber user_id, const Message& mes
 
   m_peerPreferencesBytes.insert( user_id, message.data() ); // what the next link's exchange compares
   m_peerPreferencesOnTheirWay.remove( user_id );
-  const std::optional<CircleSight::Facts> previous_facts = linkDeclaredSightFacts( user ); // before this declaration
-  user.setPreferences( preferences_data.preferences() );
+  // **Its circles are its declaration's**, never what these say: a native
+  // peer sends none here, and one that does claims what it cannot prove. Its
+  // class too, once it declared one. Only a 5.x peer's circles come this way:
+  // its workgroups, handed over by the bridge, which judged them at its HELLO.
+  UserPreferences received = preferences_data.preferences();
+  bool circles_from_preferences = false;
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  circles_from_preferences = isLegacyPeer( user_id );
+#endif
+  if( !circles_from_preferences )
+    received.setCircles( user.preferences().circles() );
+  if( liveLinkWord( SightPeer{ user_id, user.e2ePublicKey() } ) != nullptr || isReachedOnlyThroughAnotherKey( user_id ) )
+    received.setNodeClass( user.preferences().nodeClass() );
+  // Its list changed: whoever our peer list told of it is told again, so each judges the new one.
+  const bool subject_tokens_changed = received.subjectTokens() != user.preferences().subjectTokens();
+  const bool circles_changed = received.circles() != user.preferences().circles();
+  user.setPreferences( received );
   m_firstPreferencesAwaited.remove( user_id );
-  const bool was_held = m_pendingSight.isWaiting( user_id );
-  // Never a 5.x peer's: the bridge hands its preferences over before it
-  // reports the peer connected, and asked our half at its HELLO already.
-  // Its circles count only where circles count with it: elsewhere it declared none, for sight.
-  const bool circles_count = circlesCountWith( user_id );
-  if( circles_count && ( isLinkedPeer( user_id ) || m_pendingSight.contains( user_id ) ) )
-    m_circlesDeclaredOnLink.insert( user_id, ++m_sightDeclarationsArrived ); // weighed against an Announce by which came later
-  else if( !circles_count )
-    m_circlesDeclaredOnLink.remove( user_id );
 
   // A hop that stopped relaying is no hop at all any more.
   if( user.preferences().relayMode() == UserPreferences::RelayMode::Off )
@@ -961,6 +1245,7 @@ void Core::onUserPreferencesMessageReceived( VNumber user_id, const Message& mes
   UserSystemInfo system_info = user.systemInfo();
   system_info.setAppVersion( preferences_data.appVersion() );
   system_info.setOperatingSystem( preferences_data.operatingSystem() );
+  system_info.setLocalHostName( preferences_data.deviceName() ); // empty takes it back
   user.setSystemInfo( system_info );
 
   m_userManager.setUser( user );
@@ -972,24 +1257,14 @@ void Core::onUserPreferencesMessageReceived( VNumber user_id, const Message& mes
                      << "operatingSystem" << user.systemInfo().operatingSystem() << "linkCapabilities" << Qt::hex << user.preferences().linkCapabilities() << Qt::dec
                      << "circles" << user.preferences().circles().texts();
 
-  // Judged on what it just declared, held or linked: out of sight, every
-  // link of it closes and nothing else of it is acted on. Its circles stay
-  // with its row, to be shown.
-  if( ( was_held || isLinkedPeer( user_id ) ) && circles_count
-      && !CircleSight::inSight( localSightFacts(), CircleSight::Facts{ user.preferences().circles(), user.preferences().nodeClass() } ) )
-  {
-    closeLinksForSight( user_id, LinkByeReason::OutOfSight );
-    withdrawGroupCopiesOutOfSight();
-    emit userUpdated( user_id );
-    return;
-  }
-
   updateDefaultGroupMembership( user );
   emit userUpdated( user_id );
-  if( circles_count )
-    gossipSightOf( user_id, previous_facts ); // two of our peers not linked to each other learn what we see of them
+  if( circles_changed )
+    warnGroupPairsApart( user_id ); // a 5.x peer's workgroups
   nudgeIfPeerIsNewer( user );
   sendLanEndpointsIfDue( user_id ); // what it understands is known now
+  if( subject_tokens_changed && m_networkReachableUsers.contains( user_id ) )
+    gossipUpdatedPeerToOthers( user_id, true );
 
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   // Only the bridge reads it (a group member record); a build without
@@ -1012,9 +1287,6 @@ void Core::onUserPreferencesMessageReceived( VNumber user_id, const Message& mes
   }
 #endif
 
-  // Last: in sight, a peer held until now arrives, and what it sent meanwhile follows.
-  if( was_held )
-    admitPeer( user_id );
 }
 
 void Core::onUserIdentityRequestReceived( VNumber user_id, const Message& message )
@@ -1172,7 +1444,7 @@ void Core::sendOwedIdentityCard( const User& user, const QByteArray& card_bytes 
     if( now_msecs - ask.atMsecs >= m_gossipConfig.identityCardRequestMsecs )
       continue; // its asker stopped waiting: the card would arrive unasked
     const User asker = m_userManager.findUser( ask.askerId );
-    if( !asker.isValid() || asker.status() != User::Online || areKnownOutOfSight( user.privateUuid(), asker.privateUuid() ) )
+    if( !asker.isValid() || asker.status() != User::Online )
       continue;
     m_networkStats.noteIdentityCardSent();
     qCDebug( lcCore ) << qPrintable( objectName() ) << "handing the identity card of" << qPrintable( userLogLabel( user ) ) << "to user id" << ask.askerId
@@ -1186,7 +1458,7 @@ bool Core::isKnownOnlyByGossip( const User& user ) const
   return user.isValid() && user.id() != ID_LOCAL_USER && !user.profile().lastModified().isValid() && user.identityCard().isEmpty();
 }
 
-void Core::requestIdentityCardsFrom( VNumber peer_id, const QList<QUuid>& user_uuids )
+void Core::requestIdentityCardsFrom( VNumber peer_id, const QList<QUuid>& user_uuids, bool for_group )
 {
   if( user_uuids.isEmpty() || m_deliveringRelayedMessage || m_userManager.findUser( peer_id ).status() != User::Online )
     return;
@@ -1209,7 +1481,7 @@ void Core::requestIdentityCardsFrom( VNumber peer_id, const QList<QUuid>& user_u
       break;
     if( m_identityCardsAsked.contains( user_uuid ) )
       continue; // asked already, of this peer or another: that answer comes first
-    m_identityCardsAsked.insert( user_uuid, AskedIdentityCard{ peer_id, now_msecs } );
+    m_identityCardsAsked.insert( user_uuid, AskedIdentityCard{ peer_id, now_msecs, for_group } );
     asked_uuids.append( user_uuid );
   }
   if( asked_uuids.isEmpty() )
@@ -1217,8 +1489,79 @@ void Core::requestIdentityCardsFrom( VNumber peer_id, const QList<QUuid>& user_u
 
   m_networkStats.noteIdentityCardRequestSent();
   qCDebug( lcCore ) << qPrintable( objectName() ) << "asking user id" << peer_id << "for the identity cards of" << asked_uuids.size()
-                     << "peer(s) known here only by its gossip";
+                     << ( for_group ? "member(s) of our groups whose card never came" : "peer(s) known here only by its gossip" );
   post( peer_id, Message( Message::Type::IdentityCardRequest, IdentityCardRequestPayload( asked_uuids ).toByteArray() ), SmartOutbox::Kind::Fresh );
+}
+
+bool Core::areMembersSignedByAnAdmin( const Group& group ) const
+{
+  const GroupAspectSigning::Signature& signature = group.aspectSignature( GroupAspectSigning::Aspect::Members );
+  if( !signature.isSigned() )
+    return false;
+  const User signer = m_userManager.findUserByUuid( signature.signerUuid ); // ID_LOCAL_USER for ours
+  return signer.isValid() && group.isAdmin( signer.id() );
+}
+
+QSet<QUuid> Core::membersOfGroupsSharedWith( VNumber user_id ) const
+{
+  QSet<QUuid> member_uuids;
+  if( isUserBlocked( m_userManager.findUser( user_id ).privateUuid() ) )
+    return member_uuids;
+  for( const Group& group : m_groupManager.customGroups() )
+  {
+    if( !group.hasUser( user_id ) || !group.hasUser( ID_LOCAL_USER ) || !areMembersSignedByAnAdmin( group ) )
+      continue;
+    for( VNumber member_id : group.usersId() )
+      member_uuids.insert( m_userManager.findUser( member_id ).privateUuid() );
+  }
+  return member_uuids;
+}
+
+void Core::askForMissingMemberCards()
+{
+  const qint64 now_msecs = m_monotonicClock.elapsed();
+  if( m_memberCardsLookedForAt && now_msecs - *m_memberCardsLookedForAt < m_gossipConfig.identityCardRequestMsecs )
+    return;
+  m_memberCardsLookedForAt = now_msecs;
+
+  const QUuid local_uuid = m_userManager.localUser().privateUuid();
+  for( const Group& group : m_groupManager.customGroups() )
+  {
+    const QUuid signer_uuid = group.aspectSignature( GroupAspectSigning::Aspect::Members ).signerUuid;
+    if( !group.hasUser( ID_LOCAL_USER ) || !areMembersSignedByAnAdmin( group ) || signer_uuid == local_uuid )
+      continue; // signed by us: the keys are our own word, and introduce nobody to us
+
+    QList<QUuid> missing;
+    for( const GroupAspectSigning::MemberKeys& keys : group.signedMemberKeys() )
+    {
+      if( keys.uuid == local_uuid || keys.e2ePublicKey.isEmpty() || keys.signingPublicKey.isEmpty() )
+        continue;
+      const auto asked = m_identityCardsAsked.constFind( keys.uuid );
+      if( asked != m_identityCardsAsked.constEnd() && now_msecs - asked.value().atMsecs < m_gossipConfig.identityCardRequestMsecs )
+        continue; // awaited
+      const User member = m_userManager.findUserByUuid( keys.uuid );
+      if( member.isValid() && group.hasUser( member.id() ) && member.identityCard().isEmpty() && member.status() != User::Online ) // online, she sends it herself
+        missing.append( keys.uuid );
+    }
+    if( missing.isEmpty() )
+      continue;
+
+    QList<VNumber> signer;
+    QList<VNumber> admins;
+    QList<VNumber> members;
+    for( VNumber member_id : group.usersId() )
+    {
+      const User member = m_userManager.findUser( member_id );
+      if( member_id == ID_LOCAL_USER || member.status() != User::Online || member.signingPublicKey().isEmpty() || member.isE2eKeyChangeUnconfirmed()
+          || isUserBlocked( member.privateUuid() ) )
+        continue; // not there, on 5.x, or nobody to ask anything of
+      ( member.privateUuid() == signer_uuid ? signer : group.isAdmin( member_id ) ? admins : members ).append( member_id );
+    }
+
+    const QHash<VNumber, QList<QUuid>> requests = m_memberCardRequests.next( missing, signer + admins + members, IdentityCardRequestPayload::maxUuids() );
+    for( auto it = requests.cbegin(); it != requests.cend(); ++it )
+      requestIdentityCardsFrom( it.key(), it.value(), true );
+  }
 }
 
 void Core::onIdentityCardRequestReceived( VNumber sender_user_id, const Message& message )
@@ -1240,6 +1583,7 @@ void Core::onIdentityCardRequestReceived( VNumber sender_user_id, const Message&
   QSet<QUuid> gossiped_uuids;
   for( const GossipEntry& entry : peerListEntriesFor( sender_user_id ) )
     gossiped_uuids.insert( entry.userUuid );
+  const QSet<QUuid> group_uuids = membersOfGroupsSharedWith( sender_user_id );
 
   // What its asker stopped waiting for is forgotten here, the one place that adds.
   const qint64 now_msecs = m_monotonicClock.elapsed();
@@ -1265,8 +1609,8 @@ void Core::onIdentityCardRequestReceived( VNumber sender_user_id, const Message&
   QSet<QByteArray> card_set;
   for( const QUuid& user_uuid : request.userUuids() )
   {
-    if( !gossiped_uuids.contains( user_uuid ) )
-      continue; // not someone we tell it about
+    if( !gossiped_uuids.contains( user_uuid ) && !group_uuids.contains( user_uuid ) )
+      continue; // not someone we tell it about, nor one whose name it has in a group with us
     const User user = m_userManager.findUserByUuid( user_uuid );
     if( !user.isValid() )
       continue;
@@ -1373,8 +1717,28 @@ void Core::onIdentityCardsReceived( VNumber sender_user_id, const Message& messa
                          << "from user id" << sender_user_id << "-- not asked of it";
       continue;
     }
+    const bool for_group = asked.value().forGroup;
     m_identityCardsAsked.erase( asked );
     m_networkStats.noteIdentityCardReceived();
+
+    if( for_group )
+    {
+      for( const Group& group : m_groupManager.customGroups() )
+        applyGroupMemberCards( group.id(), { card_bytes } ); // the group with the member and those keys takes it
+      const User member = m_userManager.findUserByUuid( card.uuid() );
+      if( member.identityCard() == card_bytes )
+      {
+        m_memberCardRequests.forget( card.uuid() );
+        qCDebug( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( member ) ) << "-- a group member's identity card, handed over by user id" << sender_user_id;
+      }
+      else
+      {
+        m_networkStats.noteIdentityCardRejected();
+        qCDebug( lcCore ) << qPrintable( objectName() ) << "dropping the identity card of" << qPrintable( card.uuid().toString( QUuid::WithoutBraces ) )
+                           << "from user id" << sender_user_id << "-- not the one of a member, by the keys the group's admin signed";
+      }
+      continue;
+    }
 
     const User holder_before = m_userManager.findUserByUuid( card.uuid() );
     if( !holder_before.isValid() && rows_minted >= m_gossipConfig.cardRowsPerNeighbour )
@@ -1402,6 +1766,8 @@ void Core::requestIdentityThroughRelay( VNumber user_id, const QDateTime& profil
   const User user = m_userManager.findUser( user_id );
   if( !user.isValid() || user.status() == User::Online || isUserBlocked( user.privateUuid() ) )
     return; // a direct link has its own identity exchange
+  if( !isInSightAcrossAHop( user_id ) )
+    return; // what they sent was dropped, out of sight of our circles: nothing of ours goes back
   const QDateTime& held_version = user.profile().lastModified();
   if( held_version.isValid() && profile_version <= held_version )
     return;
@@ -1689,6 +2055,9 @@ void Core::onUserIdentityMessageReceived( VNumber user_id, const Message& messag
   applySigningKey( user_id, identity_data );
   keepOwnIdentityCard( user_id, identity_data.identityCard() );
   considerLinkSuggestion( user_id ); // once its card is proven: a new identity bearing an offline Contact's name
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  tellLegacyNameToGroups( user_id );
+#endif
 
   // Independent of the profile fields above -- see this method's own doc
   // comment and applyE2EIdentityUpdate()'s for the full governing rule.
@@ -2020,18 +2389,21 @@ void Core::pinE2EIdentity( VNumber user_id, const QByteArray& new_key, User::Tru
     return;
   const bool was_first_key_to_confirm = isFirstKeyToConfirm( user_id );
 
-  const bool key_replaced = !user.e2ePublicKey().isEmpty() && user.e2ePublicKey() != new_key;
+  const QByteArray old_person_key = personKeyOf( user );
+  const QByteArray old_key = user.e2ePublicKey();
+  const bool key_replaced = !old_key.isEmpty() && old_key != new_key;
   // A replaced key, or a first one the person must confirm: either may be someone who guessed the uuid.
   const bool needs_confirmation = key_replaced || to_confirm;
 
   // Key-change suspension: a Contact's new key does not inherit its
-  // permissions unless the peer is right here on a private network, or the key
-  // was verified in person. Accepting a key (automatically or by hand) is not
-  // confirming who holds it.
+  // permissions unless the key was verified in person -- on any network,
+  // since no place vouches for a person. Accepting a key (automatically or
+  // by hand) is not confirming who holds it. A peer the administrator's
+  // rule counts is paused the same way.
   const bool was_suspended = user.isContactSuspendedByKeyChange();
   if( trust_level == User::Verified )
     user.setContactSuspendedByKeyChange( false );
-  else if( needs_confirmation && user.relationship() == User::Contact && !isDirectlyOnPrivateNetwork( user_id ) )
+  else if( needs_confirmation && ( user.relationship() == User::Contact || isPasswordHoldersRuleInForce() ) )
     user.setContactSuspendedByKeyChange( true );
 
   user.setE2ePublicKey( new_key );
@@ -2064,6 +2436,8 @@ void Core::pinE2EIdentity( VNumber user_id, const QByteArray& new_key, User::Tru
   if( was_first_key_to_confirm || is_first_key_to_confirm )
     emit firstKeysToConfirmChanged();
   refreshLinkDisputes( user_id ); // the dispute follows the pin
+  moveKeylessSight( user_id, old_person_key, personKeyOf( user ) );
+  takeKeyAsPerson( user_id ); // confirmed, what this key declared while it waited is the person's word now; else nothing
   if( key_replaced )
     forgetNearby( user ); // the old key's presences are someone else's now
 
@@ -2087,12 +2461,14 @@ void Core::pinE2EIdentity( VNumber user_id, const QByteArray& new_key, User::Tru
   emit userUpdated( user_id );
   if( was_unconfirmed && !user.isE2eKeyChangeUnconfirmed() )
     releaseKeyChangeHold( user );
+  deviceNameSharingChanged( user_id ); // a key pinned on the link proving it: a contact that counts from here
   releaseHeldRelayEnvelopes( user_id ); // what it sealed to us before its key was here can be opened now
   if( trust_level == User::Verified )
     noteNativeProof( user_id ); // verified in person
 
   if( key_replaced )
   {
+    m_farSight.forget( user.privateUuid() ); // its list was read with the key that went
     emit e2eIdentityKeyChanged( user_id );
     // The signing key went with the old E2E key: a live link proving the
     // new one is asked for it now, not at the next connect. Without one the
@@ -2151,9 +2527,57 @@ void Core::setNotificationSoundEnabled( bool enabled )
   emit notificationSoundEnabledChanged( enabled );
 }
 
+bool Core::windowShownOnMessage() const noexcept
+{
+  return m_windowShownOnMessage.value_or( m_windowShownOnMessageDefault );
+}
+
+void Core::setWindowShownOnMessage( bool shown )
+{
+  if( m_windowShownOnMessage == shown )
+    return;
+
+  const bool is_changed = windowShownOnMessage() != shown;
+  m_windowShownOnMessage = shown; // the value in effect too: chosen, it is the person's from now on
+  if( mp_settings )
+    mp_settings->setValue( QLatin1String( c_windowShownOnMessageSettingsKey ), shown );
+
+  if( is_changed )
+    emit windowShownOnMessageChanged( shown );
+}
+
+void Core::setWindowShownOnMessageDefault( const std::optional<bool>& shown ) noexcept
+{
+  m_windowShownOnMessageDefault = shown.value_or( false );
+}
+
+bool Core::newMessagesBarEnabled() const noexcept
+{
+  return m_newMessagesBarEnabled.value_or( m_newMessagesBarDefault );
+}
+
+void Core::setNewMessagesBarEnabled( bool enabled )
+{
+  if( m_newMessagesBarEnabled == enabled )
+    return;
+
+  const bool is_changed = newMessagesBarEnabled() != enabled;
+  m_newMessagesBarEnabled = enabled; // the value in effect too: chosen, it is the person's from now on
+  if( mp_settings )
+    mp_settings->setValue( QLatin1String( c_newMessagesBarSettingsKey ), enabled );
+
+  if( is_changed )
+    emit newMessagesBarEnabledChanged( enabled );
+}
+
+void Core::setNewMessagesBarDefault( const std::optional<bool>& enabled ) noexcept
+{
+  m_newMessagesBarDefault = enabled.value_or( false );
+}
+
 bool Core::windowAlertEnabled() const noexcept
 {
-  return m_windowAlertEnabled;
+  return m_windowAlertEnabled.value_or( m_windowAlertDefault );
 }
 
 void Core::setWindowAlertEnabled( bool enabled )
@@ -2161,11 +2585,18 @@ void Core::setWindowAlertEnabled( bool enabled )
   if( m_windowAlertEnabled == enabled )
     return;
 
-  m_windowAlertEnabled = enabled;
+  const bool is_changed = windowAlertEnabled() != enabled;
+  m_windowAlertEnabled = enabled; // the value in effect too: chosen, it is the person's from now on
   if( mp_settings )
     mp_settings->setValue( QLatin1String( c_windowAlertSettingsKey ), enabled );
 
-  emit windowAlertEnabledChanged( enabled );
+  if( is_changed )
+    emit windowAlertEnabledChanged( enabled );
+}
+
+void Core::setWindowAlertDefault( const std::optional<bool>& enabled ) noexcept
+{
+  m_windowAlertDefault = enabled.value_or( true );
 }
 
 bool Core::dropsGroupInvitationsFromNonContacts() const noexcept
@@ -2289,11 +2720,14 @@ bool Core::confirmE2EKeyChange( VNumber user_id )
   user.setE2eKeyChangeUnconfirmed( false );
   user.clearKeyToConfirm();
   m_userManager.setUser( user );
+  takeKeyAsPerson( user_id ); // its circles and its Announce ids are the person's from here
+  user = m_userManager.findUser( user_id );
   if( was_first_key_to_confirm )
     emit firstKeysToConfirmChanged();
   qCDebug( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) ) << "new E2E key confirmed -- what waited for it leaves";
   emit userUpdated( user_id );
   releaseKeyChangeHold( user );
+  deviceNameSharingChanged( user_id );
   // Its signing key was refused while unconfirmed: asked now, over a link proving the key.
   if( user.signingPublicKey().isEmpty() && isIdentityProven( user_id ) )
     postIdentityRequest( user );
@@ -2404,6 +2838,7 @@ bool Core::refuseE2EKeyChange( VNumber user_id )
   user.setContactSuspendedByKeyChange( false ); // the colleague's own standing, as before the key came
   user.clearKeyToConfirm();
   m_userManager.setUser( user );
+  forgetWordsOf( SightPeer{ user_id, refused_key } );
   emit firstKeysToConfirmChanged();
   m_networkStats.noteLinkKeyMismatch();
   qCWarning( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) ) << "the person says key" << refused_key.toHex().left( 16 ).constData()
@@ -2433,7 +2868,8 @@ bool Core::isRefusedKeyFor( const QUuid& peer_uuid, const QByteArray& peer_stati
 
 bool Core::isHeldForKeyChange( VNumber user_id, const Message& message ) const
 {
-  return SmartKeyChangeHold::holds( message.type() ) && m_userManager.findUser( user_id ).isE2eKeyChangeUnconfirmed();
+  return SmartKeyChangeHold::holds( message.type() ) && m_userManager.findUser( user_id ).isE2eKeyChangeUnconfirmed()
+         && !SmartKeyChangeHold::isForEveryone( message, m_groupManager.defaultGroup().privateUuid() );
 }
 
 void Core::releaseKeyChangeHold( const User& user )
@@ -2707,7 +3143,7 @@ bool Core::setUserRelationship( VNumber user_id, User::Relationship relationship
   const bool was_suspended = user.isContactSuspendedByKeyChange();
   // Deciding by hand is also the user's answer to a key change.
   user.setContactSuspendedByKeyChange( false );
-  storeRelationship( user, relationship, User::Manual, QString() );
+  storeRelationship( user, relationship, User::Manual );
 
   qCDebug( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) ) << "set by hand to"
                      << relationshipLogText( relationship ) << "-- was" << relationshipLogText( previous_relationship )
@@ -2721,16 +3157,18 @@ bool Core::setUserRelationship( VNumber user_id, User::Relationship relationship
   return true;
 }
 
-void Core::storeRelationship( User& user, User::Relationship relationship, User::RelationshipOrigin origin, const QString& network_id )
+void Core::storeRelationship( User& user, User::Relationship relationship, User::RelationshipOrigin origin )
 {
   const bool becomes_contact = relationship == User::Contact && m_userManager.findUser( user.id() ).relationship() != User::Contact;
   user.setRelationship( relationship );
   user.setRelationshipOrigin( origin );
-  user.setRelationshipNetworkId( network_id );
   m_userManager.setUser( user );
+  deviceNameSharingChanged( user.id() );
 
   if( becomes_contact && ( m_networkReachableUsers.contains( user.id() ) || m_bluetoothReachableUsers.contains( user.id() ) ) )
     tellPresenceAtLinkUp( user.id() );
+  else if( !isToldOurPresence( user.id() ) )
+    untellPresence( user.id() ); // a contact no more: the status they hold would stay on their screen until the link ends
 }
 
 bool Core::linkContact( VNumber new_id, VNumber old_id )
@@ -2742,29 +3180,31 @@ bool Core::linkContact( VNumber new_id, VNumber old_id )
     qCDebug( lcCore ) << qPrintable( objectName() ) << "refused to link user id" << new_id << "to user id" << old_id << "-- not two remote users";
     return false;
   }
-  if( isUserBlocked( new_user.privateUuid() ) || isUserBlocked( old_user.privateUuid() ) || old_user.relationship() != User::Contact || old_user.isHidden() )
+  if( isUserBlocked( new_user.privateUuid() ) || isUserBlocked( old_user.privateUuid() ) || old_user.isHidden() )
   {
     qCDebug( lcCore ) << qPrintable( objectName() ) << "refused to link" << qPrintable( userLogLabel( new_user ) ) << "to" << qPrintable( userLogLabel( old_user ) )
-                       << "-- the old one must be a Contact of the list, neither of them blocked";
+                       << "-- the old one must be in the list, neither of them blocked";
     return false;
   }
 
   // The old identity leaves the lists as the inactive sweep leaves someone: its row stays, so its name stays right
   // in the groups and the quotes, and it comes back like anyone hidden if it connects again.
   const bool was_favorite = old_user.isFavorite();
+  const bool old_was_contact = old_user.relationship() == User::Contact;
   old_user.setFavorite( false );
   old_user.setContactSuspendedByKeyChange( false );
   old_user.setHiddenSinceActiveDay( m_activeDayCalendar.today() );
-  storeRelationship( old_user, User::Discovered, User::Manual, QString() ); // Manual: no private network makes it a Contact again by itself
+  storeRelationship( old_user, User::Discovered, User::Manual ); // Manual: the administrator's rule never counts it again
 
   const bool was_contact = new_user.relationship() == User::Contact;
   new_user.setContactSuspendedByKeyChange( false );
   new_user.setFavorite( new_user.isFavorite() || was_favorite );
-  storeRelationship( new_user, User::Contact, User::Manual, QString() );
+  // The new identity is who the old one was: a contact if either was one, never made one by the link alone.
+  storeRelationship( new_user, was_contact || old_was_contact ? User::Contact : User::Discovered, User::Manual );
 
   qCDebug( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( old_user ) ) << "linked to" << qPrintable( userLogLabel( new_user ) )
                      << "-- the old one hidden" << ( was_favorite ? "(favourite moved)" : "" );
-  if( m_bluetoothAlwaysOn && !was_contact )
+  if( m_bluetoothAlwaysOn && !was_contact && old_was_contact )
     rotateOwnBluetoothPresence(); // a slot given now, not at the next rotation
   emit userUpdated( old_id );
   emit userUpdated( new_id );
@@ -2813,9 +3253,9 @@ bool Core::associateChat( VNumber from_id, VNumber to_id )
 {
   const User from_user = m_userManager.findUser( from_id );
   const User to_user = m_userManager.findUser( to_id );
-  if( !from_user.isValid() || !to_user.isValid() || from_user.isLocal() || to_user.isLocal() || from_id == to_id || to_user.relationship() != User::Contact )
+  if( !from_user.isValid() || !to_user.isValid() || from_user.isLocal() || to_user.isLocal() || from_id == to_id || isUserBlocked( to_user.privateUuid() ) )
   {
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "refused to associate chat id" << from_id << "with user id" << to_id << "-- not two remote users, the second a Contact";
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "refused to associate chat id" << from_id << "with user id" << to_id << "-- not two remote users, the second not blocked";
     return false;
   }
   qCDebug( lcCore ) << qPrintable( objectName() ) << "the chat with" << qPrintable( userLogLabel( from_user ) ) << "joins the chat with" << qPrintable( userLogLabel( to_user ) );
@@ -2870,142 +3310,110 @@ void Core::dropLinkSuggestionsWith( VNumber user_id )
     emit linkSuggestionChanged( new_id );
 }
 
-QList<VNumber> Core::usersPromotedByNetwork( const QString& network_id ) const
-{
-  QList<VNumber> promoted;
-  if( network_id.isEmpty() )
-    return promoted;
-
-  for( const User& user : m_userManager.remoteUsers().toList() )
-  {
-    if( user.isPromotedByNetwork( network_id ) )
-      promoted.append( user.id() );
-  }
-  return promoted;
-}
-
-int Core::revertNetworkPromotions( const QString& network_id )
-{
-  const QList<VNumber> promoted = usersPromotedByNetwork( network_id );
-  for( VNumber user_id : promoted )
-  {
-    User user = m_userManager.findUser( user_id );
-    user.setContactSuspendedByKeyChange( false );
-    storeRelationship( user, User::Discovered, User::Undecided, QString() );
-    qCDebug( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) )
-                       << "demoted to Discovered -- its promotion by network" << m_networkClassifier.classification( network_id ).name << "was reverted";
-  }
-
-  for( VNumber user_id : promoted )
-  {
-    refreshGossipCircleOf( user_id );
-    emit userUpdated( user_id );
-  }
-
-  return static_cast<int>( promoted.size() );
-}
-
-void Core::promoteToContactOnPrivateNetwork( VNumber user_id, const QHostAddress& host_address )
-{
-  User user = m_userManager.findUser( user_id );
-  if( !user.isValid() || user.isLocal() || isUserBlocked( user.privateUuid() ) || user.relationshipOrigin() == User::Manual )
-    return;
-
-  const QString network_id = m_networkClassifier.networkIdForAddress( host_address );
-  if( !m_networkClassifier.isPrivate( network_id ) )
-    return;
-
-  if( user.relationship() == User::Contact && user.relationshipNetworkId() == network_id )
-    return; // already promoted by this very network
-
-  const bool newly_promoted = user.relationship() != User::Contact;
-  storeRelationship( user, User::Contact, User::PrivateNetwork, network_id );
-
-  qCDebug( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) )
-                     << ( newly_promoted ? "promoted to Contact by private network" : "still a Contact, now tagged with private network" ) << m_networkClassifier.classification( network_id ).name;
-  emit userUpdated( user_id );
-}
-
 void Core::onDirectNetworkConnection( VNumber user_id, const QHostAddress& host_address )
 {
   m_directPeerHostAddresses.insert( user_id, host_address );
-
-  if( isDirectlyOnPrivateNetwork( user_id ) )
-    liftContactSuspension( user_id, "seen again directly on a private network" );
-
-  promoteToContactOnPrivateNetwork( user_id, host_address );
 }
 
-bool Core::isDirectlyOnPrivateNetwork( VNumber user_id ) const
+bool Core::isPasswordHoldersRuleInForce() const
 {
-  const auto host_address = m_directPeerHostAddresses.constFind( user_id );
-  return host_address != m_directPeerHostAddresses.cend()
-      && m_networkClassifier.isPrivate( m_networkClassifier.networkIdForAddress( host_address.value() ) );
+  return m_passwordHoldersAreContacts && hasNetworkPassword();
 }
 
-void Core::liftContactSuspension( VNumber user_id, const char* reason )
+bool Core::provesPinnedKeyOnEveryLink( const User& user ) const
 {
-  User user = m_userManager.findUser( user_id );
-  if( !user.isValid() || !user.isContactSuspendedByKeyChange() )
+  const QList<PeerLink> links = m_peerLinks.links( user.id() );
+  return !links.isEmpty() && std::ranges::all_of( links, [ &user ]( const PeerLink& link ) { return !link.isDisputed && !link.staticKey.isEmpty() && link.staticKey == user.e2ePublicKey(); } );
+}
+
+bool Core::isContactByPolicy( VNumber user_id ) const
+{
+  if( !isPasswordHoldersRuleInForce() )
+    return false;
+  const User user = m_userManager.findUser( user_id );
+  if( !user.isValid() || user.isLocal() || user.relationship() == User::Contact || user.relationshipOrigin() == User::Manual
+      || user.isContactSuspendedByKeyChange() || isUserBlocked( user.privateUuid() ) )
+    return false;
+  // A native link over the network proved the password (the wall); a Bluetooth one is not counted -- deliberately
+  // unlike isNetworkMate(), which counts it: this is trust in a person, that is the office's network.
+  const QList<PeerLink> links = m_peerLinks.links( user_id );
+  return provesPinnedKeyOnEveryLink( user ) && std::ranges::any_of( links, []( const PeerLink& link ) { return !link.isBluetooth(); } );
+}
+
+void Core::setPasswordHoldersAreContactsByPolicy( bool count_them )
+{
+  if( m_passwordHoldersAreContacts == count_them )
     return;
-
-  user.setContactSuspendedByKeyChange( false );
-  m_userManager.setUser( user );
-
-  qCDebug( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) ) << "Contact permissions restored --" << reason;
-  emit userUpdated( user_id );
+  m_passwordHoldersAreContacts = count_them;
+  qCInfo( lcCore ) << qPrintable( objectName() ) << "the administrator's beebeep.rc" << ( count_them ? "counts" : "no longer counts" )
+                   << "every peer linked under the network password as a contact";
+  for( const User& user : m_userManager.remoteUsers().toList() )
+  {
+    if( !m_peerLinks.links( user.id() ).isEmpty() )
+      emit userUpdated( user.id() );
+  }
 }
 
 User::Relationship Core::effectiveRelationship( VNumber user_id ) const
 {
   const User user = m_userManager.findUser( user_id );
-  if( !user.isValid() || user.isLocal() || user.relationship() != User::Contact
-      || user.isContactSuspendedByKeyChange() || isUserBlocked( user.privateUuid() ) )
+  if( !user.isValid() || user.isLocal() )
     return User::Discovered;
-
-  // The handshake's two facts, ahead of the network (see this method's
-  // own doc comment): a live link proving another key withholds the
-  // authority wherever the peer is, every live link proving the pinned
-  // key grants it wherever the peer is.
-  const QList<PeerLink> links = m_peerLinks.links( user_id );
-  if( std::ranges::any_of( links, []( const PeerLink& link ) { return link.isDisputed; } ) )
-    return User::Discovered;
-  if( !links.isEmpty() && std::ranges::all_of( links, [ &user ]( const PeerLink& link ) { return !link.staticKey.isEmpty() && link.staticKey == user.e2ePublicKey(); } ) )
-    return User::Contact;
-
-  if( m_directPeerHostAddresses.contains( user_id ) )
-    return isDirectlyOnPrivateNetwork( user_id ) ? User::Contact : User::Discovered;
-
-  // Connected without a usable address, or over Bluetooth only: nothing
-  // proves the pinned key, no link proved one (see this method's own doc comment).
-  if( m_networkReachableUsers.contains( user_id ) || m_bluetoothReachableUsers.contains( user_id ) )
-    return User::Discovered;
-
-  return User::Contact;
+  if( user.relationship() != User::Contact )
+    return isContactByPolicy( user_id ) ? User::Contact : User::Discovered;
+  return storedContactCounts( user ) ? User::Contact : User::Discovered;
 }
 
-void Core::onNetworkCategoryChanged( const QString& network_id, NetworkCategory previous_category, NetworkCategory category )
+QList<QUuid> Core::addContactsToGoOn( const QList<QUuid>& user_uuids )
 {
-  if( category == NetworkCategory::Private )
+  QList<QUuid> added;
+  for( const QUuid& user_uuid : user_uuids )
   {
-    // Peers already connected on the network when it was classified: the
-    // classification usually comes after joining, since the user is asked then.
-    const QHash<VNumber, QHostAddress> direct_peers = m_directPeerHostAddresses;
-    for( auto it = direct_peers.cbegin(); it != direct_peers.cend(); ++it )
-      onDirectNetworkConnection( it.key(), it.value() );
-    return;
+    const User user = m_userManager.findUserByUuid( user_uuid );
+    if( !user.isValid() || user.isLocal() || user.relationship() == User::Contact || effectiveRelationship( user.id() ) == User::Contact
+        || !wouldCountAsContact( user.id() ) )
+      continue;
+    if( setUserRelationship( user.id(), User::Contact ) )
+    {
+      qCInfo( lcCore ) << qPrintable( objectName() ) << qPrintable( userLogLabel( user ) ) << "made a contact by hand to invite them";
+      added.append( user_uuid );
+    }
   }
+  return added;
+}
 
-  if( previous_category != NetworkCategory::Private )
-    return;
+bool Core::wouldCountAsContact( VNumber user_id ) const
+{
+  const User user = m_userManager.findUser( user_id );
+  return user.isValid() && !user.isLocal() && storedContactCounts( user );
+}
 
-  const int promoted_count = static_cast<int>( usersPromotedByNetwork( network_id ).size() );
-  if( promoted_count > 0 )
-  {
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "network" << m_networkClassifier.classification( network_id ).name
-                       << "is no longer private;" << promoted_count << "contact(s) it promoted can be reverted, none demoted automatically";
-    emit networkPromotionsRevocable( network_id, promoted_count );
-  }
+bool Core::storedContactCounts( const User& user ) const
+{
+  const VNumber user_id = user.id();
+  if( user.isContactSuspendedByKeyChange() || isUserBlocked( user.privateUuid() ) )
+    return false;
+
+  // The handshake's two facts (effectiveRelationship()'s doc comment): a live
+  // link proving another key withholds the authority wherever the peer is,
+  // every live link proving the pinned key grants it wherever the peer is.
+  const QList<PeerLink> links = m_peerLinks.links( user_id );
+  if( std::ranges::any_of( links, []( const PeerLink& link ) { return link.isDisputed; } ) )
+    return false;
+  if( provesPinnedKeyOnEveryLink( user ) )
+    return true;
+
+  // Connected directly with no link proving the key: only a 5.x peer, whose
+  // HELLO proved the network password when one is set -- nothing else does.
+  if( m_directPeerHostAddresses.contains( user_id ) )
+    return isLegacyPeer( user_id ) && hasNetworkPassword();
+
+  // Connected without a usable address, or over Bluetooth only: nothing
+  // proves the pinned key, no link proved one (effectiveRelationship()'s doc comment).
+  if( m_networkReachableUsers.contains( user_id ) || m_bluetoothReachableUsers.contains( user_id ) )
+    return false;
+
+  return true;
 }
 
 bool Core::isProfileShareContactsOnly() const
@@ -3021,6 +3429,8 @@ void Core::setProfileShareContactsOnly( bool value )
 
   mp_settings->setValue( QLatin1String( c_shareProfileWithSettingsKey ),
     value ? QLatin1String( c_shareModeContactsOnly ) : QLatin1String( c_shareModeEveryone ) );
+  for( const User& user : m_userManager.remoteUsers() )
+    deviceNameSharingChanged( user.id() );
   emit shareModesChanged();
 }
 
@@ -3110,6 +3520,9 @@ void Core::removeInactiveUsers()
     if( user.isHidden() )
       continue; // hidden already: shown again only when they come back
 
+    if( isUserBlocked( user.privateUuid() ) )
+      continue; // under Blocked until unblocked: hidden, Unblock would be out of reach, and they never link again to come back
+
     if( !user.lastConnection().isValid() )
       continue; // never actually connected (a bare placeholder, see resolveOrMintUserId()) -- not eligible
 
@@ -3138,20 +3551,14 @@ void Core::removeInactiveUsers()
 
   QList<VNumber> hidden_ids;
   QList<VNumber> erased_ids;
+  const QString why = QStringLiteral( "not seen for %1 active days" ).arg( threshold_days );
   for( VNumber user_id : candidate_ids )
   {
-    const User user = m_userManager.findUser( user_id );
-    if( hasTraces( user ) )
-    {
-      hideInactiveUser( user_id );
+    const RemovalFromList removal = takeOffTheLists( user_id, why );
+    if( removal == RemovalFromList::Hidden )
       hidden_ids.append( user_id );
-      continue;
-    }
-    if( !eraseUserRow( user ) )
-      continue;
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "erased inactive user id" << user_id << "-- not seen for" << threshold_days << "active days, no traces";
-    dropChatDraft( user_id ); // an empty private chat, perhaps with a draft: it goes with them
-    erased_ids.append( user_id );
+    else if( removal == RemovalFromList::Erased )
+      erased_ids.append( user_id );
   }
 
   if( !hidden_ids.isEmpty() || !erased_ids.isEmpty() )
@@ -3243,14 +3650,54 @@ bool Core::hasTraces( const User& user ) const
   return std::ranges::any_of( m_groupManager.customGroups(), [ &user ]( const Group& group ) { return group.hasUser( user.id() ); } );
 }
 
-void Core::hideInactiveUser( VNumber user_id )
+RemovalFromList Core::removeFromList( VNumber user_id )
+{
+  if( user_id == ID_LOCAL_USER )
+    return RemovalFromList::LocalUser;
+  if( user_id == ID_DEFAULT_CHAT )
+    return RemovalFromList::DefaultChat;
+  const User user = m_userManager.findUser( user_id );
+  if( !user.isValid() )
+    return RemovalFromList::UnknownUser;
+  if( user.isHidden() )
+    return RemovalFromList::AlreadyHidden;
+  // Online as the lists show it: linked, or reached through a relay -- hidden,
+  // a relayed person would go on writing into an archived chat, never back.
+  if( user.status() == User::Online || reportedRelayHopFor( user_id ) != ID_INVALID )
+    return RemovalFromList::UserOnline;
+  // **Deliberately refused**: a hidden row leaves the Blocked list too, and a
+  // blocked person never links again to show it -- Unblock would be lost.
+  if( isUserBlocked( user.privateUuid() ) )
+    return RemovalFromList::Blocked;
+
+  // Undone first, so being a Contact is no trace that keeps the row.
+  setUserRelationship( user_id, User::Discovered );
+  return takeOffTheLists( user_id, QStringLiteral( "removed from the list by hand" ) );
+}
+
+RemovalFromList Core::takeOffTheLists( VNumber user_id, const QString& why )
+{
+  const User user = m_userManager.findUser( user_id );
+  if( hasTraces( user ) )
+  {
+    hideUser( user_id, why );
+    return RemovalFromList::Hidden;
+  }
+  if( !eraseUserRow( user ) )
+    return RemovalFromList::UnknownUser;
+  qCDebug( lcCore ) << qPrintable( objectName() ) << "erased user id" << user_id << "--" << qPrintable( why ) << "and no traces";
+  dropChatDraft( user_id ); // an empty private chat, perhaps with a draft: it goes with them
+  return RemovalFromList::Erased;
+}
+
+void Core::hideUser( VNumber user_id, const QString& why )
 {
   User user = m_userManager.findUser( user_id );
   user.setHiddenSinceActiveDay( m_activeDayCalendar.today() );
   m_userManager.setUser( user );
   const int failed = failWaitingCopiesTo( user_id );
-  qCDebug( lcCore ) << qPrintable( objectName() ) << "hid inactive user id" << user_id << "-- not seen for" << m_inactiveUserDays
-                     << "active days, kept for their messages;" << failed << "waiting copy(ies) not delivered";
+  qCDebug( lcCore ) << qPrintable( objectName() ) << "hid user id" << user_id << "--" << qPrintable( why )
+                     << "-- kept for their messages;" << failed << "waiting copy(ies) not delivered";
   emit userUpdated( user_id ); // persists the flag; the lists leave them out
   if( !isChatArchivedByHand( user_id ) )
     emit chatArchivedChanged( user_id, true ); // their private chat goes under "Archive" by isChatArchived()'s rule
@@ -3299,6 +3746,7 @@ void Core::noteInHistory( VNumber user_id )
 
 void Core::noteActiveDay()
 {
+  static_cast<void>( noteDateForMessageRetention( m_clockGuard.nowUtc() ) );
   if( !m_activeDayCalendar.noteToday( QDate::currentDate() ) )
     return;
 
@@ -3312,6 +3760,8 @@ void Core::noteActiveDay()
   // the start runs its own sweep.
   if( m_databaseConfig.queuedCopyMaxActiveDays > 0 )
     emit waitingCopiesExpiryRequested( m_activeDayCalendar.today(), m_databaseConfig.queuedCopyMaxActiveDays );
+  emit deletedMessageMarksExpiryRequested( m_activeDayCalendar.today(), m_databaseConfig.deletedMessageMarkActiveDays );
+  sweepDueMessages();
 }
 
 bool Core::acceptUserClockTime( const QDateTime& stated_now )
@@ -3369,6 +3819,8 @@ bool Core::eraseUserRow( const User& user )
     return false;
   forgetNearby( user );
   m_relayRoutingTable.forgetUser( user.privateUuid() );
+  m_keptLinkWords.remove( user.id() );
+  m_bindingsOfOtherKeys.remove( user.id() );
   m_relayReplayWindows.remove( user.privateUuid() ); // its highest went with the row: a window kept would outlive it
   m_relayReplayWindowKeys.remove( user.privateUuid() );
   m_relayReplayHighestDue.remove( user.privateUuid() );
@@ -3391,6 +3843,7 @@ bool Core::eraseUserRow( const User& user )
     ArchivedChatStore::save( *mp_settings, m_archivedChatIds );
   if( m_mutedChatIds.remove( user.id() ) && mp_settings )
     MutedChatStore::save( *mp_settings, m_mutedChatIds );
+  static_cast<void>( storeChatKeepMessagesRule( user.id(), std::nullopt ) );
   emit userRemoved( user.id() );
   return true;
 }
@@ -3414,6 +3867,17 @@ bool Core::isLegacyPeerPreNative( VNumber user_id ) const
 {
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   return LegacyCodec::isPreNativeVersion( legacyPeerVersion( user_id ) );
+#else
+  Q_UNUSED( user_id )
+  return false;
+#endif
+}
+
+bool Core::isLegacyPeerTooOld( VNumber user_id ) const
+{
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  const User user = m_userManager.findUser( user_id );
+  return user.isValid() && user.isLegacy() && m_legacyPeersWithoutReceipts.contains( user_id );
 #else
   Q_UNUSED( user_id )
   return false;

@@ -27,7 +27,8 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 // A notice: an icon, an optional bold title, the text, and optional buttons
-// under it (right-aligned, wrapping onto a second line on a narrow phone)
+// under it (right-aligned, wrapping onto a second line on a narrow phone,
+// a button longer than the line folding its own word)
 // -- the new network's question on top of Shell.qml (full width), the bars
 // at the top of ChatsScreen.qml and the notes on ContactDetailScreen.qml
 // (card: rounded, like a SettingsSection). On top of the window, topInset
@@ -47,6 +48,11 @@ import QtQuick.Layouts
 // **A cross for a bar that has no close of its own** (`closable`): the
 // states on top of the window, never beside an OK or a "Not now", which
 // close their notice already -- two closes would ask which one to press.
+// **On top of the window, never more than half of it**: at the largest text
+// sizes the words and the buttons grow past a phone's height and would push
+// away the page, its Back and the tab bar. The words then scroll in what the
+// buttons leave them, and the buttons in their own half, the primary one in
+// sight first. A card scrolls with its page: never held.
 Rectangle
 {
   id: notice_bar
@@ -87,8 +93,75 @@ Rectangle
         button.outlinedColor = Qt.binding( () => theme.criticalTextColor )
   }
 
+  /**
+   * No button in the slot is wider than the row, and one that would be folds its word: a Flow gives each the width it
+   * asks for, even past the window's edge. **Deliberately only that one**: a folding word is centred by itself, a
+   * fraction of a pixel away from where it stands otherwise, and a word that fits is drawn as it always was.
+   * **Never while a button is being created**: its width is asked here, and in a Repeater's bar the theme that width is made of is
+   * not there yet.
+   */
+  function holdButtons()
+  {
+    for( const button of buttons_flow.children )
+    {
+      if( button.folds === undefined )
+        continue // no ActionButton
+      const is_too_wide = () => buttons_flow.width > 0 && button.implicitWidth > buttons_flow.width
+      button.folds = Qt.binding( is_too_wide )
+      button.width = Qt.binding( () => is_too_wide() ? buttons_flow.width : button.implicitWidth )
+    }
+  }
+
+  /** One of the bar's two parts: as high as its content, or scrolling what does not fit, the bar of a page shown on a computer. */
+  component HeldPart: Flickable
+  {
+    id: held_part
+
+    required property Item content
+    readonly property bool overflows: content.implicitHeight > height + 1
+    /** What the scroll bar takes at the side, so that it never lies on a word or a button. */
+    readonly property real barRoom: held_bar.visible ? held_bar.width + 4 : 0
+
+    Layout.fillWidth: true
+    contentHeight: content.implicitHeight
+    interactive: overflows
+    clip: overflows
+    boundsBehavior: Flickable.StopAtBounds
+    ScrollBar.vertical: PageScrollBar { id: held_bar; flickable: held_part; visible: held_part.overflows }
+
+    // What takes the keyboard's focus out of sight comes into it.
+    readonly property Item focused: Window.activeFocusItem
+    onFocusedChanged:
+    {
+      if( !overflows || !focused )
+        return
+      for( let item = focused; item; item = item.parent )
+      {
+        if( item !== held_part.contentItem )
+          continue
+        const top = focused.mapToItem( held_part.contentItem, 0, 0 ).y
+        contentY = Math.max( 0, Math.min( top, Math.max( contentY, top + focused.height - height ) ) )
+        return
+      }
+    }
+  }
+
   onCriticalChanged: tintCriticalButtons()
-  Component.onCompleted: tintCriticalButtons()
+  /** The bar and the buttons declared in it are created. */
+  property bool isComplete: false
+
+  Component.onCompleted:
+  {
+    notice_bar.isComplete = true
+    tintCriticalButtons()
+    holdButtons()
+  }
+
+  /** The height the words and the buttons share, on top of the window: half of it, less the inset, the paddings and the gap between them. */
+  readonly property real heldHeight: card || Window.height <= 0 ? Number.POSITIVE_INFINITY
+                                     : Math.max( 0, Window.height * 0.5 - topInset - 22 - content_column.spacing )
+  /** The buttons' part: whole while it fits beside the words, or in half. */
+  readonly property real buttonsHeight: Math.min( buttons_column.implicitHeight, Math.max( heldHeight / 2, heldHeight - words_column.implicitHeight ) )
 
   Layout.fillWidth: true
   implicitHeight: content_column.implicitHeight + 22 + topInset
@@ -109,6 +182,7 @@ Rectangle
 
     RowLayout
     {
+      id: text_row
       Layout.fillWidth: true
       spacing: 8
 
@@ -120,28 +194,38 @@ Rectangle
         color: notice_bar.critical ? theme.criticalTextColor : notice_bar.warning ? theme.warningColor : theme.accentColor
       }
 
-      ColumnLayout
+      HeldPart
       {
-        Layout.fillWidth: true
-        spacing: 3
+        id: words_view
+        objectName: "noticeBarWords"
+        content: words_column
+        Layout.preferredHeight: Math.min( words_column.implicitHeight, notice_bar.heldHeight - notice_bar.buttonsHeight )
 
-        PlainLabel
+        ColumnLayout
         {
-          Layout.fillWidth: true
-          visible: text.length > 0
-          text: notice_bar.title
-          font.bold: true
-          wrapMode: Text.WordWrap
-          color: theme.textPrimaryColor
-        }
+          id: words_column
+          width: words_view.width - words_view.barRoom
+          spacing: 3
 
-        PlainLabel
-        {
-          Layout.fillWidth: true
-          objectName: "noticeBarText"
-          text: notice_bar.text
-          wrapMode: Text.Wrap // a path with no space breaks inside itself rather than run off the card
-          color: theme.textPrimaryColor
+          PlainLabel
+          {
+            Layout.fillWidth: true
+            objectName: "noticeBarTitle"
+            visible: text.length > 0
+            text: notice_bar.title
+            font.bold: true
+            wrapMode: Text.Wrap // a folder's path is a title too, and has no space to break at
+            color: theme.textPrimaryColor
+          }
+
+          PlainLabel
+          {
+            Layout.fillWidth: true
+            objectName: "noticeBarText"
+            text: notice_bar.text
+            wrapMode: Text.Wrap // a path with no space breaks inside itself rather than run off the card
+            color: theme.textPrimaryColor
+          }
         }
       }
 
@@ -175,44 +259,63 @@ Rectangle
       }
     }
 
-    ColumnLayout
+    HeldPart
     {
-      id: options_column
-      Layout.fillWidth: true
-      visible: children.length > 0
-      spacing: 4
-    }
+      id: buttons_view
+      objectName: "noticeBarButtons"
+      content: buttons_column
+      Layout.preferredHeight: notice_bar.buttonsHeight
 
-    Flow
-    {
-      id: buttons_flow
-      Layout.fillWidth: true
-      visible: children.length > 0
-      layoutDirection: Qt.RightToLeft
-      spacing: 8
-      // **On a critical bar every outlined button is red**, the caller's too: its words, outline and pressed
-      // tint in criticalTextColor, set here once rather than at each call site.
-      onChildrenChanged: notice_bar.tintCriticalButtons()
-
-      ActionButton
+      ColumnLayout
       {
-        id: acknowledge_button
-        objectName: "noticeOkButton"
-        visible: notice_bar.acknowledgeable
-        // One string for every notice's OK, the Shell's.
-        text: qsTranslate( "Shell", "OK" )
-        // A warning notice's own words' colour, not the accent's blue on its amber: 5:1 light, 6.9:1 dark on the bar.
-        outlinedColor: notice_bar.critical ? theme.criticalTextColor : notice_bar.warning ? theme.warningTextColor : theme.accentColor
-        implicitWidth: Math.max( theme.touchTargetSize,
-                                 Math.ceil( Math.max( implicitContentWidth, cancel_width.advanceWidth ) ) + leftPadding + rightPadding )
-        onClicked: notice_bar.acknowledged()
+        id: buttons_column
+        width: buttons_view.width - buttons_view.barRoom
+        spacing: content_column.spacing
 
-        // **Deliberately the English word, never translated**: a measure of width, the same in every language.
-        TextMetrics
+        ColumnLayout
         {
-          id: cancel_width
-          font: acknowledge_button.font
-          text: "Cancel"
+          id: options_column
+          Layout.fillWidth: true
+          visible: children.length > 0
+          spacing: 4
+        }
+
+        ButtonFlow
+        {
+          id: buttons_flow
+          Layout.fillWidth: true
+          visible: children.length > 0
+          spacing: 8
+          // **On a critical bar every outlined button is red**, the caller's too: its words, outline and pressed
+          // tint in criticalTextColor, set here once rather than at each call site.
+          onChildrenChanged:
+          {
+            notice_bar.tintCriticalButtons()
+            if( notice_bar.isComplete )
+              Qt.callLater( notice_bar.holdButtons )
+          }
+
+          ActionButton
+          {
+            id: acknowledge_button
+            objectName: "noticeOkButton"
+            visible: notice_bar.acknowledgeable
+            // One string for every notice's OK, the Shell's.
+            text: qsTranslate( "Shell", "OK" )
+            // A warning notice's own words' colour, not the accent's blue on its amber: 5:1 light, 6.9:1 dark on the bar.
+            outlinedColor: notice_bar.critical ? theme.criticalTextColor : notice_bar.warning ? theme.warningTextColor : theme.accentColor
+            implicitWidth: Math.max( theme.touchTargetSize,
+                                     Math.ceil( Math.max( implicitContentWidth, cancel_width.advanceWidth ) ) + leftPadding + rightPadding )
+            onClicked: notice_bar.acknowledged()
+
+            // **Deliberately the English word, never translated**: a measure of width, the same in every language.
+            TextMetrics
+            {
+              id: cancel_width
+              font: acknowledge_button.font
+              text: "Cancel"
+            }
+          }
         }
       }
     }

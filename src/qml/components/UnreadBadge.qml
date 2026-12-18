@@ -25,14 +25,19 @@
 import QtQuick
 import QtQuick.Controls
 
-// The unread-count pill: accent fill, contrasting bold number, hidden at
-// zero. The same shape on a chat row, the Chats tab (NavTab draws its
-// own smaller copy on the icon's corner) and the unread-jump chip.
+// The unread-count pill: the theme's unread red, a white bold number,
+// hidden at zero. The same shape on a chat row, beside Back (IconButton's
+// count), on the Chats tab (NavTab draws its own smaller copy on the
+// icon's corner) and on the unread-jump chip.
 Rectangle
 {
   id: unread_badge
 
   property int count: 0
+  /** The largest number written as it is: past it, the number and a plus ("99+"). */
+  property int limit: 99
+  /** What the pill says: "", "3", "99+". */
+  readonly property string text: count > limit ? limit + "+" : count > 0 ? String( count ) : ""
 
   visible: count > 0
   implicitWidth: Math.max( count_label.implicitWidth + 12, 20 )
@@ -44,7 +49,7 @@ Rectangle
   {
     id: count_label
     anchors.centerIn: parent
-    text: unread_badge.count > 99 ? "99+" : unread_badge.count
+    text: unread_badge.text
     color: theme.textOnUnreadBadgeColor
     font.pixelSize: 12
     font.bold: true

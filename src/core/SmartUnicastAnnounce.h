@@ -111,8 +111,20 @@ public:
   struct SearchReach
   {
     int addresses{ 0 };             /**< The targets of its own-subnet run (searchTargets()). */
-    int seconds{ 0 };               /**< About how long they take at the configured pace (estimatedSeconds()). */
+    int seconds{ 0 };               /**< About how long the whole search takes, the listed networks with it (searchSeconds()). */
     bool beyondOwnNetwork{ false }; /**< Some of them lie outside every prefix we are on: the neighbouring networks. */
+  };
+
+  /**
+   * @struct Progress
+   * @brief How far all the runs going are, together: they share one pace, so only together they have an end.
+   */
+  struct Progress
+  {
+    int total{ 0 };        /**< The targets given since no run was going, those added meanwhile included. */
+    int done{ 0 };         /**< Of them, the ones no longer waiting: announced to, or skipped. */
+    int sent{ 0 };         /**< Of them, the ones really announced to. */
+    qint64 msecsLeft{ 0 }; /**< How long the ones waiting take at the pace, the round's delay included. */
   };
 
   /** @brief Who opened a round: the delay before its runs is decided from it. */
@@ -238,7 +250,15 @@ public:
    * networks next to yours" is exactly the run a press of Search starts.
    */
   [[nodiscard]] static SearchReach searchReach( const QList<QNetworkAddressEntry>& own_entries, const AnnounceConfig& config,
-                                                SearchDistance distance, bool beyond_own_network );
+                                                SearchDistance distance, bool beyond_own_network,
+                                                const QList<QPair<QHostAddress, int>>& listed_networks = QList<QPair<QHostAddress, int>>() );
+
+  /**
+   * @brief About how many seconds a search that asks addresses lasts: estimatedSeconds(), then the wait for the last answers, never under the shortest search.
+   *
+   * What the interface says before a search is what the search says as it begins.
+   */
+  [[nodiscard]] static int searchSeconds( int addresses, const AnnounceConfig& config ) noexcept;
 
   /**
    * @brief About how many seconds addresses unicast Announces take: the burst at once, the rest at `announceUnicastPerSecond`, rounded up.
@@ -246,6 +266,9 @@ public:
    * An estimate of a run alone: other runs share the same bucket.
    */
   [[nodiscard]] static int estimatedSeconds( int addresses, const AnnounceConfig& config ) noexcept;
+
+  /** @brief Whether the whole IPv4 subnet lies inside one private range, the ones a search may cross into (10/8, 172.16/12, 192.168/16, 100.64/10). */
+  [[nodiscard]] static bool isPrivateSubnet( const QHostAddress& network, int prefix_length );
 
   /**
    * @brief The addresses a subnet-lines run announces to: each line's in file order, ascending, at most max_networks /24s for all of them.
@@ -292,6 +315,18 @@ public:
   /** @brief How long until takeDue() would return something: 0 when now, nullopt when no run has targets left. */
   [[nodiscard]] std::optional<qint64> msecsUntilNextDue();
 
+  /**
+   * @brief How far the runs going are.
+   *
+   * **Counted again from the beginning only by a round that finds no run
+   * going** (beginRound()): a run extended, or joined by another, goes on
+   * from where it is with a larger total.
+   */
+  [[nodiscard]] Progress progress();
+
+  /** @brief Drops the targets left of the run of kind: whoever asked stopped it. They are counted no more. */
+  void dropRun( Kind kind );
+
   // Answers
 
   /**
@@ -314,6 +349,8 @@ private:
   qint64 m_roundOpensAtMsecs; /**< Before this, no run's target is due: the round's delay (beginRound()). */
 
   std::array<QList<QHostAddress>, static_cast<size_t>( Kind::NumKinds )> m_queues; /**< Each run's targets left, in order. */
+  int m_total{ 0 }; /**< progress()'s total. */
+  int m_sent{ 0 };  /**< progress()'s sent. */
   QSet<QHostAddress> m_sentThisRound;  /**< Every address announced to in this round, by a run or a claim(). */
   QSet<QHostAddress> m_sentByRuns;     /**< The subset a run sent to: the ones an answer is counted for. */
   QSet<QHostAddress> m_answered;       /**< The ones already counted as answering in this round. */

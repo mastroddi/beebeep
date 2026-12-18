@@ -56,6 +56,8 @@ enum class GroupRefusal : quint8
   AlreadyInThatState = 10, /**< The user already is (or is not) an admin, as asked. */
   HasAnAdmin = 11,        /**< The group has an admin: a claim is only for an adminless group. */
   GroupFull = 12,         /**< The group has GroupPayload::c_maxMembers members: every reader refuses a longer list. */
+  NoCircleWithAMember = 13, /**< The user shares none of the admin's circles with a member (Core::groupSightBlockerOf()). */
+  Blocked = 14,           /**< The local user blocked that user: never added nor invited, Contact or not (Core::isAddableToGroup()). */
   NumGroupRefusals
 };
 

@@ -49,7 +49,7 @@ struct SupportFacts
   QDateTime madeAt;          /**< When the facts were gathered: the file's name and about.json say it. */
   QJsonObject about;         /**< The version, the build, the system. */
   QJsonObject state;         /**< The node: its uuid, the port, the problems in force, the firewall's verdict, the search. */
-  QJsonObject networks;      /**< The joined networks and every classification, as the console's list_networks. */
+  QJsonObject networks;      /**< The joined networks: each one's name, interface and the system's category, never its fingerprint. */
   QJsonObject networkStats;  /**< NetworkStatsJson::of(). */
   QJsonObject meshStats;     /**< MeshStatsJson::of(). */
   QJsonArray peers;          /**< Every remote user known: uuid, display name, status, version, 5.x or not, link facts. */

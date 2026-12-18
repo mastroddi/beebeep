@@ -52,6 +52,10 @@ Rectangle
   property string question: ""
   /** Shows which row Enter picks: on a desktop, where a keyboard does. */
   property bool showsCurrent: true
+  /** The group whose people are offered: the "@all" row shows its picture, or its people glyph. */
+  property var groupId: 0
+  property var groupAvatarVersion: 0
+  property string groupColorHex: ""
 
   readonly property int rowHeight: Math.max( theme.touchTargetSize, theme.avatarHeaderSize + 12 )
   readonly property int padding: 4
@@ -203,24 +207,18 @@ Rectangle
           colorHex: mention_row.userFields.colorHex || ""
         }
 
-        // "@all" has no face: the group's icon on an accent disc, which a
-        // highlighted row's soft tint never hides.
-        Rectangle
+        // "@all" is the group: the group's own picture, its people glyph when it has none.
+        AvatarImage
         {
           visible: mention_row.modelData.isEveryone
           Layout.preferredWidth: theme.avatarHeaderSize
           Layout.preferredHeight: theme.avatarHeaderSize
           Layout.leftMargin: 6
-          radius: width / 2
-          color: theme.accentColor
-
-          Icon
-          {
-            anchors.centerIn: parent
-            name: "users"
-            size: 20
-            color: theme.textOnAccentColor
-          }
+          userId: mention_picker.groupId
+          avatarVersion: mention_picker.groupAvatarVersion
+          isGroup: true
+          displayName: mention_row.modelData.name
+          colorHex: mention_picker.groupColorHex
         }
 
         ColumnLayout

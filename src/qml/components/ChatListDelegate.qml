@@ -42,6 +42,11 @@ import "PresenceText.js" as PresenceText
 // shared delegate across two genuinely different concerns would be the
 // wrong kind of reuse.
 //
+// A private chat says whether its person is there by a mark on the avatar's
+// corner (ChatPresenceMark.qml), at any width; the word of a status (Busy,
+// In a call, Away) is beside the name too while there is room for both. The
+// mark's word is in the tooltip over the avatar and in the description.
+//
 // A right click, or a long press by touch, asks for the row's context
 // menu (contextMenuRequested(), ContextMenu.qml): the list that shows the
 // row owns the menu and its entries (archive, mute).
@@ -85,8 +90,25 @@ ItemDelegate
     : model.isDefaultChat ? qsTr( "%n reachable people", "", appController.defaultChatReach )
     : model.lastMessageText
 
-  Accessible.name: model.title
-  Accessible.description: ( presence_label.visible ? presence_label.text + ". " : "" )
+  // The room of whoever is online says whom it writes to: its name alone does not.
+  readonly property string shownTitle: model.isDefaultChat ? appController.defaultChatTitleWithAudience : model.title
+
+  /** The person's state in words, whatever the row has room to write: "" offline, and for a group. */
+  readonly property string statusWord: !model.isOnline ? "" : model.presence.length > 0 ? PresenceText.word( model.presence ) : qsTr( "Online" )
+  /**
+   * The status's word has its room beside the whole name: measured on one
+   * line each, never on the labels laid out, whose widths depend on it.
+   */
+  readonly property bool statusWordFits: title_metrics.advanceWidth + 8 + status_metrics.advanceWidth + 8 + ( model.isLegacy ? 40 : 0 )
+    + ( chat_list_delegate.stacked || model.lastMessageText.length === 0 ? 0 : 8 + Math.min( time_metrics.advanceWidth, chat_list_delegate.width * 0.3 ) )
+    <= chat_list_delegate.width - chat_list_delegate.leftPadding - chat_list_delegate.rightPadding - theme.avatarListSize - 12
+
+  Accessible.name: chat_list_delegate.shownTitle
+  // "Group." first: the glyph tells a group from a person at a glance, and this tells a screen reader.
+  // Not BEEP: its own icon and its reach ("5 reachable people") already say what it is.
+  //: Said first by a screen reader on a group's row and header, before the rest of what it reads.
+  Accessible.description: ( model.isGroup && !model.isDefaultChat ? qsTr( "Group." ) + " " : "" )
+                          + ( chat_list_delegate.statusWord.length > 0 ? chat_list_delegate.statusWord + ". " : "" )
                           + ( model.unreadMentionCount > 0 ? qsTr( "You were mentioned." ) + " " : "" )
                           + ( chat_list_delegate.hasWaiting ? qsTr( "%n message(s) waiting to be sent.", "", model.waitingCount ) + " " : "" )
                           + ( chat_list_delegate.showsNotDelivered ? qsTr( "Not delivered." ) + " " : "" )
@@ -107,6 +129,20 @@ ItemDelegate
     font.weight: chat_list_delegate.hasUnread ? Font.DemiBold : Font.Normal
   }
 
+  TextMetrics
+  {
+    id: title_metrics
+    text: chat_list_delegate.shownTitle
+    font: title_label.font
+  }
+
+  TextMetrics
+  {
+    id: status_metrics
+    text: presence_label.text
+    font: presence_label.font
+  }
+
   background: Rectangle
   {
     color: chat_list_delegate.down ? theme.accentSoftColor : theme.surfaceColor
@@ -120,21 +156,55 @@ ItemDelegate
       anchors.bottom: parent.bottom
       color: theme.dividerColor
     }
+
+    // The keyboard's focus (a tap never gives it), as on the settings rows: the row Enter opens.
+    Rectangle
+    {
+      objectName: "rowFocusRing"
+      visible: chat_list_delegate.visualFocus
+      anchors.fill: parent
+      anchors.margins: 2
+      radius: 4
+      color: "transparent"
+      border.width: 2
+      border.color: theme.accentColor
+      Accessible.ignored: true
+    }
   }
 
   contentItem: RowLayout
   {
     spacing: 12
 
-    AvatarImage
+    Item
     {
+      id: avatar_place
       Layout.preferredWidth: theme.avatarListSize
       Layout.preferredHeight: theme.avatarListSize
       Layout.alignment: Qt.AlignVCenter
-      userId: model.chatId
-      avatarVersion: model.avatarVersion
-      displayName: model.title
-      colorHex: model.colorHex
+
+      AvatarImage
+      {
+        anchors.fill: parent
+        userId: model.chatId
+        avatarVersion: model.avatarVersion
+        displayName: model.title
+        colorHex: model.colorHex
+        initialsOnly: !listPhotos.shown
+      }
+
+      ChatPresenceMark
+      {
+        objectName: "chatRowMark"
+        online: model.isOnline
+        presence: model.presence
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.rightMargin: -2
+        anchors.bottomMargin: -2
+      }
+
+      HoverHandler { id: avatar_hover }
     }
 
     ColumnLayout
@@ -158,7 +228,7 @@ ItemDelegate
           Layout.fillWidth: true
           // Rounded up: a fractional implicit width came out a pixel short and elided.
           Layout.maximumWidth: Math.ceil( implicitWidth )
-          text: model.title
+          text: chat_list_delegate.shownTitle
           wrapMode: Text.Wrap
           maximumLineCount: 2
           elide: Text.ElideRight
@@ -166,14 +236,15 @@ ItemDelegate
           font.weight: chat_list_delegate.hasUnread ? Font.Bold : Font.DemiBold
         }
 
-        // A private chat's contact Busy or in a call: the word after the name,
-        // red for those two (secondary for a status this BeeBEEP cannot name).
-        // No mark here: the avatar's corner is the contacts list's.
+        // A private chat's contact Busy, in a call or away: the word after the
+        // name, red for the first two, amber for the third (secondary for a
+        // status this BeeBEEP cannot name), while the whole name keeps its
+        // room. Without it, the mark on the avatar says the same.
         PlainLabel
         {
           id: presence_label
           objectName: "chatRowPresence"
-          visible: text.length > 0
+          visible: text.length > 0 && chat_list_delegate.statusWordFits
           text: PresenceText.word( model.presence )
           color: PresenceText.wordColor( model.presence, theme )
           font.pointSize: theme.fontSizeCaption
@@ -419,6 +490,7 @@ ItemDelegate
 
         UnreadBadge
         {
+          objectName: "chatRowUnread"
           count: model.unreadCount
         }
       }
@@ -436,6 +508,18 @@ ItemDelegate
         font.weight: chat_list_delegate.hasUnread ? Font.DemiBold : Font.Normal
       }
     }
+  }
+
+  // The mark's word, over the avatar.
+  PlainToolTip
+  {
+    objectName: "chatRowStatusToolTip"
+    parent: avatar_place
+    x: avatar_place.LayoutMirroring.enabled ? avatar_place.width - width : 0
+    visible: avatar_hover.hovered && plainText.length > 0
+    delay: 600
+    plainText: chat_list_delegate.statusWord
+    margins: theme.popupEdgeMargin
   }
 
   // Files dropped on the row open that chat with them in its strip, waiting for Send (FileDropArea.qml).

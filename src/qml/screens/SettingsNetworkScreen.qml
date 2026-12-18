@@ -31,51 +31,16 @@ import "../components"
 // needs to find this device (the listening port, this device's addresses
 // -- the other half of SearchUsersScreen.qml's address and port), how this
 // installation takes part (relaying, the effort, the 5.x bridge, Bonjour,
-// Bluetooth always on, IPv6), the import of an old installation, and the network password.
+// Bluetooth always on, IPv6) and the import of an old installation; the
+// network password is Settings > Office's.
 // First, while Windows' firewall keeps other devices out (FirewallNotice),
 // its card: the whole explanation, the window that fixes it, and the switch
 // that shows or hides the one-line banner on top, which opens this page here.
-//
-// **Two apply models on one page, by design**: every switch and choice
-// page applies at once -- a toggle is a single, complete action with
-// nothing to interrupt mid-edit. The network password needs real staging
-// (an in-progress password must not reach Core on every keystroke): it
-// has HomeScreen.qml's staged edit with Restore and Apply, and it is saved
-// when the page stops being shown (its stack hidden: a tab left) and on
-// Component.onDestruction (Back, another section chosen).
-//
-// **No restart**: appController.updateNetworkPassword() live-applies a real
-// change (the network services restart, never the app); the caption under
-// Apply says what happens, it is not an instruction.
-//
-// **The saved password is asked for, once, as the page opens**
-// (appController.requestNetworkPassword()): it lives in the secret store,
-// never in a property, and this page keeps it only while it is open.
 SettingsPage
 {
   id: network_page
   objectName: "settingsNetwork"
   title: qsTr( "Network" )
-
-  property string savedNetworkPassword // requestNetworkPassword()'s answer; empty until it arrives
-
-  readonly property bool networkSettingsChanged: use_network_password_switch.checked !== appController.localUseNetworkPassword
-    || network_password_row.text.trim() !== network_page.savedNetworkPassword
-  readonly property bool passwordBelowMinimum: password_meter.belowMinimum
-
-  function loadNetworkSettingsFromController()
-  {
-    use_network_password_switch.checked = appController.localUseNetworkPassword
-    network_password_row.text = network_page.savedNetworkPassword
-  }
-
-  function saveNetworkSettingsIfChanged()
-  {
-    if( !network_page.networkSettingsChanged || network_page.passwordBelowMinimum )
-      return
-    appController.updateNetworkPassword( use_network_password_switch.checked, network_password_row.text )
-    network_page.savedNetworkPassword = network_password_row.text.trim() // as Core keeps it
-  }
 
   function effortLevelTitle( level, managed )
   {
@@ -119,43 +84,6 @@ SettingsPage
     case "ContactsOnly": return qsTr( "Only for my contacts" )
     case "Off": return qsTr( "Never" )
     default: return mode
-    }
-  }
-
-  Component.onCompleted:
-  {
-    network_page.loadNetworkSettingsFromController()
-    appController.requestNetworkPassword()
-  }
-
-  Connections
-  {
-    target: appController
-    function onNetworkPasswordAnswered( password )
-    {
-      // Not typed over meanwhile: the field shows what is saved.
-      const untouched = network_password_row.text === network_page.savedNetworkPassword
-      network_page.savedNetworkPassword = password
-      if( untouched )
-        network_password_row.text = password
-    }
-    // Refused by the store: nothing changed, so the page shows again what is kept (the Shell says why).
-    function onNetworkPasswordNotSaved()
-    {
-      network_page.savedNetworkPassword = ""
-      use_network_password_switch.checked = appController.localUseNetworkPassword
-      appController.requestNetworkPassword()
-    }
-  }
-  Component.onDestruction: network_page.saveNetworkSettingsIfChanged()
-
-  Connections
-  {
-    target: network_page.StackView.view
-    function onShownChanged()
-    {
-      if( !network_page.StackView.view.shown )
-        network_page.saveNetworkSettingsIfChanged()
     }
   }
 
@@ -357,8 +285,10 @@ SettingsPage
       iconName: "bluetooth"
       title: qsTr( "Bluetooth always on" )
       //: Beside the "Bluetooth always on" option on a computer, where Bluetooth is off until turned on and not final yet.
-      tag: appController.bluetoothExperimental ? qsTr( "Experimental" ) : ""
-      subtitle: appController.bluetoothAllowed
+      tag: appController.bluetoothExperimental && !unavailable ? qsTr( "Experimental" ) : ""
+      unavailableBecause: appController.bluetoothTurnedOffNote
+      subtitle: unavailable ? unavailableBecause
+        : appController.bluetoothAllowed
         ? qsTr( "While BeeBEEP is open, your contacts nearby see you and can write to you without Wi-Fi. Turn it off if Wi-Fi gets slow." )
         : appController.bluetoothRefusal.length > 0 ? appController.bluetoothRefusal
         : qsTr( "Starts once BeeBEEP may use Bluetooth." )
@@ -402,109 +332,6 @@ SettingsPage
         Accessible.name: qsTr( "Prefer IPv6 over IPv4" ) // the row's title: the switch has no text of its own
         checked: appController.preferIPv6
         onToggled: appController.updatePreferIPv6( checked )
-      }
-    }
-
-    SettingsRow
-    {
-      iconName: "lock"
-      title: qsTr( "Use network password" )
-      subtitle: qsTr( "A password shared by every BeeBEEP on this network. Leave off if this network has no such password." )
-      trailing: ToggleSwitch
-      {
-        id: use_network_password_switch
-        objectName: "useNetworkPasswordSwitch"
-        Accessible.name: qsTr( "Use network password" ) // the row's title: the switch has no text of its own
-      }
-    }
-
-    // No label: the switch row above names it; the placeholder says it too.
-    // enter: nothing, by decision: Apply, or leaving the page, applies the password
-    FieldRow
-    {
-      id: network_password_row
-      objectName: "networkPasswordRow"
-      visible: use_network_password_switch.checked
-      placeholderText: qsTr( "Network password" )
-      accessibleName: qsTr( "Network password" )
-      secret: true
-    }
-
-    // **The meter** (PasswordMeter.qml): only advice, unless the administrator set a minimum.
-    PasswordMeter
-    {
-      id: password_meter
-      objectName: "networkPasswordMeter"
-      password: network_password_row.text
-      wanted: use_network_password_switch.checked
-    }
-
-    // **Said where the password is typed**: a 5.x sends a hash of it that can be attacked, whatever BeeBEEP does
-    // (BeeBEEP itself never sends one first); only where the 5.x bridge is on.
-    Label
-    {
-      objectName: "networkPasswordLegacyNote"
-      visible: use_network_password_switch.checked && appController.legacyBridgeAvailable && appController.legacyBridgeEnabled
-      Layout.fillWidth: true
-      Layout.leftMargin: 14
-      Layout.rightMargin: 14
-      textFormat: Text.PlainText
-      wrapMode: Text.WordWrap
-      color: theme.textSecondaryColor
-      font.pointSize: theme.fontSizeCaption
-      text: qsTr( "BeeBEEP 5.x sends a hash of this password that can be attacked. To protect it fully, update every BeeBEEP 5.x on this network." )
-    }
-
-    Item
-    {
-      Layout.fillWidth: true
-      visible: network_page.networkSettingsChanged
-      implicitHeight: apply_column.implicitHeight + 24
-
-      ColumnLayout
-      {
-        id: apply_column
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: 14
-        anchors.rightMargin: 14
-        spacing: 8
-
-        RowLayout
-        {
-          Layout.alignment: Qt.AlignHCenter
-          spacing: 12
-
-          ActionButton
-          {
-            objectName: "networkRestoreButton"
-            //: The button that restores the default value.
-            text: qsTr( "Restore" )
-            onClicked: network_page.loadNetworkSettingsFromController()
-          }
-
-          ActionButton
-          {
-            objectName: "networkApplyButton"
-            kind: "filled"
-            iconName: "check"
-            text: qsTr( "Apply" )
-            enabled: !network_page.passwordBelowMinimum
-            onClicked: network_page.saveNetworkSettingsIfChanged()
-          }
-        }
-
-        Label
-        {
-          textFormat: Text.PlainText
-          Layout.fillWidth: true
-          wrapMode: Text.WordWrap
-          horizontalAlignment: Text.AlignHCenter
-          color: theme.textSecondaryColor
-          font.pointSize: theme.fontSizeCaption
-          text: qsTr( "Applying reconnects you to the network: the people you're currently talking to will briefly drop and reconnect." )
-        }
       }
     }
   }

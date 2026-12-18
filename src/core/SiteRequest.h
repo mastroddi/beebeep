@@ -26,9 +26,11 @@
 #define MM_SITEREQUEST_H
 
 #include <QNetworkRequest>
+#include <QString>
 #include <QUrl>
 
 class QNetworkAccessManager;
+class QNetworkReply;
 
 /**
  * @class SiteRequest
@@ -51,6 +53,14 @@ public:
 
   /** @brief Sets \p manager's proxy: the system's, for this manager alone; none at all for a loopback test. */
   static void prepareManager( QNetworkAccessManager& manager, bool loopback_for_testing );
+
+  /**
+   * @brief What failed in \p reply, for the log: the host, Qt's name of the error and the HTTP status.
+   *
+   * **Deliberately not errorString()**: it carries the whole address, and
+   * the path of an administrator's `Source` may be one they keep to themselves.
+   */
+  [[nodiscard]] static QString failureText( const QNetworkReply& reply );
 };
 
 #endif // MM_SITEREQUEST_H

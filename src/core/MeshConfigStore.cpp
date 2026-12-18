@@ -55,6 +55,7 @@ constexpr ParameterBinding c_bindings[] = {
   { "compactReassemblyMsecs",    &MeshConfig::compactReassemblyMsecs,    1000, 3600000 },
   { "compactReassemblyGroups",   &MeshConfig::compactReassemblyGroups,   1,    1024 },
   { "bluetoothBeaconRotateSecs", &MeshConfig::bluetoothBeaconRotateSecs, 60,   86400 },
+  { "bluetoothMetRotateSecs",    &MeshConfig::bluetoothMetRotateSecs,    1,    900 },
   { "bluetoothNearbyLeaseSecs",  &MeshConfig::bluetoothNearbyLeaseSecs,  1,    3600 },
   { "bluetoothScanOnMsecs",      &MeshConfig::bluetoothScanOnMsecs,      100,  600000 },
   // 0 is a meaning: the scan never rests.

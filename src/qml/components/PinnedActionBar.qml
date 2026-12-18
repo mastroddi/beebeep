@@ -38,9 +38,10 @@ import QtQuick.Layouts
 //
 // **The one place a pinned bar keeps clear of the phone's edges**: it
 // reads the safe area itself, on inset_reader, a line of no height along
-// its own bottom edge -- that edge stays where the page puts it whatever
-// height the inset gives the bar, so the read never feeds back into
-// itself (Qt warns of the loop for an item read from its own SafeArea).
+// its own bottom edge and never under the page's -- those edges stay where
+// the page puts them whatever height the inset gives the bar, so the read
+// never feeds back into itself (Qt warns of the loop for an item read from
+// its own SafeArea).
 // The bottom inset (the home indicator, the gesture or navigation bar) is
 // padding under the buttons; a side inset (a phone on its side, the notch)
 // widens the side margin past c_sideMargin. Above the shell's tab bar, or
@@ -167,13 +168,15 @@ Item
 
   implicitHeight: visible ? button_grid.implicitHeight + topPadding + ( note.length > 0 ? note_label.implicitHeight + button_grid.rowSpacing : 0 ) + bottomSpace : 0
 
-  // The line the safe area is read on: the bar's own bottom edge, full width.
+  // The line the safe area is read on: the bar's own bottom edge, full width. **Never under the page's bottom edge**: in a page too
+  // low for its content the bar hangs out of it, and what hangs out would be read as inset, the bar grow by it and hang out more,
+  // without end.
   Item
   {
     id: inset_reader
     anchors.left: parent.left
     anchors.right: parent.right
-    anchors.bottom: parent.bottom
+    y: pinned_action_bar.parent ? Math.min( pinned_action_bar.height, pinned_action_bar.parent.height - pinned_action_bar.y ) : 0
     height: 0
   }
 

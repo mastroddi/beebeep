@@ -23,6 +23,8 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "UserPreferencesPayload.h"
+#include "CircleSubjectToken.h"
+#include "DeviceName.h"
 #include "Log.h"
 #include "WireString.h"
 
@@ -35,7 +37,7 @@ namespace
 {
 
 /** Network format revision. Bumped whenever a field is appended at the end, never for a changed meaning. */
-constexpr quint8 c_formatVersion = 1;
+constexpr quint8 c_formatVersion = 3; // 2: the subject tokens; 3: the device's name
 
 /** The oldest format this reader accepts: every later version only appends fields, and a newer payload is never refused on its version byte alone. */
 constexpr quint8 c_oldestReadableVersion = 1;
@@ -68,6 +70,11 @@ void UserPreferencesPayload::setOsAccount( const QString& account_name, const QS
 {
   m_accountName = account_name;
   m_domainName = domain_name;
+}
+
+void UserPreferencesPayload::setDeviceName( const QString& device_name )
+{
+  m_deviceName = device_name;
 }
 
 QByteArray UserPreferencesPayload::toByteArray() const
@@ -105,6 +112,8 @@ QByteArray UserPreferencesPayload::toByteArray() const
   stream << type_count;
   for( const QString& mime_type : m_preferences.readableImageTypes().first( type_count ) )
     WireString::writeId( stream, mime_type );
+  CircleSubjectToken::writeTo( stream, m_preferences.subjectTokens() );
+  WireString::writeId( stream, m_deviceName );
 
   return bytes;
 }
@@ -201,6 +210,22 @@ UserPreferencesPayload UserPreferencesPayload::fromByteArray( const QByteArray& 
       readable_image_types.append( mime_type );
   }
 
+  QList<QByteArray> subject_tokens;
+  if( version >= 2 )
+  {
+    subject_tokens = CircleSubjectToken::readFrom( stream );
+    if( stream.status() != QDataStream::Ok )
+      return UserPreferencesPayload();
+  }
+
+  QString device_name;
+  if( version >= 3 )
+  {
+    device_name = WireString::readId( stream );
+    if( stream.status() != QDataStream::Ok )
+      return UserPreferencesPayload();
+  }
+
   UserPreferences preferences;
   preferences.setParticipatesInDefaultChat( ( flags & c_flagParticipatesInDefaultChat ) != 0 );
   preferences.setAcceptsFileTransfers( ( flags & c_flagAcceptsFileTransfers ) != 0 );
@@ -211,11 +236,13 @@ UserPreferencesPayload UserPreferencesPayload::fromByteArray( const QByteArray& 
   preferences.setNodeClass( node_class );
   preferences.setLinkCapabilities( link_capabilities ); // unknown bits kept: a newer peer's abilities
   preferences.setReadableImageTypes( readable_image_types );
+  preferences.setSubjectTokens( subject_tokens );
 
   if( ok != nullptr )
     *ok = true;
 
   UserPreferencesPayload payload( preferences, app_version, operating_system );
   payload.setOsAccount( account_name, domain_name );
+  payload.setDeviceName( DeviceName::cleaned( device_name ) );
   return payload;
 }

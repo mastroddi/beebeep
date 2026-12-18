@@ -51,6 +51,7 @@ constexpr auto c_parameterArgPrefix = "--param=";
 constexpr auto c_rcFileArgPrefix = "--rc-file=";
 constexpr auto c_formFactorArgPrefix = "--form-factor=";
 constexpr auto c_firewallFactsArgPrefix = "--firewall-facts=";
+constexpr auto c_bluetoothArgPrefix = "--bluetooth=";
 constexpr auto c_restoreBackupArgPrefix = "--restore-backup=";
 constexpr auto c_restoreBackupPasswordFileArgPrefix = "--restore-backup-password-file=";
 // The restore's two flags: never carried into the start after it (withoutOneStartAnswers()).
@@ -60,14 +61,14 @@ constexpr const char* c_singleValuedArgPrefixes[] = {
   c_listenPortArgPrefix, c_identitySeedArgPrefix, c_catalogueSourceArgPrefix, c_displayNameArgPrefix, c_languageArgPrefix, c_consoleNameArgPrefix,
   c_consolePasswordFileArgPrefix, c_consoleMaxScopeArgPrefix, c_consoleFileRootArgPrefix, c_dataFolderArgPrefix,
   c_secretFileArgPrefix, c_networkPasswordFileArgPrefix, c_appVersionArgPrefix, c_rcFileArgPrefix, c_formFactorArgPrefix,
-  c_firewallFactsArgPrefix, c_restoreBackupArgPrefix, c_restoreBackupPasswordFileArgPrefix
+  c_firewallFactsArgPrefix, c_bluetoothArgPrefix, c_restoreBackupArgPrefix, c_restoreBackupPasswordFileArgPrefix
 };
 // Every flag that takes a value: written "--name value" too, read as "--name=value" (normalized()).
 constexpr const char* c_valueArgPrefixes[] = {
   c_listenPortArgPrefix, c_identitySeedArgPrefix, c_catalogueSourceArgPrefix, c_displayNameArgPrefix, c_languageArgPrefix, c_consoleNameArgPrefix,
   c_consolePasswordFileArgPrefix, c_consoleMaxScopeArgPrefix, c_consoleFileRootArgPrefix, c_dataFolderArgPrefix,
   c_secretFileArgPrefix, c_networkPasswordFileArgPrefix, c_appVersionArgPrefix, c_rcFileArgPrefix, c_formFactorArgPrefix,
-  c_firewallFactsArgPrefix, c_restoreBackupArgPrefix, c_restoreBackupPasswordFileArgPrefix, c_parameterArgPrefix, c_blockAddressArgPrefix
+  c_firewallFactsArgPrefix, c_bluetoothArgPrefix, c_restoreBackupArgPrefix, c_restoreBackupPasswordFileArgPrefix, c_parameterArgPrefix, c_blockAddressArgPrefix
 };
 // Every flag that takes none, ours.
 constexpr const char* c_bareFlags[] = { "--console-debug", "--started-at-login", "--hide-menu-bar", "--synthetic-microphone", "--no-microphone", "--panic-mode", "--no-gui",
@@ -138,6 +139,8 @@ const QList<Option>& all()
       QStringLiteral( "Development builds only: the window lays out as on that device, whatever this one is -- a phone always one column. For the screenshots of a phone taken on a computer. Refused by a release build." ) },
     { QStringLiteral( "--firewall-facts=<blocked|thirdParty|policy|promptComes|allowed>" ),
       QStringLiteral( "Development builds only: every reading of the system's firewall answers with that case's facts instead of the machine's -- a Public network and the prompt's rules refused, another firewall registered, an administrator's policy, or allowed. For the screenshots of what BeeBEEP says about a firewall. Refused by a release build." ) },
+    { QStringLiteral( "--bluetooth=<on|off>" ),
+      QStringLiteral( "Development builds only: uses Bluetooth, or leaves it alone, whatever this system's BeeBEEP does (on Windows it is turned off for now) -- to work on it there, and to see elsewhere what a person on Windows sees. Refused by a release build." ) },
     { QStringLiteral( "--started-at-login" ),
       QStringLiteral( "Passed by the system's login entry: the window starts hidden in the tray, minimized where there is none." ) },
     { QStringLiteral( "--hide-menu-bar" ),
@@ -324,6 +327,8 @@ CommandLineArguments parse( const QStringList& given_arguments )
   parsed.formFactorWithoutValue = arguments.contains( QLatin1String( c_formFactorArgPrefix ).chopped( 1 ) );
   parsed.firewallFacts = argumentValue( arguments, QLatin1String( c_firewallFactsArgPrefix ) );
   parsed.firewallFactsWithoutValue = arguments.contains( QLatin1String( c_firewallFactsArgPrefix ).chopped( 1 ) );
+  parsed.bluetooth = argumentValue( arguments, QLatin1String( c_bluetoothArgPrefix ) );
+  parsed.bluetoothWithoutValue = arguments.contains( QLatin1String( c_bluetoothArgPrefix ).chopped( 1 ) );
   parsed.restoreBackup = argumentValue( arguments, QLatin1String( c_restoreBackupArgPrefix ) );
   parsed.restoreBackupPasswordFile = argumentValue( arguments, QLatin1String( c_restoreBackupPasswordFileArgPrefix ) );
   parsed.restoreBackupWithoutValue = arguments.contains( QLatin1String( c_restoreBackupArgPrefix ).chopped( 1 ) )

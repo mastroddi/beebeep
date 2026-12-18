@@ -35,6 +35,8 @@ body:
       value: |
         Thank you for the idea. This issue is **public**: everyone can read it.
         Code from outside is not accepted yet ([CONTRIBUTING.md](https://github.com/mastroddi/beebeep/blob/main/CONTRIBUTING.md)): an idea is welcome, a patch is not.
+
+        English is best, so that others can read it too; Italian is fine.
   - type: textarea
     id: need
     attributes:
@@ -59,3 +61,12 @@ body:
         - Linux
         - Android
         - iOS / iPadOS
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who would use it
+      options:
+        - Me, with my family or friends
+        - An office
+        - A school or an association
+        - Somebody else

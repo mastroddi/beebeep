@@ -112,6 +112,7 @@ struct KeepaliveConfig
   int inboundNotReadyMax{ NetworkDefaults::c_inboundNotReadyMax };          /**< Accepted connections not ready for use yet, from every host together; one more is refused at once. */
 
   // The circles hold (Core's PendingSightTable): a peer linked for the first time, held until its circles are judged.
+  int lastSeenSaveIntervalMsecs{ 60000 }; /**< A peer's "last seen" moves at every message heard from it, and is written at most once in this per peer (and at its drop and our stop): what a crash or a power cut can lose. */
   int circlesHoldWaitMsecs{ static_cast<int>( NetworkDefaults::c_identityWaitMsecs ) }; /**< How long a held peer has to declare its circles; past it, its links close (SightNotDeclared). The same wait bounds our preferences on their way to a peer. */
   int circlesHoldBytesPerPeer{ 1024 * 1024 };      /**< Bytes one held peer may send before declaring its circles; past it, its links close. */
   int circlesHoldBytesTotal{ 16 * 1024 * 1024 };   /**< Bytes every held peer together may wait with; past it, the largest holder is closed until the new message fits. */

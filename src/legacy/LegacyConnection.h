@@ -92,8 +92,6 @@ public:
   /** @brief Assigns the peer's VNumber and flushes whatever was buffered for Core meanwhile. */
   void setReadyForUse( VNumber user_id );
 
-  inline void setViaDiscovery( bool via_discovery ) noexcept { m_viaDiscovery = via_discovery; }
-  [[nodiscard]] inline bool viaDiscovery() const noexcept { return m_viaDiscovery; }
   [[nodiscard]] inline VNumber userId() const noexcept { return m_userId; }
   [[nodiscard]] inline const QUuid& peerUuid() const noexcept { return m_peerUuid; }
   [[nodiscard]] inline bool isReadyForUse() const noexcept { return isHandshakeCompleted() && m_userId != ID_INVALID; }
@@ -118,6 +116,8 @@ signals:
 private slots:
   void onPeerHelloAccepted( const LegacyHello& peer_hello );
   void onLegacyMessageReceived( const LegacyMessage& message );
+  /** @brief Delivers what the PONG just counted proves read: see m_awaitingPong. */
+  void onPongReceived();
 
 private:
   void deliver( const LegacyProtocolTranslator::Output& output );
@@ -128,10 +128,17 @@ private:
   std::unique_ptr<LegacyProtocolTranslator> mp_translator;
   QUuid m_peerUuid;
   VNumber m_userId{ ID_INVALID };
-  bool m_viaDiscovery{ false };
   bool m_reachedPeer{ false };
   CircleList m_peerCirclesLastDeclared;
   QList<Message> m_pendingMessages;
+  /**
+   * The old ids of our chat lines written to a peer without BEE-RECV, by
+   * the number of the PING written right after them: the PONG that brings
+   * pongsReceived() to that number proves the peer read them. **Deliberately
+   * nothing else marks them Delivered**: the link going first leaves them
+   * Sent, never sent again.
+   */
+  QList<std::pair<quint64, QList<quint64>>> m_awaitingPong;
   QElapsedTimer m_handshakeCompletedTimer;
 };
 

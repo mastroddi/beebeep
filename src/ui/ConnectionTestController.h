@@ -25,6 +25,8 @@
 #ifndef MM_CONNECTIONTESTCONTROLLER_H
 #define MM_CONNECTIONTESTCONTROLLER_H
 
+#include "NetworkDefaults.h"
+
 #include <QObject>
 #include <QString>
 #include <QUuid>
@@ -86,7 +88,7 @@ public:
    * @param port A TCP port in [1, 65535].
    * @return "invalidAddress" when host and port do not make an address (nothing asked); empty when the test is asked of Core, whose refusal comes as startRefused().
    */
-  Q_INVOKABLE QString start( const QString& host, int port );
+  Q_INVOKABLE QString start( const QString& host, int port = NetworkDefaults::c_listenerPort );
 
   /** @brief Forgets the test followed so far: the screen opened again. A running test goes on, unseen. */
   Q_INVOKABLE void reset();

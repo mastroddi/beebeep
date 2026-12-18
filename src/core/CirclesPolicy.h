@@ -34,8 +34,7 @@
  * @struct CirclesPolicy
  * @brief The administrator's circles: the list, locked only when the rc sets it.
  *
- * Read from the rc file (RcPolicy::circlesPolicy(): `[Circles] Names` and
- * `[Circles] OnEveryNetwork`, each locked on its own).
+ * Read from the rc file (RcPolicy::circlesPolicy(): `[Circles] Names`).
  * A list present here is the local one, shown and not editable, and the
  * user's own is not read; absent, the list stays the user's. This is how
  * an office is set up with nothing for its users to do. A plain data
@@ -44,7 +43,6 @@
 struct CirclesPolicy
 {
   std::optional<CircleList> circles; /**< Set: the circles, locked. */
-  std::optional<bool> onEveryNetwork; /**< Set: whether circles count on every network, locked; unset, the user's own choice. */
 
   /** @brief No circles, locked: what has no circles at all, the headless relay. */
   [[nodiscard]] static CirclesPolicy none() { return CirclesPolicy{ CircleList() }; }

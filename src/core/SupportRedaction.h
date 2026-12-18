@@ -46,6 +46,8 @@
  * - **The profile's personal fields** -- first and last name, email, phone, birth date, location, the free text -- become
  *   `<set>` or `<empty>`: whether one is filled can matter to a problem, its content never does. The display name stays: the
  *   log names people by it anyway.
+ * - **An address keeps its host alone**: in a settings file, a value that is an address (`https://host/...`), under any key, is
+ *   shown as `https://host/<removed>`: the folder of an administrator's `Source` may be one they keep to themselves.
  */
 class SupportRedaction
 {
@@ -63,7 +65,7 @@ public:
   /** @brief The rule for key: a settings key (`Group/Name`) or a JSON member's name. */
   [[nodiscard]] static Rule ruleFor( const QString& key );
 
-  /** @brief value as a settings key's is shown, under ruleFor( key ): as written, `<removed>`, `<set>` or `<empty>`, on one line. */
+  /** @brief value as a settings key's is shown, under ruleFor( key ): as written, `<removed>`, `<set>` or `<empty>`, on one line; an address with its host alone. */
   [[nodiscard]] static QString shownValue( const QString& key, const QVariant& value );
 
   /**

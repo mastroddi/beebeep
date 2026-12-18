@@ -30,6 +30,11 @@
 namespace LocalIdentity
 {
 
+DirectoryNames directoryNames()
+{
+  return DirectoryNames(); // no domain's own names here
+}
+
 OsAccountInfo detectOsAccount()
 {
   // Linux and macOS: none of them have a centralized-domain concept

@@ -25,6 +25,7 @@
 #ifndef MM_CORESTATESETTINGS_H
 #define MM_CORESTATESETTINGS_H
 
+#include "BluetoothDefaults.h"
 #include "BluetoothRecognisedBy.h"
 #include "FileTransferPolicy.h"
 #include "PresenceStatus.h"
@@ -76,6 +77,18 @@ public:
   /** @brief Core::isNetworkPasswordOverridden(). */
   [[nodiscard]] inline bool isNetworkPasswordOverridden() const noexcept;
 
+  /** @brief Core::isNetworkPasswordApplied(): its own switch and Office's master, or the override. */
+  [[nodiscard]] inline bool isNetworkPasswordApplied() const noexcept;
+
+  /** @brief Core::isOfficeEnabled(). */
+  [[nodiscard]] inline bool isOfficeEnabled() const noexcept;
+
+  /** @brief Core::isOfficeLocked(). */
+  [[nodiscard]] inline bool isOfficeLocked() const noexcept;
+
+  /** @brief Core::areCirclesPaused(). */
+  [[nodiscard]] inline bool areCirclesPaused() const noexcept;
+
   /** @brief Core::minimumPasswordProtection(), as an int: -1 for none, else SmartPasswordProtection::Level. */
   [[nodiscard]] inline int minimumPasswordProtection() const noexcept;
 
@@ -108,6 +121,24 @@ public:
 
   /** @brief Core::isSecureDeleteLocked(). */
   [[nodiscard]] inline bool isSecureDeleteLocked() const noexcept;
+
+  /** @brief Core::isVoiceMessagesLocked(). */
+  [[nodiscard]] inline bool isVoiceMessagesLocked() const noexcept;
+
+  /** @brief Core::mayRecordVoiceMessages(). */
+  [[nodiscard]] inline bool mayRecordVoiceMessages() const noexcept;
+
+  /** @brief Core::mayBeepSend(). */
+  [[nodiscard]] inline bool mayBeepSend() const noexcept;
+
+  /** @brief Core::isDisplayNameLocked(). */
+  [[nodiscard]] inline bool isDisplayNameLocked() const noexcept;
+
+  /** @brief The rule's source word (DisplayNameRule::sourceWord()), empty while the name is the person's. */
+  [[nodiscard]] inline const QString& displayNameSource() const noexcept;
+
+  /** @brief The rule's order word (DisplayNameRule::orderWord()), empty while the name is the person's. */
+  [[nodiscard]] inline const QString& fullNameOrder() const noexcept;
 
   /** @brief Core::isHearPeopleNearbyLocked(). */
   [[nodiscard]] inline bool isHearPeopleNearbyLocked() const noexcept;
@@ -166,6 +197,10 @@ public:
 
   /** @brief Core::windowAlertEnabled(). */
   [[nodiscard]] inline bool windowAlertEnabled() const noexcept;
+  /** @brief Core::windowShownOnMessage(). */
+  [[nodiscard]] inline bool windowShownOnMessage() const noexcept;
+  /** @brief Core::newMessagesBarEnabled(). */
+  [[nodiscard]] inline bool newMessagesBarEnabled() const noexcept;
 
   /** @brief Core::fileTransferPolicy(): set once before the interface attaches, so it travels with the first state. */
   [[nodiscard]] inline const FileTransferPolicy& fileTransferPolicy() const noexcept;
@@ -175,6 +210,10 @@ private:
   SearchMechanisms m_searchMechanisms;
   bool m_useNetworkPassword{ false };
   bool m_networkPasswordOverridden{ false };
+  bool m_networkPasswordApplied{ false };
+  bool m_officeEnabled{ true };
+  bool m_officeLocked{ false };
+  bool m_circlesPaused{ false };
   int m_minimumPasswordProtection{ -1 };
   bool m_panicModeEnabled{ false };
   bool m_legacyBridgeEnabled{ false };
@@ -182,10 +221,16 @@ private:
   bool m_downloadFolderDefault{ true };
   bool m_useBonjour{ false };
   bool m_bluetoothAlwaysOn{ false };
-  BluetoothRecognisedBy m_bluetoothRecognisedBy{ BluetoothRecognisedBy::Contacts };
+  BluetoothRecognisedBy m_bluetoothRecognisedBy{ BluetoothDefaults::c_recognisedByDefault };
   bool m_hearsPeopleNearby{ true };
   bool m_deletesSecurely{ true };
   bool m_secureDeleteLocked{ false };
+  bool m_voiceMessagesLocked{ false };
+  bool m_mayRecordVoiceMessages{ true };
+  bool m_mayBeepSend{ true };
+  bool m_displayNameLocked{ false };
+  QString m_displayNameSource;
+  QString m_fullNameOrder;
   bool m_hearPeopleNearbyLocked{ false };
   bool m_showsBusinesses{ false };
   bool m_showBusinessesLocked{ false };
@@ -205,6 +250,8 @@ private:
   QString m_beepSound;
   QString m_ownBeepFilePath;
   bool m_windowAlertEnabled{ true };
+  bool m_windowShownOnMessage{ false };
+  bool m_newMessagesBarEnabled{ false };
   FileTransferPolicy m_fileTransferPolicy;
 };
 
@@ -212,6 +259,10 @@ inline bool CoreStateSettings::isLocalProfileConfigured() const noexcept { retur
 inline const SearchMechanisms& CoreStateSettings::searchMechanisms() const noexcept { return m_searchMechanisms; }
 inline bool CoreStateSettings::useNetworkPassword() const noexcept { return m_useNetworkPassword; }
 inline bool CoreStateSettings::isNetworkPasswordOverridden() const noexcept { return m_networkPasswordOverridden; }
+inline bool CoreStateSettings::isNetworkPasswordApplied() const noexcept { return m_networkPasswordApplied; }
+inline bool CoreStateSettings::isOfficeEnabled() const noexcept { return m_officeEnabled; }
+inline bool CoreStateSettings::isOfficeLocked() const noexcept { return m_officeLocked; }
+inline bool CoreStateSettings::areCirclesPaused() const noexcept { return m_circlesPaused; }
 inline int CoreStateSettings::minimumPasswordProtection() const noexcept { return m_minimumPasswordProtection; }
 inline bool CoreStateSettings::panicModeEnabled() const noexcept { return m_panicModeEnabled; }
 inline bool CoreStateSettings::legacyBridgeEnabled() const noexcept { return m_legacyBridgeEnabled; }
@@ -223,6 +274,12 @@ inline BluetoothRecognisedBy CoreStateSettings::bluetoothRecognisedBy() const no
 inline bool CoreStateSettings::hearsPeopleNearbyOverBluetooth() const noexcept { return m_hearsPeopleNearby; }
 inline bool CoreStateSettings::deletesSecurely() const noexcept { return m_deletesSecurely; }
 inline bool CoreStateSettings::isSecureDeleteLocked() const noexcept { return m_secureDeleteLocked; }
+inline bool CoreStateSettings::isVoiceMessagesLocked() const noexcept { return m_voiceMessagesLocked; }
+inline bool CoreStateSettings::mayRecordVoiceMessages() const noexcept { return m_mayRecordVoiceMessages; }
+inline bool CoreStateSettings::mayBeepSend() const noexcept { return m_mayBeepSend; }
+inline bool CoreStateSettings::isDisplayNameLocked() const noexcept { return m_displayNameLocked; }
+inline const QString& CoreStateSettings::displayNameSource() const noexcept { return m_displayNameSource; }
+inline const QString& CoreStateSettings::fullNameOrder() const noexcept { return m_fullNameOrder; }
 inline bool CoreStateSettings::isHearPeopleNearbyLocked() const noexcept { return m_hearPeopleNearbyLocked; }
 inline bool CoreStateSettings::showsBusinessesAnnouncements() const noexcept { return m_showsBusinesses; }
 inline bool CoreStateSettings::isShowBusinessesLocked() const noexcept { return m_showBusinessesLocked; }
@@ -242,6 +299,8 @@ inline bool CoreStateSettings::notificationSoundEnabled() const noexcept { retur
 inline const QString& CoreStateSettings::beepSound() const noexcept { return m_beepSound; }
 inline const QString& CoreStateSettings::ownBeepFilePath() const noexcept { return m_ownBeepFilePath; }
 inline bool CoreStateSettings::windowAlertEnabled() const noexcept { return m_windowAlertEnabled; }
+inline bool CoreStateSettings::windowShownOnMessage() const noexcept { return m_windowShownOnMessage; }
+inline bool CoreStateSettings::newMessagesBarEnabled() const noexcept { return m_newMessagesBarEnabled; }
 inline const FileTransferPolicy& CoreStateSettings::fileTransferPolicy() const noexcept { return m_fileTransferPolicy; }
 
 #endif // MM_CORESTATESETTINGS_H

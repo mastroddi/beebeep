@@ -53,8 +53,11 @@
 #include "ChatArchiveListModel.h"
 #include "FileTransferListModel.h"
 #include "ManualConnectController.h"
+#include "AddedAddressesController.h"
 #include "ConnectionTestController.h"
 #include "CirclesController.h"
+#include "KeepMessagesController.h"
+#include "OfficeController.h"
 #include "CrashReportController.h"
 #include "SupportController.h"
 #include "BackupController.h"
@@ -62,6 +65,7 @@
 #include "BackupRestoreStarter.h"
 #include "ConsoleGuiController.h"
 #include "FirstContactController.h"
+#include "SearchBannerController.h"
 #include "NotificationController.h"
 #include "E2EIdentityController.h"
 #include "FirstKeyReviewController.h"
@@ -73,6 +77,7 @@
 #include "MiniAppViewBackend.h"
 #include "MiniAppViewController.h"
 #include "CatalogueController.h"
+#include "CatalogueIconProvider.h"
 #include "PluginController.h"
 #include "RingController.h"
 #include "LiveSessionBar.h"
@@ -85,8 +90,13 @@
 #include "TipCatalogue.h"
 #include "SmartTopBars.h"
 #include "TipController.h"
+#include "UserAndGroupListModel.h"
 #include "UserCircleSectionModel.h"
+#include "UserGroupRowsModel.h"
+#include "UserListFilter.h"
+#include "UserSelection.h"
 #include "UserListSorting.h"
+#include "UserListLayout.h"
 #include "EmojiController.h"
 #include "CjkFallbackFonts.h"
 #include "EmojiFont.h"
@@ -109,16 +119,21 @@
 #if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
 #include "NotificationSound.h"
 #include "AppBadge.h"
+#include "SystemBanner.h"
 #include "SystemTrayController.h"
 #include "CloseActionSetting.h"
+#include "StartWindowSetting.h"
 #include "KeyWindow.h"
 #include "TrayHideNotice.h"
 #include "DataFolderHeldPrompt.h"
 #include "WindowHider.h"
+#include "WindowShower.h"
+#include "WheelScroller.h"
 #endif
 #if defined( Q_OS_LINUX ) && !defined( Q_OS_ANDROID )
 #include "FreedesktopNotifier.h"
 #include "FreedesktopQuietProbe.h"
+#include "X11FullScreenProbe.h"
 #include "FreedesktopSessionProbe.h"
 #include "MutterInputIdleProbe.h"
 
@@ -166,6 +181,7 @@
 #include "PresetSessionProbe.h"
 #include "SessionActivityWatcher.h"
 #include "IdleWatcher.h"
+#include "NewMessagesBarController.h"
 #include "NoInputIdleProbe.h"
 #include "MainThreadStage.h"
 #include "ThreadsLeftRunning.h"
@@ -182,18 +198,21 @@
 #include "VaultImageProvider.h"
 #include "ScreenshotTaker.h"
 #include "RunInBackgroundSetting.h"
+#include "ListPhotosSetting.h"
+#include "ListSearchSetting.h"
 #include "NotificationPermission.h"
 #include "BatteryExemption.h"
 #include "DataFolderPrivacyNotice.h"
 #include "LegacyRcNotice.h"
-#include "OtherPasswordNotice.h"
 #include "KeyringAbsentNotice.h"
+#include "BetaNotice.h"
+#include "SmartUpdateNotice.h"
 #include "FirewallNotice.h"
 #include "LegacyPeersNotice.h"
-#include "WifiNameAccess.h"
 #include "MediaPicker.h"
 #if defined( Q_OS_IOS )
 #include "IosKeyboardFrame.h"
+#include "IosSystemBanner.h"
 #endif
 #include "MicrophoneAccess.h"
 #include "MicrophoneLevelMeter.h"
@@ -250,6 +269,7 @@
 #include "AndroidMediaPickerBackend.h"
 #include "AndroidNotificationShade.h"
 #include "AndroidNotifier.h"
+#include "AndroidSystemBanner.h"
 #include "AndroidSystemShare.h"
 
 #include <QJniObject>
@@ -410,7 +430,7 @@ void raiseMainWindow( QQmlApplicationEngine& qml_engine, SessionActivityWatcher&
     {
       if( auto* window = qobject_cast<QWindow*>( root_object ) )
       {
-        window->show();
+        WindowShower::showAsItWas( window );
         if( !session_active )
           continue;
         window->raise();
@@ -577,6 +597,10 @@ int runBeeBEEP( int argc, char* argv[] )
   app.installEventFilter( &empty_text_format_filter ); // a one-line field's cursor never born at the origin
 #endif
   applyTabFocusToAllControls(); // whatever the system's keyboard navigation says
+#if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
+  WheelScroller wheel_scroller;
+  app.installEventFilter( &wheel_scroller ); // a fast wheel goes as far as a slow one, in every list and page
+#endif
 
   CoreBootstrap bootstrap( QStringLiteral( "BeeBEEP" ), QStringLiteral( BEEBEEP_VERSION_STRING ), *data_folder, no_gui, BEEBEEP_BUILD_EPOCH_SECS );
   bootstrap.setCommitHash( commit_stamp );
@@ -592,7 +616,7 @@ int runBeeBEEP( int argc, char* argv[] )
   bootstrap.setLegacyVoiceConverter( std::make_shared<LegacyVoiceConverter>() ); // a voice note reaches a 5.x as the WAV it plays in its own player
 #endif
 #if !defined( Q_OS_MACOS )
-  app.setWindowIcon( QIcon( ":/icons/beebeep-flat.svg" ) ); // the flat logo stays legible at taskbar sizes
+  app.setWindowIcon( QIcon( ":/icons/beebeep-dark.svg" ) ); // the rich bee everywhere, its antennae outlined for a dark taskbar
 #endif
   // **Deliberately none on macOS**: Qt makes the window icon the Dock's, which would replace the bundle's
   // icon (beebeep.icns) with the bare logo while BeeBEEP runs; a Mac window shows no icon of its own.
@@ -658,6 +682,8 @@ int runBeeBEEP( int argc, char* argv[] )
   if( no_gui )
   {
     qCDebug( lcApp ) << "BeeBEEP running headless (--no-gui) -- QML/UI never loaded";
+    if( SmartUpdateNotice::isBeta( QCoreApplication::applicationVersion() ) )
+      qCInfo( lcApp ) << "BeeBEEP" << QCoreApplication::applicationVersion() << "is a beta version: keep it updated to the latest version available";
     return bootstrap.exec();
   }
 
@@ -666,17 +692,10 @@ int runBeeBEEP( int argc, char* argv[] )
 
 #if defined( Q_OS_ANDROID )
   // Qt's Android font is frozen at the scale its first run met, and sized in
-  // pixels: the application's font takes Android's scale, in points, before
-  // the theme and the first window, and again whenever BeeBEEP comes back to
-  // the front -- a new size is chosen in Android's settings.
+  // pixels: the system's text size is Android's scale, in points, read now
+  // and handed to the theme below (it outlives theme_controller).
   AndroidFontScale android_font_scale;
   android_font_scale.update();
-  QObject android_font_scale_context; // goes before android_font_scale: the connection never outlives it
-  QObject::connect( &app, &QGuiApplication::applicationStateChanged, &android_font_scale_context, [ &android_font_scale ]( Qt::ApplicationState state )
-  {
-    if( state == Qt::ApplicationActive )
-      android_font_scale.update();
-  } );
 #endif
 
   // The layout direction follows the translation
@@ -726,6 +745,8 @@ int runBeeBEEP( int argc, char* argv[] )
   // genuine first start already shows the old name, color and picture on
   // FirstRunScreen.qml; a --display-name keeps its name over the old one.
   LegacyImportController legacy_import_controller( core_client, QString(), !TextRules::cleanName( bootstrap.arguments().displayName ).isEmpty() );
+  if( !bootstrap.isDataFolderReadOnly() )
+    legacy_import_controller.offerLeftOpen( settings ); // a first start that asked nothing: the bar asks
 
   // Declared here, before qml_engine like every other context-property object
   // (destruction order), and given the engine below through publishTo() once
@@ -741,15 +762,34 @@ int runBeeBEEP( int argc, char* argv[] )
 #endif
   StyleHintsColorScheme system_color_scheme; // must outlive theme_controller, constructed just above it
   ThemeController theme_controller( theme_dir, settings, system_color_scheme );
+#if defined( Q_OS_ANDROID )
+  // Again whenever BeeBEEP comes back to the front: a new size is chosen in Android's settings.
+  theme_controller.setSystemPointSizeSource( [ &android_font_scale ]() { return android_font_scale.pointSize(); } );
+  QObject android_font_scale_context; // after theme_controller: gone first, the connection never outlives it
+  QObject::connect( &app, &QGuiApplication::applicationStateChanged, &android_font_scale_context, [ &android_font_scale, &theme_controller ]( Qt::ApplicationState state )
+  {
+    if( state == Qt::ApplicationActive && android_font_scale.update() )
+      theme_controller.followSystemFont();
+  } );
+#endif
 #if defined( Q_OS_MACOS )
   theme_controller.setOnlyOursRoot( QFileInfo( settings.fileName() ).absolutePath() );
 #endif
+  QStringList appearance_rc_warnings;
+  theme_controller.setTextSizeDefault( RcPolicy::textSizeDefault( bootstrap.rcFileInForce(), &appearance_rc_warnings ) );
+  ListSearchSetting list_search( settings, RcPolicy::alwaysShowSearchDefault( bootstrap.rcFileInForce(), &appearance_rc_warnings ) );
+  for( const QString& warning : std::as_const( appearance_rc_warnings ) )
+    qCWarning( lcApp ) << qPrintable( LogText::ownPath( bootstrap.rcFileInForce() ) ) << ":" << qPrintable( warning );
   // A mini-app's page follows BeeBEEP's light or dark, not the browser's.
   bootstrap.setMiniAppColorScheme( theme_controller.isDark() );
   QObject::connect( &theme_controller, &ThemeController::darkChanged, &theme_controller, [ &bootstrap, &theme_controller ]() { bootstrap.setMiniAppColorScheme( theme_controller.isDark() ); } );
-  // The console's gui_* commands (debug scope): the menu bar, the theme, a
-  // screen by name -- the console started now and any started later.
-  ConsoleGuiController console_gui_controller( theme_controller, bootstrap.arguments().hideMenuBar );
+  QStringList users_rc_warnings; // of every [Users] key, said once below
+  // The Users list's two ticks: the person's last choice, or the administrator's start.
+  UserListLayout user_list_layout( settings, RcPolicy::usersCompactListStart( bootstrap.rcFileInForce(), &users_rc_warnings ),
+                                   RcPolicy::usersShowDeviceNamesStart( bootstrap.rcFileInForce(), &users_rc_warnings ) );
+  // What the console tells and sets of the window -- its own settings, and the gui_* commands (debug scope): the menu bar,
+  // the theme, a screen by name -- the console started now and any started later.
+  ConsoleGuiController console_gui_controller( theme_controller, user_list_layout, list_search, bootstrap.arguments().hideMenuBar );
   ConsoleGuiController* p_console_gui_controller = &console_gui_controller;
   CoreThreadWait::runWithin( core_services, [ p_core_services, p_console_gui_controller ]() { p_core_services->setConsoleGui( p_console_gui_controller, p_console_gui_controller ); },
                              bootstrap.diagnosticsConfig().coreStartupBudgetMsecs, "the console's GUI" );
@@ -767,15 +807,11 @@ int runBeeBEEP( int argc, char* argv[] )
   LegacyPeersNotice legacy_peers_notice( core_client, settings ); // BeeBEEP 5.x users on the network: the notice to update them
   DataFolderPrivacyNotice data_folder_privacy_notice( core_client, settings ); // the data folder not private: once per folder
   KeyringAbsentNotice keyring_absent_notice( core_client, settings ); // no keyring, the key in the settings file: once per start until hidden
+  BetaNotice beta_notice( settings, QCoreApplication::applicationVersion() ); // a beta: at every start until hidden for this version
   FirewallNotice firewall_notice( core_client, settings ); // the firewall keeps other devices out: the banner until closed or hidden
   // A 5.x beebeep.rc setting an option this version does not use: once per file, on top.
   LegacyRcNotice legacy_rc_notice( settings, bootstrap.rcFileInForce(), RcFile::read( bootstrap.rcFileInForce() ).holdsUnusedLegacyOption() );
-  // A computer on a private network under another network password: once a run, unless the administrator said never.
-  QStringList other_password_notice_warnings;
-  OtherPasswordNotice other_password_notice( core_client, RcPolicy::otherPasswordNoticeAllowed( bootstrap.rcFileInForce(), &other_password_notice_warnings ) );
-  for( const QString& warning : std::as_const( other_password_notice_warnings ) )
-    qCWarning( lcApp ) << qPrintable( LogText::ownPath( bootstrap.rcFileInForce() ) ) << ":" << qPrintable( warning );
-  NetworkController network_controller( core_client, &settings ); // the Networks screens, the network question and the bar in ChatsScreen.qml
+  NetworkController network_controller( core_client, &settings ); // the firewall's and the local network's prompts, said before they come
 
   // Menu bar and application actions: every user command defined once, for
   // the menu bar, the tray and any future global shortcut; Main.qml tells it
@@ -801,7 +837,7 @@ int runBeeBEEP( int argc, char* argv[] )
   {
     openFolder( CoreBootstrap::resourceFolderPath( bootstrap.rcFileInForce(), QCoreApplication::applicationDirPath() ) );
   } );
-  QObject::connect( app_actions.openDataFolder(), &AppAction::triggered, &app, [ data_folder = *data_folder ]()
+  QObject::connect( app_actions.openDataFolder(), &AppAction::triggered, &app, [ data_folder = bootstrap.dataFolder() ]()
   {
     openFolder( data_folder );
   } );
@@ -857,6 +893,8 @@ int runBeeBEEP( int argc, char* argv[] )
                                } );
 #endif
   start_at_login.followMovedExecutable();
+  if( bootstrap.isFirstRunConfirmedAlone() && start_at_login.isAvailable() )
+    start_at_login.setOn( start_at_login.isDefaultOn() ); // the first-run screen's switch, where no screen asks
 
 #if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
   // The one QSystemTrayIcon that is both the tray/minimize-to-tray mechanism
@@ -873,8 +911,23 @@ int runBeeBEEP( int argc, char* argv[] )
   SystemTrayController system_tray_controller( settings, *app_actions.show(), *app_actions.quit(), notification_controller, tray_balloons );
   // Where the window goes when put away -- the close button, Ctrl+M: the tray, or minimized with none.
   WindowHider window_hider( []() { return QSystemTrayIcon::isSystemTrayAvailable(); } );
+  notification_controller.setWindowShowSupported( WindowShower::isSupported() );
+#if defined( Q_OS_ANDROID ) || defined( Q_OS_IOS )
+  constexpr bool is_phone = true;
+#else
+  constexpr bool is_phone = false;
+#endif
+  QObject::connect( &app, &QGuiApplication::applicationStateChanged, &notification_controller,
+                    [ &notification_controller ]( Qt::ApplicationState state ) { notification_controller.setApplicationState( state, is_phone ); } );
+  notification_controller.setApplicationState( app.applicationState(), is_phone ); // started with no window in sight, Qt reports no change
+  window_hider.endOnlyWhenAsked(); // a game's or a call's window closed, the main one in the tray: BeeBEEP goes on
   // What the close button does; the retired switch's key leaves the settings here.
   CloseActionSetting close_action_setting( settings );
+  // How the window comes up at every start: the person's, or locked by the administrator's rc.
+  QStringList start_window_rc_warnings;
+  StartWindowSetting start_window_setting( settings, RcPolicy::windowStart( bootstrap.rcFileInForce(), &start_window_rc_warnings ) );
+  for( const QString& warning : std::as_const( start_window_rc_warnings ) )
+    qCWarning( lcApp ) << qPrintable( LogText::ownPath( bootstrap.rcFileInForce() ) ) << ":" << qPrintable( warning );
 #if defined( Q_OS_LINUX )
   // The desktop's own notifications over the session bus, the tray's
   // showMessage() where no daemon answers.
@@ -950,12 +1003,19 @@ int runBeeBEEP( int argc, char* argv[] )
 
   UserListModel user_list_model( core_client );
   ManualConnectController manual_connect_controller( core_client );
+  AddedAddressesController added_addresses_controller( core_client );
   ConnectionTestController connection_test_controller( core_client );
   CirclesController circles_controller( core_client );
+  KeepMessagesController keep_messages_controller( core_client );
+  OfficeController office_controller( core_client );
   SupportController support_controller( core_client );
   BackupController backup_controller( core_client );
   // The restore screen and what this start says about a restore; its end, and its Cancel, start BeeBEEP again.
   BackupRestoreController backup_restore_controller( core_client );
+#if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
+  // Not while a backup is being read into place: the close does then what was chosen.
+  window_hider.setFirstStartPending( [ &app_controller, &backup_restore_controller ]() { return !app_controller.localProfileConfigured() && !backup_restore_controller.isBusy(); } );
+#endif
   backup_restore_controller.setStartOutcome( bootstrap.restoreResult(), bootstrap.restoreNeededBytes(), bootstrap.restoreUndone() );
   QObject::connect( &backup_restore_controller, &BackupRestoreController::relaunchRequested, &app, [ &app_actions ]()
   {
@@ -978,8 +1038,10 @@ int runBeeBEEP( int argc, char* argv[] )
   {
     app_actions.setBackupRunning( backup_controller.isRunning() );
   } );
-  CrashReportController crash_report_controller( core_client, *data_folder, bootstrap.crashNoticeReportFile() );
+  CrashReportController crash_report_controller( core_client, bootstrap.dataFolder(), bootstrap.crashNoticeReportFile() );
   FirstContactController first_contact_controller( core_client );
+  SearchBannerController search_banner_controller( core_client, SearchBannerController::c_endShownMsecs,
+                                                   SmartJustFound( SmartJustFound::minutesFrom( settings, RcPolicy::usersJustFoundMinutes( bootstrap.rcFileInForce(), &users_rc_warnings ) ) ) );
   ChatListModel chat_list_model( core_client );
   AttachmentThumbnailCache attachment_thumbnail_cache; // before the model and the engine: both reach it until they go
   ChatMessageListModel chat_message_list_model( core_client );
@@ -1027,6 +1089,10 @@ int runBeeBEEP( int argc, char* argv[] )
   RingTone ring_tone;
   ring_tone.setDeviceProvider( [ &audio_device_controller ]() { return audio_device_controller.speakerDevice(); } );
   audio_device_controller.setTestSound( &ring_tone ); // the Speaker page's "Play a test sound"
+#if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS ) // a phone's notifications sound by the system: no beep of BeeBEEP's there
+  // The message beep on the same speaker: one choice for every sound.
+  notification_sound.setDeviceProvider( [ &audio_device_controller ]() { return audio_device_controller.speakerDevice(); } );
+#endif
   // A call reads the choice on Core's thread: told now and at each change, the settings staying the interface's own -- through
   // the choice handler, before the call window's QML hears choiceChanged() and asks the call to reopen its devices.
   const auto tell_core_audio_devices = [ &core_client, &audio_device_controller ]()
@@ -1055,6 +1121,24 @@ int runBeeBEEP( int argc, char* argv[] )
   QObject::connect( &notification_controller, &NotificationController::windowActiveChanged, &ring_controller,
                     [ &ring_controller, &notification_controller ]() { ring_controller.setWindowActive( notification_controller.isWindowActive() ); } );
   ring_controller.setWindowActive( notification_controller.isWindowActive() );
+#if defined( Q_OS_LINUX ) && !defined( Q_OS_ANDROID )
+  // Windows counts a full-screen program as quiet; an X11 desktop does not, and would keep the bar below over it.
+  const X11FullScreenProbe full_screen_probe;
+#endif
+  // "A bar for new messages": by the clock, while some wait and BeeBEEP is not in front. Where a ring's window may stand, it may.
+  NewMessagesBarController new_messages_bar( core_client, notification_controller, RingController::ringWindowSupportedOn( QGuiApplication::platformName() ) );
+  const auto follow_ring_window = [ &new_messages_bar, &ring_controller ]() { new_messages_bar.setRingWindowShown( ring_controller.ringWindowShown() ); };
+  QObject::connect( &ring_controller, &RingController::presentationChanged, &new_messages_bar, follow_ring_window );
+  QObject::connect( &ring_controller, &RingController::ringingChanged, &new_messages_bar, follow_ring_window );
+#if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
+  new_messages_bar.setTrayGeometry( [ &system_tray_controller ]() { return system_tray_controller.iconGeometry(); } );
+#if defined( Q_OS_LINUX ) || defined( Q_OS_WIN )
+  new_messages_bar.setQuietProbe( &quiet_probe );
+#endif
+#if defined( Q_OS_LINUX )
+  new_messages_bar.setFullScreenProbe( [ &full_screen_probe ]() { return full_screen_probe.isFullScreenInFront(); } );
+#endif
+#endif
   // Its session running here: the bar on top, Mute and Hang up.
   LiveSessionBar live_session_bar( core_client );
   // While this side shares its screen: the bar on every page, with Stop.
@@ -1109,8 +1193,6 @@ int runBeeBEEP( int argc, char* argv[] )
   NotificationPermission notification_permission( settings );
 #endif
   BatteryExemption battery_exemption( settings );
-  // Whether the Wi-Fi's name can be read (Android): read again at each return to BeeBEEP, from the system's question or settings.
-  WifiNameAccess wifi_name_access;
 #if defined( Q_OS_MACOS )
   AppleUserNotificationCenter* const notification_center = apple_notification_center.get();
 #else
@@ -1134,17 +1216,18 @@ int runBeeBEEP( int argc, char* argv[] )
   QObject::connect( &app_controller, &AppController::localIdentityChanged, &notification_permission, ask_once );
   QObject::connect( &run_in_background, &RunInBackgroundSetting::enabledChanged, &battery_exemption, ask_once ); // turned on the first time
   QObject::connect( &app, &QGuiApplication::applicationStateChanged, &notification_permission,
-                    [ &notification_permission, &battery_exemption, &wifi_name_access, ask_once, notification_center ]( Qt::ApplicationState state )
+                    [ &notification_permission, &battery_exemption, ask_once, notification_center ]( Qt::ApplicationState state )
   {
     if( state != Qt::ApplicationActive )
       return;
 #if defined( Q_OS_MACOS )
     if( notification_center != nullptr )
       notification_center->refresh(); // its answer comes back by statusChanged()
+#else
+    Q_UNUSED( notification_center )
 #endif
     notification_permission.refresh();
     battery_exemption.refresh();
-    wifi_name_access.refresh();
     ask_once();
   } );
   // Android resumes the activity before this runs: no change to Active comes for the first start.
@@ -1286,15 +1369,28 @@ int runBeeBEEP( int argc, char* argv[] )
   // own Q_INVOKABLEs (setContact(), createGroup(), ...).
   // Between the two, the Users list grouped by circle: a person under each
   // circle we share, kept together by the proxy's section role.
-  UserCircleSectionModel user_circle_section_model( core_client, user_list_model, settings );
+  // The people, then the groups we are a member of: the Users list's rows.
+  UserGroupRowsModel user_group_rows_model( core_client, user_list_model );
+  UserAndGroupListModel user_and_group_list_model( user_list_model, user_group_rows_model );
+  UserCircleSectionModel user_circle_section_model( core_client, user_and_group_list_model, settings );
   RecipientListModel recipient_list_model( chat_list_model, user_list_model );
   QObject::connect( &legacy_import_controller, &LegacyImportController::groupUsersByCircleImported, &user_circle_section_model,
                     [ &user_circle_section_model ]() { user_circle_section_model.setGroupByCircle( true ); } );
   PrefixFilterProxyModel user_list_filter_model;
   user_list_filter_model.setSourceModel( &user_circle_section_model );
   user_list_filter_model.setFilterRoleName( QStringLiteral( "displayName" ) );
+  user_list_filter_model.setAlsoFilterRoleName( QStringLiteral( "deviceName" ) );
   user_list_filter_model.setSectionRoleName( QStringLiteral( "circleSection" ) );
-  UserListSorting user_list_sorting( settings, user_list_filter_model ); // online, favorites, name -- or by name
+  // The list's order and pill: the person's last choice, or the administrator's start.
+  UserListSorting user_list_sorting( settings, user_list_filter_model, RcPolicy::usersSortStart( bootstrap.rcFileInForce(), &users_rc_warnings ) );
+  UserListFilter user_list_pill( settings, user_list_filter_model, RcPolicy::usersFilterStart( bootstrap.rcFileInForce(), &users_rc_warnings ) );
+  user_circle_section_model.setGroupsFirst( user_list_sorting.isGroupsFirst() );
+  QObject::connect( &user_list_sorting, &UserListSorting::groupsFirstChanged, &user_circle_section_model,
+                    [ &user_circle_section_model, &user_list_sorting ]() { user_circle_section_model.setGroupsFirst( user_list_sorting.isGroupsFirst() ); } );
+  UserSelection user_selection( user_list_model, user_list_filter_model, core_client );
+  ListPhotosSetting list_photos( settings, RcPolicy::listPhotosShown( bootstrap.rcFileInForce(), &users_rc_warnings ) );
+  for( const QString& warning : std::as_const( users_rc_warnings ) )
+    qCWarning( lcApp ) << qPrintable( LogText::ownPath( bootstrap.rcFileInForce() ) ) << ":" << qPrintable( warning );
 
   // The chats in the model's own order, a chat's move reaching the list as a move: its row is kept, not made again.
   RowFilterProxyModel chat_list_filter_model;
@@ -1351,6 +1447,13 @@ int runBeeBEEP( int argc, char* argv[] )
 #endif
   }
   SessionActivityWatcher session_activity_watcher( *session_probe );
+  const auto follow_session = [ &new_messages_bar, &notification_controller, &session_activity_watcher ]()
+  {
+    new_messages_bar.setSessionActive( session_activity_watcher.isSessionActive() );
+    notification_controller.setSessionActive( session_activity_watcher.isSessionActive() );
+  };
+  QObject::connect( &session_activity_watcher, &SessionActivityWatcher::sessionActiveChanged, &new_messages_bar, follow_session );
+  follow_session();
   QObject::connect( &session_activity_watcher, &SessionActivityWatcher::sessionActivityChanged, &core_services, &CoreServices::reportSessionActivity );
 
 #if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
@@ -1382,12 +1485,21 @@ int runBeeBEEP( int argc, char* argv[] )
 #if defined( Q_OS_IOS )
   IosKeyboardFrame ios_keyboard_frame; // before the engine: its bindings read it until they go
 #endif
+  // A notice over a Mini App's native page; before the engine, as above.
+#if defined( Q_OS_ANDROID )
+  AndroidSystemBanner system_banner;
+#elif defined( Q_OS_IOS )
+  IosSystemBanner system_banner;
+#else
+  SystemBanner system_banner;
+#endif
   QmlRemoteRefusingAccessManagerFactory qml_network_factory; // before the engine: it must outlive it
   QQmlApplicationEngine qml_engine;
   // Nothing of ours loads from a network through QML: a request is markup that slipped into a text, refused.
   qml_engine.setNetworkAccessManagerFactory( &qml_network_factory );
   qml_engine.addImageProvider( QStringLiteral( "useravatar" ), new UserAvatarImageProvider( core_client ) );
   qml_engine.addImageProvider( QStringLiteral( "miniapp" ), new MiniAppIconProvider( core_client ) );
+  qml_engine.addImageProvider( QStringLiteral( "catalogueicon" ), new CatalogueIconProvider( catalogue_controller ) );
   qml_engine.addImageProvider( QStringLiteral( "miniappshot" ), new MiniAppScreenshotProvider( core_client ) );
 #if defined( Q_OS_IOS ) || defined( Q_OS_MACOS )
   // The engine owns the provider; the provider owns the renderer.
@@ -1429,12 +1541,18 @@ int runBeeBEEP( int argc, char* argv[] )
   qml_engine.rootContext()->setContextProperty( "systemTrayController", &system_tray_controller );
   qml_engine.rootContext()->setContextProperty( "windowHider", &window_hider );
   qml_engine.rootContext()->setContextProperty( "closeActionSetting", &close_action_setting );
+  qml_engine.rootContext()->setContextProperty( "startWindowSetting", &start_window_setting );
   qml_engine.rootContext()->setContextProperty( "trayHideNotice", &tray_hide_notice );
 #endif
   qml_engine.rootContext()->setContextProperty( "userListModel", &user_list_model );
   qml_engine.rootContext()->setContextProperty( "chatListModel", &chat_list_model );
   qml_engine.rootContext()->setContextProperty( "userListFilterModel", &user_list_filter_model );
   qml_engine.rootContext()->setContextProperty( "userListSorting", &user_list_sorting );
+  qml_engine.rootContext()->setContextProperty( "userListLayout", &user_list_layout );
+  qml_engine.rootContext()->setContextProperty( "userListPill", &user_list_pill );
+  qml_engine.rootContext()->setContextProperty( "userSelection", &user_selection );
+  qml_engine.rootContext()->setContextProperty( "listPhotos", &list_photos );
+  qml_engine.rootContext()->setContextProperty( "listSearch", &list_search );
   qml_engine.rootContext()->setContextProperty( "userCircleSections", &user_circle_section_model );
   qml_engine.rootContext()->setContextProperty( "chatListFilterModel", &chat_list_filter_model );
   qml_engine.rootContext()->setContextProperty( "recipientListModel", &recipient_list_model );
@@ -1452,19 +1570,25 @@ int runBeeBEEP( int argc, char* argv[] )
   qml_engine.rootContext()->setContextProperty( "codeViewer", &code_viewer );
   qml_engine.rootContext()->setContextProperty( "consoleController", &console_controller );
   qml_engine.rootContext()->setContextProperty( "manualConnectController", &manual_connect_controller );
+  qml_engine.rootContext()->setContextProperty( "addedAddressesController", &added_addresses_controller );
   qml_engine.rootContext()->setContextProperty( "connectionTestController", &connection_test_controller );
   qml_engine.rootContext()->setContextProperty( "circlesController", &circles_controller );
+  qml_engine.rootContext()->setContextProperty( "keepMessagesController", &keep_messages_controller );
+  qml_engine.rootContext()->setContextProperty( "officeController", &office_controller );
   qml_engine.rootContext()->setContextProperty( "supportController", &support_controller );
   qml_engine.rootContext()->setContextProperty( "backupController", &backup_controller );
   qml_engine.rootContext()->setContextProperty( "backupRestoreStarter", &backup_restore_starter );
   qml_engine.rootContext()->setContextProperty( "backupRestoreController", &backup_restore_controller );
   qml_engine.rootContext()->setContextProperty( "crashReportController", &crash_report_controller );
   qml_engine.rootContext()->setContextProperty( "firstContactController", &first_contact_controller );
+  qml_engine.rootContext()->setContextProperty( "searchBannerController", &search_banner_controller );
   qml_engine.rootContext()->setContextProperty( "pluginController", &plugin_controller );
   qml_engine.rootContext()->setContextProperty( "catalogueController", &catalogue_controller );
   qml_engine.rootContext()->setContextProperty( "miniAppView", &mini_app_view_controller );
+  qml_engine.rootContext()->setContextProperty( "systemBanner", &system_banner );
   qml_engine.rootContext()->setContextProperty( "pluginActionsModel", &plugin_actions_model );
   qml_engine.rootContext()->setContextProperty( "ringController", &ring_controller );
+  qml_engine.rootContext()->setContextProperty( "newMessagesBar", &new_messages_bar );
   qml_engine.rootContext()->setContextProperty( "liveSessionBar", &live_session_bar );
   qml_engine.rootContext()->setContextProperty( "screenSharingBar", &screen_sharing_bar );
   qml_engine.rootContext()->setContextProperty( "appActions", &app_actions );
@@ -1485,10 +1609,9 @@ int runBeeBEEP( int argc, char* argv[] )
   qml_engine.rootContext()->setContextProperty( "legacyPeersNotice", &legacy_peers_notice );
   qml_engine.rootContext()->setContextProperty( "dataFolderPrivacyNotice", &data_folder_privacy_notice );
   qml_engine.rootContext()->setContextProperty( "keyringAbsentNotice", &keyring_absent_notice );
+  qml_engine.rootContext()->setContextProperty( "betaNotice", &beta_notice );
   qml_engine.rootContext()->setContextProperty( "firewallNotice", &firewall_notice );
   qml_engine.rootContext()->setContextProperty( "legacyRcNotice", &legacy_rc_notice );
-  qml_engine.rootContext()->setContextProperty( "otherPasswordNotice", &other_password_notice );
-  qml_engine.rootContext()->setContextProperty( "wifiNameAccess", &wifi_name_access );
   qml_engine.rootContext()->setContextProperty( "mediaPicker", &media_picker );
 #if defined( Q_OS_IOS )
   qml_engine.rootContext()->setContextProperty( "iosKeyboardFrame", &ios_keyboard_frame );
@@ -1536,6 +1659,16 @@ int runBeeBEEP( int argc, char* argv[] )
   } );
 
 #if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
+  // A new message with "Bring BeeBEEP to the front" on: in sight, the keyboard left where it is. At the return when the session is locked.
+  QObject::connect( &notification_controller, &NotificationController::windowShowRequested, &qml_engine, [ &qml_engine, &session_activity_watcher ]()
+  {
+    session_activity_watcher.whenActive( &qml_engine, [ &qml_engine ]()
+    {
+      for( QObject* root_object : qml_engine.rootObjects() )
+        WindowShower::showWithoutFocus( qobject_cast<QWindow*>( root_object ) );
+    } );
+  } );
+
   // Raises Main.qml's own top-level Window when a later, duplicate launch
   // attempt's SingleInstanceGuard::tryAcquire() probes this instance (see
   // that class's own doc comment) -- kept here, in the composition root,
@@ -1563,6 +1696,11 @@ int runBeeBEEP( int argc, char* argv[] )
   {
     raiseMainWindow( qml_engine, session_activity_watcher );
   } );
+  // The new messages' bar clicked: their chat opens in the main window.
+  QObject::connect( &notification_controller, &NotificationController::mainWindowRequested, &qml_engine, [ &qml_engine, &session_activity_watcher ]()
+  {
+    raiseMainWindow( qml_engine, session_activity_watcher );
+  } );
   QObject::connect( app_actions.hide(), &AppAction::triggered, &qml_engine, [ &qml_engine, &window_hider ]()
   {
     hideMainWindow( qml_engine, window_hider );
@@ -1571,6 +1709,17 @@ int runBeeBEEP( int argc, char* argv[] )
   {
     closeKeyWindow( qml_engine );
   } );
+#if !defined( Q_OS_MACOS )
+  // BeeBEEP left with notified messages unread: the taskbar asked again. Queued and checked again: from one of
+  // BeeBEEP's own windows to another, the system may say "none" for a moment.
+  // **Deliberately not on a Mac**: there the same request is a bounce of the Dock's icon that does not stop until the
+  // return, and the icon keeps the number of what waits.
+  QObject::connect( &app, &QGuiApplication::applicationStateChanged, &notification_controller, [ &notification_controller ]()
+  {
+    if( QGuiApplication::applicationState() != Qt::ApplicationActive )
+      notification_controller.remindOfUnread();
+  }, Qt::QueuedConnection );
+#endif
 #if defined( Q_OS_MACOS )
   // A click on the Dock icon with every window put away: the tray's own Show (DockReopenWatcher), as every Mac app.
   DockReopenWatcher dock_reopen_watcher( app_actions.show(), []() { return DockReopenWatcher::anyShown( QGuiApplication::topLevelWindows() ); },

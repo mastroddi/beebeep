@@ -51,6 +51,8 @@ QString problemWord( BluetoothSearchProblem problem )
     return QStringLiteral( "passwordUnreadable" );
   case BluetoothSearchProblem::PasswordMissing:
     return QStringLiteral( "passwordMissing" );
+  case BluetoothSearchProblem::TurnedOff:
+    return QStringLiteral( "turnedOff" );
   case BluetoothSearchProblem::NumBluetoothSearchProblems:
     break;
   }

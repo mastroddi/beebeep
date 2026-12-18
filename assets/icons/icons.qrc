@@ -2,7 +2,6 @@
     <qresource prefix="/icons">
         <file>beebeep.svg</file>
         <file>beebeep-dark.svg</file>
-        <file>beebeep-flat.svg</file>
         <file>default-chat-signal.svg</file>
         <file>chat.svg</file>
         <file>chat-fill.svg</file>
@@ -14,8 +13,10 @@
         <file>settings-fill.svg</file>
         <file>user.svg</file>
         <file>search.svg</file>
+        <file>text-size.svg</file>
         <file>person-add.svg</file>
-        <file>person-search.svg</file>
+        <file>person-remove.svg</file>
+        <file>select-all.svg</file>
         <file>plus.svg</file>
         <file>chevron-left.svg</file>
         <file>back.svg</file>
@@ -26,6 +27,10 @@
         <file>send.svg</file>
         <file>paperclip.svg</file>
         <file>preset-message.svg</file>
+        <file>person-search.svg</file>
+        <file>refresh.svg</file>
+        <file>reply.svg</file>
+        <file>forward.svg</file>
         <file>poll.svg</file>
         <file>code.svg</file>
         <file>grip.svg</file>
@@ -38,7 +43,9 @@
         <file>smile.svg</file>
         <file>check.svg</file>
         <file>check-double.svg</file>
+        <file>checklist.svg</file>
         <file>lock.svg</file>
+        <file>briefcase.svg</file>
         <file>pin.svg</file>
         <file>bell.svg</file>
         <file>bell-off.svg</file>
@@ -74,6 +81,7 @@
         <file>globe.svg</file>
         <file>shield.svg</file>
         <file>monitor.svg</file>
+        <file>moon.svg</file>
         <file>app-window.svg</file>
         <file>info.svg</file>
         <file>arrow-up.svg</file>

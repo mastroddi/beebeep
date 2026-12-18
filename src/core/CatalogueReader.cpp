@@ -23,11 +23,13 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "CatalogueReader.h"
+#include "CatalogueIconStore.h"
 #include "Ed25519Utils.h"
 #include "Log.h"
 #include "LogText.h"
 #include "PluginSigningKey.h"
 #include "SiteRequest.h"
+#include "SmartCatalogueCheck.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -35,9 +37,11 @@
 #include <QMetaObject>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QRandomGenerator>
 #include <QSaveFile>
 
 #include <algorithm>
+#include <chrono>
 #include <utility>
 
 namespace
@@ -46,7 +50,12 @@ namespace
 constexpr auto c_catalogueName = "catalogue.json";
 constexpr auto c_signatureSuffix = ".sig";
 constexpr auto c_downloadsFolder = "downloads";
+constexpr auto c_iconsFolder = "icons";
 constexpr auto c_partSuffix = ".part";
+
+/** The random part added to the first daily read's delay, and to each period, at most. */
+constexpr qint64 c_firstJitterMsecs = 60 * 1000;
+constexpr qint64 c_periodJitterMsecs = 60 * 60 * 1000;
 
 /** @brief \p bytes written to \p path whole or not at all. */
 [[nodiscard]] bool writeWhole( const QString& path, const QByteArray& bytes )
@@ -68,12 +77,23 @@ CatalogueReader::CatalogueReader( QObject* parent )
   : QObject( parent )
   , m_signingPublicKey( reinterpret_cast<const char*>( c_pluginSigningPublicKey ), static_cast<qsizetype>( sizeof( c_pluginSigningPublicKey ) ) )
   , m_transferTimeoutMsecs( SiteRequest::c_transferTimeoutMsecs )
+  , m_dailyTimer( this )
 {
   setObjectName( QStringLiteral( "CatalogueReader" ) );
+  m_dailyTimer.setSingleShot( true );
+  m_dailyTimer.setTimerType( Qt::VeryCoarseTimer );
+  connect( &m_dailyTimer, &QTimer::timeout, this, &CatalogueReader::onDailyShot );
+  mp_icons = new CatalogueIconStore( [ this ]( const QString& file_name, qint64 max_bytes ) -> QNetworkReply*
+  {
+    const QUrl url = urlOf( file_name );
+    return m_policy.fetches && isSourceAllowed( url ) ? get( url, max_bytes ) : nullptr;
+  }, this );
+  connect( mp_icons, &CatalogueIconStore::iconsChanged, this, &CatalogueReader::iconsChanged );
 }
 
 CatalogueReader::~CatalogueReader()
 {
+  delete mp_icons; // its transfer is the manager's, a child that goes later
   if( mp_readReply )
   {
     mp_readReply->disconnect( this );
@@ -90,11 +110,13 @@ CatalogueReader::~CatalogueReader()
 void CatalogueReader::setPolicy( const CataloguePolicy& policy )
 {
   m_policy = policy;
+  emit policyChanged();
 }
 
 void CatalogueReader::setFolder( const QString& folder )
 {
   m_folder = folder;
+  mp_icons->setFolder( QDir( folder ).filePath( QLatin1String( c_iconsFolder ) ) );
 }
 
 void CatalogueReader::setMaxBundleBytes( qint64 max_bytes ) noexcept
@@ -124,6 +146,9 @@ QDateTime CatalogueReader::lastRead() const
 
 bool CatalogueReader::loadKept()
 {
+  if( !hasCatalogue() )
+    return false;
+
   const QDir folder( m_folder );
   const QString kept_path = folder.filePath( QLatin1String( c_catalogueName ) );
   const QByteArray bytes = readAtMost( kept_path, CatalogueFile::c_maxBytes + 1 );
@@ -142,12 +167,23 @@ bool CatalogueReader::loadKept()
   }
   m_file = file;
   emit entriesChanged();
+  mp_icons->loadKept( m_file.entries() );
   return true;
 }
 
 const QList<CatalogueEntry>& CatalogueReader::entries() const noexcept
 {
   return m_file.entries();
+}
+
+QByteArray CatalogueReader::icon( const QString& id ) const
+{
+  return mp_icons->icon( id );
+}
+
+bool CatalogueReader::isFetchingIcons() const noexcept
+{
+  return mp_icons->isFetching();
 }
 
 void CatalogueReader::refresh()
@@ -158,12 +194,48 @@ void CatalogueReader::refresh()
   const QUrl url = urlOf( QLatin1String( c_catalogueName ) );
   if( !m_policy.fetches || !isSourceAllowed( url ) )
   {
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "not read:" << ( m_policy.fetches ? "the source is not https" : "[Catalogue] Fetch=off in beebeep.rc" );
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "not read:" << ( !hasCatalogue() ? "no [Catalogue] Source in beebeep.rc" : m_policy.fetches ? "the source is not https" : "[Catalogue] Fetch=off in beebeep.rc" );
     QMetaObject::invokeMethod( this, [ this ]() { emit readFinished( ReadOutcome::Off ); }, Qt::QueuedConnection );
     return;
   }
   mp_readReply = get( url, CatalogueFile::c_maxBytes );
   connect( mp_readReply, &QNetworkReply::finished, this, &CatalogueReader::onFileFinished );
+}
+
+void CatalogueReader::setConfig( const UpdateConfig& config ) noexcept
+{
+  m_config = config;
+}
+
+void CatalogueReader::startDailyReads( std::function<CatalogueCheckFacts()> facts )
+{
+  m_facts = std::move( facts );
+  if( !m_dailyTimer.isActive() )
+    armDailyRead( true );
+}
+
+void CatalogueReader::setDailyDelaysForTesting( int first_msecs, int period_msecs ) noexcept
+{
+  m_firstForTestingMsecs = first_msecs;
+  m_periodForTestingMsecs = period_msecs;
+}
+
+void CatalogueReader::armDailyRead( bool first )
+{
+  const int testing_msecs = first ? m_firstForTestingMsecs : m_periodForTestingMsecs;
+  const qint64 delay_msecs = testing_msecs >= 0 ? testing_msecs
+                             : first ? qint64( m_config.updateCheckStartDelaySecs ) * 1000 + QRandomGenerator::global()->bounded( c_firstJitterMsecs + 1 )
+                             : qint64( m_config.updateCheckPeriodHours ) * 3600 * 1000 + QRandomGenerator::global()->bounded( c_periodJitterMsecs + 1 );
+  m_dailyTimer.start( std::chrono::milliseconds( delay_msecs ) );
+}
+
+void CatalogueReader::onDailyShot()
+{
+  if( m_facts && SmartCatalogueCheck::readsNow( m_facts() ) )
+    refresh();
+  else
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "no daily read: nothing to update here, turned off, or read today already";
+  armDailyRead( false );
 }
 
 bool CatalogueReader::isReading() const noexcept
@@ -286,7 +358,7 @@ void CatalogueReader::onFileFinished()
 
   if( reply->error() != QNetworkReply::NoError )
   {
-    finishRead( ReadOutcome::Unreachable, QStringLiteral( "the file could not be read: %1" ).arg( reply->errorString() ) );
+    finishRead( ReadOutcome::Unreachable, QStringLiteral( "the file could not be read: %1" ).arg( SiteRequest::failureText( *reply ) ) );
     return;
   }
   m_fileBytes = reply->read( CatalogueFile::c_maxBytes + 1 );
@@ -303,7 +375,7 @@ void CatalogueReader::onSignatureFinished()
 
   if( reply->error() != QNetworkReply::NoError )
   {
-    finishRead( ReadOutcome::Unreachable, QStringLiteral( "the signature could not be read: %1" ).arg( reply->errorString() ) );
+    finishRead( ReadOutcome::Unreachable, QStringLiteral( "the signature could not be read: %1" ).arg( SiteRequest::failureText( *reply ) ) );
     return;
   }
 
@@ -319,11 +391,11 @@ void CatalogueReader::onSignatureFinished()
     finishRead( ReadOutcome::Untrusted, QStringLiteral( "the file or its signature is over its ceiling" ) );
     return;
   case CatalogueFile::Refusal::BadSignature:
-    qCWarning( lcCore ) << qPrintable( objectName() ) << "the catalogue's signature does not verify:" << qPrintable( m_policy.source );
+    qCWarning( lcCore ) << qPrintable( objectName() ) << "the catalogue's signature does not verify:" << qPrintable( QUrl( m_policy.source ).host() );
     emit readFinished( ReadOutcome::Untrusted );
     return;
   case CatalogueFile::Refusal::NotACatalogue:
-    qCWarning( lcCore ) << qPrintable( objectName() ) << "a signed file that is not a catalogue:" << qPrintable( m_policy.source );
+    qCWarning( lcCore ) << qPrintable( objectName() ) << "a signed file that is not a catalogue:" << qPrintable( QUrl( m_policy.source ).host() );
     emit readFinished( ReadOutcome::Untrusted );
     return;
   case CatalogueFile::Refusal::BadSerial:
@@ -346,6 +418,7 @@ void CatalogueReader::onSignatureFinished()
   emit acceptedRead( m_highestSerial, m_lastRead );
   emit entriesChanged();
   emit readFinished( ReadOutcome::Accepted );
+  mp_icons->update( m_file.entries() );
 }
 
 void CatalogueReader::finishRead( ReadOutcome outcome, const QString& why )
@@ -400,7 +473,7 @@ void CatalogueReader::onDownloadFinished()
   }
   if( reply->error() != QNetworkReply::NoError )
   {
-    finishDownload( DownloadOutcome::Failed, QStringLiteral( "the transfer failed: %1" ).arg( reply->errorString() ) );
+    finishDownload( DownloadOutcome::Failed, QStringLiteral( "the transfer failed: %1" ).arg( SiteRequest::failureText( *reply ) ) );
     return;
   }
   if( m_partBytes != m_downloadEntry.size )

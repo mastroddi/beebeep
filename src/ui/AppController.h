@@ -91,6 +91,12 @@ class AppController : public QObject
   Q_PROPERTY( bool localParticipatesInDefaultChat READ localParticipatesInDefaultChat NOTIFY localIdentityChanged )
   Q_PROPERTY( bool localAcceptsFileTransfers READ localAcceptsFileTransfers NOTIFY localIdentityChanged )
   Q_PROPERTY( bool localAcceptsVoiceMessages READ localAcceptsVoiceMessages NOTIFY localIdentityChanged )
+  Q_PROPERTY( bool voiceMessagesLocked READ isVoiceMessagesLocked CONSTANT )
+  Q_PROPERTY( bool mayRecordVoiceMessages READ mayRecordVoiceMessages CONSTANT )
+  Q_PROPERTY( bool mayBeepSend READ mayBeepSend CONSTANT )
+  Q_PROPERTY( bool displayNameLocked READ isDisplayNameLocked CONSTANT )
+  Q_PROPERTY( QString displayNameSource READ displayNameSource CONSTANT )
+  Q_PROPERTY( QString fullNameOrder READ fullNameOrder CONSTANT )
   Q_PROPERTY( QString localRelayMode READ localRelayMode NOTIFY localIdentityChanged )
   Q_PROPERTY( QString defaultRelayMode READ defaultRelayMode CONSTANT )
   Q_PROPERTY( qint64 localAvatarVersion READ localAvatarVersion NOTIFY localIdentityChanged )
@@ -107,6 +113,8 @@ class AppController : public QObject
   Q_PROPERTY( QString bluetoothRefusal READ bluetoothRefusal NOTIFY bluetoothRefusalChanged )
   Q_PROPERTY( QString bluetoothSearchProblem READ bluetoothSearchProblem NOTIFY bluetoothSearchProblemChanged )
   Q_PROPERTY( bool bluetoothSearchProblemIsWarning READ isBluetoothSearchProblemWarning NOTIFY bluetoothSearchProblemChanged )
+  /** Where this BeeBEEP leaves Bluetooth alone (Windows, for now), the sentence that says so; empty where it is used. Every option about Bluetooth is off and disabled while it is set. */
+  Q_PROPERTY( QString bluetoothTurnedOffNote READ bluetoothTurnedOffNote NOTIFY bluetoothSearchProblemChanged )
   Q_PROPERTY( bool bluetoothBarShown READ isBluetoothBarShown NOTIFY bluetoothBarChanged )
   Q_PROPERTY( QString bluetoothBarText READ bluetoothBarText NOTIFY bluetoothBarChanged )
   Q_PROPERTY( bool bluetoothBarOpensSettings READ bluetoothBarOpensSettings NOTIFY bluetoothBarChanged )
@@ -114,8 +122,11 @@ class AppController : public QObject
   Q_PROPERTY( bool bluetoothBarTriesAgain READ bluetoothBarTriesAgain NOTIFY bluetoothBarChanged )
   Q_PROPERTY( bool connectionProblems READ hasConnectionProblems NOTIFY connectionProblemsChanged )
   Q_PROPERTY( bool localNetworkBarShown READ isLocalNetworkBarShown NOTIFY localNetworkBarChanged )
+  /** True once a BeeBEEP 5.x open with this person's profile announced itself in this run -- Shell.qml's banner on top. */
+  Q_PROPERTY( bool legacyOwnProfileSeen READ isLegacyOwnProfileSeen NOTIFY legacyOwnProfileSeenChanged )
   Q_PROPERTY( bool defaultChatSendingAllowed READ isDefaultChatSendingAllowed NOTIFY defaultChatSendingChanged )
   Q_PROPERTY( QString defaultChatTitle READ defaultChatTitle CONSTANT )
+  Q_PROPERTY( QString defaultChatTitleWithAudience READ defaultChatTitleWithAudience CONSTANT )
   Q_PROPERTY( int defaultChatReach READ defaultChatReach NOTIFY defaultChatReachChanged )
   Q_PROPERTY( int maxDefaultChatBytes READ maxDefaultChatBytes CONSTANT )
   Q_PROPERTY( QString effortLevel READ effortLevel NOTIFY effortLevelChanged )
@@ -133,6 +144,7 @@ class AppController : public QObject
   /** True on a desktop, where Bluetooth is experimental and off by default (BluetoothDefaults::c_isExperimental): the option says so. */
   Q_PROPERTY( bool bluetoothExperimental READ bluetoothExperimental CONSTANT )
   Q_PROPERTY( bool bluetoothAllowed READ isBluetoothAllowed NOTIFY bluetoothAllowedChanged )
+  Q_PROPERTY( QString bluetoothRecognisedByDefault READ bluetoothRecognisedByDefault CONSTANT )
   Q_PROPERTY( QString bluetoothRecognisedBy READ bluetoothRecognisedBy NOTIFY bluetoothAlwaysOnSettingsChanged )
   Q_PROPERTY( bool hearsPeopleNearbyOverBluetooth READ hearsPeopleNearbyOverBluetooth NOTIFY bluetoothAlwaysOnSettingsChanged )
   Q_PROPERTY( bool hearPeopleNearbyLocked READ isHearPeopleNearbyLocked NOTIFY bluetoothAlwaysOnSettingsChanged )
@@ -267,6 +279,24 @@ public:
   [[nodiscard]] bool localAcceptsFileTransfers() const;
   [[nodiscard]] bool localAcceptsVoiceMessages() const;
 
+  /** @brief True while the administrator's rc sets localAcceptsVoiceMessages() -- see Core::isVoiceMessagesLocked(); set before the interface starts, so constant. */
+  [[nodiscard]] bool isVoiceMessagesLocked() const;
+
+  /** @brief False while the administrator's rc turns voice messages off: the composer offers no recording -- see Core::mayRecordVoiceMessages(); constant. */
+  [[nodiscard]] bool mayRecordVoiceMessages() const;
+
+  /** @brief False while the administrator's rc lets this installation only receive in BEEP: no composer there -- see Core::mayBeepSend(); constant. */
+  [[nodiscard]] bool mayBeepSend() const;
+
+  /** @brief True while the administrator's rc sets the local user's display name -- see Core::isDisplayNameLocked(); constant. */
+  [[nodiscard]] bool isDisplayNameLocked() const;
+
+  /** @brief "account", "fullname" or "directory" while the rc sets the name, else empty; constant. */
+  [[nodiscard]] QString displayNameSource() const;
+
+  /** @brief "firstLast" or "lastFirst" while the rc sets the name, else empty; constant. */
+  [[nodiscard]] QString fullNameOrder() const;
+
   /** @brief The local user's relay mode as "Off", "ContactsOnly" or "Everyone" -- the same names ConsoleServer's set_preferences uses (UserPreferences::relayModeToString()). */
   [[nodiscard]] QString localRelayMode() const;
 
@@ -320,6 +350,15 @@ public:
    */
   [[nodiscard]] QString bluetoothSearchProblem() const;
 
+  /**
+   * @brief The sentence for an option about Bluetooth where this BeeBEEP leaves it alone (Core::turnBluetoothOff()); empty where it is used.
+   *
+   * **One sentence for the whole interface**, and the one test for it in QML:
+   * while it is set an option is off, disabled and says this, no bar is
+   * shown, and no text advises Bluetooth as a way out.
+   */
+  [[nodiscard]] QString bluetoothTurnedOffNote() const;
+
   /** @brief True while bluetoothSearchProblem() is the network password's keys: no Bluetooth at all, so the line warns. */
   [[nodiscard]] bool isBluetoothSearchProblemWarning() const;
 
@@ -368,6 +407,15 @@ public:
    */
   [[nodiscard]] bool isLocalNetworkBarShown() const;
 
+  /**
+   * @brief True once a BeeBEEP 5.x open with this person's own profile -- on this computer, or on another of the
+   * network under the same account and domain -- announced itself in this run: Core::isLegacyOwnProfileSeen().
+   *
+   * **Deliberately once per run, never cleared**: the 5.x is refused as ourselves each time it calls, so nothing
+   * tells when it closed; the banner closed by the person stays closed until the next start.
+   */
+  [[nodiscard]] bool isLegacyOwnProfileSeen() const;
+
   /** @brief The bar's Settings: Privacy & Security > Local Network. */
   Q_INVOKABLE void openLocalNetworkSettings();
 
@@ -394,7 +442,7 @@ public:
   [[nodiscard]] PermissionGate& bluetoothGate() noexcept { return m_bluetoothGate; }
 
   /**
-   * @brief Whether the user list's header says "Looking for BeeBEEP nearby..." -- see SmartSearchingLine.
+   * @brief Whether the Users list's banner says BeeBEEP is looking by itself -- see SmartSearchingLine.
    *
    * On from construction (the app starting), again when the network
    * services start, the network comes back or our joined networks change,
@@ -437,6 +485,9 @@ public:
    * changes at the next start.
    */
   [[nodiscard]] static QString defaultChatTitle();
+
+  /** @brief "BEEP (Everyone)", for the room's row and its conversation's header -- DefaultChatName::titleWithAudience(). */
+  [[nodiscard]] static QString defaultChatTitleWithAudience();
 
   /** @brief How many people a message to the room would reach now -- Core::defaultChatReach(), the recipients' own rule, never the online count. */
   [[nodiscard]] int defaultChatReach() const;
@@ -959,13 +1010,15 @@ public:
    * **Deliberately both**: with only the search's switch off, always-on
    * Bluetooth put BeeBEEP back on the air as soon as the permission or the
    * radio came, and the person who said not to use Bluetooth was still
-   * seen over it. The search's switch is on Find or add users and always
+   * seen over it. The search's switch is on Add users and always
    * on in Settings > Network; the caller's line names both.
    */
   Q_INVOKABLE void stopUsingBluetooth();
 
-  /** @brief Who may recognise this device over Bluetooth, as Core::bluetoothRecognisedBy()'s word: "Nobody", "Contacts" or "ContactsAndGroupMembers". */
+  /** @brief Who may recognise this device over Bluetooth, as Core::bluetoothRecognisedBy()'s word: "Nobody", "Contacts", "ContactsAndGroupMembers" or "Everyone". */
   [[nodiscard]] QString bluetoothRecognisedBy() const;
+  /** @brief What bluetoothRecognisedBy() says on this device until the person chooses (BluetoothDefaults::c_recognisedByDefault): the choice marked as the default. */
+  [[nodiscard]] static QString bluetoothRecognisedByDefault();
 
   /**
    * @brief Sets who may recognise this device over Bluetooth by its word -- Core::setBluetoothRecognisedBy(); an unknown word is ignored.
@@ -1071,7 +1124,7 @@ public:
   Q_INVOKABLE void setChatArchived( VNumber chat_id, bool archived );
 
   /**
-   * @brief Deletes every message of chat_id from this installation -- the chat's information, "Delete conversation"; see Core::clearChat().
+   * @brief Deletes every message of chat_id from this installation -- the chat's details, "Delete conversation"; see Core::clearChat().
    * @param chat_id The chat.
    */
   Q_INVOKABLE void clearChat( VNumber chat_id );
@@ -1084,11 +1137,28 @@ public:
   Q_INVOKABLE bool isUserBlocked( VNumber user_id ) const;
 
   /**
-   * @brief Blocks or unblocks user_id -- Core::blockUser()/unblockUser(); UserListModel's isBlocked role follows.
+   * @brief Blocks user_id -- Core::blockUser(); UserListModel's isBlocked role follows.
    * @param user_id A listed peer, never the local user.
-   * @param blocked True to block it.
+   * @param empties_kept_data True to delete the private chat's messages, the photo and the profile's details too.
+   * @param removes_from_groups True to take them out of administeredGroupsWith() too.
    */
-  Q_INVOKABLE void setUserBlocked( VNumber user_id, bool blocked );
+  Q_INVOKABLE void blockUser( VNumber user_id, bool empties_kept_data, bool removes_from_groups );
+
+  /** @brief Unblocks user_id -- Core::unblockUser(). */
+  Q_INVOKABLE void unblockUser( VNumber user_id );
+
+  /** @brief The names of the groups administered here with user_id among the members, in order. */
+  [[nodiscard]] Q_INVOKABLE QStringList administeredGroupsWith( VNumber user_id ) const;
+
+  /**
+   * @brief Takes user_id off the lists -- Core::removeFromList(), the person's page and the users list's row menu; removedFromList() once done.
+   * **Deliberately no answer on a refusal**: the interface offers it only when
+   * Core would take it (offline, not blocked); a refusal in between -- they
+   * linked meanwhile -- leaves the person where they were, the entry muted.
+   * @param user_id A listed peer, never the local user.
+   * @param display_name The name the caller shows, for the notice.
+   */
+  Q_INVOKABLE void removeFromList( VNumber user_id, const QString& display_name );
 
   /**
    * @brief Sets the largest file, in MiB, that downloads without asking from a contact (0 for no limit) -- see Core::setAutoAcceptMaxSizeMiB().
@@ -1182,6 +1252,8 @@ signals:
   void bluetoothBarChanged();
   /** @brief isLocalNetworkBarShown() may have changed. */
   void localNetworkBarChanged();
+  /** @brief isLegacyOwnProfileSeen() turned true. */
+  void legacyOwnProfileSeenChanged();
 
   /** @brief isSearchingForPeers() flipped. */
   void searchingForPeersChanged();
@@ -1253,6 +1325,13 @@ signals:
    * @param text The notice, translated.
    */
   void inactiveUsersRemovedNotice( const QString& text );
+
+  /**
+   * @brief A person taken off the lists by removeFromList(), hidden or erased: their page goes back, the snackbar says it.
+   * @param user_id Who.
+   * @param text "%1 is no longer in your list", translated.
+   */
+  void removedFromList( VNumber user_id, const QString& text );
 
   /**
    * @brief Relays Core::chatMutedChanged() -- ConversationScreen.qml's bell follows it.

@@ -405,6 +405,11 @@ void NetworkStats::notePluginInviteDropped() noexcept
   m_pluginInvitesDropped.fetch_add( 1, c_relaxed );
 }
 
+void NetworkStats::notePluginNonContactAttemptQuiet() noexcept
+{
+  m_pluginNonContactAttemptsQuiet.fetch_add( 1, c_relaxed );
+}
+
 void NetworkStats::notePluginInviteSuppressed() noexcept
 {
   m_pluginInvitesSuppressed.fetch_add( 1, c_relaxed );
@@ -687,11 +692,6 @@ void NetworkStats::noteUnreachedAnswerSent() noexcept
   m_unreachedAnswersSent.fetch_add( 1, c_relaxed );
 }
 
-void NetworkStats::noteAnnounceWithheldNotPrivate() noexcept
-{
-  m_announcesWithheldNotPrivate.fetch_add( 1, c_relaxed );
-}
-
 void NetworkStats::noteKnownAddressDialSkipped() noexcept
 {
   m_knownAddressDialsSkipped.fetch_add( 1, c_relaxed );
@@ -787,11 +787,6 @@ void NetworkStats::noteGroupCopiesWithdrawnOutOfSight( int copies ) noexcept
   m_groupCopiesWithdrawnOutOfSight.fetch_add( static_cast<quint64>( std::max( 0, copies ) ), c_relaxed );
 }
 
-void NetworkStats::noteRelayEnvelopeRefusedOutOfSight() noexcept
-{
-  m_relayEnvelopesRefusedOutOfSight.fetch_add( 1, c_relaxed );
-}
-
 void NetworkStats::noteLegacyPeerRefusedOutOfSight() noexcept
 {
   m_legacyPeersRefusedOutOfSight.fetch_add( 1, c_relaxed );
@@ -830,6 +825,11 @@ void NetworkStats::notePeerListRequestForUnreached() noexcept
 void NetworkStats::noteProbeOnSilence() noexcept
 {
   m_probesOnSilence.fetch_add( 1, c_relaxed );
+}
+
+void NetworkStats::setOutOfSightRedialsKept( qint64 kept ) noexcept
+{
+  m_outOfSightRedialsKept.store( kept, c_relaxed );
 }
 
 void NetworkStats::noteAnnounceSchedule( qint64 period_msecs, qint64 heard_peers ) noexcept
@@ -1029,6 +1029,7 @@ NetworkStatsSnapshot NetworkStats::snapshot() const
   taken.pluginInvitesSent = m_pluginInvitesSent.load( c_relaxed );
   taken.pluginInvitesReceived = m_pluginInvitesReceived.load( c_relaxed );
   taken.pluginInvitesDropped = m_pluginInvitesDropped.load( c_relaxed );
+  taken.pluginNonContactAttemptsQuiet = m_pluginNonContactAttemptsQuiet.load( c_relaxed );
   taken.pluginInvitesSuppressed = m_pluginInvitesSuppressed.load( c_relaxed );
   taken.pluginBridgeLaunches = m_pluginBridgeLaunches.load( c_relaxed );
   taken.pluginBridgeLaunchesFailed = m_pluginBridgeLaunchesFailed.load( c_relaxed );
@@ -1099,7 +1100,6 @@ NetworkStatsSnapshot NetworkStats::snapshot() const
   taken.unicastAnnouncesSentToOwnSubnet = m_unicastAnnouncesSent[ static_cast<size_t>( SmartUnicastAnnounce::Kind::OwnSubnet ) ].load( c_relaxed );
   taken.unicastAnnouncesAnswered = m_unicastAnnouncesAnswered.load( c_relaxed );
   taken.unreachedAnswersSent = m_unreachedAnswersSent.load( c_relaxed );
-  taken.announcesWithheldNotPrivate = m_announcesWithheldNotPrivate.load( c_relaxed );
   taken.knownAddressDialsSkipped = m_knownAddressDialsSkipped.load( c_relaxed );
   taken.notListedDatagramsDropped = m_notListedDatagramsDropped.load( c_relaxed );
   taken.notListedLinksRefused = m_notListedLinksRefused.load( c_relaxed );
@@ -1118,7 +1118,6 @@ NetworkStatsSnapshot NetworkStats::snapshot() const
   taken.circlesHoldOverflows = m_circlesHoldOverflows.load( c_relaxed );
   taken.linksClosedByPeerOutOfSight = m_linksClosedByPeerOutOfSight.load( c_relaxed );
   taken.groupCopiesWithdrawnOutOfSight = m_groupCopiesWithdrawnOutOfSight.load( c_relaxed );
-  taken.relayEnvelopesRefusedOutOfSight = m_relayEnvelopesRefusedOutOfSight.load( c_relaxed );
   taken.legacyPeersRefusedOutOfSight = m_legacyPeersRefusedOutOfSight.load( c_relaxed );
   taken.legacyHandshakesEndedOutOfSight = m_legacyHandshakesEndedOutOfSight.load( c_relaxed );
   taken.leasesExpired = m_leasesExpired.load( c_relaxed );
@@ -1128,6 +1127,7 @@ NetworkStatsSnapshot NetworkStats::snapshot() const
   taken.gossipEventsWithheld = m_gossipEventsWithheld.load( c_relaxed );
   taken.peerListRequestsForUnreached = m_peerListRequestsForUnreached.load( c_relaxed );
   taken.announcePeriodMsecs = m_announcePeriodMsecs.load( c_relaxed );
+  taken.outOfSightRedialsKept = m_outOfSightRedialsKept.load( c_relaxed );
   taken.announceHeardPeers = m_announceHeardPeers.load( c_relaxed );
   for( std::size_t i = 0; i < m_peerChecksIgnored.size(); ++i )
     taken.peerChecksIgnored.insert( PeerCheckProtocol::ignoreReasonName( static_cast<PeerCheckProtocol::IgnoreReason>( i ) ), m_peerChecksIgnored[ i ].load( c_relaxed ) );
@@ -1236,6 +1236,7 @@ void NetworkStats::reset()
   m_pluginInvitesSent.store( 0, c_relaxed );
   m_pluginInvitesReceived.store( 0, c_relaxed );
   m_pluginInvitesDropped.store( 0, c_relaxed );
+  m_pluginNonContactAttemptsQuiet.store( 0, c_relaxed );
   m_pluginInvitesSuppressed.store( 0, c_relaxed );
   m_pluginBridgeLaunches.store( 0, c_relaxed );
   m_pluginBridgeLaunchesFailed.store( 0, c_relaxed );
@@ -1305,7 +1306,6 @@ void NetworkStats::reset()
     sent.store( 0, c_relaxed );
   m_unicastAnnouncesAnswered.store( 0, c_relaxed );
   m_unreachedAnswersSent.store( 0, c_relaxed );
-  m_announcesWithheldNotPrivate.store( 0, c_relaxed );
   m_knownAddressDialsSkipped.store( 0, c_relaxed );
   m_notListedDatagramsDropped.store( 0, c_relaxed );
   m_notListedLinksRefused.store( 0, c_relaxed );
@@ -1324,7 +1324,6 @@ void NetworkStats::reset()
   m_circlesHoldOverflows.store( 0, c_relaxed );
   m_linksClosedByPeerOutOfSight.store( 0, c_relaxed );
   m_groupCopiesWithdrawnOutOfSight.store( 0, c_relaxed );
-  m_relayEnvelopesRefusedOutOfSight.store( 0, c_relaxed );
   m_legacyPeersRefusedOutOfSight.store( 0, c_relaxed );
   m_legacyHandshakesEndedOutOfSight.store( 0, c_relaxed );
   m_leasesExpired.store( 0, c_relaxed );

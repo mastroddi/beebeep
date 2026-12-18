@@ -163,9 +163,12 @@ Popup
           text: modelData.title
           focusPolicy: Qt.NoFocus
 
-          ToolTip.visible: hovered
-          ToolTip.delay: 600
-          ToolTip.text: modelData.title // plain: the picker's own category titles
+          PlainToolTip
+          {
+            visible: parent.hovered
+            delay: 600
+            plainText: modelData.title
+          }
 
           contentItem: Item
           {

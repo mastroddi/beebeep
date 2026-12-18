@@ -28,6 +28,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
 import "../components/ArchiveText.js" as ArchiveText
+import "../components/ListKeyboard.js" as ListKeyboard
 
 // "Archive": the chats put away from the chat list first -- archived by
 // the user, or a hidden peer's -- each opening its ordinary conversation,
@@ -82,6 +83,8 @@ Item
       model: chatArchiveListModel
       activeFocusOnTab: true
       keyNavigationEnabled: true
+      // The row the arrows reach shows the keyboard's focus; the list moves by itself.
+      Keys.onPressed: ( event ) => ListKeyboard.showRowReached( archive_list_view, event )
       Accessible.role: Accessible.List
       //: A title: the noun, the list of archived chats.
       Accessible.name: qsTr( "Archive" )

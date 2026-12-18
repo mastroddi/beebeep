@@ -291,6 +291,11 @@ void BluetoothConnectionSocket::feedIncomingChunk( const QByteArray& chunk )
   drainBuffered();
 }
 
+bool BluetoothConnectionSocket::isLateChunk( const QByteArray& chunk ) noexcept
+{
+  return chunk.size() >= c_chunkSequenceBytes && chunk.at( 0 ) != 0;
+}
+
 bool BluetoothConnectionSocket::handleSequenceGap( quint8 sequence, quint8 expected )
 {
   // **A gap is a broken stream**: the frame under way lost bytes, and the
@@ -585,10 +590,10 @@ void BluetoothConnectionSocket::processHandshakeFrame( const Message& hello, con
       emit abortRequest();
       return;
     }
-    // **Who is answered**: XX would show our static key to whoever started it, so only while we search.
+    // **Who is answered**: XX would show our static key to whoever started it, so only while we search or let everyone find us.
     if( frame.pattern == NoisePattern::XX && m_config.answersStrangers && !m_config.answersStrangers() )
     {
-      qCDebug( lcNetwork ) << qPrintable( objectName() ) << "not answering a handshake from a device it cannot know -- not searching";
+      qCDebug( lcNetwork ) << qPrintable( objectName() ) << "not answering a handshake from a device it cannot know -- not searching, and not findable by everyone";
       sendBye( LinkByeReason::NotAnswered );
       emit abortRequest();
       return;
@@ -703,6 +708,7 @@ void BluetoothConnectionSocket::completeHandshake()
     return;
   }
   m_peerStaticKey = mp_handshake->remoteStaticKey();
+  m_hasAnsweredXx = !m_isDialer && mp_handshake->pattern() == NoisePattern::XX;
   m_peerRunId = m_peerIntent.runId;
   mp_handshake.reset();
   m_isHandshakeCompleted = true;

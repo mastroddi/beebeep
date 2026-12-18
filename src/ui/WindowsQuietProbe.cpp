@@ -37,12 +37,25 @@ WindowsQuietProbe::WindowsQuietProbe( WindowsQuietReaderInterface& reader, qint6
 
 bool WindowsQuietProbe::isQuiet()
 {
+  readIfOld();
+  return m_isQuiet;
+}
+
+bool WindowsQuietProbe::isPersonAway()
+{
+  readIfOld();
+  return m_isPersonAway;
+}
+
+void WindowsQuietProbe::readIfOld()
+{
   if( m_sinceLastRead.isValid() && m_sinceLastRead.elapsed() < m_cacheMsecs )
-    return m_isQuiet;
+    return;
 
   const WindowsQuietFacts facts = m_reader.read();
   m_sinceLastRead.start();
   m_isQuiet = SmartWindowsQuietJudge::isQuiet( facts );
+  m_isPersonAway = SmartWindowsQuietJudge::isPersonAway( facts );
 
   const QString summary = facts.summary();
   if( summary != m_lastSummary )
@@ -50,5 +63,4 @@ bool WindowsQuietProbe::isQuiet()
     m_lastSummary = summary;
     qCDebug( lcUi ) << qPrintable( objectName() ) << "reads" << qPrintable( summary ) << "->" << ( m_isQuiet ? "quiet" : "sound allowed" );
   }
-  return m_isQuiet;
 }

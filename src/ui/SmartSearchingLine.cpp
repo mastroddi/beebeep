@@ -24,6 +24,8 @@
 
 #include "SmartSearchingLine.h"
 
+#include <utility>
+
 SmartSearchingLine::SmartSearchingLine( qint64 minimum_on_msecs ) noexcept
  : m_minimumOnMsecs( minimum_on_msecs )
 {
@@ -44,4 +46,9 @@ bool SmartSearchingLine::evaluate( qint64 now_msecs, bool reachable_set_quiet ) 
 
   m_on = false;
   return true;
+}
+
+bool SmartSearchingLine::stop() noexcept
+{
+  return std::exchange( m_on, false );
 }

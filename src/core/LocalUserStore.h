@@ -136,12 +136,6 @@ void save( QSettings& settings, const User& local_user );
  */
 void saveCircles( QSettings& settings, const CircleList& circles );
 
-/** @brief The user's own choice, `[Circles] OnEveryNetwork`: circles count on every network, public ones too; false when absent. */
-[[nodiscard]] bool loadCirclesOnEveryNetwork( const QSettings& settings );
-
-/** @brief Persists that choice; false removes the key (the default). */
-void saveCirclesOnEveryNetwork( QSettings& settings, bool on_every_network );
-
 /**
  * @brief True once the local user has gone through the UI's blocking first-run review screen at least once.
  *
@@ -159,6 +153,17 @@ void saveCirclesOnEveryNetwork( QSettings& settings, bool on_every_network );
 [[nodiscard]] bool hasBeenConfigured( const QSettings& settings );
 
 /**
+ * @brief True from a first start that asked nothing until the person answers whether BeeBEEP 5.x's contacts and groups come here.
+ *
+ * **Never in silence**: the welcome's import page was not shown, so a bar
+ * asks, at every start while this holds (LegacyImportController).
+ */
+[[nodiscard]] bool isLegacyImportToOffer( const QSettings& settings );
+
+/** @brief Records isLegacyImportToOffer(); false removes it. */
+void setLegacyImportToOffer( QSettings& settings, bool to_offer );
+
+/**
  * @brief Whether a display name was ever persisted for this installation.
  *
  * Lets a front end apply its own default name (a relay names itself after
@@ -166,6 +171,26 @@ void saveCirclesOnEveryNetwork( QSettings& settings, bool on_every_network );
  * of overriding a name someone actually set.
  */
 [[nodiscard]] bool hasDisplayName( const QSettings& settings );
+
+/** @brief The last display name BeeBEEP proposed by itself: while it equals the saved one, the person chose none (LocalDisplayName). Empty when never recorded. */
+[[nodiscard]] QString proposedDisplayName( const QSettings& settings );
+
+/** @brief Records proposedDisplayName(); an empty name removes it. */
+void saveProposedDisplayName( QSettings& settings, const QString& name );
+
+/**
+ * @brief The last name the Windows domain gave account_name, for a start where it does not answer; empty for another account.
+ *
+ * **Deliberately tied to the account's name alone**: the domain's own name
+ * may read differently away from the office.
+ */
+[[nodiscard]] QString lastDirectoryName( const QSettings& settings, const QString& account_name );
+
+/** @brief Keeps directory_name as account_name's lastDirectoryName(), apart from the person's own name. */
+void saveDirectoryName( QSettings& settings, const QString& account_name, const QString& directory_name );
+
+/** @brief Forgets lastDirectoryName(): the name no longer comes from the domain. */
+void forgetDirectoryName( QSettings& settings );
 
 /**
  * @brief Records that the local user has gone through the first-run review screen -- see hasBeenConfigured().

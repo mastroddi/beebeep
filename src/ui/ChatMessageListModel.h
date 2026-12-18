@@ -186,6 +186,7 @@ class ChatMessageListModel : public QAbstractListModel
   Q_PROPERTY( int unreadMentionCount READ unreadMentionCount NOTIFY unreadMentionCountChanged )
   Q_PROPERTY( QColor mentionColor READ mentionColor WRITE setMentionColor NOTIFY mentionColorsChanged )
   Q_PROPERTY( QColor mentionMeBackgroundColor READ mentionMeBackgroundColor WRITE setMentionMeBackgroundColor NOTIFY mentionColorsChanged )
+  Q_PROPERTY( QColor linkColor READ linkColor WRITE setLinkColor NOTIFY linkColorChanged )
   Q_PROPERTY( bool canLoadOlderMessages READ canLoadOlderMessages NOTIFY olderMessagesChanged )
   Q_PROPERTY( bool loadingOlderMessages READ isLoadingOlderMessages NOTIFY olderMessagesChanged )
   Q_PROPERTY( bool olderMessagesFailed READ olderMessagesFailed NOTIFY olderMessagesChanged )
@@ -262,7 +263,7 @@ public:
     PluginRowHiddenRole,      /**< True for a plugin invitation the rc policy suppresses and for this side's own answer to one -- the row draws as nothing at all; false for any other message. */
     DeliveredCountRole,       /**< How many recipients have this message, Delivered or Read (the local user never counted): the room's own message says it beside its time. Live, with DeliveryStateRole. */
     ReplyToUnavailableRole,   /**< A reply whose quotation could not be built (no author, no text, no attachment: the quoted uuid alone) -- the quote says "Message not available" instead of an empty block. */
-    RichTextRole,             /**< The text of a message that needs styling, as rich text (richText()): HTML-escaped, each "@Name" of a group message bold in mentionColor(), a mention of the local user also on mentionMeBackgroundColor(), and -- while the message is among the search's matches -- the words found on searchMatchColor(); empty for any other message, which keeps the plain path (TextRole). */
+    RichTextRole,             /**< The text of a message that needs styling, as rich text (richText()): HTML-escaped, each web address a link in linkColor(), each "@Name" of a group message bold in mentionColor(), a mention of the local user also on mentionMeBackgroundColor(), and -- while the message is among the search's matches -- the words found on searchMatchColor(); empty for any other message, which keeps the plain path (TextRole). */
     MentionsMeRole,           /**< ChatMessage::mentionsMe(): the message calls the local user. */
     IsEditedRole,             /**< ChatMessage::isEdited(): its sender changed its text -- the bubble says "edited" beside the time. */
     IsDeletedRole,            /**< ChatMessage::isDeleted(): deleted for everyone by its sender -- the bubble is the placeholder. */
@@ -399,6 +400,11 @@ public:
   /** @brief Sets mentionMeBackgroundColor(); every row's RichTextRole is told. */
   void setMentionMeBackgroundColor( const QColor& color );
 
+  /** @brief The colour of a web address made a link in RichTextRole -- set from the theme by ConversationScreen.qml. */
+  [[nodiscard]] inline QColor linkColor() const noexcept;
+  /** @brief Sets linkColor(); every row's RichTextRole is told. */
+  void setLinkColor( const QColor& color );
+
   // Search inside the open chat
 
   /** @brief What the search banner holds, as typed. */
@@ -467,6 +473,9 @@ public:
    */
   [[nodiscard]] Q_INVOKABLE int indexOfOldestUnreadMessage() const;
 
+  /** @brief Whether every unread message of the chat is loaded and no older than row: with the newest one on screen and row the oldest, all are in view. */
+  [[nodiscard]] Q_INVOKABLE bool isEveryUnreadUpTo( int row ) const;
+
   /**
    * @brief Loads older pages until the oldest unread message is among the rows, then announces its row -- the "N messages to read" chip's jump.
    *
@@ -481,7 +490,7 @@ public:
   Q_INVOKABLE void loadUntilOldestUnread();
 
   /**
-   * @brief Brings message_uuid among the rows, loading the page that reaches it when it is older than what is loaded, then announces its row -- BEEP's "More..." on the chat it opens.
+   * @brief Brings message_uuid among the rows, loading the page that reaches it when it is older than what is loaded, then announces its row -- BEEP's "More..." on the chat it opens, a tap on a reply's quote or on the pinned-message bar.
    *
    * **The search's own seek**: the same page asked of the database
    * (Core::requestChatHistoryUntil()), the same wait for a page already
@@ -898,12 +907,11 @@ public:
   /**
    * @brief Returns the row index of message_uuid among the currently loaded rows, or -1 if it isn't (currently) one of them.
    *
-   * Backs tapping the quote inside a reply bubble, which tries to jump
-   * to the original -- QML calls this, then
-   * `ListView::positionViewAtIndex()` on a non-negative result, the
-   * same split `indexOfOldestUnreadMessage()` already establishes. A -1
-   * result is an honest, silent "not currently loaded", never a jump to
-   * the wrong place.
+   * QML calls this, then `ListView::positionViewAtIndex()` on a
+   * non-negative result, the same split `indexOfOldestUnreadMessage()`
+   * already establishes. A -1 result is an honest "not currently
+   * loaded", never a jump to the wrong place: showMessage() then brings
+   * the message in.
    * @param message_uuid The message to locate.
    */
   [[nodiscard]] Q_INVOKABLE int indexOfMessage( const QUuid& message_uuid ) const;
@@ -1164,6 +1172,7 @@ signals:
   void unreadCountChanged();
   void unreadMentionCountChanged();
   void mentionColorsChanged();
+  void linkColorChanged();
   /** @brief searchText(), searchMatchCount(), searchMatchPosition(), searchScanning() or searchValid() moved. */
   void searchChanged();
   /** @brief The current match is shown: row is its row now, for the view to position on; -1 when it could not be loaded. */
@@ -1390,7 +1399,7 @@ private:
    * newer than their invitation, so they are loaded whenever it is.
    */
   /**
-   * @brief RichTextRole's rich text for message: its mentions and the words the search found in it; empty when it has neither.
+   * @brief RichTextRole's rich text for message: its web addresses, its mentions and the words the search found in it; empty when it has none.
    *
    * **Deliberately rich text, not Text.StyledText**: a mention of the local
    * user and a found word are on a tinted background, which the styled
@@ -1400,7 +1409,10 @@ private:
    * is drawn once. **A found word inside a mention keeps the mention's
    * weight, not its colour**: on searchMatchColor() it is drawn in the
    * text's own colour, since the accent on that fill falls below a
-   * readable contrast -- the find wins the background.
+   * readable contrast -- the find wins the background. **A web address
+   * (ChatWebAddress) is a link** around whatever style its pieces have,
+   * underlined in linkColor(), opening the address it stands for: the text
+   * shown is the text sent, never rewritten.
    */
   [[nodiscard]] QString richText( const ChatMessage& message ) const;
 
@@ -1533,6 +1545,10 @@ private:
    * mode reach that contact now (invitable, or the pager's missed attempt).
    */
   [[nodiscard]] QVariantMap pluginMissedAttemptFields( const ChatMessage& message ) const;
+  /** @brief True when invitation is to a game: its own word, or with none (an older sender) the plugin's here. */
+  [[nodiscard]] bool isInvitationToAGame( const PluginInvitation& invitation ) const;
+  /** @brief Who keeps the games off here: "person" (their switch, or the default), "administrator" (a domain too), empty while they are on. */
+  [[nodiscard]] QString gamesOffHere() const;
   /**
    * @brief Whether Call back may ring other in plugin_id's mode_id now: the mode here, the contact invitable or away (the pager).
    *
@@ -1651,6 +1667,8 @@ private:
   /** See mentionColor() and mentionMeBackgroundColor(); the light theme's accent until the screen sets them. */
   QColor m_mentionColor{ 0x02, 0x77, 0xBD };
   QColor m_mentionMeBackgroundColor{ 0xE3, 0xF2, 0xFB };
+  /** See linkColor(); the light theme's accent until the screen sets it. */
+  QColor m_linkColor{ 0x02, 0x77, 0xBD };
 
   // The search inside the open chat -- see setSearchText().
   QString m_searchText;
@@ -1824,6 +1842,7 @@ inline int ChatMessageListModel::unreadCount() const noexcept { return m_unreadC
 inline int ChatMessageListModel::unreadMentionCount() const noexcept { return m_unreadMentionCount; }
 inline QColor ChatMessageListModel::mentionColor() const noexcept { return m_mentionColor; }
 inline QColor ChatMessageListModel::mentionMeBackgroundColor() const noexcept { return m_mentionMeBackgroundColor; }
+inline QColor ChatMessageListModel::linkColor() const noexcept { return m_linkColor; }
 inline bool ChatMessageListModel::isSelectionActive() const noexcept { return !m_selectedMessageUuids.isEmpty(); }
 inline int ChatMessageListModel::selectedCount() const noexcept { return static_cast<int>( m_selectedMessageUuids.size() ); }
 inline bool ChatMessageListModel::isReplyActive() const noexcept { return !m_replyToMessageUuid.isNull(); }

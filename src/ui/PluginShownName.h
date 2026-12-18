@@ -29,12 +29,19 @@
 #include "PluginManifest.h"
 
 #include <QString>
+#include <QVariantList>
 
 #include <optional>
 
 /**
- * @brief The name a plugin's mode is shown under when the words came with a message: an invitation, a missed attempt.
+ * @brief The names a plugin is shown under where they are not simply its manifest's: in a list of Mini Apps, and when the words came with a message.
  *
+ * **In a list that is BeeBEEP's own, the short name** (inList()): twelve
+ * rows "... for BeeBEEP" only repeat themselves. Where the game is named
+ * alone -- a window's title, a notice, an invitation, its own card -- the
+ * full name stays.
+ *
+ * **With a message** (mode()), an invitation or a missed attempt:
  * The sender writes its own mode name into what it sends, in its own
  * language: a call from an English BeeBEEP would read "Voice call" in a
  * German one. **For BeeBEEP's own plugins** (`net.beebeep.`), which this
@@ -57,6 +64,17 @@ namespace PluginShownName
  */
 [[nodiscard]] QString mode( const std::optional<PluginManifest>& local, const QString& plugin_id, const QString& mode_id, const QString& sent_mode_name,
                             const QString& sent_plugin_name );
+
+/**
+ * @brief The name in BeeBEEP's own lists of Mini Apps: "Chess" for "Chess for BeeBEEP".
+ *
+ * Only the exact ending " for BeeBEEP" goes, the same in every language,
+ * and only of BeeBEEP's own ids (`net.beebeep.`): another author's name is theirs.
+ */
+[[nodiscard]] QString inList( const QString& plugin_id, const QString& name );
+
+/** @brief The plugin or catalogue maps of \p items in the order a list shows them: by the text of \p name_key, as NameCollator orders names. */
+[[nodiscard]] QVariantList sortedForList( const QVariantList& items, const QString& name_key );
 
 } // namespace PluginShownName
 

@@ -141,7 +141,7 @@ SettingsPage
       showDivider: false
       onClicked:
       {
-        clipboardController.setText( crashReportController.address )
+        clipboardController.setText( crashReportController.address ) // copies: a Settings row, "Copy the address"
         copied_label.visible = true
         copied_label.Accessible.announce( copied_label.text, Accessible.Polite )
       }

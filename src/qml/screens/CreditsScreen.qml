@@ -106,13 +106,47 @@ Item
           color: theme.textPrimaryColor
         }
 
-        PlainLabel
+        // The version copied by a tap on its line or on the copy icon beside
+        // it, so a person reporting a bug pastes the exact build: "Copied"
+        // shows on the icon, as on every copied value. **Deliberately the
+        // icon as the one control** a keyboard and a screen reader reach:
+        // the line's tap is the finger's shortcut to the same press.
+        RowLayout
         {
-          Layout.fillWidth: true
-          horizontalAlignment: Text.AlignHCenter
-          wrapMode: Text.Wrap
-          text: qsTr( "Version %1" ).arg( Qt.application.version )
-          color: theme.textSecondaryColor
+          Layout.alignment: Qt.AlignHCenter
+          Layout.fillWidth: false // a layout fills by default: the line and its icon at their own width, centred
+          Layout.maximumWidth: content_column.width
+          spacing: 0
+
+          PlainLabel
+          {
+            id: version_label
+            objectName: "creditsVersionLabel"
+            // Its own width, the icon right after it; wrapped, centred, at a large text size.
+            Layout.preferredWidth: Math.min( implicitWidth, content_column.width - version_copy_button.implicitWidth )
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+            text: qsTr( "Version %1" ).arg( Qt.application.version )
+            color: theme.textSecondaryColor
+
+            TapHandler
+            {
+              onTapped: version_copy_button.copy()
+            }
+            HoverHandler
+            {
+              cursorShape: Qt.PointingHandCursor
+            }
+          }
+
+          CopyButton
+          {
+            id: version_copy_button
+            objectName: "creditsVersionCopyButton"
+            Layout.alignment: Qt.AlignVCenter
+            value: Qt.application.version
+            valueName: version_label.text
+          }
         }
 
         // A newer version known this run, "Not now" or not: the place to

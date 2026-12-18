@@ -195,7 +195,7 @@ const QList<Tip> c_tips{
       QT_TRANSLATE_NOOP( "Tips", "Find a chat" ),
       //: Tip tip-search-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. %1 is the system's Find key, e.g. Ctrl+F.
       //: Each **bold** word is a button, tab or setting: use exactly its translation.
-      QT_TRANSLATE_NOOP( "Tips", "Click the magnifier at the top of **Chats**, just start typing, or press %1. The magnifier is there only when the list is longer than the screen, and it searches the names of the chats: to find a message, search inside the chat." ),
+      QT_TRANSLATE_NOOP( "Tips", "Type in the search field at the top of **Chats**, just start typing, or press %1. It searches the names of the chats: to find a message, search inside the chat." ),
       TipText::Key::Find },
   } },
   Tip{ "tip-chat-newline-1", "Chat", {
@@ -255,7 +255,7 @@ const QList<Tip> c_tips{
       QT_TRANSLATE_NOOP( "Tips", "See only the people you work with" ),
       //: Tip tip-circles-1, its text everywhere. Words between ** are shown in bold: keep the ** around their translation.
       //: Each **bold** word is a button, tab or setting: use exactly its translation.
-      QT_TRANSLATE_NOOP( "Tips", "In **Settings** > **Privacy**, choose **Add a circle** and pick the circle the people you work with are in. You then see only the people who share a circle with you, and they see you. With no circle you see only the people who have none." ),
+      QT_TRANSLATE_NOOP( "Tips", "In **Settings** > **Office**, choose **Add a circle** and type the name of the circle the people you work with are in. You then see only the people who share a circle with you, and they see you. With no circle you see only the people who have none." ),
       TipText::Key::None },
   } },
   Tip{ "tip-search-2", "Users", {
@@ -271,7 +271,7 @@ const QList<Tip> c_tips{
       QT_TRANSLATE_NOOP( "Tips", "Find a user" ),
       //: Tip tip-search-2, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. %1 is the system's Find key, e.g. Ctrl+F.
       //: Each **bold** word is a button, tab or setting: use exactly its translation.
-      QT_TRANSLATE_NOOP( "Tips", "Click the magnifier at the top of **Users**, just start typing, or press %1. The magnifier is there only when the list is longer than the screen, and the filters under the title keep only your contacts, the people online, your favorites or those you blocked." ),
+      QT_TRANSLATE_NOOP( "Tips", "Type in the search field at the top of **Users**, just start typing, or press %1. The filters under the field keep only your contacts, the people online, your favorites or those you blocked." ),
       TipText::Key::Find },
   } },
   Tip{ "tip-password-1", "Network", {

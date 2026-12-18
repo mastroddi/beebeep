@@ -60,18 +60,19 @@ Item
 {
   id: apps_screen
 
+  readonly property CatalogueScope catalogueScope: CatalogueScope {}
   readonly property bool besideDetail: apps_screen.StackView.view?.besideDetail ?? false
   /** The objectName of the page open beside the list, "" for none (or a narrow window). */
   readonly property string openPage: apps_screen.besideDetail && apps_screen.StackView.view.detailRoot
                                      ? apps_screen.StackView.view.detailRoot.objectName : ""
 
   // A communication plugin (a call, a screen share) lives in a chat: never a row here.
-  readonly property var miniApps: pluginController.plugins.filter( function( plugin ) { return plugin.category !== "communication" && ( plugin.bundle || plugin.category === "game" ) } )
+  readonly property var miniApps: pluginController.sortedForList( pluginController.plugins.filter( function( plugin ) { return plugin.category !== "communication" && ( plugin.bundle || plugin.category === "game" ) } ) )
   readonly property var utilities: pluginController.plugins.filter( function( plugin ) { return plugin.category === "utility" && !plugin.bundle } )
 
   /** The last install: "" none, "installing", "done" (its outcome in installResult). */
   property string installState: ""
-  /** bundleInstallFinished()'s map: ok, message, name, pluginId. */
+  /** bundleInstallFinished()'s map: ok, installed (written now, not already here), message, name, pluginId. */
   property var installResult: ( {} )
   property double installStartedAt: 0
   readonly property var installedPlugin: apps_screen.installState === "done" && apps_screen.installResult.ok
@@ -81,17 +82,21 @@ Item
   // The outcome is for the moment it happened: gone once the list is no longer seen (another tab, a page over it).
   onVisibleChanged: if( !apps_screen.visible && apps_screen.installState === "done" ) apps_screen.installState = ""
 
-  /** A game's Play with... asked by its plugin id, as its button does -- set by the console's gui_show for the screenshots. */
-  property string playWithAsked: ""
-  onPlayWithAskedChanged:
+  /** A Mini App's Start asked by its plugin id, as its button does -- set by the console's gui_show for the screenshots. */
+  property string startAsked: ""
+  onStartAskedChanged:
   {
-    if( apps_screen.playWithAsked.length === 0 )
+    if( apps_screen.startAsked.length === 0 )
       return
-    const plugin = pluginController.plugin( apps_screen.playWithAsked )
-    apps_screen.playWithAsked = ""
+    const plugin = pluginController.plugin( apps_screen.startAsked )
+    apps_screen.startAsked = ""
     if( plugin.id )
-      apps_screen.playWith( plugin, apps_screen )
+      apps_screen.start( plugin, apps_screen )
   }
+
+  /** The question before the games are turned off, asked -- set by the console's gui_show for the screenshots. */
+  property bool gamesOffAsked: false
+  onGamesOffAskedChanged: apps_screen.gamesOffAsked ? games_off_dialog.open() : games_off_dialog.close()
 
   /**
    * @brief Installs the file chosen, the row under Install saying so until it is done.
@@ -126,23 +131,8 @@ Item
     apps_screen.StackView.view.showDetail( Qt.resolvedUrl( source ), props === undefined ? {} : props )
   }
 
-  /** Play: the game alone, or its mode for one chosen first when it has several. */
-  function play( plugin, anchor )
-  {
-    if( plugin.soloModes.length === 1 )
-      pluginController.playAlone( plugin.id, plugin.soloModes[ 0 ].id )
-    else
-      mode_menu.openFor( plugin, plugin.soloModes, true, anchor )
-  }
-
-  /** Play with...: the participant picker for its mode, or the mode chosen first. */
-  function playWith( plugin, anchor )
-  {
-    if( plugin.groupModes.length === 1 )
-      apps_screen.openTool( "PluginInviteScreen.qml", { pluginId: plugin.id, modeId: plugin.groupModes[ 0 ].id } )
-    else
-      mode_menu.openFor( plugin, plugin.groupModes, false, anchor )
-  }
+  /** Start: the Mini App at once, or the ways to use it asked first. */
+  function start( plugin, anchor ) { mini_app_starter.start( plugin, anchor ) }
 
   function stateText( session )
   {
@@ -340,10 +330,10 @@ Item
             visible: apps_screen.installState === "done" && apps_screen.installResult.ok === true
             plugin: apps_screen.installedPlugin
             title: apps_screen.installResult.message || ""
+            checked: apps_screen.installResult.installed === true
             iconName: "check"
             iconSource: "" // what happened, not which app: the row below names it with its own icon
-            onPlayRequested: function( anchor ) { apps_screen.play( apps_screen.installedPlugin, anchor ) }
-            onPlayWithRequested: function( anchor ) { apps_screen.playWith( apps_screen.installedPlugin, anchor ) }
+            onStartRequested: function( anchor ) { apps_screen.start( apps_screen.installedPlugin, anchor ) }
           }
 
           SettingsRow
@@ -361,6 +351,7 @@ Item
         {
           objectName: "appsCatalogueSection"
           Layout.fillWidth: true
+          visible: catalogueController.available
 
           SettingsRow
           {
@@ -371,8 +362,10 @@ Item
             //: What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.
             subtitle: !catalogueController.fetchAllowed ? qsTr( "Turned off by your administrator." )
                       // The same condition as the catalogue's own Mini Apps section: the row promises only what the list shows.
-                      : Qt.platform.os === "ios" || !pluginController.miniAppsAllowed ? qsTr( "Emoji and sticker packs to install" )
+                      : !apps_screen.catalogueScope.showsMiniApps ? qsTr( "Emoji and sticker packs to install" )
                       : qsTr( "Mini Apps, emoji and sticker packs to install" )
+            //: A mark beside "Catalogue": how many of the Mini Apps installed here have a newer version to install.
+            tag: apps_screen.catalogueScope.updateCount > 0 ? qsTr( "%n update(s)", "", apps_screen.catalogueScope.updateCount ) : ""
             navigates: catalogueController.fetchAllowed
             enabled: catalogueController.fetchAllowed
             showDivider: false
@@ -580,8 +573,7 @@ Item
               Layout.fillWidth: true
               plugin: modelData
               iconName: "settings"
-              onPlayRequested: function( anchor ) { apps_screen.play( modelData, anchor ) }
-              onPlayWithRequested: function( anchor ) { apps_screen.playWith( modelData, anchor ) }
+              onStartRequested: function( anchor ) { apps_screen.start( modelData, anchor ) }
             }
           }
         }
@@ -590,9 +582,40 @@ Item
         {
           objectName: "appsMiniAppsSection"
           Layout.fillWidth: true
-          // Every one turned off: "Turned off" alone says it, never "No Mini Apps installed".
-          visible: pluginController.miniAppsAllowed && ( apps_screen.miniApps.length > 0 || pluginController.turnedOffPlugins.length === 0 )
+          // With no Games row, every one turned off: "Turned off" alone says it, never "No Mini Apps installed".
+          visible: pluginController.hasGamesSwitch
+                   || ( pluginController.miniAppsAllowed && ( apps_screen.miniApps.length > 0 || pluginController.turnedOffPlugins.length === 0 ) )
           title: qsTr( "Mini Apps" )
+
+          // All the games at once, always first: where somebody with none looks for them.
+          SettingsRow
+          {
+            id: games_row
+            objectName: "appsGamesRow"
+            visible: pluginController.hasGamesSwitch
+            iconName: "ball"
+            //: The Apps tab's switch for all the games at once.
+            title: qsTr( "Games" )
+            subtitle: qsTr( "Recharge your mind with a game of chess or cards, with your contacts too." )
+            lockedByAdministrator: pluginController.gamesSwitchLocked
+            trailing: ToggleSwitch
+            {
+              id: games_switch
+              objectName: "appsGamesSwitch"
+              Accessible.name: games_row.title // the row's title: the switch has no text of its own
+              checked: pluginController.gamesOn
+              onToggled:
+              {
+                const turn_on = games_switch.checked
+                // What it shows follows the registry, never the click: back to the binding, the change comes with pluginsChanged().
+                games_switch.checked = Qt.binding( function() { return pluginController.gamesOn } )
+                if( !turn_on && pluginController.gamesUnderWay > 0 )
+                  games_off_dialog.open() // only when something would end
+                else
+                  pluginController.setGamesOn( turn_on )
+              }
+            }
+          }
 
           Label
           {
@@ -600,7 +623,8 @@ Item
             textFormat: Text.PlainText
             Layout.fillWidth: true
             Layout.margins: 14
-            visible: apps_screen.miniApps.length === 0
+            visible: apps_screen.miniApps.length === 0 && pluginController.miniAppsAllowed && pluginController.turnedOffPlugins.length === 0
+                     && ( pluginController.gamesOn || !pluginController.hasGamesSwitch ) // off, the Games row says it
             wrapMode: Text.WordWrap
             color: theme.textSecondaryColor
             text: qsTr( "No Mini Apps installed." )
@@ -619,8 +643,7 @@ Item
               opensInfo: true
               showsChevron: !apps_screen.besideDetail
               selected: apps_screen.openPage === "miniAppInfoScreen" && apps_screen.StackView.view.detailRoot.pluginId === modelData.id
-              onPlayRequested: function( anchor ) { apps_screen.play( modelData, anchor ) }
-              onPlayWithRequested: function( anchor ) { apps_screen.playWith( modelData, anchor ) }
+              onStartRequested: function( anchor ) { apps_screen.start( modelData, anchor ) }
               onInfoRequested: apps_screen.openTool( "MiniAppInfoScreen.qml", { pluginId: modelData.id } )
               onMenuRequested: function( x, y ) { row_menu.openFor( modelData, this, x, y ) }
             }
@@ -638,7 +661,7 @@ Item
 
           Repeater
           {
-            model: pluginController.turnedOffPlugins
+            model: pluginController.sortedForList( pluginController.turnedOffPlugins )
 
             delegate: AppPluginRow
             {
@@ -676,31 +699,14 @@ Item
     }
   }
 
-  // The modes of one game to choose from, when Play or Play with... has more than one.
-  ContextMenu
+  MiniAppStarter
   {
-    id: mode_menu
-    property var plugin: ( {} )
-    property bool solo: false
-
-    function openFor( plugin, modes, solo, anchor )
-    {
-      mode_menu.plugin = plugin
-      mode_menu.solo = solo
-      mode_menu.entries = modes.map( function( mode ) { return { action: mode.id, text: mode.name, icon: "play" } } )
-      mode_menu.popupAt( anchor, 0, anchor.height )
-    }
-
-    onTriggered: function( action )
-    {
-      if( mode_menu.solo )
-        pluginController.playAlone( mode_menu.plugin.id, action )
-      else
-        apps_screen.openTool( "PluginInviteScreen.qml", { pluginId: mode_menu.plugin.id, modeId: action } )
-    }
+    id: mini_app_starter
+    anchors.fill: parent
+    onInviteRequested: function( plugin_id, mode_id ) { apps_screen.openTool( "PluginInviteScreen.qml", { pluginId: plugin_id, modeId: mode_id } ) }
   }
 
-  // A Mini App's row menu (a right click, a long press): its card first, then what its buttons do.
+  // A Mini App's row menu (a right click, a long press): its card first, then what its button does.
   ContextMenu
   {
     id: row_menu
@@ -713,11 +719,9 @@ Item
       row_menu.plugin = plugin
       row_menu.row = row
       let entries = [ { action: "info", text: qsTr( "Info" ), icon: "info" } ]
-      if( plugin.turnedOff !== true && ( plugin.soloModes || [] ).length > 0 )
+      if( mini_app_starter.waysOf( plugin ).length > 0 )
         //: A button: the verb.
-        entries.push( { action: "play", text: qsTr( "Start" ), icon: "play" } )
-      if( plugin.turnedOff !== true && ( plugin.groupModes || [] ).length > 0 )
-        entries.push( { action: "playWith", text: qsTr( "Start with…" ), icon: "users" } )
+        entries.push( { action: "start", text: qsTr( "Start" ), icon: "play" } )
       row_menu.entries = entries
       row_menu.popupAt( row, x, y )
     }
@@ -726,10 +730,34 @@ Item
     {
       if( action === "info" )
         apps_screen.openTool( "MiniAppInfoScreen.qml", { pluginId: row_menu.plugin.id } )
-      else if( action === "play" )
-        apps_screen.play( row_menu.plugin, row_menu.row )
-      else if( action === "playWith" )
-        apps_screen.playWith( row_menu.plugin, row_menu.row )
+      else if( action === "start" )
+        apps_screen.start( row_menu.plugin, row_menu.row )
+    }
+  }
+
+  ConfirmDialog
+  {
+    id: games_off_dialog
+    objectName: "appsGamesOffDialog"
+    parent: Overlay.overlay
+    anchors.centerIn: parent
+    width: Math.min( parent.width * 0.9, 340 )
+    //: The question before all the games are turned off while some are in progress.
+    heading: qsTr( "Turn games off?" )
+    actions: ConfirmAction
+    {
+      text: qsTr( "Turn off" )
+      accessibleName: qsTr( "Turn games off" )
+      destructive: true
+      onTriggered: pluginController.setGamesOn( false )
+    }
+
+    PlainLabel
+    {
+      objectName: "appsGamesOffQuestion"
+      width: parent.width
+      wrapMode: Text.WordWrap
+      text: qsTr( "The games in progress end for everybody." )
     }
   }
 

@@ -82,8 +82,9 @@ namespace
 
 /** The largest RelayRefusal passed back to the previous hop as received; a larger one is rebuilt from what this build reads (a reason and an id are a few dozen bytes). */
 constexpr qsizetype c_maxPassedBackRefusalBytes = 4 * 1024;
+/** How long a search waits for a network thread that says nothing: it reports every second, so this long only when it is gone. */
+constexpr int c_searchSilenceTicks = 15;
 /** Out-of-sight words kept, as a hop (pairs told) and as a receiver (peers told of): beyond it, no new one -- a pair is told again in sight at worst. */
-constexpr qsizetype c_maxOutOfSightTold = 4096;
 
 constexpr auto c_useBonjourSettingsKey = "Network/UseBonjour";
 constexpr auto c_preferIPv6SettingsKey = "Network/PreferIPv6";
@@ -105,7 +106,7 @@ bool carriesOwnCard( const Message& message, const QUuid& origin_uuid, bool veri
 
 } // anonymous namespace
 
-VNumber Core::resolveIncomingPeerIdentity( const QUuid& peer_uuid, bool judged_on_link )
+VNumber Core::resolveIncomingPeerIdentity( const QUuid& peer_uuid, bool judged_on_link, const QByteArray& link_key )
 {
   if( peer_uuid == m_userManager.localUser().privateUuid() )
   {
@@ -133,14 +134,37 @@ VNumber Core::resolveIncomingPeerIdentity( const QUuid& peer_uuid, bool judged_o
   // before"; the online-specific mutations below apply either way, since
   // a live connection is exactly what distinguishes this call site from
   // e.g. a bare member uuid found inside an incoming Group snapshot.
-  const bool was_already_known = m_userManager.findUserByUuid( peer_uuid ).isValid();
+  const User known = m_userManager.findUserByUuid( peer_uuid );
+  const bool was_already_known = known.isValid();
+  const QByteArray key = link_key.isEmpty() ? personKeyOf( known ) : link_key;
+  if( judged_on_link && !link_key.isEmpty() && was_already_known && !known.e2ePublicKey().isEmpty() && key != known.e2ePublicKey() )
+  {
+    // **Keys of their own under a person's uuid cost nothing to make**: a handful at once, the next refused. Never the
+    // pinned one, which always finds its place, nor the one whose word we keep: the person's own, while a new key
+    // pinned by itself waits to be confirmed.
+    QSet<QByteArray> other_keys;
+    for( const PeerLink& link : m_peerLinks.links( known.id() ) )
+      other_keys.insert( linkKeyOf( known, link ) );
+    for( const QByteArray& held_key : m_pendingSight.keysOf( known.id() ) )
+      other_keys.insert( held_key );
+    other_keys.remove( known.e2ePublicKey() );
+    other_keys.remove( QByteArray() ); // a link that proved none
+    const QByteArray kept_key = m_keptLinkWords.value( known.id() ).key;
+    other_keys.remove( kept_key );
+    if( key != kept_key && !other_keys.contains( key ) && other_keys.size() >= PendingSightTable::c_maxOtherKeys )
+    {
+      qCWarning( lcCore ) << qPrintable( objectName() ) << "refusing another key under" << qPrintable( peer_uuid.toString( QUuid::WithoutBraces ) )
+                           << "-- linked or waiting under" << other_keys.size() << "keys that are not the pinned one already";
+      return ID_INVALID;
+    }
+  }
   const VNumber user_id = resolveOrMintUserId( peer_uuid );
 
   // Held before its row is announced below, so that nothing shows a peer
   // whose circles are not judged yet; a second link of a peer already in
-  // sight is not held again.
-  if( judged_on_link && m_holdsPeersUntilJudged && !isLinkedPeer( user_id ) )
-    m_pendingSight.open( user_id, !was_already_known, m_monotonicClock.elapsed() + m_keepaliveConfig.circlesHoldWaitMsecs );
+  // sight is not held again -- **under the same key**: another key is judged on its own.
+  if( judged_on_link && m_holdsPeersUntilJudged && !( isLinkedPeer( user_id ) && judgedKeysOf( user_id ).contains( key ) ) )
+    m_pendingSight.open( SightPeer{ user_id, key }, !was_already_known, m_monotonicClock.elapsed() + m_keepaliveConfig.circlesHoldWaitMsecs );
 
   // **Deliberately not User::Online here**: a resolved identity is not a
   // usable link yet -- the connection can still lose a duplicate round or
@@ -265,8 +289,8 @@ void Core::expireIdentityInUse()
   emit identityInUseChanged();
 }
 
-void Core::onIdentityResolutionRequested( const QUuid& peer_uuid, const QByteArray& peer_static_key, Connection* connection, const QHostAddress& local_address,
-                                          const QByteArray& peer_run_id, const QHostAddress& peer_address )
+void Core::onIdentityResolutionRequested( const QUuid& peer_uuid, const QByteArray& peer_static_key, Connection* connection, const QByteArray& peer_run_id,
+                                          const QHostAddress& peer_address )
 {
   if( peer_uuid.isNull() || connection == Q_NULLPTR )
     return;
@@ -295,10 +319,7 @@ void Core::onIdentityResolutionRequested( const QUuid& peer_uuid, const QByteArr
     return;
   }
 
-  const VNumber user_id = resolveIncomingPeerIdentity( peer_uuid, true );
-  // Its first messages can reach us before its link is reported up: where circles count is known from here.
-  if( user_id != ID_INVALID && !local_address.isNull() )
-    m_resolvedLinkLocalAddresses.insert( user_id, local_address );
+  const VNumber user_id = resolveIncomingPeerIdentity( peer_uuid, true, peer_static_key );
   if( user_id == ID_INVALID )
   {
     emit identityResolved( connection, ID_INVALID );
@@ -329,8 +350,18 @@ void Core::onBluetoothIdentityResolutionRequested( const QUuid& peer_uuid, const
     emit bluetoothIdentityResolved( connection, ID_INVALID );
     return;
   }
+  if( isNewIdentity( m_userManager.findUserByUuid( peer_uuid ) ) && !m_newIdentityPace.trySpendOverBluetooth() )
+  {
+    // Before a row is made, as on the network: a radio presenting a fresh identity at every dial stops here.
+    m_networkStats.noteNewIdentityRefused();
+    if( m_newIdentityRefusals++ % 100 == 0 )
+      qCWarning( lcCore ) << qPrintable( objectName() ) << "refusing a new identity over Bluetooth -- strangers there brought more than their pace"
+                          << "(newIdentitiesPerHostBurst, newIdentityRefillSecs); refusal" << m_newIdentityRefusals << "since start";
+    emit bluetoothIdentityResolved( connection, ID_INVALID );
+    return;
+  }
 
-  const VNumber user_id = resolveIncomingPeerIdentity( peer_uuid, true );
+  const VNumber user_id = resolveIncomingPeerIdentity( peer_uuid, true, peer_static_key );
   if( user_id != ID_INVALID )
   {
     judgeProvenKey( user_id, peer_static_key, true );
@@ -343,10 +374,18 @@ void Core::onBluetoothIdentityResolutionRequested( const QUuid& peer_uuid, const
 }
 
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
-void Core::onLegacyIdentityResolutionRequested( const QUuid& peer_uuid, LegacyConnection* connection )
+void Core::onLegacyIdentityResolutionRequested( const QUuid& peer_uuid, LegacyConnection* connection, const NetworkAddress& peer_address )
 {
   if( peer_uuid.isNull() || connection == Q_NULLPTR )
     return;
+
+  if( peer_uuid == m_userManager.localUser().privateUuid() && !m_legacyOwnProfileSeen )
+  {
+    m_legacyOwnProfileSeen = true;
+    qCWarning( lcCore ) << qPrintable( objectName() ) << "a BeeBEEP 5 at" << qPrintable( peer_address.toString() )
+                        << "is open with our own profile -- refused as ourselves, the person is told once";
+    emit legacyOwnProfileSeen();
+  }
 
   if( isLegacyIdentityRefused( peer_uuid ) )
   {
@@ -390,8 +429,12 @@ void Core::closeLegacyLinkOf( VNumber user_id )
   noteNativeProofOfLegacyPeer( user_id );
 }
 
-void Core::onLegacyPeerConnected( VNumber user_id, const NetworkAddress& network_address )
+void Core::onLegacyPeerConnected( VNumber user_id, const NetworkAddress& network_address, bool sends_receipts )
 {
+  if( sends_receipts )
+    m_legacyPeersWithoutReceipts.remove( user_id );
+  else
+    m_legacyPeersWithoutReceipts.add( user_id );
   m_legacyPeerIds.add( user_id );
   m_legacyLinkHosts.insert( user_id, network_address.isHostAddressValid() ? network_address.hostAddress().toString() : QString() );
   if( isFirstKeyToConfirm( user_id ) )
@@ -525,6 +568,8 @@ int Core::importLegacyUsers( const QList<User>& users )
   {
     if( imported.privateUuid().isNull() || m_userManager.findUserByUuid( imported.privateUuid() ).isValid() )
       continue; // the local user is found too, so it is never imported
+    if( isUserBlocked( imported.privateUuid() ) )
+      continue; // the block outlives the row: the old installation never brings the person back
 
     User user = imported;
     user.setId( m_vnumberManager.newUserId() );
@@ -588,7 +633,7 @@ bool Core::importLegacyLocalProfile( const UserProfile& profile, const QByteArra
 
 bool Core::importLegacyCircles( const CircleList& circles )
 {
-  if( circles.isEmpty() || isCirclesLocked() || !this->circles().isEmpty() )
+  if( circles.isEmpty() || isCirclesLocked() || !circleNames().isEmpty() )
     return false;
   return setCircles( circles ) == CircleRefusal::None;
 }
@@ -601,17 +646,18 @@ void Core::onPeerConnected( VNumber user_id, const NetworkAddress& network_addre
   const auto transport_noted = qScopeGuard( [ this, user_id ]() { noteTransportOf( user_id ); } ); // after every early return too
   const PendingSightTable::NetworkArrival arrival{ network_address, was_outbound_dial, via_discovery, dialed_for_queued_messages,
                                                    dialed_host_name, dialed_by_hand, dialed_for_unicast_announce };
-  if( m_pendingSight.contains( user_id ) )
+  const SightPeer peer{ user_id, arrivingKeyOf( user_id, false ) };
+  if( m_pendingSight.contains( peer ) )
   {
-    m_pendingSight.noteNetworkArrival( user_id, arrival );
-    awaitSight( user_id );
+    m_pendingSight.noteNetworkArrival( peer, arrival );
+    awaitSight( peer );
     return;
   }
 
   runPeerConnected( user_id, arrival, false );
 }
 
-void Core::runPeerConnected( VNumber user_id, const PendingSightTable::NetworkArrival& arrival, bool preferences_sent )
+void Core::runPeerConnected( VNumber user_id, const PendingSightTable::NetworkArrival& arrival, bool declaration_sent )
 {
   const NetworkAddress& network_address = arrival.address;
   const bool via_discovery = arrival.viaDiscovery;
@@ -650,15 +696,15 @@ void Core::runPeerConnected( VNumber user_id, const PendingSightTable::NetworkAr
     }
   }
 
-  handleTransportUp( user_id, m_networkReachableUsers, preferences_sent );
+  handleTransportUp( user_id, m_networkReachableUsers, declaration_sent );
 
-  // A direct connection is the only way a private network promotes a peer; a
-  // legacy peer arrives here with no address and was recorded in
-  // onLegacyPeerConnected() instead.
+  // The direct network a peer was met on, recorded; a legacy peer arrives here
+  // with no address and was recorded in onLegacyPeerConnected() instead.
   if( network_address.isHostAddressValid() )
     onDirectNetworkConnection( user_id, network_address.hostAddress() );
-  // The direct network judged: a private one may make the peer a contact that counts now, promoted already.
+  // A contact is told our status at once when we are not Available.
   tellPresenceAtLinkUp( user_id );
+  deviceNameSharingChanged( user_id ); // the network just recorded may be what makes them one
 
   // Reconnect-triggered file-transfer auto-resume -- fired for every
   // connection, first-ever or a genuine reconnect, harmlessly finding
@@ -688,7 +734,6 @@ QList<GossipEntry> Core::peerListEntriesFor( VNumber excluded_peer_id ) const
   QList<GossipEntry> other_peer_entries;
   if( excluded_peer_id != ID_INVALID && !isInGossipCircle( excluded_peer_id ) )
     return other_peer_entries; // a stranger is told about nobody
-  const QUuid recipient_uuid = excluded_peer_id != ID_INVALID ? m_userManager.findUser( excluded_peer_id ).privateUuid() : QUuid();
 
   for( VNumber other_id : std::as_const( m_networkReachableUsers ) )
   {
@@ -700,10 +745,10 @@ QList<GossipEntry> Core::peerListEntriesFor( VNumber excluded_peer_id ) const
       continue; // nothing dialable known for this peer yet
     if( !isInGossipCircle( other_id ) )
       continue; // a stranger here is told about to nobody
-    if( !recipient_uuid.isNull() && areKnownOutOfSight( other_user.privateUuid(), recipient_uuid ) )
-      continue; // they do not exist for each other
 
-    other_peer_entries.append( GossipEntry{ other_user.privateUuid(), other_user.networkAddress(), other_user.e2ePublicKey() } );
+    GossipEntry entry{ other_user.privateUuid(), other_user.networkAddress(), other_user.e2ePublicKey() };
+    entry.subjectTokens = other_user.preferences().subjectTokens(); // copied, never read: each receiver judges it
+    other_peer_entries.append( entry );
   }
 
   return other_peer_entries;
@@ -824,7 +869,7 @@ void Core::gossipWithdrawnPeerToOthers( VNumber peer_id )
   postGossipEventAbout( peer_id, payload.toByteArray() );
 }
 
-void Core::gossipUpdatedPeerToOthers( VNumber peer_id )
+void Core::gossipUpdatedPeerToOthers( VNumber peer_id, bool to_every_mate )
 {
   if( m_joinEventsAwaitingIdentity.contains( peer_id ) )
     return; // its join event is still held: releaseJoinEventAwaitingIdentity() sends the entry as it is then
@@ -836,16 +881,17 @@ void Core::gossipUpdatedPeerToOthers( VNumber peer_id )
     return; // nothing dialable to tell anyone about this peer yet
 
   GossipPayload payload;
-  payload.setEntries( { GossipEntry{ peer_user.privateUuid(), peer_user.networkAddress(), peer_user.e2ePublicKey() } } );
-  postGossipEventAbout( peer_id, payload.toByteArray() );
+  GossipEntry entry{ peer_user.privateUuid(), peer_user.networkAddress(), peer_user.e2ePublicKey() };
+  entry.subjectTokens = peer_user.preferences().subjectTokens(); // copied, never read: each receiver judges it
+  payload.setEntries( { entry } );
+  postGossipEventAbout( peer_id, payload.toByteArray(), to_every_mate );
 }
 
-void Core::postGossipEventAbout( VNumber peer_id, const QByteArray& payload_bytes )
+void Core::postGossipEventAbout( VNumber peer_id, const QByteArray& payload_bytes, bool to_every_mate )
 {
   // Looked up once: the same for every recipient. Empty (not heard) owes
   // the event to everybody, without a lookup per recipient.
   const QSet<int> subject_interfaces = heardInterfacesOf( peer_id );
-  const QUuid subject_uuid = m_userManager.findUser( peer_id ).privateUuid();
 
   for( VNumber other_id : std::as_const( m_networkReachableUsers ) )
   {
@@ -853,10 +899,12 @@ void Core::postGossipEventAbout( VNumber peer_id, const QByteArray& payload_byte
       continue;
     if( !isInGossipCircle( other_id ) )
       continue; // a stranger is told nothing
-    if( areKnownOutOfSight( subject_uuid, m_userManager.findUser( other_id ).privateUuid() ) )
-      continue; // they do not exist for each other
 
-    if( !subject_interfaces.isEmpty() && !SmartGossipAudience::isOwedEvent( subject_interfaces, heardInterfacesOf( other_id ) ) )
+    // **Deliberately not for a new list**: hearing the subject gives its
+    // address, not a sight of it where the two cannot link -- a blocked
+    // port, another subnet behind the same interface. The list is what the
+    // receiver judges it by, and it changes only when the subject's circles do.
+    if( !to_every_mate && !subject_interfaces.isEmpty() && !SmartGossipAudience::isOwedEvent( subject_interfaces, heardInterfacesOf( other_id ) ) )
     {
       m_networkStats.noteGossipEventWithheld();
       continue; // it hears the subject itself, on the same interface
@@ -868,6 +916,14 @@ void Core::postGossipEventAbout( VNumber peer_id, const QByteArray& payload_byte
 
 VNumber Core::usableRelayHopFor( VNumber user_id ) const
 {
+  // **Through a hop only in sight**: a word -- a link, an Announce, their own
+  // list -- sharing one of our circles, or no circles of ours; with no word
+  // yet they wait, as what they relay to us is dropped. The group admin's
+  // way too. Judged here, at use, never when the route was noted, so a
+  // change of circles opens or closes the way at once, with no new gossip.
+  if( !isInSightAcrossAHop( user_id ) )
+    return ID_INVALID;
+
   for( const Group& group : m_groupManager.customGroups() )
   {
     if( !group.usersId().contains( user_id ) )
@@ -930,7 +986,20 @@ bool Core::isInGossipCircle( VNumber user_id ) const
     const User user = m_userManager.findUser( user_id );
     return user.isValid() && user_id != ID_LOCAL_USER && !isUserBlocked( user.privateUuid() );
   }
-  return isRelayContact( user_id );
+  return isNetworkMate( user_id );
+}
+
+bool Core::isNetworkMate( VNumber user_id ) const
+{
+  if( isRelayContact( user_id ) )
+    return true;
+  if( !hasNetworkPassword() || isLegacyPeer( user_id ) )
+    return false;
+  const User user = m_userManager.findUser( user_id );
+  if( !user.isValid() || user.isLocal() || isUserBlocked( user.privateUuid() ) )
+    return false;
+  const QList<PeerLink> links = m_peerLinks.links( user_id );
+  return std::ranges::any_of( links, []( const PeerLink& link ) { return !link.isDisputed; } );
 }
 
 void Core::refreshGossipCircleOf( VNumber user_id )
@@ -944,90 +1013,6 @@ void Core::refreshGossipCircleOf( VNumber user_id )
   else
     gossipWithdrawnPeerToOthers( user_id );
   ++m_reachablePeerSetVersion; // every peer's digest is due again: a list it may now hear, or one that lost an entry
-}
-
-void Core::gossipSightOf( VNumber subject_id, const std::optional<CircleSight::Facts>& previous_facts )
-{
-  if( !m_networkReachableUsers.contains( subject_id ) || !isInGossipCircle( subject_id ) )
-    return;
-  const User subject = m_userManager.findUser( subject_id );
-  const std::optional<CircleSight::Facts> subject_facts = linkDeclaredSightFacts( subject );
-  if( !subject_facts.has_value() )
-    return; // its link declared nothing where circles count: this hop has no word on it
-
-  for( VNumber other_id : std::as_const( m_networkReachableUsers ) )
-  {
-    if( other_id == subject_id || !isInGossipCircle( other_id ) )
-      continue;
-    const User other = m_userManager.findUser( other_id );
-    const std::optional<CircleSight::Facts> other_facts = linkDeclaredSightFacts( other );
-    if( !other_facts.has_value() )
-      continue;
-
-    const bool in_sight = CircleSight::inSight( *subject_facts, *other_facts );
-    const bool was_in_sight = previous_facts.has_value() && CircleSight::inSight( *previous_facts, *other_facts );
-    if( in_sight )
-    {
-      const bool told_apart = m_outOfSightTold.contains( { other_id, subject.privateUuid() } )
-                              || m_outOfSightTold.contains( { subject_id, other.privateUuid() } );
-      if( ( previous_facts.has_value() && !was_in_sight ) || told_apart )
-      {
-        postSightEntry( other_id, subject_id, false );
-        postSightEntry( subject_id, other_id, false );
-      }
-    }
-    else if( was_in_sight || shareACustomGroup( subject_id, other_id ) )
-    {
-      postSightEntry( other_id, subject_id, true );
-      postSightEntry( subject_id, other_id, true );
-    }
-  }
-}
-
-void Core::gossipSightWithinGroup( VNumber group_id )
-{
-  for( const auto& [ one, other ] : groupMembersOutOfSightOfEachOther( group_id ) )
-  {
-    if( !m_networkReachableUsers.contains( one ) || !m_networkReachableUsers.contains( other ) || !isInGossipCircle( one ) || !isInGossipCircle( other ) )
-      continue;
-    postSightEntry( one, other, true );
-    postSightEntry( other, one, true );
-  }
-}
-
-void Core::postSightEntry( VNumber recipient_id, VNumber subject_id, bool out_of_sight )
-{
-  const User subject = m_userManager.findUser( subject_id );
-  const std::pair<VNumber, QUuid> told{ recipient_id, subject.privateUuid() };
-  GossipEntry entry;
-  entry.userUuid = subject.privateUuid();
-  if( out_of_sight )
-  {
-    if( m_outOfSightTold.contains( told ) || m_outOfSightTold.size() >= c_maxOutOfSightTold )
-      return;
-    m_outOfSightTold.insert( told );
-    entry.withdrawn = true;
-    entry.outOfSight = true;
-  }
-  else
-  {
-    m_outOfSightTold.remove( told );
-    if( !isShareableAddress( subject.networkAddress() ) )
-      return; // nothing dialable to tell: the next ordinary gossip about it says it
-    entry.address = subject.networkAddress();
-    entry.e2ePublicKey = subject.e2ePublicKey();
-  }
-
-  qCDebug( lcCore ) << qPrintable( objectName() ) << "tells user id" << recipient_id << "that user id" << subject_id
-                     << ( out_of_sight ? "shares no circle with it" : "is in its sight" );
-  GossipPayload payload;
-  payload.setEntries( { entry } );
-  post( recipient_id, Message( Message::Type::PeerListGossip, payload.toByteArray() ), SmartOutbox::Kind::FanOut );
-}
-
-bool Core::shareACustomGroup( VNumber one, VNumber other ) const
-{
-  return std::ranges::any_of( m_groupManager.customGroups(), [ one, other ]( const Group& group ) { return group.hasUser( one ) && group.hasUser( other ); } );
 }
 
 bool Core::isRelayContact( VNumber user_id ) const
@@ -1056,7 +1041,7 @@ std::optional<RelayRefusalPayload::Reason> Core::relayAdmissionRefusal( const Re
   if( local_mode == UserPreferences::RelayMode::ContactsOnly )
   {
     const User origin = m_userManager.findUserByUuid( envelope.originUuid() );
-    if( !( origin.isValid() && isRelayContact( origin.id() ) ) && !isRelayContact( final_recipient_id ) )
+    if( !( origin.isValid() && isNetworkMate( origin.id() ) ) && !isNetworkMate( final_recipient_id ) )
       return RelayRefusalPayload::Reason::OutsideRelayScope;
   }
 
@@ -1135,21 +1120,6 @@ void Core::onRelayMessageReceived( VNumber sender_user_id, const Message& messag
     qCDebug( lcCore ) << qPrintable( objectName() ) << "refusing a Relay envelope for" << qPrintable( envelope.finalRecipientUuid().toString( QUuid::WithoutBraces ) )
                        << "from user id" << sender_user_id << "-- relay setting, scope or rate limit, reason" << static_cast<int>( *refusal );
     sendRelayRefusal( sender_user_id, envelope.envelopeId(), *refusal );
-    return;
-  }
-
-  // **Sight is between users, whatever the path**: two peers out of each
-  // other's sight are never introduced by our peer list, and a hop that
-  // knows both declarations carries nothing between them either -- a
-  // route learned before a change of circles, or a group holding both.
-  // There is no route between them, so the refusal says so: the origin
-  // tries another or leaves it to its ack retry.
-  if( areKnownOutOfSight( envelope.originUuid(), envelope.finalRecipientUuid() ) )
-  {
-    m_networkStats.noteRelayEnvelopeRefusedOutOfSight();
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "refusing a Relay envelope for" << qPrintable( envelope.finalRecipientUuid().toString( QUuid::WithoutBraces ) )
-                       << "from user id" << sender_user_id << "-- its origin and its recipient are out of each other's sight";
-    sendRelayRefusal( sender_user_id, envelope.envelopeId(), RelayRefusalPayload::Reason::NoRoute );
     return;
   }
 
@@ -1315,6 +1285,14 @@ void Core::deliverRelayEnvelopeHere( VNumber sender_user_id, const Message& mess
       report_drop( RelayDrop::ReplayedByCounter, "its replay counter is 0, taken already, or older than the window (a replay)" );
       return;
     }
+    if( !known_origin.isValid() && !isInSightAcrossAHop( envelope.originUuid() ) )
+    {
+      // What it wraps would be dropped for sight further on, leaving a row with no name in the list.
+      qCDebug( lcCore ) << qPrintable( objectName() ) << "discarding a sealed Relay envelope from" << qPrintable( envelope.originUuid().toString( QUuid::WithoutBraces ) )
+                         << "-- nobody here knows it and it is out of sight of our circles: no row made";
+      m_networkStats.noteCardRowRefused();
+      return;
+    }
     origin_id = resolveOrMintUserId( envelope.originUuid() ); // opened with the key held for that uuid: on its row, or the hint this makes one of
     if( !hint_reporter_uuid.isNull() )
       noteRowMintedFromCard( envelope.originUuid(), hint_reporter_uuid );
@@ -1352,6 +1330,14 @@ void Core::deliverRelayEnvelopeHere( VNumber sender_user_id, const Message& mess
     if( !inner_ok || !carriesOwnCard( inner_message, envelope.originUuid(), true ) )
     {
       report_drop( RelayDrop::PlainCardRefused, "it came in clear from an origin nobody here knows, and its card is not signed by the key it carries" );
+      return;
+    }
+    if( !isInSightAcrossAHop( envelope.originUuid() ) )
+    {
+      // The card would be dropped for sight further on, leaving a row with no name in the list.
+      qCDebug( lcCore ) << qPrintable( objectName() ) << "discarding the card in clear of" << qPrintable( envelope.originUuid().toString( QUuid::WithoutBraces ) )
+                         << "-- nobody here knows it and it is out of sight of our circles: no row made";
+      m_networkStats.noteCardRowRefused();
       return;
     }
     const QUuid neighbour_uuid = m_userManager.findUser( sender_user_id ).privateUuid();
@@ -1618,7 +1604,7 @@ void Core::sendRelayRefusal( VNumber to_user_id, const QUuid& envelope_id, Relay
 
 bool Core::withholdsRelayRefusalFrom( VNumber to_user_id ) const
 {
-  return m_userManager.localUser().preferences().relayMode() == UserPreferences::RelayMode::ContactsOnly && !isRelayContact( to_user_id );
+  return m_userManager.localUser().preferences().relayMode() == UserPreferences::RelayMode::ContactsOnly && !isNetworkMate( to_user_id );
 }
 
 void Core::onRelayRefusalReceived( VNumber sender_user_id, const Message& message )
@@ -1701,26 +1687,19 @@ void Core::onGossipMessageReceived( VNumber sender_user_id, const Message& messa
   const bool reporter_relays = m_userManager.findUser( sender_user_id ).preferences().relayMode() != UserPreferences::RelayMode::Off
                                || m_monotonicClock.elapsed() < preferences_due_by;
   QList<QUuid> known_only_by_gossip; // asked of the reporter, below: its card gives them their names
-  QList<QUuid> sight_told; // whose sight a hop's word just changed
+  QList<QUuid> sight_told; // whose far verdict their own list just changed
   const QUuid local_uuid = m_userManager.localUser().privateUuid();
   const QUuid sender_uuid = m_userManager.findUser( sender_user_id ).privateUuid();
   const bool reporter_may_mint = mayMintFromCardsOf( sender_uuid );
 
+  m_farSight.setMax( m_gossipConfig.hintsMax );
   for( const GossipEntry& entry : payload.entries() )
   {
     if( entry.withdrawn )
     {
       forgetRelayRoute( entry.userUuid, sender_user_id );
-      if( entry.outOfSight && entry.userUuid != local_uuid && !m_outOfSightToldByHop.contains( entry.userUuid )
-          && m_outOfSightToldByHop.size() < c_maxOutOfSightTold )
-      {
-        m_outOfSightToldByHop.insert( entry.userUuid );
-        sight_told.append( entry.userUuid );
-      }
       continue;
     }
-    if( m_outOfSightToldByHop.remove( entry.userUuid ) )
-      sight_told.append( entry.userUuid ); // in sight again, by the same hop's word
 
     if( entry.userUuid.isNull() || entry.userUuid == local_uuid || entry.userUuid == sender_uuid )
       continue; // never worth a direct attempt at ourselves or back at the reporter
@@ -1729,6 +1708,21 @@ void Core::onGossipMessageReceived( VNumber sender_user_id, const Message& messa
     // neighbour could write thousands. Someone with no row stays a hint in
     // memory, routes and first key included, until something proves them.
     const User known_user = m_userManager.findUserByUuid( entry.userUuid );
+
+    // Judged by its own list, never by the hop: only a subject in our sight
+    // is worth a hint or a card. A linked one is judged by its link instead.
+    bool far_in_sight = true;
+    if( !( known_user.isValid() && m_peerLinks.hasLinks( known_user.id() ) ) )
+    {
+      const QByteArray key = farSubjectKey( known_user, entry.userUuid, entry.e2ePublicKey );
+      far_in_sight = isFarListInSight( entry.userUuid, entry.subjectTokens, key );
+      const std::optional<bool> before = m_farSight.note( { entry.userUuid, entry.subjectTokens, key, sender_user_id, entry.address, far_in_sight } );
+      if( before.value_or( true ) != far_in_sight )
+        sight_told.append( entry.userUuid );
+      if( known_user.isValid() )
+        noteFarListAfterLinkWord( known_user.id(), entry.subjectTokens, far_in_sight );
+    }
+
     if( known_user.isValid() )
     {
       // Fast-path cached key -- same governing rule as a direct
@@ -1740,10 +1734,10 @@ void Core::onGossipMessageReceived( VNumber sender_user_id, const Message& messa
       const User entry_user = m_userManager.findUser( known_user.id() );
       if( entry_user.status() == User::Online )
         continue; // already reachable somehow -- nothing to do
-      if( isKnownOnlyByGossip( entry_user ) )
+      if( isKnownOnlyByGossip( entry_user ) && far_in_sight )
         known_only_by_gossip.append( entry.userUuid );
     }
-    else if( reporter_relays )
+    else if( reporter_relays && far_in_sight )
     {
       switch( m_relayRoutingTable.noteHint( entry.userUuid, sender_user_id, entry.e2ePublicKey ) )
       {
@@ -1764,7 +1758,7 @@ void Core::onGossipMessageReceived( VNumber sender_user_id, const Message& messa
     // (a Good prefix, an unknown prefix's probe, the address's backoff).
     if( isShareableAddress( entry.address ) )
     {
-      if( known_user.isValid() || reporter_relays )
+      if( known_user.isValid() || ( reporter_relays && far_in_sight ) )
         m_relayRoutingTable.noteLastAddress( entry.userUuid, entry.address );
       if( isKnownOutOfSight( entry.userUuid ) )
         m_networkStats.noteDialWithheldOutOfSight(); // its own Announce, or its last link, said so
@@ -1775,7 +1769,10 @@ void Core::onGossipMessageReceived( VNumber sender_user_id, const Message& messa
     // Recorded optimistically, alongside the attempt above rather than only
     // once it is confirmed to have failed -- see this method's own doc
     // comment on why no failure signal is consulted here.
-    if( reporter_relays )
+    // A known row's route is noted even out of our sight: the way is judged
+    // at use (usableRelayHopFor(), reportedRelayHopFor()), so our circles
+    // changing opens it at once. A stranger out of sight leaves no trace.
+    if( reporter_relays && ( known_user.isValid() || far_in_sight ) )
       m_relayRoutingTable.addCandidate( entry.userUuid, sender_user_id );
   }
 
@@ -1784,8 +1781,8 @@ void Core::onGossipMessageReceived( VNumber sender_user_id, const Message& messa
 
   if( !sight_told.isEmpty() )
   {
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "user id" << sender_user_id << "told the sight of" << sight_told.size() << "peer(s) it links";
-    withdrawGroupCopiesOutOfSight(); // nothing waits for a member out of sight
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "user id" << sender_user_id << "listed" << sight_told.size() << "peer(s) whose own list changed our verdict on them";
+    // **Nothing withdrawn here**: a far list is a hop's unsigned word, and a copy withdrawn never comes back.
     for( const QUuid& uuid : std::as_const( sight_told ) )
     {
       if( const User told_user = m_userManager.findUserByUuid( uuid ); told_user.isValid() )
@@ -2181,19 +2178,20 @@ void Core::postPeerListRequest( VNumber peer_id, qint64 now_msecs )
 void Core::onBluetoothPeerConnected( VNumber user_id )
 {
   const auto transport_noted = qScopeGuard( [ this, user_id ]() { noteTransportOf( user_id ); } ); // after every early return too
-  if( m_pendingSight.contains( user_id ) )
+  const SightPeer peer{ user_id, arrivingKeyOf( user_id, true ) };
+  if( m_pendingSight.contains( peer ) )
   {
-    m_pendingSight.noteBluetoothArrival( user_id );
-    awaitSight( user_id );
+    m_pendingSight.noteBluetoothArrival( peer );
+    awaitSight( peer );
     return;
   }
 
   runBluetoothPeerConnected( user_id, false );
 }
 
-void Core::runBluetoothPeerConnected( VNumber user_id, bool preferences_sent )
+void Core::runBluetoothPeerConnected( VNumber user_id, bool declaration_sent )
 {
-  handleTransportUp( user_id, m_bluetoothReachableUsers, preferences_sent );
+  handleTransportUp( user_id, m_bluetoothReachableUsers, declaration_sent );
 
   // The reconnect's file-transfer scan, as onPeerConnected() runs it: a
   // peer back over Bluetooth only still resumes its small downloads and
@@ -2203,7 +2201,7 @@ void Core::runBluetoothPeerConnected( VNumber user_id, bool preferences_sent )
     emit fileTransferActiveRowsForPeerRequested( user_id, connected_user.privateUuid() );
 }
 
-void Core::handleTransportUp( VNumber user_id, QSet<VNumber>& reachable_users, bool preferences_sent )
+void Core::handleTransportUp( VNumber user_id, QSet<VNumber>& reachable_users, bool declaration_sent )
 {
   const bool was_reachable = m_networkReachableUsers.contains( user_id ) || m_bluetoothReachableUsers.contains( user_id );
   const qsizetype network_reachable_before = m_networkReachableUsers.size();
@@ -2237,6 +2235,7 @@ void Core::handleTransportUp( VNumber user_id, QSet<VNumber>& reachable_users, b
   User user = m_userManager.findUser( user_id );
   if( !user.isValid() )
     return;
+  m_farSight.forget( user.privateUuid() ); // linked: its declaration speaks for it now
 
   // The only place a peer becomes Online, as handleTransportDown() is the
   // only place it goes Offline: both follow the reachability sets going
@@ -2249,21 +2248,22 @@ void Core::handleTransportUp( VNumber user_id, QSet<VNumber>& reachable_users, b
   qCDebug( lcCore ) << qPrintable( objectName() ) << "peer online:" << qPrintable( LogText::quoted( user.profile().displayName() ) )
                      << "(id" << user_id << ")";
 
-  // Queued, not sent immediately: everything destined for a peer -- this
-  // small announcement included -- drains through the same tick-driven
-  // outbox (see onTickEvent()), rather than one path for "small messages
-  // sent right away" and another for "bulk catch-up work, rate-limited"
-  // like the legacy codebase had for VCard vs. groups/offline messages. At
-  // most one tick of delay in exchange for a single mechanism. A peer held
-  // until judged already has them: they were what it judged us on.
-  if( !preferences_sent )
-    offerPreferences( user_id ); // its digest of ours decides whether they go whole
+  // **Direct, then the outbox**: what must lead on this link -- our
+  // declaration, the preferences' exchange, the Announce binding, our
+  // presence -- goes on it at once (sendToReachablePeer()); the requests
+  // and the group digest wait in the outbox for the tick. **Our
+  // declaration first, our preferences only now**: a peer held until
+  // judged had the declaration on its first link, and is accepted here; a
+  // peer not held gets both, the declaration at once.
+  if( !declaration_sent )
+    sendSightDeclaration( SightPeer{ user_id, sightKeyOf( user ) } );
+  offerPreferences( user_id ); // its digest of ours decides whether they go whole
 
   // Our Announce ids, before the requests: its own binding, coming the same way, tells it our stamps.
   postAnnounceBinding( user_id );
 
-  // Same outbox, right after preferences.
-  postIdentityRequests( user );
+  // Same outbox, right after preferences -- a known peer's once its binding tells its versions.
+  postIdentityRequestsWhenBound( user );
   // Our presence, and the peer's kept from before this link-up: both read nothing the other link-up messages bring.
   tellPresenceAtLinkUp( user_id );
   applyWaitingPresence( user_id );
@@ -2315,7 +2315,44 @@ void Core::postIdentityRequest( const User& user )
   post( user.id(), Message( Message::Type::UserIdentityRequest, identity_request.toByteArray() ), SmartOutbox::Kind::Backlog );
 }
 
-void Core::postIdentityRequests( const User& user )
+void Core::postIdentityRequestsWhenBound( const User& user )
+{
+  const bool is_known = user.profile().lastModified().isValid() || user.avatar().lastModified().isValid();
+  // Heard in broadcast with a binding's stamps: its own Announce already tells, nothing to wait for.
+  const bool is_told = m_heardInBroadcast.contains( user.id() ) && m_announceBindings.hasStamps( user.privateUuid() );
+  if( !is_known || is_told || user.signingPublicKey().isEmpty() || m_announceConfig.identityWaitMsecs <= 0 )
+  {
+    postIdentityRequests( user ); // nothing to spare, or nothing to learn: a new person's name and picture come now
+    return;
+  }
+  m_identityRequestsAwaitingBinding.insert( user.id(), m_monotonicClock.elapsed() + m_announceConfig.identityWaitMsecs );
+}
+
+void Core::askIdentityRequestsPastTheirWait()
+{
+  if( m_identityRequestsAwaitingBinding.isEmpty() )
+    return;
+  const qint64 now_msecs = m_monotonicClock.elapsed();
+  for( auto it = m_identityRequestsAwaitingBinding.begin(); it != m_identityRequestsAwaitingBinding.end(); )
+  {
+    if( !m_peerLinks.hasLinks( it.key() ) )
+    {
+      it = m_identityRequestsAwaitingBinding.erase( it ); // its link closed first: nothing to ask on
+      continue;
+    }
+    if( it.value() > now_msecs )
+    {
+      ++it;
+      continue;
+    }
+    const VNumber user_id = it.key();
+    it = m_identityRequestsAwaitingBinding.erase( it );
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "no binding from user id" << user_id << "within" << m_announceConfig.identityWaitMsecs << "ms -- asking as at any link-up";
+    postIdentityRequests( m_userManager.findUser( user_id ) );
+  }
+}
+
+void Core::postIdentityRequests( const User& user, bool bound_now )
 {
   // Every responder answers only a version newer than the one we name,
   // so a request naming the version the peer's own binding said it has
@@ -2325,7 +2362,10 @@ void Core::postIdentityRequests( const User& user )
   // purpose). **Only while heard**: a peer gone out of broadcast range
   // may have changed since its last binding, and nothing else would ask.
   const bool is_signing_key_pinned = !user.signingPublicKey().isEmpty();
-  const bool has_announced = is_signing_key_pinned && m_heardInBroadcast.contains( user.id() ) && m_announceBindings.hasStamps( user.privateUuid() );
+  // **Or a binding of this very link**: fresh, it needs no Announce heard since (an Announce is anonymous, its id new
+  // at every start, so a restarted peer is heard under an id nobody can name until its binding arrives).
+  const bool has_announced = is_signing_key_pinned && m_announceBindings.hasStamps( user.privateUuid() )
+                             && ( bound_now || m_heardInBroadcast.contains( user.id() ) );
   const bool is_profile_current = has_announced && m_announceBindings.profileVersion( user.privateUuid() ) == user.profile().lastModified();
   // The extended fields have a version of their own: a peer that never
   // counted us as its Contact never sent them, and stays asked once per
@@ -2404,10 +2444,19 @@ void Core::onPeerLinkUp( VNumber user_id, const PeerLink& link )
   restartStallAsksOf( user_id ); // a new link is a new chance for a download whose asks were spent
   const auto transport_noted = qScopeGuard( [ this, user_id ]() { noteTransportOf( user_id ); } ); // after every early return too
   const quint64 previous_primary = m_peerLinks.primaryLinkId( user_id );
+  const QList<PeerLink> links_before = m_peerLinks.links( user_id );
   // The dispute is decided here, against the pin as it is now, whatever
   // it was when judgeProvenKey() ran: the pin may have moved in between.
   PeerLink recorded = link;
   const User linked_user = m_userManager.findUser( user_id );
+  // Linked again: its link judges it afresh -- under the key it proves, another key's entry being another peer's.
+  // **Only a link on a network of ours**: over Bluetooth or loopback its end remembers no address to dial, so the one
+  // kept would be lost (rememberOutOfSight()).
+  if( !link.isBluetooth() && !networkKeyOf( link.localAddress ).isEmpty() )
+  {
+    m_outOfSightRedials.forget( linked_user.privateUuid(), link.staticKey.isEmpty() ? linked_user.e2ePublicKey() : link.staticKey );
+    m_networkStats.setOutOfSightRedialsKept( m_outOfSightRedials.size() );
+  }
   const QByteArray& pinned_key = linked_user.e2ePublicKey();
   recorded.isDisputed = link.provesOtherKeyThan( pinned_key );
   m_peerLinks.addLink( user_id, recorded, preferIPv6() );
@@ -2430,11 +2479,42 @@ void Core::onPeerLinkUp( VNumber user_id, const PeerLink& link )
   // Over Bluetooth our LAN endpoints, to a peer the link proves; a network
   // link instead may be what an endpoint it sent found.
   if( link.isBluetooth() )
+  {
     sendLanEndpointsIfDue( user_id );
+    if( !recorded.isDisputed )
+      noteMetOverBluetooth( linked_user );
+  }
   else if( m_lanFromBluetooth.noteLinked( user_id ) )
   {
     qCDebug( lcCore ) << qPrintable( objectName() ) << "a network link to user id" << user_id << "came up after a dial of a LAN endpoint it sent over Bluetooth";
     emit lanFromBluetoothReported( user_id, link.remoteAddress, LanFromBluetoothOutcome::Linked );
+  }
+
+  // **A key new beside another's link on this transport**: its manager
+  // reports the peer connected once, at the first link, whatever key that
+  // one proved. What a first link starts is started here for this key.
+  const SightPeer peer{ user_id, linkKeyOf( linked_user, link ) };
+  const bool joins_transport = std::ranges::any_of( links_before, [ &link ]( const PeerLink& other ) { return other.isBluetooth() == link.isBluetooth(); } );
+  const bool key_had_link = std::ranges::any_of( links_before, [ & ]( const PeerLink& other ) { return linkKeyOf( linked_user, other ) == peer.key; } );
+  if( !joins_transport || key_had_link )
+    return;
+  if( m_pendingSight.contains( peer ) )
+  {
+    if( link.isBluetooth() )
+      m_pendingSight.noteBluetoothArrival( peer );
+    else
+    {
+      PendingSightTable::NetworkArrival arrival;
+      arrival.address = link.remoteAddress;
+      m_pendingSight.noteNetworkArrival( peer, arrival );
+    }
+    awaitSight( peer );
+  }
+  else if( isLinkedPeer( user_id ) )
+  {
+    sendSightDeclaration( peer );
+    if( peer.key == pinned_key )
+      greetBesideAnotherKey( user_id );
   }
 }
 
@@ -2447,6 +2527,8 @@ void Core::onManualDialGaveUp( const NetworkAddress& network_address )
 
 void Core::onHostNotFound( const QString& host_name, DialReason reason )
 {
+  m_lookedUpHosts.insert( host_name.toLower(), QHostAddress() );
+  emit addedAddressesChanged();
   if( reason != DialReason::Manual )
   {
     qCDebug( lcCore ) << qPrintable( objectName() ) << "found no address for" << qPrintable( host_name ) << "-- reason" << dialReasonName( reason ) << "; nothing dialed";
@@ -2459,6 +2541,8 @@ void Core::onHostNotFound( const QString& host_name, DialReason reason )
 
 void Core::onHostLookedUp( const QString& host_name, const NetworkAddress& network_address, DialReason reason )
 {
+  m_lookedUpHosts.insert( host_name.toLower(), network_address.hostAddress() );
+  emit addedAddressesChanged();
   if( reason == DialReason::Manual )
     emit manualHostLookedUp( host_name, network_address );
 }
@@ -2480,6 +2564,12 @@ void Core::onPeerLinkDown( VNumber user_id, quint64 link_id )
   if( std::ranges::none_of( links_after, []( const PeerLink& link ) { return link.isBluetooth(); } ) && m_peerLanEndpoints.remove( user_id ) )
     m_lanFromBluetooth.forgetPeer( user_id );
 
+  // Its key's last network link, gone while that key was out of our sight: kept to be dialed when our circles bring it in.
+  const User gone_user = m_userManager.findUser( user_id );
+  if( gone_link != links_before.end() && !gone_link->isBluetooth()
+      && std::ranges::none_of( links_after, [ & ]( const PeerLink& link ) { return !link.isBluetooth() && linkKeyOf( gone_user, link ) == linkKeyOf( gone_user, *gone_link ); } ) )
+    rememberOutOfSight( user_id, *gone_link );
+
   // The last link proving the pin is gone and a disputed one stays: it was
   // judged while that link lived (SmartIdentityJudge's "a live link proves
   // the pin" row), a fact no longer true. Judged again, as if it had just
@@ -2499,11 +2589,12 @@ void Core::onPeerLinkDown( VNumber user_id, quint64 link_id )
 
   // The disputed link that kept this user's own announcements from being
   // applied (isIdentityContested()) is gone and the proven one remains:
-  // what the real peer sent meanwhile was ignored, so it is asked again.
+  // what the real peer sent meanwhile was ignored, so it is asked again, its preferences too.
   if( was_contested && gone_link != links_before.end() && gone_link->isDisputed && !isIdentityContested( user_id ) && isIdentityProven( user_id ) )
   {
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "the disputed link" << link_id << "to user id" << user_id << "went away -- asking its proven peer for its identity again";
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "the disputed link" << link_id << "to user id" << user_id << "went away -- asking its proven peer for its identity and preferences again";
     postIdentityRequests( m_userManager.findUser( user_id ) );
+    offerPreferences( user_id ); // its answer brings what it changed meanwhile
   }
 
   // A link that is gone can no longer be the one keeping this peer
@@ -2515,6 +2606,10 @@ void Core::onPeerLinkDown( VNumber user_id, quint64 link_id )
   // the *user* still counts as not responding.
   if( !m_peerLinks.hasLinks( user_id ) )
     return; // the peer's last link: onPeerDisconnected() follows, and handleTransportDown() forgets the rest
+  if( gone_link != links_before.end() )
+    forgetKeyOfGoneLink( user_id, *gone_link );
+  if( !isLinkedPeer( user_id ) )
+    return; // what is left is held or refused: nothing of it is reached
 
   // Only while the peer still has a link, and therefore still has a
   // state worth reporting: a peer whose last link has just gone is not
@@ -2840,11 +2935,45 @@ void Core::redialSilentPeer( VNumber user_id )
   // their own ways back.
   if( !m_networkReachableUsers.contains( user_id ) || primaryLinkIsBluetooth( user_id ) )
     return;
-  const NetworkAddress address = m_userManager.findUser( user_id ).networkAddress();
-  if( !address.isHostAddressValid() )
+  const User user = m_userManager.findUser( user_id );
+  const NetworkAddress announced = user.networkAddress();
+  QList<NetworkAddress> candidates{ announced };
+  const QList<LeaseClaim> claims = m_leases.claims( user.privateUuid() );
+  if( const std::optional<LeaseClaim> latest = m_leases.latestBroadcastClaim( user.privateUuid() ); latest.has_value() )
+    candidates.append( latest->address );
+  for( const LeaseClaim& claim : claims )
+  {
+    // A link's remote end may be a port it dialed from: its host, at the port it listens on.
+    if( claim.source == LeaseClaim::Source::Connection && announced.hostPort() != 0 )
+      candidates.append( NetworkAddress( claim.address.hostAddress(), announced.hostPort() ) );
+    else
+      candidates.append( claim.address );
+  }
+  for( const NetworkAddress& address : std::as_const( candidates ) )
+  {
+    if( !address.isHostAddressValid() || !isOnJoinedNetwork( address.hostAddress() ) )
+      continue;
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "dialing user id" << user_id << "again at" << qPrintable( address.toString() ) << "-- every link of it is silent";
+    emit directConnectRequested( address, DialReason::Redial );
     return;
-  qCDebug( lcCore ) << qPrintable( objectName() ) << "dialing user id" << user_id << "again at" << qPrintable( address.toString() ) << "-- every link of it is silent";
-  emit directConnectRequested( address, DialReason::Redial );
+  }
+  qCDebug( lcCore ) << qPrintable( objectName() ) << "user id" << user_id << "is silent on every link and has no address on a network still joined -- not dialed again";
+}
+
+bool Core::isOnJoinedNetwork( const QHostAddress& host ) const
+{
+  const QList<JoinedNetwork>& joined = m_localNetworks.joinedNetworks();
+  if( joined.isEmpty() || host.isLoopback() )
+    return true;
+  for( const JoinedNetwork& network : joined )
+  {
+    for( const QNetworkAddressEntry& entry : network.addressEntries )
+    {
+      if( host.isInSubnet( entry.ip(), entry.prefixLength() ) )
+        return true;
+    }
+  }
+  return false;
 }
 
 void Core::updateNotRespondingState( VNumber user_id )
@@ -2902,6 +3031,54 @@ void Core::closePeerLink( VNumber user_id, quint64 link_id )
 void Core::onPeerDisconnected( VNumber user_id )
 {
   const auto transport_noted = qScopeGuard( [ this, user_id ]() { noteTransportOf( user_id ); } ); // after every early return too
+  // NetworkManager reports every linkDown() first; this only guards against a
+  // missed one -- a losing duplicate of two links dialed at once may be.
+  // **A link missed is gone all the same**: its peer's word is remembered as
+  // onPeerLinkDown() would, before an unjudged row is forgotten below.
+  const QList<PeerLink> links_missed = m_peerLinks.links( user_id );
+  m_peerLinks.removeLinks( user_id, false );
+  syncLeaseLinks( user_id );
+  QSet<QByteArray> keys_remembered; // one entry a key, its latest link's
+  for( qsizetype i = links_missed.size() - 1; i >= 0; --i )
+  {
+    const PeerLink& missed = links_missed.at( i );
+    const QByteArray key = linkKeyOf( m_userManager.findUser( user_id ), missed );
+    if( missed.isBluetooth() || keys_remembered.contains( key ) )
+      continue;
+    keys_remembered.insert( key );
+    rememberOutOfSight( user_id, missed );
+  }
+  forgetRelayDropsOf( user_id );
+  const QList<QByteArray> held_keys = m_pendingSight.keysOf( user_id );
+  const bool was_reachable = m_networkReachableUsers.contains( user_id );
+  for( const QByteArray& key : held_keys )
+  {
+    const SightPeer peer{ user_id, key };
+    if( const std::optional<PendingSightTable::Entry> gone = m_pendingSight.noteTransportGone( peer, false ); gone.has_value() )
+      forgetUnjudgedPeer( peer, *gone );
+  }
+  if( hasLegacyLink( user_id ) )
+    return; // a native link under a 5.x contact's uuid ended: theirs is up
+  if( !held_keys.isEmpty() && !was_reachable )
+  {
+    dropNetworkAsksOf( user_id );
+    return; // never reachable: nothing to take offline
+  }
+  endNetworkReach( user_id );
+}
+
+bool Core::hasLegacyLink( VNumber user_id ) const
+{
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  return m_legacyLinkHosts.contains( user_id );
+#else
+  Q_UNUSED( user_id )
+  return false;
+#endif
+}
+
+void Core::dropNetworkAsksOf( VNumber user_id )
+{
   // Network-only, and deliberately ahead of handleTransportDown() -- see
   // pauseFileTransfersForDisconnectedPeer()'s own doc comment on why this can't
   // just live inside that shared helper.
@@ -2909,19 +3086,52 @@ void Core::onPeerDisconnected( VNumber user_id )
   m_requestsHeldForKeyChange.remove( user_id ); // its reconnect asks again by itself
   m_profileAskedAtConnect.remove( user_id );
   m_avatarAskedAtConnect.remove( user_id );
+  m_identityRequestsAwaitingBinding.remove( user_id ); // its link closed before its binding: nothing posted
   m_directPeerHostAddresses.remove( user_id );
-  m_peerLinks.removeLinks( user_id, false ); // NetworkManager reports every linkDown() first; this only guards against a missed one
-  syncLeaseLinks( user_id );
-  forgetRelayDropsOf( user_id );
-  if( m_pendingSight.contains( user_id ) )
-  {
-    // Never reachable: nothing to take offline.
-    if( const std::optional<PendingSightTable::Entry> gone = m_pendingSight.noteTransportGone( user_id, false ); gone.has_value() )
-      forgetUnjudgedPeer( user_id, *gone );
-    return;
-  }
+}
+
+void Core::endNetworkReach( VNumber user_id )
+{
+  dropNetworkAsksOf( user_id );
   handleTransportDown( user_id, m_networkReachableUsers );
   releaseAnnounceBinding( user_id );
+}
+
+void Core::forgetKeyOfGoneLink( VNumber user_id, const PeerLink& gone_link )
+{
+  const User user = m_userManager.findUser( user_id );
+  const SightPeer peer{ user_id, linkKeyOf( user, gone_link ) };
+  const QList<PeerLink> links = m_peerLinks.links( user_id );
+  const bool key_on_transport = std::ranges::any_of( links, [ & ]( const PeerLink& link ) { return link.isBluetooth() == gone_link.isBluetooth() && linkKeyOf( user, link ) == peer.key; } );
+  if( !key_on_transport && m_pendingSight.contains( peer ) )
+  {
+    if( const std::optional<PendingSightTable::Entry> gone = m_pendingSight.noteTransportGone( peer, gone_link.isBluetooth() ); gone.has_value() )
+      forgetUnjudgedPeer( peer, *gone );
+  }
+  else if( std::ranges::none_of( links, [ & ]( const PeerLink& link ) { return linkKeyOf( user, link ) == peer.key; } ) )
+  {
+    // The key's last link: its word goes with it, and the person's is kept as at their last link.
+    if( peer.key == personKeyOf( user ) )
+      keepLinkWord( user_id );
+    forgetWordsOf( peer );
+    m_linksClosingForSight.remove( peer );
+  }
+
+  // **A link held or refused reaches nobody**: with no judged one left on a
+  // transport, the peer is gone from it, though its manager still counts it there.
+  const auto only_held_on = [ & ]( bool bluetooth )
+  {
+    const auto on_transport = [ bluetooth ]( const PeerLink& link ) { return link.isBluetooth() == bluetooth; };
+    return std::ranges::any_of( links, on_transport )
+           && std::ranges::all_of( links, [ & ]( const PeerLink& link ) { return !on_transport( link ) || m_pendingSight.contains( SightPeer{ user_id, linkKeyOf( user, link ) } ); } );
+  };
+  if( m_networkReachableUsers.contains( user_id ) && !hasLegacyLink( user_id ) && only_held_on( false ) )
+    endNetworkReach( user_id );
+  if( m_bluetoothReachableUsers.contains( user_id ) && only_held_on( true ) )
+  {
+    handleTransportDown( user_id, m_bluetoothReachableUsers );
+    releaseAnnounceBinding( user_id );
+  }
 }
 
 void Core::onBluetoothPeerDisconnected( VNumber user_id )
@@ -2930,12 +3140,16 @@ void Core::onBluetoothPeerDisconnected( VNumber user_id )
   m_peerLinks.removeLinks( user_id, true, preferIPv6() ); // BluetoothManager reports linkDown() first; this only guards against a missed one
   syncLeaseLinks( user_id );
   forgetRelayDropsOf( user_id );
-  if( m_pendingSight.contains( user_id ) )
+  const QList<QByteArray> held_keys = m_pendingSight.keysOf( user_id );
+  const bool was_reachable = m_bluetoothReachableUsers.contains( user_id );
+  for( const QByteArray& key : held_keys )
   {
-    if( const std::optional<PendingSightTable::Entry> gone = m_pendingSight.noteTransportGone( user_id, true ); gone.has_value() )
-      forgetUnjudgedPeer( user_id, *gone );
-    return;
+    const SightPeer peer{ user_id, key };
+    if( const std::optional<PendingSightTable::Entry> gone = m_pendingSight.noteTransportGone( peer, true ); gone.has_value() )
+      forgetUnjudgedPeer( peer, *gone );
   }
+  if( !held_keys.isEmpty() && !was_reachable )
+    return;
   handleTransportDown( user_id, m_bluetoothReachableUsers );
   releaseAnnounceBinding( user_id );
 }
@@ -2958,12 +3172,16 @@ void Core::handleTransportDown( VNumber user_id, QSet<VNumber>& reachable_users 
   if( m_networkReachableUsers.contains( user_id ) || m_bluetoothReachableUsers.contains( user_id ) )
     return; // still reachable over the other transport -- see onPeerDisconnected()'s own comment
 
-  // Its circles may change while it is away: what its link brought is no
-  // longer a reason to withhold anything.
-  m_circlesDeclaredOnLink.remove( user_id );
-  m_resolvedLinkLocalAddresses.remove( user_id );
+  // Its circles may change while it is away: its link's word is kept as
+  // its latest, until a newer one (an Announce, a far list not seen since,
+  // its next link) -- never forgotten here, which would hand the verdict
+  // back to the Announce that word had overruled.
+  keepLinkWord( user_id );
+  m_liveLinkWords.remove( user_id );
+  m_bindingsOfOtherKeys.remove( user_id );
+  m_refusedByPeerOutOfSight.remove( user_id );
   m_peerPreferencesOnTheirWay.remove( user_id ); // its link's exchange is over
-  m_linksClosingForSight.remove( user_id );
+  m_linksClosingForSight.removeIf( [ user_id ]( const SightPeer& peer ) { return peer.userId == user_id; } );
 
   // Unreachable now, so "it owes us an answer" has stopped being a
   // statement about anything. **Dropped silently, with no
@@ -2986,10 +3204,12 @@ void Core::handleTransportDown( VNumber user_id, QSet<VNumber>& reachable_users 
   const bool presence_cleared = user.peerPresence().status != PresenceStatus::Available;
   user.setPeerPresence( PeerPresence() ); // a presence lasts no longer than the last link
   m_toldPresenceOtherwise.remove( user_id );
+  m_toldDeviceName.remove( user_id );
   m_presenceWaiting.remove( user_id );
   m_presencePace.forget( user_id );
   user.setLastConnection( m_clockGuard.now() );
   user.setLastSeenActiveDay( m_activeDayCalendar.today() );
+  m_lastSeenSavedAtMsecs.remove( user_id ); // written below: the next link's first message writes again
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   user.setLegacy( false ); // runtime-only: "reached through the bridge right now"
 #endif
@@ -3019,8 +3239,52 @@ void Core::handleTransportDown( VNumber user_id, QSet<VNumber>& reachable_users 
   emit userDisconnected( user_id );
 }
 
-void Core::onMessageReceived( VNumber user_id, const Message& message )
+void Core::noteHeardFrom( VNumber user_id )
 {
+  User user = m_userManager.findUser( user_id );
+  if( !user.isValid() || user.isLocal() || !user.lastConnection().isValid() )
+    return;
+  user.setLastConnection( m_clockGuard.now() );
+  m_userManager.setUser( user );
+  const qint64 now_msecs = m_monotonicClock.elapsed();
+  const auto saved = m_lastSeenSavedAtMsecs.constFind( user_id );
+  if( saved != m_lastSeenSavedAtMsecs.cend() && now_msecs - *saved < m_keepaliveConfig.lastSeenSaveIntervalMsecs )
+    return;
+  m_lastSeenSavedAtMsecs.insert( user_id, now_msecs );
+  emit userSaveRequested( user_id ); // nothing to show: "last seen" is shown only once it is offline
+}
+
+void Core::stampLastSeenAtStop()
+{
+  const QDateTime now = m_clockGuard.now();
+  int stamped = 0;
+  QList<VNumber> online_ids;
+  for( const User& user : m_userManager.remoteUsers() )
+  {
+    if( user.status() == User::Online )
+      online_ids.append( user.id() );
+  }
+  for( VNumber user_id : online_ids )
+  {
+    User user = m_userManager.findUser( user_id );
+    user.setLastConnection( now );
+    m_userManager.setUser( user );
+    emit userSaveRequested( user.id() );
+    ++stamped;
+  }
+  m_lastSeenSavedAtMsecs.clear();
+  qCDebug( lcCore ) << qPrintable( objectName() ) << "stops:" << stamped << "peer(s) online last seen now";
+}
+
+void Core::onMessageReceived( VNumber user_id, const Message& message, const QByteArray& link_key )
+{
+  // **The key of the link it came on decides its sight**, never the user's
+  // alone: another key under the same uuid is judged on its own word.
+  // Relayed, it came on no link of theirs: the pinned key opened it. A link
+  // that proved none (a 5.x peer's) is never a key still to confirm.
+  const User sender = m_userManager.findUser( user_id );
+  const SightPeer peer{ user_id, !link_key.isEmpty() ? link_key : m_deliveringRelayedMessage ? sender.e2ePublicKey() : personKeyOf( sender ) };
+
   // Single choke point for "discard anything from a blocked peer",
   // covering every Message::Type below rather than repeating
   // isUserBlocked() per handler. Reaches relayed traffic too: a
@@ -3045,22 +3309,25 @@ void Core::onMessageReceived( VNumber user_id, const Message& message )
   // has what it sends kept for its admission -- its preferences alone are
   // read now, since they decide -- and a peer judged out of sight is
   // heard no more, relayed traffic included (the envelope's origin comes
-  // back through here). Relay itself is exempt as above; UserPreferences
-  // always pass, since new ones may bring a peer back into sight.
+  // back through here). Relay itself is exempt as above; a SightDeclaration
+  // always passes, since it is what judges, and new ones may bring a peer
+  // back into sight. **Its preferences and their exchange are held like the
+  // rest**: answered only once we accept it, so nothing of ours but the
+  // declaration goes before our verdict.
   // **Its AnnounceBinding is never held nor dropped for sight**: it is what
-  // lets an Announce judge the link as its preferences would -- one heard
+  // lets an Announce judge the link as its declaration would -- one heard
   // before the link, or a newer one bringing the peer back -- and it
   // carries only ids and their proofs.
-  if( message.type() != Message::Type::UserPreferences && message.type() != Message::Type::PreferencesExchange
-      && message.type() != Message::Type::AnnounceBinding )
+  if( message.type() != Message::Type::SightDeclaration && message.type() != Message::Type::AnnounceBinding )
   {
-    if( m_pendingSight.isWaiting( user_id ) )
+    if( m_pendingSight.isWaiting( peer ) )
     {
-      holdForSight( user_id, message );
+      holdForSight( peer, message );
       return;
     }
-    if( m_pendingSight.isRefused( user_id )
-        || ( message.type() != Message::Type::Relay && isUserKnownOutOfSight( user_id ) ) )
+    if( m_pendingSight.isRefused( peer )
+        || ( message.type() != Message::Type::Relay && ( m_deliveringRelayedMessage ? isUserKnownOutOfSight( user_id ) : isLinkOutOfSight( peer ) ) )
+        || ( m_deliveringRelayedMessage && !isInSightAcrossAHop( user_id ) ) )
     {
       qCDebug( lcCore ) << qPrintable( objectName() ) << "discarding Message::Type" << static_cast<int>( message.type() )
                          << "from user id" << user_id << "-- out of sight of our circles";
@@ -3079,6 +3346,10 @@ void Core::onMessageReceived( VNumber user_id, const Message& message )
     qCDebug( lcCore ) << qPrintable( objectName() ) << "dropping a relayed peer-list message of type" << static_cast<int>( message.type() ) << "originating from user id" << user_id;
     return;
   }
+
+  // Heard from it, whatever it says -- first-hand only: a Relay envelope speaks for its hop, never for its origin.
+  if( !m_deliveringRelayedMessage )
+    noteHeardFrom( user_id );
 
   switch( message.type() )
   {
@@ -3125,7 +3396,10 @@ void Core::onMessageReceived( VNumber user_id, const Message& message )
     onGroupNotMemberReceived( user_id, message );
     return;
   case Message::Type::AnnounceBinding:
-    onAnnounceBindingReceived( user_id, message );
+    onAnnounceBindingReceived( peer, message );
+    return;
+  case Message::Type::SightDeclaration:
+    onSightDeclarationReceived( peer, message );
     return;
   case Message::Type::ChatMessage:
     onChatMessageReceived( user_id, message );
@@ -3429,6 +3703,7 @@ void Core::onNetworkOnlineStateChanged( bool is_online )
   else
   {
     qCDebug( lcCore ) << qPrintable( objectName() ) << "network is no longer available -- going offline";
+    refreshLocalLanEndpoints(); // an address of a network just left is told to nobody met over Bluetooth
     emit disconnectAllRequested();
   }
 }
@@ -3472,7 +3747,7 @@ void Core::onBackgroundWakeProbesSettled( int asked, int closed )
   }
   qCDebug( lcCore ) << qPrintable( objectName() ) << "background wake:" << asked << "link(s) asked," << closed << "closed silent; one Announce, and"
                     << rows.size() << "saved address(es) of" << peers.size() << "peer(s) with no link announced to, then dialed if silent";
-  emit broadcastRequested( SearchDistance::Near );
+  emit broadcastRequested( SearchDistance::Near, ++m_searchAsk );
   announceThenDialSavedAddresses( rows );
   if( !m_backgroundWakeOpen )
     return;
@@ -3523,6 +3798,8 @@ AnnounceCounter Core::takeBluetoothHelloCounter()
 
 void Core::startBluetoothSearch( SearchAskedBy asked_by )
 {
+  if( isBluetoothTurnedOff() )
+    return; // bluetoothSearchProblem() says it, for the whole run
   if( m_systemSuspended )
   {
     qCDebug( lcCore ) << qPrintable( objectName() ) << "not searching over Bluetooth -- suspended since the Bye, until the resume";
@@ -3538,7 +3815,8 @@ void Core::stopBluetoothSearch()
 
 void Core::searchNetworkUsers( std::optional<SearchDistance> distance )
 {
-  emit broadcastRequested( distance.value_or( searchDistance() ) );
+  m_searchedNetwork.reset();
+  emit broadcastRequested( distance.value_or( searchDistance() ), ++m_searchAsk );
 }
 
 void Core::startMulticastSearch()
@@ -3553,23 +3831,13 @@ void Core::stopMulticastSearch()
 
 void Core::searchUsers( SearchAskedBy asked_by, bool by_network, bool by_bluetooth, bool by_multicast, std::optional<SearchDistance> distance )
 {
-  // Or'ed, not replaced: a search asked during another keeps what that one
-  // started, so the shared timeout still stops it.
-  m_searchBluetoothActive = m_searchBluetoothActive || by_bluetooth;
-  m_searchMulticastActive = m_searchMulticastActive || by_multicast;
-  // Ticks, not a raw millisecond countdown -- see m_searchTicksRemaining's
-  // own doc comment on why this rides onTickEvent()'s existing heartbeat
-  // instead of a private QTimer. **Deliberately the longest window
-  // asked**: a search with Bluetooth lasts bluetoothSearchMsecs, since a
-  // device is visible only while it searches and two people press Search
-  // seconds apart; one asked during another never shortens it, only
-  // Bluetooth off the air does (reportBluetoothSearchProblem()).
-  const int ticks_without_bluetooth = static_cast<int>( ( NetworkDefaults::c_searchIntervalMs + 999 ) / 1000 );
-  int window_ticks = ticks_without_bluetooth;
-  if( by_bluetooth )
-    window_ticks = std::max( window_ticks, static_cast<int>( ( m_announceConfig.bluetoothSearchMsecs + 999 ) / 1000 ) );
-  m_searchTicksRemaining = std::max( m_searchTicksRemaining, window_ticks );
-  m_searchTicksWithoutBluetooth = std::max( m_searchTicksWithoutBluetooth, ticks_without_bluetooth );
+  by_bluetooth = by_bluetooth && !isBluetoothTurnedOff(); // nobody would ever say it is over: the search lasts as without it
+  SmartSearchProgress::Windows windows;
+  windows.minimum = static_cast<int>( ( NetworkDefaults::c_searchIntervalMs + 999 ) / 1000 );
+  windows.bluetooth = static_cast<int>( ( m_announceConfig.bluetoothSearchMsecs + 999 ) / 1000 );
+  windows.silence = c_searchSilenceTicks;
+  m_searchProgress.start( asked_by != SearchAskedBy::Automatic, SearchMechanisms{ by_network, by_bluetooth, by_multicast }, windows,
+                          distance.value_or( searchDistance() ), m_searchAsk + 1, reachableUserIds() );
 
   // After the window: a backend that refuses at once cuts it short.
   if( by_network )
@@ -3582,12 +3850,64 @@ void Core::searchUsers( SearchAskedBy asked_by, bool by_network, bool by_bluetoo
   if( by_multicast )
     startMulticastSearch();
   emit searchStarted();
+  publishSearchProgress();
+}
+
+void Core::searchAddedNetwork( const HostToContact& network, SearchAskedBy asked_by )
+{
+  SmartSearchProgress::Windows windows;
+  windows.minimum = static_cast<int>( ( NetworkDefaults::c_searchIntervalMs + 999 ) / 1000 );
+  windows.silence = c_searchSilenceTicks;
+  const bool joins_wider = m_searchProgress.isNetworkRunning() && !m_searchProgress.progress().oneNetwork;
+  m_searchProgress.start( asked_by != SearchAskedBy::Automatic, SearchMechanisms{ true, false, false }, windows, SearchDistance::Near, m_searchAsk + 1, reachableUserIds(), true );
+  m_searchedNetwork = joins_wider ? std::nullopt : std::optional<HostToContact>( network );
+  emit oneNetworkSearchRequested( network, ++m_searchAsk );
+  emit searchStarted();
+  publishSearchProgress();
 }
 
 void Core::onOwnSubnetRunEnded( int addresses, int answered )
 {
   qCDebug( lcCore ) << qPrintable( objectName() ) << "own-subnet run finished:" << addresses << "asked," << answered << "answered";
   setUnansweredRunAddresses( answered == 0 ? std::max( 0, addresses ) : 0 );
+}
+
+void Core::stopSearch()
+{
+  if( !m_searchProgress.isSearching() )
+    return;
+  qCDebug( lcCore ) << qPrintable( objectName() ) << "the search is stopped by whoever asked";
+  applySearchDue( m_searchProgress.stop() );
+  emit searchStopRequested();
+  emit searchCompleted( true );
+}
+
+SearchProgress Core::searchProgress() const
+{
+  SearchProgress progress = m_searchProgress.progress();
+  progress.foundUsers.removeIf( [ this ]( VNumber user_id )
+  {
+    const User user = m_userManager.findUser( user_id );
+    return !user.isValid() || user.isHidden() || isUserBlocked( user.privateUuid() );
+  } );
+  return progress;
+}
+
+void Core::onSearchRunProgressed( const SearchRunProgress& run )
+{
+  if( !m_searchProgress.noteRun( run ) || run.phase != SearchRunProgress::Phase::NetworkChanged )
+    return; // shown at the next tick
+  if( m_searchedNetwork )
+  {
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "another network during the search of" << qPrintable( m_searchedNetwork->toLine() ) << "-- asking it again from here";
+    m_searchProgress.restartNetwork( SearchDistance::Near, m_searchAsk + 1 );
+    emit oneNetworkSearchRequested( *m_searchedNetwork, ++m_searchAsk );
+    return;
+  }
+  const SearchDistance distance = searchDistance();
+  qCDebug( lcCore ) << qPrintable( objectName() ) << "another network during the search -- asking it, distance" << static_cast<int>( distance );
+  m_searchProgress.restartNetwork( distance, m_searchAsk + 1 );
+  searchNetworkUsers( distance );
 }
 
 void Core::setUnansweredRunAddresses( int addresses )
@@ -3609,26 +3929,48 @@ void Core::searchUsersAgain()
   searchUsers( SearchAskedBy::Person, mechanisms.network, mechanisms.bluetooth, mechanisms.multicast );
 }
 
-void Core::onSearchTimeout()
+void Core::applySearchDue( const SmartSearchProgress::Due& due )
 {
-  if( m_searchBluetoothActive )
+  if( due.stopBluetooth )
     stopBluetoothSearch();
-  if( m_searchMulticastActive )
+  if( due.stopMulticast )
     stopMulticastSearch();
+  publishSearchProgress();
+  if( due.finished )
+    emit searchCompleted( false );
+}
 
-  m_searchBluetoothActive = false;
-  m_searchMulticastActive = false;
+void Core::publishSearchProgress()
+{
+  if( m_publishedSearchProgress == m_searchProgress.progress() )
+    return;
+  m_publishedSearchProgress = m_searchProgress.progress();
+  emit searchProgressChanged();
+}
 
-  emit searchCompleted();
+QSet<VNumber> Core::reachableUserIds() const
+{
+  QSet<VNumber> user_ids;
+  for( const User& user : m_userManager.remoteUsers() )
+  {
+    if( ( user.status() == User::Online || announcedRelayHopFor( user.id() ) != ID_INVALID ) && !user.isHidden() && !isUserBlocked( user.privateUuid() ) )
+      user_ids.insert( user.id() );
+  }
+  return user_ids;
 }
 
 void Core::blockNetworkAddress( const NetworkAddress& blocked_address )
 {
+  if( !m_blockedNetworkAddresses.contains( blocked_address ) )
+    m_blockedNetworkAddresses.append( blocked_address );
+  emit addedAddressesChanged();
   emit blockAddressRequested( blocked_address );
 }
 
 void Core::unblockNetworkAddress( const NetworkAddress& blocked_address )
 {
+  m_blockedNetworkAddresses.removeAll( blocked_address );
+  emit addedAddressesChanged();
   emit unblockAddressRequested( blocked_address );
 }
 
@@ -3703,6 +4045,13 @@ bool Core::setSearchDistance( SearchDistance distance )
 
 SearchMechanisms Core::searchMechanisms() const
 {
+  SearchMechanisms mechanisms = storedSearchMechanisms();
+  mechanisms.bluetooth = mechanisms.bluetooth && !isBluetoothTurnedOff();
+  return mechanisms;
+}
+
+SearchMechanisms Core::storedSearchMechanisms() const
+{
   SearchMechanisms mechanisms;
   if( !mp_settings )
     return mechanisms;
@@ -3719,9 +4068,12 @@ SearchMechanisms Core::searchMechanisms() const
   return mechanisms;
 }
 
-bool Core::setSearchMechanisms( const SearchMechanisms& mechanisms )
+bool Core::setSearchMechanisms( const SearchMechanisms& asked )
 {
   const SearchMechanisms current = searchMechanisms();
+  SearchMechanisms mechanisms = asked;
+  if( isBluetoothTurnedOff() )
+    mechanisms.bluetooth = false; // as current: the choice kept is not written over
   if( !mp_settings || mechanisms == current )
     return false;
 
@@ -3757,17 +4109,24 @@ QByteArray Core::networkPassword() const
 {
   if( m_networkPasswordOverride )
     return *m_networkPasswordOverride;
-  return mp_secretStore ? NetworkPasswordStore::load( *mp_secretStore ) : QByteArray();
+  const QByteArray password = mp_secretStore ? NetworkPasswordStore::load( *mp_secretStore ) : QByteArray();
+  m_networkPasswordSaved = !password.isEmpty();
+  return password;
 }
 
 bool Core::hasNetworkPassword() const
 {
-  return useNetworkPassword() && !networkPassword().isEmpty();
+  return isNetworkPasswordApplied() && !networkPassword().isEmpty();
+}
+
+bool Core::isNetworkPasswordApplied() const
+{
+  return m_networkPasswordOverride || OfficeSwitches::passwordApplies( officeFacts() );
 }
 
 bool Core::isNetworkPasswordMissing() const
 {
-  if( m_networkPasswordOverride || !mp_secretStore || !useNetworkPassword() )
+  if( m_networkPasswordOverride || !mp_secretStore || !isNetworkPasswordApplied() )
     return false;
   bool unreadable = false;
   return NetworkPasswordStore::load( *mp_secretStore, &unreadable ).isEmpty() && !unreadable;
@@ -3775,7 +4134,7 @@ bool Core::isNetworkPasswordMissing() const
 
 bool Core::isNetworkPasswordUnreadable() const
 {
-  if( m_networkPasswordOverride || !mp_secretStore || !useNetworkPassword() )
+  if( m_networkPasswordOverride || !mp_secretStore || !isNetworkPasswordApplied() )
     return false;
   bool unreadable = false;
   (void)NetworkPasswordStore::load( *mp_secretStore, &unreadable );
@@ -3787,10 +4146,12 @@ void Core::setNetworkPasswordOverride( const QByteArray& password )
   if( password.isEmpty() )
   {
     m_networkPasswordOverride.reset();
+    forgetCirclesHeard();
     return;
   }
 
   m_networkPasswordOverride = password;
+  forgetCirclesHeard();
   qCDebug( lcCore ) << qPrintable( objectName() ) << "uses this run's own network password (--network-password-file), never stored";
 }
 
@@ -3806,7 +4167,10 @@ bool Core::setNetworkPassword( const QString& password )
 
   NetworkPasswordStore::removeMasterKey( *mp_secretStore ); // the next start derives the new one, on its transport thread
   if( NetworkPasswordStore::save( *mp_secretStore, password.trimmed().toUtf8() ) )
+  {
+    m_networkPasswordSaved = !password.trimmed().isEmpty();
     return true;
+  }
   qCWarning( lcCore ) << qPrintable( objectName() ) << "could not save the network password in the secret store -- nothing changed";
   return false;
 }
@@ -3823,6 +4187,17 @@ QByteArray Core::networkMasterKey() const
     qCWarning( lcCore ) << qPrintable( objectName() ) << "could not read the kept key of the network password -- each start derives it again";
   }
   return master;
+}
+
+QByteArray Core::listenOnlyNetworkMasterKey() const
+{
+  if( m_networkPasswordOverride || !mp_secretStore || isNetworkPasswordApplied() )
+    return QByteArray();
+  const QByteArray password = networkPassword();
+  if( password.isEmpty() )
+    return QByteArray();
+  bool unreadable = false;
+  return NetworkPasswordStore::loadMasterKey( *mp_secretStore, password, &unreadable );
 }
 
 void Core::keepNetworkMasterKey( const QByteArray& master_key, const QByteArray& check )
@@ -3844,7 +4219,20 @@ void Core::keepNetworkMasterKey( const QByteArray& master_key, const QByteArray&
 
 void Core::restartNetworkServices()
 {
+  forgetCirclesHeard(); // the restart may raise or lower the wall
   emit networkRestartRequested();
+}
+
+void Core::forgetCirclesHeard()
+{
+  m_outOfSightRedials.clear(); // learned without a password, or under the one before
+  m_networkStats.setOutOfSightRedialsKept( m_outOfSightRedials.size() );
+
+  const QList<QUuid> heard = m_circlesHeard.uuids();
+  for( const QUuid& uuid : heard )
+    m_circlesHeard.forget( uuid );
+  if( !heard.isEmpty() )
+    judgeSightAgain();
 }
 
 void Core::setMinimumPasswordProtection( std::optional<SmartPasswordProtection::Level> minimum )
@@ -3873,6 +4261,11 @@ bool Core::updateNetworkPassword( bool use_network_password, const QString& pass
   const bool changed = ( use_network_password != previous_use_network_password ) || ( new_password != previous_password );
   if( !changed )
     return false;
+  if( m_officeLocked && !use_network_password )
+  {
+    qCWarning( lcCore ) << qPrintable( objectName() ) << "refuses to stop using the network password: the administrator locks Office on -- nothing changed";
+    return false;
+  }
   if( isNetworkPasswordBelowMinimum( use_network_password, password ) )
   {
     qCWarning( lcCore ) << qPrintable( objectName() ) << "refuses a network password below the administrator's minimum ([Network] MinimumPasswordProtection) -- nothing changed";
@@ -3907,7 +4300,7 @@ bool Core::isUserBlocked( const QUuid& user_uuid ) const
   return m_blockedUsers.contains( user_uuid );
 }
 
-void Core::blockUser( VNumber user_id )
+void Core::blockUser( VNumber user_id, BlockOptions options )
 {
   const User user = m_userManager.findUser( user_id );
   if( !user.isValid() || user.isLocal() )
@@ -3916,6 +4309,19 @@ void Core::blockUser( VNumber user_id )
   const QUuid user_uuid = user.privateUuid();
   if( m_blockedUsers.contains( user_uuid ) )
     return; // already blocked
+
+  if( options.testFlag( BlockOption::RemoveFromGroups ) )
+  {
+    const QList<Group> groups = m_groupManager.customGroups();
+    for( const Group& group : groups )
+    {
+      if( group.isAdministeredHereWith( user_id ) )
+        (void)removeUserFromGroup( group.id(), user_id );
+    }
+  }
+
+  m_outOfSightRedials.forget( user_uuid );
+  m_networkStats.setOutOfSightRedialsKept( m_outOfSightRedials.size() );
 
   BlockedUser blocked_user;
   blocked_user.userUuid = user_uuid;
@@ -3926,6 +4332,24 @@ void Core::blockUser( VNumber user_id )
 
   m_blockedUsers.insert( user_uuid, blocked_user );
   emit blockedUserPersistRequested( blocked_user );
+  // **No longer a contact nor a favourite, by hand**: no rule of the
+  // administrator's and no network brings either back, and unblocking does
+  // not either -- the person adds them again. The keys stay pinned: they
+  // are what recognises the one blocked.
+  (void)setUserRelationship( user_id, User::Discovered );
+  (void)setUserFavorite( user_id, false );
+
+  // Hidden, and blocked from their archived chat: shown again, or they would
+  // be missing under Blocked, the one place to unblock them from.
+  User shown = m_userManager.findUser( user_id );
+  if( shown.isHidden() )
+  {
+    shown.setHiddenSinceActiveDay( 0 );
+    m_userManager.setUser( shown );
+    emit userUpdated( user_id );
+    if( !isChatArchivedByHand( user_id ) )
+      emit chatArchivedChanged( user_id, false );
+  }
 
   qCDebug( lcCore ) << qPrintable( objectName() ) << "blocked user id" << user_id << qPrintable( user_uuid.toString( QUuid::WithoutBraces ) );
 
@@ -3935,7 +4359,25 @@ void Core::blockUser( VNumber user_id )
   forgetNearby( user );
   if( m_bluetoothAlwaysOn )
     rotateOwnBluetoothPresence(); // their slot goes now, not at the next rotation
+  if( options.testFlag( BlockOption::EmptyKeptData ) )
+    emptyKeptDataOf( user_id );
   emit userBlockedChanged( user_uuid, true );
+}
+
+void Core::emptyKeptDataOf( VNumber user_id )
+{
+  (void)clearChat( user_id );
+  User user = m_userManager.findUser( user_id );
+  UserProfile& profile = user.profile();
+  profile.setBirthDate( QDate() );
+  profile.setEmail( QString() );
+  profile.setPhoneNumber( QString() );
+  profile.setLocation( QString() );
+  profile.setInfo( QString() );
+  profile.setDetailsLastModified( QDateTime() );
+  user.setAvatar( UserAvatar() );
+  m_userManager.setUser( user );
+  emit userUpdated( user_id );
 }
 
 void Core::unblockUser( const QUuid& user_uuid )
@@ -3944,6 +4386,16 @@ void Core::unblockUser( const QUuid& user_uuid )
     return; // wasn't blocked
 
   emit blockedUserRemovalRequested( user_uuid );
+
+  // Their days went on counting while blocked: from today again, or the next
+  // inactive-user sweep would take them at once.
+  User user = m_userManager.findUserByUuid( user_uuid );
+  if( user.isValid() && user.lastSeenActiveDay() != m_activeDayCalendar.today() )
+  {
+    user.setLastSeenActiveDay( m_activeDayCalendar.today() );
+    m_userManager.setUser( user );
+    emit userUpdated( user.id() );
+  }
 
   qCDebug( lcCore ) << qPrintable( objectName() ) << "unblocked user" << qPrintable( user_uuid.toString( QUuid::WithoutBraces ) );
   emit userBlockedChanged( user_uuid, false );
@@ -3991,14 +4443,17 @@ void Core::onPeerLinkJoined( VNumber user_id, const NetworkAddress& network_addr
 {
   // A peer not admitted saves nothing: the address its first link
   // brought is saved on its admission. One refused closes this link too.
-  if( m_pendingSight.contains( user_id ) )
+  const User user = m_userManager.findUser( user_id );
+  const QList<PeerLink> links = m_peerLinks.links( user_id );
+  const auto joined = std::ranges::find( links, network_address, &PeerLink::remoteAddress );
+  const SightPeer peer{ user_id, joined != links.end() ? linkKeyOf( user, *joined ) : sightKeyOf( user ) };
+  if( m_pendingSight.contains( peer ) )
   {
-    if( m_pendingSight.isRefused( user_id ) )
-      awaitSight( user_id );
+    if( m_pendingSight.isRefused( peer ) )
+      awaitSight( peer );
     return;
   }
 
-  const User user = m_userManager.findUser( user_id );
   if( user.isValid() )
     persistKnownAddress( user, network_address, via_discovery, dialed_for_unicast_announce, dialed_host_name, dialed_by_hand );
 }
@@ -4302,12 +4757,29 @@ void Core::reportOtherPasswordHosts( const QStringList& hosts )
     return;
 
   m_otherPasswordHosts = hosts;
+  // **Said only here and in the console's status**: the evidence the Users list's offers will weigh.
+  qCInfo( lcCore ) << qPrintable( objectName() ) << "computers heard under another network password:" << ( hosts.isEmpty() ? QStringLiteral( "none" ) : hosts.join( QStringLiteral( ", " ) ) );
   emit otherPasswordHostsChanged();
 }
 
 const QStringList& Core::otherPasswordHosts() const noexcept
 {
   return m_otherPasswordHosts;
+}
+
+void Core::reportOwnPasswordHosts( const QStringList& hosts )
+{
+  if( m_ownPasswordHosts == hosts )
+    return;
+
+  m_ownPasswordHosts = hosts;
+  qCInfo( lcCore ) << qPrintable( objectName() ) << "computers heard under our saved network password, not applied:" << ( hosts.isEmpty() ? QStringLiteral( "none" ) : hosts.join( QStringLiteral( ", " ) ) );
+  emit ownPasswordHostsChanged();
+}
+
+const QStringList& Core::ownPasswordHosts() const noexcept
+{
+  return m_ownPasswordHosts;
 }
 
 void Core::reportLocalNetworkUnreachable( bool unreachable )
@@ -4317,6 +4789,11 @@ void Core::reportLocalNetworkUnreachable( bool unreachable )
 
   m_localNetworkUnreachable = unreachable;
   emit localNetworkUnreachableChanged();
+}
+
+bool Core::isLegacyOwnProfileSeen() const noexcept
+{
+  return m_legacyOwnProfileSeen;
 }
 
 bool Core::isLocalNetworkUnreachable() const noexcept
@@ -4475,15 +4952,28 @@ const QString& Core::lastRunReportKind() const noexcept
   return m_lastRunReportKind;
 }
 
+void Core::turnBluetoothOff()
+{
+  if( isBluetoothTurnedOff() )
+    return;
+  m_bluetoothSearchProblem = BluetoothSearchProblem::TurnedOff;
+  qCDebug( lcCore ) << qPrintable( objectName() ) << "Bluetooth is turned off in this BeeBEEP: nothing of it is started, and the person's choices about it stay as they are";
+  emit bluetoothSearchProblemChanged();
+  emit searchMechanismsChanged(); // both read as off from now on
+  emit bluetoothAlwaysOnSettingsChanged();
+}
+
+bool Core::isBluetoothTurnedOff() const noexcept
+{
+  return m_bluetoothSearchProblem == BluetoothSearchProblem::TurnedOff;
+}
+
 void Core::reportBluetoothSearchProblem( BluetoothSearchProblem problem )
 {
-  if( problem != BluetoothSearchProblem::None && m_searchBluetoothActive && m_searchTicksRemaining > m_searchTicksWithoutBluetooth )
-  {
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "Bluetooth is off the air -- the search lasts" << m_searchTicksWithoutBluetooth << "s more";
-    m_searchTicksRemaining = m_searchTicksWithoutBluetooth;
-    if( m_searchTicksRemaining == 0 )
-      onSearchTimeout();
-  }
+  if( isBluetoothTurnedOff() )
+    return; // for the whole run
+  if( problem != BluetoothSearchProblem::None )
+    applySearchDue( m_searchProgress.endBluetooth() );
 
   if( m_bluetoothSearchProblem == problem )
     return;

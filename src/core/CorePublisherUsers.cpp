@@ -26,7 +26,7 @@
 #include "Core.h"
 #include "CoreStateUsers.h"
 #include "Log.h"
-#include "NetworkClassifier.h"
+#include "LocalNetworks.h"
 
 void CorePublisher::trackUsers()
 {
@@ -74,8 +74,7 @@ void CorePublisher::trackUsers()
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   connect( &m_core, &Core::legacyPeersChanged, this, all, Qt::DirectConnection );
 #endif
-  connect( &m_core.networkClassifier(), &NetworkClassifier::categoryChanged, this, all, Qt::DirectConnection );
-  connect( &m_core.networkClassifier(), &NetworkClassifier::joinedNetworksChanged, this, all, Qt::DirectConnection );
+  connect( &m_core.localNetworks(), &LocalNetworks::joinedNetworksChanged, this, all, Qt::DirectConnection );
 
   // The domain's own fields, or nothing of it: no user's facts.
   const auto none = [ this ]() { noteUsersTold(); };

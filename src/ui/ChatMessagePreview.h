@@ -100,14 +100,17 @@ namespace ChatMessagePreview
  * "You accepted / declined the invitation to <plugin> (<mode>)" for our
  * own answer, "<name> accepted / declined ..." for another's; busy reads
  * "<name> is already in a session" ("You are already in a session"), unavailable
- * "<name> does not have <plugin>" ("You do not have <plugin>").
+ * "<name> does not have <plugin>" ("You do not have <plugin>"). Of a game, unavailable may also mean that the games are turned
+ * off there: "The invitation to <plugin> could not be accepted", whoever answered -- the invitation's own row says why.
  * @param answer The answer block.
  * @param is_own True when the local user sent it.
  * @param sender_name The sender's display name (unused for our own).
  * @param plugin_name The plugin's name; empty gives the line without it.
  * @param mode_name The mode's name, shown in parentheses when not empty.
+ * @param is_game The plugin is known to be a game.
  */
-[[nodiscard]] QString pluginInvitationAnswerText( PluginInvitationAnswer::Answer answer, bool is_own, const QString& sender_name, const QString& plugin_name, const QString& mode_name );
+[[nodiscard]] QString pluginInvitationAnswerText( PluginInvitationAnswer::Answer answer, bool is_own, const QString& sender_name, const QString& plugin_name, const QString& mode_name,
+                                                  bool is_game );
 
 /**
  * @brief What became of a missed attempt, as its call badge says it under the mode: "Missed", "Not reachable".
@@ -135,6 +138,12 @@ namespace ChatMessagePreview
  * @param mode_name The mode's name.
  */
 [[nodiscard]] QString pluginMissedAttemptText( std::optional<PluginMissedAttempt::Reason> reason, bool is_own, const QString& plugin_name, const QString& mode_name );
+
+/** @brief The line a non-contact's call, screen share or game invitation leaves (PluginMissedAttempt::Reason::NotAContact), by the mode's kind: "%1 tried to call you". */
+[[nodiscard]] QString notAContactLineText( const std::optional<PluginManifest>& manifest, const PluginMissedAttempt& attempt, const QString& sender_name, const QString& mode_name );
+
+/** @brief Under that line: why nothing rang; for a screen share or a game while sender_name is not a contact yet (ask_again), what to do -- nothing is joined from a line. */
+[[nodiscard]] QString notAContactWhyText( const std::optional<PluginManifest>& manifest, const PluginMissedAttempt& attempt, const QString& sender_name, bool ask_again );
 
 /**
  * @brief Where a ring that was taken stands, as its card says it: "In progress", "Ended 4m,12s", "Ended" (no length known), "Interrupted"; empty when it was never taken here.

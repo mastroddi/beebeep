@@ -26,8 +26,8 @@
 
 QList<JoinedNetwork> LocalNetworkProbe::joinedNetworks()
 {
-  // iOS: the gateway's MAC is not readable there and the Wi-Fi's name needs an
-  // entitlement and the location permission -- no adapter yet, so no network is
-  // reported and every peer counts as being on a public network.
+  // A phone (Android, iOS): the gateway's MAC is not readable there, and the
+  // Wi-Fi's name, which needs the location permission, is never asked for --
+  // no network is reported, as on a phone nothing depends on one.
   return QList<JoinedNetwork>();
 }

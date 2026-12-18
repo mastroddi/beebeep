@@ -35,7 +35,7 @@ namespace
 constexpr auto c_groupUsersByCircleKey = "Circles/GroupUsersByCircle";
 }
 
-UserCircleSectionModel::UserCircleSectionModel( CoreClient& client, UserListModel& source, QSettings& settings, QObject* parent )
+UserCircleSectionModel::UserCircleSectionModel( CoreClient& client, QAbstractItemModel& source, QSettings& settings, QObject* parent )
  : QAbstractListModel( parent ),
    m_client( client ),
    m_source( source ),
@@ -59,6 +59,15 @@ UserCircleSectionModel::UserCircleSectionModel( CoreClient& client, UserListMode
 bool UserCircleSectionModel::isGroupByCircle() const noexcept
 {
   return m_groupByCircle;
+}
+
+void UserCircleSectionModel::setGroupsFirst( bool groups_first )
+{
+  if( m_groupsFirst == groups_first )
+    return;
+
+  m_groupsFirst = groups_first;
+  regroup();
 }
 
 void UserCircleSectionModel::setGroupByCircle( bool group_by_circle )
@@ -91,6 +100,15 @@ QStringList UserCircleSectionModel::sectionTitles() const
   QStringList titles = m_circles.texts();
   //: The section of people who are in no circle.
   titles << tr( "Others" );
+  if( m_hasGroups )
+  {
+    //: The section of the groups in the Users list grouped by circle.
+    const QString groups = tr( "Groups" );
+    if( m_groupsFirst )
+      titles.prepend( groups );
+    else
+      titles.append( groups );
+  }
   return titles;
 }
 
@@ -111,7 +129,7 @@ QVariant UserCircleSectionModel::data( const QModelIndex& index, int role ) cons
   if( role == CircleSectionRole )
     return row.section;
 
-  return m_source.data( m_source.index( row.sourceRow ), role );
+  return m_source.data( m_source.index( row.sourceRow, 0 ), role );
 }
 
 QHash<int, QByteArray> UserCircleSectionModel::roleNames() const
@@ -126,21 +144,51 @@ QList<int> UserCircleSectionModel::sectionsOf( int source_row ) const
   if( !m_grouped )
     return { 0 };
 
-  const VNumber user_id = m_source.data( m_source.index( source_row ), UserListModel::UserIdRole ).value<VNumber>();
+  const QModelIndex source_index = m_source.index( source_row, 0 );
+  const int others = circleOffset() + static_cast<int>( m_circles.size() );
+  if( m_source.data( source_index, UserListModel::IsGroupRole ).toBool() )
+    return { m_groupsFirst ? 0 : others + 1 };
+  const VNumber user_id = m_source.data( source_index, UserListModel::UserIdRole ).value<VNumber>();
   // Out of our sight by what it declared lately, whatever circles its row saved.
   const CoreStateUsers& users = m_client.state().users();
   if( users.facts( user_id ).knownOutOfSight )
-    return { static_cast<int>( m_circles.size() ) }; // Others
+    return { others };
   const CircleList theirs = users.findUser( user_id ).preferences().circles(); // findUser() returns a copy
   QList<int> sections;
   for( int i = 0; i < m_circles.size(); ++i )
   {
     if( theirs.contains( m_circles.names().at( i ).text() ) )
-      sections.append( i );
+      sections.append( circleOffset() + i );
   }
   if( sections.isEmpty() )
-    sections.append( static_cast<int>( m_circles.size() ) ); // Others
+    sections.append( others );
   return sections;
+}
+
+bool UserCircleSectionModel::sourceHasGroups() const
+{
+  for( int source_row = m_source.rowCount() - 1; source_row >= 0; --source_row ) // the groups' rows come last
+  {
+    if( m_source.data( m_source.index( source_row, 0 ), UserListModel::IsGroupRole ).toBool() )
+      return true;
+  }
+  return false;
+}
+
+int UserCircleSectionModel::circleOffset() const noexcept
+{
+  return m_hasGroups && m_groupsFirst ? 1 : 0;
+}
+
+int UserCircleSectionModel::circleSectionCount() const noexcept
+{
+  return m_grouped ? static_cast<int>( m_circles.size() ) : 0;
+}
+
+void UserCircleSectionModel::regroupIfGroupsCame()
+{
+  if( sourceHasGroups() != m_hasGroups )
+    regroup();
 }
 
 int UserCircleSectionModel::firstRowOf( int source_row ) const
@@ -170,6 +218,7 @@ void UserCircleSectionModel::regroup()
   beginResetModel();
   m_circles = m_client.state().users().circles();
   m_grouped = m_groupByCircle && !m_circles.isEmpty();
+  m_hasGroups = sourceHasGroups();
   m_sections.clear();
   for( int source_row = 0; source_row < m_source.rowCount(); ++source_row )
     m_sections.append( sectionsOf( source_row ) );
@@ -203,6 +252,7 @@ void UserCircleSectionModel::onSourceRowsInserted( const QModelIndex& parent, in
     m_sections.insert( first + i, inserted.at( i ) );
   rebuildRows();
   endInsertRows();
+  regroupIfGroupsCame();
 }
 
 void UserCircleSectionModel::onSourceRowsAboutToBeRemoved( const QModelIndex& parent, int first, int last )
@@ -224,6 +274,7 @@ void UserCircleSectionModel::onSourceRowsRemoved( const QModelIndex& parent, int
   m_sections.remove( first, last - first + 1 );
   rebuildRows();
   endRemoveRows();
+  regroupIfGroupsCame();
 }
 
 void UserCircleSectionModel::onSourceDataChanged( const QModelIndex& top_left, const QModelIndex& bottom_right, const QList<int>& roles )

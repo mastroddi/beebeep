@@ -24,9 +24,10 @@
 
 import QtQuick
 
-// How much of the window the on-screen keyboard covers, in logical pixels,
-// and the focused field kept in sight above it: the Window's content stops
-// that far above the bottom edge, so the header never moves.
+// The focused control kept in sight on every page that scrolls, and how much
+// of the window the on-screen keyboard covers, in logical pixels: the
+// Window's content stops that far above the bottom edge, so the header never
+// moves.
 //
 // **Deliberately our own adjustResize**: an edge-to-edge Android window is
 // never resized for the keyboard, and left alone Qt pans the whole window up
@@ -80,36 +81,76 @@ QtObject
     function onContentHeightChanged() { Qt.callLater( keyboard_avoider.keepFocusedFieldVisible ) }
   }
 
-  /** The focused field, when the keyboard covers it, scrolled into view inside its nearest vertical Flickable that can scroll. A no-op when it is already visible. */
+  /** The room kept above and below what is brought into sight, its focus ring's included. */
+  readonly property int focusMargin: 16
+
+  // Asked after the focus has moved and the page has had its pass.
+  property Connections focusChanges: Connections
+  {
+    target: keyboard_avoider.targetWindow
+    function onActiveFocusItemChanged() { Qt.callLater( keyboard_avoider.keepFocusedFieldVisible ) }
+  }
+  onInsetChanged: Qt.callLater( keyboard_avoider.keepFocusedFieldVisible )
+
+  /**
+   * The focused control, when it is not wholly in sight, scrolled just into it inside every vertical Flickable around
+   * it that can scroll: Tab reaches what is below a page's edge and shows it, and a field the keyboard covers comes
+   * above it. A no-op when it is already in sight. **Deliberately ours**: Qt scrolls nothing to the focus inside a
+   * Flickable, and a focus out of sight is no visible focus.
+   *
+   * **With no on-screen keyboard, only for a move of the keyboard's own**: a press on a control half under the edge
+   * would move it from under the pointer before the release, and a focus that comes back with the window, or from a
+   * popup closed, would take the page from where the person has scrolled it.
+   */
   function keepFocusedFieldVisible()
   {
     const field = targetWindow ? targetWindow.activeFocusItem : null
-    if( inset <= 0 || !field )
-    {
-      trackedFlickable = null
-      return
-    }
-
     let outermost = null
-    let scrolling = null
-    for( let ancestor = field.parent; ancestor; ancestor = ancestor.parent )
+    if( field && ( inset > 0 || isKeyboardsMove( field.focusReason ) ) )
     {
-      // A tab pager is a Flickable too, across: never the one to move.
-      if( !( ancestor instanceof Flickable ) || ancestor.orientation === ListView.Horizontal )
-        continue
-      outermost = ancestor
-      if( !scrolling && ancestor.contentHeight > ancestor.height )
-        scrolling = ancestor
+      for( let ancestor = field.parent; ancestor; ancestor = ancestor.parent )
+      {
+        // A tab pager is a Flickable too, across: never the one to move.
+        if( !( ancestor instanceof Flickable ) || ancestor.orientation === ListView.Horizontal )
+          continue
+        outermost = ancestor
+        if( ancestor.contentHeight > ancestor.height )
+          showInside( ancestor, field )
+      }
     }
-    trackedFlickable = outermost
+    trackedFlickable = inset > 0 ? outermost : null
+  }
 
-    const margin = 16
-    const visible_bottom = targetWindow.height - inset
-    if( !scrolling || field.mapToItem( null, 0, field.height ).y + margin <= visible_bottom )
-      return
+  function isKeyboardsMove( reason )
+  {
+    return reason === Qt.TabFocusReason || reason === Qt.BacktabFocusReason || reason === Qt.ShortcutFocusReason
+  }
 
-    const field_bottom = field.mapToItem( scrolling.contentItem, 0, field.height ).y
-    const max_content_y = scrolling.originY + scrolling.contentHeight + scrolling.bottomMargin - scrolling.height
-    scrolling.contentY = Math.min( max_content_y, Math.max( scrolling.contentY, field_bottom + margin - scrolling.height ) )
+  function showInside( page, field )
+  {
+    let top = field.mapToItem( page.contentItem, 0, 0 ).y
+    let bottom = top + field.height
+    // A list moves to its current row by itself, with no margin: a few pixels more would fight with it.
+    const margin = page.positionViewAtIndex ? 0 : focusMargin
+    if( bottom - top + 2 * margin > page.height )
+    {
+      // Taller than the page: a text's cursor line, or the control's top unless it fills the page already.
+      const cursor = field.cursorRectangle
+      if( cursor )
+      {
+        top = field.mapToItem( page.contentItem, 0, cursor.y ).y
+        bottom = top + cursor.height
+      }
+      else if( top <= page.contentY && bottom >= page.contentY + page.height )
+        return
+      else
+        bottom = top
+    }
+    const first = page.originY - page.topMargin
+    const last = Math.max( first, page.originY + page.contentHeight + page.bottomMargin - page.height )
+    if( top - margin < page.contentY )
+      page.contentY = Math.max( first, top - margin )
+    else if( bottom + margin > page.contentY + page.height )
+      page.contentY = Math.min( last, bottom + margin - page.height )
   }
 }

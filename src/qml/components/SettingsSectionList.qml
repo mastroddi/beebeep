@@ -54,8 +54,6 @@ ColumnLayout
   signal sectionChosen( url page )
 
   readonly property bool isDesktop: Qt.platform.os !== "android" && Qt.platform.os !== "ios"
-  /** Settings > Data has a row to show: its own list's rules (SettingsDataScreen.qml's rows), the archive or a computer's folder. */
-  readonly property bool isMobile: !isDesktop
 
   // The sections, in their three cards: key (the page's objectName), icon, title, an optional second line, page, shown here.
   readonly property var groups: [
@@ -66,11 +64,14 @@ ColumnLayout
       { key: "settingsNotifications", icon: "bell", title: qsTr( "Notifications" ), page: "SettingsNotificationsScreen.qml", shown: true },
       { key: "settingsAudio", icon: "volume", title: qsTr( "Audio" ), page: "SettingsAudioScreen.qml", shown: audioDevices.supported },
       { key: "settingsAppearance", icon: "sun", title: qsTr( "Appearance" ), page: "SettingsAppearanceScreen.qml", shown: true },
-      { key: "emojiStickersScreen", icon: "smile", title: qsTr( "Emoji and stickers" ), subtitle: qsTr( "Large emoji, animations and sticker packs" ),
+      { key: "emojiStickersScreen", icon: "smile", title: qsTr( "Emoji and stickers" ),
+        // Without the catalogue no pack can be installed: the page holds the large emoji alone, said with its own row's words.
+        subtitle: catalogueController.available ? qsTr( "Large emoji, animations and sticker packs" ) : qsTranslate( "EmojiStickersScreen", "Large emoji" ),
         page: "EmojiStickersScreen.qml", shown: true } ],
-    [ { key: "settingsNetwork", icon: "wifi", title: qsTr( "Network" ), page: "SettingsNetworkScreen.qml", shown: true },
+    [ { key: "settingsOffice", icon: "briefcase", title: qsTr( "Office" ), subtitle: qsTr( "Network password and circles" ), page: "SettingsOfficeScreen.qml", shown: true },
+      { key: "settingsNetwork", icon: "wifi", title: qsTr( "Network" ), page: "SettingsNetworkScreen.qml", shown: true },
       { key: "settingsSecurity", icon: "shield", title: qsTr( "Security" ), page: "SettingsSecurityScreen.qml", shown: true },
-      { key: "settingsData", icon: "folder", title: qsTr( "Data" ), page: "SettingsDataScreen.qml", shown: !section_list.isMobile || appController.archiveEntries.length > 0 },
+      { key: "settingsData", icon: "folder", title: qsTr( "Data" ), page: "SettingsDataScreen.qml", shown: true },
       { key: "consoleSettingsScreen", icon: "transfer", title: qsTr( "Automation" ), page: "ConsoleSettingsScreen.qml", shown: consoleController.available },
       { key: "settingsHelp", icon: "help", title: qsTr( "Help" ), page: "SettingsHelpScreen.qml", shown: true } ],
     [ { key: "creditsScreen", icon: "info", title: qsTr( "About %1" ).arg( Qt.application.name ), page: "CreditsScreen.qml", shown: true } ]

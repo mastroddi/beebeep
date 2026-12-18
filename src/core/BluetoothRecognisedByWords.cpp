@@ -30,7 +30,8 @@
 namespace
 {
 
-constexpr std::array c_choices = { BluetoothRecognisedBy::Nobody, BluetoothRecognisedBy::Contacts, BluetoothRecognisedBy::ContactsAndGroupMembers };
+constexpr std::array c_choices = { BluetoothRecognisedBy::Nobody, BluetoothRecognisedBy::Contacts, BluetoothRecognisedBy::ContactsAndGroupMembers,
+                                   BluetoothRecognisedBy::Everyone };
 
 } // anonymous namespace
 
@@ -47,6 +48,8 @@ QString recognisedByWord( BluetoothRecognisedBy recognised_by )
     return QStringLiteral( "Contacts" );
   case BluetoothRecognisedBy::ContactsAndGroupMembers:
     return QStringLiteral( "ContactsAndGroupMembers" );
+  case BluetoothRecognisedBy::Everyone:
+    return QStringLiteral( "Everyone" );
   }
   return QStringLiteral( "Contacts" );
 }

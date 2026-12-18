@@ -58,6 +58,8 @@ AbstractButton
   /** Managed by SettingsSection -- off on the card's last visible row. */
   property bool showDivider: true
   property bool dividerHooked: false
+  /** Tapped, and what it does is being worked out: a turning ring in place of the choice's own. */
+  property bool busy: false
   /** Set by the administrator (beebeep.rc): greyed, the mark and its words on a hover or a tap, never picked by one. */
   property bool lockedByAdministrator: false
 
@@ -121,8 +123,20 @@ AbstractButton
       Layout.alignment: Qt.AlignTop
       radius: 11
       color: "transparent"
-      border.width: 2
+      border.width: choice_row.busy ? 0 : 2
       border.color: choice_row.checked ? theme.accentColor : theme.textDisabledColor
+
+      BusyIndicator
+      {
+        objectName: "choiceRowBusy"
+        anchors.centerIn: parent
+        visible: choice_row.busy
+        running: visible
+        width: 22
+        height: 22
+        padding: 0
+        Accessible.ignored: true
+      }
 
       Rectangle
       {
@@ -140,36 +154,45 @@ AbstractButton
       Layout.fillWidth: true
       spacing: 3
 
-      RowLayout
+      // The tag beside the title while the two fit on one line, else under it: a title of one long word has nowhere to
+      // break, and beside the tag it would be drawn over it.
+      GridLayout
       {
+        id: title_grid
         Layout.fillWidth: true
-        spacing: 6
+        columns: title_label.implicitWidth + columnSpacing + default_tag.implicitWidth <= room ? 3 : 1
+        columnSpacing: 6
+        rowSpacing: 0
+
+        /** What the ring and the administrator's mark leave of the row. */
+        readonly property real room: content_row.width - 22 - 14 - ( choice_row.lockedByAdministrator ? administrator_mark.size + 14 : 0 )
 
         PlainLabel
         {
+          id: title_label
+          objectName: "choiceRowTitle"
           text: choice_row.title
           Accessible.ignored: true // the row's name
           horizontalAlignment: Text.AlignLeft // leading edge: mirrored right-to-left, whatever the text's own script
           font.weight: choice_row.checked ? Font.DemiBold : Font.Medium
           color: choice_row.lockedByAdministrator ? theme.textDisabledColor : theme.textPrimaryColor
           wrapMode: Text.WordWrap
-          // What "(default)" leaves of the row, measured: a fixed 90 px was outgrown by it at a large text size.
-          Layout.maximumWidth: Math.max( 40, content_row.width - 22 - 14 - ( default_tag.visible ? default_tag.implicitWidth + 6 : 0 )
-                                             - ( choice_row.lockedByAdministrator ? administrator_mark.size + 14 : 0 ) )
+          Layout.maximumWidth: Math.max( 40, title_grid.room )
         }
 
         Label
         {
           id: default_tag
+          objectName: "choiceRowDefaultTag"
           textFormat: Text.PlainText
           visible: choice_row.isDefault
-          text: qsTr( "(default)" ) // fits: the title beside it is measured to leave it its width
+          text: qsTr( "(default)" ) // fits: beside the title only where both do, else on a line of its own
           font.pointSize: theme.fontSizeCaption
           font.weight: Font.DemiBold
           color: theme.textSecondaryColor
         }
 
-        Item { Layout.fillWidth: true }
+        Item { Layout.fillWidth: true; visible: title_grid.columns > 1 }
       }
 
       PlainLabel

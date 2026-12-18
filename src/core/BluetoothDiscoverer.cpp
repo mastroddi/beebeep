@@ -301,7 +301,7 @@ bool BluetoothDiscoverer::dial( const QString& device_key )
     return false;
   }
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "dialing BeeBEEP device" << qPrintable( device_key ) << "on demand";
-  dialDevice( heard.value() );
+  dialDevice( heard.value(), false );
   return true;
 }
 
@@ -421,14 +421,22 @@ void BluetoothDiscoverer::considerSighting( const QBluetoothDeviceInfo& info )
     return; // its presence is read first: the manager dials that read, whose link carries the connection
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "discovered BeeBEEP device" << qPrintable( device_key ) << "at" << info.rssi()
                        << "dBm, dialing out";
-  dialDevice( info );
+  dialDevice( info, true );
 }
 
-void BluetoothDiscoverer::dialDevice( const QBluetoothDeviceInfo& info )
+void BluetoothDiscoverer::dialDevice( QBluetoothDeviceInfo info, bool is_on_sight )
 {
+  // On Windows Qt turns the event loop in here while it waits for the adapter: the search may end meanwhile.
+  QLowEnergyController* controller = QLowEnergyController::createCentral( info, this );
+  if( is_on_sight && !m_dialsOnSight )
+  {
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << "the search ended while the dial to" << qPrintable( deviceKey( info ) ) << "was being made -- not dialed";
+    controller->deleteLater();
+    return;
+  }
   auto* peer = new PeerConnection();
   peer->device = info;
-  peer->controller = QLowEnergyController::createCentral( info, this );
+  peer->controller = controller;
   m_connections.append( peer );
 
   connect( peer->controller, &QLowEnergyController::connected, this, [ this, peer ]()

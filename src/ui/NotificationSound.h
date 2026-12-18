@@ -25,9 +25,12 @@
 #ifndef MM_NOTIFICATIONSOUND_H
 #define MM_NOTIFICATIONSOUND_H
 
+#include <QAudioDevice>
 #include <QElapsedTimer>
 #include <QObject>
 #include <QUrl>
+
+#include <functional>
 
 class CoreClient;
 class QSoundEffect;
@@ -54,6 +57,11 @@ class SystemQuietProbe;
  * (sourceFor()). An own sound that does not load falls back to BeeBEEP's
  * beep, said once a run; "system" plays BeeBEEP's here, since
  * NotificationController calls play() only where the system cannot sound.
+ *
+ * **It plays on the person's speaker** (setDeviceProvider(), asked at each
+ * beep that sounds): the same choice as the ring, the test sound and the
+ * voice notes, so a speaker chosen in Settings is the one every sound of
+ * BeeBEEP's comes out of. Without a provider it stays on Qt's default.
  *
  * **Never QApplication::beep()**: without an audio output the beep stays
  * silent, with one log line -- the system's bell would ignore both the
@@ -95,6 +103,12 @@ public:
   /** @brief Plays the chosen sound now, whatever the setting, the quiet and the interval: the person asked to hear it. */
   void preview();
 
+  /** @brief The speaker each beep plays on, asked as it is about to sound. */
+  using DeviceProvider = std::function<QAudioDevice()>;
+
+  /** @brief The person's speaker (AudioDeviceController::speakerDevice()); unset, Qt's default output. */
+  void setDeviceProvider( DeviceProvider provider ) { m_deviceProvider = std::move( provider ); }
+
   /** @brief The sound loaded now: the chosen one, or BeeBEEP's after a fallback; empty before load(). */
   [[nodiscard]] QUrl source() const;
 
@@ -109,6 +123,9 @@ private:
   /** @brief Loads the sound the published choice names, unless it is the one loaded. */
   void followChoice();
 
+  /** @brief Moves the loaded sound to the speaker the provider names now, unless it is already there; nothing without either. */
+  void followSpeaker();
+
   /** @brief The chosen sound did not load: BeeBEEP's beep instead, said once a run; BeeBEEP's own failing is reportUnavailable(). */
   void onLoadFailed();
 
@@ -116,6 +133,7 @@ private:
   SystemQuietProbe* mp_quietProbe;
   const qint64 m_minimumIntervalMsecs;
   QElapsedTimer m_sinceLastBeep;
+  DeviceProvider m_deviceProvider;
   QSoundEffect* mp_effect{ nullptr }; // a child, made by load()
   bool m_unavailableReported{ false };
   bool m_fallbackReported{ false };

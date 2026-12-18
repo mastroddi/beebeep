@@ -32,7 +32,7 @@
 
 /**
  * @struct HostToContact
- * @brief A host beehosts.ini names for a first contact, and how to make it.
+ * @brief A host beehosts.ini or the added addresses name for a first contact, and how to make it.
  *
  * A host outside this installation's broadcast reach -- another subnet,
  * a VPN such as Tailscale, a Wi-Fi that filters broadcast -- can only be
@@ -76,6 +76,29 @@ struct HostToContact
   HostEndpoint endpoint; /**< The host as written; its port is 0 when the line gave none. For Way::Subnet the subnet's network address, port 0. */
   Way way{ Way::Announce }; /**< How to make the first contact. */
   int prefixLength{ 0 };   /**< For Way::Subnet, the subnet's prefix length (0-30); unused otherwise. */
+
+  /**
+   * @brief Reads one line, `host[:port] [udp|tcp]` or `a.b.c.d/n [udp]`: the one reader of the form, for beehosts.ini and for the added addresses.
+   *
+   * A subnet line's address is taken as its network's (`10.0.5.7/24` is
+   * `10.0.5.0/24`); `a.b.c.255`, and `a.b.c.255:36475` as 5.x wrote it,
+   * is that /24. **`a.b.c.255:6475 tcp`, any other port, is a computer**:
+   * inside a subnet wider than a /24 such an address is one, and the
+   * port and the way say it is meant.
+   * @param line The line, neither blank, nor a comment, nor a block.
+   * @param refusal Set to why the line says nothing usable, as the rest of a sentence that starts with the line; empty when it does.
+   * @return The host; meaningless when refused.
+   */
+  [[nodiscard]] static HostToContact fromLine( const QString& line, QString* refusal );
+
+  /** @brief The line fromLine() reads back as this host. */
+  [[nodiscard]] QString toLine() const;
+
+  /** @brief Whether other is the same host, port and way, or the same subnet: a name's case does not count. */
+  [[nodiscard]] bool isSameAs( const HostToContact& other ) const;
+
+  /** @brief How many /24s the subnet covers, one narrower than a /24 counting as one; 0 for a host. */
+  [[nodiscard]] int networks() const noexcept;
 };
 
 Q_DECLARE_METATYPE( HostToContact )

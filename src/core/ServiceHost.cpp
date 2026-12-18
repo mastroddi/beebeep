@@ -57,7 +57,6 @@
 
 #include <QCryptographicHash>
 #include <QElapsedTimer>
-#include <QDeadlineTimer>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -106,7 +105,7 @@ constexpr int c_vacuumAtCloseMaxMs = 1000;
 /** The rows a page that reaches a search's match holds beyond it, so the match is not the topmost row of the conversation. */
 constexpr int c_searchContextRows = 5;
 
-/** How long a stop waits for the Bluetooth objects to go on their thread, and then for the thread to end: a Bluetooth stack that hangs is left behind, never waited for. */
+/** How long a stop waits for the Bluetooth objects to go on their thread and the thread to end: a Bluetooth stack that hangs is left behind, never waited for. */
 constexpr int c_bluetoothStopBudgetMsecs = 3000;
 
 /**
@@ -177,6 +176,61 @@ void evictUnreferencedContent( DatabaseTaskRunner* task_runner, const QSet<QByte
       } );
     }
   }
+}
+
+/**
+ * @brief On the database thread: deletes the next batch of messages past their time, with what BeeBEEP holds for them.
+ *
+ * The cascade of "Delete conversation", for the messages of the batch.
+ * **The freed pages are not given back here**: that pass, and the WAL's
+ * truncate with it, are two syncs whatever the batch's size -- once, when
+ * the sweep ends (giveBackAfterSweep()).
+ */
+MessageRetentionBatch removeDueMessages( DatabaseTaskRunner* task_runner, const MessageRetentionSweep& sweep, const MessageRetentionCursor& from, int max_messages )
+{
+  MessageRetentionBatch batch;
+  batch.ok = false; // unless the task below runs
+  task_runner->executeTask( [ &batch, &sweep, &from, max_messages ]( DatabaseInterface* db )
+  {
+    batch = db->deleteDueMessages( sweep, from, max_messages );
+  } );
+
+  QSet<QByteArray> voice_content_hashes;
+  QSet<QByteArray> attachment_content_hashes;
+  for( const FileTransferRecord& transfer : std::as_const( batch.transfers ) )
+    ( transfer.isVoiceMessage() ? voice_content_hashes : attachment_content_hashes ).insert( transfer.contentHash );
+  evictUnreferencedContent( task_runner, voice_content_hashes, attachment_content_hashes );
+  return batch;
+}
+
+/** @brief On the database thread: a sweep has ended, its freed pages go back and nothing it deleted stays in the WAL. */
+void giveBackAfterSweep( DatabaseTaskRunner* task_runner )
+{
+  task_runner->executeTask( []( DatabaseInterface* db ) { (void)db->reclaimFreedPages( 0 ); } ); // a large rest by passes of their own
+}
+
+/**
+ * @brief On the database thread: deletes what was kept until BeeBEEP closed.
+ * @param budget_msecs No batch begins after it; negative for no limit.
+ */
+void removeMessagesKeptUntilClose( DatabaseTaskRunner* task_runner, const MessageRetentionSweep& sweep, int max_messages, int budget_msecs )
+{
+  if( sweep.isEmpty() )
+    return;
+  QElapsedTimer clock;
+  clock.start();
+  qsizetype removed = 0;
+  MessageRetentionBatch batch;
+  batch.isLast = false;
+  while( batch.ok && !batch.isLast && ( budget_msecs < 0 || clock.elapsed() < budget_msecs ) )
+  {
+    batch = removeDueMessages( task_runner, sweep, batch.next, max_messages );
+    removed += batch.expiredCount();
+  }
+  if( removed > 0 )
+    giveBackAfterSweep( task_runner );
+  qCInfo( lcServiceHost ) << "ServiceHost deleted" << removed << "message(s) kept until BeeBEEP closes, in" << clock.elapsed() << "ms"
+                          << ( batch.ok && batch.isLast ? "" : "-- the rest at the next start" );
 }
 
 } // namespace
@@ -427,6 +481,11 @@ bool ServiceHost::start( const QString& database_path, quint16 listen_port, quin
   // So is the waiting copies' term, against the active day Core keeps.
   const int today_active_day = m_core.activeDayCalendar().today();
   const int copy_term_active_days = m_core.databaseConfig().queuedCopyMaxActiveDays;
+  const int mark_term_active_days = m_core.databaseConfig().deletedMessageMarkActiveDays;
+  // What was kept until BeeBEEP closed and is still here -- a crash, a
+  // shutdown that left no time -- goes before anything is read back.
+  const MessageRetentionSweep kept_until_close = m_core.messageRetentionSweep( MessageRetention::Moment::Closed );
+  const int sweep_batch_rows = m_core.databaseConfig().keepMessagesBatchRows;
   const bool synchronous_normal = m_core.databaseConfig().databaseSynchronousNormal != 0;
   const bool deletes_securely = m_core.deletesSecurely(); // later changes arrive by secureDeleteChanged()
 
@@ -434,7 +493,8 @@ bool ServiceHost::start( const QString& database_path, quint16 listen_port, quin
   const QString host_name = objectName(); // read here, never from the database thread
   connect( mp_databaseThread, &QThread::started, task_runner, [ this, task_runner, host_name, database_path, database_password, database_left_closed, data_refused,
                                                                 cache_database_path, known_address_retention, known_address_now, today_active_day,
-                                                                copy_term_active_days, synchronous_normal, deletes_securely, start_generation ]()
+                                                                copy_term_active_days, mark_term_active_days, synchronous_normal, deletes_securely, start_generation,
+                                                                kept_until_close, sweep_batch_rows ]()
   {
     // Runs on the database thread from here on.
     // The open and the housekeeping that must precede every read back:
@@ -472,8 +532,8 @@ bool ServiceHost::start( const QString& database_path, quint16 listen_port, quin
       }, Qt::QueuedConnection );
     } );
 
-    task_runner->executeTask( [ &opened, &expired_copies, &vault_hashes_still_named, &attachment_hashes_still_named, known_address_retention,
-                                known_address_now, today_active_day, copy_term_active_days, synchronous_normal ]( DatabaseInterface* db )
+    task_runner->executeTask( [ &opened, &expired_copies, known_address_retention,
+                                known_address_now, today_active_day, copy_term_active_days, mark_term_active_days, synchronous_normal ]( DatabaseInterface* db )
     {
       if( opened && synchronous_normal )
         db->setSynchronousNormal( true );
@@ -482,6 +542,16 @@ bool ServiceHost::start( const QString& database_path, quint16 listen_port, quin
         db->pruneKnownAddresses( known_address_retention, known_address_now );
         expired_copies = db->expireWaitingCopies( today_active_day, copy_term_active_days );
         static_cast<void>( db->expireOwedActs( today_active_day, copy_term_active_days ) ); // given up before anything is read back: none of it reaches memory
+        static_cast<void>( db->expireDeletedMessageMarks( today_active_day, mark_term_active_days ) );
+      }
+    } );
+    if( opened )
+      removeMessagesKeptUntilClose( task_runner, kept_until_close, sweep_batch_rows, -1 );
+
+    task_runner->executeTask( [ opened, &vault_hashes_still_named, &attachment_hashes_still_named ]( DatabaseInterface* db )
+    {
+      if( opened )
+      {
         vault_hashes_still_named = db->loadVaultContentHashes();
         attachment_hashes_still_named = db->loadAttachmentContentHashes();
       }
@@ -531,7 +601,6 @@ bool ServiceHost::start( const QString& database_path, quint16 listen_port, quin
       const QList<FileTransferRecord> persisted_pending_file_offers = opened ? db->loadPendingIncomingFileOffers() : QList<FileTransferRecord>();
       const QList<KnownAddress> persisted_known_addresses = opened ? db->loadKnownAddresses() : QList<KnownAddress>();
       const QList<BlockedUser> persisted_blocked_users = opened ? db->loadBlockedUsers() : QList<BlockedUser>();
-      const QList<NetworkClassification> persisted_network_classifications = opened ? db->loadNetworkClassifications() : QList<NetworkClassification>();
       const QList<GroupAcceptance> persisted_group_acceptances = opened ? db->loadGroupAcceptances() : QList<GroupAcceptance>();
       const QList<PluginOutboxEntry> persisted_plugin_outbox = opened ? db->loadPluginOutbox() : QList<PluginOutboxEntry>();
       const QList<PluginSession> persisted_plugin_sessions = opened ? db->loadPluginSessions() : QList<PluginSession>();
@@ -541,7 +610,7 @@ bool ServiceHost::start( const QString& database_path, quint16 listen_port, quin
                                   start_generation, opened, open_failure, max_user_id, persisted_users, max_group_id, persisted_groups,
                                   unread_counts, chat_ids_with_messages, written_here_uuids, last_messages, last_reactions, undelivered_outgoing_messages,
                                   persisted_active_file_transfers, persisted_pending_file_offers,
-                                  persisted_known_addresses, persisted_blocked_users, persisted_network_classifications,
+                                  persisted_known_addresses, persisted_blocked_users,
                                   persisted_group_acceptances, persisted_plugin_outbox, persisted_plugin_sessions,
                                   persisted_chat_drafts, persisted_preset_messages, expired_copies );
     } );
@@ -564,7 +633,6 @@ void ServiceHost::onDatabaseOpened( quint64 start_generation, bool opened_succes
                                      const QList<FileTransferRecord>& persisted_pending_file_offers,
                                      const QList<KnownAddress>& persisted_known_addresses,
                                      const QList<BlockedUser>& persisted_blocked_users,
-                                     const QList<NetworkClassification>& persisted_network_classifications,
                                      const QList<GroupAcceptance>& persisted_group_acceptances,
                                      const QList<PluginOutboxEntry>& persisted_plugin_outbox,
                                      const QList<PluginSession>& persisted_plugin_sessions,
@@ -633,9 +701,9 @@ void ServiceHost::onDatabaseOpened( quint64 start_generation, bool opened_succes
   // see every previously blocked peer the moment a connection becomes
   // possible -- see this method's own doc comment in ServiceHost.h.
   m_core.loadSavedBlockedUsers( persisted_blocked_users );
-  // Also runs the classifier's first refresh -- see onDatabaseOpened()'s own
-  // doc comment in ServiceHost.h.
-  m_core.networkClassifier().loadSaved( persisted_network_classifications );
+  m_core.sweepDueMessages(); // after everything is in memory: what goes is told to what was loaded
+  // The first look at the networks joined, before startNetworkThread() -- see onDatabaseOpened()'s own doc comment in ServiceHost.h.
+  m_core.localNetworks().start();
 
   // No identity, no network (Core::reportIdentityAvailability()): a link
   // proves its uuid with the static key, and a key made up for this run
@@ -710,32 +778,32 @@ LegacyImportReport ServiceHost::importLegacyInstallation( const QString& folder 
   LegacyInstallationLocations locations = own_locations;
   if( !folder.isEmpty() )
     locations = LegacyInstallationImporter::locationsForFolder( folder, own_locations );
-  const QString settings_file_path = LegacyInstallationImporter::findSettingsFile( locations );
-  if( settings_file_path.isEmpty() )
+  const LegacySettingsSource source = LegacyInstallationImporter::findSettings( locations );
+  if( !source.isFound() )
   {
     report.error = QStringLiteral( "no old BeeBEEP installation found" );
     return report;
   }
 
   bool read_ok = false;
-  const QString rc_file_path = LegacyInstallationImporter::findRcFile( locations, QFileInfo( settings_file_path ).absolutePath() );
-  const LegacyInstallation installation = LegacyInstallationImporter::read( settings_file_path, &read_ok, rc_file_path, locations.rcPathsTrusted );
+  const LegacyInstallation installation = LegacyInstallationImporter::read( source, locations, &read_ok );
   if( !read_ok )
   {
-    report.error = QStringLiteral( "could not read %1" ).arg( settings_file_path );
+    report.error = QStringLiteral( "could not read %1" ).arg( source.settingsFilePath );
     return report;
   }
   report.found = true;
-  report.settingsFilePath = settings_file_path;
+  report.settingsFilePath = source.settingsFilePath;
   report.programVersion = installation.programVersion;
 
   // **This machine's own installation**: the beebeep.ini found lies in one of
   // the folders its usual places name, whoever named the folder. Only then
   // the old download folder, the contacts' other fields and the profile
   // beyond its name come over; a folder handed over by someone else gives
-  // the cleaned names.
-  const QString found_folder = QDir::cleanPath( QFileInfo( settings_file_path ).absolutePath() );
-  const bool own_installation = LegacyInstallationImporter::candidateDataFolders( own_locations ).contains( found_folder );
+  // the cleaned names. Settings in the system store are this user's own,
+  // whatever folder led to them.
+  const QString found_folder = QDir::cleanPath( source.dataFolderPath );
+  const bool own_installation = source.inSystemStore || LegacyInstallationImporter::candidateDataFolders( own_locations ).contains( found_folder );
   const LegacyImport import = LegacyInstallationImporter::toImport( installation, m_localPrivateUuid, own_installation );
   report.usersAdded = m_core.importLegacyUsers( import.users );
   report.usersAlreadyKnown = import.users.size() - report.usersAdded;
@@ -824,7 +892,7 @@ LegacyImportReport ServiceHost::importLegacyInstallation( const QString& folder 
   if( !report.chatHistoryFilePath.isEmpty() )
     importLegacyChatArchives( installation, import, report.chatHistoryFilePath );
 
-  qCDebug( lcServiceHost ) << qPrintable( objectName() ) << "imported the old installation" << LogText::ownPath( settings_file_path ) << "-- users added" << report.usersAdded
+  qCDebug( lcServiceHost ) << qPrintable( objectName() ) << "imported the old installation" << LogText::ownPath( source.settingsFilePath ) << "-- users added" << report.usersAdded
                            << "groups added" << report.groupsAdded << "refused groups" << report.refusedGroups
                            << "profile updated" << report.profileUpdated << "beehosts copied" << report.beehostsCopied
                            << "circles" << report.circlesImported << "workgroups left out" << report.workgroupsLeftOut
@@ -909,6 +977,10 @@ void ServiceHost::startNetworkThread()
     network_connection_config.networkPassword = m_core.networkPassword();
     network_connection_config.networkMasterKey = m_core.networkMasterKey();
   }
+  else
+  {
+    network_connection_config.listenOnlyMasterKey = m_core.listenOnlyNetworkMasterKey();
+  }
   network_connection_config.isNetworkPasswordMissing = m_core.isNetworkPasswordMissing();
   network_connection_config.isNetworkPasswordUnreadable = m_core.isNetworkPasswordUnreadable() || network_connection_config.isNetworkPasswordMissing;
 
@@ -946,12 +1018,8 @@ void ServiceHost::startNetworkThread()
   // The joined networks key the dialer's prefix memory, and a change of them
   // makes it forget what it learned. The list travels by value in a queued
   // signal, like the dial numbers.
-  mp_networkManager->setJoinedNetworks( m_core.networkClassifier().joinedNetworks() );
+  mp_networkManager->setJoinedNetworks( m_core.localNetworks().joinedNetworks() );
   connect( &m_core, &Core::joinedNetworksChanged, mp_networkManager, &NetworkManager::setJoinedNetworks );
-  // Where circles count: each Announce's variant is chosen by it, per target.
-  qRegisterMetaType<CircleNetworkRule>();
-  mp_networkManager->setCircleNetworkRule( m_core.networkClassifier().circleNetworkRule() );
-  connect( &m_core, &Core::circleNetworkRuleChanged, mp_networkManager, &NetworkManager::setCircleNetworkRule );
 
   // The lease: the network thread makes its own anonymous ids, one per
   // network, and tells Core their public halves to bind on its links;
@@ -983,7 +1051,7 @@ void ServiceHost::startNetworkThread()
                                            m_legacyDatabasePath, m_legacyDatabasePassword, m_core.downloadFolder(),
                                            knownAddressRetentionOf( m_core.dialConfig() ), m_core.clockGuard().nowUtc() );
     // An old installation on this machine makes 5.x a fact here: a search's unicasts carry its datagram too.
-    if( !LegacyInstallationImporter::findSettingsFile( LegacyInstallationImporter::defaultLocations() ).isEmpty() )
+    if( LegacyInstallationImporter::findSettings( LegacyInstallationImporter::defaultLocations() ).isFound() )
       mp_networkManager->legacyManager()->noteInstallationHere();
   }
 #endif
@@ -998,6 +1066,7 @@ void ServiceHost::startNetworkThread()
   mp_networkManager->setDiscoveryEnabled( m_discoveryEnabled );
   mp_networkManager->setHostsToContact( m_hostsToContact );
   mp_networkManager->setListedHostsPolicy( m_listedHostsPolicy );
+  mp_networkManager->setAddedHosts( m_core.addedAddresses().hosts() );
 
   // Before the thread starts: NetworkManager::start() then publishes and browses if on,
   // and announces over IPv6 multicast too if IPv6 is preferred.
@@ -1073,6 +1142,7 @@ void ServiceHost::wireCoreAndNetworkManager()
   connect( mp_networkManager, &NetworkManager::peerLinkJoined, &m_core, &Core::onPeerLinkJoined );
   connect( mp_networkManager, &NetworkManager::peerDisconnected, &m_core, &Core::onPeerDisconnected );
   connect( mp_networkManager, &NetworkManager::linkUp, &m_core, &Core::onPeerLinkUp );
+  connect( mp_networkManager, &NetworkManager::linkRefusedByPeerOutOfSight, &m_core, &Core::onPeerRefusedOutOfSight );
   connect( mp_networkManager, &NetworkManager::linkDown, &m_core, &Core::onPeerLinkDown );
   // The lease: one queued signal per datagram accepted, never the raw
   // bytes; HeardAnnounce is registered by hand as the dial numbers are,
@@ -1080,6 +1150,7 @@ void ServiceHost::wireCoreAndNetworkManager()
   qRegisterMetaType<HeardAnnounce>();
   connect( mp_networkManager, &NetworkManager::announceHeard, &m_core, &Core::onAnnounceHeard );
   connect( mp_networkManager, &NetworkManager::otherPasswordHostsChanged, &m_core, &Core::reportOtherPasswordHosts );
+  connect( mp_networkManager, &NetworkManager::ownPasswordHostsChanged, &m_core, &Core::reportOwnPasswordHosts );
   connect( mp_networkManager, &NetworkManager::localNetworkUnreachableChanged, &m_core, &Core::reportLocalNetworkUnreachable );
   connect( &m_core, &Core::localNetworkRecheckRequested, mp_networkManager, &NetworkManager::recheckLocalNetwork );
   connect( mp_networkManager, &NetworkManager::byeHeard, &m_core, &Core::onByeHeard );
@@ -1133,6 +1204,10 @@ void ServiceHost::wireCoreAndNetworkManager()
   connect( mp_networkManager, &NetworkManager::savedAddressesNotAnnounced, &m_core, &Core::onSavedAddressesNotAnnounced );
   connect( mp_networkManager, &NetworkManager::savedAddressesAnnounced, &m_core, &Core::onSavedAddressesAnnounced );
   connect( mp_networkManager, &NetworkManager::ownSubnetRunEnded, &m_core, &Core::onOwnSubnetRunEnded );
+  connect( mp_networkManager, &NetworkManager::searchRunProgressed, &m_core, &Core::onSearchRunProgressed );
+  connect( &m_core, &Core::searchStopRequested, mp_networkManager, &NetworkManager::stopSearch );
+  connect( &m_core, &Core::oneNetworkSearchRequested, mp_networkManager, &NetworkManager::searchOneNetwork );
+  connect( &m_core, &Core::addedHostsChanged, mp_networkManager, &NetworkManager::setAddedHosts );
   connect( &m_core, &Core::hostConnectRequested, mp_networkManager, &NetworkManager::connectToHost );
 
   // The connection test: Core's runner asks, the network thread dials and
@@ -1234,6 +1309,8 @@ void ServiceHost::setLegacyVoiceConverter( std::shared_ptr<const LegacyVoiceConv
 
 void ServiceHost::startBluetoothThread()
 {
+  if( m_core.isBluetoothTurnedOff() )
+    return; // none is made, here nor at a restart: every stop below finds nothing to stop
   mp_bluetoothThread = new QThread( this );
   mp_bluetoothThread->setObjectName( "BluetoothThread" );
 
@@ -1255,8 +1332,10 @@ void ServiceHost::startBluetoothThread()
   bluetooth_connection_config.encryptionPolicy = LinkEncryptionRule::forClearLinksAllowed( m_core.keepaliveConfig().clearLinksAllowed != 0 );
   bluetooth_connection_config.pendingBytesBeforeIdentityMax = m_core.keepaliveConfig().pendingBytesBeforeIdentityMax;
 
-  mp_bluetoothManager = new BluetoothManager( m_securityManager, *mp_linkStaticKey, m_localPrivateUuid, *mp_bluetoothAdvertiser,
-                                               *mp_bluetoothDiscoverer, bluetooth_connection_config );
+  BluetoothPeripheralBackendInterface& peripheral_backend = m_wrapBluetoothPeripheral ? m_wrapBluetoothPeripheral( *mp_bluetoothAdvertiser ) : *mp_bluetoothAdvertiser;
+  BluetoothCentralBackendInterface& central_backend = m_wrapBluetoothCentral ? m_wrapBluetoothCentral( *mp_bluetoothDiscoverer ) : *mp_bluetoothDiscoverer;
+  mp_bluetoothManager = new BluetoothManager( m_securityManager, *mp_linkStaticKey, m_localPrivateUuid, peripheral_backend,
+                                               central_backend, bluetooth_connection_config );
 
   // Explicit parenting before moveToThread(), so it cascades to both
   // backends -- the same real bug this class's own comment already
@@ -1335,6 +1414,7 @@ void ServiceHost::wireCoreAndBluetoothManager()
   connect( &m_core, &Core::bluetoothBeaconOwnerResolved, mp_bluetoothManager, &BluetoothManager::setBeaconOwner );
   connect( &m_core, &Core::bluetoothBeaconOwnerForgotten, mp_bluetoothManager, &BluetoothManager::forgetBeaconOwner );
   connect( mp_bluetoothManager, &BluetoothManager::nearbyHeard, &m_core, &Core::onBluetoothNearbyHeard );
+  connect( mp_bluetoothManager, &BluetoothManager::linkPersonNearby, &m_core, &Core::onBluetoothLinkPersonNearby );
   connect( &m_core, &Core::meshConfigChanged, mp_bluetoothManager, &BluetoothManager::setMeshConfig );
   connect( &m_core, &Core::meshConfigChanged, mp_bluetoothAdapterWatch, &BluetoothAdapterWatch::setConfig );
   // Core first: a never-chosen desktop search follows the adapter, and Core must know it off before the manager's
@@ -1355,6 +1435,9 @@ void ServiceHost::wireCoreAndBluetoothManager()
   connect( &m_core, &Core::bluetoothAlwaysOnRequested, mp_bluetoothManager, &BluetoothManager::setAlwaysOn );
   connect( &m_core, &Core::bluetoothContactDialRequested, mp_bluetoothManager, &BluetoothManager::dialContact );
   connect( &m_core, &Core::bluetoothAnswerableKeysChanged, mp_bluetoothManager, &BluetoothManager::setAnswerableKeys );
+  connect( &m_core, &Core::bluetoothAnswersStrangersChanged, mp_bluetoothManager, &BluetoothManager::setAnswersStrangers );
+  const bool answers_strangers = m_core.bluetoothRecognisedBy() == BluetoothRecognisedBy::Everyone;
+  QMetaObject::invokeMethod( mp_bluetoothManager, [ manager = mp_bluetoothManager, answers_strangers ]() { manager->setAnswersStrangers( answers_strangers ); }, Qt::QueuedConnection );
   connect( mp_bluetoothManager, &BluetoothManager::helloStampAdmitted, &m_core, &Core::onBluetoothHelloStampAdmitted );
   connect( &m_core, &Core::bluetoothWallClockSynced, mp_bluetoothManager, &BluetoothManager::setTrustedWallClock );
   connect( &m_core, &Core::meshRelaysVenuesChanged, mp_bluetoothManager, &BluetoothManager::setRelaysVenues );
@@ -1589,6 +1672,13 @@ void ServiceHost::wireCoreAndDatabase()
   } );
 
   // Same fire-and-forget shape as knownAddressPersistRequested() above.
+  connect( &m_core, &Core::knownAddressesDeleteRequested, this, [ this ]( const QList<KnownAddress>& rows )
+  {
+    if( mp_databaseTaskRunner )
+      mp_databaseTaskRunner->postWrite( [ rows ]( DatabaseInterface* db ) { db->deleteKnownAddresses( rows ); } );
+  } );
+
+  // Same fire-and-forget shape as knownAddressPersistRequested() above.
   connect( &m_core, &Core::blockedUserPersistRequested, this, [ this ]( const BlockedUser& blocked_user )
   {
     if( !mp_databaseTaskRunner )
@@ -1596,25 +1686,6 @@ void ServiceHost::wireCoreAndDatabase()
 
     DatabaseTaskRunner* task_runner = mp_databaseTaskRunner;
     task_runner->postWrite( [ blocked_user ]( DatabaseInterface* db ) { db->saveBlockedUser( blocked_user ); } );
-  } );
-
-  // Same fire-and-forget shape as blockedUserPersistRequested() above.
-  connect( &m_core.networkClassifier(), &NetworkClassifier::classificationPersistRequested, this, [ this ]( const NetworkClassification& classification )
-  {
-    if( !mp_databaseTaskRunner )
-      return; // classificationPersistRequested() fired while the database thread isn't running
-
-    DatabaseTaskRunner* task_runner = mp_databaseTaskRunner;
-    task_runner->postWrite( [ classification ]( DatabaseInterface* db ) { db->saveNetworkClassification( classification ); } );
-  } );
-
-  connect( &m_core.networkClassifier(), &NetworkClassifier::classificationRemovalRequested, this, [ this ]( const QUuid& row_id )
-  {
-    if( !mp_databaseTaskRunner )
-      return;
-
-    DatabaseTaskRunner* task_runner = mp_databaseTaskRunner;
-    task_runner->postWrite( [ row_id ]( DatabaseInterface* db ) { db->removeNetworkClassification( row_id ); } );
   } );
 
   // Same fire-and-forget shape: the invitations we accepted and whose
@@ -2894,12 +2965,27 @@ void ServiceHost::wireCoreAndDatabase()
       return; // fired while the database thread isn't running: unacknowledged, the voter retries
 
     DatabaseTaskRunner* task_runner = mp_databaseTaskRunner;
-    QMetaObject::invokeMethod( task_runner, [ this, task_runner, sender_user_id, chat_id, message_uuid, message ]()
+    // Who may have made the poll: a deleted one is found by its mark, which needs its author.
+    QList<QUuid> possible_authors;
+    const Group group = m_core.groupManager().findGroup( chat_id );
+    const QList<VNumber> author_ids = group.isValid() && group.groupType() == Group::CustomGroup ? group.usersId().toList() : QList<VNumber>{ chat_id };
+    for( VNumber author_id : author_ids )
+    {
+      const User author = author_id == ID_LOCAL_USER ? User() : m_core.userManager().findUser( author_id );
+      if( author.isValid() )
+        possible_authors.append( author.privateUuid() );
+    }
+    QMetaObject::invokeMethod( task_runner, [ this, task_runner, sender_user_id, chat_id, message_uuid, message, possible_authors ]()
     {
       // Runs on the database thread from here on.
       QList<ChatMessage> messages;
-      task_runner->executeTask( [ &messages, &message_uuid ]( DatabaseInterface* db ) { messages = db->loadChatMessagesByUuids( { message_uuid } ); } );
-      QMetaObject::invokeMethod( &m_core, &Core::onReceivedPollVoteLookupCompleted, Qt::QueuedConnection, sender_user_id, chat_id, message, messages );
+      bool deleted_here = false;
+      task_runner->executeTask( [ &messages, &deleted_here, &message_uuid, &possible_authors ]( DatabaseInterface* db )
+      {
+        messages = db->loadChatMessagesByUuids( { message_uuid } );
+        deleted_here = messages.isEmpty() && db->wasDeletedHere( message_uuid, possible_authors );
+      } );
+      QMetaObject::invokeMethod( &m_core, &Core::onReceivedPollVoteLookupCompleted, Qt::QueuedConnection, sender_user_id, chat_id, message, messages, deleted_here );
     }, Qt::QueuedConnection );
   } );
 
@@ -2954,16 +3040,19 @@ void ServiceHost::wireCoreAndDatabase()
       return; // fired while the database thread isn't running
 
     DatabaseTaskRunner* task_runner = mp_databaseTaskRunner;
-    QMetaObject::invokeMethod( task_runner, ThreadHandOff::wrap( [ task_runner, message_uuid ]()
+    const int today_active_day = m_core.activeDayCalendar().today();
+    Core* core = &m_core;
+    QMetaObject::invokeMethod( task_runner, ThreadHandOff::wrap( [ task_runner, core, message_uuid, today_active_day ]()
     {
       // Runs on the database thread from here on.
+      QList<FileTransferRecord> transfers;
       QSet<QByteArray> voice_content_hashes_to_maybe_evict;
       QSet<QByteArray> attachment_content_hashes_to_maybe_evict;
-      task_runner->executeTask( [ &voice_content_hashes_to_maybe_evict, &attachment_content_hashes_to_maybe_evict, message_uuid ]( DatabaseInterface* db )
+      task_runner->executeTask( [ &transfers, &voice_content_hashes_to_maybe_evict, &attachment_content_hashes_to_maybe_evict, message_uuid, today_active_day ]( DatabaseInterface* db )
       {
         DeleteMeasure measure = db->beginDelete( DeleteTaskLog::Kind::Message );
-        const QList<FileTransferRecord> transfers = db->loadFileTransfersByMessageId( message_uuid );
-        for( const FileTransferRecord& transfer : transfers )
+        transfers = db->loadFileTransfersByMessageId( message_uuid );
+        for( const FileTransferRecord& transfer : std::as_const( transfers ) )
         {
           db->removeFileTransfer( transfer.messageId, transfer.peerUuid, transfer.direction );
           if( transfer.isVoiceMessage() )
@@ -2971,11 +3060,13 @@ void ServiceHost::wireCoreAndDatabase()
           else
             attachment_content_hashes_to_maybe_evict.insert( transfer.contentHash );
         }
-        db->removeChatMessage( message_uuid );
+        db->removeChatMessage( message_uuid, today_active_day );
         (void)measure.finish( 1 ); // the message's pages and its child rows', given back by the task that freed them
       } );
 
       evictUnreferencedContent( task_runner, voice_content_hashes_to_maybe_evict, attachment_content_hashes_to_maybe_evict );
+      if( !transfers.isEmpty() )
+        QMetaObject::invokeMethod( core, ThreadHandOff::wrap( [ core, transfers ]() { core->onTransfersRemoved( transfers ); } ), Qt::QueuedConnection );
     } ), Qt::QueuedConnection );
   } );
 
@@ -3026,22 +3117,26 @@ void ServiceHost::wireCoreAndDatabase()
 
     DatabaseTaskRunner* task_runner = mp_databaseTaskRunner;
     Core* core = &m_core;
-    QMetaObject::invokeMethod( task_runner, [ task_runner, core, chat_id ]()
+    const int today_active_day = m_core.activeDayCalendar().today();
+    QMetaObject::invokeMethod( task_runner, [ task_runner, core, chat_id, today_active_day ]()
     {
       // Runs on the database thread from here on.
       QList<QUuid> removed;
+      QList<FileTransferRecord> transfers;
       QSet<QByteArray> voice_content_hashes_to_maybe_evict;
       QSet<QByteArray> attachment_content_hashes_to_maybe_evict;
-      task_runner->executeTask( [ &removed, &voice_content_hashes_to_maybe_evict, &attachment_content_hashes_to_maybe_evict, chat_id ]( DatabaseInterface* db )
+      task_runner->executeTask( [ &removed, &transfers, &voice_content_hashes_to_maybe_evict, &attachment_content_hashes_to_maybe_evict, chat_id, today_active_day ]( DatabaseInterface* db )
       {
         DeleteMeasure measure = db->beginDelete( DeleteTaskLog::Kind::Conversation );
         // The chat's transfers are read first, in one query: the delete forgets which messages were the chat's.
-        const QList<FileTransferRecord> transfers = db->loadFileTransfersOfChat( chat_id );
+        transfers = db->loadFileTransfersOfChat( chat_id );
         bool ok = false;
-        removed = db->removeChatMessages( chat_id, &ok );
-        if( ok )
+        removed = db->removeChatMessages( chat_id, &ok, today_active_day );
+        if( !ok )
+          transfers.clear(); // nothing went
+        else
         {
-          for( const FileTransferRecord& transfer : transfers )
+          for( const FileTransferRecord& transfer : std::as_const( transfers ) )
           {
             db->removeFileTransfer( transfer.messageId, transfer.peerUuid, transfer.direction );
             if( transfer.isVoiceMessage() )
@@ -3054,8 +3149,37 @@ void ServiceHost::wireCoreAndDatabase()
       } );
 
       evictUnreferencedContent( task_runner, voice_content_hashes_to_maybe_evict, attachment_content_hashes_to_maybe_evict );
-      QMetaObject::invokeMethod( core, &Core::onChatMessagesRemoved, Qt::QueuedConnection, chat_id, removed );
+      QMetaObject::invokeMethod( core, ThreadHandOff::wrap( [ core, chat_id, removed, transfers ]()
+      {
+        core->onChatMessagesRemoved( chat_id, removed ); // what still runs is cancelled first
+        core->onTransfersRemoved( transfers );
+      } ), Qt::QueuedConnection );
     }, Qt::QueuedConnection );
+  } );
+
+  // The messages past the time their chat keeps them: one batch, one task;
+  // Core asks for the next once it has put its memory right.
+  connect( &m_core, &Core::dueMessagesSweepRequested, this, [ this ]( quint64 sweep_id, const MessageRetentionSweep& sweep, const MessageRetentionCursor& from, int max_messages )
+  {
+    if( !mp_databaseTaskRunner )
+      return; // the start asks for its own once the database is open
+    DatabaseTaskRunner* task_runner = mp_databaseTaskRunner;
+    Core* core = &m_core;
+    QMetaObject::invokeMethod( task_runner, ThreadHandOff::wrap( [ task_runner, core, sweep_id, sweep, from, max_messages ]()
+    {
+      // Runs on the database thread from here on.
+      const MessageRetentionBatch batch = removeDueMessages( task_runner, sweep, from, max_messages );
+      QMetaObject::invokeMethod( core, ThreadHandOff::wrap( [ core, sweep_id, batch ]() { core->onDueMessagesSwept( sweep_id, batch ); } ), Qt::QueuedConnection );
+    } ), Qt::QueuedConnection );
+  } );
+  connect( &m_core, &Core::dueMessagesSweepEnded, this, [ this ]()
+  {
+    if( mp_databaseTaskRunner )
+      QMetaObject::invokeMethod( mp_databaseTaskRunner, [ task_runner = mp_databaseTaskRunner ]() { giveBackAfterSweep( task_runner ); }, Qt::QueuedConnection );
+  } );
+  connect( &m_core, &Core::dueMessagesCountRequested, this, [ this ]( const QUuid& request_id, const MessageRetentionSweep& sweep, int max_messages )
+  {
+    countDueMessages( request_id, sweep, MessageRetentionCursor(), max_messages, 0 );
   } );
 
   // The reconnect read-cursor check: our newest messages still waiting for
@@ -3079,6 +3203,14 @@ void ServiceHost::wireCoreAndDatabase()
       QMetaObject::invokeMethod( core, ThreadHandOff::wrap( [ core, peer_id, chat_id, awaiting_uuids ]() { core->onReadCursorCheckCompleted( peer_id, chat_id, awaiting_uuids ); } ),
                                  Qt::QueuedConnection );
     } ), Qt::QueuedConnection );
+  } );
+
+  // A new active day too: the marks of the messages deleted here past
+  // their term are forgotten. Nobody waits for an answer.
+  connect( &m_core, &Core::deletedMessageMarksExpiryRequested, this, [ this ]( int today_active_day, int term_active_days )
+  {
+    if( mp_databaseTaskRunner )
+      mp_databaseTaskRunner->postWrite( [ today_active_day, term_active_days ]( DatabaseInterface* db ) { static_cast<void>( db->expireDeletedMessageMarks( today_active_day, term_active_days ) ); } );
   } );
 
   // A new active day: the copies waiting past their term are given up by
@@ -3142,13 +3274,14 @@ void ServiceHost::wireCoreAndDatabase()
       return;
 
     DatabaseTaskRunner* task_runner = mp_databaseTaskRunner;
-    QMetaObject::invokeMethod( task_runner, [ this, task_runner, sender_user_id, chat_id, message_uuids ]()
+    const QUuid asker_uuid = m_core.userManager().findUser( sender_user_id ).privateUuid();
+    QMetaObject::invokeMethod( task_runner, [ this, task_runner, sender_user_id, chat_id, message_uuids, asker_uuid ]()
     {
       // Runs on the database thread from here on.
       QList<QUuid> read_uuids;
-      task_runner->executeTask( [ &read_uuids, &message_uuids ]( DatabaseInterface* db )
+      task_runner->executeTask( [ &read_uuids, &message_uuids, &asker_uuid ]( DatabaseInterface* db )
       {
-        read_uuids = db->loadReadMessageUuids( message_uuids );
+        read_uuids = db->loadReadMessageUuids( message_uuids, asker_uuid );
       } );
       QMetaObject::invokeMethod( &m_core, &Core::onReadStateCheckCompleted, Qt::QueuedConnection, sender_user_id, chat_id,
                                  static_cast<int>( message_uuids.size() ), read_uuids );
@@ -3218,6 +3351,31 @@ void ServiceHost::onPendingWritesFlushed( const DatabaseFlushResult& result )
     QMetaObject::invokeMethod( &m_core, &Core::onDeferredChatMessageFlushed, Qt::QueuedConnection, message );
 }
 
+void ServiceHost::countDueMessages( const QUuid& request_id, const MessageRetentionSweep& sweep, const MessageRetentionCursor& from, int max_messages, qint64 counted )
+{
+  if( !mp_databaseTaskRunner )
+  {
+    emit m_core.dueMessagesCounted( request_id, -1 );
+    return;
+  }
+  DatabaseTaskRunner* task_runner = mp_databaseTaskRunner;
+  QMetaObject::invokeMethod( task_runner, ThreadHandOff::wrap( [ this, task_runner, request_id, sweep, from, max_messages, counted ]()
+  {
+    // Runs on the database thread from here on; a batch at a time, so a page asked for meanwhile passes.
+    MessageRetentionBatch batch;
+    batch.ok = false;
+    task_runner->executeTask( [ &batch, &sweep, &from, max_messages ]( DatabaseInterface* db ) { batch = db->judgeDueMessages( sweep, from, max_messages ); } );
+    const qint64 counted_now = counted + batch.expiredCount();
+    QMetaObject::invokeMethod( this, ThreadHandOff::wrap( [ this, request_id, sweep, next = batch.next, ok = batch.ok, is_last = batch.isLast, max_messages, counted_now ]()
+    {
+      if( ok && !is_last )
+        countDueMessages( request_id, sweep, next, max_messages, counted_now );
+      else
+        emit m_core.dueMessagesCounted( request_id, ok ? counted_now : -1 );
+    } ), Qt::QueuedConnection );
+  } ), Qt::QueuedConnection );
+}
+
 void ServiceHost::stop( StopReason reason )
 {
   if( !m_active )
@@ -3254,6 +3412,8 @@ void ServiceHost::stop( StopReason reason )
   delete mp_fileTransferIOThread;
   mp_fileTransferIOThread = Q_NULLPTR;
 
+  // Before the links close: who is online now was last seen now, written with the rest.
+  m_core.stampLastSeenAtStop();
   stopNetworkThread();
   stopBluetoothThread();
 
@@ -3279,6 +3439,19 @@ void ServiceHost::stop( StopReason reason )
     {
       task_runner->executeTask( []( DatabaseInterface* db ) { db->reevaluateDiskSpaceAndFlushPendingWrites(); } );
     } ), Qt::BlockingQueuedConnection );
+
+    // Likewise only for a quit the person asked for: the messages kept
+    // until BeeBEEP closes, before the pages they free are given back.
+    if( reason == StopReason::UserQuit )
+    {
+      const MessageRetentionSweep kept_until_close = m_core.messageRetentionSweep( MessageRetention::Moment::Closed );
+      const int batch_rows = m_core.databaseConfig().keepMessagesBatchRows;
+      const int budget_msecs = m_core.databaseConfig().keepMessagesAtQuitMsecs;
+      QMetaObject::invokeMethod( task_runner, ThreadHandOff::wrap( [ task_runner, kept_until_close, batch_rows, budget_msecs ]()
+      {
+        removeMessagesKeptUntilClose( task_runner, kept_until_close, batch_rows, budget_msecs );
+      } ), Qt::BlockingQueuedConnection );
+    }
 
     // The freed pages of both files, given back within one bounded budget
     // -- only for a quit the person asked for, so that BeeBEEP never
@@ -3361,21 +3534,25 @@ void ServiceHost::stopNetworkThread()
 void ServiceHost::stopBluetoothThread()
 {
   m_core.setBluetoothServicesStarted( false ); // nothing on the air to decide for until a manager is wired again
-  // **Deliberately deleted on its own thread, within a budget**: destroyed
-  // from here after its thread ended, the manager's children (the
-  // advertiser's and the discoverer's controllers) would send their parents
-  // a ChildRemoved event from a thread that does not own them, which a
-  // debug Qt build asserts on. A Bluetooth stack that never answers is
-  // left behind, its thread with it, rather than holding up the stop.
-  bool left_behind = false;
+  // **Deliberately deleted on its own thread, past its loop, within a
+  // budget**: destroyed from here after its thread ended, the manager's
+  // children (the advertiser's and the discoverer's controllers) would send
+  // their parents a ChildRemoved event from a thread that does not own
+  // them, which a debug Qt build asserts on; deleted by an event, it would
+  // go under its own startSearching() on Windows, where Qt turns the event
+  // loop while it waits for the adapter. A Bluetooth stack that never
+  // answers is left behind, its thread with it, rather than holding up the
+  // stop.
+  bool ended = true;
   if( mp_bluetoothManager )
   {
     BluetoothManager* bluetooth_manager = mp_bluetoothManager;
     m_bluetoothThreadStarted.acquire();
-    left_behind = !CoreThreadWait::runWithin( *bluetooth_manager, [ bluetooth_manager ]()
+    ended = CoreThreadWait::endThreadWithin( *bluetooth_manager, [ bluetooth_manager ]()
     {
       bluetooth_manager->stopSearching();
       delete bluetooth_manager; // cascades to the advertiser and the discoverer, parented to it
+      qCDebug( lcServiceHost ) << "the Bluetooth manager is stopped and deleted, on its own thread";
     }, c_bluetoothStopBudgetMsecs, "Bluetooth stop" );
   }
   mp_bluetoothManager = Q_NULLPTR;
@@ -3383,8 +3560,7 @@ void ServiceHost::stopBluetoothThread()
   mp_bluetoothDiscoverer = Q_NULLPTR;
   if( !mp_bluetoothThread )
     return;
-  mp_bluetoothThread->quit(); // after the deletion posted above, which a late run still makes
-  if( left_behind || !mp_bluetoothThread->wait( QDeadlineTimer( c_bluetoothStopBudgetMsecs ) ) )
+  if( !ended )
   {
     qCWarning( lcServiceHost ) << qPrintable( objectName() ) << "the Bluetooth thread did not stop within its" << c_bluetoothStopBudgetMsecs
                                << "ms budget -- left running, never destroyed";

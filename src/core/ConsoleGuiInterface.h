@@ -31,16 +31,21 @@
 
 /**
  * @class ConsoleGuiInterface
- * @brief What the console may ask of a window: its menu bar, its theme, the screen it shows -- the `gui_*` commands.
+ * @brief What the console may ask of a window: the settings the window keeps itself (`status` and `set`), and its menu bar, its theme, the screen it shows -- the `gui_*` commands.
  *
  * **Plain types only, no QtGui**: core, and the headless relay built on it
  * alone, never link QtGui; the GUI executable implements this on its side
  * (ConsoleGuiController) and hands it to ConsoleServer::setGui(). A start
  * with no window hands nothing, and the commands answer `noWindow`.
  *
- * **For the screenshots of the guides and the site**, taken by a script in
- * one run: a screen opened by name rather than by a click at a pixel a
- * layout may move. The commands exist in the debug scope only
+ * **The window's own settings** -- the text size, the search field, the
+ * Users list's two -- are a person's preferences like those Core keeps: the
+ * console tells and sets them at the same scopes. The window alone reads and
+ * writes them, so a start without one neither has nor changes them.
+ *
+ * **The `gui_*` commands are for the screenshots of the guides and the
+ * site**, taken by a script in one run: a screen opened by name rather than
+ * by a click at a pixel a layout may move. They exist in the debug scope only
  * (`--console-debug`): a program on an installation's console never
  * rearranges the window of the person using it.
  */
@@ -72,6 +77,33 @@ public:
    * @return False for a mode themeModes() does not hold: nothing changed.
    */
   virtual bool setThemeMode( const QString& mode ) = 0;
+
+  /** @brief The text sizes setTextSize() takes, e.g. "large". */
+  [[nodiscard]] virtual QStringList textSizes() const = 0;
+
+  /**
+   * @brief Puts the window's text at size, as Settings > Appearance does (saved like it).
+   * @return False for a size textSizes() does not hold: nothing changed.
+   */
+  virtual bool setTextSize( const QString& size ) = 0;
+
+  /**
+   * @brief The window's own settings as they are now, by the names `status` and `set` give them: `textSize` ("Large"), `alwaysShowSearch`, `compactList`, `showDeviceNames`.
+   *
+   * **The one function called from any thread**, never posted: `status`
+   * answers while the window is busy. A change made in the window, or
+   * through the setters here, is in it as soon as it is made.
+   */
+  [[nodiscard]] virtual QJsonObject viewSettings() const = 0;
+
+  /** @brief "Always show the search field", as the person's choice. */
+  virtual void setAlwaysShowSearch( bool always_shown ) = 0;
+
+  /** @brief The Users list's "Compact list", as the person's choice. */
+  virtual void setCompactList( bool compact ) = 0;
+
+  /** @brief The Users list's "Show device names", as the person's choice. */
+  virtual void setShowDeviceNames( bool shown ) = 0;
 
   /** @brief The screens showScreen() opens, e.g. "settings/privacy". */
   [[nodiscard]] virtual QStringList screens() const = 0;

@@ -26,7 +26,17 @@
 
 SmartStartWindow::Way SmartStartWindow::choose( const Facts& facts ) noexcept
 {
-  if( !facts.startedAtLogin || facts.firstStartOfThisBuild || facts.needsThePerson )
+  if( facts.firstStartOfThisBuild || facts.needsThePerson )
     return Way::Open;
-  return facts.trayAvailable ? Way::Hidden : Way::Minimized;
+  const Way put_away = facts.trayAvailable ? Way::Hidden : Way::Minimized;
+  switch( facts.chosen )
+  {
+  case Chosen::Minimized:
+    return Way::Minimized;
+  case Chosen::Tray:
+    return put_away;
+  case Chosen::Normal:
+    break;
+  }
+  return facts.startedAtLogin ? put_away : Way::Open;
 }

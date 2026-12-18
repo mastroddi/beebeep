@@ -104,8 +104,13 @@ public:
   /** @brief The system's late word on how this run started; once, the first time. */
   void learnStart( bool started_at_login );
 
-  /** @brief "open", "hidden" or "minimized": how the window comes up at this start. */
-  [[nodiscard]] Q_INVOKABLE QString windowAtStart( bool tray_available, bool needs_the_person ) const;
+  /**
+   * @brief "open", "hidden" or "minimized": how the window comes up at this start (SmartStartWindow).
+   * @param tray_available Whether the desktop shows a tray icon now.
+   * @param needs_the_person Whether something at the start asks the person, so the window must be seen.
+   * @param chosen_start "At start" (StartWindowSetting): "normal", "minimized" or "tray"; another word is "normal".
+   */
+  [[nodiscard]] Q_INVOKABLE QString windowAtStart( bool tray_available, bool needs_the_person, const QString& chosen_start = QString() ) const;
 
   /** @brief At each start: an entry whose executable no longer exists is written again for this one. */
   void followMovedExecutable();

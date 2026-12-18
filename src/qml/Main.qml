@@ -120,20 +120,7 @@ ThemedWindow
   flags: Qt.Window | ( main_window.isMobile ? Qt.ExpandedClientAreaHint : 0 )
   visibility: main_window.isMobile ? Window.AutomaticVisibility : Window.Hidden
 
-  // What the keyboard covers, and the focused field kept above it.
-  KeyboardAvoider
-  {
-    id: keyboard_avoider
-    targetWindow: main_window
-    pixelRatio: Screen.devicePixelRatio
-  }
-
-  readonly property real keyboardInset: keyboard_avoider.inset
-
-  function ensureFocusedFieldVisible() { keyboard_avoider.keepFocusedFieldVisible() }
-
-  onKeyboardInsetChanged: Qt.callLater( main_window.ensureFocusedFieldVisible )
-  onActiveFocusItemChanged: Qt.callLater( main_window.ensureFocusedFieldVisible )
+  readonly property real keyboardInset: main_window.keyboardAvoider.inset
 
   // Keeps notificationController's own windowActive property in sync with
   // this top-level Window's real focus state, rather than every screen wiring
@@ -142,7 +129,7 @@ ThemedWindow
   {
     target: notificationController
     property: "windowActive"
-    value: main_window.active
+    value: main_window.active && notificationController.applicationInFront
   }
 
   // A notification while this window is not active flashes the taskbar
@@ -200,7 +187,7 @@ ThemedWindow
     main_window.placedAtStart = true;
     if( !windowGeometryController.restoreWindowGeometry( main_window, "MainWindow" ) )
       windowGeometryController.centerWindow( main_window );
-    const way = startAtLogin.windowAtStart( windowHider.isTrayAvailable(), !main_window.shell_visible )
+    const way = startAtLogin.windowAtStart( windowHider.isTrayAvailable(), !main_window.shell_visible, startWindowSetting.start )
     if( way === "minimized" )
       main_window.showMinimized();
     else if( way === "open" )
@@ -237,7 +224,8 @@ ThemedWindow
         // the system cannot show them -- by this window before it goes.
         // These context properties exist only on this same desktop-only
         // branch (Main.cpp), so it's safe to reference them here.
-        const close_action = closeActionSetting.action;
+        // Minimize on a window already minimized goes to the tray (the taskbar's "Close window").
+        const close_action = windowHider.actionFor( main_window, closeActionSetting.action );
         if( close_action !== "Quit" )
         {
           close.accepted = false;
@@ -245,16 +233,17 @@ ThemedWindow
             return;
           if( close_action === "HideInTray" && trayHideNotice.windowClosedAway( windowHider.isTrayAvailable() ) )
           {
+            if( main_window.visibility === Window.Minimized )
+              windowHider.showAsItWas( main_window ) // the notice is this window's: a minimized one would show it to nobody
             put_away_notice_dialog.heading = trayHideNotice.noticeTitle;
             put_away_notice_text.text = trayHideNotice.noticeText;
             put_away_notice_dialog.open();
             return;
           }
         }
-        // Closed for good while it rings: the ring window goes first, or it would be the last window left open
-        // and BeeBEEP would not quit -- and once the ring ended, nothing would be left to quit from.
-        if( !windowHider.closeWindow( main_window, close_action ) && ring_window_loader.item )
-          ring_window_loader.item.close()
+        // With Quit this window closes and BeeBEEP ends, whatever else is open (a ring, a call, a game):
+        // windowHider asks for it, no closed window ever does.
+        windowHider.closeWindow( main_window, close_action );
       }
     }
   }
@@ -391,6 +380,21 @@ ThemedWindow
       onAnswered: ringController.answerFromRingWindow( true )
       onDeclined: ringController.answerFromRingWindow( false )
       onHeldChanged: ringController.holdRingWindow( held )
+    }
+  }
+
+  // The small bar by the taskbar's clock, how many new messages wait
+  // (NewMessagesBar.qml): an option of a computer. NewMessagesBarController
+  // decides when; not while the session is locked, as every window.
+  Loader
+  {
+    active: main_window.shell_visible && newMessagesBar.shown && sessionActivity.sessionActive
+    sourceComponent: NewMessagesBar
+    {
+      objectName: "newMessagesBarWindow"
+      count: newMessagesBar.count
+      onOpened: newMessagesBar.open()
+      onDismissed: newMessagesBar.dismiss()
     }
   }
 

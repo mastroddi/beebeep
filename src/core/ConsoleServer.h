@@ -31,6 +31,7 @@
 #include "ConsoleCloseReason.h"
 #include "ConsoleScope.h"
 #include "ConsoleServerConfig.h"
+#include "OfficeOffer.h"
 
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   #include "LegacyImportReport.h"
@@ -115,7 +116,8 @@ class QLocalSocket;
  * place that stays right should a caller ever run elsewhere. The sockets
  * (m_clients, every accepted QLocalSocket) are parented to `this` by
  * QLocalServer::nextPendingConnection(), so they live on its thread too.
- * The window is reached only by askGui(), never waited on.
+ * The window is asked only by askGui(), never waited on; `status` reads its
+ * settings from ConsoleGuiInterface::viewSettings(), made for any thread.
  *
  * Also pushes six of Core's own signals (userConnected/userDisconnected/
  * userUpdated/groupUpdated/chatMessageAdded/notificationRaised) out to
@@ -271,7 +273,7 @@ public:
   inline void setAvatarPreparer( std::function<QByteArray( const QString& file_path )> preparer ) { m_avatarPreparer = std::move( preparer ); }
 
   /**
-   * @brief The window the `gui_*` commands act on; null (the default) for a start with none, and they answer `noWindow`.
+   * @brief The window the `gui_*` commands and `set`'s four view settings act on; null (the default) for a start with none, and they answer `noWindow`.
    *
    * **Deliberately an interface the GUI executable installs**, as the
    * avatar preparer: core never links QtGui (ConsoleGuiInterface).
@@ -564,9 +566,12 @@ private:
 
   /** @brief The local circles and their lock (Core::circles(), Core::isCirclesLocked()). */
   [[nodiscard]] QJsonObject handleGetCircles();
-
-  /** @brief The circles of the people linked now (Core::circlesOfLinkedPeers()), each with how many of them name it and whether it is one of ours. */
-  [[nodiscard]] QJsonObject handleCirclesHeard() const;
+  /** The word get_office says for an offer: "off", "on", "circles", or "" for none. */
+  [[nodiscard]] static QString officeOfferWord( OfficeOffer::Offer offer );
+  /** @brief `get_office`: Settings > Office's switches as they read, the evidence heard and the Users list's offer. */
+  [[nodiscard]] QJsonObject handleGetOffice();
+  /** @brief `set_office`: the master switch and the circles' pause; refused while the rc locks Office, in every build. */
+  [[nodiscard]] QJsonObject handleSetOffice( const QJsonObject& request );
 
   /**
    * @brief Replaces the local circles with `circles`, an array of names, through Core::setCircles().
@@ -743,6 +748,8 @@ private:
   [[nodiscard]] QJsonObject handleInstallFromCatalogue( const QJsonObject& request );
   /** @brief `set_mini_app_enabled`: PluginHost::setPluginTurnedOff() of a Mini App, the sessions it ended counted. */
   [[nodiscard]] QJsonObject handleSetMiniAppEnabled( const QJsonObject& request );
+  /** @brief `set_games_enabled`: PluginHost::setGamesTurnedOff(), refused where the person does not decide. */
+  [[nodiscard]] QJsonObject handleSetGamesEnabled( const QJsonObject& request );
 #endif
   [[nodiscard]] QJsonObject handleSuspendPluginSession( const QJsonObject& request );
   [[nodiscard]] QJsonObject handleResumePluginSession( const QJsonObject& request );
@@ -814,15 +821,7 @@ private:
    * relationship by hand).
    */
   [[nodiscard]] QJsonObject handleSetRelationship( const QJsonObject& request );
-
-  /** @brief Lists the stored network classifications (with whether each is joined now) and the joined networks, identified or not -- see NetworkClassifier. */
-  [[nodiscard]] QJsonObject handleListNetworks() const;
-
-  /** @brief Classifies networkId as Private or Public -- NetworkClassifier::setCategory(), with an error naming why it was refused. */
-  [[nodiscard]] QJsonObject handleSetNetworkCategory( const QJsonObject& request );
-
-  /** @brief Reverts networkId's own promotions -- Core::revertNetworkPromotions(), replying `{demoted}`. */
-  [[nodiscard]] QJsonObject handleRevertNetworkPromotions( const QJsonObject& request );
+  [[nodiscard]] QJsonObject handleRemoveFromList( const QJsonObject& request );
 
   /**
    * @brief Asks userId for its extended profile fields and avatar, if currently online -- fire-and-forget, no reply data.
@@ -911,6 +910,8 @@ private:
   [[nodiscard]] QJsonObject handleGuiSetMenuBar( const QJsonObject& request, QLocalSocket* socket );
   /** @brief `gui_set_console_banner`: ConsoleGuiInterface::setConsoleBannerVisible(). */
   [[nodiscard]] QJsonObject handleGuiSetConsoleBanner( const QJsonObject& request, QLocalSocket* socket );
+  /** @brief `gui_set_text_size`: ConsoleGuiInterface::setTextSize(), an unknown size refused with the known ones. */
+  QJsonObject handleGuiSetTextSize( const QJsonObject& request, QLocalSocket* socket );
   /** @brief `gui_set_theme`: ConsoleGuiInterface::setThemeMode(), an unknown mode refused with the known ones. */
   [[nodiscard]] QJsonObject handleGuiSetTheme( const QJsonObject& request, QLocalSocket* socket );
   /** @brief `gui_show`: ConsoleGuiInterface::showScreen(), an unknown screen refused with the known ones. */
@@ -1017,15 +1018,18 @@ private:
   [[nodiscard]] QJsonObject handleStopMulticastSearch();
 
   /**
-   * @brief Starts whichever discovery mechanism(s) are requested, all under one shared timeout -- fire-and-forget, no reply data.
+   * @brief Starts one search by every way requested -- fire-and-forget, no reply data.
    *
    * A thin wrapper around Core::searchUsers() -- the single console
    * equivalent of ContactsScreen.qml's search dialog "Search" button. Peers found
    * surface the same way any other peer does, via userConnected events;
-   * the shared timeout closing is its own searchCompleted event, broadcast
+   * the search's end is its own searchCompleted event, broadcast
    * from wireToCore().
    */
   [[nodiscard]] QJsonObject handleSearchUsers( const QJsonObject& request );
+
+  /** @brief Stops the running search (Core::stopSearch()) -- fire-and-forget, no reply data. */
+  [[nodiscard]] QJsonObject handleStopSearch();
 
   /**
    * @brief Makes this instance permanently refuse both dialing out to and accepting from a given host -- fire-and-forget, no reply data.
@@ -1064,10 +1068,24 @@ private:
    * (refused, never held).
    */
   [[nodiscard]] QJsonObject handleConnectToAddress( const QJsonObject& request );
+
+  /** @brief Core::addAddress(); a refusal is `invalidValue`, its name in the text. */
+  [[nodiscard]] QJsonObject handleAddAddress( const QJsonObject& request );
+
+  /** @brief Core::removeAddedAddress(), the address written as list_addresses says it. */
+  [[nodiscard]] QJsonObject handleRemoveAddress( const QJsonObject& request );
+
+  /** @brief Core::addedAddressRows(). */
+  [[nodiscard]] QJsonObject handleListAddresses() const;
   /** @brief `test_connection`: starts a connection test (Core::startConnectionTest()) and answers its id; the steps come as events. */
   [[nodiscard]] QJsonObject handleTestConnection( const QJsonObject& request );
   /** @brief `clear_chat`: Core::clearChat(); "chat not found" when the id names no chat. */
   [[nodiscard]] QJsonObject handleClearChat( const QJsonObject& request );
+  [[nodiscard]] QJsonObject handleGetKeepMessages() const;
+  [[nodiscard]] QJsonObject handleSetKeepMessages( const QJsonObject& request );
+  /** @brief Waits for Core::dueMessagesCounted() on this thread, as handleGetChatHistory() waits for its page. */
+  [[nodiscard]] QJsonObject handleCountDueMessages( const QJsonObject& request );
+  [[nodiscard]] QJsonObject handleRunKeepMessagesSweep( const QJsonObject& request );
   /** @brief `connection_test_status`: the running (or last) connection test as it reads now. */
   [[nodiscard]] QJsonObject handleConnectionTestStatus();
   /** @brief The running (or last) connection test as JSON: id, host, port, running, cause and every step (connectionTestStepToJson()). */
@@ -1133,6 +1151,8 @@ private:
   [[nodiscard]] QJsonObject handleSendUnknownType( const QJsonObject& request );
   /** @brief `note_nearby` -- a Debug build's only: one Bluetooth hearing of a user, through Core::onBluetoothNearbyHeard(). */
   [[nodiscard]] QJsonObject handleNoteNearby( const QJsonObject& request );
+  /** @brief `chat_draft` -- a Debug build's only: Core::setChatDraft() when "text" is given, and what Core::chatDraft() holds. */
+  [[nodiscard]] QJsonObject handleChatDraft( const QJsonObject& request );
   /** @brief `note_data_folder_not_private`: Core::reportDataFolderPrivate( false ) -- Debug only. */
   [[nodiscard]] QJsonObject handleNoteDataFolderNotPrivate();
   /** @brief `note_master_without_keyring`: Core::reportMasterWithoutKeyring( true ) -- Debug only. */
@@ -1221,6 +1241,15 @@ private:
    * naming which was wrong.
    */
   [[nodiscard]] QJsonObject handleSet( const QJsonObject& request, QLocalSocket* socket );
+
+  /**
+   * @brief `set` for a setting the window keeps itself: "textSize", "alwaysShowSearch", "compactList" or "showDeviceNames", through askGui().
+   *
+   * **Without a window refused, `noWindow`, never written for the next
+   * start**: each settings key has one writer, and these are the window's.
+   * @param value As dispatch() admitted it: "on"/"off", or a text size as the settings file spells it.
+   */
+  [[nodiscard]] QJsonObject setViewSetting( const QString& param, const QString& value, QLocalSocket* socket );
 
   /** @brief set_status: available, busy for some minutes, or away as an idle watcher says it. */
   [[nodiscard]] QJsonObject handleSetStatus( const QJsonObject& request );

@@ -428,6 +428,13 @@ MiniAppInstaller::Result MiniAppInstaller::finish( const Result& result )
   // **Installing turns it on**: a person who chose the file wants it, even one they had turned off (the same version included).
   if( result.status != Status::Refused && !result.pluginId.isEmpty() && m_host.setPluginTurnedOff( result.pluginId, false ) )
     qCDebug( lcPlugins ) << qPrintable( objectName() ) << "turned" << qPrintable( result.pluginId ) << "on again by installing it";
+  // And the games with it, where they are all off: who installs a game wants to play.
+  if( result.status != Status::Refused )
+  {
+    const PluginInterface* plugin = m_host.findRegisteredPlugin( result.pluginId );
+    if( plugin != nullptr && plugin->manifest().category == PluginManifest::Category::Game && m_host.setGamesTurnedOff( false ) )
+      qCDebug( lcPlugins ) << qPrintable( objectName() ) << "turned the games on by installing" << qPrintable( result.pluginId );
+  }
   if( result.status == Status::Refused )
     qCDebug( lcPlugins ) << qPrintable( objectName() ) << "refused a bundle:" << qPrintable( result.message.english() );
   else

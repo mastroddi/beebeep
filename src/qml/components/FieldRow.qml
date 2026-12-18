@@ -33,6 +33,13 @@ import QtQuick.Layouts
 // or validation. The bottom divider is managed by the enclosing
 // SettingsSection.
 //
+// Two marks may follow the label, each drawn and never read as itself: the
+// screen reader reads its meaning with the field's description instead.
+// `mandatory`, an asterisk in the accent colour -- **never the danger
+// colour, which says something is wrong** -- only where a form mixes a
+// required field with optional ones; `marked`, the contacts icon -- only
+// your contacts see the value (the profile).
+//
 // `secret` makes the row a password: hidden at birth, the eye inside the
 // field at its trailing end, never a copy icon (ValueField.qml,
 // concealable). **The field is always a ValueField's**, a plain one without
@@ -45,7 +52,9 @@ Item
   id: field_row
 
   property string label
-  /** Shown after the label while true -- the "only your contacts see this" mark (HomeScreen.qml). */
+  /** The field must be filled: an asterisk after the label, "Required" in its description. */
+  property bool mandatory: false
+  /** Only one's contacts see the value: the contacts icon after the label, its meaning in the description (HomeScreen.qml). */
   property bool marked: false
   /** A password: hidden at birth, with the eye (ValueField.qml). */
   property bool secret: false
@@ -76,15 +85,50 @@ Item
     anchors.rightMargin: 14
     spacing: 4
 
-    PlainLabel
+    RowLayout
     {
-      horizontalAlignment: Text.AlignLeft
       Layout.fillWidth: true
-      visible: text.length > 0
-      text: field_row.marked ? field_row.label + " *" : field_row.label
-      wrapMode: Text.Wrap
-      font.pointSize: theme.fontSizeCaption
-      color: theme.textSecondaryColor
+      visible: field_row.label.length > 0
+      spacing: 4
+
+      PlainLabel
+      {
+        id: label_text
+        objectName: "fieldRowLabel"
+        horizontalAlignment: Text.AlignLeft
+        // As wide as its words, the marks right after them; wrapped when the line is short.
+        Layout.maximumWidth: content_column.width - ( mandatory_mark.visible ? mandatory_mark.implicitWidth + 4 : 0 )
+                             - ( contacts_mark.visible ? contacts_mark.width + 4 : 0 )
+        text: field_row.label
+        wrapMode: Text.Wrap
+        font.pointSize: theme.fontSizeCaption
+        color: theme.textSecondaryColor
+      }
+
+      PlainLabel
+      {
+        id: mandatory_mark
+        objectName: "fieldRowMandatoryMark"
+        visible: field_row.mandatory
+        text: "*"
+        font.pointSize: theme.fontSizeCaption
+        font.bold: true
+        color: theme.accentColor
+        Layout.alignment: Qt.AlignTop
+        Accessible.ignored: true // read as "Required", in the field's description
+      }
+
+      Icon
+      {
+        id: contacts_mark
+        objectName: "fieldRowContactsMark"
+        visible: field_row.marked
+        name: "users"
+        size: Math.round( label_text.font.pixelSize > 0 ? label_text.font.pixelSize * 1.15 : 14 )
+        color: theme.textSecondaryColor
+        Layout.alignment: Qt.AlignVCenter
+        Accessible.ignored: true // read as its meaning, in the field's description
+      }
     }
 
     // enter: each use of FieldRow says what Enter does
@@ -94,8 +138,12 @@ Item
       Layout.fillWidth: true
       concealable: field_row.secret
       accessibleName: field_row.accessibleName.length > 0 ? field_row.accessibleName : field_row.label
-      accessibleDescription: field_row.errorText.length > 0 ? field_row.errorText
-                           : field_row.accessibleName.length > 0 ? field_row.label : ""
+      accessibleDescription: [ field_row.errorText.length > 0 ? field_row.errorText
+                               : field_row.accessibleName.length > 0 ? field_row.label : "",
+                               field_row.mandatory ? qsTr( "Required" ) : "",
+                               field_row.marked ? qsTr( "Only your contacts see this value." ) : "" ]
+                             .filter( part => part.length > 0 )
+                             .map( ( part, index, parts ) => parts.length > 1 ? part.replace( /[.。]$/, "" ) : part ).join( ". " )
     }
 
     PlainLabel

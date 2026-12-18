@@ -110,7 +110,7 @@ AppController::AppController( CoreClient& client, const QLocale& language_locale
   // Read, never asked: always-on Bluetooth waits for a person's tap to ask (a search, or allowBluetooth()).
   setBluetoothAllowed( m_bluetoothGate.status() == PermissionGate::Status::Granted );
 
-  // The header's "Looking for BeeBEEP nearby..." line (SmartSearchingLine):
+  // The banner's bar of a search BeeBEEP started by itself (SmartSearchingLine):
   // on from the start, and again at each trigger below.
   m_uiClock.start();
   m_searchingLineTimer.setInterval( c_searchingLineCheckMsecs );
@@ -135,6 +135,7 @@ AppController::AppController( CoreClient& client, const QLocale& language_locale
   connect( &m_client, &CoreClient::joinedNetworksChanged, this, &AppController::startSearchingLine );
   connect( &m_client, &CoreClient::connectionProblemsChanged, this, &AppController::connectionProblemsChanged );
   connect( &m_client, &CoreClient::localNetworkUnreachableChanged, this, &AppController::localNetworkBarChanged );
+  connect( &m_client, &CoreClient::legacyOwnProfileSeen, this, &AppController::legacyOwnProfileSeenChanged );
   connect( &m_client, &CoreClient::defaultChatSendingChanged, this, &AppController::defaultChatSendingChanged );
   connect( &m_client, &CoreClient::defaultChatReachChanged, this, &AppController::defaultChatReachChanged );
   connect( &m_client, &CoreClient::chatMutedChanged, this, &AppController::chatMutedChanged );
@@ -174,7 +175,14 @@ AppController::AppController( CoreClient& client, const QLocale& language_locale
 
   connect( &m_client, &CoreClient::onlineStateChanged, this, &AppController::onlineStateChanged );
 
-  connect( &m_client, &CoreClient::searchCompleted, this, &AppController::isSearchingChanged );
+  connect( &m_client, &CoreClient::searchCompleted, this, [ this ]()
+  {
+    emit isSearchingChanged();
+    if( !m_searchingLine.stop() )
+      return;
+    m_searchingLineTimer.stop();
+    emit searchingForPeersChanged();
+  } );
   connect( &m_client, &CoreClient::bluetoothSearchProblemChanged, this, &AppController::bluetoothSearchProblemChanged );
   // Whoever asked -- a button, a pull, the app back in front, the console -- the line says it.
   connect( &m_client, &CoreClient::searchStarted, this, [ this ]()
@@ -283,6 +291,36 @@ bool AppController::localAcceptsFileTransfers() const
 bool AppController::localAcceptsVoiceMessages() const
 {
   return m_client.state().users().localUser().preferences().acceptsVoiceMessages();
+}
+
+bool AppController::isVoiceMessagesLocked() const
+{
+  return m_client.state().settings().isVoiceMessagesLocked();
+}
+
+bool AppController::mayRecordVoiceMessages() const
+{
+  return m_client.state().settings().mayRecordVoiceMessages();
+}
+
+bool AppController::mayBeepSend() const
+{
+  return m_client.state().settings().mayBeepSend();
+}
+
+bool AppController::isDisplayNameLocked() const
+{
+  return m_client.state().settings().isDisplayNameLocked();
+}
+
+QString AppController::displayNameSource() const
+{
+  return m_client.state().settings().displayNameSource();
+}
+
+QString AppController::fullNameOrder() const
+{
+  return m_client.state().settings().fullNameOrder();
 }
 
 QString AppController::localRelayMode() const
@@ -404,11 +442,21 @@ QString AppController::bluetoothSearchProblem() const
     return bluetoothDeniedText();
   case BluetoothSearchProblem::Refused:
     return tr( "Bluetooth did not start: search again, or turn Bluetooth off and on" );
+  case BluetoothSearchProblem::TurnedOff:
+    return bluetoothTurnedOffNote();
   case BluetoothSearchProblem::None:
   case BluetoothSearchProblem::NumBluetoothSearchProblems:
     break;
   }
   return QString();
+}
+
+QString AppController::bluetoothTurnedOffNote() const
+{
+  if( m_client.state().app().bluetoothSearchProblem() != BluetoothSearchProblem::TurnedOff )
+    return QString();
+  //: Under each option about Bluetooth, which cannot be turned on there: a later version of BeeBEEP for Windows will use Bluetooth again.
+  return tr( "For now Bluetooth is turned off in BeeBEEP for Windows." );
 }
 
 bool AppController::isBluetoothSearchProblemWarning() const
@@ -432,7 +480,7 @@ bool AppController::isBluetoothBarShown() const
   if( !m_bluetoothRefusal.isEmpty() )
     return true;
   const BluetoothSearchProblem problem = m_client.state().app().bluetoothSearchProblem();
-  return problem != BluetoothSearchProblem::None && problem != BluetoothSearchProblem::NoAdapter;
+  return problem != BluetoothSearchProblem::None && problem != BluetoothSearchProblem::NoAdapter && problem != BluetoothSearchProblem::TurnedOff;
 }
 
 QString AppController::bluetoothBarText() const
@@ -462,6 +510,7 @@ QString AppController::bluetoothBarText() const
     return tr( "Bluetooth did not start: nearby users cannot be found" );
   case BluetoothSearchProblem::None:
   case BluetoothSearchProblem::NoAdapter:
+  case BluetoothSearchProblem::TurnedOff:
   case BluetoothSearchProblem::NumBluetoothSearchProblems:
     break;
   }
@@ -506,6 +555,11 @@ void AppController::tryBluetoothAgain()
 {
   qCDebug( lcUi ) << qPrintable( objectName() ) << "Bluetooth tried again from the bar";
   searchUsersAgain();
+}
+
+bool AppController::isLegacyOwnProfileSeen() const
+{
+  return m_client.state().app().isLegacyOwnProfileSeen();
 }
 
 bool AppController::isLocalNetworkBarShown() const
@@ -565,6 +619,11 @@ bool AppController::isDefaultChatSendingAllowed() const noexcept
 QString AppController::defaultChatTitle()
 {
   return DefaultChatName::title();
+}
+
+QString AppController::defaultChatTitleWithAudience()
+{
+  return DefaultChatName::titleWithAudience();
 }
 
 int AppController::defaultChatReach() const
@@ -1388,6 +1447,11 @@ void AppController::unblockBusiness( const QString& id )
     m_client.unblockVenue( key ); // bluetoothAlwaysOnSettingsChanged() follows Core's own signal
 }
 
+QString AppController::bluetoothRecognisedByDefault()
+{
+  return BluetoothRecognisedByWords::recognisedByWord( BluetoothDefaults::c_recognisedByDefault );
+}
+
 QString AppController::bluetoothRecognisedBy() const
 {
   return BluetoothRecognisedByWords::recognisedByWord( m_client.state().settings().bluetoothRecognisedBy() );
@@ -1468,9 +1532,36 @@ bool AppController::isUserBlocked( VNumber user_id ) const
   return m_client.state().users().facts( user_id ).blocked;
 }
 
-void AppController::setUserBlocked( VNumber user_id, bool blocked )
+void AppController::blockUser( VNumber user_id, bool empties_kept_data, bool removes_from_groups )
 {
-  m_client.setUserBlocked( user_id, blocked );
+  m_client.blockUser( user_id, empties_kept_data, removes_from_groups );
+}
+
+void AppController::unblockUser( VNumber user_id )
+{
+  m_client.unblockUser( user_id );
+}
+
+QStringList AppController::administeredGroupsWith( VNumber user_id ) const
+{
+  QStringList names;
+  const QList<Group> groups = m_client.state().users().customGroups();
+  for( const Group& group : groups )
+  {
+    if( group.isAdministeredHereWith( user_id ) )
+      names.append( group.name() );
+  }
+  names.sort( Qt::CaseInsensitive );
+  return names;
+}
+
+void AppController::removeFromList( VNumber user_id, const QString& display_name )
+{
+  m_client.removeFromList( user_id, this, [ this, user_id, display_name ]( RemovalFromList removal )
+  {
+    if( removal == RemovalFromList::Hidden || removal == RemovalFromList::Erased )
+      emit removedFromList( user_id, tr( "%1 is no longer in your list" ).arg( display_name ) );
+  } );
 }
 
 void AppController::updateDropGroupInvitationsFromNonContacts( bool enabled )

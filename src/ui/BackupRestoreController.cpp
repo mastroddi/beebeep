@@ -28,6 +28,17 @@
 
 #include <QLocale>
 
+#include <algorithm>
+
+namespace
+{
+#if defined( Q_OS_ANDROID ) || defined( Q_OS_IOS )
+constexpr bool c_isMobile = true;
+#else
+constexpr bool c_isMobile = false;
+#endif
+}
+
 BackupRestoreController::BackupRestoreController( CoreClient& core_client, QObject* parent ) :
     QObject( parent ),
     m_coreClient( core_client )
@@ -57,15 +68,32 @@ QString BackupRestoreController::sentenceFor( BackupRestoreResult result, qint64
   return QString();
 }
 
+QString BackupRestoreController::heldMessagesSentence() const
+{
+  const CoreStateChats& chats = m_coreClient.state().chats();
+  if( !chats.keepMessagesHoldBegan() )
+    return QString();
+  const auto deletes = []( MessageRetention::Rule rule ) { return MessageRetention::effectiveRule( rule, c_isMobile ) != MessageRetention::Rule::Forever; };
+  if( chats.isKeepMessagesLocked() )
+    return deletes( chats.keepMessagesRule() ) ? tr( "Your administrator has chosen to delete messages automatically: they will be deleted again from the next day you use BeeBEEP." ) : QString();
+  const QHash<VNumber, MessageRetention::Rule>& chat_rules = chats.chatKeepMessagesRules();
+  if( deletes( chats.keepMessagesRule() ) || std::any_of( chat_rules.cbegin(), chat_rules.cend(), deletes ) )
+    //: Shown once after a restore. "Settings > Data" is the page's path, as its titles say it; "details" as in "View details".
+    return tr( "The messages you chose to delete automatically will be deleted again from the next day you use BeeBEEP. To keep them, change the choice in Settings > Data or in the chat's details." );
+  return QString();
+}
+
 void BackupRestoreController::setStartOutcome( BackupRestoreResult result, qint64 needed_bytes, bool undone )
 {
-  // A restore put back says so even when this start asked for none.
+  // A restore put back says so even when this start asked for none; one made, what its rules will delete.
   const QString notice = result != BackupRestoreResult::Done ? sentenceFor( result, needed_bytes )
                          : undone                            ? sentenceFor( BackupRestoreResult::Failed, 0 )
-                                                             : QString();
+                                                             : heldMessagesSentence();
   if( notice == m_startNotice )
     return;
   m_startNotice = notice;
+  if( result == BackupRestoreResult::Done && !undone )
+    qCInfo( lcUi ) << qPrintable( objectName() ) << "says the messages go again from the next day of use: a backup was restored";
   emit startNoticeChanged();
 }
 

@@ -30,10 +30,11 @@
 #include "ConnectionTestStep.h"
 #include "FirewallWatcher.h"
 #include "JoinedNetwork.h"
-#include "NetworkClassification.h"
 #include "SearchDistance.h"
 
+#include <QHostAddress>
 #include <QList>
+#include <QPair>
 #include <QString>
 #include <QStringList>
 #include <QUuid>
@@ -62,14 +63,8 @@ public:
   /** @brief Reads Core as it is now. */
   [[nodiscard]] static CoreStateNetwork fromCore( const Core& core );
 
-  /** @brief NetworkClassifier::joinedNetworks(). */
+  /** @brief LocalNetworks::joinedNetworks(). */
   [[nodiscard]] inline const QList<JoinedNetwork>& joinedNetworks() const noexcept;
-
-  /** @brief NetworkClassifier::classifications(), in no particular order. */
-  [[nodiscard]] inline const QList<NetworkClassification>& classifications() const noexcept;
-
-  /** @brief NetworkClassifier::classification(): the row for network_id; one with a null rowId for none. */
-  [[nodiscard]] NetworkClassification classification( const QString& network_id ) const;
 
   /** @brief FirewallWatcher::verdict(). */
   [[nodiscard]] inline FirewallWatcher::Verdict firewallVerdict() const noexcept;
@@ -107,6 +102,9 @@ public:
   /** @brief Core::searchesBeyondOwnNetwork(). */
   [[nodiscard]] inline bool searchesBeyondOwnNetwork() const noexcept;
 
+  /** @brief Core::listedNetworks(). */
+  [[nodiscard]] inline const QList<QPair<QHostAddress, int>>& listedNetworks() const noexcept { return m_listedNetworks; }
+
   /** @brief ConnectionTestRunner::isRunning(). */
   [[nodiscard]] inline bool isConnectionTestRunning() const noexcept;
 
@@ -130,7 +128,6 @@ public:
 
 private:
   QList<JoinedNetwork> m_joinedNetworks;
-  QList<NetworkClassification> m_classifications;
   FirewallWatcher::Judgement m_firewallJudgement;
   QString m_firewallAllowedAppsFileName;
   QString m_firewallProgramPath;
@@ -140,6 +137,7 @@ private:
   AnnounceConfig m_announceConfig;
   SearchDistance m_searchDistance{ SearchDistance::Near };
   int m_unansweredRunAddresses{ 0 };
+  QList<QPair<QHostAddress, int>> m_listedNetworks;
   bool m_searchesBeyondOwnNetwork{ false };
   bool m_connectionTestRunning{ false };
   QUuid m_connectionTestId;
@@ -150,7 +148,6 @@ private:
 };
 
 inline const QList<JoinedNetwork>& CoreStateNetwork::joinedNetworks() const noexcept { return m_joinedNetworks; }
-inline const QList<NetworkClassification>& CoreStateNetwork::classifications() const noexcept { return m_classifications; }
 inline FirewallWatcher::Verdict CoreStateNetwork::firewallVerdict() const noexcept { return m_firewallJudgement.verdict; }
 inline FirewallWatcher::Reason CoreStateNetwork::firewallReason() const noexcept { return m_firewallJudgement.reason; }
 inline bool CoreStateNetwork::firewallIsCertain() const noexcept { return m_firewallJudgement.isCertain; }

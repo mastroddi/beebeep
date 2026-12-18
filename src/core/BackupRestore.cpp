@@ -33,6 +33,7 @@
 #include "DiskSpace.h"
 #include "DiskSync.h"
 #include "EncryptedFileSecretStore.h"
+#include "KeepMessagesHold.h"
 #include "LocalUserStore.h"
 #include "Log.h"
 #include "LogText.h"
@@ -644,12 +645,13 @@ BackupRestoreResult BackupRestore::install( QSettings& live_settings, EncryptedF
     const QStringList dropped = SettingsPortability::apply( m_settings, live_settings );
     if( !dropped.isEmpty() )
       qCDebug( lcDatabase ) << "BackupRestore leaves out" << dropped.size() << "setting(s) no backup carries:" << dropped;
-    live_settings.sync();
-    if( live_settings.status() != QSettings::NoError )
-    {
-      qCWarning( lcDatabase ) << "BackupRestore cannot write the settings";
-      return undo( live_settings );
-    }
+  }
+  KeepMessagesHold::beginAfterRestore( live_settings ); // also with no settings in the backup: this computer's rules would delete all the same
+  live_settings.sync();
+  if( live_settings.status() != QSettings::NoError )
+  {
+    qCWarning( lcDatabase ) << "BackupRestore cannot write the settings";
+    return undo( live_settings );
   }
   if( store.writeAll( m_secrets.secrets() ) != SecretStoreInterface::Result::Ok )
   {

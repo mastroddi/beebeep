@@ -42,8 +42,8 @@ it runs with Windows Installer's own progress, or silently (msiexec /i ... /qn).
     the administrator deploys vc_redist.x64.exe beside it.
   * Windows Firewall: every rule naming [INSTALLFOLDER]beebeep.exe removed (a cancelled
     prompt's Block pair, an older installation's), then ONE inbound allow rule
-    "BeeBEEP", group "BeeBEEP", any protocol, on the profiles FIREWALL names; the
-    uninstall removes what names that path again.
+    "BeeBEEP (MSI)", group "BeeBEEP", any protocol, on the profiles FIREWALL names;
+    the uninstall removes what names that path again.
   * A beta only: Windows' LocalDumps for beebeep.exe, a mini dump in each person's own
     %LOCALAPPDATA%\BeeBEEP\CrashDumps, the newest 3; removed with the package.
   * BeeBEEP 5.x is left as it is (the setup.exe's /LEGACY5=keep); while one is
@@ -124,6 +124,9 @@ Properties (msiexec /i beebeep-<version>-windows-x64.msi PROPERTY=value):
     <Launch Condition="Installed OR RUNTIME_CURRENT"
             Message="BeeBEEP needs the Microsoft Visual C++ Redistributable (x64), version $(RuntimeMinVersion) or newer. Install it first (vc_redist.x64.exe, https://aka.ms/vs/17/release/vc_redist.x64.exe), then this package." />
 
+    <!-- Where Windows Installer says the product is installed: BeeBEEP reads it to know it came from the MSI. -->
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLFOLDER]" After="CostFinalize" />
+
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="BeeBEEP" />
     </StandardDirectory>
@@ -145,10 +148,13 @@ Properties (msiexec /i beebeep-<version>-windows-x64.msi PROPERTY=value):
       <RemoveFolder Id="RemoveInstallFolder" On="uninstall" />
     </Component>
 
-    <!-- ONE rule for the program, on the profiles FIREWALL names; removed with the package. -->
+    <!-- ONE rule for the program, on the profiles FIREWALL names; removed with the package.
+         **Deliberately a name nobody else uses**: FirewallException looks a rule up by its name,
+         without regard to case, and takes over the one it finds, whatever its program. BeeBEEP
+         5.x's own rules are called "BeeBEEP" (its installer) and "beebeep" (Windows' prompt). -->
     <Component Id="FirewallRule" Directory="INSTALLFOLDER" Condition="FIREWALL = &quot;all&quot; OR FIREWALL = &quot;private&quot;">
       <RegistryValue Root="HKLM" Key="Software\BeeBEEP\Installer" Name="FirewallRule" Type="integer" Value="1" KeyPath="yes" />
-      <fw:FirewallException Id="BeeBEEPRule" Name="BeeBEEP" Grouping="BeeBEEP"
+      <fw:FirewallException Id="BeeBEEPRule" Name="BeeBEEP (MSI)" Grouping="BeeBEEP"
                             Description="BeeBEEP on the local network: discovery, chats, files. Written by its installer."
                             Program="[#BeeBEEPExe]" Profile="[FIREWALL_PROFILES]" Scope="any" />
     </Component>

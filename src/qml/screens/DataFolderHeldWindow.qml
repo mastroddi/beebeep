@@ -142,20 +142,12 @@ ThemedWindow
           }
         }
 
-        IconButton
+        CopyButton
         {
           objectName: "dataFolderHeldCopyButton"
           Layout.alignment: Qt.AlignVCenter
-          subtle: true
-          name: "copy"
-          // The recovery screen's own words, so no new string to translate.
-          text: qsTranslate( "DatabaseRecoveryScreen", "Copy" ) // the accessible name and the tooltip
-          Accessible.description: dataFolderHeldPrompt.folder
-          onClicked:
-          {
-            clipboardController.setText( dataFolderHeldPrompt.folder )
-            confirm( qsTranslate( "DatabaseRecoveryScreen", "Copied" ) )
-          }
+          value: dataFolderHeldPrompt.folder
+          valueName: dataFolderHeldPrompt.folder
         }
       }
 

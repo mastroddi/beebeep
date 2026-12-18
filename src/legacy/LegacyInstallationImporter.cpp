@@ -33,6 +33,9 @@
 #include "LogText.h"
 #include "PngImage.h"
 #include "TextRules.h"
+#if defined( Q_OS_WIN )
+  #include "WindowsRegistryKey.h"
+#endif
 
 #include <QCoreApplication>
 #include <QDir>
@@ -45,6 +48,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <memory>
 #include <optional>
 #include <utility>
 
@@ -56,6 +60,11 @@ constexpr QLatin1StringView c_rcFileName( "beebeep.rc" );
 constexpr QLatin1StringView c_beehostsFileName( "beehosts.ini" );
 constexpr QLatin1StringView c_savedChatsFileName( "beebeep.dat" );
 constexpr QLatin1StringView c_documentsDataFolderName( "beebeep-data" );
+
+#if defined( Q_OS_WIN )
+/** The old client's own key, of this user: its organization and its program's name. */
+constexpr QLatin1StringView c_registryKey( "Software\\MarcoMastroddiSW\\BeeBEEP" );
+#endif
 
 /** The first protocol version of the new generation: an old settings file announces less. */
 constexpr int c_newGenerationProtocolVersion = 100;
@@ -103,6 +112,108 @@ QByteArray rawIniValue( const QString& file_path, const QByteArray& section, con
   return QByteArray();
 }
 
+/** @brief read() of the old settings already open; source says what they are. */
+LegacyInstallation readSettings( const QSettings& settings, const LegacySettingsSource& source, bool rc_paths_trusted )
+{
+  LegacyInstallation installation;
+  if( source.inSystemStore )
+    qCInfo( lcNetwork ) << "LegacyInstallationImporter reads the old settings from" << qPrintable( source.settingsFilePath )
+                        << "and the old chats and hosts from" << qPrintable( LogText::ownPath( source.dataFolderPath ) );
+  installation.settingsFilePath = source.settingsFilePath;
+  installation.dataFolderPath = source.dataFolderPath;
+  installation.programVersion = settings.value( QStringLiteral( "Version/Program" ) ).toString();
+  const int settings_version = settings.value( QStringLiteral( "Version/Settings" ), 0 ).toInt();
+  installation.settingsVersion = settings_version;
+
+  installation.nickname = settings.value( QStringLiteral( "VCard/NickName" ) ).toString();
+  installation.firstName = settings.value( QStringLiteral( "VCard/FirstName" ) ).toString();
+  installation.lastName = settings.value( QStringLiteral( "VCard/LastName" ) ).toString();
+  installation.birthday = settings.value( QStringLiteral( "VCard/Birthday" ) ).toDate();
+  installation.email = settings.value( QStringLiteral( "VCard/Email" ) ).toString();
+  installation.phoneNumber = settings.value( QStringLiteral( "VCard/Phone" ) ).toString();
+  installation.info = settings.value( QStringLiteral( "VCard/Info" ) ).toString();
+  if( !source.inSystemStore )
+    installation.photoPng = LegacyInstallationImporter::photoFromIniVariant( LegacyInstallationImporter::unescapeIniValue( rawIniValue( source.settingsFilePath, QByteArrayLiteral( "VCard" ), QByteArrayLiteral( "Photo" ) ) ) );
+  else if( settings.contains( QStringLiteral( "VCard/Photo" ) ) )
+    qCInfo( lcNetwork ) << "LegacyInstallationImporter leaves the old profile photo in" << qPrintable( source.settingsFilePath ) << "-- it is read only from a beebeep.ini";
+
+  if( installation.nickname.trimmed().isEmpty() )
+    installation.nickname = settings.value( QStringLiteral( "User/LocalName" ) ).toString();
+  installation.color = settings.value( QStringLiteral( "User/LocalColor" ) ).toString();
+
+  const QString saved_users = settings.value( QStringLiteral( "User/List" ) ).toString();
+  if( !saved_users.isEmpty() && settings_version < c_firstBase64SettingsVersion )
+  {
+    qCWarning( lcNetwork ) << "LegacyInstallationImporter skips the contacts of" << qPrintable( LogText::ownPath( source.settingsFilePath ) ) << "-- settings version" << settings_version << "is too old";
+  }
+  else if( !saved_users.isEmpty() )
+  {
+    const QStringList records = QString::fromUtf8( QByteArray::fromBase64( saved_users.toLatin1() ) ).split( QLatin1Char( '\n' ), Qt::SkipEmptyParts );
+    for( const QString& record : records )
+    {
+      const std::optional<LegacyInstallationUser> user = LegacyInstallationImporter::parseUserRecord( record );
+      if( user.has_value() )
+        installation.users.append( user.value() );
+    }
+  }
+
+  const QStringList refused_chats = settings.value( QStringLiteral( "User/RefusedChats" ) ).toStringList();
+  for( const QString& refused_chat : refused_chats )
+  {
+    const QStringList fields = refused_chat.split( LegacyCodec::c_subFieldSeparator );
+    if( fields.size() < 2 || fields.at( 1 ).isEmpty() )
+      continue;
+    LegacyGroupRecord refused;
+    refused.privateId = fields.at( 1 );
+    refused.hasLeft = true;
+    installation.refusedGroups.append( refused );
+  }
+
+  // Written by the old Settings::save() as a Qt 5 @Variant(QVariantMap):
+  // QVariantMap and QString keep their type ids in Qt 6, so QSettings reads it.
+  installation.presetMessages = LegacyInstallationImporter::presetMessagesFrom( settings.value( QStringLiteral( "User/PresetMessages" ) ).toMap() );
+
+  // The old Settings::load() read it from [Gui], native separators and all.
+  installation.downloadFolderPath = QDir::fromNativeSeparators( settings.value( QStringLiteral( "Gui/DownloadDirectory" ) ).toString().trimmed() );
+  installation.beepFilePath = QDir::fromNativeSeparators( settings.value( QStringLiteral( "Gui/BeepFilePath" ) ).toString().trimmed() );
+
+  const QStringList silenced = settings.value( QStringLiteral( "Group/Silenced" ) ).toStringList();
+  const QStringList saved_groups = settings.value( QStringLiteral( "Group/List" ) ).toStringList();
+  for( const QString& saved_group : saved_groups )
+  {
+    std::optional<LegacyInstallationGroup> group = LegacyInstallationImporter::parseGroup( saved_group );
+    if( !group.has_value() )
+      continue;
+    group->isSilenced = silenced.contains( group->privateId );
+    installation.groups.append( group.value() );
+  }
+
+  // As the old Settings::commonValue(): the rc's value when it sets the key.
+  std::optional<QSettings> rc;
+  if( !source.rcFilePath.isEmpty() && QFileInfo( source.rcFilePath ).isFile() )
+  {
+    rc.emplace( source.rcFilePath, QSettings::IniFormat );
+    installation.rcFilePath = QFileInfo( source.rcFilePath ).absoluteFilePath();
+  }
+  const auto common_value = [ &rc, &settings ]( const QString& key ) { return rc && rc->contains( key ) ? rc->value( key ) : settings.value( key ); };
+  installation.workgroups = common_value( QStringLiteral( "Network/Workgroups" ) ).toStringList();
+  installation.acceptsOnlyFromWorkgroups = common_value( QStringLiteral( "Network/AcceptConnectionsOnlyFromWorkgroups" ) ).toBool();
+  installation.showsUsersInWorkgroups = common_value( QStringLiteral( "Gui/ShowUsersInWorkgroups" ) ).toBool();
+  // Only the rc ever set it (old Settings::loadRcFile()).
+  if( rc && rc_paths_trusted )
+    installation.backupFolderPath = QDir::fromNativeSeparators( rc->value( QStringLiteral( "BeeBEEP/BackupFolderPath" ) ).toString().trimmed() );
+  else if( rc && rc->contains( QStringLiteral( "BeeBEEP/BackupFolderPath" ) ) )
+    qCWarning( lcNetwork ) << "LegacyInstallationImporter ignores BackupFolderPath in the beebeep.rc of a folder that is not this machine's installation";
+
+  const QDir data_folder( installation.dataFolderPath );
+  // A regular file of the folder itself: a link to a file elsewhere would be copied into the data folder.
+  if( LegacyFolderFile::isRegularFileInside( data_folder.absoluteFilePath( c_beehostsFileName ), installation.dataFolderPath ) )
+    installation.beehostsFilePath = data_folder.absoluteFilePath( c_beehostsFileName );
+  if( data_folder.exists( c_savedChatsFileName ) )
+    installation.savedChatsFilePath = data_folder.absoluteFilePath( c_savedChatsFileName );
+  return installation;
+}
+
 } // anonymous namespace
 
 
@@ -115,11 +226,14 @@ LegacyInstallationLocations LegacyInstallationImporter::defaultLocations()
   locations.documentsFolder = QStandardPaths::writableLocation( QStandardPaths::DocumentsLocation );
   locations.accountName = LocalIdentity::detectOsAccount().accountName;
   locations.downloadsFolder = QStandardPaths::writableLocation( QStandardPaths::DownloadLocation );
+  locations.systemStoreDataFolder = locations.standardDataFolder;
 
 #if defined( Q_OS_WIN )
   const QString program_files = qEnvironmentVariable( "ProgramFiles", QStringLiteral( "C:/Program Files" ) );
   const QString program_files_x86 = qEnvironmentVariable( "ProgramFiles(x86)", QStringLiteral( "C:/Program Files (x86)" ) );
   locations.installDirs = { program_files + QStringLiteral( "/BeeBEEP" ), program_files_x86 + QStringLiteral( "/BeeBEEP" ) };
+  // **The whole path, not the two names**: with the names QSettings also looks in the keys above and in those of the whole machine.
+  locations.openSystemStore = []() { return WindowsRegistryKey::openToRead( QStringLiteral( "HKEY_CURRENT_USER\\" ) + QString( c_registryKey ) ); };
 #elif defined( Q_OS_MACOS )
   locations.installDirs = { QStringLiteral( "/Applications/BeeBEEP.app/Contents/MacOS" ) };
 #else
@@ -148,6 +262,9 @@ LegacyInstallationLocations LegacyInstallationImporter::locationsForFolder( cons
   locations.rcPathsTrusted = same_folder( folder, own_locations.applicationDir )
                           || std::any_of( own_locations.installDirs.cbegin(), own_locations.installDirs.cend(),
                                           [ & ]( const QString& install_dir ) { return same_folder( folder, install_dir ); } );
+  locations.openSystemStore = own_locations.openSystemStore;
+  locations.systemStoreDataFolder = own_locations.systemStoreDataFolder;
+  locations.systemStoreNeedsRc = !same_folder( folder, own_locations.standardDataFolder );
   return locations;
 }
 
@@ -164,11 +281,8 @@ QStringList LegacyInstallationImporter::dataFoldersFromRcFile( const QString& rc
   const bool in_documents_folder = rc.value( QStringLiteral( "SaveDataInDocumentsFolder" ), false ).toBool();
   const bool add_account_name = rc.value( QStringLiteral( "AddAccountNameToDataFolder" ), false ).toBool();
   const bool add_nickname = rc.value( QStringLiteral( "AddNicknameToDataFolder" ), false ).toBool();
-  const bool native_settings = !rc.value( QStringLiteral( "UseConfigurationFileIni" ), true ).toBool();
   rc.endGroup();
 
-  if( native_settings )
-    qCWarning( lcNetwork ) << "LegacyInstallationImporter found" << qPrintable( LogText::ownPath( rc_file_path ) ) << "keeping the old settings in the system store -- not supported, only files are read";
   // A folder handed over names no folder elsewhere: the key said, never its value (a host's name).
   if( !locations.rcPathsTrusted && !data_folder_path.isEmpty() )
   {
@@ -230,7 +344,11 @@ bool LegacyInstallationImporter::isLegacySettingsFile( const QString& settings_f
   if( !QFileInfo( settings_file_path ).isFile() )
     return false;
 
-  QSettings settings( settings_file_path, QSettings::IniFormat );
+  return areLegacySettings( QSettings( settings_file_path, QSettings::IniFormat ) );
+}
+
+bool LegacyInstallationImporter::areLegacySettings( const QSettings& settings )
+{
   bool protocol_ok = false;
   const int protocol = settings.value( QStringLiteral( "Version/Proto" ) ).toInt( &protocol_ok );
   return !settings.value( QStringLiteral( "Version/Program" ) ).toString().isEmpty() && protocol_ok && protocol < c_newGenerationProtocolVersion;
@@ -263,6 +381,68 @@ QString LegacyInstallationImporter::findSettingsFile( const LegacyInstallationLo
       return settings_file_path;
   }
   return QString();
+}
+
+bool LegacyInstallationImporter::keepsSettingsInSystemStore( const QString& rc_file_path )
+{
+  if( rc_file_path.isEmpty() || !QFileInfo( rc_file_path ).isFile() )
+    return false;
+  const QSettings rc( rc_file_path, QSettings::IniFormat );
+  return !rc.value( QStringLiteral( "BeeBEEP/UseConfigurationFileIni" ), true ).toBool();
+}
+
+LegacySettingsSource LegacyInstallationImporter::findSettings( const LegacyInstallationLocations& locations )
+{
+  const QString rc_file_path = findRcFile( locations, locations.standardDataFolder );
+  const bool rc_names_store = keepsSettingsInSystemStore( rc_file_path );
+  const std::unique_ptr<QSettings> store = locations.openSystemStore ? locations.openSystemStore() : nullptr;
+  const bool store_holds_settings = store && areLegacySettings( *store );
+
+  const auto from_store = [ & ]()
+  {
+    LegacySettingsSource source;
+    source.inSystemStore = true;
+    source.settingsFilePath = store->fileName();
+    source.rcFilePath = rc_file_path;
+    // The old files stayed in the data folder, with no ini there to mark it:
+    // the saved chats do, then the hosts, which may also lie beside a program.
+    QStringList folders = candidateDataFolders( locations );
+    appendUnique( folders, locations.systemStoreDataFolder );
+    source.dataFolderPath = locations.systemStoreDataFolder;
+    for( const QLatin1StringView file_name : { c_savedChatsFileName, c_beehostsFileName } )
+    {
+      const auto holds_file = [ file_name ]( const QString& folder ) { return QFileInfo( folder + QLatin1Char( '/' ) + file_name ).isFile(); };
+      const auto it = std::find_if( folders.cbegin(), folders.cend(), holds_file );
+      if( it == folders.cend() )
+        continue;
+      source.dataFolderPath = *it;
+      break;
+    }
+    return source;
+  };
+
+  if( rc_names_store && locations.rcPathsTrusted && store_holds_settings )
+    return from_store();
+  if( rc_names_store && !store_holds_settings )
+    qCWarning( lcNetwork ) << "LegacyInstallationImporter found" << qPrintable( LogText::ownPath( rc_file_path ) )
+                           << ( locations.openSystemStore ? "keeping the old settings in the system store, but none are there: looking for a beebeep.ini"
+                                      : "keeping the old settings in the system store, which is read only on Windows: looking for a beebeep.ini" );
+
+  const QString settings_file_path = findSettingsFile( locations );
+  if( !settings_file_path.isEmpty() )
+  {
+    if( store_holds_settings )
+      qCInfo( lcNetwork ) << "LegacyInstallationImporter reads" << qPrintable( LogText::ownPath( settings_file_path ) ) << "and leaves the old settings also in" << qPrintable( store->fileName() );
+    LegacySettingsSource source;
+    source.settingsFilePath = settings_file_path;
+    source.dataFolderPath = QFileInfo( settings_file_path ).absolutePath();
+    source.rcFilePath = findRcFile( locations, source.dataFolderPath );
+    return source;
+  }
+
+  if( store_holds_settings && ( rc_names_store || !locations.systemStoreNeedsRc ) )
+    return from_store();
+  return LegacySettingsSource();
 }
 
 QList<PresetMessage> LegacyInstallationImporter::presetMessagesFrom( const QVariantMap& saved_presets )
@@ -446,112 +626,29 @@ QByteArray LegacyInstallationImporter::photoFromIniVariant( const QByteArray& un
 
 LegacyInstallation LegacyInstallationImporter::read( const QString& settings_file_path, bool* ok, const QString& rc_file_path, bool rc_paths_trusted )
 {
+  const bool is_legacy = isLegacySettingsFile( settings_file_path );
   if( ok )
-    *ok = false;
-  if( !isLegacySettingsFile( settings_file_path ) )
+    *ok = is_legacy;
+  if( !is_legacy )
     return LegacyInstallation();
 
-  QSettings settings( settings_file_path, QSettings::IniFormat );
-  LegacyInstallation installation;
-  installation.settingsFilePath = QFileInfo( settings_file_path ).absoluteFilePath();
-  installation.dataFolderPath = QFileInfo( settings_file_path ).absolutePath();
-  installation.programVersion = settings.value( QStringLiteral( "Version/Program" ) ).toString();
-  const int settings_version = settings.value( QStringLiteral( "Version/Settings" ), 0 ).toInt();
-  installation.settingsVersion = settings_version;
+  LegacySettingsSource source;
+  source.settingsFilePath = QFileInfo( settings_file_path ).absoluteFilePath();
+  source.dataFolderPath = QFileInfo( settings_file_path ).absolutePath();
+  source.rcFilePath = rc_file_path;
+  return readSettings( QSettings( settings_file_path, QSettings::IniFormat ), source, rc_paths_trusted );
+}
 
-  settings.beginGroup( QStringLiteral( "VCard" ) );
-  installation.nickname = settings.value( QStringLiteral( "NickName" ) ).toString();
-  installation.firstName = settings.value( QStringLiteral( "FirstName" ) ).toString();
-  installation.lastName = settings.value( QStringLiteral( "LastName" ) ).toString();
-  installation.birthday = settings.value( QStringLiteral( "Birthday" ) ).toDate();
-  installation.email = settings.value( QStringLiteral( "Email" ) ).toString();
-  installation.phoneNumber = settings.value( QStringLiteral( "Phone" ) ).toString();
-  installation.info = settings.value( QStringLiteral( "Info" ) ).toString();
-  settings.endGroup();
-  installation.photoPng = photoFromIniVariant( unescapeIniValue( rawIniValue( settings_file_path, QByteArrayLiteral( "VCard" ), QByteArrayLiteral( "Photo" ) ) ) );
+LegacyInstallation LegacyInstallationImporter::read( const LegacySettingsSource& source, const LegacyInstallationLocations& locations, bool* ok )
+{
+  if( !source.inSystemStore )
+    return read( source.settingsFilePath, ok, source.rcFilePath, locations.rcPathsTrusted );
 
-  settings.beginGroup( QStringLiteral( "User" ) );
-  if( installation.nickname.trimmed().isEmpty() )
-    installation.nickname = settings.value( QStringLiteral( "LocalName" ) ).toString();
-  installation.color = settings.value( QStringLiteral( "LocalColor" ) ).toString();
-
-  const QString saved_users = settings.value( QStringLiteral( "List" ) ).toString();
-  if( !saved_users.isEmpty() && settings_version < c_firstBase64SettingsVersion )
-  {
-    qCWarning( lcNetwork ) << "LegacyInstallationImporter skips the contacts of" << qPrintable( LogText::ownPath( settings_file_path ) ) << "-- settings version" << settings_version << "is too old";
-  }
-  else if( !saved_users.isEmpty() )
-  {
-    const QStringList records = QString::fromUtf8( QByteArray::fromBase64( saved_users.toLatin1() ) ).split( QLatin1Char( '\n' ), Qt::SkipEmptyParts );
-    for( const QString& record : records )
-    {
-      const std::optional<LegacyInstallationUser> user = parseUserRecord( record );
-      if( user.has_value() )
-        installation.users.append( user.value() );
-    }
-  }
-
-  const QStringList refused_chats = settings.value( QStringLiteral( "RefusedChats" ) ).toStringList();
-  for( const QString& refused_chat : refused_chats )
-  {
-    const QStringList fields = refused_chat.split( LegacyCodec::c_subFieldSeparator );
-    if( fields.size() < 2 || fields.at( 1 ).isEmpty() )
-      continue;
-    LegacyGroupRecord refused;
-    refused.privateId = fields.at( 1 );
-    refused.hasLeft = true;
-    installation.refusedGroups.append( refused );
-  }
-
-  // Written by the old Settings::save() as a Qt 5 @Variant(QVariantMap):
-  // QVariantMap and QString keep their type ids in Qt 6, so QSettings reads it.
-  installation.presetMessages = presetMessagesFrom( settings.value( QStringLiteral( "PresetMessages" ) ).toMap() );
-  settings.endGroup();
-
-  // The old Settings::load() read it from [Gui], native separators and all.
-  installation.downloadFolderPath = QDir::fromNativeSeparators( settings.value( QStringLiteral( "Gui/DownloadDirectory" ) ).toString().trimmed() );
-  installation.beepFilePath = QDir::fromNativeSeparators( settings.value( QStringLiteral( "Gui/BeepFilePath" ) ).toString().trimmed() );
-
-  settings.beginGroup( QStringLiteral( "Group" ) );
-  const QStringList silenced = settings.value( QStringLiteral( "Silenced" ) ).toStringList();
-  const QStringList saved_groups = settings.value( QStringLiteral( "List" ) ).toStringList();
-  for( const QString& saved_group : saved_groups )
-  {
-    std::optional<LegacyInstallationGroup> group = parseGroup( saved_group );
-    if( !group.has_value() )
-      continue;
-    group->isSilenced = silenced.contains( group->privateId );
-    installation.groups.append( group.value() );
-  }
-  settings.endGroup();
-
-  // As the old Settings::commonValue(): the rc's value when it sets the key.
-  std::optional<QSettings> rc;
-  if( !rc_file_path.isEmpty() && QFileInfo( rc_file_path ).isFile() )
-  {
-    rc.emplace( rc_file_path, QSettings::IniFormat );
-    installation.rcFilePath = QFileInfo( rc_file_path ).absoluteFilePath();
-  }
-  const auto common_value = [ &rc, &settings ]( const QString& key ) { return rc && rc->contains( key ) ? rc->value( key ) : settings.value( key ); };
-  installation.workgroups = common_value( QStringLiteral( "Network/Workgroups" ) ).toStringList();
-  installation.acceptsOnlyFromWorkgroups = common_value( QStringLiteral( "Network/AcceptConnectionsOnlyFromWorkgroups" ) ).toBool();
-  installation.showsUsersInWorkgroups = common_value( QStringLiteral( "Gui/ShowUsersInWorkgroups" ) ).toBool();
-  // Only the rc ever set it (old Settings::loadRcFile()).
-  if( rc && rc_paths_trusted )
-    installation.backupFolderPath = QDir::fromNativeSeparators( rc->value( QStringLiteral( "BeeBEEP/BackupFolderPath" ) ).toString().trimmed() );
-  else if( rc && rc->contains( QStringLiteral( "BeeBEEP/BackupFolderPath" ) ) )
-    qCWarning( lcNetwork ) << "LegacyInstallationImporter ignores BackupFolderPath in the beebeep.rc of a folder that is not this machine's installation";
-
-  const QDir data_folder( installation.dataFolderPath );
-  // A regular file of the folder itself: a link to a file elsewhere would be copied into the data folder.
-  if( LegacyFolderFile::isRegularFileInside( data_folder.absoluteFilePath( c_beehostsFileName ), installation.dataFolderPath ) )
-    installation.beehostsFilePath = data_folder.absoluteFilePath( c_beehostsFileName );
-  if( data_folder.exists( c_savedChatsFileName ) )
-    installation.savedChatsFilePath = data_folder.absoluteFilePath( c_savedChatsFileName );
-
+  const std::unique_ptr<QSettings> store = locations.openSystemStore ? locations.openSystemStore() : nullptr;
+  const bool is_legacy = store && areLegacySettings( *store );
   if( ok )
-    *ok = true;
-  return installation;
+    *ok = is_legacy;
+  return is_legacy ? readSettings( *store, source, locations.rcPathsTrusted ) : LegacyInstallation();
 }
 
 QString LegacyInstallationImporter::downloadFolderToImport( const QString& old_download_folder, const QString& system_downloads_folder )

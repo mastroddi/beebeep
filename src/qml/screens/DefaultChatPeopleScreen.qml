@@ -26,6 +26,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../components/ListKeyboard.js" as ListKeyboard
 
 // Pushed by ConversationScreen.qml's header in BEEP, the room of whoever
 // is online now: the people a message there reaches this instant
@@ -80,6 +81,8 @@ Item
       Layout.fillHeight: true
       clip: true
       model: defaultChatReachModel
+      // The row the arrows reach shows the keyboard's focus; the list moves by itself.
+      Keys.onPressed: ( event ) => ListKeyboard.showRowReached( people_list, event )
 
       // One control per person for a screen reader and the keyboard: its
       // name the person's, its description the line under it, the row

@@ -61,12 +61,6 @@ Item
     mediaPicker.pickPhoto()
   }
 
-  function localFileUrl( local_path )
-  {
-    const normalized = local_path.replace( /\\/g, "/" )
-    return normalized.startsWith( "/" ) ? "file://" + normalized : "file:///" + normalized
-  }
-
   /** The crop screen while it is made: null before the first picture and after the last. */
   readonly property var cropScreen: crop_loader.item
 
@@ -102,7 +96,7 @@ Item
     function onPicked( items )
     {
       const path = items[ 0 ].path
-      avatar_photo_chooser.crop( avatar_photo_chooser.localFileUrl( path ), path )
+      avatar_photo_chooser.crop( fileTransferController.fileUrl( path ), path )
     }
     function onBusyChanged()
     {

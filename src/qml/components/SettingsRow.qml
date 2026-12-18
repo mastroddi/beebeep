@@ -25,6 +25,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Templates as T
 
 // One row inside a SettingsSection card: an accent-soft icon tile, a title
 // over an optional subtitle (both wrap -- a translated label must never run
@@ -55,7 +56,15 @@ import QtQuick.Layouts
 // reads it first in the row's description. **Deliberately enabled**: a
 // disabled row takes no tap nor hover, and the words would never show.
 // The icon, the grey and the words say it together: never colour alone.
-Item
+//
+// **Not to be had here** (unavailableBecause, why in a sentence): greyed and
+// disabled as the administrator's, with no mark and nothing on a tap -- the
+// page shows the reason, as this row's own subtitle or once for its card.
+// Tab still reaches the row, and a screen reader reads the reason first.
+//
+// **A Control, not a plain Item**: it says how the focus came to it
+// (focusReason), so the page brings it into sight for the keyboard alone.
+T.Control
 {
   id: settings_row
 
@@ -86,6 +95,13 @@ Item
   property bool dividerHooked: false
   /** Set by the administrator (beebeep.rc): greyed, the trailing control disabled, the icon and its words on a hover or a tap. */
   property bool lockedByAdministrator: false
+  /** Why the option cannot be had here at all, in a sentence; empty when it can. The trailing control is disabled, and the row opens nothing. */
+  property string unavailableBecause
+  readonly property bool unavailable: unavailableBecause.length > 0
+  /** Greyed, its trailing control disabled: the administrator's, or not to be had here. */
+  readonly property bool heldBack: lockedByAdministrator || unavailable
+  /** The row opens a page when pressed. */
+  readonly property bool opens: navigates && !unavailable
   /** The administrator's words, shown now: hovered, or tapped a moment ago. */
   readonly property bool administratorNoteShown: administrator_mark.explanationShown
   /** A control on the right, typically a Switch. */
@@ -97,7 +113,7 @@ Item
   /** The title's column with no value beside it: the row less its margins, the icon tile, the chevron and the trailing control. */
   readonly property real titleRoom: width - content_row.anchors.leftMargin - content_row.anchors.rightMargin
                                     - ( iconName.length > 0 ? 32 + content_row.spacing : 0 )
-                                    - ( navigates && showsChevron ? 18 + content_row.spacing : 0 )
+                                    - ( opens && showsChevron ? 18 + content_row.spacing : 0 )
                                     - ( trailing_slot.implicitWidth > 0 ? trailing_slot.implicitWidth + content_row.spacing : 0 )
                                     - ( lockedByAdministrator ? administrator_mark.size + content_row.spacing : 0 )
   /**
@@ -135,6 +151,15 @@ Item
     administrator_mark.show()
   }
 
+  /** A tap, a key or a screen reader's press: the administrator's words, nothing on a row not to be had here, else clicked(). */
+  function press()
+  {
+    if( settings_row.lockedByAdministrator )
+      settings_row.showAdministratorNote()
+    else if( !settings_row.unavailable )
+      settings_row.clicked()
+  }
+
   FontMetrics
   {
     id: title_font_metrics
@@ -155,28 +180,29 @@ Item
                                       value_label.visible ? value_label.implicitHeight : 0,
                                       iconName.length > 0 ? 32 : 0,
                                       trailingDrawnHeight ) + 20 )
-  activeFocusOnTab: settings_row.navigates || settings_row.lockedByAdministrator
-  Keys.onReturnPressed: settings_row.lockedByAdministrator ? settings_row.showAdministratorNote() : settings_row.clicked()
-  Keys.onEnterPressed: settings_row.lockedByAdministrator ? settings_row.showAdministratorNote() : settings_row.clicked()
-  Keys.onSpacePressed: settings_row.lockedByAdministrator ? settings_row.showAdministratorNote() : settings_row.clicked()
+  activeFocusOnTab: settings_row.opens || settings_row.heldBack
+  Keys.onReturnPressed: settings_row.press()
+  Keys.onEnterPressed: settings_row.press()
+  Keys.onSpacePressed: settings_row.press()
 
-  Accessible.role: settings_row.navigates ? Accessible.Button : Accessible.StaticText
+  Accessible.role: settings_row.opens ? Accessible.Button : Accessible.StaticText
   Accessible.name: ( settings_row.tag.length > 0 ? settings_row.title + ", " + settings_row.tag : settings_row.title )
                    + ( settings_row.value.length > 0 ? ", " + settings_row.value : "" )
   Accessible.description: settings_row.lockedByAdministrator
                           ? administrator_mark.explanation + ( settings_row.subtitle.length > 0 ? " " + settings_row.subtitle : "" )
-                          : settings_row.subtitle
-  Accessible.focusable: settings_row.navigates || settings_row.lockedByAdministrator
-  Accessible.selectable: settings_row.navigates && !settings_row.showsChevron // a sidebar row, one of which is open beside it
+                          : settings_row.unavailable && settings_row.subtitle !== settings_row.unavailableBecause
+                            ? settings_row.unavailableBecause + ( settings_row.subtitle.length > 0 ? " " + settings_row.subtitle : "" )
+                            : settings_row.subtitle
+  Accessible.focusable: settings_row.opens || settings_row.heldBack
+  Accessible.selectable: settings_row.opens && !settings_row.showsChevron // a sidebar row, one of which is open beside it
   Accessible.selected: settings_row.selected
-  Accessible.onPressAction: settings_row.lockedByAdministrator ? settings_row.showAdministratorNote()
-                                                               : settings_row.navigates ? settings_row.clicked() : undefined
+  Accessible.onPressAction: settings_row.opens || settings_row.lockedByAdministrator ? settings_row.press() : undefined
 
   // Lit or pressed: inside a card's rounded corners on its first and last row.
   Rectangle
   {
     anchors.fill: parent
-    color: settings_row.selected || ( settings_row.navigates && !settings_row.lockedByAdministrator && press_area.pressed ) ? theme.accentSoftColor : "transparent"
+    color: settings_row.selected || ( settings_row.opens && !settings_row.lockedByAdministrator && press_area.pressed ) ? theme.accentSoftColor : "transparent"
     topLeftRadius: settings_row.firstInCard ? theme.cardRadius : 0
     topRightRadius: topLeftRadius
     bottomLeftRadius: settings_row.showDivider ? 0 : theme.cardRadius
@@ -187,10 +213,10 @@ Item
   {
     id: press_area
     anchors.fill: parent
-    enabled: settings_row.navigates || settings_row.lockedByAdministrator
+    enabled: settings_row.opens || settings_row.lockedByAdministrator
     hoverEnabled: settings_row.lockedByAdministrator
     // Locked, a tap only says why: whatever the row would do is the administrator's.
-    onClicked: settings_row.lockedByAdministrator ? settings_row.showAdministratorNote() : settings_row.clicked()
+    onClicked: settings_row.press()
   }
 
   RowLayout
@@ -207,8 +233,8 @@ Item
     {
       objectName: "settingsRowIconTile"
       visible: settings_row.iconName.length > 0
-      // Locked: the tile and its icon at half, as the disabled switch beside it; the administrator's mark stays whole.
-      opacity: settings_row.lockedByAdministrator ? 0.5 : 1
+      // Held back: the tile and its icon at half, as the disabled switch beside it; the administrator's mark stays whole.
+      opacity: settings_row.heldBack ? 0.5 : 1
       Layout.preferredWidth: 32
       Layout.preferredHeight: 32
       Layout.alignment: Qt.AlignVCenter
@@ -260,7 +286,7 @@ Item
           wrapMode: Text.Wrap // by word, and inside a word only when it alone is wider than the column
           // A disabled row (e.g. an option that depends on a switch above
           // it) greys its text out like any disabled control.
-          color: !settings_row.enabled || settings_row.lockedByAdministrator ? theme.textDisabledColor : settings_row.destructive ? theme.dangerColor : theme.textPrimaryColor
+          color: !settings_row.enabled || settings_row.heldBack ? theme.textDisabledColor : settings_row.destructive ? theme.dangerColor : theme.textPrimaryColor
         }
 
         // The honey pill of LegacyTag, whose colours keep their contrast in both themes.
@@ -302,7 +328,7 @@ Item
         text: settings_row.value
         horizontalAlignment: Text.AlignLeft
         wrapMode: Text.Wrap
-        color: settings_row.valueColor
+        color: settings_row.unavailable ? theme.textDisabledColor : settings_row.valueColor
       }
 
       PlainLabel
@@ -315,7 +341,8 @@ Item
         // (one unbreakable token), which must fold rather than run off.
         wrapMode: Text.Wrap
         font.pointSize: theme.fontSizeCaption
-        color: settings_row.enabled && !settings_row.lockedByAdministrator ? settings_row.subtitleColor : theme.textDisabledColor
+        // The reason itself is read in full: never greyed with the rest.
+        color: settings_row.enabled && ( !settings_row.heldBack || ( !settings_row.lockedByAdministrator && settings_row.subtitle === settings_row.unavailableBecause ) ) ? settings_row.subtitleColor : theme.textDisabledColor
       }
     }
 
@@ -325,7 +352,7 @@ Item
       objectName: "settingsRowValue"
       visible: text.length > 0 && !settings_row.valueBelow
       text: settings_row.value
-      color: settings_row.valueColor
+      color: settings_row.unavailable ? theme.textDisabledColor : settings_row.valueColor
       elide: Text.ElideRight // never seen elided: too long, it goes under the title
       Layout.maximumWidth: settings_row.width * 0.4
     }
@@ -342,12 +369,12 @@ Item
     {
       id: trailing_slot
       spacing: 0
-      enabled: !settings_row.lockedByAdministrator
+      enabled: !settings_row.heldBack
     }
 
     Icon
     {
-      visible: settings_row.navigates && settings_row.showsChevron
+      visible: settings_row.opens && settings_row.showsChevron
       name: "chevron-right"
       mirrorInRtl: true
       size: 18

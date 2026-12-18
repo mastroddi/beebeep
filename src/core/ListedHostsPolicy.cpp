@@ -93,3 +93,9 @@ void ListedHostsPolicy::forgetLookups()
   for( QList<QHostAddress>& addresses : m_lookedUpByName )
     addresses.clear();
 }
+
+void ListedHostsPolicy::keepLookupsOf( const ListedHostsPolicy& other )
+{
+  for( auto it = m_lookedUpByName.begin(); it != m_lookedUpByName.end(); ++it )
+    *it = other.m_lookedUpByName.value( it.key(), *it );
+}

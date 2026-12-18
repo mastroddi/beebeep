@@ -44,7 +44,6 @@
 #include "ChatTextFormat.h"
 #include "ChatTextSearch.h"
 #include "CircleList.h"
-#include "CircleNameCount.h"
 #include "CorePublication.h"
 #include "BackupExport.h"
 #include "BackupExportResult.h"
@@ -55,16 +54,19 @@
 #include "DefaultChatRefusal.h"
 #include "EffortLevel.h"
 #include "FileTransferControlPayload.h"
+#include "AddedAddressesAnswer.h"
+#include "AddressFieldReader.h"
 #include "FirstKeyToConfirm.h"
+#include "RemovalFromList.h"
 #include "FileTransferRecord.h"
 #include "GroupAcceptance.h"
 #include "GroupInvitation.h"
 #include "GroupRefusal.h"
 #include "GroupRules.h"
 #include "HostEndpoint.h"
+#include "MessageRetention.h"
 #include "ManualDialTarget.h"
 #include "NetworkAddress.h"
-#include "NetworkClassification.h"
 #include "Notification.h"
 #include "PluginInvitation.h"
 #include "PluginInviteCandidate.h"
@@ -172,8 +174,16 @@ public:
    */
   void post( std::function<void( Core& )> mutation );
 
-  /** @brief The catalogue as the screen reads it: \p done runs on \p receiver's thread with the Mini Apps, the last read and whether it may be read at all. */
-  void readCatalogue( CatalogueReader* reader, const QString& language, QObject* receiver, std::function<void( const QVariantList&, const QDateTime&, bool )> done );
+  /** @brief The catalogue as the screen reads it: \p done runs on \p receiver's thread with the Mini Apps, the last read, whether there is a catalogue and whether it may be read. */
+  void readCatalogue( CatalogueReader* reader, const QString& language, QObject* receiver, std::function<void( const QVariantList&, const QDateTime&, bool, bool )> done );
+
+  /**
+   * @brief The icons of the catalogue's entries, id to PNG, each checked already: \p done runs on \p receiver's thread.
+   *
+   * The catalogue's own; where it has not come, that of the Mini App
+   * installed here, when it is the same version.
+   */
+  void readCatalogueIcons( CatalogueReader* reader, QObject* receiver, std::function<void( const QHash<QString, QByteArray>& )> done );
 
   /** @brief Runs \p work on Core's thread, where the catalogue's reader and installer live. */
   void postToCatalogue( std::function<void()> work );
@@ -227,8 +237,6 @@ public:
   void askFirstKeysToConfirm( QObject* context, std::function<void( QList<FirstKeyToConfirm> )> then );
   /** @brief "Confirm all": Core::confirmAllFirstKeys(), every waiting first key confirmed but a flagged one. Posted. */
   void confirmAllFirstKeys();
-  /** @brief Dials endpoint by hand; then gets Core's answer, false while the network is not started. */
-  void connectToHost( const HostEndpoint& endpoint, QObject* context, std::function<void( bool )> then );
   /**
    * @brief Adds text to Core's circles as they are on its thread, then Core::setCircles(); a refusal is said in the log.
    *
@@ -236,16 +244,22 @@ public:
    * published copy would lose a circle added in a turn not yet published.
    */
   void addCircle( const QString& text );
+  /** @brief Core::setOfficeEnabled(): Settings > Office's master switch; a refusal (locked) is said in the log, the state unchanged. */
+  void setOfficeEnabled( bool enabled );
+  /** @brief Core::setCirclesPaused(): the circles' own switch, the names kept; refused as setOfficeEnabled() is. */
+  void setCirclesPaused( bool paused );
   /** @brief Removes the circle named text from Core's circles as they are on its thread, as addCircle() adds. */
   void removeCircle( const QString& text );
-  /** @brief Core::setCirclesOnEveryNetwork(); the administrator's refusal is said in the log. */
-  void setCirclesOnEveryNetwork( bool on_every_network );
-  /** @brief Core::circlesOfLinkedPeers() for then: the circles of the people linked now, the most named first. */
-  void askHeardCircles( QObject* context, std::function<void( QList<CircleNameCount> )> then );
   /** @brief SupportFacts::fromCore() for then: what the support file says, gathered on Core's thread; then reads the files off it. */
   void askSupportFacts( QObject* context, std::function<void( SupportFacts )> then );
-  /** @brief Who is reached through a relay at host (Core::relayedUserAt(), ID_INVALID for none) and whether host is on one of our networks, for then. */
-  void askManualDialTarget( const QHostAddress& host, QObject* context, std::function<void( ManualDialTarget )> then );
+  /** @brief Who is reached through a relay at address (Core::relayedUserAt(), ID_INVALID for none), whether it is on one of our networks and whether it is blocked, for then. */
+  void askManualDialTarget( const NetworkAddress& address, QObject* context, std::function<void( ManualDialTarget )> then );
+  /** @brief Core::addedAddressRows() and whether a network may be added, for then. */
+  void askAddedAddresses( QObject* context, std::function<void( AddedAddressesAnswer )> then );
+  /** @brief Core::addAddress(), asked by the person; for then why not (AddressFieldReader::refusalName()), "networkNotStarted" when it is in the list and the start will try it, or nothing. */
+  void addAddress( AddressFieldReader::Kind kind, const QString& text, QObject* context, std::function<void( QString )> then );
+  /** @brief Core::removeAddedAddress(). */
+  void removeAddedAddress( const HostToContact& host );
   /** @brief Core::createCustomGroup(), then Core::setGroupRules() in the same turn when rules are not the ones it starts with; then gets the new group's id, ID_INVALID when refused. */
   void createCustomGroup( const QString& name, const QString& color, const GroupRules& rules, QObject* context, std::function<void( VNumber )> then );
   /**
@@ -274,6 +288,9 @@ public:
    * it when two peers' circles change between themselves.
    */
   void askGroupMembersOutOfSightOfEachOther( VNumber group_id, QObject* context, std::function<void( QList<std::pair<VNumber, VNumber>> )> then );
+
+  /** @brief Core::groupSightBlockers() for then: each person refused from group_id by its circles, to the member refusing it. An ask for the same reason as the pairs. */
+  void askGroupSightBlockers( VNumber group_id, QObject* context, std::function<void( QHash<VNumber, VNumber> )> then );
 
   // The application's own and the settings: CoreClientApp.cpp. Each runs Core's call of the same name, or the one named.
   /** @brief Core::updateLocalProfile() with the local profile as edit leaves it; edit runs on Core's thread with Core's trusted date. */
@@ -309,6 +326,9 @@ public:
   void recheckLocalNetwork();
   /** @brief Core::searchUsers() the ways Core has on, Bluetooth left out: what a refused Bluetooth permission still allows. */
   void searchUsersWithoutBluetooth();
+  /** @brief Core::searchUsers() by the network alone, as far as distance, this once: the saved distance stays. */
+  void searchUsersAt( SearchDistance distance );
+  void stopSearch();
   void setBluetoothPermissionGranted( bool granted );
   void setEffortLevel( EffortLevel level );
   /** @brief Core::updateNetworkPassword(); then gets whether anything changed, and whether the store refused the password (nothing changed then). */
@@ -373,11 +393,17 @@ public:
   /** @brief Core::setOwnBeepFile(); then gets whether the file was taken. */
   void setOwnBeepFile( const QString& source_path, QObject* context, std::function<void( bool )> then );
   void setWindowAlertEnabled( bool enabled );
+  void setWindowShownOnMessage( bool shown );
+  void setNewMessagesBarEnabled( bool enabled );
   void setGroupMemberDays( int days );
   /** @brief Core::setAutoAcceptMaxSizeMiB(); then gets whether the value, clamped, changed. */
   void setAutoAcceptMaxSizeMiB( int size_mib, QObject* context, std::function<void( bool )> then );
-  /** @brief Core::blockUser() or Core::unblockUser() for a remote user Core knows; nothing for another id. */
-  void setUserBlocked( VNumber user_id, bool blocked );
+  /** @brief Core::blockUser(), with its two options. */
+  void blockUser( VNumber user_id, bool empties_kept_data, bool removes_from_groups );
+  /** @brief Core::unblockUser() for a remote user Core knows; nothing for another id. */
+  void unblockUser( VNumber user_id );
+  /** @brief Core::removeFromList(); then gets what it did, or why it refused. */
+  void removeFromList( VNumber user_id, QObject* context, std::function<void( RemovalFromList )> then );
   /** @brief Core::acceptUserClockTime(); then gets whether the time was taken. */
   void acceptUserClockTime( const QDateTime& stated_now, QObject* context, std::function<void( bool )> then );
   void confirmSystemClock();
@@ -424,10 +450,6 @@ public:
   void recheckFirewall();
   /** @brief FirewallWatcher::readBeforeListening(). */
   void readFirewallBeforeListening();
-  /** @brief NetworkClassifier::setCategory(). */
-  void setNetworkCategory( const QString& network_id, NetworkCategory category );
-  /** @brief Core::revertNetworkPromotions(); then runs after the turn that demoted them. */
-  void revertNetworkPromotions( const QString& network_id, QObject* context, std::function<void()> then );
   /** @brief Core::startConnectionTest(); then gets the test's id, null when refused, and the refusal's word. */
   void startConnectionTest( const HostEndpoint& endpoint, QObject* context, std::function<void( std::pair<QUuid, QString> )> then );
   // PresetMessageList's add(), update(), remove(), move() and sortByName(); a refusal by Core is said in the log.
@@ -441,6 +463,10 @@ public:
   void setChatMuted( VNumber chat_id, bool muted );
   void setChatArchived( VNumber chat_id, bool archived );
   void clearChat( VNumber chat_id );
+  void setKeepMessagesRule( MessageRetention::Rule rule );
+  void setChatKeepMessagesRule( VNumber chat_id, std::optional<MessageRetention::Rule> rule );
+  /** @brief Core::requestDueMessagesCount(): the request's id, answered by dueMessagesCounted(). */
+  [[nodiscard]] QUuid requestDueMessagesCount( VNumber chat_id, MessageRetention::Rule rule );
   void setChatDraft( VNumber chat_id, const QString& text, const QUuid& reply_to );
   /** @brief Core::setChatDraft() with text and the reply the draft has on Core's thread: a draft saved for a chat not open, whose reply this side does not hold. */
   void setChatDraftText( VNumber chat_id, const QString& text );
@@ -547,6 +573,8 @@ public:
   void suspendSession( const QUuid& session_id );
   /** @brief PluginHost::setPluginTurnedOff(): a Mini App turned off (as if not installed) or on again. */
   void setPluginTurnedOff( const QString& plugin_id, bool turned_off );
+  /** @brief PluginHost::setGamesTurnedOff(): all the games at once. */
+  void setGamesTurnedOff( bool turned_off );
   void resumeSession( const QUuid& session_id );
   void startWithAccepted( const QUuid& session_id );
   /** @brief PluginHost::setSessionMuted() with the opposite of Core's own isSessionMuted(): two presses in one turn build on each other. */
@@ -562,7 +590,7 @@ public:
   void askInvitableUsers( const QString& plugin_id, const QString& mode_id, QObject* context, std::function<void( QList<PluginInviteCandidate> )> then );
   /** @brief PluginHost::inviteVerdict() of each of user_uuids for every mode of every loaded plugin, for then: asked, as askInvitableUsers() is. */
   void askInviteVerdicts( const QList<QUuid>& user_uuids, QObject* context, std::function<void( PluginInviteVerdicts )> then );
-  /** @brief PluginHost::startInviting(); then gets its outcome, after the turn's state (the new record in it). */
+  /** @brief Core::addContactsToGoOn() then PluginHost::startInviting(), one step; then gets its outcome, after the turn's state (the new record in it). */
   void startInviting( const QString& plugin_id, const QString& mode_id, const QList<QUuid>& invitees, QObject* context, std::function<void( PluginInviteOutcome )> then );
   /** @brief PluginHost::playAlone(); then gets the session's id (null when it could not open) and whether it ran already. */
   void playAlone( const QString& plugin_id, const QString& mode_id, QObject* context, std::function<void( std::pair<QUuid, bool> )> then );
@@ -614,8 +642,9 @@ signals:
   void legacyPeersChanged(); /**< Never emitted in a build without the 5.x bridge. */
   void firstKeysToConfirmChanged(); /**< Core::firstKeysToConfirmChanged(); never emitted in a build without the 5.x bridge. */
   void circlesChanged();
-  void networkCategoryChanged( const QString& network_id, NetworkCategory previous_category, NetworkCategory category ); /**< NetworkClassifier::categoryChanged(): a network is classified differently. */
-  void joinedNetworksChanged();  /**< NetworkClassifier::joinedNetworksChanged(). */
+  /** @brief Core::officeChanged(), after the state that holds it: the master, the circles' pause or the lock. */
+  void officeChanged();
+  void joinedNetworksChanged();  /**< LocalNetworks::joinedNetworksChanged(). */
   void e2eIdentityMismatchDetected( VNumber user_id, const QByteArray& new_key, TrustSource source );
   void e2eIdentityUpdateRejected( VNumber user_id, TrustSource source );
   void e2eIdentityKeyChanged( VNumber user_id );
@@ -628,6 +657,7 @@ signals:
   void onlineStateChanged( bool is_online ); /**< NetworkMonitor::onlineStateChanged(). */
   void searchStarted();
   void searchCompleted();
+  void searchProgressChanged();
   void bluetoothSearchProblemChanged();
   void localListenPortChanged();
   void connectionProblemsChanged( const QString& interface_name, bool has_problems );
@@ -651,8 +681,8 @@ signals:
   void settingsFileAccessChanged();
   void setAsideEntriesChanged();
   void dataFolderPrivacyChanged();
-  void otherPasswordHostsChanged();
   void localNetworkUnreachableChanged();
+  void legacyOwnProfileSeen();
   void networkStartProblemChanged();
   void lowDiskSpaceChanged();
   void cacheAvailabilityChanged(); /**< Core::cacheAvailabilityChanged(). */
@@ -675,9 +705,8 @@ signals:
   void firewallVerdictChanged(); /**< FirewallWatcher::verdictChanged(). */
   void unansweredRunAddressesChanged(); /**< Core::unansweredRunAddressesChanged(). */
   void announceConfigChanged( const AnnounceConfig& announce_config );
+  void addedAddressesChanged();
   void searchDistanceChanged( SearchDistance distance );
-  void classificationPersistRequested( const NetworkClassification& classification ); /**< NetworkClassifier's: a network's row kept or changed. */
-  void networkPromotionsRevocable( const QString& network_id, int user_count );
   void connectionTestStepsChanged( const QUuid& test_id );
   void connectionTestFinished( const QUuid& test_id );
   // The settings: CoreClientApp.cpp. Each as Core's signal of the same name.
@@ -702,6 +731,8 @@ signals:
   /** @brief Core::beepSoundChanged(), the settings rebuilt first. */
   void beepSoundChanged();
   void windowAlertEnabledChanged( bool enabled );
+  void windowShownOnMessageChanged( bool shown );
+  void newMessagesBarEnabledChanged( bool enabled );
 
   // The file transfers and voice notes: CoreClientTransfers.cpp. Each as Core's signal of the same name.
   void voiceMessagePlaybackBytesReady( const QByteArray& content_hash, const QByteArray& plaintext_bytes, bool ok );
@@ -737,6 +768,9 @@ signals:
   void chatMessageReceiptChanged( VNumber chat_id, const QUuid& message_uuid, VNumber recipient_id, ChatMessage::ReceiptState state,
                                   const QDateTime& at, ChatMessageReceiptReason reason, const ChatMessageReceiptSummary& summary );
   void chatCleared( VNumber chat_id );
+  void chatMessagesExpired( VNumber chat_id, const QList<QUuid>& message_uuids );
+  void keepMessagesRulesChanged();
+  void dueMessagesCounted( const QUuid& request_id, qint64 count );
   void chatMerged( VNumber from_chat_id, VNumber to_chat_id );
   void chatHistoryLoaded( const QUuid& request_id, const QList<ChatMessage>& messages );
   void chatSystemLineAdded( const ChatMessage& line );

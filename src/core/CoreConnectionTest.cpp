@@ -107,7 +107,7 @@ void Core::onConnectionTestLookedUp( const QUuid& test_id, const QList<QHostAddr
   if( chosen.isHostAddressValid() )
   {
     const QHostAddress target_host = chosen.hostAddress();
-    for( const JoinedNetwork& network : m_networkClassifier.joinedNetworks() )
+    for( const JoinedNetwork& network : m_localNetworks.joinedNetworks() )
     {
       for( const QNetworkAddressEntry& entry : network.addressEntries )
       {

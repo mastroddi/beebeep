@@ -119,10 +119,8 @@ Item
 
         // Live preview of the group's own future avatar -- id 0 never
         // resolves to a real Group/User (the group doesn't exist yet), so
-        // UserAvatarImageProvider always falls through to its generated-
-        // initials fallback (Avatar::generate( displayName, colorHex, ... )),
-        // exactly what's wanted here. displayName tracks the name field
-        // live, same as the eventual real group avatar would show.
+        // isGroup asks for a group's placeholder by name: the people glyph
+        // on the colour picked here, as the group will show it.
         ColumnLayout
         {
           Layout.fillWidth: true
@@ -131,10 +129,11 @@ Item
           AvatarImage
           {
             Layout.alignment: Qt.AlignHCenter
-            width: theme.avatarProfileSize
-            height: theme.avatarProfileSize
+            Layout.preferredWidth: theme.avatarProfileSize
+            Layout.preferredHeight: theme.avatarProfileSize
             userId: 0
             avatarVersion: 0
+            isGroup: true
             displayName: name_row.text
             colorHex: create_group_screen.selectedColorHex
 

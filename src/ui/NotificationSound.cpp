@@ -27,6 +27,7 @@
 #include "CoreClient.h"
 #include "CoreStateSettings.h"
 #include "Log.h"
+#include "MainThreadStage.h"
 #include "SystemQuietProbe.h"
 
 #include <QAudioDevice>
@@ -109,6 +110,7 @@ void NotificationSound::play()
     return;
   if( m_sinceLastBeep.isValid() && m_sinceLastBeep.elapsed() < m_minimumIntervalMsecs )
     return; // joins the beep just played
+  const MainThreadStage stage( "playing the notification sound" ); // asks the system for quiet and for its speaker
   if( mp_quietProbe && mp_quietProbe->isQuiet() )
   {
     qCDebug( lcUi ) << qPrintable( objectName() ) << "stays silent: the system asks for quiet";
@@ -117,13 +119,26 @@ void NotificationSound::play()
 
   m_sinceLastBeep.start();
   qCDebug( lcUi ) << qPrintable( objectName() ) << "beeps";
+  followSpeaker();
   playSound();
 }
 
 void NotificationSound::preview()
 {
   qCDebug( lcUi ) << qPrintable( objectName() ) << "plays the chosen sound to be heard";
+  followSpeaker();
   playSound();
+}
+
+void NotificationSound::followSpeaker()
+{
+  if( !mp_effect || !m_deviceProvider )
+    return;
+  const QAudioDevice device = m_deviceProvider();
+  if( device.id() == mp_effect->audioDevice().id() )
+    return;
+  qCDebug( lcUi ) << qPrintable( objectName() ) << "plays on" << qPrintable( device.isNull() ? QStringLiteral( "no output" ) : device.description() );
+  mp_effect->setAudioDevice( device );
 }
 
 void NotificationSound::playSound()

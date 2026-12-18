@@ -33,6 +33,7 @@ QList<QUuid> SmartPresenceSlots::choose( const QList<Candidate>& candidates, qui
   QList<QUuid> queued;
   QList<QUuid> favourites;
   QList<QUuid> others;
+  QList<Candidate> met;
   QSet<QUuid> seen;
   for( const Candidate& candidate : candidates )
   {
@@ -43,6 +44,8 @@ QList<QUuid> SmartPresenceSlots::choose( const QList<Candidate>& candidates, qui
       queued.append( candidate.uuid );
     else if( candidate.isFavourite )
       favourites.append( candidate.uuid );
+    else if( candidate.isMet )
+      met.append( candidate );
     else
       others.append( candidate.uuid );
   }
@@ -65,6 +68,16 @@ QList<QUuid> SmartPresenceSlots::choose( const QList<Candidate>& candidates, qui
     const qsizetype start = static_cast<qsizetype>( ( rotation * static_cast<quint64>( free_slots ) ) % static_cast<quint64>( tier->size() ) );
     for( qsizetype i = 0; i < free_slots; ++i )
       chosen.append( tier->at( ( start + i ) % tier->size() ) );
+  }
+  std::ranges::sort( met, []( const Candidate& left, const Candidate& right )
+  {
+    return left.lastConnectionMsecs != right.lastConnectionMsecs ? left.lastConnectionMsecs > right.lastConnectionMsecs : left.uuid < right.uuid;
+  } );
+  for( const Candidate& candidate : met )
+  {
+    if( chosen.size() >= slot_count )
+      break;
+    chosen.append( candidate.uuid );
   }
   return chosen;
 }

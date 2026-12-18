@@ -41,11 +41,14 @@ it.
 
 ## What you can do today
 
-- **Report a bug** on SourceForge's tickets:
-  https://sourceforge.net/p/beebeep/tickets/. Say which version you run
-  (**About**, or `beebeep --version`), on which system, what you did, what
-  you expected and what happened instead.
-- **Suggest a feature** on the same tickets.
+- **Report a bug** in this repository's
+  [issues](https://github.com/mastroddi/beebeep/issues/new/choose): the form
+  asks which version you run, on which system, what you did, what you
+  expected and what happened instead. An issue is public: a log or anything
+  personal goes by mail to bugs@beebeep.net instead.
+- **Suggest a feature** in the same place, with the form for an idea.
+- **No GitHub account?** Write to bugs@beebeep.net, or open a ticket on
+  SourceForge: https://sourceforge.net/p/beebeep/tickets/.
 - **Report a security problem privately**, never in a public ticket: see
   [SECURITY.md](SECURITY.md).
 - **Write a plugin**: the SDK is in [`sdk/`](sdk/). A plugin is your own

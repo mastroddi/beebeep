@@ -26,6 +26,7 @@
 #define MM_RCPOLICY_H
 
 #include "CirclesPolicy.h"
+#include "DisplayNameRule.h"
 #include "PublicAnnouncementsPolicy.h"
 #include "HostsPolicy.h"
 #include "LocalIdentity.h"
@@ -33,6 +34,7 @@
 #include "SmartPasswordProtection.h"
 #include "CataloguePolicy.h"
 #include "FileTransferPolicy.h"
+#include "MessageRetention.h"
 #include "UpdatePolicy.h"
 
 #include <QString>
@@ -141,7 +143,9 @@ namespace RcPolicy
  * "no policy" is the normal case, not a failure. `DisabledCategories` is a comma-separated list of the
  * manifest's category words (`game`, `utility`, `communication`, case-insensitive); a word
  * that names no category is reported in *warnings and ignored, never a
- * reason to refuse the rest.
+ * reason to refuse the rest. `none`, or the key with nothing after it, says
+ * "nothing disabled": the administrator has decided, games included. Only
+ * words that name nothing decide nothing, so a slip never turns games on.
  *
  * **Deliberately the rc file only, never the user's ini**: the switch is
  * the administrator's, and a user who could flip it would make it no
@@ -219,6 +223,58 @@ namespace RcPolicy
 [[nodiscard]] std::optional<bool> alwaysDeleteSecurely( const QString& rc_file_path, QStringList* warnings = nullptr );
 
 /**
+ * @brief Reads `[Chat] VoiceMessages` of rc_file_path: whether voice notes are recorded and accepted, locked by a boolean word.
+ *
+ * Empty or absent leaves it to the person (nullopt); another word is a
+ * warning and turns them off, as `[Security] AlwaysDeleteSecurely` does.
+ * A 5.x `[BeeBEEP] DisableVoiceMessages` comes here inverted (RcFile).
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word that is no boolean; may be null.
+ */
+[[nodiscard]] std::optional<bool> voiceMessages( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief Reads `[Chat] KeepMessages` of rc_file_path: how long every chat's messages are kept, locked by a word (MessageRetention::ruleFromWord()).
+ *
+ * Empty or absent leaves it to the person (nullopt). **Another word is a
+ * warning and locks it on Forever**, never left to the person: an office
+ * that must keep its messages and wrote the word wrong would have them
+ * deleted by somebody's own shorter rule. An error never deletes.
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word it does not know, the ones it knows in it; may be null.
+ */
+[[nodiscard]] std::optional<MessageRetention::Rule> keepMessages( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief `[BEEP] Send` of rc_file_path: false lets this installation only receive in BEEP; true or no key, it sends.
+ *
+ * Another word is a warning and sends. A 5.x `[BeeBEEP]
+ * EnableChatWithAllUsers` comes here (RcFile).
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word it does not know; may be null.
+ */
+[[nodiscard]] bool beepSend( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief `[Identity] DisplayNameSource`, `FullNameOrder` and `AllowDisplayNameChange` of rc_file_path: where the local user's name comes from, and whether the person may change it.
+ *
+ * The source is `smart` (default), `account`, `fullname` or `directory`;
+ * another word is a warning and `smart`. The order, `firstLast` (default) or `lastFirst`,
+ * counts with `fullname` only; another word is a warning and `firstLast`.
+ * The change is allowed unless the rc says false. The names the system
+ * and the domain give are the caller's to fill. A 5.x rc's
+ * `UseUserFullName=true` comes here as `fullname`, its `AllowEditNickname`
+ * as the change, the same value (RcFile).
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word it does not know; may be null.
+ */
+[[nodiscard]] DisplayNameRule displayNameRule( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
  * @brief Reads `[Security] AutoAcceptKeyChanges` of rc_file_path: true when the administrator makes every changed key wait for the person.
  *
  * `false` (or no, off, 0) locks the automatic acceptance off. Empty or
@@ -233,6 +289,25 @@ namespace RcPolicy
  * @param warnings Appended with one line for `true` or a word that is no boolean; may be null.
  */
 [[nodiscard]] bool keyChangesWaitForThePerson( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief True when the administrator's `[Network] PasswordHoldersAreContacts` counts every peer linked under the network password as a contact.
+ *
+ * An office's standing rule, never a person's setting: off when the key is
+ * missing, and **a word that is no boolean is a warning and leaves it off**
+ * -- an unreadable rule grants nobody anything (Core::isContactByPolicy()).
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word that is no boolean; may be null.
+ */
+[[nodiscard]] bool passwordHoldersAreContacts( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief True when the administrator's `[Office] Locked` holds Settings > Office on: the network password in use, the circles not paused, no switch of them changeable.
+ * @param rc_file_path The administrator's `beebeep.rc`.
+ * @param warnings Receives one line for a value that is not a boolean word.
+ */
+[[nodiscard]] bool officeLocked( const QString& rc_file_path, QStringList* warnings = nullptr );
 
 /**
  * @brief Reads the `[Updates]` group of rc_file_path -- `Check` (`notify` or `off`) and `Source` (an https URL) -- into an UpdatePolicy.
@@ -250,7 +325,7 @@ namespace RcPolicy
 /**
  * @brief Reads the `[Catalogue]` group of rc_file_path -- `Fetch` (`on` or `off`) and `Source` (an https folder) -- the defaults without a file or a key.
  * @param rc_file_path The rc file, either form (RcFile).
- * @param warnings Filled with one line for another word or a Source that is not https: the default is kept. May be null.
+ * @param warnings Filled with one line for another word or a Source that is not https: the default is kept, and the line names the Source's host, never its path. May be null.
  */
 [[nodiscard]] CataloguePolicy cataloguePolicy( const QString& rc_file_path, QStringList* warnings = nullptr );
 
@@ -263,17 +338,6 @@ namespace RcPolicy
  * @return False only for `off`.
  */
 [[nodiscard]] bool crashNoticeAllowed( const QString& rc_file_path, QStringList* warnings = nullptr );
-
-/**
- * @brief Reads `[Network] OtherPasswordNotice` of rc_file_path: whether the interface may say that a computer on this network uses a different network password.
- *
- * For the offices that run two groups on purpose. Only the notice: the
- * log, the console's status and the support file still say it.
- * @param rc_file_path The rc file; a missing file allows it.
- * @param warnings Receives a line for a value that is no bool, when given.
- * @return False only for a false value.
- */
-[[nodiscard]] bool otherPasswordNoticeAllowed( const QString& rc_file_path, QStringList* warnings = nullptr );
 
 /**
  * @brief Reads `[Screenshot] Enabled` of rc_file_path: whether the composer offers BeeBEEP's own Screenshot.
@@ -339,6 +403,140 @@ namespace RcPolicy
  * @param warnings Appended with one line for a value it refuses; may be null.
  */
 [[nodiscard]] std::optional<QString> beepSoundDefault( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief `[Notifications] FlashWindow` of rc_file_path: whether a notification flashes the window for who has not chosen, nothing when the rc does not say.
+ *
+ * A default, never a lock: the person's own choice wins. A word that is no
+ * boolean is a warning and says nothing.
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word that is no boolean; may be null.
+ */
+[[nodiscard]] std::optional<bool> flashWindowDefault( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/** @brief `[Notifications] ShowWindow` of rc_file_path: whether a new message shows the window for who has not chosen; as flashWindowDefault(). */
+[[nodiscard]] std::optional<bool> showWindowDefault( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/** @brief `[Notifications] NewMessagesBar` of rc_file_path: whether the small bar says how many new messages wait for who has not chosen; as flashWindowDefault(). */
+[[nodiscard]] std::optional<bool> newMessagesBarDefault( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief `[Users] Filter` of rc_file_path: the pill the Users list starts on -- `all`, `contacts`, `online`, `favorites` or `groups` -- nothing when the rc does not say.
+ *
+ * A start, never a lock: the person may change pill for the session.
+ * Another word is a warning and says nothing. A 5.x `[Gui]
+ * ShowOnlyOnlineUsers` comes here as `online` or `all` (RcFile).
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word it does not know; may be null.
+ * @return The word as listed above, whatever its case in the file.
+ */
+[[nodiscard]] std::optional<QString> usersFilterStart( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief `[Users] Sort` of rc_file_path: the Users list's order at the start -- `byReach` or `byName` -- nothing when the rc does not say.
+ *
+ * A start, never a lock, as usersFilterStart(). A 5.x `[Gui]
+ * UserSortingMode` comes here: 1 `byName`, any other `byReach` (RcFile).
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word it does not know; may be null.
+ * @return The word as listed above, whatever its case in the file.
+ */
+[[nodiscard]] std::optional<QString> usersSortStart( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief `[Appearance] TextSize` of rc_file_path: how large BeeBEEP writes for who has not chosen, nothing when the rc does not say.
+ *
+ * `Small`, `Default`, `Large`, `Larger` or `Largest`, ThemeController's own
+ * names. A default, never a lock: the person's own choice wins.
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word it does not know; may be null.
+ * @return The word as listed above, whatever its case in the file.
+ */
+[[nodiscard]] std::optional<QString> textSizeDefault( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief `[Appearance] AlwaysShowSearch` of rc_file_path: whether the Chats and Users lists keep their search field in sight for who has not chosen, nothing when the rc does not say.
+ *
+ * A default, never a lock, as textSizeDefault(). A word that is no boolean
+ * is a warning and says nothing.
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word that is no boolean; may be null.
+ */
+[[nodiscard]] std::optional<bool> alwaysShowSearchDefault( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief `[Users] ShowPhotos` of rc_file_path: whether the Users and Chats lists show profile photos, locked by a boolean word.
+ *
+ * Empty or absent leaves it to the person (nullopt); another word is a
+ * warning and leaves the photos shown. A 5.x `[Gui] ShowUserPhoto` comes
+ * here as it is (RcFile).
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word that is no boolean; may be null.
+ */
+[[nodiscard]] std::optional<bool> listPhotosShown( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief `[Users] CompactList` of rc_file_path: whether the Users list starts with each person on one line, nothing when the rc does not say.
+ *
+ * A start, never a lock, as usersSortStart(): an office of a hundred
+ * people has it on for everybody, and each may still untick it. Another
+ * word is a warning and says nothing.
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word that is no boolean; may be null.
+ */
+[[nodiscard]] std::optional<bool> usersCompactListStart( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief `[Users] ShowDeviceNames` of rc_file_path: whether the Users list starts with each person's device beside their state, nothing when the rc does not say.
+ *
+ * A start, never a lock, as usersCompactListStart(). A 5.x
+ * `[BeeBEEP] AppendHostNameToUserName=true` is read as it (RcFile).
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word that is no boolean; may be null.
+ */
+[[nodiscard]] std::optional<bool> usersShowDeviceNamesStart( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief `[Users] JustFoundMinutes` of rc_file_path: how long whom a search found is tagged "Just found", as written; nothing when the rc does not say.
+ *
+ * It wins over the person's own file at every start: no page of Settings
+ * shows the number, so there is no choice of theirs to leave. The range
+ * is SmartJustFound's to hold. What is no whole number is a warning and
+ * says nothing.
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for what is no whole number; may be null.
+ */
+[[nodiscard]] std::optional<int> usersJustFoundMinutes( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief `[Window] ShowWelcome` of rc_file_path: false when a computer's first start asks nothing (CoreServices::setWelcomeShown()); true unless the rc says it.
+ *
+ * A 5.x `[BeeBEEP] UseEasyConnection=true` is read as false (RcFile).
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word that is no boolean; may be null.
+ */
+[[nodiscard]] bool showsWelcome( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief `[Window] Start` of rc_file_path: how the window comes up at every start -- `normal`, `minimized` or `tray` -- locked; nothing when the rc does not say.
+ *
+ * Another word is a warning and leaves the choice to the person. A 5.x
+ * `[Gui] LoadOnTrayAtStartup`/`ShowMinimizedAtStartup` comes here (RcFile).
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word it does not know; may be null.
+ */
+[[nodiscard]] std::optional<QString> windowStart( const QString& rc_file_path, QStringList* warnings = nullptr );
 
 } // namespace RcPolicy
 

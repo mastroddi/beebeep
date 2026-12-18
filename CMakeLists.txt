@@ -46,6 +46,9 @@ set(VERSION_FILE "${CMAKE_CURRENT_SOURCE_DIR}/Version.txt")
 if(EXISTS "${VERSION_FILE}")
   file(READ "${VERSION_FILE}" BEEBEEP_VERSION_RAW)
   string(STRIP "${BEEBEEP_VERSION_RAW}" BEEBEEP_VERSION)
+  # Read at configure time: a change of version configures again, or an
+  # incremental build would go on stamping the old one.
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${VERSION_FILE}")
 else()
   message(FATAL_ERROR "Version.txt not found!")
 endif()
@@ -345,6 +348,8 @@ set(CORE_SOURCES
   src/core/ChatMentionScanner.cpp
   src/core/ChatTextSearch.h
   src/core/ChatTextSearch.cpp
+  src/core/ChatWebAddress.h
+  src/core/ChatWebAddress.cpp
   src/core/ChatHistorySearch.h
   src/core/ChatHistorySearch.cpp
   src/core/ChatHistorySearchInput.h
@@ -660,6 +665,8 @@ set(CORE_SOURCES
   src/core/FileTransferPreparationWords.cpp
   src/core/FileTransferPreparer.h
   src/core/FileTransferPreparer.cpp
+  src/core/FileMimeType.h
+  src/core/FileMimeType.cpp
   src/core/SendSourceCheck.h
   src/core/SendSourceCheck.cpp
   src/core/FileTransferDestination.h
@@ -730,6 +737,13 @@ set(CORE_SOURCES
   src/core/LocalIdentity.h
   src/core/WindowsAccountFacts.h
   src/core/LocalIdentity.cpp
+  src/core/DirectoryNames.h
+  src/core/DirectoryNamesAsker.h
+  src/core/DirectoryNamesAsker.cpp
+  src/core/DisplayNameRule.h
+  src/core/DisplayNameRule.cpp
+  src/core/LocalDisplayName.h
+  src/core/LocalDisplayName.cpp
   src/core/LocalIdentityResolution.h
   src/core/LocalIdentityStore.h
   src/core/LocalIdentityStore.cpp
@@ -760,6 +774,7 @@ set(CORE_SOURCES
   src/core/SignInFolders.cpp
   src/core/RemoteFileName.h
   src/core/RemoteFileName.cpp
+  src/core/RemovalFromList.h
   src/core/RunMarker.h
   src/core/RunMarker.cpp
   src/core/BoundedThreadStop.h
@@ -887,6 +902,7 @@ set(CORE_SOURCES
   src/core/SmartMeshBeep.cpp
   src/core/BluetoothRecognition.h
   src/core/BluetoothRecognition.cpp
+  src/core/BluetoothLinkStart.h
   src/core/BluetoothRecognisedBy.h
   src/core/BluetoothRecognisedByWords.h
   src/core/BluetoothRecognisedByWords.cpp
@@ -897,9 +913,28 @@ set(CORE_SOURCES
   src/core/FirstKeyToConfirm.h
   src/core/KnownAddressRetention.h
   src/core/KnownAddressRetention.cpp
+  src/core/MessageRetention.h
+  src/core/MessageRetention.cpp
+  src/core/MessageRetentionClock.h
+  src/core/MessageRetentionClock.cpp
+  src/core/MessageRetentionSweep.h
+  src/core/MessageRetentionCursor.h
+  src/core/MessageRetentionBatch.h
+  src/core/KeepMessagesHold.h
+  src/core/KeepMessagesHold.cpp
+  src/core/KeepMessagesStore.h
+  src/core/KeepMessagesStore.cpp
+  src/core/CoreMessageRetention.cpp
   src/core/HostEndpoint.h
   src/core/HostEndpoint.cpp
+  src/core/AddedAddresses.h
+  src/core/AddedAddresses.cpp
+  src/core/AddedAddressRow.h
+  src/core/AddedAddressRow.cpp
+  src/core/AddressFieldReader.h
+  src/core/AddressFieldReader.cpp
   src/core/HostToContact.h
+  src/core/HostToContact.cpp
   src/core/BlockedUser.h
   src/core/NetworkDiscoveryProtocol.h
   src/core/NetworkDiscoveryProtocol.cpp
@@ -952,15 +987,31 @@ set(CORE_SOURCES
   src/core/CircleList.cpp
   src/core/CircleSight.h
   src/core/CircleSight.cpp
+  src/core/GroupSightRule.h
+  src/core/GroupSightRule.cpp
+  src/core/OfficeSwitches.h
+  src/core/OfficeSwitches.cpp
+  src/core/OfficeOffer.h
+  src/core/OfficeOffer.cpp
   src/core/CircleToken.h
   src/core/CircleToken.cpp
-  src/core/CircleNetworkRule.h
-  src/core/CircleNetworkRule.cpp
+  src/core/CircleLinkToken.h
+  src/core/CircleLinkToken.cpp
+  src/core/CircleSubjectToken.h
+  src/core/CircleSubjectToken.cpp
+  src/core/SightDeclarationPayload.h
+  src/core/LinkDeclaration.h
+  src/core/LiveLinkWord.h
+  src/core/KeptLinkWord.h
+  src/core/SightDeclarationPayload.cpp
   src/core/CirclesHeard.h
   src/core/CirclesHeard.cpp
-  src/core/CircleNameCount.h
-  src/core/CircleNameCount.cpp
+  src/core/FarSightTable.h
+  src/core/FarSightTable.cpp
+  src/core/OutOfSightRedials.h
+  src/core/OutOfSightRedials.cpp
   src/core/PendingSightTable.h
+  src/core/SightPeer.h
   src/core/PendingSightTable.cpp
   src/core/CirclesPolicy.h
   src/core/PublicAnnouncementsPolicy.h
@@ -983,6 +1034,8 @@ set(CORE_SOURCES
   src/core/GroupAcceptance.h
   src/core/GroupAcceptance.cpp
   src/core/GroupsConfig.h
+  src/core/GroupMemberNames.h
+  src/core/GroupMemberNames.cpp
   src/core/GroupRules.h
   src/core/GroupRules.cpp
   src/core/GroupsConfigStore.h
@@ -1130,6 +1183,9 @@ set(CORE_SOURCES
   src/core/PrefixReachabilityMemory.cpp
   src/core/SmartAutoAccept.h
   src/core/SmartAutoAccept.cpp
+  src/core/BluetoothTurnedOff.h
+  src/core/SmartGamesSwitch.h
+  src/core/SmartGamesSwitch.cpp
   src/core/SmartDefaultChatCap.h
   src/core/SmartDefaultChatCap.cpp
   src/core/SmartDefaultChatPace.h
@@ -1163,10 +1219,12 @@ set(CORE_SOURCES
   src/core/SmartUnreachedAnswer.cpp
   src/core/SmartAnswerBudget.h
   src/core/SmartAnswerBudget.cpp
-  src/core/DiscoverySilence.h
-  src/core/DiscoverySilence.cpp
   src/core/SmartHostAddressChoice.h
   src/core/SmartHostAddressChoice.cpp
+  src/core/SearchRunProgress.h
+  src/core/SearchProgress.h
+  src/core/SmartSearchProgress.h
+  src/core/SmartSearchProgress.cpp
   src/core/SmartUnicastAnnounce.h
   src/core/SmartUnicastAnnounce.cpp
   src/core/SmartWaitingReason.h
@@ -1198,6 +1256,8 @@ set(CORE_SOURCES
   src/core/SmartChatMessagePlacement.cpp
   src/core/SmartIdentityJudge.h
   src/core/SmartIdentityJudge.cpp
+  src/core/SmartMemberCardRequests.h
+  src/core/SmartMemberCardRequests.cpp
   src/core/SmartOutbox.h
   src/core/SmartOutbox.cpp
   src/core/SmartSendClass.h
@@ -1408,9 +1468,8 @@ set(CORE_SOURCES
   src/core/NetworkCategory.h
   src/core/SearchDistance.h
   src/core/SearchMechanisms.h
-  src/core/NetworkClassification.h
-  src/core/NetworkClassifier.h
-  src/core/NetworkClassifier.cpp
+  src/core/LocalNetworks.h
+  src/core/LocalNetworks.cpp
   src/core/JoinedNetwork.h
   src/core/LocalNetworkProbeInterface.h
   src/core/LocalNetworkProbe.h
@@ -1419,6 +1478,8 @@ set(CORE_SOURCES
   src/core/FirewallProbeInterface.h
   src/core/SmartFirewallJudge.h
   src/core/SmartFirewallJudge.cpp
+  src/core/SmartCatalogueCheck.h
+  src/core/SmartCatalogueCheck.cpp
   src/core/SmartUpdateNotice.h
   src/core/SmartUpdateNotice.cpp
   src/core/ReleaseFile.h
@@ -1427,7 +1488,10 @@ set(CORE_SOURCES
   src/core/SystemProxyFactory.cpp
   src/core/CatalogueEntry.h
   src/core/CatalogueFile.h
+  src/core/CatalogueIconStore.h
+  src/core/CatalogueIconStore.cpp
   src/core/CatalogueFile.cpp
+  src/core/CatalogueCheckFacts.h
   src/core/CataloguePolicy.h
   src/core/CatalogueReader.h
   src/core/CatalogueReader.cpp
@@ -1437,6 +1501,12 @@ set(CORE_SOURCES
   src/core/SiteRequest.cpp
   src/core/UpdateChecker.h
   src/core/UpdateChecker.cpp
+  src/core/UpdateCheckFacts.h
+  src/core/UpdateCheckFacts.cpp
+  src/core/DeviceName.h
+  src/core/DeviceName.cpp
+  src/core/InstallationPackage.h
+  src/core/InstallationPackage.cpp
   src/core/UpdateConfig.h
   src/core/UpdateConfigStore.h
   src/core/UpdateConfigStore.cpp
@@ -1468,9 +1538,9 @@ set(CORE_SOURCES
   src/core/NetworkListManagerAnswer.h
   src/core/NetworkListManagerRules.h
   src/core/NetworkListManagerRules.cpp
-  src/core/NetworkClassifierConfig.h
-  src/core/NetworkClassifierConfigStore.h
-  src/core/NetworkClassifierConfigStore.cpp
+  src/core/LocalNetworksConfig.h
+  src/core/LocalNetworksConfigStore.h
+  src/core/LocalNetworksConfigStore.cpp
   src/core/NetworkFingerprint.h
   src/core/NetworkFingerprint.cpp
   src/core/NetworkInterfaceFilter.h
@@ -1541,6 +1611,7 @@ set(CORE_SOURCES
   src/core/ConnectionTestConfigStore.cpp
   src/core/ConnectionTestRunner.h
   src/core/ConnectionTestRunner.cpp
+  src/core/CoreAddedAddresses.cpp
   src/core/CoreConnectionTest.cpp
   src/core/UserProfilePayload.h
   src/core/UserProfilePayload.cpp
@@ -1591,6 +1662,20 @@ if(WIN32)
   )
 endif()
 
+# InstallationPackage::detect(): Windows reads its installers' marks (the
+# registry, Windows Installer), Android asks the PackageManager; the common
+# file holds the deciders and every other platform's detect().
+if(ANDROID)
+  list(APPEND CORE_SOURCES src/core/InstallationPackage_android.cpp)
+elseif(WIN32)
+  list(APPEND CORE_SOURCES src/core/InstallationPackage_win.cpp src/core/WindowsRegistryKey.h src/core/WindowsRegistryKey_win.cpp)
+endif()
+
+# DeviceName::detect(): Android asks its settings, every other system its host name (the common file).
+if(ANDROID)
+  list(APPEND CORE_SOURCES src/core/DeviceName_android.cpp)
+endif()
+
 # NetworkMonitor: Android watches its default network through its own Java
 # class (assets/android/src), every other platform QNetworkInformation.
 if(ANDROID)
@@ -1604,9 +1689,7 @@ endif()
 # LinuxProcNetParser, used only by the Linux probe, and RouterHardwareAddress,
 # used only by the macOS one, are still listed above for every platform: both
 # are pure parsing, and the core tests run them on every platform.
-if(ANDROID)
-  list(APPEND CORE_SOURCES src/core/LocalNetworkProbe_android.cpp)
-elseif(IOS)
+if(ANDROID OR IOS)
   list(APPEND CORE_SOURCES src/core/LocalNetworkProbe_other.cpp)
 elseif(WIN32)
   list(APPEND CORE_SOURCES src/core/LocalNetworkProbe_win.cpp)
@@ -1769,6 +1852,7 @@ if(BEEBEEP_USE_LEGACY_BRIDGE)
     src/legacy/LegacyInstallationGroup.h
     src/legacy/LegacyInstallation.h
     src/legacy/LegacyInstallationLocations.h
+    src/legacy/LegacySettingsSource.h
     src/legacy/LegacyInstallationImporter.h
     src/legacy/LegacyInstallationImporter.cpp
     src/legacy/LegacySavedChat.h
@@ -1918,9 +2002,11 @@ endif()
 # Helper interface-id conversions; FirewallProbe_win.cpp: the firewall's
 # policy object (COM); CrashPlatformFacts_win.cpp: the event log;
 # LocalIdentity_win.cpp: the domain join (netapi32) and the signed-in name (secur32);
-# PrivateFolder_win.cpp and WindowsUserSid_win.cpp: access lists and the token (advapi32).
+# PrivateFolder_win.cpp and WindowsUserSid_win.cpp: access lists and the token (advapi32);
+# WindowsRegistryKey_win.cpp: a key read without creating it (advapi32);
+# InstallationPackage_win.cpp: the MSI installed (msi).
 if(WIN32)
-  target_link_libraries(core PUBLIC ole32 oleaut32 uuid iphlpapi wevtapi netapi32 secur32 advapi32)
+  target_link_libraries(core PUBLIC ole32 oleaut32 uuid iphlpapi wevtapi netapi32 secur32 advapi32 msi)
 endif()
 
 # SystemPowerWatcher: systemd-logind's PrepareForSleep signal on Linux,
@@ -2063,6 +2149,8 @@ set(UI_SOURCES
   src/ui/QmlRemoteRefusingAccessManagerFactory.cpp
   src/ui/AttachmentOpener.h
   src/ui/AttachmentOpener.cpp
+  src/ui/PickedFile.h
+  src/ui/PickedFile.cpp
   src/ui/QuickStyleFont.h
   src/ui/QuickStyleFont.cpp
   src/ui/AndroidFontScale.h
@@ -2116,6 +2204,18 @@ set(UI_SOURCES
   src/ui/ShortcutSettings.cpp
   src/ui/UserListSorting.h
   src/ui/UserListSorting.cpp
+  src/ui/UserListLayout.h
+  src/ui/UserListLayout.cpp
+  src/ui/UserListFilter.h
+  src/ui/UserListFilter.cpp
+  src/ui/UserGroupRowsModel.h
+  src/ui/UserGroupRowsModel.cpp
+  src/ui/UserAndGroupListModel.h
+  src/ui/UserAndGroupListModel.cpp
+  src/ui/UserSelection.h
+  src/ui/UserSelection.cpp
+  src/ui/UserSelectionAction.h
+  src/ui/UserSelectionAction.cpp
   src/ui/NotificationController.h
   src/ui/NotificationController.cpp
   src/ui/NotificationSound.h
@@ -2129,12 +2229,19 @@ set(UI_SOURCES
   src/ui/FirstKeyReviewController.cpp
   src/ui/ConsoleController.h
   src/ui/ConsoleController.cpp
+  src/ui/AddedAddressesAnswer.h
+  src/ui/AddedAddressesController.h
+  src/ui/AddedAddressesController.cpp
   src/ui/ManualConnectController.h
   src/ui/ManualConnectController.cpp
   src/ui/ConnectionTestController.h
   src/ui/ConnectionTestController.cpp
   src/ui/CirclesController.h
   src/ui/CirclesController.cpp
+  src/ui/KeepMessagesController.h
+  src/ui/KeepMessagesController.cpp
+  src/ui/OfficeController.h
+  src/ui/OfficeController.cpp
   src/ui/CrashReportController.h
   src/ui/CrashReportController.cpp
   src/ui/FileReveal.h
@@ -2153,6 +2260,10 @@ set(UI_SOURCES
   src/ui/ConsoleGuiController.cpp
   src/ui/FirstContactController.h
   src/ui/FirstContactController.cpp
+  src/ui/SearchBannerController.h
+  src/ui/SearchBannerController.cpp
+  src/ui/SmartJustFound.h
+  src/ui/SmartJustFound.cpp
   src/ui/NetworkController.h
   src/ui/NetworkController.cpp
   src/ui/LegacyImportController.h
@@ -2180,7 +2291,17 @@ set(UI_SOURCES
   src/ui/ChatArchiveListModel.h
   src/ui/ChatArchiveListModel.cpp
   src/ui/ChatNotice.h
+  src/ui/InChatNotice.h
+  src/ui/InChatNotice.cpp
+  src/ui/NoticedMessages.h
+  src/ui/NoticedMessages.cpp
+  src/ui/NewMessagesBarController.h
+  src/ui/NewMessagesBarController.cpp
+  src/ui/TrayCornerPlace.h
+  src/ui/TrayCornerPlace.cpp
   src/ui/NotificationShadeInterface.h
+  src/ui/SystemBanner.h
+  src/ui/SystemBanner.cpp
   src/ui/AndroidNotifier.h
   src/ui/AndroidNotifier.cpp
   src/ui/DesktopNotifier.h
@@ -2214,6 +2335,8 @@ set(UI_SOURCES
   src/ui/PresetMessageListModel.h
   src/ui/PresetMessageListModel.cpp
   src/ui/PluginInviteVerdicts.h
+  src/ui/CatalogueIconProvider.h
+  src/ui/CatalogueIconProvider.cpp
   src/ui/CatalogueController.h
   src/ui/CatalogueController.cpp
   src/ui/CoreClientCatalogue.cpp
@@ -2322,6 +2445,10 @@ set(UI_SOURCES
   src/ui/VaultImageResponse.cpp
   src/ui/RunInBackgroundSetting.h
   src/ui/RunInBackgroundSetting.cpp
+  src/ui/ListPhotosSetting.h
+  src/ui/ListPhotosSetting.cpp
+  src/ui/ListSearchSetting.h
+  src/ui/ListSearchSetting.cpp
   src/ui/NotificationPermission.h
   src/ui/NotificationPermission.cpp
   src/ui/BatteryExemption.h
@@ -2330,16 +2457,14 @@ set(UI_SOURCES
   src/ui/LegacyPeersNotice.cpp
   src/ui/KeyringAbsentNotice.h
   src/ui/KeyringAbsentNotice.cpp
+  src/ui/BetaNotice.h
+  src/ui/BetaNotice.cpp
   src/ui/FirewallNotice.h
   src/ui/FirewallNotice.cpp
   src/ui/DataFolderPrivacyNotice.h
   src/ui/DataFolderPrivacyNotice.cpp
   src/ui/LegacyRcNotice.h
   src/ui/LegacyRcNotice.cpp
-  src/ui/OtherPasswordNotice.h
-  src/ui/OtherPasswordNotice.cpp
-  src/ui/WifiNameAccess.h
-  src/ui/WifiNameAccess.cpp
   src/ui/PickedMedia.h
   src/ui/MediaPickerBackendInterface.h
   src/ui/MediaPicker.h
@@ -2395,9 +2520,15 @@ if(NOT ANDROID AND NOT IOS)
     src/ui/TrayMenu.cpp
     src/ui/WindowHider.h
     src/ui/WindowHider.cpp
+    src/ui/WindowShower.h
+    src/ui/WindowShower.cpp
+    src/ui/WheelScroller.h
+    src/ui/WheelScroller.cpp
     src/ui/CloseAction.h
     src/ui/CloseActionSetting.h
     src/ui/CloseActionSetting.cpp
+    src/ui/StartWindowSetting.h
+    src/ui/StartWindowSetting.cpp
     src/ui/TrayHideNotice.h
     src/ui/TrayHideNotice.cpp
     src/ui/TrayBadgeIcon.h
@@ -2433,7 +2564,8 @@ endif()
 # center (ToastActivator), the tray's balloon made silent (SilentTrayBalloon),
 # a window's screenshot by Windows' own calls (WindowsWindowGrabber), whose
 # the foreground window is (WindowsForegroundProbe), the taskbar's flash
-# Qt would not give (WindowsWindowAlert), the text at start nobody would
+# Qt would not give (WindowsWindowAlert), the window brought in front without
+# the keyboard (WindowShower's own part), the text at start nobody would
 # read otherwise (WindowsStartOutput) and the share sheet on a file
 # (WindowsSystemShare, C++/WinRT).
 if(WIN32)
@@ -2446,6 +2578,7 @@ if(WIN32)
     src/ui/WindowsInputIdleProbe_win.cpp
     src/ui/WindowsWindowAlert.h
     src/ui/WindowsWindowAlert_win.cpp
+    src/ui/WindowShower_win.cpp
     src/ui/WindowsQuietReader.h
     src/ui/WindowsQuietReader_win.cpp
     src/ui/ToastShortcut.h
@@ -2472,7 +2605,8 @@ if(NOT WIN32 AND NOT ANDROID AND NOT IOS)
     src/ui/UnixStartOutput_unix.cpp
   )
 endif()
-# Linux desktop: notifications over the session bus, the session's state over logind's.
+# Linux desktop: notifications over the session bus, the session's state over logind's,
+# the window brought in front without the keyboard on X11 (WindowShower's own part).
 if(BEEBEEP_LINUX_DESKTOP)
   list(APPEND UI_SOURCES
     src/ui/FreedesktopNotificationIcon.h
@@ -2481,6 +2615,9 @@ if(BEEBEEP_LINUX_DESKTOP)
     src/ui/FreedesktopNotifier.cpp
     src/ui/FreedesktopQuietProbe.h
     src/ui/FreedesktopQuietProbe.cpp
+    src/ui/X11FullScreenProbe.h
+    src/ui/X11FullScreenProbe.cpp
+    src/ui/WindowShower_x11.cpp
     src/ui/FreedesktopSessionProbe.h
     src/ui/FreedesktopSessionProbe.cpp
     src/ui/GioSettingsReader.h
@@ -2516,10 +2653,12 @@ if(IOS)
     src/ui/IosKeyboardFrame_ios.mm
     src/ui/IosMediaPickerBackend.h
     src/ui/IosMediaPickerBackend_ios.mm
+    src/ui/IosSystemBanner.h
+    src/ui/IosSystemBanner_ios.mm
     src/ui/IosSystemShare.h
     src/ui/IosSystemShare_ios.mm
   )
-  set_source_files_properties(src/ui/IosKeyboardFrame_ios.mm src/ui/IosMediaPickerBackend_ios.mm src/ui/IosSystemShare_ios.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+  set_source_files_properties(src/ui/IosKeyboardFrame_ios.mm src/ui/IosMediaPickerBackend_ios.mm src/ui/IosSystemBanner_ios.mm src/ui/IosSystemShare_ios.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
 endif()
 # macOS: the system's sharing picker (NSSharingServicePicker).
 if(APPLE AND NOT IOS)
@@ -2531,6 +2670,8 @@ if(APPLE AND NOT IOS)
     src/ui/AppleUserNotificationCenter_apple.mm
     src/ui/MacUserNotifier.h
     src/ui/MacUserNotifier.cpp
+    src/ui/MacWindowOrder.h
+    src/ui/MacWindowOrder_mac.mm
   )
   set_source_files_properties(src/ui/MacSystemShare_mac.mm src/ui/AppleUserNotificationCenter_apple.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
 endif()
@@ -2551,6 +2692,8 @@ if(ANDROID)
     src/ui/AndroidMediaPickerBackend_android.cpp
     src/ui/AndroidNotificationShade.h
     src/ui/AndroidNotificationShade_android.cpp
+    src/ui/AndroidSystemBanner.h
+    src/ui/AndroidSystemBanner_android.cpp
     src/ui/AndroidSystemShare.h
     src/ui/AndroidSystemShare_android.cpp
   )
@@ -2610,13 +2753,25 @@ set_source_files_properties(src/qml/components/DateTimeFormat.js
 set_source_files_properties(src/qml/components/NameListText.js
   PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE
 )
-set_source_files_properties(src/qml/components/NetworkColors.js
+set_source_files_properties(src/qml/components/FileSizeText.js
+  PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE
+)
+set_source_files_properties(src/qml/components/KeepMessagesText.js
+  PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE
+)
+set_source_files_properties(src/qml/components/MenuInk.js
   PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE
 )
 set_source_files_properties(src/qml/components/PresenceText.js
   PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE
 )
+set_source_files_properties(src/qml/components/TextSizeText.js
+  PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE
+)
 set_source_files_properties(src/qml/components/IconSource.js
+  PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE
+)
+set_source_files_properties(src/qml/components/ListKeyboard.js
   PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE
 )
 set_source_files_properties(src/qml/components/LocalPicture.js
@@ -2639,6 +2794,7 @@ qt_add_qml_module(beebeep
     src/qml/screens/ContactsScreen.qml
     src/qml/screens/ContactDetailScreen.qml
     src/qml/screens/SearchUsersScreen.qml
+    src/qml/screens/SearchWaysScreen.qml
     src/qml/screens/ChatsScreen.qml
     src/qml/screens/CreateGroupScreen.qml
     src/qml/screens/GroupDetailScreen.qml
@@ -2651,6 +2807,7 @@ qt_add_qml_module(beebeep
     src/qml/screens/SettingsGeneralScreen.qml
     src/qml/screens/SettingsPreferencesScreen.qml
     src/qml/screens/SettingsPrivacyScreen.qml
+    src/qml/screens/SettingsOfficeScreen.qml
     src/qml/screens/SettingsNotificationsScreen.qml
     src/qml/screens/SettingsAudioScreen.qml
     src/qml/screens/SettingsAppearanceScreen.qml
@@ -2666,6 +2823,7 @@ qt_add_qml_module(beebeep
     src/qml/screens/BeepDistanceScreen.qml
     src/qml/screens/EarlierBeepsScreen.qml
     src/qml/screens/EffortLevelScreen.qml
+    src/qml/screens/TextSizeScreen.qml
     src/qml/screens/ThemeModeScreen.qml
     src/qml/screens/AllTipsScreen.qml
     src/qml/screens/AudioDeviceScreen.qml
@@ -2682,13 +2840,12 @@ qt_add_qml_module(beebeep
     src/qml/screens/ConsoleSettingsScreen.qml
     src/qml/screens/ShareModeScreen.qml
     src/qml/screens/CloseActionScreen.qml
+    src/qml/screens/StartWindowScreen.qml
     src/qml/screens/StatusShareScreen.qml
     src/qml/screens/AwayAfterScreen.qml
+    src/qml/screens/KeepMessagesScreen.qml
     src/qml/screens/BeepSoundScreen.qml
     src/qml/screens/AddCircleScreen.qml
-    src/qml/screens/NetworksScreen.qml
-    src/qml/screens/NetworkQuestionScreen.qml
-    src/qml/screens/NetworkDetailScreen.qml
     src/qml/screens/CreditsScreen.qml
     src/qml/screens/LicenseScreen.qml
     src/qml/screens/SplashScreen.qml
@@ -2719,6 +2876,7 @@ qt_add_qml_module(beebeep
     src/qml/components/AppMenuItem.qml
     src/qml/components/AppShortcuts.qml
     src/qml/components/IconButton.qml
+    src/qml/components/CopyButton.qml
     src/qml/components/ActionButton.qml
     src/qml/components/NavTab.qml
     src/qml/components/ScreenHeader.qml
@@ -2727,11 +2885,9 @@ qt_add_qml_module(beebeep
     src/qml/components/KeyboardAvoider.qml
     src/qml/components/SearchField.qml
     src/qml/components/FilterPills.qml
-    src/qml/components/NetworkQuestion.qml
-    src/qml/components/NetworkPlaceRow.qml
-    src/qml/components/StepCounter.qml
     src/qml/components/UnreadBadge.qml
     src/qml/components/BluetoothBadge.qml
+    src/qml/components/BluetoothFoundNote.qml
     src/qml/components/FileCard.qml
     src/qml/components/AlbumGrid.qml
     src/qml/components/FileDropArea.qml
@@ -2741,10 +2897,14 @@ qt_add_qml_module(beebeep
     src/qml/components/Honeycomb.qml
     src/qml/components/LegacyPeerNote.qml
     src/qml/components/LegacyTag.qml
+    src/qml/components/RowTag.qml
     src/qml/components/SenderTag.qml
+    src/qml/components/PinnedSearchField.qml
     src/qml/components/PlainLabel.qml
+    src/qml/components/CheckedLine.qml
     src/qml/components/PlainText.qml
     src/qml/components/PlainToolTip.qml
+    src/qml/components/ButtonFlow.qml
     src/qml/components/NoticeBar.qml
     src/qml/components/PageScrollBar.qml
     src/qml/components/SearchPulse.qml
@@ -2767,8 +2927,12 @@ qt_add_qml_module(beebeep
     src/qml/components/RingScreen.qml
     src/qml/components/RingWindow.qml
     src/qml/components/ThemedWindow.qml
+    src/qml/components/ThemedMenu.qml
     src/qml/components/PageHeader.qml
     src/qml/components/AppPluginRow.qml
+    src/qml/components/MiniAppStarter.qml
+    src/qml/components/MiniAppWays.qml
+    src/qml/components/CatalogueScope.qml
     src/qml/components/SettingsSectionList.qml
     src/qml/components/SettingsSection.qml
     src/qml/components/SettingsPage.qml
@@ -2778,12 +2942,17 @@ qt_add_qml_module(beebeep
     src/qml/components/ChoiceRow.qml
     src/qml/components/InfoRow.qml
     src/qml/components/FieldRow.qml
+    src/qml/components/FieldHint.qml
     src/qml/components/PasswordMeter.qml
     src/qml/components/SuggestFieldRow.qml
+    src/qml/components/TextSizeText.js
     src/qml/components/ValueField.qml
     src/qml/components/DateFieldRow.qml
     src/qml/components/DatePicker.qml
     src/qml/components/MemberRow.qml
+    src/qml/components/PresenceDot.qml
+    src/qml/components/PresenceAvatar.qml
+    src/qml/components/PresenceLine.qml
     src/qml/components/AvatarImage.qml
     src/qml/components/AvatarCropScreen.qml
     src/qml/components/AvatarPhotoChooser.qml
@@ -2793,21 +2962,29 @@ qt_add_qml_module(beebeep
     src/qml/components/ComposerActionsMenu.qml
     src/qml/components/ContextMenu.qml
     src/qml/components/CardMenuItem.qml
+    src/qml/components/RadioMenuItem.qml
+    src/qml/components/MenuInk.js
     src/qml/components/ChatRowMenu.qml
     src/qml/components/DeleteMessageDialog.qml
     src/qml/components/DeleteConversationDialog.qml
+    src/qml/components/RemoveFromListDialog.qml
     src/qml/components/LinkContactDialog.qml
     src/qml/components/ContactPickerDialog.qml
     src/qml/components/AssociateChatDialog.qml
     src/qml/components/BatteryExemptionDialog.qml
-    src/qml/components/WifiNameDialog.qml
+    src/qml/components/NewMessagesBar.qml
     src/qml/components/NotDeliveredDialog.qml
+    src/qml/components/OtherChatLine.qml
     src/qml/components/AttachmentGoneDialog.qml
     src/qml/components/FirstContactPanel.qml
     src/qml/components/FirewallNotice.qml
+    src/qml/components/SearchBanner.qml
+    src/qml/components/ThinProgressBar.qml
     src/qml/components/SearchDistanceControl.qml
+    src/qml/components/SegmentedTabs.qml
     src/qml/components/UsersPlaceholder.qml
     src/qml/components/ChatListDelegate.qml
+    src/qml/components/ChatPresenceMark.qml
     src/qml/components/RecipientPicker.qml
     src/qml/components/MessageActionsPopup.qml
     src/qml/components/MessageBubble.qml
@@ -2820,7 +2997,9 @@ qt_add_qml_module(beebeep
     src/qml/components/CardDialog.qml
     src/qml/components/CancelTransferDialog.qml
     src/qml/components/ConfirmAction.qml
+    src/qml/components/CheckBoxRow.qml
     src/qml/components/ConfirmDialog.qml
+    src/qml/components/PeopleConfirmDialog.qml
     src/qml/components/EmojiPicker.qml
     src/qml/components/MentionPicker.qml
     src/qml/components/PresetMessagePicker.qml
@@ -2829,9 +3008,11 @@ qt_add_qml_module(beebeep
     src/qml/components/DateTimeFormat.js
     src/qml/components/NameListText.js
     src/qml/components/PresenceText.js
+    src/qml/components/KeepMessagesText.js
+    src/qml/components/FileSizeText.js
     src/qml/components/ArchiveText.js
-    src/qml/components/NetworkColors.js
     src/qml/components/IconSource.js
+    src/qml/components/ListKeyboard.js
     src/qml/components/LocalPicture.js
     src/qml/components/ArchiveCard.qml
     src/qml/components/BackupDialog.qml

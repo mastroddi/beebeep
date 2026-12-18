@@ -33,6 +33,7 @@
 #include "DesktopNotifier.h"
 #include "ForegroundProbeInterface.h"
 #include "Log.h"
+#include "MainThreadStage.h"
 #include "NotificationSound.h"
 #include "PluginManifest.h"
 #include "SystemQuietProbe.h"
@@ -41,17 +42,29 @@
 #include <algorithm>
 #include <utility>
 
+namespace
+{
+/** A second: the most the person waits at the return, and one light question to Windows while they are away. */
+constexpr int c_returnRecheckMsecs = 1000;
+}
+
 NotificationController::NotificationController( CoreClient& client, QObject* parent )
  : QObject( parent ),
    m_client( client )
 {
   setObjectName( QStringLiteral( "NotificationController" ) );
+  m_returnTimer.setInterval( c_returnRecheckMsecs );
+  connect( &m_returnTimer, &QTimer::timeout, this, &NotificationController::judgeTheReturn );
 
   connect( &m_client, &CoreClient::chatMessageAdded, this, &NotificationController::onChatMessageAdded );
+  // The line on top of the open chat, pressed: the same road as a notification's click.
+  connect( &m_inChatNotice, &InChatNotice::openRequested, this, &NotificationController::chatOpenRequested );
   // Deleted for everyone by its sender: what is still on screen for it goes, where the backend can.
   connect( &m_client, &CoreClient::chatMessageDeleted, this, [ this ]( VNumber, const QUuid& message_uuid, VNumber, const QDateTime&, const QDateTime& )
   {
     m_heldNotifications.removeIf( [ &message_uuid ]( const HeldNotification& held ) { return held.notice.messageUuid == message_uuid; } );
+    m_inChatNotice.withdraw( message_uuid );
+    m_noticed.withdraw( message_uuid );
     if( mp_desktopNotifier )
       mp_desktopNotifier->withdraw( message_uuid );
   } );
@@ -70,9 +83,18 @@ NotificationController::NotificationController( CoreClient& client, QObject* par
     onChatMessageReactionChanged( chat_id, message_uuid, message_sender_id, reactor_id, emoji, is_removal );
   } );
   connect( &m_client, &CoreClient::notificationsEnabledChanged, this, &NotificationController::notificationsEnabledChanged );
+  connect( &m_client, &CoreClient::notificationsEnabledChanged, this, [ this ]() { forgetQuietNoticed( ID_INVALID ); } );
+  connect( &m_client, &CoreClient::chatMutedChanged, this, [ this ]( VNumber chat_id ) { forgetQuietNoticed( chat_id ); } );
+  connect( &m_client, &CoreClient::chatArchivedChanged, this, [ this ]( VNumber chat_id ) { forgetQuietNoticed( chat_id ); } );
   connect( &m_client, &CoreClient::notificationSoundEnabledChanged, this, &NotificationController::notificationSoundEnabledChanged );
   connect( &m_client, &CoreClient::beepSoundChanged, this, &NotificationController::beepSoundChanged );
   connect( &m_client, &CoreClient::windowAlertEnabledChanged, this, &NotificationController::windowAlertEnabledChanged );
+  connect( &m_client, &CoreClient::windowShownOnMessageChanged, this, &NotificationController::windowShownOnMessageChanged );
+  connect( &m_client, &CoreClient::windowShownOnMessageChanged, this, [ this ]()
+  {
+    if( !windowShownOnMessage() )
+      forgetTheReturn();
+  } );
 
   // A plugin's notify(), and a move that waits for a session not
   // running here.
@@ -166,9 +188,24 @@ void NotificationController::setWindowActive( bool active )
   emit windowActiveChanged();
 }
 
+bool NotificationController::isApplicationInFront() const noexcept
+{
+  return m_applicationInFront;
+}
+
+void NotificationController::setApplicationState( Qt::ApplicationState state, bool is_phone )
+{
+  const bool in_front = !is_phone || state == Qt::ApplicationActive;
+  if( m_applicationInFront == in_front )
+    return;
+
+  m_applicationInFront = in_front;
+  emit applicationInFrontChanged();
+}
+
 bool NotificationController::isWindowInFront()
 {
-  return m_windowActive && isForegroundOurs();
+  return m_windowActive && m_applicationInFront && isForegroundOurs();
 }
 
 bool NotificationController::isForegroundOurs()
@@ -196,6 +233,16 @@ void NotificationController::setNotificationSoundEnabled( bool enabled )
   m_client.setNotificationSoundEnabled( enabled ); // as setNotificationsEnabled()
 }
 
+bool NotificationController::windowShownOnMessage() const noexcept
+{
+  return m_client.state().settings().windowShownOnMessage();
+}
+
+void NotificationController::setWindowShownOnMessage( bool shown )
+{
+  m_client.setWindowShownOnMessage( shown ); // as setNotificationsEnabled()
+}
+
 bool NotificationController::windowAlertEnabled() const noexcept
 {
   return m_client.state().settings().windowAlertEnabled();
@@ -217,7 +264,17 @@ void NotificationController::setCurrentChatId( VNumber chat_id )
     return;
 
   m_currentChatId = chat_id;
+  m_inChatNotice.withdrawChat( chat_id ); // on screen now
   emit currentChatIdChanged();
+}
+
+void NotificationController::setChatListInSight( bool in_sight )
+{
+  if( m_chatListInSight == in_sight )
+    return;
+
+  m_chatListInSight = in_sight;
+  emit chatListInSightChanged();
 }
 
 void NotificationController::clearCurrentChatId( VNumber chat_id )
@@ -326,13 +383,74 @@ void NotificationController::setQuietProbe( SystemQuietProbe* probe ) noexcept
   mp_quietProbe = probe;
 }
 
+void NotificationController::setSessionActive( bool active )
+{
+  m_sessionActive = active;
+  judgeTheReturn();
+}
+
+void NotificationController::setReturnRecheckMsecs( int msecs )
+{
+  m_returnTimer.setInterval( msecs );
+}
+
 void NotificationController::setWindowAlert( WindowAlertInterface* alert ) noexcept
 {
   mp_windowAlert = alert;
 }
 
+void NotificationController::forgetQuietNoticed( VNumber chat_id )
+{
+  const CoreState& state = m_client.state();
+  const int before = m_noticed.count();
+  if( !state.settings().notificationsEnabled() )
+  {
+    m_noticed.clear();
+    forgetTheReturn();
+  }
+  else if( state.chats().isChatMuted( chat_id ) || state.chats().isChatArchived( chat_id, state.users() ) )
+  {
+    m_noticed.limitTo( chat_id, 0 );
+    m_noticedWhileAway.limitTo( chat_id, 0 );
+  }
+  if( m_noticed.count() != before )
+    emit noticedCountChanged();
+}
+
+void NotificationController::note( VNumber chat_id, const QUuid& message_uuid, int how_many )
+{
+  m_noticed.note( chat_id, message_uuid, how_many );
+  if( m_windowShowSupported && windowShownOnMessage() && isPersonAway() )
+  {
+    m_noticedWhileAway.note( chat_id, message_uuid, how_many );
+    if( m_sessionActive )
+      m_returnTimer.start();
+  }
+  emit messageNoticed();
+  emit noticedCountChanged();
+}
+
+void NotificationController::openNewestNoticed()
+{
+  if( m_noticed.isEmpty() )
+    return;
+  emit mainWindowRequested();
+  emit chatOpenRequested( m_noticed.newestChatId(), m_noticed.newestMessageUuid() );
+}
+
+void NotificationController::remindOfUnread()
+{
+  if( m_noticed.isEmpty() || isWindowInFront() || ( mp_quietProbe != nullptr && mp_quietProbe->isQuiet() ) )
+    return;
+  qCDebug( lcUi ) << qPrintable( objectName() ) << "BeeBEEP left with" << m_noticed.count() << "notified message(s) unread";
+  requestWindowAlert();
+}
+
 void NotificationController::onUnreadCountChanged( VNumber chat_id, int unread_count )
 {
+  m_noticedWhileAway.limitTo( chat_id, unread_count );
+  if( m_noticed.limitTo( chat_id, unread_count ) )
+    emit noticedCountChanged();
   if( unread_count > 0 )
   {
     if( mp_desktopNotifier )
@@ -340,24 +458,34 @@ void NotificationController::onUnreadCountChanged( VNumber chat_id, int unread_c
     return;
   }
   m_heldNotifications.removeIf( [ chat_id ]( const HeldNotification& held ) { return held.isChatMessage && held.notice.chatId == chat_id; } );
+  m_inChatNotice.withdrawChat( chat_id );
   if( mp_desktopNotifier )
     mp_desktopNotifier->withdrawChat( chat_id );
 }
 
 void NotificationController::onChatMessageAdded( const ChatMessage& message )
 {
+  const MainThreadStage stage( "notifying an incoming message" );
   const std::optional<HeldNotification> notification = noticeFor( message, message.mentionsMe() );
   if( !notification )
     return;
 
+  note( message.groupId(), message.messageUuid(), 1 );
   requestWindowAlert();
+  requestWindowShow( notification->notice.chatId );
 
-  // No in-app toast (see this class's own header comment) -- routes to the
-  // real OS-level notification when one exists; otherwise this is simply
-  // silent, same as the suppressed case above, leaving the chat list's own
-  // unread badge/reordering as the only cue.
-  if( mp_desktopNotifier )
+  // Said once: on the open chat's line, or by the system where a notifier
+  // exists; with neither, the chat list's own unread badge and order are
+  // the only cue.
+  if( m_ringsShown.isEmpty() && sayInTheOpenChat( notification->notice ) )
+  {
+    if( notification->withSound )
+      beep();
+  }
+  else if( mp_desktopNotifier || !m_ringsShown.isEmpty() )
+  {
     showOnDesktop( notification->notice, true, notification->withSound );
+  }
 }
 
 void NotificationController::catchUpWithTheStart()
@@ -384,6 +512,7 @@ void NotificationController::catchUpFrom( const QHash<VNumber, int>& unread_befo
   // message, of the kind the person would have had: a mention calls them
   // through the chat's mute, a missed call keeps its silence.
   QList<HeldNotification> derived;
+  QHash<VNumber, int> new_by_chat;
   for( const VNumber chat_id : std::as_const( chat_ids ) )
   {
     const int unread_count = chats.unreadCounts().value( chat_id, 0 );
@@ -403,30 +532,65 @@ void NotificationController::catchUpFrom( const QHash<VNumber, int>& unread_befo
     if( called && !newest.mentionsMe() )
       notification->notice.title = tr( "You were mentioned in %1", "the chat's name" ).arg( chatTitleFor( chat_id ) );
     derived.append( *notification );
+    new_by_chat.insert( chat_id, unread_count - unread_before );
   }
+  // In the order they were sent: the newest one's chat is the one the window comes up on.
+  std::ranges::stable_sort( derived, {}, []( const HeldNotification& held ) { return held.notice.sentAt; } );
+  for( const HeldNotification& held : std::as_const( derived ) )
+    note( held.notice.chatId, held.notice.messageUuid, new_by_chat.value( held.notice.chatId, 1 ) );
   if( derived.isEmpty() )
     return;
 
   qCDebug( lcUi ) << qPrintable( objectName() ) << ( alerts_window ? "after a hold:" : "received before the window:" ) << derived.size() << "notification(s), one sound at most";
   if( alerts_window )
+  {
     requestWindowAlert();
-  if( !mp_desktopNotifier )
-    return;
+    requestWindowShow( derived.constLast().notice.chatId );
+  }
   if( !m_ringsShown.isEmpty() )
   {
     m_heldNotifications.append( derived ); // shown with one sound once the ring ends
     return;
   }
-  bool beep = false;
-  for( const HeldNotification& notification : std::as_const( derived ) )
+  showTogether( derived );
+}
+
+void NotificationController::showTogether( const QList<HeldNotification>& notifications )
+{
+  bool sounds = false;
+  bool system_sounded = false;
+  for( const HeldNotification& notification : notifications )
   {
+    if( notification.isChatMessage && sayInTheOpenChat( notification.notice ) )
+    {
+      sounds = sounds || notification.withSound;
+      continue;
+    }
+    if( mp_desktopNotifier == nullptr )
+      continue;
     // One sound for all: the first that has one gives it to a backend that sounds by itself, BeeBEEP's beep follows.
-    showOnDesktopNow( notification.notice, true, notification.withSound && !beep, false );
-    beep = beep || notification.withSound;
+    showOnDesktopNow( notification.notice, notification.isChatMessage, notification.withSound && !sounds, false );
+    system_sounded = system_sounded || ( notification.withSound && mp_desktopNotifier->playsItsOwnSound() );
+    sounds = sounds || notification.withSound;
   }
-  if( beep && m_client.state().settings().notificationSoundEnabled() && mp_notificationSound && !mp_desktopNotifier->playsItsOwnSound()
-      && !usesSystemSound() )
-    mp_notificationSound->play();
+  if( sounds && !system_sounded )
+    beep();
+}
+
+bool NotificationController::sayInTheOpenChat( const ChatNotice& notice )
+{
+  if( m_chatListInSight || m_currentChatId == ID_INVALID || !isWindowInFront() || ( mp_quietProbe != nullptr && mp_quietProbe->isQuiet() ) )
+    return false;
+  m_inChatNotice.show( notice );
+  if( mp_desktopNotifier != nullptr && mp_desktopNotifier->keepsWhatIsUnread() )
+    showOnDesktopNow( notice, true, false, false );
+  return true;
+}
+
+void NotificationController::beep()
+{
+  if( mp_notificationSound != nullptr && !usesSystemSound() )
+    mp_notificationSound->play(); // its own switch, the quiet and the interval are asked there
 }
 
 std::optional<NotificationController::HeldNotification> NotificationController::noticeFor( const ChatMessage& message, bool calls_me )
@@ -567,10 +731,49 @@ void NotificationController::requestWindowAlert()
 {
   if( !m_client.state().settings().windowAlertEnabled() )
     return;
+  const MainThreadStage stage( "alerting the window" ); // the system's own call: the Dock's bounce, the taskbar's flash
   if( !m_windowActive )
     emit windowAlertRequested();
   else if( mp_windowAlert && !isForegroundOurs() )
     mp_windowAlert->flashUntilForeground(); // Qt believes the window active: its alert() would not flash
+}
+
+void NotificationController::requestWindowShow( VNumber chat_id )
+{
+  if( !m_windowShowSupported || !windowShownOnMessage() || isPersonAway() || isWindowInFront() || ( mp_quietProbe != nullptr && mp_quietProbe->isQuiet() ) )
+    return;
+  forgetTheReturn(); // a message just after the return brings the window up for those before it too
+  emit windowShowRequested( chat_id );
+}
+
+bool NotificationController::isPersonAway()
+{
+  return !m_sessionActive || ( mp_quietProbe != nullptr && mp_quietProbe->isPersonAway() );
+}
+
+void NotificationController::judgeTheReturn()
+{
+  if( m_noticedWhileAway.isEmpty() || !m_sessionActive )
+  {
+    m_returnTimer.stop(); // nothing waits, or the session's own word will say when
+    return;
+  }
+  if( isPersonAway() )
+  {
+    if( !m_returnTimer.isActive() )
+      m_returnTimer.start();
+    return;
+  }
+  const VNumber chat_id = m_noticedWhileAway.newestChatId();
+  qCDebug( lcUi ) << qPrintable( objectName() ) << "the person is back:" << m_noticedWhileAway.count() << "message(s) arrived meanwhile still wait";
+  forgetTheReturn();
+  requestWindowShow( chat_id );
+}
+
+void NotificationController::forgetTheReturn()
+{
+  m_noticedWhileAway.clear();
+  m_returnTimer.stop();
 }
 
 void NotificationController::notifyRing( const QString& title, const QString& text, VNumber chat_id, const QUuid& notification_id, bool with_desktop_notification )
@@ -605,6 +808,7 @@ void NotificationController::showOnDesktop( const ChatNotice& notice, bool is_ch
 
 void NotificationController::showOnDesktopNow( ChatNotice notice, bool is_chat_message, bool with_sound, bool beeps )
 {
+  const MainThreadStage stage( "showing a desktop notification" ); // the system's notification centre
   notice.silent = !with_sound || !m_client.state().settings().notificationSoundEnabled();
   // The system's own sound goes with the notification itself; one that is silent stays so.
   mp_desktopNotifier->setSystemSoundForNext( !notice.silent && usesSystemSound() );
@@ -622,18 +826,14 @@ void NotificationController::releaseHeldNotifications()
   if( !m_ringsShown.isEmpty() || m_heldNotifications.isEmpty() )
     return; // another ring began meanwhile: they wait for that one too
   const QList<HeldNotification> held = std::exchange( m_heldNotifications, {} );
-  if( !m_client.state().settings().notificationsEnabled() || mp_desktopNotifier == nullptr )
+  if( !m_client.state().settings().notificationsEnabled() )
     return;
   qCDebug( lcUi ) << qPrintable( objectName() ) << "shows the" << held.size() << "notification(s) held while it rang";
-  bool beep = false;
+  QList<HeldNotification> due;
   for( const HeldNotification& notification : held )
   {
-    if( isWindowInFront() && notification.notice.chatId == m_currentChatId )
-      continue; // that chat is on screen now: seen
-    // One sound for all: the first that has one gives it to a backend that sounds by itself, BeeBEEP's beep follows.
-    showOnDesktopNow( notification.notice, notification.isChatMessage, notification.withSound && !beep, false );
-    beep = beep || notification.withSound;
+    if( !isWindowInFront() || notification.notice.chatId != m_currentChatId ) // that chat on screen now: seen
+      due.append( notification );
   }
-  if( beep && mp_notificationSound && !mp_desktopNotifier->playsItsOwnSound() )
-    mp_notificationSound->play();
+  showTogether( due );
 }

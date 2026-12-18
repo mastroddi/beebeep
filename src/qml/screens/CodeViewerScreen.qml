@@ -102,7 +102,7 @@ Item
           text: qsTr( "Copy" )
           onClicked:
           {
-            clipboardController.setText( viewer_screen.code )
+            clipboardController.setText( viewer_screen.code ) // copies: the toolbar's command, its notice the page's
             viewer_screen.showNotice( qsTr( "Copied" ) )
           }
         },

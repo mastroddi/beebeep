@@ -39,6 +39,10 @@ Rectangle
   property string title
   /** Right-side controls, typically IconButtons -- laid out in a row after the title. */
   property alias actions: actions_row.data
+  /** Controls before the title, at the leading edge: a selection's Cancel. Empty by default. */
+  property alias leading: leading_row.data
+  /** Whether leading shows: said by the screen, never read from the controls, whose own visibility follows the row's. */
+  property bool leadingShown: false
   /** Anything a screen adds under the title row (search field, filter pills) -- this item's default children, on a band of their own (hasStrip). */
   default property alias content: content_column.data
   /** The least height of the title part, over the strip: the header of the page beside this list (ScreenStack.detailHeaderHeight), so the strip's top line continues that header's bottom line. 0: its own. */
@@ -81,6 +85,13 @@ Rectangle
       id: title_row
       Layout.fillWidth: true
       spacing: 4
+
+      RowLayout
+      {
+        id: leading_row
+        spacing: 0
+        visible: screen_header.leadingShown
+      }
 
       PlainLabel
       {

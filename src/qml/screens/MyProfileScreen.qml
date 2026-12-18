@@ -122,8 +122,8 @@ Item
         Item
         {
           Layout.alignment: Qt.AlignHCenter
-          width: theme.avatarProfileSize
-          height: theme.avatarProfileSize
+          Layout.preferredWidth: theme.avatarProfileSize
+          Layout.preferredHeight: theme.avatarProfileSize
 
           AvatarImage
           {
@@ -166,8 +166,12 @@ Item
 
         PlainLabel
         {
-          Layout.alignment: Qt.AlignHCenter
+          objectName: "myProfileName"
+          // Wrapped, a single long word too: at its whole length it would widen the page past the window.
+          Layout.fillWidth: true
           Layout.topMargin: -6
+          horizontalAlignment: Text.AlignHCenter
+          wrapMode: Text.Wrap
           text: appController.localDisplayName
           font.bold: true
           font.pointSize: theme.fontSizeBody + 6
@@ -194,7 +198,7 @@ Item
         }
 
         // The circles are part of what others see of us, but they are set
-        // in one place only: the row opens Settings > Privacy's card.
+        // in one place only: the row opens Settings > Office's card.
         SettingsSection
         {
           objectName: "profileCirclesSection"
@@ -206,9 +210,9 @@ Item
             objectName: "profileCirclesRow"
             iconName: "circle"
             title: circlesController.circles.length > 0 ? circlesController.circles.join( ", " ) : qsTr( "You are not in any circle" )
-            // A link knows nothing of the option it opens: a lock shows on Privacy, never here.
+            // A link knows nothing of the option it opens: a lock shows on Office, never here.
             navigates: true
-            onClicked: profile_screen.StackView.view.openSettingsSection( "screens/SettingsPrivacyScreen.qml", "settingsPrivacy" )
+            onClicked: profile_screen.StackView.view.openSettingsSection( "screens/SettingsOfficeScreen.qml", "settingsOffice" )
           }
         }
 
@@ -247,19 +251,12 @@ Item
             subtitle: address.length > 0 ? qsTr( "Tell it to someone who can't find you automatically." ) : ""
 
             // Copied as it is read; "Copied" where the tap was, and said to a screen reader.
-            trailing: IconButton
+            trailing: CopyButton
             {
               objectName: "copyOwnAddressButton"
               visible: own_address_row.copyText.length > 0
-              subtle: true
-              name: "copy"
-              text: qsTr( "Copy" ) // the accessible name and the tooltip: the picture's word
-              Accessible.description: qsTr( "Your address" )
-              onClicked:
-              {
-                clipboardController.setText( own_address_row.copyText )
-                confirm( qsTr( "Copied" ) )
-              }
+              value: own_address_row.copyText
+              valueName: qsTr( "Your address" )
             }
           }
         }

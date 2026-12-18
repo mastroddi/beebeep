@@ -27,6 +27,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
 import "../components/DateTimeFormat.js" as DateTimeFormat
+import "../components/FileSizeText.js" as FileSizeText
 
 // The catalogue: what BeeBEEP's site offers to install, in two sections.
 // Read when this screen opens, never in the background; what was read last
@@ -55,8 +56,8 @@ SettingsPage
     ]
   }
 
-  /** On iOS the Mini Apps wait for Apple's rule to be read. */
-  readonly property bool showsMiniApps: Qt.platform.os !== "ios" && pluginController.miniAppsAllowed
+  readonly property CatalogueScope scope: CatalogueScope {}
+  readonly property bool showsMiniApps: catalogue_page.scope.showsMiniApps
   readonly property bool hasCopy: catalogueController.miniApps.length > 0
   readonly property string copyDate: DateTimeFormat.dateAndTime( catalogueController.lastRead )
 
@@ -122,6 +123,7 @@ SettingsPage
     wrapMode: Text.WordWrap
     textFormat: Text.PlainText
     font.bold: true
+    color: theme.textPrimaryColor
     text: qsTr( "Mini Apps" )
     Accessible.role: Accessible.Heading
     Accessible.name: text
@@ -162,6 +164,7 @@ SettingsPage
     wrapMode: Text.WordWrap
     textFormat: Text.PlainText
     font.bold: true
+    color: theme.textPrimaryColor
     text: qsTr( "Emoji and stickers" )
     Accessible.role: Accessible.Heading
     Accessible.name: text
@@ -202,6 +205,7 @@ SettingsPage
       id: entry_row
 
       required property var modelData
+      required property int index
       property bool showDivider: true
       property bool firstInCard: false
       property bool dividerHooked: false
@@ -210,13 +214,32 @@ SettingsPage
       readonly property bool isInstalled: modelData.installedVersion >= modelData.version
       readonly property bool isUpdate: modelData.installedVersion > 0 && !isInstalled
       readonly property string stateText: isInstalled ? qsTr( "Installed" ) : isUpdate ? qsTr( "Update available" ) : qsTr( "Not installed" )
-      readonly property string resultText: catalogueController.results[ modelData.id ] ?? ""
+      readonly property var lastResult: catalogueController.results[ modelData.id ] ?? ( {} )
+      readonly property string resultText: lastResult.text ?? ""
+      /** The last result says this Mini App has just been installed: one line is enough, its own. */
+      readonly property bool justInstalled: lastResult.installed === true
 
       objectName: "catalogueEntry_" + modelData.id
       Layout.fillWidth: true
       implicitHeight: entry_column.implicitHeight + 24
       Accessible.role: Accessible.StaticText
       Accessible.name: qsTr( "%1, %2" ).arg( modelData.name ).arg( stateText )
+
+      // Every second entry on a ground of its own, in place of a line between
+      // them. **Deliberately the card's colour with a little of the text's**:
+      // a step lighter in a dark theme, a step darker in a light one, whose
+      // card may be white already, and right in a theme somebody made.
+      Rectangle
+      {
+        objectName: "catalogueEntryGround"
+        anchors.fill: parent
+        visible: entry_row.index % 2 === 1
+        color: Qt.tint( theme.surfaceColor, Qt.alpha( theme.textPrimaryColor, 0.05 ) )
+        topLeftRadius: entry_row.firstInCard ? theme.cardRadius : 0
+        topRightRadius: topLeftRadius
+        bottomLeftRadius: entry_row.showDivider ? 0 : theme.cardRadius // the last of the card
+        bottomRightRadius: bottomLeftRadius
+      }
 
       ColumnLayout
       {
@@ -228,14 +251,62 @@ SettingsPage
         anchors.rightMargin: 14
         spacing: 6
 
-        Label
+        RowLayout
         {
           Layout.fillWidth: true
-          textFormat: Text.PlainText
-          wrapMode: Text.WordWrap
-          font.bold: true
-          text: entry_row.modelData.name
-          Accessible.ignored: true
+          spacing: 12
+
+          // The same room with a picture or without one: nothing moves when it comes.
+          Item
+          {
+            objectName: "catalogueEntryIcon"
+            Layout.preferredWidth: 44
+            Layout.preferredHeight: 44
+            Layout.alignment: Qt.AlignVCenter
+
+            Image
+            {
+              id: icon_image
+              objectName: "catalogueEntryPicture"
+              anchors.fill: parent
+              visible: status === Image.Ready
+              source: catalogueController.icons[ entry_row.modelData.id ] ?? ""
+              sourceSize: Qt.size( 44 * Screen.devicePixelRatio, 44 * Screen.devicePixelRatio )
+              fillMode: Image.PreserveAspectFit
+              smooth: true
+              Accessible.ignored: true
+            }
+
+            Rectangle
+            {
+              objectName: "catalogueEntryGlyph"
+              anchors.fill: parent
+              visible: !icon_image.visible
+              radius: theme.iconTileRadius
+              color: theme.accentSoftColor
+
+              Icon
+              {
+                anchors.centerIn: parent
+                name: "apps"
+                size: 24
+                color: theme.accentColor
+                Accessible.ignored: true
+              }
+            }
+          }
+
+          PlainLabel
+          {
+            objectName: "catalogueEntryName"
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignLeft
+            wrapMode: Text.WordWrap
+            font.bold: true
+            color: theme.textPrimaryColor
+            text: entry_row.modelData.name
+            Accessible.ignored: true
+          }
         }
 
         Label
@@ -250,6 +321,7 @@ SettingsPage
 
         Label
         {
+          objectName: "catalogueEntryFacts"
           Layout.fillWidth: true
           textFormat: Text.PlainText
           wrapMode: Text.WordWrap
@@ -258,7 +330,7 @@ SettingsPage
           text:
           {
             let line = qsTr( "Version %1" ).arg( entry_row.modelData.version )
-            line = qsTr( "%1 · %2" ).arg( line ).arg( qsTr( "%1 MB" ).arg( Number( entry_row.modelData.sizeMb ).toFixed( 1 ) ) )
+            line = qsTr( "%1 · %2" ).arg( line ).arg( FileSizeText.ofBytes( entry_row.modelData.sizeBytes ) )
             if( entry_row.modelData.license.length > 0 )
               line = qsTr( "%1 · %2" ).arg( line ).arg( qsTr( "Licence: %1" ).arg( entry_row.modelData.license ) )
             if( entry_row.modelData.author.length > 0 )
@@ -283,13 +355,12 @@ SettingsPage
           onClicked: catalogueController.install( entry_row.modelData.id )
         }
 
-        Label
+        CheckedLine
         {
           objectName: "catalogueEntryInstalled"
-          visible: entry_row.isInstalled && !entry_row.isBusy
+          visible: entry_row.isInstalled && !entry_row.isBusy && !entry_row.justInstalled
           Layout.fillWidth: true
-          wrapMode: Text.WordWrap
-          textFormat: Text.PlainText
+          checked: true
           color: theme.textSecondaryColor
           text: qsTr( "Installed" )
           Accessible.ignored: true
@@ -321,26 +392,14 @@ SettingsPage
           }
         }
 
-        Label
+        CheckedLine
         {
           objectName: "catalogueEntryResult"
           Layout.fillWidth: true
           visible: text.length > 0
-          textFormat: Text.PlainText
-          wrapMode: Text.WordWrap
+          checked: entry_row.justInstalled
           text: entry_row.resultText
         }
-      }
-
-      Rectangle
-      {
-        visible: parent.showDivider
-        height: 1
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.leftMargin: 14
-        color: theme.dividerColor
       }
     }
   }

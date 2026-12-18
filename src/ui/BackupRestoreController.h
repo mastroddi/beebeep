@@ -45,7 +45,9 @@ class CoreClient;
  *
  * **The start notice** (startNotice) says once why a restore asked at this
  * start restored nothing, or that the one before was put back: the
- * unexpected error's words, since the data is as it was.
+ * unexpected error's words, since the data is as it was. At the first start
+ * after a restore that was made it says once, when some rule on how long the
+ * messages are kept is not "Never", that they go again from the next day.
  */
 class BackupRestoreController : public QObject
 {
@@ -92,6 +94,8 @@ signals:
   void relaunchRequested();
 
 private:
+  /** @return The first start's sentence after a restore, the person's rules or the administrator's; empty when none deletes. */
+  [[nodiscard]] QString heldMessagesSentence() const;
   void onAnswer( BackupRestoreResult result, qint64 needed_bytes );
 
   CoreClient& m_coreClient;

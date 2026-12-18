@@ -241,7 +241,7 @@ Flickable
       wrapMode: Text.WordWrap
       font.pointSize: theme.fontSizeBody + 2
       color: theme.textSecondaryColor
-      text: qsTr( "To connect anyway: plug this device, or the other one, into the network with a cable, or use Bluetooth. Another %1 on the cable that both of you can reach also works: it acts as a bridge." ).arg( Qt.application.name )
+      text: ( appController.bluetoothTurnedOffNote.length > 0 ? qsTr( "To connect anyway: plug this device, or the other one, into the network with a cable. Another %1 on the cable that both of you can reach also works: it acts as a bridge." ) : qsTr( "To connect anyway: plug this device, or the other one, into the network with a cable, or use Bluetooth. Another %1 on the cable that both of you can reach also works: it acts as a bridge." ) ).arg( Qt.application.name )
     }
 
     // After a while with nobody: the causes, likeliest first, and the ways out.

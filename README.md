@@ -50,11 +50,13 @@ To build BeeBEEP yourself, read [BUILDING.md](BUILDING.md).
 
 ## Reporting a bug
 
-Open a ticket on SourceForge: https://sourceforge.net/p/beebeep/tickets/.
-Say which version you run (**About**, or `beebeep --version`), on which
-system, what you did, what you expected and what happened instead.
+Open an [issue](https://github.com/mastroddi/beebeep/issues/new/choose) in
+this repository: the form asks what is needed. Without a GitHub account,
+write to bugs@beebeep.net, or open a ticket on SourceForge:
+https://sourceforge.net/p/beebeep/tickets/.
 
-A security problem is never reported in a public ticket: read
+An issue and a ticket are public: send a log, or anything personal, by mail
+to bugs@beebeep.net. A security problem is never reported in public: read
 [SECURITY.md](SECURITY.md).
 
 ## Contributing

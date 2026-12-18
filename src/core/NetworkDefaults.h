@@ -95,6 +95,18 @@ constexpr bool c_useBonjourByDefault = false;
 #endif
 
 /**
+ * @brief Whether the discovery socket listens to BeeBEEP 5.x's multicast group under a network password (NetworkManager::listensForLegacyGroup()).
+ *
+ * **Not on a phone**: no 5.x runs there, and Android delivers multicast
+ * only under a WifiManager lock that costs battery.
+ */
+#if defined( Q_OS_ANDROID ) || defined( Q_OS_IOS )
+constexpr bool c_listensForLegacyGroupUnderAPassword = false;
+#else
+constexpr bool c_listensForLegacyGroupUnderAPassword = true;
+#endif
+
+/**
  * Whether IPv6 is preferred over IPv4 (`[Network] PreferIPv6`) until the
  * user says otherwise. Off: a peer reachable over both families is reached
  * over IPv4. Either way, a peer offering only the other family is still

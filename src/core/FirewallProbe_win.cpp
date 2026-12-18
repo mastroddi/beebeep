@@ -24,10 +24,10 @@
 
 #include "FirewallProbe.h"
 #include "SmartFirewallJudge.h"
+#include "WindowsRegistryKey.h"
 
 #include <QDir>
 #include <QFileInfo>
-#include <QSettings>
 
 #include <algorithm>
 
@@ -104,8 +104,8 @@ using Microsoft::WRL::ComPtr;
     key = QStringLiteral( "PublicProfile" );
     break;
   }
-  const QSettings policies( QStringLiteral( "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\" ) + key, QSettings::Registry64Format );
-  return policies.value( QStringLiteral( "DoNotAllowExceptions" ), 0 ).toInt() == 1;
+  return WindowsRegistryKey::valueOf( QStringLiteral( "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\" ) + key,
+                                      QStringLiteral( "DoNotAllowExceptions" ), QSettings::Registry64Format ).toInt() == 1;
 }
 
 /** @brief The facts of one profile, read from the policy; a field that cannot be read keeps its default. */

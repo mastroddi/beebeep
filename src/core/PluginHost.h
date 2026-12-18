@@ -138,12 +138,12 @@ public:
    *
    * The loader never opens a disabled category's library; the host is the last line: registerPlugin() refuses one
    * whoever brings it (`--test-plugin` included), and an invitation to a plugin not here whose category is disabled is
-   * answered unavailable with nothing shown (isInvitationSuppressed()).
+   * answered unavailable with nothing shown (isInvitationSuppressed()) -- one to a game stays in the chat, answered the same.
    */
   void setPolicy( const PluginPolicy& policy );
   [[nodiscard]] inline const PluginPolicy& policy() const noexcept;
 
-  /** @brief True when an invitation to this plugin must be answered unavailable and shown to nobody: plugins disabled altogether, or its category disabled and the plugin not registered here. Core asks before saving or counting the message; the UI hides an older bubble by the same rule. */
+  /** @brief True when an invitation to this plugin must be answered unavailable and shown to nobody: plugins disabled altogether, or its category disabled and the plugin not registered here; never one to a game. Core asks before saving or counting the message; the UI hides an older bubble by the same rule. */
   [[nodiscard]] bool isInvitationSuppressed( const PluginInvitation& invitation ) const;
 
   /** @brief Core dropped a suppressed invitation from user_id before saving it: the answer Unavailable goes out at once, pluginInvitesSuppressed counts it, nothing is signalled. */
@@ -165,6 +165,9 @@ public:
    */
   [[nodiscard]] bool isReadOnArrival( const ChatMessage& message ) const;
 
+  /** @brief How many non-contacts' last notified lines are remembered now (writeNonContactLine()): never more than its bound. */
+  [[nodiscard]] qsizetype nonContactLinesRemembered() const noexcept { return m_nonContactLineAt.size(); }
+
   /**
    * @brief Claims session_id's one missed-attempt row in this run; false when it is claimed already.
    *
@@ -175,6 +178,15 @@ public:
    * endedSessionKeepDays.
    */
   [[nodiscard]] bool claimMissedAttempt( const QUuid& session_id );
+
+  /**
+   * @brief True when an attempt of user_uuid, no contact of ours, may be notified now: the first within `nonContactAttemptLineSecs`; false, counted, for the others.
+   *
+   * **The one window for both ways an attempt arrives**: a call that comes
+   * here, its line written by this host (writeNonContactLine()), and a missed
+   * attempt its caller sends by itself, which any build can do without calling.
+   */
+  [[nodiscard]] bool takeNonContactNotice( const QUuid& user_uuid );
 
   /** @brief A refusal the loader wants the user to know about once: kept (loadNotices()), loadNoticeAdded(). Nothing is raised at load time: no GUI listens yet. */
   void addLoadNotice( const PluginLoadNotice& notice );
@@ -213,6 +225,8 @@ public:
 
   /** @brief The version of the Mini App \p id, turned off or not; 0 when it is not here, or is not a Mini App. */
   [[nodiscard]] quint32 miniAppVersion( const QString& id ) const;
+  /** @brief The icon's PNG of the Mini App \p id, turned off or not; empty when it is not here, is not a Mini App or brings none. */
+  [[nodiscard]] QByteArray miniAppIconPng( const QString& id ) const;
 
   /**
    * @brief Where the registered plugin_id came from: its folder, or ":static" for one linked into the executable -- what `list_plugins` shows.
@@ -270,9 +284,24 @@ public:
    * @return False for an id not registered, or already in that state.
    */
   bool setPluginTurnedOff( const QString& plugin_id, bool turned_off, int* sessions_ended = nullptr );
-  /** @brief True when the registered plugin_id is turned off (setPluginTurnedOff()). */
+  /** @brief True when the registered plugin_id is turned off, by itself (setPluginTurnedOff()) or with all the games. */
   [[nodiscard]] bool isPluginTurnedOff( const QString& plugin_id ) const;
-  /** @brief The registered plugins turned off, in registration order: what the Apps tab lists apart, to turn on again. */
+  /**
+   * @brief Turns all the games off (or on again) at once: each is as if not installed, as one turned off by itself.
+   *
+   * **Beside each one's own state, never over it**: a game the person had turned off alone is still off when the games are on
+   * again, and one registered meanwhile is off with the rest. Turning off ends the games' sessions under way for everybody.
+   * The capability list is announced again, registryChanged() and gamesTurnedOffChanged() emitted.
+   * @param turned_off True to turn them off, false to turn them on again.
+   * @param sessions_ended When given, set to how many sessions turning off ended.
+   * @return False when already in that state.
+   */
+  bool setGamesTurnedOff( bool turned_off, int* sessions_ended = nullptr );
+  /** @brief setGamesTurnedOff()'s state: the person's switch alone, never the policy's word. */
+  [[nodiscard]] bool areGamesTurnedOff() const noexcept { return m_gamesTurnedOff; }
+  /** @brief Every registered plugin, on or off, in registration order. */
+  [[nodiscard]] QList<PluginInterface*> registeredPlugins() const;
+  /** @brief The registered plugins turned off one by one, in registration order: what the Apps tab lists apart, to turn on again. No game while the games are all off. */
   [[nodiscard]] QList<PluginInterface*> turnedOffPlugins() const;
 
   /** @brief plugin_id's sessions not over -- inviting, active, put aside, live or not: what turning it off or uninstalling it ends. */
@@ -294,7 +323,7 @@ public:
 
   // The invite flow
 
-  /** @brief SmartPluginInvitePolicy's verdict on inviting user_uuid to plugin_id's mode_id, from the facts this side knows; NoCapability for an unknown plugin or mode. */
+  /** @brief SmartPluginInvitePolicy's verdict on inviting user_uuid to plugin_id's mode_id, from the facts this side knows -- someone not a contact yet judged as once added by hand ("add and go on"); NoCapability for an unknown plugin or mode. */
   [[nodiscard]] SmartPluginInvitePolicy::Verdict inviteVerdict( const QString& plugin_id, const QString& mode_id, const QUuid& user_uuid ) const;
 
   /**
@@ -647,6 +676,9 @@ signals:
   /** @brief removeLoadNotices() took some notices off the list. */
   void loadNoticesRemoved();
 
+  /** @brief setGamesTurnedOff() changed the games' state: what a person's settings keep. */
+  void gamesTurnedOffChanged( bool turned_off );
+
   /** @brief On the inviter's side: a session being put together, its invitations out (startInviting(), from the interface or the console). */
   void invitingStarted( const QUuid& session_id );
 
@@ -726,6 +758,10 @@ private:
   /** @brief The invited side: our own unanswered invitation in record is past its expiry at now_msecs (Core's clock, nowEpochMsecs()) -- what the heartbeat closes, and what ringingInvitations() no longer rings. */
   [[nodiscard]] bool isOwnInvitationExpired( const PluginSession& record, qint64 now_msecs ) const;
   [[nodiscard]] const RegisteredPlugin* findRegistered( const QString& plugin_id ) const;
+  /** @brief True when registered is as if not installed: turned off by itself, or a game while the games are off. */
+  [[nodiscard]] bool isOff( const RegisteredPlugin& registered ) const;
+  /** @brief Ends for everybody the sessions not over that matches() says, as their plugin missing here; how many. */
+  int endSessionsUnderWay( const std::function<bool( const PluginSession& )>& matches );
   /** @brief The mode of a registered plugin, or one with an empty id -- also for a mode the policy removes (PluginPolicy::allowsMode()), so every path refuses it as absent. */
   [[nodiscard]] PluginMode modeOf( const QString& plugin_id, const QString& mode_id ) const;
   [[nodiscard]] PluginParticipantPath pathTo( const QUuid& user_uuid ) const;
@@ -760,7 +796,19 @@ private:
   /** @brief The block of a missed attempt at record's session, its names from this side's plugin. */
   [[nodiscard]] PluginMissedAttempt missedAttemptFor( const QString& plugin_id, const QString& mode_id, const QUuid& session_id, qint64 attempt_at_msecs, PluginMissedAttempt::Reason reason ) const;
   /** @brief The invited side of a mode that rings: writes here, once, the missed attempt of inviter_uuid's session (Core::addPluginMissedAttempt()). */
-  void writeMissedAttempt( const QUuid& inviter_uuid, const PluginMissedAttempt& attempt );
+  void writeMissedAttempt( const QUuid& inviter_uuid, const PluginMissedAttempt& attempt, bool read_already = false );
+
+  /**
+   * @brief Writes a non-contact's invitation as its line (PluginMissedAttempt::Reason::NotAContact): never a ring, never a card.
+   *
+   * The line hides the invitation's own row (same session). A call's line
+   * is the one unread row of it, notified at most once per person within
+   * `nonContactAttemptLineSecs` -- the others written already read and
+   * counted; a share's or a game's line is written read, its invitation
+   * beside it being the unread row, exactly as a contact's would be. A
+   * mode this side lacks writes nothing.
+   */
+  void writeNonContactLine( const QUuid& inviter_uuid, const PluginInvitation& invitation, qint64 attempt_at_msecs );
   /** @brief On the inviter's side, once an answer or an expiry changed the invites: starts the session when everybody agreed, ends it Expired when nothing is pending and it cannot start any more. */
   void advanceInviting( PluginSession& record );
   /** @brief True when every open seat is accepted and the table is big enough (and, for a live mode, everybody accepted is online -- an offline one is marked Unavailable first); with ignore_refused a declined, busy, unavailable or expired seat not replaced is left out instead of holding the table (startWithAccepted()). */
@@ -773,7 +821,7 @@ private:
   void sendStart( PluginSessionRuntime& runtime, const QUuid& participant );
   /** @brief The Start control describing runtime's session, for participant: with our LiveChannel material for it when the session has a channel -- built anew at every post, the key never kept in a message. */
   [[nodiscard]] Message startMessageFor( const PluginSessionRuntime& runtime, const QUuid& participant ) const;
-  /** @brief An End control with reason for session_id, Fresh, to every participant but the local user (a refused Start: everybody the Start named). */
+  /** @brief An End control with reason for session_id, Fresh, to every participant but the local user, each once (a refused Start of a session we were invited to: everybody the Start named). */
   void sendEndToAll( const QUuid& session_id, const QList<QUuid>& participants, PluginSessionControlPayload::Reason reason );
   /** @brief An End control with reason for session_id, Fresh, to user_id. */
   void sendEnd( const QUuid& session_id, VNumber user_id, PluginSessionControlPayload::Reason reason );
@@ -793,10 +841,10 @@ private:
   [[nodiscard]] QString readableNameOf( const PluginSession& record ) const;
   /** @brief Whether a participant other than the local user has a key change the person has not confirmed (User::isE2eKeyChangeUnconfirmed()). */
   [[nodiscard]] bool hasUnconfirmedKeyAmong( const QList<QUuid>& participants ) const;
-  /** @brief The facts SmartPluginInvitePolicy needs about user_uuid alone; what every user shares (the pending count, the live session here) is the caller's. */
-  [[nodiscard]] SmartPluginInvitePolicy::Facts factsAbout( const QUuid& user_uuid, const QString& plugin_id ) const;
+  /** @brief The facts SmartPluginInvitePolicy needs about user_uuid alone; what every user shares (the pending count, the live session here) is the caller's. counting_an_add: the picker's question, someone not a contact yet judged as once added by hand; the host's own sending never counts one. */
+  [[nodiscard]] SmartPluginInvitePolicy::Facts factsAbout( const QUuid& user_uuid, const QString& plugin_id, bool counting_an_add ) const;
   /** @brief The verdict on user_uuid for mode, with the shared facts read once by the caller (the picker runs over every contact). */
-  [[nodiscard]] SmartPluginInvitePolicy::Verdict verdictOn( const QString& plugin_id, const PluginMode& mode, const QUuid& user_uuid, int pending_for_plugin, bool live_session_active ) const;
+  [[nodiscard]] SmartPluginInvitePolicy::Verdict verdictOn( const QString& plugin_id, const PluginMode& mode, const QUuid& user_uuid, int pending_for_plugin, bool live_session_active, bool counting_an_add ) const;
   /** @brief How many invites this side has pending for plugin_id, over every session it is putting together. */
   [[nodiscard]] int pendingInvitesSentFor( const QString& plugin_id ) const;
   /** @brief How many invites from inviter for plugin_id wait for this side's answer. */
@@ -928,6 +976,8 @@ private:
   QSet<std::pair<QString, QUuid>> m_missedInvitationsWaiting;
   /** Session -> when its one missed-attempt row was claimed in this run: claimMissedAttempt(); pruned by the housekeeping after endedSessionKeepDays. */
   QHash<QUuid, qint64> m_missedAttemptRows;
+  /** When each non-contact's last notified line was written (writeNonContactLine()): pruned past the window, at most c_nonContactLinesKept. */
+  QHash<QUuid, qint64> m_nonContactLineAt;
   QList<PluginLoadNotice> m_skippedPlugins;           /**< What the policy skipped in silence this run; bounded by the plugin folders' contents. */
   QList<PluginLoadNotice> m_loadNotices;              /**< What the loader refused this run; bounded by the plugin folders' contents. */
   std::function<qint64()> m_nowMsecs;
@@ -945,6 +995,7 @@ private:
    * the next one ringing). Every channel's worker lives on it, so the frames of every pair are produced on one thread.
    */
   std::unique_ptr<QThread> mp_liveChannelThread;
+  bool m_gamesTurnedOff{ false };                     /**< setGamesTurnedOff()'s. */
   QSet<QString> m_turnedOffIds;                       /**< setTurnedOffIds()'s: registered turned off. */
   QString m_installFolder;                            /**< setInstallFolder()'s, clean and absolute; empty: nothing is installed from a file. */
   QList<RegisteredPlugin*> m_plugins;                 /**< Owned here, deleted on unregister and in the destructor -- the QList<Connection*> shape NetworkManager uses. */

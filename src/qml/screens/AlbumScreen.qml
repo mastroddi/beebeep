@@ -81,12 +81,6 @@ Item
     }
   }
 
-  function localFileUrl( local_path )
-  {
-    const normalized = local_path.replace( /\\/g, "/" )
-    return normalized.startsWith( "/" ) ? "file://" + normalized : "file:///" + normalized
-  }
-
   Component.onCompleted: album_screen.refresh()
   onAlbumIdChanged: album_screen.refresh()
 

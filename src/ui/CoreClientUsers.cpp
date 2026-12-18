@@ -27,8 +27,13 @@
 #include "Core.h"
 #include "JoinedNetwork.h"
 #include "Log.h"
-#include "NetworkClassifier.h"
+#include "LocalNetworks.h"
 #include "TextRules.h"
+
+void CoreClient::removeFromList( VNumber user_id, QObject* context, std::function<void( RemovalFromList )> then )
+{
+  askChanging<RemovalFromList>( CorePublisher::Domain::Users, [ user_id ]( Core& core ) { return core.removeFromList( user_id ); }, context, std::move( then ) );
+}
 
 void CoreClient::relayUsers()
 {
@@ -66,13 +71,7 @@ void CoreClient::relayUsers()
   m_relays << m_publisher.relay( c_domain, &m_core, &Core::firstKeysToConfirmChanged, [ this ]() { emit firstKeysToConfirmChanged(); } );
 #endif
   m_relays << m_publisher.relay( c_domain, &m_core, &Core::circlesChanged, [ this ]() { emit circlesChanged(); } );
-  // What a Contact is depends on the network a peer is met on.
-  m_relays << m_publisher.relay( c_domain, &m_core.networkClassifier(), &NetworkClassifier::categoryChanged,
-                                 [ this ]( const QString& network_id, NetworkCategory previous_category, NetworkCategory category )
-  {
-    emit networkCategoryChanged( network_id, previous_category, category );
-  } );
-  m_relays << m_publisher.relay( c_domain, &m_core.networkClassifier(), &NetworkClassifier::joinedNetworksChanged, [ this ]() { emit joinedNetworksChanged(); } );
+  m_relays << m_publisher.relay( c_domain, &m_core.localNetworks(), &LocalNetworks::joinedNetworksChanged, [ this ]() { emit joinedNetworksChanged(); } );
   m_relays << m_publisher.relay( c_domain, &m_core, &Core::e2eIdentityMismatchDetected, [ this ]( VNumber user_id, const QByteArray& new_key, TrustSource source )
   {
     emit e2eIdentityMismatchDetected( user_id, new_key, source );
@@ -152,19 +151,16 @@ void CoreClient::confirmAllFirstKeys()
   post( []( Core& core ) { (void)core.confirmAllFirstKeys(); } );
 }
 
-void CoreClient::connectToHost( const HostEndpoint& endpoint, QObject* context, std::function<void( bool )> then )
+void CoreClient::askManualDialTarget( const NetworkAddress& address, QObject* context, std::function<void( ManualDialTarget )> then )
 {
-  ask<bool>( [ endpoint ]( Core& core ) { return core.connectToHost( endpoint ); }, context, std::move( then ) );
-}
-
-void CoreClient::askManualDialTarget( const QHostAddress& host, QObject* context, std::function<void( ManualDialTarget )> then )
-{
-  ask<ManualDialTarget>( [ host ]( Core& core )
+  ask<ManualDialTarget>( [ address ]( Core& core )
   {
+    const QHostAddress host = address.hostAddress();
     ManualDialTarget target;
+    target.blocked = core.isNetworkAddressBlocked( host, address.hostPort() );
     target.relayedUserId = core.relayedUserAt( host );
     target.relayHopId = core.relayHopFor( target.relayedUserId );
-    for( const JoinedNetwork& network : core.networkClassifier().joinedNetworks() )
+    for( const JoinedNetwork& network : core.localNetworks().joinedNetworks() )
     {
       for( const QNetworkAddressEntry& entry : network.addressEntries )
       {
@@ -264,11 +260,34 @@ void CoreClient::askGroupMembersOutOfSightOfEachOther( VNumber group_id, QObject
   ask<QList<std::pair<VNumber, VNumber>>>( [ group_id ]( Core& core ) { return core.groupMembersOutOfSightOfEachOther( group_id ); }, context, std::move( then ) );
 }
 
+void CoreClient::askGroupSightBlockers( VNumber group_id, QObject* context, std::function<void( QHash<VNumber, VNumber> )> then )
+{
+  ask<QHash<VNumber, VNumber>>( [ group_id ]( Core& core ) { return core.groupSightBlockers( group_id ); }, context, std::move( then ) );
+}
+
+void CoreClient::setOfficeEnabled( bool enabled )
+{
+  post( [ enabled ]( Core& core )
+  {
+    if( !core.setOfficeEnabled( enabled ) )
+      qCDebug( lcUi ) << qPrintable( core.objectName() ) << "Office's master switch unchanged:" << ( core.isOfficeLocked() ? "locked by the administrator" : "already so" );
+  } );
+}
+
+void CoreClient::setCirclesPaused( bool paused )
+{
+  post( [ paused ]( Core& core )
+  {
+    if( !core.setCirclesPaused( paused ) )
+      qCDebug( lcUi ) << qPrintable( core.objectName() ) << "the circles' pause unchanged: locked, set by the administrator or already so";
+  } );
+}
+
 void CoreClient::addCircle( const QString& text )
 {
   post( [ text ]( Core& core )
   {
-    CircleList circles = core.circles();
+    CircleList circles = core.circleNames();
     CircleRefusal refusal = circles.addNew( text );
     if( refusal == CircleRefusal::None )
       refusal = core.setCircles( circles );
@@ -281,7 +300,7 @@ void CoreClient::removeCircle( const QString& text )
 {
   post( [ text ]( Core& core )
   {
-    CircleList circles = core.circles();
+    CircleList circles = core.circleNames();
     if( !circles.remove( text ) )
       return; // gone already
     const CircleRefusal refusal = core.setCircles( circles );
@@ -290,17 +309,3 @@ void CoreClient::removeCircle( const QString& text )
   } );
 }
 
-void CoreClient::setCirclesOnEveryNetwork( bool on_every_network )
-{
-  post( [ on_every_network ]( Core& core )
-  {
-    const CircleRefusal refusal = core.setCirclesOnEveryNetwork( on_every_network );
-    if( refusal != CircleRefusal::None )
-      qCWarning( lcUi ) << qPrintable( core.objectName() ) << "refused where circles count, asked by the interface:" << static_cast<int>( refusal );
-  } );
-}
-
-void CoreClient::askHeardCircles( QObject* context, std::function<void( QList<CircleNameCount> )> then )
-{
-  ask<QList<CircleNameCount>>( []( Core& core ) { return core.circlesOfLinkedPeers(); }, context, std::move( then ) );
-}

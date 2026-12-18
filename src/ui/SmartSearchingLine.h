@@ -30,7 +30,7 @@
 
 /**
  * @class SmartSearchingLine
- * @brief Decides when the user list's header says "Looking for BeeBEEP nearby...".
+ * @brief Decides when the user list says BeeBEEP is searching by itself: the banner whose bar only moves.
  *
  * On at a trigger -- the network services starting, a network change, a
  * manual search -- and off once both hold: the reachable peer set has
@@ -73,6 +73,9 @@ public:
    * @return True if the line has just turned off.
    */
   bool evaluate( qint64 now_msecs, bool reachable_set_quiet ) noexcept;
+
+  /** @brief A search somebody asked for is over, finished or stopped: its own end is said, the line adds nothing. @return True if the line was on. */
+  bool stop() noexcept;
 
   /** @brief Whether the line is on. */
   [[nodiscard]] bool isOn() const noexcept;

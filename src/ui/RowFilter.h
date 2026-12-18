@@ -31,7 +31,7 @@ class QAbstractItemModel;
 
 /**
  * @class RowFilter
- * @brief Which rows of a list model a screen shows: a search on one role,
+ * @brief Which rows of a list model a screen shows: a search on one role or two,
  * one role that must be true, one that must not.
  *
  * The rule both filter proxies share (PrefixFilterProxyModel,
@@ -40,6 +40,8 @@ class QAbstractItemModel;
  *   `c_containsMinLength - 1` characters) matches the start of the role's
  *   text, a longer one anywhere in it, case ignored. An empty prefix
  *   matches every row.
+ * - **alsoFilterRoleName**: a second role the search reads the same way; a
+ *   row is found by either (a person by their device's name too).
  * - **requiredRoleName**: the row's role must be truthy
  *   (`QVariant::toBool()`: a bool as is, an int when non-zero).
  * - **excludedRoleName**: the row's role must not be.
@@ -57,6 +59,10 @@ public:
   [[nodiscard]] QString filterRoleName() const noexcept;
   /** @return True if the name changed. */
   [[nodiscard]] bool setFilterRoleName( const QString& role_name );
+
+  [[nodiscard]] QString alsoFilterRoleName() const noexcept;
+  /** @return True if the name changed. */
+  [[nodiscard]] bool setAlsoFilterRoleName( const QString& role_name );
 
   [[nodiscard]] QString filterPrefix() const noexcept;
   /** @brief Sets the prefix, its blanks at both ends left out. @return True if it changed. */
@@ -83,11 +89,13 @@ private:
   void resolveRoles( const QAbstractItemModel& source ) const;
 
   QString m_filterRoleName;
+  QString m_alsoFilterRoleName;
   QString m_filterPrefix;
   QString m_requiredRoleName;
   QString m_excludedRoleName;
   mutable const QAbstractItemModel* mp_resolvedFor = nullptr; /**< Never dereferenced: which source the roles below belong to. */
   mutable int m_filterRole = -1;
+  mutable int m_alsoFilterRole = -1;
   mutable int m_requiredRole = -1;
   mutable int m_excludedRole = -1;
 };

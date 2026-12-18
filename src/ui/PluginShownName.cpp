@@ -24,7 +24,20 @@
 
 
 #include "PluginShownName.h"
+#include "NameCollator.h"
 #include "PluginId.h"
+
+#include <QVariantMap>
+
+#include <algorithm>
+
+namespace
+{
+
+/** @brief What the public name of each of BeeBEEP's games ends with, never translated. */
+constexpr auto c_ownNameEnding = " for BeeBEEP";
+
+} // anonymous namespace
 
 QString PluginShownName::mode( const std::optional<PluginManifest>& local, const QString& plugin_id, const QString& mode_id, const QString& sent_mode_name,
                                const QString& sent_plugin_name )
@@ -36,4 +49,23 @@ QString PluginShownName::mode( const std::optional<PluginManifest>& local, const
       return own;
   }
   return sent_mode_name.isEmpty() ? sent_plugin_name : sent_mode_name;
+}
+
+QString PluginShownName::inList( const QString& plugin_id, const QString& name )
+{
+  const QLatin1String ending( c_ownNameEnding );
+  if( !PluginId::isReserved( plugin_id ) || !name.endsWith( ending ) || name.size() == ending.size() )
+    return name;
+  return name.chopped( ending.size() );
+}
+
+QVariantList PluginShownName::sortedForList( const QVariantList& items, const QString& name_key )
+{
+  QVariantList sorted = items;
+  const QCollator collator = NameCollator::create();
+  std::ranges::stable_sort( sorted, [ &collator, &name_key ]( const QVariant& one, const QVariant& other )
+  {
+    return collator.compare( one.toMap().value( name_key ).toString(), other.toMap().value( name_key ).toString() ) < 0;
+  } );
+  return sorted;
 }

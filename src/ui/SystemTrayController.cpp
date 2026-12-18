@@ -25,6 +25,7 @@
 #include "SystemTrayController.h"
 #include "TrayBadgeIcon.h"
 #include "Log.h"
+#include "MainThreadStage.h"
 #if defined( Q_OS_WIN )
 #include "SilentTrayBalloon.h"
 #endif
@@ -44,8 +45,8 @@ SystemTrayController::SystemTrayController( QSettings& settings, AppAction& show
 {
   setObjectName( QStringLiteral( "SystemTrayController" ) );
 
-  m_baseIcon = QIcon( QStringLiteral( ":/icons/beebeep-flat.svg" ) );
-  m_trayIcon.setIcon( m_baseIcon ); // the flat bee
+  m_baseIcon = QIcon( QStringLiteral( ":/icons/beebeep-dark.svg" ) );
+  m_trayIcon.setIcon( m_baseIcon ); // the rich bee, its antennae outlined for a dark panel
   m_trayIcon.setToolTip( QStringLiteral( "BeeBEEP" ) );
 
   m_menu.addActions( m_menuActions.actions() );
@@ -87,12 +88,14 @@ void SystemTrayController::setBadge( int count, bool attention )
   if( label == m_badgeLabel )
     return;
   m_badgeLabel = label;
+  const MainThreadStage stage( "drawing the tray icon's badge" );
   m_trayIcon.setIcon( TrayBadgeIcon::make( m_baseIcon, label ) );
   qCDebug( lcUi ) << qPrintable( objectName() ) << "badge:" << ( label.isEmpty() ? QStringLiteral( "none" ) : label );
 }
 
 void SystemTrayController::setToolTipLine( const QString& line )
 {
+  const MainThreadStage stage( "setting the tray icon's tooltip" );
   m_trayIcon.setToolTip( line.isEmpty() ? QStringLiteral( "BeeBEEP" ) : QStringLiteral( "BeeBEEP\n%1" ).arg( line ) );
   qCDebug( lcUi ) << qPrintable( objectName() ) << "tooltip:" << m_trayIcon.toolTip();
 }

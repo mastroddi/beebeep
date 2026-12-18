@@ -53,6 +53,7 @@ struct ChatMessageSaveOutcome
   bool alreadyExisted{ false };     /**< True if DatabaseInterface::saveChatMessageIfAbsent() found a row (or a still-deferred copy) for this messageUuid() and left it untouched; assignedId is then the existing row's id (ID_INVALID for a deferred copy). Never true for saveChatMessage(). */
   VNumber existingSenderId{ ID_INVALID }; /**< With alreadyExisted: the sender of the row found -- a re-delivery only when it is the incoming message's. */
   VNumber existingGroupId{ ID_INVALID };  /**< With alreadyExisted: the chat of the row found, likewise. */
+  bool deletedHere{ false };        /**< True if saveChatMessageIfAbsent() found that this very message was deleted here: nothing was written, and its sender only misses our receipt. Never true together with alreadyExisted or a valid assignedId. */
   QList<QUuid> evictedFromHold;     /**< The messages this save pushed out of the low-disk hold (DatabaseMain): an incoming one comes back when its sender sends it again (no receipt went), one of the user's own is lost. */
   bool ownEvictedFromHold{ false }; /**< True when one of evictedFromHold is the user's own: the hold's own bound was passed. */
 };

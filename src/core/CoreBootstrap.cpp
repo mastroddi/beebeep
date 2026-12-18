@@ -23,15 +23,17 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "CoreBootstrap.h"
-#include "MainThreadBacktrace.h"
-#include "MainThreadStage.h"
 #include "BackupCopies.h"
 #include "BackupRestore.h"
 #include "BackupRestoreAtStart.h"
-#include "OpenFileLimit.h"
-#include "PasswordFile.h"
 #include "CatalogueInstaller.h"
 #include "EchoTestPlugin.h"
+#include "InstallationPackage.h"
+#include "MainThreadBacktrace.h"
+#include "MainThreadStage.h"
+#include "OpenFileLimit.h"
+#include "PasswordFile.h"
+#include "UpdateCheckFacts.h"
 #if defined( BEEBEEP_USE_MINI_APPS )
 #include "EchoTestMiniApp.h"
 #include "LocalSocketPath.h"
@@ -78,6 +80,8 @@
 #include "RcParameterLayer.h"
 #include "RcPolicy.h"
 #include "SettingsFilePath.h"
+#include "SmartGamesSwitch.h"
+#include "BluetoothTurnedOff.h"
 #if defined( Q_OS_WIN )
 #include "QtDispatcherWindowGuard.h"
 #endif
@@ -106,6 +110,7 @@
 #include <QTranslator>
 #include <QVersionNumber>
 
+#include <algorithm>
 #include <cstdlib>
 #include <utility>
 
@@ -115,6 +120,8 @@ namespace
 {
 
 constexpr auto c_hostsFileName = "beehosts.ini";
+/** The person's choice for all the games: beside each Mini App's own group, so never one's id. */
+constexpr auto c_gamesEnabledKey = "MiniApps/GamesEnabled";
 
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
 /**
@@ -173,6 +180,25 @@ QList<std::pair<QString, QString>> consoleSecretFiles( const CommandLineArgument
            { arguments.networkPasswordFile, QStringLiteral( "the network password file" ) } };
 }
 
+/**
+ * @brief Keeps the games on where somebody plays already: no choice made yet, and a game of their own installed.
+ *
+ * **Deliberately only a game installed from a file**: one that came with BeeBEEP is nobody's choice. The choice is stored by the
+ * signal, so removing that game later turns nothing off.
+ */
+void keepGamesOnWherePlayed( PluginHost& host, const QSettings& settings )
+{
+  if( !host.areGamesTurnedOff() || settings.contains( QLatin1String( c_gamesEnabledKey ) ) )
+    return;
+  const QList<PluginInterface*> registered = host.registeredPlugins();
+  const bool plays = std::ranges::any_of( registered, [ &host ]( const PluginInterface* plugin )
+  {
+    const PluginManifest manifest = plugin->manifest();
+    return manifest.category == PluginManifest::Category::Game && host.isInstalledFromFile( manifest.id );
+  } );
+  if( plays )
+    host.setGamesTurnedOff( false );
+}
 } // anonymous namespace
 
 std::optional<int> CoreBootstrap::handleImmediateOptions( int argc, char* argv[], const QString& executable_name, const QString& application_version,
@@ -393,6 +419,17 @@ QString CoreBootstrap::firewallFactsError( const CommandLineArguments& arguments
     return QStringLiteral( "--firewall-facts is for development builds: an installation reads the system's firewall" );
   if( arguments.firewallFactsWithoutValue || !PresetFirewallProbe::presetNames().contains( arguments.firewallFacts ) )
     return QStringLiteral( "--firewall-facts needs %1: --firewall-facts=blocked" ).arg( PresetFirewallProbe::presetNames().join( QStringLiteral( ", " ) ) );
+  return QString();
+}
+
+QString CoreBootstrap::bluetoothError( const CommandLineArguments& arguments, bool development_build )
+{
+  if( arguments.bluetooth.isNull() && !arguments.bluetoothWithoutValue )
+    return QString();
+  if( !development_build )
+    return QStringLiteral( "--bluetooth is for development builds: an installation uses Bluetooth where BeeBEEP supports it" );
+  if( arguments.bluetoothWithoutValue || ( arguments.bluetooth != QLatin1String( "on" ) && arguments.bluetooth != QLatin1String( "off" ) ) )
+    return QStringLiteral( "--bluetooth needs on or off: --bluetooth=off" );
   return QString();
 }
 
@@ -665,7 +702,7 @@ void CoreBootstrap::setLegacyVoiceConverter( std::shared_ptr<const LegacyVoiceCo
 std::optional<int> CoreBootstrap::start()
 {
   m_startOutcome = StartOutcome::Refused; // **Deliberately the default**: an exit that names no outcome is a refusal
-  const QString resolved_data_folder = QFileInfo( mp_settings->fileName() ).absolutePath();
+  const QString resolved_data_folder = dataFolder();
 
   // **Another account's folder is never used, nor written**: its owner can open it again at any time and change what
   // is in it -- the settings, the logs, a theme or a plugin this run would load. Before the instance guard's lock
@@ -745,10 +782,11 @@ std::optional<int> CoreBootstrap::start()
   m_dataFolderPrivate = PrivateFolder::make( resolved_data_folder );
 
   // The constructor's "Starting" line comes before any file: this one is the first a support file's log holds.
-  Log::setRunHeader( QStringLiteral( "%1: %2 %3, commit %4, Qt %5, on %6 (%7)" )
+  Log::setRunHeader( QStringLiteral( "%1: %2 %3, commit %4, Qt %5, on %6 (%7), package %8" )
                        .arg( m_executableName, QCoreApplication::applicationName(), QCoreApplication::applicationVersion(),
                              m_commitHash.isEmpty() ? QStringLiteral( "unknown" ) : m_commitHash, QLatin1String( qVersion() ),
-                             QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture() ) );
+                             QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture(),
+                             UpdateCheckFacts::packageFrom( InstallationPackage::detect() ) ) );
   Log::install( resolved_data_folder );
   MainThreadBacktrace::install(); // the watchdogs below can then name the function a blocked main thread stands in
   if( mp_dataFolderMove )
@@ -847,6 +885,11 @@ std::optional<int> CoreBootstrap::start()
     qCCritical( lcApp ) << qPrintable( QStringLiteral( "%1: %2" ).arg( m_executableName, firewall_facts_error ) ) << "-- exiting";
     return 1;
   }
+  if( const QString bluetooth_error = bluetoothError( m_arguments, c_developmentBuild ); !bluetooth_error.isEmpty() )
+  {
+    qCCritical( lcApp ) << qPrintable( QStringLiteral( "%1: %2" ).arg( m_executableName, bluetooth_error ) ) << "-- exiting";
+    return 1;
+  }
 
   if( const QString console_error = consoleArgumentsError( m_arguments, m_headless ); !console_error.isEmpty() )
   {
@@ -911,10 +954,6 @@ std::optional<int> CoreBootstrap::start()
               << " is not a uuid -- exiting without touching it\n";
     return 1;
   }
-
-  QString display_name = m_arguments.displayName;
-  if( display_name.isEmpty() && !m_defaultDisplayName.isEmpty() && !LocalUserStore::hasDisplayName( *mp_settings ) )
-    display_name = m_defaultDisplayName;
 
   // A value NetworkAddress can't parse is skipped with a loud warning rather
   // than aborting an otherwise-valid launch.
@@ -1006,6 +1045,8 @@ std::optional<int> CoreBootstrap::start()
     mp_coreServices = std::make_unique<CoreServices>( *mp_settings, *mp_secretStore );
     mp_coreServices->setDefaultFolderIdentityKeeper( mp_identityKeeper.get() );
     mp_coreServices->setBuildEpochSecs( m_buildEpochSecs ); // before startServices(): ClockGuard's floors go in first
+    mp_coreServices->setDefaultDisplayName( m_defaultDisplayName );
+    mp_coreServices->setInterfaceLanguage( m_translationLoader.language() );
     mp_coreServices->consoleFolderSetting().setStart( m_consoleFileRoot, consoleSecretFiles( m_arguments ) );
     mp_coreServices->setInjectedSecretStoreIsFile( m_secretStoreIsFile );
     mp_coreServices->setInjectedDataRefused( m_dataRefused );
@@ -1018,7 +1059,11 @@ std::optional<int> CoreBootstrap::start()
       qCDebug( lcApp ) << "BeeBEEP: --no-discovery -- this instance announces nothing and listens for no announcements";
       mp_coreServices->setDiscoveryEnabled( false );
     }
-    mp_coreServices->setHostsToContact( BeeHostsFile::parseHostsToContact( hosts_file_paths ) );
+    QList<HostToContact> administrator_hosts;
+    QList<HostToContact> user_hosts;
+    for( const QString& hosts_file_path : hosts_file_paths )
+      ( hosts_file_path == administratorHostsFilePath( m_rcFilePath ) ? administrator_hosts : user_hosts ) = BeeHostsFile::parseHostsToContact( hosts_file_path );
+    mp_coreServices->setHostsFileLines( user_hosts, administrator_hosts );
     {
       QStringList minimum_warnings;
       mp_coreServices->setMinimumPasswordProtection( RcPolicy::minimumPasswordProtection( m_rcFilePath, &minimum_warnings ) );
@@ -1026,16 +1071,13 @@ std::optional<int> CoreBootstrap::start()
         qCWarning( lcApp ) << qPrintable( QStringLiteral( "%1: %2: %3" ).arg( m_executableName, LogText::ownPath( m_rcFilePath ), warning ) );
     }
     mp_coreServices->setPolicyFilePaths( m_rcFilePath, hosts_file_paths );
-    if( hosts_policy.announceOnlyOnPrivateNetworks )
-      qCInfo( lcApp ) << qPrintable( m_executableName ) << ": the rc's [Network] AnnounceOnlyOnPrivateNetworks -- BeeBEEP announces itself only on Private networks";
-    if( hosts_policy.acceptOnlyFromListed || hosts_policy.announceOnlyToListed || !hosts_policy.searchBeyondOwnNetwork || hosts_policy.announceOnlyOnPrivateNetworks )
+    if( hosts_policy.acceptOnlyFromListed || hosts_policy.announceOnlyToListed || !hosts_policy.searchBeyondOwnNetwork )
     {
       const QString administrator_file_path = administratorHostsFilePath( m_rcFilePath );
-      const QList<HostToContact> listed_hosts = BeeHostsFile::parseHostsToContact( administrator_file_path );
       qCDebug( lcApp ) << qPrintable( m_executableName ) << ": the rc's [HostsFile] AcceptOnlyFromListed" << hosts_policy.acceptOnlyFromListed
-                       << "AnnounceOnlyToListed" << hosts_policy.announceOnlyToListed << "-- the list is the" << listed_hosts.size() << "line(s) of" << LogText::ownPath( administrator_file_path )
+                       << "AnnounceOnlyToListed" << hosts_policy.announceOnlyToListed << "-- the list is the" << administrator_hosts.size() << "line(s) of" << LogText::ownPath( administrator_file_path )
                        << "-- [Network] SearchBeyondOwnNetwork" << hosts_policy.searchBeyondOwnNetwork;
-      mp_coreServices->setListedHostsPolicy( ListedHostsPolicy( hosts_policy, listed_hosts ) );
+      mp_coreServices->setListedHostsPolicy( ListedHostsPolicy( hosts_policy, administrator_hosts ) );
     }
     if( !m_arguments.parameters.isEmpty() )
       mp_coreServices->setNamedParameters( m_arguments.parameters );
@@ -1051,6 +1093,7 @@ std::optional<int> CoreBootstrap::start()
       qCWarning( lcApp ) << "BeeBEEP: --firewall-facts -- every reading of the firewall answers with the facts of" << m_arguments.firewallFacts << "instead of this machine's";
       mp_coreServices->setFirewallFactsPreset( m_arguments.firewallFacts );
     }
+    mp_coreServices->setBluetoothTurnedOff( BluetoothTurnedOff::forThisStart( m_arguments.bluetooth ) );
     if( m_identityDerivation )
       mp_coreServices->setIdentityDerivation( m_identityDerivation );
 
@@ -1073,7 +1116,16 @@ std::optional<int> CoreBootstrap::start()
       for( const QString& warning : std::as_const( circles_policy_warnings ) )
         qCWarning( lcApp ) << qPrintable( QStringLiteral( "%1: %2: %3" ).arg( m_executableName, LogText::ownPath( m_rcFilePath ), warning ) );
     }
-    mp_coreServices->startServices( listen_port, identity_override, display_name, initial_blocked_addresses, m_headless );
+#if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS ) // a phone's first start always asks
+    {
+      QStringList welcome_warnings;
+      mp_coreServices->setWelcomeShown( RcPolicy::showsWelcome( m_rcFilePath, &welcome_warnings ) );
+      for( const QString& warning : std::as_const( welcome_warnings ) )
+        qCWarning( lcApp ) << qPrintable( QStringLiteral( "%1: %2: %3" ).arg( m_executableName, LogText::ownPath( m_rcFilePath ), warning ) );
+    }
+#endif
+    mp_coreServices->startServices( listen_port, identity_override, m_arguments.displayName, initial_blocked_addresses, m_headless );
+    m_firstRunConfirmedAlone = mp_coreServices->isFirstRunConfirmedAlone();
     if( grantsBluetoothAtStart( m_headless, m_nodeClass ) )
     {
       qCDebug( lcApp ) << qPrintable( m_executableName ) << ": headless on a desktop system -- Bluetooth is granted at start; always-on and the adapter decide";
@@ -1131,7 +1183,8 @@ std::optional<int> CoreBootstrap::start()
     // any plugin is registered or any library opened, and held by the host as the
     // last line.
     QStringList policy_warnings;
-    const PluginPolicy plugin_policy = RcPolicy::pluginPolicy( m_rcFilePath, &policy_warnings );
+    const PluginPolicy plugin_policy = SmartGamesSwitch::withDomainRule( RcPolicy::pluginPolicy( m_rcFilePath, &policy_warnings ), SmartGamesSwitch::isComputer(),
+                                                                         LocalIdentity::detectOsAccount().domainVerified );
     for( const QString& warning : std::as_const( policy_warnings ) )
       qCWarning( lcApp ) << qPrintable( QStringLiteral( "%1: %2: %3" ).arg( m_executableName, LogText::ownPath( m_rcFilePath ), warning ) );
     mp_coreServices->core()->pluginHost().setPolicy( plugin_policy );
@@ -1148,7 +1201,7 @@ std::optional<int> CoreBootstrap::start()
         qCWarning( lcApp ) << qPrintable( QStringLiteral( "%1: %2: %3" ).arg( m_executableName, LogText::ownPath( m_rcFilePath ), warning ) );
       mp_coreServices->core()->startUpdateChecks( update_policy );
 
-      // The catalogue of Mini Apps, under the administrator's [Catalogue]: read when opened, never here.
+      // The catalogue of Mini Apps, under the administrator's [Catalogue]: none without its Source; read when opened, never here.
       QStringList catalogue_warnings;
       const CataloguePolicy catalogue_policy = RcPolicy::cataloguePolicy( m_rcFilePath, &catalogue_warnings );
       for( const QString& warning : std::as_const( catalogue_warnings ) )
@@ -1227,6 +1280,17 @@ std::optional<int> CoreBootstrap::start()
         } );
       }
   #endif
+      // **The games all together**, before the scan too: the person's choice, or off on a computer where nobody made one yet.
+      {
+        QSettings* kept = mp_settings.get();
+        const QVariant chosen = kept->value( QLatin1String( c_gamesEnabledKey ) );
+        core->pluginHost().setGamesTurnedOff( SmartGamesSwitch::startsTurnedOff( plugin_policy, SmartGamesSwitch::isComputer(),
+                                                                                 chosen.isValid() ? std::optional<bool>( chosen.toBool() ) : std::nullopt ) );
+        QObject::connect( &core->pluginHost(), &PluginHost::gamesTurnedOffChanged, &core->pluginHost(), [ kept ]( bool off )
+        {
+          kept->setValue( QLatin1String( c_gamesEnabledKey ), !off ); // kept both ways: the default is not the same everywhere
+        } );
+      }
       mp_pluginLoader = std::make_unique<PluginLoader>( core->pluginHost() );
       mp_pluginLoader->setPolicy( plugin_policy );
       mp_pluginLoader->setBridge( mp_pluginBridgeServer.get(), mp_externalAppLauncher.get() );
@@ -1288,6 +1352,7 @@ std::optional<int> CoreBootstrap::start()
       const int loaded = mp_pluginLoader->loadAll( application_plugins, data_plugins, application_libraries, QStringLiteral( ":/miniapps" ) );
       qCDebug( lcApp ) << qPrintable( m_executableName ) << ":" << loaded << "plugin(s) loaded";
       built->loadedPluginTranslations = mp_pluginLoader->loadedTranslationSources();
+      keepGamesOnWherePlayed( mp_coreServices->core()->pluginHost(), *mp_settings );
     }
 
   #if defined( BEEBEEP_USE_MINI_APPS ) && !defined( QT_NO_DEBUG )
@@ -1507,6 +1572,7 @@ std::optional<int> CoreBootstrap::restoreAtStart( const QString& data_folder )
       // Made, or failed and put back (the marker tells the next start): either way the data is read afresh.
       m_relaunchArguments = CommandLineOptions::withoutOneStartAnswers( QCoreApplication::arguments() );
       m_relaunchArguments->first() = QCoreApplication::applicationFilePath();
+      m_startOutcome = StartOutcome::Restored;
       qCInfo( lcApp ) << "BeeBEEP: the restore ended (" << int( road.result() ) << ") -- starting again";
       return 0;
     case BackupRestoreAtStart::Outcome::Continue:
@@ -1678,6 +1744,11 @@ void CoreBootstrap::setCommitHash( const QString& commit_hash )
 void CoreBootstrap::setStartNote( const QString& note )
 {
   m_startNote = note;
+}
+
+QString CoreBootstrap::dataFolder() const
+{
+  return QFileInfo( mp_settings->fileName() ).absolutePath();
 }
 
 void CoreBootstrap::noteLastRun( const QString& data_folder )

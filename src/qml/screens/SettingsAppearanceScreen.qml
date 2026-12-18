@@ -26,8 +26,9 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../components/TextSizeText.js" as TextSizeText
 
-// Settings > Appearance: the theme, and on a desktop the language. A row
+// Settings > Appearance: the theme, the text size, and on a desktop the language. A row
 // shows the current choice; its own page holds the choices.
 SettingsPage
 {
@@ -121,6 +122,17 @@ SettingsPage
       onClicked: appearance_page.StackView.view.push( Qt.resolvedUrl( "ThemeModeScreen.qml" ) )
     }
 
+    SettingsRow
+    {
+      objectName: "textSizeRow"
+      iconName: "text-size"
+      //: The row that opens the choice of how large BeeBEEP writes.
+      title: qsTr( "Text size" )
+      value: TextSizeText.title( themeController.textSize )
+      navigates: true
+      onClicked: appearance_page.StackView.view.push( Qt.resolvedUrl( "TextSizeScreen.qml" ) )
+    }
+
     // Desktop only: Android 13+ and iOS pick a per-app language in the
     // OS's own settings. Applied at the next start, never live -- the
     // subtitle says so once it differs.
@@ -133,6 +145,42 @@ SettingsPage
                                                   : languageListModel.currentNativeName
       navigates: true
       onClicked: appearance_page.StackView.view.push( Qt.resolvedUrl( "LanguageScreen.qml" ) )
+    }
+
+    // Off, the Users and Chats lists show each person's initials, never their photo; an administrator's rc may set it.
+    SettingsRow
+    {
+      id: list_photos_row
+      objectName: "listPhotosRow"
+      iconName: "image"
+      lockedByAdministrator: listPhotos.locked
+      title: qsTr( "Show profile photos in the lists" )
+      trailing: ToggleSwitch
+      {
+        objectName: "listPhotosSwitch"
+        Accessible.name: list_photos_row.title // the row's title: the switch has no text of its own
+        checked: listPhotos.shown
+        onToggled: listPhotos.shown = checked
+      }
+    }
+
+    // A computer's only: on a phone or a tablet the field is pulled.
+    SettingsRow
+    {
+      id: always_show_search_row
+      objectName: "alwaysShowSearchRow"
+      visible: !formFactor.isTouch
+      iconName: "search"
+      title: qsTr( "Always show the search field" )
+      subtitle: qsTr( "Over the lists of chats and users, where you can see it" )
+
+      trailing: ToggleSwitch
+      {
+        objectName: "alwaysShowSearchSwitch"
+        Accessible.name: always_show_search_row.title // the row's title: the switch has no text of its own
+        checked: listSearch.alwaysShown
+        onToggled: listSearch.alwaysShown = checked
+      }
     }
 
     // The tip of the day: "No more tips" on the card turns this off, and

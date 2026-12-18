@@ -46,6 +46,7 @@ struct PluginInviteOutcome
   QList<QUuid> invited;
   QList<QUuid> sentAsMissed; /**< A mode that rings, contacts not reachable now: the invitation went all the same, their seat closed at once as Unavailable. */
   QList<PluginInviteCandidate> refused;
+  QList<QUuid> addedAsContacts; /**< Made contacts by hand just before, to be invited (Core::addContactsToGoOn()): the toast's names. */
 
   [[nodiscard]] bool isValid() const noexcept { return !sessionId.isNull(); }
 };

@@ -43,6 +43,7 @@ void CorePublisher::trackChats()
   connect( &m_core, &Core::unreadCountChanged, this, changed, Qt::DirectConnection );
   connect( &m_core, &Core::unreadMentionCountChanged, this, changed, Qt::DirectConnection );
   connect( &m_core, &Core::chatMutedChanged, this, changed, Qt::DirectConnection );
+  connect( &m_core, &Core::keepMessagesRulesChanged, this, changed, Qt::DirectConnection );
   connect( &m_core, &Core::chatArchivedChanged, this, changed, Qt::DirectConnection );
   connect( &m_core, &Core::chatDraftChanged, this, changed, Qt::DirectConnection );
   connect( &m_core, &Core::pinnedMessageChanged, this, changed, Qt::DirectConnection );
@@ -50,6 +51,7 @@ void CorePublisher::trackChats()
   connect( &m_core, &Core::typingStateChanged, this, changed, Qt::DirectConnection );
   connect( &m_core, &Core::chatSystemLineAdded, this, changed, Qt::DirectConnection );
   connect( &m_core, &Core::chatCleared, this, changed, Qt::DirectConnection );
+  connect( &m_core, &Core::chatMessagesExpired, this, changed, Qt::DirectConnection );
   connect( &m_core, &Core::chatMerged, this, changed, Qt::DirectConnection );
   connect( &m_core, &Core::chatMessageReceiptChanged, this, changed, Qt::DirectConnection ); // an acknowledgment empties copiesLeftBeforeStart()
   connect( &m_core, &Core::messageChangeConfigChanged, this, changed, Qt::DirectConnection );

@@ -27,6 +27,7 @@
 #include "ChatPoll.h"
 #include "ChatMessageReadPayload.h"
 #include "ChatMessageReceiptPayload.h"
+#include "DeviceName.h"
 #include "FileTransferControlPayload.h"
 #include "LegacyCodec.h"
 #include "LegacyDirectory.h"
@@ -211,7 +212,8 @@ LegacyProtocolTranslator::Output LegacyProtocolTranslator::onHandshakeCompleted(
   // Its workgroups as its circles, to be shown and saved with its row --
   // never judged by Core: the bridge asked our half at this HELLO.
   preferences.setCircles( LegacyCodec::circlesFromWorkgroups( peer_hello.workgroups ) );
-  const UserPreferencesPayload preferences_payload( preferences, peer_hello.appVersion );
+  UserPreferencesPayload preferences_payload( preferences, peer_hello.appVersion );
+  preferences_payload.setDeviceName( DeviceName::fromHostName( peer_hello.hostName ) );
 
   Output output;
   output.toCore.append( Message( Message::Type::UserPreferences, preferences_payload.toByteArray() ) );
@@ -285,6 +287,22 @@ LegacyProtocolTranslator::Output LegacyProtocolTranslator::chatFromPeer( const L
 
   Output output;
   output.toCore.append( chatMessageToCore( payload ) );
+  return output;
+}
+
+LegacyProtocolTranslator::Output LegacyProtocolTranslator::deliveredWithoutReceipt( const QList<quint64>& legacy_ids )
+{
+  QList<QUuid> message_uuids;
+  for( const quint64 legacy_id : legacy_ids )
+  {
+    const QUuid message_uuid = m_sentMessageUuids.take( legacy_id );
+    if( !message_uuid.isNull() )
+      message_uuids.append( message_uuid );
+  }
+
+  Output output;
+  for( qsizetype first = 0; first < message_uuids.size(); first += ChatMessageReceiptPayload::c_maxMessageUuids )
+    output.toCore.append( Message( Message::Type::ChatMessageReceipt, ChatMessageReceiptPayload( message_uuids.mid( first, ChatMessageReceiptPayload::c_maxMessageUuids ) ).toByteArray() ) );
   return output;
 }
 

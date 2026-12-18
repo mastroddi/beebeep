@@ -35,7 +35,9 @@
 #include "DefaultChatConfig.h"
 #include "KeepaliveConfig.h"
 #include "NetworkStartProblem.h"
+#include "OfficeOffer.h"
 #include "PresetMessage.h"
+#include "SearchProgress.h"
 
 #include <QDateTime>
 #include <QDeadlineTimer>
@@ -98,6 +100,12 @@ public:
 
   /** @brief Core::isSearching(). */
   [[nodiscard]] inline bool isSearching() const noexcept;
+
+  /** @brief Core::searchProgress(). */
+  [[nodiscard]] inline const SearchProgress& searchProgress() const noexcept;
+
+  /** @brief Core::officeOffer(): what the Users list, empty, offers about Office -- its evidence (computers heard, peers out of sight, nobody online) has no one signal. */
+  [[nodiscard]] inline OfficeOffer::Offer officeOffer() const noexcept;
 
   /** @brief Core::bluetoothSearchProblem(). */
   [[nodiscard]] inline BluetoothSearchProblem bluetoothSearchProblem() const noexcept;
@@ -186,11 +194,11 @@ public:
   /** @brief Core::isMasterWithoutKeyring(). */
   [[nodiscard]] inline bool isMasterWithoutKeyring() const noexcept;
 
-  /** @brief Core::otherPasswordHosts(). */
-  [[nodiscard]] inline const QStringList& otherPasswordHosts() const noexcept;
 
   /** @brief Core::isLocalNetworkUnreachable(). */
   [[nodiscard]] inline bool isLocalNetworkUnreachable() const noexcept;
+  /** @brief Core::isLegacyOwnProfileSeen(). */
+  [[nodiscard]] inline bool isLegacyOwnProfileSeen() const noexcept;
 
   /** @brief Core::networkStartProblem(). */
   [[nodiscard]] inline NetworkStartProblem networkStartProblem() const noexcept;
@@ -256,7 +264,8 @@ public:
 
 private:
   bool m_online{ false };
-  bool m_searching{ false };
+  OfficeOffer::Offer m_officeOffer{ OfficeOffer::None };
+  SearchProgress m_searchProgress;
   BluetoothSearchProblem m_bluetoothSearchProblem{ BluetoothSearchProblem::None };
   QDeadlineTimer m_reachablePeerSetQuietAt; /**< Expires when Core's isReachablePeerSetQuiet() turns true, the set unchanged. */
   QSet<QString> m_connectionProblemInterfaces;
@@ -285,8 +294,8 @@ private:
   bool m_dataFolderNotPrivate{ false };
   bool m_masterKeptWithData{ false };
   bool m_masterWithoutKeyring{ false };
-  QStringList m_otherPasswordHosts;
   bool m_localNetworkUnreachable{ false };
+  bool m_legacyOwnProfileSeen{ false };
   NetworkStartProblem m_networkStartProblem{ NetworkStartProblem::None };
   quint16 m_networkStartProblemPort{ 0 };
   bool m_lowDiskSpace{ false };
@@ -312,7 +321,9 @@ private:
 };
 
 inline bool CoreStateApp::isOnline() const noexcept { return m_online; }
-inline bool CoreStateApp::isSearching() const noexcept { return m_searching; }
+inline OfficeOffer::Offer CoreStateApp::officeOffer() const noexcept { return m_officeOffer; }
+inline bool CoreStateApp::isSearching() const noexcept { return m_searchProgress.state == SearchProgress::State::Searching; }
+inline const SearchProgress& CoreStateApp::searchProgress() const noexcept { return m_searchProgress; }
 inline BluetoothSearchProblem CoreStateApp::bluetoothSearchProblem() const noexcept { return m_bluetoothSearchProblem; }
 inline bool CoreStateApp::isReachablePeerSetQuiet() const noexcept { return m_reachablePeerSetQuietAt.hasExpired(); }
 inline const QSet<QString>& CoreStateApp::connectionProblemInterfaces() const noexcept { return m_connectionProblemInterfaces; }
@@ -342,8 +353,8 @@ inline const QList<SetAsideEntry>& CoreStateApp::setAsideEntries() const noexcep
 inline bool CoreStateApp::isDataFolderNotPrivate() const noexcept { return m_dataFolderNotPrivate; }
 inline bool CoreStateApp::isMasterKeptWithData() const noexcept { return m_masterKeptWithData; }
 inline bool CoreStateApp::isMasterWithoutKeyring() const noexcept { return m_masterWithoutKeyring; }
-inline const QStringList& CoreStateApp::otherPasswordHosts() const noexcept { return m_otherPasswordHosts; }
 inline bool CoreStateApp::isLocalNetworkUnreachable() const noexcept { return m_localNetworkUnreachable; }
+inline bool CoreStateApp::isLegacyOwnProfileSeen() const noexcept { return m_legacyOwnProfileSeen; }
 inline NetworkStartProblem CoreStateApp::networkStartProblem() const noexcept { return m_networkStartProblem; }
 inline quint16 CoreStateApp::networkStartProblemPort() const noexcept { return m_networkStartProblemPort; }
 inline bool CoreStateApp::isLowDiskSpace() const noexcept { return m_lowDiskSpace; }

@@ -91,8 +91,6 @@ struct DialConfig
   int knownAddressDialWaitMsecs{ 2000 };   /**< At a start, the saved addresses get our Announce first; a row's dial leaves only this long after the last of those Announces left, and only when its peer has not linked meanwhile; a row no Announce can reach is dialed at once. 0: every row dialed at once. */
 
   // The bridge to BeeBEEP 5.x
-  int legacyDiscoveryDialsInFlightMax{ 20 }; /**< Old-protocol dials a 5.x datagram or Bonjour record started and not yet through their handshake, at most: the ones past it wait (a bounded list) and leave as these end, never dropped -- an office of 5.x clients switched on together still links, at this many handshakes at once. */
-  int legacyPasswordRefusedRedialMsecs{ 60000 }; /**< A saved 5.x address refused for the network password is dialed the old way again only on a new datagram from it, and at most once this often: each dial hands our password's token to a host that has just shown another one. A datagram inside the wait is dialed at its end. 0: at each datagram. */
 };
 
 Q_DECLARE_METATYPE( DialConfig )

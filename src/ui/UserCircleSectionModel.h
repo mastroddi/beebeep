@@ -67,6 +67,11 @@ class UserListModel;
  * circles we share changed, its rows are removed and inserted again,
  * otherwise the change is forwarded. Our own circles changing regroups
  * the whole list.
+ *
+ * **The groups' rows** (UserGroupRowsModel's, IsGroupRole) are a section of
+ * their own, "Groups": the first with groupsFirst (UserListSorting's "Groups
+ * first"), the last otherwise; the circles' sections then follow or precede
+ * it. Without a group row the sections are the circles' and "Others" alone.
  */
 class UserCircleSectionModel : public QAbstractListModel
 {
@@ -77,23 +82,26 @@ class UserCircleSectionModel : public QAbstractListModel
   Q_PROPERTY( bool available READ isAvailable NOTIFY availableChanged )
   /** @brief The list is grouped now: the option on and circles to group by. */
   Q_PROPERTY( bool grouped READ isGrouped NOTIFY groupedChanged )
-  /** @brief Each section's title by CircleSectionRole: our circles, then "Others"; empty while not grouped. */
+  /** @brief Each section's title by CircleSectionRole: our circles, then "Others", "Groups" first or last; empty while not grouped. */
   Q_PROPERTY( QStringList sectionTitles READ sectionTitles NOTIFY sectionTitlesChanged )
+  /** @brief The sections that are our circles, from firstCircleSection on: a header draws the circle's mark only over them. */
+  Q_PROPERTY( int firstCircleSection READ circleOffset NOTIFY sectionTitlesChanged )
+  Q_PROPERTY( int circleSectionCount READ circleSectionCount NOTIFY sectionTitlesChanged )
 
 public:
   enum Role
   {
-    CircleSectionRole = Qt::UserRole + 500, /**< The section: our circle's index, our number of circles for "Others"; 0 while not grouped. Past UserListModel's own roles. */
+    CircleSectionRole = Qt::UserRole + 500, /**< The section's place in sectionTitles: our circles in our order, then "Others", "Groups" first or last; 0 while not grouped. Past UserListModel's own roles. */
   };
 
   /**
    * @brief Reads the option and follows source and the circles Core published.
    * @param client The door to Core; must outlive this model.
-   * @param source The Users list's model; must outlive this model.
+   * @param source The Users list's people and groups (UserListModel's roles); must outlive this model.
    * @param settings The process's settings file; must outlive this model.
    * @param parent Optional QObject parent.
    */
-  UserCircleSectionModel( CoreClient& client, UserListModel& source, QSettings& settings, QObject* parent = nullptr );
+  UserCircleSectionModel( CoreClient& client, QAbstractItemModel& source, QSettings& settings, QObject* parent = nullptr );
 
   [[nodiscard]] bool isGroupByCircle() const noexcept;
 
@@ -103,9 +111,19 @@ public:
    */
   void setGroupByCircle( bool group_by_circle );
 
+  /**
+   * @brief Puts the groups' section first or last, as the list's "Groups first"; the list regroups at once.
+   * @param groups_first True for the groups' section first.
+   */
+  void setGroupsFirst( bool groups_first );
+
   [[nodiscard]] bool isAvailable() const;
   [[nodiscard]] bool isGrouped() const noexcept;
   [[nodiscard]] QStringList sectionTitles() const;
+  /** @brief Where the circles' sections start: 1 behind "Groups" first, 0 otherwise. */
+  [[nodiscard]] int circleOffset() const noexcept;
+  /** @brief How many sections are our circles; 0 while not grouped. */
+  [[nodiscard]] int circleSectionCount() const noexcept;
 
   [[nodiscard]] int rowCount( const QModelIndex& parent = QModelIndex() ) const override;
   [[nodiscard]] QVariant data( const QModelIndex& index, int role = Qt::DisplayRole ) const override;
@@ -118,8 +136,12 @@ signals:
   void sectionTitlesChanged();
 
 private:
-  /** @brief The sections source_row belongs under: the circles we share, in our order, or "Others"; {0} while not grouped. */
+  /** @brief The sections source_row belongs under: the circles we share, in our order, or "Others", or "Groups" for a group; {0} while not grouped. */
   [[nodiscard]] QList<int> sectionsOf( int source_row ) const;
+  /** @brief True when a row of the source is a group's: the list then has the "Groups" section. */
+  [[nodiscard]] bool sourceHasGroups() const;
+  /** @brief regroup() when the source gained its first group or lost its last, which moves every section. */
+  void regroupIfGroupsCame();
   /** @brief This model's first row for source_row: the rows of the source rows before it. */
   [[nodiscard]] int firstRowOf( int source_row ) const;
   /** @brief m_rows again from m_sections. */
@@ -140,10 +162,13 @@ private:
   };
 
   CoreClient& m_client;
-  UserListModel& m_source;
+  QAbstractItemModel& m_source;
   QSettings& m_settings;
   bool m_groupByCircle = false;
   bool m_grouped = false;
+  bool m_groupsFirst = true;
+  /** @brief sourceHasGroups() when last regrouped. */
+  bool m_hasGroups = false;
   /** @brief Our circles when last regrouped: the sections, in their order. */
   CircleList m_circles;
   /** @brief Per source row, the sections it is listed under -- never empty. */

@@ -44,6 +44,15 @@ namespace DefaultChatName
 /** @brief The room's name, "BEEP" -- a name, the same in every language unless a translator has a reason to change it. */
 [[nodiscard]] QString title();
 
+/**
+ * @brief The name with whom it writes to, "BEEP (Everyone)": the room's row in the list of chats and its conversation's header.
+ *
+ * **Deliberately only there**: "BEEP" alone did not tell who came from
+ * BeeBEEP 5.x that it is the chat with all users. A sentence, a setting
+ * and a notification keep title(), short.
+ */
+[[nodiscard]] QString titleWithAudience();
+
 /** @brief The room's name as the logs and the console write it: English, untranslated. */
 [[nodiscard]] QString englishTitle();
 

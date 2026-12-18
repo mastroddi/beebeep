@@ -182,5 +182,40 @@ SettingsPage
         onToggled: notificationController.windowAlertEnabled = checked
       }
     }
+
+    SettingsRow
+    {
+      objectName: "windowShowRow"
+      visible: notificationController.windowShowSupported
+      enabled: notificationController.notificationsEnabled
+      iconName: "monitor"
+      title: qsTr( "Bring BeeBEEP to the front" )
+      subtitle: qsTr( "A new message brings BeeBEEP in sight, over the other windows. You keep typing where you are." )
+      trailing: ToggleSwitch
+      {
+        objectName: "windowShowSwitch"
+        Accessible.name: qsTr( "Bring BeeBEEP to the front" ) // the row's title: the switch has no text of its own
+        checked: notificationController.windowShownOnMessage
+        onToggled: notificationController.windowShownOnMessage = checked
+      }
+    }
+
+    SettingsRow
+    {
+      objectName: "newMessagesBarRow"
+      visible: newMessagesBar.supported
+      enabled: notificationController.notificationsEnabled
+      iconName: "chat"
+      //: A switch: a small bar, always in sight by the taskbar's clock, that says how many new messages wait.
+      title: qsTr( "Show a bar for new messages" )
+      subtitle: qsTr( "A small bar near the clock says how many new messages wait, over the other windows, until you read them. With \"Bring BeeBEEP to the front\" on, the window comes instead." )
+      trailing: ToggleSwitch
+      {
+        objectName: "newMessagesBarSwitch"
+        Accessible.name: qsTr( "Show a bar for new messages" ) // the row's title: the switch has no text of its own
+        checked: newMessagesBar.enabled
+        onToggled: newMessagesBar.enabled = checked
+      }
+    }
   }
 }

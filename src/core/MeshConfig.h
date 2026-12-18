@@ -50,6 +50,7 @@ struct MeshConfig
 
   // Bluetooth one hop
   int bluetoothBeaconRotateSecs{ 900 };  /**< The beacon id on the air and the presence that binds it are renewed this often. */
+  int bluetoothMetRotateSecs{ 20 };      /**< ...and once this long after a meeting over Bluetooth with somebody who may recognise this device and has no slot yet: whoever else is met meanwhile shares that rotation. Under bluetoothIdleLinkSecs, so the slot is there when their link falls silent. */
   int bluetoothNearbyLeaseSecs{ 30 };    /**< A contact heard one hop away (an advertisement, a presence read) stays near this long after it was last heard. */
   int bluetoothScanOnMsecs{ 5000 };      /**< With links up and no recent traffic the scan runs this long... */
   int bluetoothScanOffMsecs{ 10000 };    /**< ...then rests this long; 0 scans without rest. */
@@ -60,7 +61,7 @@ struct MeshConfig
   int bluetoothMeshLinks{ 4 };           /**< ...of which links with no Message connection, kept for the mesh alone, dialed or accepted: the rest is left for reads and contacts. */
   int bluetoothRssiGateDbm{ -90 };       /**< A device heard weaker than this is not dialed. */
   int bluetoothReadIntervalMsecs{ 500 }; /**< At most one dial to read a presence this often... */
-  int bluetoothReadTimeoutMsecs{ 8000 }; /**< ...each given up after this long. */
+  int bluetoothReadTimeoutMsecs{ 8000 }; /**< ...each given up after this long; so are a contact's dial and a start on a kept link nobody answers. */
   int bluetoothRidesSharedLinks{ 1 };   /**< 1: where the platform ends an LE connection once this side's last GATT client on it closes (Android), a central link this side no longer needs rides the same device's link that carries something instead of closing; 0: it closes, as before -- to measure the difference, or to turn it off where a platform misbehaves. */
   int bluetoothReadVerdictHoldMsecs{ 1000 }; /**< A read's link, recognised as a contact's outside a search, is held this long for Core's dial (IK on that link, no second connect); none comes, it closes. Short: on the other side it is an accepted link, which holds that side's own dials. 0 closes it at the verdict. */
   int bluetoothReadQueue{ 100 };         /**< Devices waiting for that dial, the weakest dropped first. */

@@ -45,6 +45,9 @@ import QtQuick.Layouts
 // destroys. Otherwise the first verb is the filled one and has the focus.
 // A verb closes the dialog, then its onTriggered runs; Cancel, Escape and a
 // tap outside reject it (onRejected). Enter presses the button in focus.
+//
+// **Never taller than the window**: in a short one the body scrolls between
+// the title and the buttons, which stay in sight.
 CardDialog
 {
   id: confirm_dialog
@@ -107,6 +110,8 @@ CardDialog
   // own made Fusion report a binding loop): its margins are set once it exists, never as a grouped binding.
   padding: 16
   topPadding: 8
+  contentHeight: content_column.implicitHeight // said: the scroll bar beside the body makes two of the dialog's children
+  height: Math.min( implicitHeight, Overlay.overlay ? Overlay.overlay.height - 32 : implicitHeight )
   Component.onCompleted:
   {
     if( !header )
@@ -136,11 +141,38 @@ CardDialog
     Accessible.ignored: true
   }
 
-  Column
+  Flickable
   {
-    id: content_column
-    width: confirm_dialog.availableWidth
-    spacing: 8
+    id: content_flickable
+    objectName: "confirmDialogBody"
+    anchors.fill: parent
+    implicitHeight: content_column.implicitHeight
+    contentWidth: width
+    contentHeight: content_column.implicitHeight
+    boundsBehavior: Flickable.StopAtBounds
+    interactive: contentHeight > height + 1 // a fraction of a pixel is the style's rounding, nothing to scroll
+    clip: interactive
+    ScrollBar.vertical: content_scroll_bar
+
+    Column
+    {
+      id: content_column
+      width: confirm_dialog.availableWidth
+      spacing: 8
+    }
+  }
+
+  // In the card's margin, never over the words.
+  PageScrollBar
+  {
+    id: content_scroll_bar
+    objectName: "confirmDialogScrollBar"
+    flickable: content_flickable
+    parent: content_flickable.parent
+    x: content_flickable.width + 2
+    height: content_flickable.height
+    visible: content_flickable.interactive
+    Accessible.ignored: true
   }
 
   footer: Control

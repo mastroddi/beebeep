@@ -257,6 +257,17 @@ public:
   [[nodiscard]] static QString firewallFactsError( const CommandLineArguments& arguments, bool development_build );
 
   /**
+   * @brief Why `--bluetooth` cannot be used for this start; empty when it can, or was not given.
+   *
+   * Development builds only: where Bluetooth is turned off it does not work
+   * well enough for a person, and an installation must not offer it. Allowed
+   * headless too. A bare flag, or a word that is neither on nor off, is refused.
+   * @param arguments The parsed flags: bluetooth and bluetoothWithoutValue.
+   * @param development_build True in a Debug build; a parameter so that the release build's refusal is tested in a Debug suite.
+   */
+  [[nodiscard]] static QString bluetoothError( const CommandLineArguments& arguments, bool development_build );
+
+  /**
    * @brief Resolves and creates the data folder: a `beebeep.rc` policy wins, then `--data-folder` (with "{account}" expanded).
    *
    * **Hard-fails loudly instead of falling back to the platform default**:
@@ -343,7 +354,8 @@ public:
     Refused,            ///< The start could not go on (a damaged file, a bad option): what it said is the reason.
     Started,            ///< Everything is running.
     AlreadyRunningHere, ///< Another instance on this computer owns the data folder; asked to raise its window, this one exits 0.
-    HeldElsewhere       ///< Another computer's lock holds the data folder; main() explains it in a window of its own.
+    HeldElsewhere,      ///< Another computer's lock holds the data folder; main() explains it in a window of its own.
+    Restored            ///< A restore asked at this start ended: BeeBEEP starts again on the data as it is now (relaunchArguments()).
   };
 
   /**
@@ -361,7 +373,8 @@ public:
    *
    * **Only a refusal does**: a second launch that hands over to the running
    * instance ends as intended, and a box of its start's lines would read as
-   * a failure; another computer's lock has a window of its own.
+   * a failure; another computer's lock has a window of its own; a restore
+   * starts BeeBEEP again, which the box would hold until it is closed.
    */
   [[nodiscard]] static bool showsStartOutput( StartOutcome outcome ) noexcept { return outcome == StartOutcome::Refused; }
 
@@ -474,6 +487,15 @@ public:
   [[nodiscard]] inline QSettings& settings() noexcept;
 
   /**
+   * @brief The data folder this run uses: the settings file's folder, wherever it was decided (the rc, --data-folder, the platform's default).
+   *
+   * **Deliberately never resolveDataFolder()'s result**: that one is empty
+   * on an ordinary installation, where the platform's default decides; a
+   * caller handed it opened nothing and listed no crash report there.
+   */
+  [[nodiscard]] QString dataFolder() const;
+
+  /**
    * @brief The GUI thread's own instance of the same settings file: every interface object uses it, never Core.
    * **Deliberately a second object, not a shared one**: a QSettings is
    * safe only from one thread, while distinct instances on one file may
@@ -491,6 +513,9 @@ public:
    * writers into guiSettings() ask it.
    */
   [[nodiscard]] inline bool isDataFolderReadOnly() const noexcept;
+
+  /** @brief True when this start was a first run the administrator's rc lets go with no question (CoreServices::isFirstRunConfirmedAlone()). */
+  [[nodiscard]] inline bool isFirstRunConfirmedAlone() const noexcept;
 
   /**
    * @brief The program and arguments to start once this run has ended: set when start() returned 0 after a restore (made, or put back).
@@ -705,6 +730,7 @@ private:
   std::unique_ptr<MasterSecretStore> mp_masterSecretStore;        /**< Without --secret-file: `beebeep.secrets` and its master secret. */
   SecretStoreInterface* mp_secretStore = nullptr;                /**< What CoreServices uses; set by startFileSecretStore(). */
   DatabaseOpenFailure m_dataRefused = DatabaseOpenFailure::None; /**< The data folder holds what this build cannot read without harm -- beebeep.secrets a later BeeBEEP sealed (NewerBuild) or damaged (CannotOpen), an Identity/LocalUuid that does not parse (NewerBuild): the database stays closed with it (CoreServices::setInjectedDataRefused()). */
+  bool m_firstRunConfirmedAlone = false;                           /**< See isFirstRunConfirmedAlone(). */
   bool m_masterUnreadable = false;                                 /**< The master secret is in a form this build cannot read (MasterSecretStore::masterUnreadable()): nothing written into the data folder (isDataFolderReadOnly()). */
   bool m_secretStoreIsFile = false;                              /**< mp_secretStore writes beebeep.secrets, a loaded store; false for one the keyring refused (CoreServices::setInjectedSecretStoreIsFile()). */
   std::unique_ptr<EncryptedFileSecretStore> mp_refusingSecretStore; /**< While a restore waits for its password: what the services get, never loaded, so they read and write no secret. */
@@ -717,6 +743,7 @@ private:
 
 inline QSettings& CoreBootstrap::settings() noexcept { return *mp_settings; }
 inline QSettings& CoreBootstrap::guiSettings() noexcept { return *mp_guiSettings; }
+inline bool CoreBootstrap::isFirstRunConfirmedAlone() const noexcept { return m_firstRunConfirmedAlone; }
 inline bool CoreBootstrap::isDataFolderReadOnly() const noexcept { return m_dataRefused != DatabaseOpenFailure::None || m_masterUnreadable; }
 inline const CommandLineArguments& CoreBootstrap::arguments() const noexcept { return m_arguments; }
 inline const QString& CoreBootstrap::rcFileInForce() const noexcept { return m_rcFilePath; }

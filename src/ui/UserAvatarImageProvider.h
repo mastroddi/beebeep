@@ -35,14 +35,16 @@ class UserMedia;
 
 /**
  * @class UserAvatarImageProvider
- * @brief Bridges a real User/Group avatar (or, absent one, Avatar::generate()'s initials placeholder) to QML's Image element.
+ * @brief Bridges a real User/Group avatar (or, absent one, a generated placeholder: a person's initials, a group's people glyph) to QML's Image element.
  *
  * Given an id, it looks up whichever entity owns it (`Group` first, then
  * `User` -- see requestImage()'s own comment on why that order is safe)
  * and renders its real avatar image if one exists (a local edit via
  * `Core::updateLocalAvatar()`, one synced from a peer, a group's), as
  * the users Core published last hold it,
- * falling back to the `Avatar::generate()` initials placeholder otherwise.
+ * falling back otherwise to `Avatar::generate()`'s initials for a person and
+ * `Avatar::generateGroup()`'s people glyph for a group, so that a group is
+ * never drawn as a person.
  *
  * Registered once, under the "useravatar" scheme, in `src/app/Main.cpp` via
  * `QQmlApplicationEngine::addImageProvider()` -- the engine takes
@@ -89,7 +91,7 @@ public:
 
   /**
    * @brief Resolves id to whichever real avatar or placeholder currently applies, at the requested size.
-   * @param id "<numericId>/<versionMs>/<percent-encoded fallbackDisplayName>/<percent-encoded fallbackColorHex>[/<share>]".
+   * @param id "<numericId>/<versionMs>/<percent-encoded fallbackDisplayName>/<percent-encoded fallbackColorHex>[/<share>[/initials|/group]]"; "initials" draws a person's generated avatar even where they set a photo, a group keeping its picture; "group" draws a group's placeholder for a group no lookup finds yet.
    * @param size Set to the returned image's actual size, per QQuickImageProvider's own contract.
    * @param requestedSize The size QML asked for; an invalid/empty size falls back to a small square default.
    */

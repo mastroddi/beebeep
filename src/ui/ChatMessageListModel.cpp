@@ -30,6 +30,7 @@
 #include "AttachmentThumbnailMaker.h"
 #include "ChatHistorySearch.h"
 #include "ChatMentionScanner.h"
+#include "ChatWebAddress.h"
 #include "ChatMessagePreview.h"
 #include "DurationText.h"
 
@@ -41,6 +42,7 @@
 #include "Log.h"
 #include "LogText.h"
 #include "MiniAppIconProvider.h"
+#include "PickedFile.h"
 #include "PluginInterface.h"
 #include "PluginShownName.h"
 #include "SafePictureReader.h"
@@ -55,7 +57,6 @@
 #include <QFutureWatcher>
 #include <QLocale>
 #include <QtConcurrent>
-#include <QRegularExpression>
 #include <QSaveFile>
 
 #include <algorithm>
@@ -121,9 +122,6 @@ const QList<int> c_albumHeadRoles = {
   }
   return delivered;
 }
-
-/** A web address inside a system line (SystemLineRole): made a link, after the escaping. */
-const QRegularExpression c_webAddress( QStringLiteral( "(https?://[^\\s<]+)" ) );
 
 /** Rows per page, the first and every older one: a page shorter than this is the start of the conversation. */
 constexpr int c_historyPageSize = 50;
@@ -518,6 +516,31 @@ ChatMessageListModel::ChatMessageListModel( CoreClient& client, QObject* parent 
   {
     if( chat_id == m_chatId && chat_id != ID_INVALID )
       resetForChat( chat_id );
+  } );
+
+  // Messages past their time, deleted while the chat is open: their rows
+  // go, each run of neighbours at once, and the reader stays where they are.
+  connect( &m_client, &CoreClient::chatMessagesExpired, this, [ this ]( VNumber chat_id, const QList<QUuid>& message_uuids )
+  {
+    if( chat_id != m_chatId || chat_id == ID_INVALID )
+      return;
+    const QSet<QUuid> gone( message_uuids.cbegin(), message_uuids.cend() );
+    bool any = false;
+    for( qsizetype last = m_messages.size() - 1; last >= 0; --last )
+    {
+      if( !gone.contains( m_messages.at( last ).messageUuid() ) )
+        continue;
+      qsizetype first = last;
+      while( first > 0 && gone.contains( m_messages.at( first - 1 ).messageUuid() ) )
+        --first;
+      beginRemoveRows( QModelIndex(), static_cast<int>( first ), static_cast<int>( last ) );
+      m_messages.remove( first, last - first + 1 );
+      endRemoveRows();
+      any = true;
+      last = first;
+    }
+    if( any )
+      refreshPluginInvitationRows(); // what an attempt collapsed reads as the database would give it back
   } );
 
   // A contact's old identity linked to her new one: the open chat, either of
@@ -986,9 +1009,17 @@ QVariant ChatMessageListModel::data( const QModelIndex& index, int role ) const
   {
     if( !message.isSystemLine() )
       return QString();
-    // Escaped first, linked after: a peer's name is its own text, never markup.
-    QString styled = message.text().toHtmlEscaped();
-    styled.replace( c_webAddress, QStringLiteral( "<a href=\"\\1\">\\1</a>" ) );
+    // Each piece escaped, each web address linked: a peer's name is its own text, never markup.
+    const QString& text = message.text();
+    QString styled;
+    qsizetype from = 0;
+    for( const ChatWebAddress& address : ChatWebAddress::find( text ) )
+    {
+      styled += QStringView( text ).sliced( from, address.start() - from ).toString().toHtmlEscaped();
+      styled += QStringLiteral( "<a href=\"%1\">%2</a>" ).arg( address.url().toHtmlEscaped(), QStringView( text ).sliced( address.start(), address.length() ).toString().toHtmlEscaped() );
+      from = address.end();
+    }
+    styled += QStringView( text ).sliced( from ).toString().toHtmlEscaped();
     return styled;
   }
   default:                     return QVariant();
@@ -1266,6 +1297,7 @@ QString ChatMessageListModel::refusalWord( std::optional<DefaultChatRefusal> ref
   case DefaultChatRefusal::TooFast:       return QStringLiteral( "tooFast" );
   case DefaultChatRefusal::TooManyPeople: return QStringLiteral( "tooManyPeople" );
   case DefaultChatRefusal::TextOnly:      return QStringLiteral( "textOnly" );
+  case DefaultChatRefusal::ReceiveOnly:   return QStringLiteral( "receiveOnly" );
   case DefaultChatRefusal::None:          break;
   }
   return QStringLiteral( "refused" );
@@ -1902,6 +1934,16 @@ void ChatMessageListModel::setMentionMeBackgroundColor( const QColor& color )
   emit mentionColorsChanged();
 }
 
+void ChatMessageListModel::setLinkColor( const QColor& color )
+{
+  if( m_linkColor == color )
+    return;
+  m_linkColor = color;
+  if( !m_messages.isEmpty() )
+    emit dataChanged( index( 0 ), index( m_messages.size() - 1 ), { RichTextRole } );
+  emit linkColorChanged();
+}
+
 void ChatMessageListModel::setEmojiCatalog( const EmojiCatalog* catalog )
 {
   if( mp_emojiCatalog == catalog )
@@ -1935,7 +1977,8 @@ QString ChatMessageListModel::richText( const ChatMessage& message ) const
 {
   const QString& text = message.text();
   const QList<ChatTextSearch::Range> found = m_searchMatchSet.contains( message.messageUuid() ) ? m_search.ranges( text ) : QList<ChatTextSearch::Range>();
-  if( message.mentions().isEmpty() && found.isEmpty() )
+  const QList<ChatWebAddress> addresses = ChatWebAddress::find( text );
+  if( message.mentions().isEmpty() && found.isEmpty() && addresses.isEmpty() )
     return QString();
 
   // The mentions drawn, in order: one range per start (one "@Luca" calling two people is drawn once).
@@ -1963,6 +2006,8 @@ QString ChatMessageListModel::richText( const ChatMessage& message ) const
     cuts << span.start << span.end;
   for( const ChatTextSearch::Range& range : found )
     cuts << range.first << range.first + range.second;
+  for( const ChatWebAddress& address : addresses )
+    cuts << address.start() << address.end();
   std::ranges::sort( cuts );
   cuts.erase( std::unique( cuts.begin(), cuts.end() ), cuts.end() );
 
@@ -1979,6 +2024,9 @@ QString ChatMessageListModel::richText( const ChatMessage& message ) const
     const QString piece = escaped( QStringView( text ).mid( from, to - from ) );
     const bool in_found = std::ranges::any_of( found, [ from ]( const ChatTextSearch::Range& range ) { return from >= range.first && from < range.first + range.second; } );
     const auto span = std::ranges::find_if( spans, [ from ]( const MentionSpan& one ) { return from >= one.start && from < one.end; } );
+    const auto address = std::ranges::find_if( addresses, [ from ]( const ChatWebAddress& one ) { return from >= one.start() && from < one.end(); } );
+    if( address != addresses.cend() )
+      html += QStringLiteral( "<a href=\"%1\" style=\"color:%2\">" ).arg( address->url().toHtmlEscaped(), m_linkColor.name() );
     if( span != spans.cend() )
     {
       // Found inside a mention: the mention's weight, the text's own colour on the fill -- the accent on it is too faint to read.
@@ -1999,6 +2047,8 @@ QString ChatMessageListModel::richText( const ChatMessage& message ) const
     {
       html += piece;
     }
+    if( address != addresses.cend() )
+      html += QStringLiteral( "</a>" );
   }
   html += QStringLiteral( "</span>" );
   return html;
@@ -2300,6 +2350,11 @@ int ChatMessageListModel::loadedUnreadCount() const
       ++unread;
   }
   return unread;
+}
+
+bool ChatMessageListModel::isEveryUnreadUpTo( int row ) const
+{
+  return indexOfOldestUnreadMessage() <= row && loadedUnreadCount() >= m_unreadCount;
 }
 
 void ChatMessageListModel::loadUntilOldestUnread()
@@ -3066,7 +3121,10 @@ QString ChatMessageListModel::attachmentOpenPath( const ChatMessage& message ) c
     return QString();
 
   const QHash<QUuid, PeerTransferState> peer_states = m_transferPeerStates.value( message.messageUuid() );
-  const auto is_file = []( const QString& path ) { return !path.isEmpty() && QFileInfo( path ).isFile(); };
+  // **Never asked of an Android address**: each look at one is several questions to another process, and the list
+  // asks this for every row it draws, on the window's thread -- a dozen of them drew a message a second late.
+  // The press asks (AttachmentOpener::openFile()), and says when the file is gone.
+  const auto is_file = []( const QString& path ) { return PickedFile::isContentAddress( path ) || ( !path.isEmpty() && QFileInfo( path ).isFile() ); };
   if( message.senderId() == ID_LOCAL_USER )
   {
     // **The original first**, where the person keeps it; then what was
@@ -3191,7 +3249,7 @@ QString ChatMessageListModel::attachmentLastPath( const ChatMessage& message ) c
     for( const PeerTransferState& peer_state : peer_states )
     {
       if( !peer_state.sourcePath.isEmpty() )
-        return peer_state.sourcePath;
+        return PickedFile::isContentAddress( peer_state.sourcePath ) ? QString() : peer_state.sourcePath; // Android's address is no place to tell a person
     }
     for( const PeerTransferState& peer_state : peer_states )
     {
@@ -3850,6 +3908,7 @@ QVariantMap ChatMessageListModel::pluginInvitationFields( const ChatMessage& mes
   const QString duration = !rings || state != QLatin1String( "over" ) ? QString()
                            : record.startedAtMsecs > 0 && record.endedAtMsecs >= record.startedAtMsecs ? DurationText::compact( record.endedAtMsecs - record.startedAtMsecs )
                            : stored_length && *stored_length >= 0 ? DurationText::compact( *stored_length ) : QString();
+  const bool is_game = isInvitationToAGame( invitation );
   QVariantMap fields = {
     { QStringLiteral( "sessionId" ), invitation.sessionId.toString( QUuid::WithoutBraces ) },
     { QStringLiteral( "pluginId" ), invitation.pluginId },
@@ -3861,6 +3920,9 @@ QVariantMap ChatMessageListModel::pluginInvitationFields( const ChatMessage& mes
     { QStringLiteral( "isOwn" ), is_own },
     { QStringLiteral( "hasPlugin" ), has_plugin },
     { QStringLiteral( "storeUrl" ), invitation.storeUrl },
+    { QStringLiteral( "isGame" ), is_game },
+    // Who keeps the games off here, asked now and never saved with the row: "person", "administrator" (a domain too), or nobody.
+    { QStringLiteral( "gamesOff" ), is_game && !is_own ? gamesOffHere() : QString() },
     { QStringLiteral( "hidden" ), !is_own && plugins.isInvitationSuppressed( invitation ) },
     { QStringLiteral( "canStartNow" ), is_own && plugins.canStartWithAccepted( invitation.sessionId ) },
     // Our answer on its way to Core: the buttons wait for it.
@@ -3927,6 +3989,22 @@ QVariantMap ChatMessageListModel::pluginInvitationFields( const ChatMessage& mes
   return fields;
 }
 
+bool ChatMessageListModel::isInvitationToAGame( const PluginInvitation& invitation ) const
+{
+  if( invitation.category.has_value() )
+    return *invitation.category == PluginManifest::Category::Game;
+  const std::optional<PluginManifest> manifest = m_client.state().plugins().findManifest( invitation.pluginId ); // an older sender did not say
+  return manifest && manifest->category == PluginManifest::Category::Game;
+}
+
+QString ChatMessageListModel::gamesOffHere() const
+{
+  const CoreStatePlugins& plugins = m_client.state().plugins();
+  if( plugins.policy().locksGamesOff() )
+    return QStringLiteral( "administrator" );
+  return plugins.areGamesTurnedOff() ? QStringLiteral( "person" ) : QString();
+}
+
 bool ChatMessageListModel::canCallBack( const QString& plugin_id, const QString& mode_id, const User& other ) const
 {
   const std::optional<PluginManifest> manifest = m_client.state().plugins().findManifest( plugin_id );
@@ -3990,6 +4068,7 @@ QString ChatMessageListModel::pluginInvitationAnswerLine( const ChatMessage& mes
     return QString();
   QString plugin_name;
   QString mode_name;
+  bool is_game = false;
   const auto invitation = std::ranges::find_if( m_messages, [ &answer ]( const ChatMessage& row )
   {
     return row.isPluginInvitation() && row.pluginInvitation().sessionId == answer.sessionId;
@@ -3998,6 +4077,7 @@ QString ChatMessageListModel::pluginInvitationAnswerLine( const ChatMessage& mes
   {
     const PluginInvitation& sent = invitation->pluginInvitation();
     plugin_name = sent.pluginName;
+    is_game = isInvitationToAGame( sent );
     mode_name = PluginShownName::mode( m_client.state().plugins().findManifest( sent.pluginId ), sent.pluginId, sent.modeId, sent.modeName, QString() );
   }
   else
@@ -4009,10 +4089,11 @@ QString ChatMessageListModel::pluginInvitationAnswerLine( const ChatMessage& mes
     {
       plugin_name = manifest->name;
       mode_name = manifest->mode( session.modeId ).name;
+      is_game = manifest->category == PluginManifest::Category::Game;
     }
   }
   const QString sender_name = m_client.state().users().findUser( message.senderId() ).profile().displayName();
-  return ChatMessagePreview::pluginInvitationAnswerText( answer.answer, message.senderId() == ID_LOCAL_USER, sender_name, plugin_name, mode_name );
+  return ChatMessagePreview::pluginInvitationAnswerText( answer.answer, message.senderId() == ID_LOCAL_USER, sender_name, plugin_name, mode_name, is_game );
 }
 
 bool ChatMessageListModel::hasMissedAttemptRow( const QUuid& session_id ) const
@@ -4031,7 +4112,41 @@ QVariantMap ChatMessageListModel::pluginMissedAttemptFields( const ChatMessage& 
   const QString mode_name = PluginShownName::mode( manifest, attempt.pluginId, attempt.modeId, attempt.modeName, QString() );
   const bool can_call_back = !is_own && canCallBack( attempt.pluginId, attempt.modeId, other );
   // The call badge: the mode, then what became of the attempt -- the chat is the person's, the name is not repeated.
-  const QString subtitle = ChatMessagePreview::missedAttemptOutcomeText( attempt.reason(), is_own );
+  QString subtitle = ChatMessagePreview::missedAttemptOutcomeText( attempt.reason(), is_own );
+  QString title = mode_name.isEmpty() ? attempt.pluginName : mode_name;
+  QString line = ChatMessagePreview::pluginMissedAttemptText( attempt.reason(), is_own, attempt.pluginName, mode_name );
+  QString tap_action = can_call_back ? QStringLiteral( "callBack" ) : QString();
+  QString action_text;
+  if( !is_own && attempt.reason() == PluginMissedAttempt::Reason::NotAContact )
+  {
+    // A non-contact's attempt: it never rang. Its button adds them -- a call then calls anew; nothing is joined from the line.
+    const UserFacts& facts = m_client.state().users().facts( other.id() );
+    const QString name = other.profile().displayName();
+    const bool rings = has_plugin && manifest->mode( attempt.modeId ).rings;
+    const bool contact_now = facts.effectiveContact;
+    const bool paused = other.isContactSuspendedByKeyChange();
+    line = ChatMessagePreview::notAContactLineText( manifest, attempt, name, mode_name );
+    title = line;
+    subtitle = ChatMessagePreview::notAContactWhyText( manifest, attempt, name, !contact_now && !paused );
+    if( paused )
+    {
+      tap_action = QStringLiteral( "verify" );
+      //: The button of a non-contact's line when their security key changed: opens their details to verify them.
+      action_text = tr( "Verify %1" ).arg( name );
+    }
+    else if( rings && !contact_now && can_call_back )
+    {
+      tap_action = QStringLiteral( "addAndCallBack" );
+      action_text = tr( "Add to contacts and call back" );
+    }
+    else if( !contact_now && other.relationship() != User::Contact && other.isValid() )
+    {
+      tap_action = QStringLiteral( "addContact" );
+      action_text = tr( "Add to contacts" );
+    }
+    else if( !rings || !can_call_back )
+      tap_action.clear();
+  }
   return {
     { QStringLiteral( "sessionId" ), attempt.sessionId.toString( QUuid::WithoutBraces ) },
     { QStringLiteral( "pluginId" ), attempt.pluginId },
@@ -4049,11 +4164,12 @@ QVariantMap ChatMessageListModel::pluginMissedAttemptFields( const ChatMessage& 
     { QStringLiteral( "hasPlugin" ), has_plugin },
     { QStringLiteral( "iconName" ), has_plugin ? manifest->mode( attempt.modeId ).iconName : QString() },
     { QStringLiteral( "canCallBack" ), can_call_back },
-    { QStringLiteral( "line" ), ChatMessagePreview::pluginMissedAttemptText( attempt.reason(), is_own, attempt.pluginName, mode_name ) },
-    { QStringLiteral( "badgeTitle" ), mode_name.isEmpty() ? attempt.pluginName : mode_name },
+    { QStringLiteral( "line" ), line },
+    { QStringLiteral( "badgeTitle" ), title },
     { QStringLiteral( "badgeSubtitle" ), subtitle },
     { QStringLiteral( "badgeTone" ), is_own ? QStringLiteral( "plain" ) : QStringLiteral( "missed" ) },
-    { QStringLiteral( "tapAction" ), can_call_back ? QStringLiteral( "callBack" ) : QString() },
+    { QStringLiteral( "tapAction" ), tap_action },
+    { QStringLiteral( "actionText" ), action_text }, // the button's own words, when it is not "Tap to call back"
   };
 }
 

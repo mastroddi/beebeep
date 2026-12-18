@@ -38,7 +38,7 @@
 struct PluginInviteCandidate
 {
   QUuid userId;
-  SmartPluginInvitePolicy::Verdict verdict{ SmartPluginInvitePolicy::Verdict::NotAContact };
+  SmartPluginInvitePolicy::Verdict verdict{ SmartPluginInvitePolicy::Verdict::ContactToVerify };
 
   [[nodiscard]] bool isInvitable() const noexcept { return SmartPluginInvitePolicy::isInvitable( verdict ); }
   [[nodiscard]] bool operator==( const PluginInviteCandidate& other ) const = default;

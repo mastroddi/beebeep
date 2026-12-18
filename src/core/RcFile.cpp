@@ -262,6 +262,62 @@ void RcFile::translate5x( const QHash<QString, QVariant>& written, QHash<QString
   if( has( updates_path ) )
     give( RcKeys::c_updatesCheck, bool5x( written.value( updates_path ) ) ? QStringLiteral( "notify" ) : QStringLiteral( "off" ), { updates_path } );
 
+  const QString voice_path = lowered( QStringLiteral( "BeeBEEP/DisableVoiceMessages" ) );
+  if( has( voice_path ) )
+    give( RcKeys::c_chatVoiceMessages, bool5x( written.value( voice_path ) ) ? QStringLiteral( "false" ) : QStringLiteral( "true" ), { voice_path } );
+
+  // The full name shown: only true says something -- 5.x's false left the nickname the user's own, never locked.
+  const QString full_name_path = lowered( QStringLiteral( "BeeBEEP/UseUserFullName" ) );
+  if( has( full_name_path ) && bool5x( written.value( full_name_path ) ) )
+    give( RcKeys::c_identityDisplayNameSource, QStringLiteral( "fullname" ), { full_name_path } );
+
+  // Whether the person may change their name: the same question, the same value.
+  const QString edit_nickname_path = lowered( QStringLiteral( "BeeBEEP/AllowEditNickname" ) );
+  if( has( edit_nickname_path ) )
+    give( RcKeys::c_identityAllowDisplayNameChange, bool5x( written.value( edit_nickname_path ) ) ? QStringLiteral( "true" ) : QStringLiteral( "false" ), { edit_nickname_path } );
+
+  const QString chat_with_all_path = lowered( QStringLiteral( "BeeBEEP/EnableChatWithAllUsers" ) );
+  if( has( chat_with_all_path ) )
+    give( RcKeys::c_beepSend, bool5x( written.value( chat_with_all_path ) ) ? QStringLiteral( "true" ) : QStringLiteral( "false" ), { chat_with_all_path } );
+
+  const QString online_only_path = lowered( QStringLiteral( "Gui/ShowOnlyOnlineUsers" ) );
+  if( has( online_only_path ) )
+    give( RcKeys::c_usersFilter, bool5x( written.value( online_only_path ) ) ? QStringLiteral( "online" ) : QStringLiteral( "all" ), { online_only_path } );
+  const QString photos_path = lowered( QStringLiteral( "Gui/ShowUserPhoto" ) );
+  if( has( photos_path ) )
+    give( RcKeys::c_usersShowPhotos, bool5x( written.value( photos_path ) ) ? QStringLiteral( "true" ) : QStringLiteral( "false" ), { photos_path } );
+  // The computer's name after the person's: only true says something -- 5.x wrote false for everybody, and it would undo each one's choice at every start.
+  const QString host_name_path = lowered( QStringLiteral( "BeeBEEP/AppendHostNameToUserName" ) );
+  if( has( host_name_path ) && bool5x( written.value( host_name_path ) ) )
+    give( RcKeys::c_usersShowDeviceNames, QStringLiteral( "true" ), { host_name_path } );
+  // No connection wizard: only true says something, 5.x wrote false for everybody.
+  const QString easy_path = lowered( QStringLiteral( "BeeBEEP/UseEasyConnection" ) );
+  if( has( easy_path ) && bool5x( written.value( easy_path ) ) )
+    give( RcKeys::c_windowShowWelcome, QStringLiteral( "false" ), { easy_path } );
+  // The main window raised at a new message: only true says something, 5.x wrote false for everybody.
+  const QString raise_window_path = lowered( QStringLiteral( "Gui/RaiseMainWindowOnNewMessageArrived" ) );
+  if( has( raise_window_path ) && bool5x( written.value( raise_window_path ) ) )
+    give( RcKeys::c_notificationsShowWindow, QStringLiteral( "true" ), { raise_window_path } );
+  // The start: the tray over minimized; both false, the window opened.
+  const QString tray_path = lowered( QStringLiteral( "Gui/LoadOnTrayAtStartup" ) );
+  const QString minimized_path = lowered( QStringLiteral( "Gui/ShowMinimizedAtStartup" ) );
+  if( has( tray_path ) || has( minimized_path ) )
+  {
+    QStringList from;
+    if( has( tray_path ) )
+      from << tray_path;
+    if( has( minimized_path ) )
+      from << minimized_path;
+    const QString start = has( tray_path ) && bool5x( written.value( tray_path ) )               ? QStringLiteral( "tray" )
+                          : has( minimized_path ) && bool5x( written.value( minimized_path ) ) ? QStringLiteral( "minimized" )
+                                                                                                : QStringLiteral( "normal" );
+    give( RcKeys::c_windowStart, start, from );
+  }
+  const QString sorting_path = lowered( QStringLiteral( "Gui/UserSortingMode" ) );
+  if( has( sorting_path ) )
+    give( RcKeys::c_usersSort, written.value( sorting_path ).toString().trimmed() == QStringLiteral( "1" ) ? QStringLiteral( "byName" ) : QStringLiteral( "byReach" ),
+          { sorting_path } );
+
   const QString extensions_path = lowered( QStringLiteral( "BeeBEEP/AllowedFileExtensionsInFileTransfer" ) );
   if( has( extensions_path ) )
   {
