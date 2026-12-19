@@ -2934,6 +2934,7 @@ qt_add_qml_module(beebeep
     src/qml/components/MiniAppWays.qml
     src/qml/components/CatalogueScope.qml
     src/qml/components/SettingsSectionList.qml
+    src/qml/components/OwnStatusSection.qml
     src/qml/components/SettingsSection.qml
     src/qml/components/SettingsPage.qml
     src/qml/components/SettingsRow.qml

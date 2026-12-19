@@ -40,7 +40,8 @@ import "../components"
 // same as AvatarPicker.qml's own badge -- a picture is one complete action,
 // nothing to stage).
 //
-// Identity fields (display name, name/contact/color, avatar), the
+// Identity fields (display name, name/contact/color, avatar), your status
+// where this is the tab itself (OwnStatusSection.qml), the
 // circles (read here, set in Settings > Privacy) and one "Your address"
 // row -- Preferences/Network/Log are Settings' sections, more than belongs
 // on an identity screen. "Your address" is here: unlike a settings toggle,
@@ -176,6 +177,13 @@ Item
           font.bold: true
           font.pointSize: theme.fontSizeBody + 6
           color: theme.textPrimaryColor
+        }
+
+        // Under the name, as on a phone's You: the one thing here that changes many times a day.
+        OwnStatusSection
+        {
+          Layout.fillWidth: true
+          visible: profile_screen.isTabRoot
         }
 
         SettingsSection

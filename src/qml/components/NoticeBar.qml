@@ -118,9 +118,28 @@ Rectangle
     id: held_part
 
     required property Item content
-    readonly property bool overflows: content.implicitHeight > height + 1
+    /** The most it may be high: its content past it scrolls. **Never its own height**, which follows the content a pass later. */
+    required property real heightLimit
+    readonly property bool overflows: content.implicitHeight > heightLimit + 1
+    /**
+     * The scroll bar's room is taken. **Taken once, never given back by what the content then measures**: a path folded
+     * inside itself may need fewer lines in a narrower column than in a wider one, so content that fits beside the bar
+     * may not fit without it, and the two would follow each other for ever. Judged again by measureAgain().
+     */
+    property bool isRoomTaken: false
     /** What the scroll bar takes at the side, so that it never lies on a word or a button. */
-    readonly property real barRoom: held_bar.visible ? held_bar.width + 4 : 0
+    readonly property real barRoom: isRoomTaken ? held_bar.width + 4 : 0
+
+    /** What the content has to fit into, or the content itself, is another: the room is judged from its whole width. */
+    function measureAgain()
+    {
+      isRoomTaken = false
+      isRoomTaken = overflows
+    }
+
+    onOverflowsChanged: if( overflows ) isRoomTaken = true
+    onWidthChanged: measureAgain()
+    Component.onCompleted: measureAgain()
 
     Layout.fillWidth: true
     contentHeight: content.implicitHeight
@@ -147,6 +166,13 @@ Rectangle
   }
 
   onCriticalChanged: tintCriticalButtons()
+  onTitleChanged: words_view.measureAgain()
+  onTextChanged: words_view.measureAgain()
+  onHeldHeightChanged:
+  {
+    words_view.measureAgain()
+    buttons_view.measureAgain()
+  }
   /** The bar and the buttons declared in it are created. */
   property bool isComplete: false
 
@@ -199,7 +225,8 @@ Rectangle
         id: words_view
         objectName: "noticeBarWords"
         content: words_column
-        Layout.preferredHeight: Math.min( words_column.implicitHeight, notice_bar.heldHeight - notice_bar.buttonsHeight )
+        heightLimit: notice_bar.heldHeight - notice_bar.buttonsHeight
+        Layout.preferredHeight: Math.min( words_column.implicitHeight, heightLimit )
 
         ColumnLayout
         {
@@ -264,6 +291,7 @@ Rectangle
       id: buttons_view
       objectName: "noticeBarButtons"
       content: buttons_column
+      heightLimit: notice_bar.buttonsHeight
       Layout.preferredHeight: notice_bar.buttonsHeight
 
       ColumnLayout

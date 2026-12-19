@@ -27,15 +27,14 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
-import "../components/PresenceText.js" as PresenceText
 
 // The You tab on a phone: your own space, as WhatsApp's "You" tab on an
 // iPhone. On top the identity row -- the avatar, the display name and the
 // address under it, one button that opens your profile
-// (MyProfileScreen.qml, its Edit and the camera badge there) -- then
-// Settings' sections, the same list the Settings tab shows on a computer
-// (SettingsSectionList.qml), each pushing its page over this list; About
-// stays the last.
+// (MyProfileScreen.qml, its Edit and the camera badge there) -- then your
+// status (OwnStatusSection.qml) and Settings' sections, the same list the
+// Settings tab shows on a computer (SettingsSectionList.qml), each pushing
+// its page over this list; About stays the last.
 //
 // **Deliberately a phone's alone**: a computer or a tablet keeps Settings on
 // the rail beside You, and its You tab is the profile itself (Shell.qml
@@ -173,24 +172,9 @@ Item
           }
         }
 
-        // Our own status: Available, Busy for a few hours, or In a call
-        // (BeeBEEP's, while a call is on). Busy always ends by itself.
-        SettingsSection
+        OwnStatusSection
         {
           Layout.fillWidth: true
-
-          SettingsRow
-          {
-            id: status_row
-            objectName: "youStatusRow"
-            iconName: PresenceText.markIcon( appController.ownPresence )
-            title: qsTr( "My status" )
-            value: PresenceText.ownLine( appController.ownPresence, appController.ownBusyEndsAt )
-            valueColor: PresenceText.wordColor( appController.ownPresence, theme )
-            navigates: true
-            showsChevron: false
-            onClicked: status_menu.popupAt( status_row, 0, status_row.height )
-          }
         }
 
         SettingsSectionList
@@ -199,30 +183,6 @@ Item
           onSectionChosen: function( page ) { you_screen.StackView.view.showDetail( page ) }
         }
       }
-    }
-  }
-
-  // Available while Busy; Busy for each length offered.
-  ContextMenu
-  {
-    id: status_menu
-    objectName: "youStatusMenu"
-    entries:
-    {
-      const list = []
-      if( appController.ownPresence === "busy" )
-        list.push( { action: "available", text: PresenceText.ownLine( "", null ), icon: "check" } )
-      const hours = appController.busyHoursChoices
-      for( let i = 0; i < hours.length; ++i )
-        list.push( { action: "busy:" + hours[ i ], text: PresenceText.busyForHours( hours[ i ] ), icon: "clock" } )
-      return list
-    }
-    onTriggered: function( action )
-    {
-      if( action === "available" )
-        appController.setAvailable()
-      else if( action.startsWith( "busy:" ) )
-        appController.setBusyForHours( parseInt( action.substring( 5 ) ) )
     }
   }
 }

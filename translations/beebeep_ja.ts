@@ -9214,6 +9214,14 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
 </context>
 <context>
+    <name>OwnStatusSection</name>
+    <message>
+        <location filename="../src/qml/components/OwnStatusSection.qml" line="47"/>
+        <source>My status</source>
+        <translation>自分の状態</translation>
+    </message>
+</context>
+<context>
     <name>PageHeader</name>
     <message>
         <location filename="../src/qml/components/PageHeader.qml" line="121"/>
@@ -14681,11 +14689,6 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
         <location filename="../src/qml/screens/YouScreen.qml" line="143"/>
         <source>No reachable network address found yet.</source>
         <translation>到達可能なネットワークアドレスがまだ見つかりません。</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/YouScreen.qml" line="187"/>
-        <source>My status</source>
-        <translation>自分の状態</translation>
     </message>
 </context>
 </TS>
