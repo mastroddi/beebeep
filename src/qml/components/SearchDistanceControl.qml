@@ -112,14 +112,13 @@ ColumnLayout
           Layout.preferredWidth: 1 // three equal thirds, whatever their words
           implicitHeight: Math.max( theme.touchTargetSize, stop_column.implicitHeight + 12 )
           padding: 0
-          checkable: false
+          checkable: true // its own state, the one Windows hears; the owner decides the choice, so a tap's own turn is undone
+          onToggled: toggle()
           checked: stop.chosen
           focusPolicy: Qt.StrongFocus
           Accessible.role: Accessible.RadioButton
           Accessible.name: search_distance_control.names[ index ]
           Accessible.description: search_distance_control.spokenDuration( stop.seconds )
-          Accessible.checkable: true
-          Accessible.checked: stop.chosen
           Accessible.focusable: true
           Accessible.onPressAction: stop.clicked()
           Keys.onReturnPressed: stop.clicked()

@@ -30,6 +30,15 @@ namespace
 
 constexpr quint32 c_uuidFoldFactor = 31; // forUuid(): TextRules::fallbackName()'s own fold
 
+/** The uuid's RFC 4122 bytes as one number, the same on every platform and run. */
+quint32 foldOf( const QUuid& uuid )
+{
+  quint32 folded = 0;
+  for( const char byte : uuid.toRfc4122() )
+    folded = folded * c_uuidFoldFactor + static_cast<quint8>( byte );
+  return folded;
+}
+
 } // anonymous namespace
 
 namespace ColorPalette
@@ -120,10 +129,30 @@ QString pickSwatch()
 
 QString forUuid( const QUuid& uuid )
 {
-  quint32 folded = 0;
-  for( const char byte : uuid.toRfc4122() )
-    folded = folded * c_uuidFoldFactor + static_cast<quint8>( byte );
-  return all().at( static_cast<qsizetype>( folded % static_cast<quint32>( all().size() ) ) );
+  return all().at( static_cast<qsizetype>( foldOf( uuid ) % static_cast<quint32>( all().size() ) ) );
+}
+
+bool isGrey( const QString& color )
+{
+  return color.size() == 7 && color.startsWith( QLatin1Char( '#' ) ) && color.mid( 1, 2 ).compare( color.mid( 3, 2 ), Qt::CaseInsensitive ) == 0
+         && color.mid( 3, 2 ).compare( color.mid( 5, 2 ), Qt::CaseInsensitive ) == 0;
+}
+
+QString neverGreyForUuid( const QUuid& uuid )
+{
+  const QString color = forUuid( uuid );
+  if( !isGrey( color ) )
+    return color;
+
+  static const QStringList others = []()
+  {
+    QStringList colors = all();
+    colors.removeIf( &isGrey );
+    return colors;
+  }();
+  // The part of the fold forUuid() did not use: the remainder alone would give every grey the same few colours.
+  const quint32 rest = foldOf( uuid ) / static_cast<quint32>( all().size() );
+  return others.at( static_cast<qsizetype>( rest % static_cast<quint32>( others.size() ) ) );
 }
 
 } // namespace ColorPalette

@@ -24,6 +24,7 @@
 
 #include "ChatListModel.h"
 #include "ShownPresence.h"
+#include "ShownRowValues.h"
 #include "AvatarImagePreparer.h"
 #include "ChatMessagePreview.h"
 #include "CoreClient.h"
@@ -64,12 +65,25 @@ ChatListModel::ChatListModel( CoreClient& client, QObject* parent )
   setObjectName( QStringLiteral( "ChatListModel" ) );
 
   rebuild();
+  mp_shownRows = new ShownRowValues( *this, ChatIdRole, roleNames().keys() );
   m_anyWaiting = anyWaiting();
+  m_hadDefaultChat = hasDefaultChat();
 
-  connect( &m_client, &CoreClient::userConnected, this, &ChatListModel::catchUp );
-  connect( &m_client, &CoreClient::userDisconnected, this, &ChatListModel::catchUp );
-  connect( &m_client, &CoreClient::userUpdated, this, &ChatListModel::catchUp );
-  connect( &m_client, &CoreClient::groupUpdated, this, &ChatListModel::catchUp );
+  // **Only on a change, unlike the unread counts' signal**: the side bar's room follows it, and what the room decides changes those counts.
+  const auto tell_default_chat = [ this ]()
+  {
+    if( m_hadDefaultChat == hasDefaultChat() )
+      return;
+    m_hadDefaultChat = !m_hadDefaultChat;
+    emit hasDefaultChatChanged();
+  };
+  connect( this, &QAbstractItemModel::modelReset, this, tell_default_chat );
+  connect( this, &QAbstractItemModel::rowsInserted, this, tell_default_chat );
+  connect( this, &QAbstractItemModel::rowsRemoved, this, tell_default_chat );
+  connect( &m_client, &CoreClient::userConnected, this, [ this ]() { catchUp( Repaint::EveryRow ); } );
+  connect( &m_client, &CoreClient::userDisconnected, this, [ this ]() { catchUp( Repaint::EveryRow ); } );
+  connect( &m_client, &CoreClient::userUpdated, this, [ this ]() { catchUp( Repaint::EveryRow ); } );
+  connect( &m_client, &CoreClient::groupUpdated, this, [ this ]() { catchUp( Repaint::EveryRow ); } );
   // A 5.x contact known while offline: no userConnected() follows, and the row caches the flag.
   connect( &m_client, &CoreClient::legacyPeersChanged, this, &ChatListModel::rebuild );
   connect( &m_client, &CoreClient::unreadCountChanged, this, &ChatListModel::onUnreadCountChanged );
@@ -96,7 +110,7 @@ ChatListModel::ChatListModel( CoreClient& client, QObject* parent )
     const int row = rowForChatId( chat_id );
     if( row < 0 )
       return; // no row yet: it reads Core's flag once it has one
-    emit dataChanged( index( row ), index( row ), { IsArchivedRole, IsArchivedByHandRole } );
+    emit dataChanged( index( row ), index( row ), { IsArchivedRole, IsArchivedByHandRole, IsAsideRole } );
     emit archivedChatCountChanged();
     emit totalUnreadCountChanged(); // its unread count moves between the two badges
   } );
@@ -128,7 +142,7 @@ ChatListModel::ChatListModel( CoreClient& client, QObject* parent )
   // *after* this constructor's own rebuild() call above already ran -- see
   // Core::savedDataLoaded()'s own doc comment.
   connect( &m_client, &CoreClient::savedDataLoaded, this, &ChatListModel::rebuild );
-  connect( &m_client, &CoreClient::pictureApplied, this, &ChatListModel::catchUp );
+  connect( &m_client, &CoreClient::pictureApplied, this, [ this ]() { catchUp( Repaint::ChangedRoles ); } );
   // A chat deleted as a whole: its preview empties (Core forgot its last message).
   connect( &m_client, &CoreClient::chatCleared, this, &ChatListModel::rebuild );
   // Messages past their time: the last may be another, or the chat empty.
@@ -196,6 +210,7 @@ QVariant ChatListModel::data( const QModelIndex& index, int role ) const
   case UnreadMentionCountRole:       return m_client.state().chats().unreadMentionCounts().value( row.chatId, 0 );
   case WaitingCountRole:             return m_client.state().chats().waitingMessageCount( row.chatId );
   case IsArchivedRole:               return isChatArchived( row.chatId );
+  case IsAsideRole:                  return isChatArchived( row.chatId ) || ( m_defaultChatAside && row.chatId == ID_DEFAULT_CHAT );
   case IsArchivedByHandRole:         return m_client.state().chats().isChatArchivedByHand( row.chatId );
   default:                 return QVariant();
   }
@@ -225,6 +240,7 @@ QHash<int, QByteArray> ChatListModel::roleNames() const
     { IsMutedRole, "isMuted" },
     { IsArchivedRole, "isArchived" },
     { IsArchivedByHandRole, "isArchivedByHand" },
+    { IsAsideRole, "isAside" },
     { WaitingCountRole, "waitingCount" },
     { HasDraftRole, "hasDraft" },
     { DraftTextRole, "draftText" },
@@ -629,7 +645,7 @@ QList<ChatListModel::Row> ChatListModel::rowsFromState() const
   return rows;
 }
 
-void ChatListModel::catchUp()
+void ChatListModel::catchUp( Repaint repaint )
 {
   const QList<Row> target = rowsFromState();
   QSet<VNumber> target_ids;
@@ -653,7 +669,7 @@ void ChatListModel::catchUp()
     if( place < m_rows.size() && m_rows.at( place ).chatId == chat_id )
     {
       m_rows[ place ] = target.at( place );
-      emit dataChanged( index( place ), index( place ) );
+      signalRow( place, repaint );
       continue;
     }
     int found = -1;
@@ -671,7 +687,7 @@ void ChatListModel::catchUp()
       m_rows.move( found, place );
       endMoveRows();
       m_rows[ place ] = target.at( place );
-      emit dataChanged( index( place ), index( place ) );
+      signalRow( place, repaint );
     }
     else
     {
@@ -681,8 +697,18 @@ void ChatListModel::catchUp()
     }
   }
 
+  if( repaint == Repaint::ChangedRoles && !m_rows.isEmpty() )
+    emit dataChanged( index( 0 ), index( static_cast<int>( m_rows.size() ) - 1 ), { StateCaughtUpRole } );
   emit totalUnreadCountChanged();
   emit archivedChatCountChanged();
+}
+
+void ChatListModel::signalRow( int row, Repaint repaint )
+{
+  if( repaint == Repaint::EveryRow )
+    emit dataChanged( index( row ), index( row ) );
+  else if( const QList<int> changed = mp_shownRows->changedRoles( row ); !changed.isEmpty() )
+    emit dataChanged( index( row ), index( row ), changed );
 }
 
 bool ChatListModel::rowPrecedes( const Row& a, const Row& b, const QCollator& collator )
@@ -925,6 +951,42 @@ int ChatListModel::totalUnreadCount() const
   return total;
 }
 
+int ChatListModel::listUnreadCount() const
+{
+  return totalUnreadCount() - ( m_defaultChatAside ? defaultChatUnreadCount() : 0 );
+}
+
+int ChatListModel::defaultChatUnreadCount() const
+{
+  return hasDefaultChat() ? m_rows.at( 0 ).unreadCount : 0;
+}
+
+bool ChatListModel::hasDefaultChat() const
+{
+  return mergedSectionStart() == 1;
+}
+
+bool ChatListModel::isDefaultChatAside() const noexcept
+{
+  return m_defaultChatAside;
+}
+
+void ChatListModel::setDefaultChatAside( bool aside )
+{
+  if( m_defaultChatAside == aside )
+    return;
+
+  m_defaultChatAside = aside;
+  if( hasDefaultChat() )
+    emit dataChanged( index( 0 ), index( 0 ), { IsAsideRole } );
+  emit totalUnreadCountChanged();
+}
+
+QVariantMap ChatListModel::defaultChatAsMap() const
+{
+  return hasDefaultChat() ? chatAsMap( ID_DEFAULT_CHAT ) : QVariantMap();
+}
+
 int ChatListModel::unreadCountOutside( VNumber chat_id ) const
 {
   const int row = rowForChatId( chat_id );
@@ -939,7 +1001,7 @@ VNumber ChatListModel::nextUnreadChatId( VNumber chat_id ) const
   QList<VNumber> muted_waiting;
   for( const Row& row : std::as_const( m_rows ) )
   {
-    if( row.unreadCount > 0 && !isChatArchived( row.chatId ) )
+    if( row.unreadCount > 0 && !isChatArchived( row.chatId ) && !( m_defaultChatAside && row.chatId == ID_DEFAULT_CHAT ) )
       ( m_client.state().chats().isChatMuted( row.chatId ) ? muted_waiting : waiting ).append( row.chatId );
   }
   waiting.append( muted_waiting );

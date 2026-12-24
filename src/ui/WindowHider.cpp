@@ -51,12 +51,20 @@ void WindowHider::hide( QWindow* window ) const
   if( tray_available )
     window->hide();
   else
-    window->showMinimized();
+    showMinimizedAsItWas( window );
 }
 
 void WindowHider::showAsItWas( QWindow* window ) const
 {
   WindowShower::showAsItWas( window );
+}
+
+void WindowHider::showMinimizedAsItWas( QWindow* window ) const
+{
+  if( window == nullptr )
+    return;
+  window->setWindowStates( window->windowStates() | Qt::WindowMinimized );
+  window->setVisible( true );
 }
 
 void WindowHider::setFirstStartPending( std::function<bool()> first_start_pending )
@@ -90,8 +98,7 @@ bool WindowHider::closeWindow( QWindow* window, const QString& action )
     emit quitRequested();
     return false;
   case CloseAction::Minimize:
-    if( window != nullptr )
-      window->showMinimized();
+    showMinimizedAsItWas( window );
     return true;
   default:
     hide( window );

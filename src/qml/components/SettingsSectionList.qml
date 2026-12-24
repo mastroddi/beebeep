@@ -53,6 +53,7 @@ ColumnLayout
   /** A section's row chosen: its page, a resolved url. */
   signal sectionChosen( url page )
 
+  readonly property CatalogueScope catalogueScope: CatalogueScope {}
   readonly property bool isDesktop: Qt.platform.os !== "android" && Qt.platform.os !== "ios"
 
   // The sections, in their three cards: key (the page's objectName), icon, title, an optional second line, page, shown here.
@@ -65,8 +66,8 @@ ColumnLayout
       { key: "settingsAudio", icon: "volume", title: qsTr( "Audio" ), page: "SettingsAudioScreen.qml", shown: audioDevices.supported },
       { key: "settingsAppearance", icon: "sun", title: qsTr( "Appearance" ), page: "SettingsAppearanceScreen.qml", shown: true },
       { key: "emojiStickersScreen", icon: "smile", title: qsTr( "Emoji and stickers" ),
-        // Without the catalogue no pack can be installed: the page holds the large emoji alone, said with its own row's words.
-        subtitle: catalogueController.available ? qsTr( "Large emoji, animations and sticker packs" ) : qsTranslate( "EmojiStickersScreen", "Large emoji" ),
+        // Until the catalogue holds a pack the page has the large emoji alone, said with its own row's words.
+        subtitle: section_list.catalogueScope.offersPacks ? qsTr( "Large emoji, animations and sticker packs" ) : qsTranslate( "EmojiStickersScreen", "Large emoji" ),
         page: "EmojiStickersScreen.qml", shown: true } ],
     [ { key: "settingsOffice", icon: "briefcase", title: qsTr( "Office" ), subtitle: qsTr( "Network password and circles" ), page: "SettingsOfficeScreen.qml", shown: true },
       { key: "settingsNetwork", icon: "wifi", title: qsTr( "Network" ), page: "SettingsNetworkScreen.qml", shown: true },

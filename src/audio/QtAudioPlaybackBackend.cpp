@@ -25,6 +25,7 @@
 #include "QtAudioPlaybackBackend.h"
 #include "AudioDeviceChoice.h"
 #include "AudioLog.h"
+#include "AudioOutputFormat.h"
 #include "AudioPipelineFormat.h"
 #include "AudioPullDevice.h"
 
@@ -62,11 +63,9 @@ bool QtAudioPlaybackBackend::start( SamplesFiller filler )
     return false;
   }
 
-  QAudioFormat wanted;
-  wanted.setSampleRate( AudioPipelineFormat::c_sampleRate );
-  wanted.setChannelCount( AudioPipelineFormat::c_channelCount );
-  wanted.setSampleFormat( QAudioFormat::Float );
-  m_format = device.isFormatSupported( wanted ) ? wanted : device.preferredFormat();
+  // The voice stays mono up to the speaker, the echo canceller's reference included: AudioPullDevice writes each sample to
+  // every channel of the speaker's own count.
+  m_format = AudioOutputFormat::forDevice( device, AudioPipelineFormat::c_sampleRate, QAudioFormat::Float );
 
   mp_pullDevice = new AudioPullDevice( m_format, std::move( filler ), this );
   mp_pullDevice->open( QIODevice::ReadOnly );

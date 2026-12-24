@@ -158,7 +158,9 @@ Item
           // 32, or taller with the system's largest text sizes: never clipped.
           readonly property real pillHeight: Math.max( 32, Math.ceil( pill_label.implicitHeight ) + 8 )
 
-          checkable: false
+          checkable: true // its own state, the one Windows hears; the owner decides the choice, so a tap's own turn is undone
+          checked: pill.selected
+          onToggled: toggle()
           padding: 0
           // The pill drawn stays as it is; the tap reaches the platform's
           // minimum around it, as Material's own chips (insets, not a bigger pill).
@@ -173,9 +175,8 @@ Item
           objectName: "filterPill" + index
           // Named by its label, its choice said as a state, not by colour alone.
           text: modelData
+          Accessible.role: Accessible.Button // one of several, never the check box Qt makes of a checkable button
           Accessible.name: modelData
-          Accessible.checkable: true
-          Accessible.checked: selected
           focusPolicy: Qt.StrongFocus
           // Tab to a pill out of view brings it in, its outline and focus ring whole.
           onActiveFocusChanged: if( activeFocus ) filter_pills.bringIntoView( pill )

@@ -58,8 +58,13 @@ constexpr Row c_rows[] = {
   { "Appearance/", Kind::Travels },
   { "Audio/", Kind::Stays },                                       // this computer's devices
   { "BeeBEEP/", Kind::Never },                                     // the master secret of a portable copy or a computer without a keyring
+  { "Bluetooth/Enabled", Kind::Travels },                          // the person's "Use Bluetooth"
   { "Catalogue/", Kind::Stays },
   { "Chat/", Kind::Travels },
+  { "ChatWindowPlaces/", Kind::Stays },                            // the chats' windows on this screen
+  { "ChatWindows/Enabled", Kind::Travels },                        // the person's, as the close button's
+  { "ChatWindows/EveryChat", Kind::Travels },
+  { "ChatWindows/RestoreLayout", Kind::Travels },
   { "Circles/", Kind::Travels },
   { "Cleanup/ActiveDay", Kind::Stays },
   { "Cleanup/ActiveDayDate", Kind::Stays },

@@ -31,6 +31,7 @@
 #include <QList>
 #include <QMutex>
 #include <QObject>
+#include <QPointer>
 #include <QSize>
 #include <QStringList>
 #include <QTimer>
@@ -85,6 +86,12 @@ class ScreenshotBackendInterface;
  * written is removed and said, as failed(). Where no
  * WebP writer is found (a Qt without its imageformats plugin) the picture
  * is held as a PNG, one warning: a screenshot never fails over a plugin.
+ *
+ * **Every picture goes back to who asked for it** (asker): more than one
+ * conversation may be alive, each in a window of its own, and all hear
+ * the same signals. A conversation takes the pictures that carry itself
+ * and leaves the others alone; one held for an asker gone meanwhile is
+ * let go here, the one place that knows it.
  */
 class ScreenshotTaker : public QObject
 {
@@ -120,10 +127,10 @@ public:
   [[nodiscard]] QStringList screens() const;
   [[nodiscard]] int currentScreen() const;
 
-  /** @brief Takes one picture of screen_index (-1: the screen BeeBEEP's window is on); taken() or failed() follows. Nothing while busy. */
-  Q_INVOKABLE void take( int screen_index = -1 );
+  /** @brief Takes one picture of screen_index (-1: the screen BeeBEEP's window is on) for asker; taken(), held() or failed() follows. Nothing while busy. */
+  Q_INVOKABLE void take( int screen_index = -1, QObject* asker = nullptr );
   /** @brief Takes one picture of another program's window, an id ScreenshotSourceModel listed: nothing hidden, the window grabbed itself; taken() or failed() follows. */
-  Q_INVOKABLE void takeWindow( const QString& window_id );
+  Q_INVOKABLE void takeWindow( const QString& window_id, QObject* asker = nullptr );
   /**
    * @brief Holds a picture pasted into the composer as a screenshot not kept in Pictures is held: in memory, under a token, held() or failed() following.
    *
@@ -137,7 +144,17 @@ public:
    * picture too.
    * @return Whether the picture is being encoded: false when failed() was emitted.
    */
-  Q_INVOKABLE bool holdPasted( const QImage& picture );
+  Q_INVOKABLE bool holdPasted( const QImage& picture, QObject* asker = nullptr );
+  /**
+   * @brief Holds a picture a Mini App's page shared, as holdPasted() holds a pasted one: never in the Pictures folder, counted in c_maxHeld, held() or failed() following.
+   * @param picture Not null: judged and drawn anew before (SharedImage).
+   * @param app_name The Mini App's own name: the file is "<app_name> <date> <time>", so the receiver reads where it came from.
+   * @param asker The conversation it is for.
+   * @return The token it will be held under; empty when failed() was emitted.
+   */
+  QString holdFromMiniApp( const QImage& picture, const QString& app_name, QObject* asker );
+  /** @brief True while the picture of token is still being encoded: neither held nor failed yet. */
+  [[nodiscard]] bool isEncoding( const QString& token ) const;
   /** @brief The extension a held picture will carry, heldFormat()'s: ".webp", ".png", or empty when the administrator's file types refuse both. */
   [[nodiscard]] Q_INVOKABLE QString heldExtension() const;
 
@@ -188,24 +205,34 @@ signals:
   void screensChanged();
   void keepInPicturesChanged();
   void picturesFolderChanged();
-  /** @brief The picture is the file at path, kept in the Pictures folder: a PNG of size pixels. */
-  void taken( const QString& path, const QSize& size );
-  /** @brief The picture is held in memory under token, named name: a lossless WebP (or a PNG) of size pixels. In the order the pictures were taken. */
-  void held( const QString& token, const QString& name, const QSize& size );
+  /** @brief The picture is the file at path, kept in the Pictures folder: a PNG of size pixels; asker is who asked, null when gone or never said. */
+  void taken( const QString& path, const QSize& size, QObject* asker );
+  /** @brief The picture is held in memory under token, named name: a lossless WebP (or a PNG) of size pixels. In the order the pictures were taken; asker as in taken(). */
+  void held( const QString& token, const QString& name, const QSize& size, QObject* asker );
   /** @brief A picture was held or let go: full may have changed. */
   void heldChanged();
   /** @brief The administrator's rule or switch was given: the blocked notes may have changed. */
   void administratorChanged();
-  /** @brief No picture: what the user reads. */
-  void failed( const QString& reason );
+  /** @brief No picture: what the user reads; asker as in taken(). */
+  void failed( const QString& reason, QObject* asker );
 
 private:
+  /** Who asked for a picture: told apart gone from never said. */
+  struct Asker
+  {
+    QPointer<QObject> object;
+    bool said = false;
+    [[nodiscard]] bool isGone() const { return said && object.isNull(); }
+  };
+
   void onPoll();
   void grabNow();
   /** @brief Reserves the next "Screenshot <date>.png" in the Pictures folder, or a token in memory, and has picture written or encoded on the pool; or says failure. what names it in the log. */
   void save( const QImage& picture, const QString& error, const QString& what, const QString& failure );
-  /** @brief Has picture, named name (no extension), written to path on the pool -- or encoded into memory under a new token when path is empty; taken(), held() or failed() follows, in the order asked. */
-  void encodeOnPool( const QImage& picture, const QString& name, const QString& path, const QString& what, const QString& failure );
+  /** @brief The one way in for a picture that comes from outside, never kept in Pictures: refused with failed() while blocked or full, else encoded for memory. Its token; empty when refused. */
+  QString holdGiven( const QImage& picture, const QString& name, const QString& what, const QString& failure, QObject* asker );
+  /** @brief Has picture, named name (no extension), written to path on the pool -- or encoded into memory under a new token when path is empty; taken(), held() or failed() follows, in the order asked. The token. */
+  QString encodeOnPool( const QImage& picture, const QString& name, const QString& path, const QString& what, const QString& failure, const Asker& asker );
   void finish();
   /** @brief The format a picture held in memory is written in: the preferred one (WebP) while a writer exists and the file types allow it, else "png" while they allow it, else empty. */
   [[nodiscard]] QByteArray heldFormat() const;
@@ -243,6 +270,7 @@ private:
     QSize size;
     QString what;      ///< For the log.
     QString failure;   ///< What the user reads if it cannot be written.
+    Asker asker;
     bool ended = false;
     Encoded encoded;
   };
@@ -257,6 +285,7 @@ private:
   bool m_allowedByAdministrator = true;
   QString m_picturesFolder;
   bool m_busy = false;
+  Asker m_asker; ///< Who asked for the grab under way.
   int m_screen = 0;
   int m_pollMsecs = c_defaultPollMsecs;
   int m_settleMsecs = c_defaultSettleMsecs;

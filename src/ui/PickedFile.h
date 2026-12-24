@@ -25,6 +25,7 @@
 #ifndef MM_PICKEDFILE_H
 #define MM_PICKEDFILE_H
 
+#include <QByteArray>
 #include <QString>
 #include <QUrl>
 
@@ -50,6 +51,26 @@ namespace PickedFile
 
 /** @brief Whether path is an Android address, which says nothing to a person and has no folder to show. */
 [[nodiscard]] bool isContentAddress( const QString& path ) noexcept;
+
+/**
+ * @brief Writes bytes to the file a "Save as..." dialog gave, whole or not at all.
+ *
+ * A local file takes the new bytes only once all are written, what was there
+ * before staying until then. **An Android address is written directly**: the
+ * new file goes beside its target and is renamed onto it, which a document
+ * provider does not allow, so QSaveFile refuses such an address and the
+ * empty document the dialog made would stay. Every "Save as..." goes through
+ * here, so that no screen meets that again.
+ *
+ * @param url What the dialog gave.
+ * @param bytes The whole content.
+ * @param error_text Why it failed, in English for the log; untouched on success.
+ * @return Whether every byte is in the file.
+ */
+[[nodiscard]] bool write( const QUrl& url, const QByteArray& bytes, QString* error_text = nullptr );
+
+/** @brief url as a log may name it: a local file by LogText::path(), an Android address by its scheme alone. */
+[[nodiscard]] QString shownInLog( const QUrl& url );
 
 } // namespace PickedFile
 

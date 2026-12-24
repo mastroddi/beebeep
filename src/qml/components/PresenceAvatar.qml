@@ -23,14 +23,12 @@
 //////////////////////////////////////////////////////////////////////
 
 import QtQuick
-import "PresenceText.js" as PresenceText
 
 // A person's avatar as a list of people shows it: in colour while it can be
 // written to, grey otherwise; the Bluetooth badge on the lower left while
-// Bluetooth is its only link (outlined when it is only heard nearby); the
-// presence status's mark on the lower right while it has one -- red with
-// the people glyph while Busy, red with the phone while in a call, amber
-// with the clock while away, grey for a status a newer BeeBEEP sent.
+// Bluetooth is its only link (outlined when it is only heard nearby); on
+// the lower right its state (PresenceMark.qml), the green disc for whoever
+// is online, a contact or not, or reached through somebody.
 // Every fact is a property, set by the list (ContactDelegate.qml from its
 // model's roles, MemberRow.qml from userAsMap()); size it from outside. A
 // group's row (isGroup) draws the group's glyph, in colour while another
@@ -53,7 +51,9 @@ Item
   property bool overBluetooth: false
   /** ShownPresence's key: "" for Available, which shows nothing. */
   property string presence
-  /** False where the status does not count (not a contact): no mark. */
+  /** Blocked: no mark, whatever the link. */
+  property bool blocked: false
+  /** False where the status does not count (not a contact): online only. */
   property bool showsMark: true
   property bool desaturated: !online && !relayed
   /** The surrounding text names the person: the avatar says nothing. */
@@ -83,30 +83,14 @@ Item
     anchors.bottomMargin: -2
   }
 
-  Rectangle
+  PresenceMark
   {
     objectName: "contactMark"
-    visible: presence_avatar.showsMark && presence_avatar.presence.length > 0
-    width: 18
-    height: 18
-    radius: 9
+    online: !presence_avatar.isGroup && !presence_avatar.blocked && ( presence_avatar.online || presence_avatar.relayed )
+    presence: presence_avatar.showsMark ? presence_avatar.presence : ""
     anchors.right: parent.right
     anchors.bottom: parent.bottom
     anchors.rightMargin: -2
     anchors.bottomMargin: -2
-    // The glyph reads at 4.5:1 or more on every fill, in both themes (PresenceText.markGlyphColor()).
-    color: PresenceText.markColor( presence_avatar.presence, theme )
-    border.width: 2
-    border.color: theme.surfaceColor
-
-    Icon
-    {
-      objectName: "contactMarkGlyph"
-      anchors.centerIn: parent
-      name: PresenceText.markIcon( presence_avatar.presence )
-      size: 11
-      color: PresenceText.markGlyphColor( presence_avatar.presence, theme )
-      Accessible.ignored: true
-    }
   }
 }

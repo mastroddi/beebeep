@@ -126,6 +126,16 @@ QtObject
     return reason === Qt.TabFocusReason || reason === Qt.BacktabFocusReason || reason === Qt.ShortcutFocusReason
   }
 
+  function holds( ancestor, item )
+  {
+    for( let parent_item = item; parent_item; parent_item = parent_item.parent )
+    {
+      if( parent_item === ancestor )
+        return true
+    }
+    return false
+  }
+
   function showInside( page, field )
   {
     let top = field.mapToItem( page.contentItem, 0, 0 ).y
@@ -147,6 +157,10 @@ QtObject
         bottom = top
     }
     const first = page.originY - page.topMargin
+    // A field in a list's header, over the rows: the header from its top, where there is room for both. The keyboard on
+    // its way leaves the list lower than the field for a moment, and what scrolled then would stay, the header cut.
+    if( page.headerItem && holds( page.headerItem, field ) && bottom - first <= page.height )
+      top = first
     const last = Math.max( first, page.originY + page.contentHeight + page.bottomMargin - page.height )
     if( top - margin < page.contentY )
       page.contentY = Math.max( first, top - margin )

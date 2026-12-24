@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 
+#include "ColorPalette.h"
 #include "LegacyUserColor.h"
 
 #include <QStringList>
@@ -44,9 +45,10 @@ bool isBlackOrWhite( const QString& legacy_color )
   return c_blackOrWhite.contains( legacy_color.trimmed().toLower() );
 }
 
-QString shown( const QString& legacy_color )
+QString shown( const QString& legacy_color, const QUuid& user_uuid )
 {
-  return isBlackOrWhite( legacy_color ) ? QString::fromLatin1( c_shownGrey ) : legacy_color;
+  const bool takes_ours = isBlackOrWhite( legacy_color ) || legacy_color.trimmed() == QLatin1String( ColorPalette::c_middleGrey );
+  return takes_ours ? ColorPalette::neverGreyForUuid( user_uuid ) : legacy_color;
 }
 
 }

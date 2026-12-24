@@ -93,10 +93,43 @@ Item
   readonly property bool listCovered: tab_pane.detailCovers && !tab_pane.detailClosing
 
   signal conversationRequested( var props )
+  signal doubleClickGuardRequested( point scene_point )
+  /** Back at the right column's root: the Shell decides, a chat opened from another tab going back there. */
+  signal detailRootBackRequested()
+  /** The chat whose Back at the right column's root goes to another tab (the Shell's word): its arrow shows beside the list too. */
+  property var detailRootBackChatId: undefined
   signal settingsSectionRequested( string source, string name )
+  signal placeChangeRequested( Item conversation )
+  signal ownWindowRequested( var chatId )
 
   /** The right column is sliding out and empties at the end: what it holds is already gone for the person. */
   readonly property bool detailClosing: slide_animation.running && slide_animation.closing
+
+  function isTypedIn( item, part )
+  {
+    return !!item && item.inputMethodHints !== undefined && tab_pane.holds( item, part )
+  }
+
+  /**
+   * What somebody was typing in stops being typed in, on a touch device: a
+   * page opened from a search, or another tab, and the field, covered or
+   * beside it, would keep the keyboard open and take every letter unseen.
+   * The focus goes to the pane itself, where a letter does nothing: the list
+   * would take it for the start of a search. What was typed stays. A
+   * computer's focus goes on as it does: to the composer, or back to the row.
+   */
+  function closeKeyboardOf( part )
+  {
+    if( !formFactor.isTouch )
+      return
+    // Or the keyboard would open by itself when the tab is shown again. Asked by itself: a tab's button pressed has the
+    // focus already when its page changes.
+    if( tab_pane.isTypedIn( tab_pane.lastFocus, part ) )
+      tab_pane.lastFocus = null
+    const window = tab_pane.Window.window
+    if( window && tab_pane.isTypedIn( window.activeFocusItem, part ) )
+      tab_pane.forceActiveFocus()
+  }
 
   /**
    * Replaces whatever the right column holds with source; on a narrow window the column slides in over the list.
@@ -105,6 +138,7 @@ Item
    */
   function openInDetail( source, props )
   {
+    tab_pane.closeKeyboardOf( master_stack )
     if( tab_pane.detailClosing )
     {
       slide_animation.stop()
@@ -129,6 +163,7 @@ Item
   {
     if( tab_pane.split )
       return tab_pane.openInDetail( source, props )
+    tab_pane.closeKeyboardOf( master_stack )
     return master_stack.push( source, props )
   }
 
@@ -190,7 +225,7 @@ Item
         // The page had the keyboard and is gone: on a computer the list it
         // covered takes it back, unless a dialog opened meanwhile.
         const focused = tab_pane.Window.window ? tab_pane.Window.window.activeFocusItem : null
-        if( tab_pane.current && tab_pane.lastListFocus && !tab_pane.holds( focused, tab_pane.Overlay.overlay ) && Qt.platform.os !== "android" && Qt.platform.os !== "ios" )
+        if( tab_pane.current && tab_pane.lastListFocus && !tab_pane.holds( focused, tab_pane.Overlay.overlay ) && !formFactor.isTouch )
           tab_pane.lastListFocus.forceActiveFocus()
       }
       detail_slide.x = 0
@@ -247,6 +282,8 @@ Item
   {
     if( tab_pane.current )
       tab_pane.giveFocusBack()
+    else
+      tab_pane.closeKeyboardOf( tab_pane )
   }
 
   // Given back only when nothing inside the tab took the focus meanwhile: a
@@ -282,7 +319,10 @@ Item
     besideDetail: tab_pane.split && tab_pane.wide
     detailRoot: detail_stack.root
     onConversationRequested: function( props ) { tab_pane.conversationRequested( props ) }
+    onDoubleClickGuardRequested: function( scene_point ) { tab_pane.doubleClickGuardRequested( scene_point ) }
     onSettingsSectionRequested: function( source, name ) { tab_pane.settingsSectionRequested( source, name ) }
+    onPlaceChangeRequested: function( conversation ) { tab_pane.placeChangeRequested( conversation ) }
+    onOwnWindowRequested: function( chatId ) { tab_pane.ownWindowRequested( chatId ) }
     onDetailRequested: function( source, props ) { tab_pane.showPage( source, props ) }
   }
 
@@ -367,9 +407,13 @@ Item
       /** The screen at its root, null while empty; follows a replace at depth 1, which leaves depth as it is. */
       property Item root: null
       onCurrentItemChanged: root = depth > 0 ? get( 0, StackView.DontLoad ) : null
-      onRootBackRequested: tab_pane.closeDetail()
+      rootBackChatId: tab_pane.detailRootBackChatId
+      onRootBackRequested: tab_pane.detailRootBackRequested()
       onConversationRequested: function( props ) { tab_pane.conversationRequested( props ) }
+      onDoubleClickGuardRequested: function( scene_point ) { tab_pane.doubleClickGuardRequested( scene_point ) }
       onSettingsSectionRequested: function( source, name ) { tab_pane.settingsSectionRequested( source, name ) }
+      onPlaceChangeRequested: function( conversation ) { tab_pane.placeChangeRequested( conversation ) }
+      onOwnWindowRequested: function( chatId ) { tab_pane.ownWindowRequested( chatId ) }
     }
   }
 }

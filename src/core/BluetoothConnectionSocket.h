@@ -33,6 +33,7 @@
 #include "BluetoothLinkInterface.h"
 #include "KeepaliveClock.h"
 #include "LinkByeReason.h"
+#include "LinkSendQueue.h"
 #include "Message.h"
 
 #include <QDateTime>
@@ -185,6 +186,13 @@ public:
   void abortConnection();
 
   /**
+   * @brief Writes the frames waiting, the most urgent first, while the link takes them (BluetoothLinkInterface::takesFrames()); its owner calls it when the link says it does again.
+   *
+   * Nothing ever waits on a link that takes everything, as every one but an Android peripheral's.
+   */
+  void pumpSendQueue();
+
+  /**
    * @brief Reports whether the Hello handshake has completed and a session key is active.
    * @return True once sendMessage()/incoming messages are usable.
    */
@@ -294,10 +302,10 @@ protected:
   bool sendFrame( const QByteArray& payload );
 
   /**
-   * @brief The second half of sendData(): encrypts bytes already packed for this link (LinkFrameSeal::pack()) with its own key and counter, then writes them.
+   * @brief The second half of sendData(): bytes already packed for this link (LinkFrameSeal::pack()) written now, or in their turn on a link that has no room (pumpSendQueue()).
    * @param packed The packed frame: on a compressed link it begins with its encoding byte.
    * @param frame_type The plaintext's type, for the keepalive (Message::expectsAnAnswer()).
-   * @return True if every resulting chunk was written.
+   * @return True if every resulting chunk was written, or the frame waits.
    */
   bool sendPacked( const QByteArray& packed, Message::Type frame_type );
   void handleFrame( const QByteArray& frame );
@@ -330,6 +338,8 @@ private slots:
   void drainBuffered();
 
 private:
+  /** @brief Encrypts a packed frame with this link's own key and counter, and writes its chunks. */
+  bool writePacked( const QByteArray& packed, Message::Type frame_type );
   /**
    * @brief Answers a chunk whose sequence number is not the one due: it closes the connection unless it is a clear link after the handshake.
    * @param sequence The number the chunk carried.
@@ -350,6 +360,7 @@ private:
   QByteArray m_peerStaticKey; /**< See peerStaticKey(). */
   bool m_hasAnsweredXx{ false }; /**< See hasAnsweredXx(). */
   QByteArray m_peerRunId;     /**< See peerRunId(). */
+  LinkSendQueue m_sendQueue; /**< Packed frames, not yet sealed, waiting for a link that has no room; empty on every other. */
   QByteArray m_incomingBuffer;
   quint64 m_chunksWritten{ 0 };
   quint64 m_chunksReceived{ 0 };
@@ -376,6 +387,7 @@ private:
   KeepaliveClock m_keepaliveClock;
 
   QElapsedTimer m_lastChunkTimer; /**< Started at every chunk received: how long a frame begun has waited for its next byte (checkStalledFrame()). */
+  QElapsedTimer m_heldTimer; /**< Since the last tick that found the link with no room: our own writes were still here until then. Invalid before any. */
   QElapsedTimer m_pingSentTimer; /**< Started by the Ping that went out; rate-limits the retries, monotonically. */
 };
 

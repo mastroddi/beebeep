@@ -38,6 +38,7 @@
 
 class ChatMessage;
 class CoreClient;
+class ShownRowValues;
 class User;
 
 /**
@@ -85,6 +86,10 @@ class ChatListModel : public QAbstractListModel
   Q_OBJECT
 
   Q_PROPERTY( int totalUnreadCount READ totalUnreadCount NOTIFY totalUnreadCountChanged )
+  Q_PROPERTY( int listUnreadCount READ listUnreadCount NOTIFY totalUnreadCountChanged )
+  Q_PROPERTY( int defaultChatUnreadCount READ defaultChatUnreadCount NOTIFY totalUnreadCountChanged )
+  Q_PROPERTY( bool hasDefaultChat READ hasDefaultChat NOTIFY hasDefaultChatChanged )
+  Q_PROPERTY( bool defaultChatAside READ isDefaultChatAside WRITE setDefaultChatAside NOTIFY totalUnreadCountChanged )
   Q_PROPERTY( int archivedUnreadCount READ archivedUnreadCount NOTIFY totalUnreadCountChanged )
   Q_PROPERTY( int archivedChatCount READ archivedChatCount NOTIFY archivedChatCountChanged )
   /** True while some chat has own messages waiting to be sent -- ChatsScreen.qml shows its "Waiting" pill only then. */
@@ -115,9 +120,11 @@ public:
     UnreadMentionCountRole,       /**< Core::unreadMentionCounts(): the unread messages that mention the local user (a group's only) -- the row's "@" beside its badge. Read live, patched in place on Core::unreadMentionCountChanged(). */
     IsArchivedRole,               /**< Core::isChatArchived(): the row belongs under "Archive", not in the chat list -- the two proxies of Main.cpp split on it. Read live, patched in place on Core::chatArchivedChanged(). */
     IsArchivedByHandRole,         /**< Core::isChatArchivedByHand(): the local user archived it, so Unarchive can bring it back; false for a hidden peer's chat archived by the rule alone. */
+    IsAsideRole,                  /**< The row has its place outside the chat list: it is archived, or it is the Default chat while that has an icon of its own (defaultChatAside). The list shows it only to a search. */
     PresenceRole,                 /**< A private chat's peer as ShownPresence::keyOf() names it: "" (nothing shown), "busy", "inCall" or "other"; always "" for a group. Cached with the row, repainted at userUpdated(). */
     WaitingCountRole,             /**< Core::waitingMessageCount(): own messages of this chat still waiting to be sent -- the row's clock and number where the tick is, and the "Waiting" filter pill. Read live, patched in place on Core::waitingMessagesChanged(); never moves the row. */
     IsOnlineRole,                 /**< A private chat's peer is linked now: the mark on the avatar's corner; always false for a group. Cached with the row, repainted at userConnected() and userDisconnected(). */
+    StateCaughtUpRole,            /**< No value and no name for QML: told once over every row after a picture, so whoever reads the state beyond the rows (a screen's onDataChanged) reads it again, while no delegate repaints. */
   };
 
   /**
@@ -268,7 +275,7 @@ public:
   [[nodiscard]] Q_INVOKABLE QVariantMap chatAsMap( VNumber chat_id ) const;
 
   /**
-   * @brief Sum of the unreadCount of every row not archived -- backs the bottom nav's Chat tab badge.
+   * @brief Sum of the unreadCount of every row not archived -- what waits in all, outside the window (AppBadge) and on an open chat's Back.
    *
    * Computed on demand, not cached -- the row list is small enough that
    * summing it is cheaper than keeping a second number in sync.
@@ -277,6 +284,22 @@ public:
    * row instead (archivedUnreadCount()).
    */
   [[nodiscard]] int totalUnreadCount() const;
+
+  /** @brief totalUnreadCount() without the Default chat's while that is aside, its icon saying its own -- the Chats tab's badge. */
+  [[nodiscard]] int listUnreadCount() const;
+
+  /** @brief The Default chat's unread messages -- its icon's badge; 0 with no row for it. */
+  [[nodiscard]] int defaultChatUnreadCount() const;
+
+  /** @brief True while the Default chat has a row. */
+  [[nodiscard]] bool hasDefaultChat() const;
+
+  /** @brief True while the Default chat has an icon of its own in the side bar, and no row in the chat list. */
+  [[nodiscard]] bool isDefaultChatAside() const noexcept;
+  void setDefaultChatAside( bool aside );
+
+  /** @brief chatAsMap() of the Default chat, empty with no row for it. */
+  [[nodiscard]] Q_INVOKABLE QVariantMap defaultChatAsMap() const;
 
   /**
    * @brief totalUnreadCount() without chat_id's own unread -- what waits in the other chats, the number on an open chat's Back.
@@ -290,7 +313,7 @@ public:
   /**
    * @brief The unread chat after chat_id, or the first when it is none of them: what a click on the Chats tab goes to.
    *
-   * Of the chats totalUnreadCount() counts, in the list's order, the muted
+   * Of the chats listUnreadCount() counts, in the list's order, the muted
    * ones after all the others: they called nobody. After the last, the
    * first again.
    * @param chat_id Where the person was taken last; 0 for nowhere.
@@ -310,6 +333,9 @@ public:
 signals:
   /** @brief Emitted whenever totalUnreadCount() or archivedUnreadCount() could have changed -- any onUnreadCountChanged(), rebuild() or chat archived. */
   void totalUnreadCountChanged();
+
+  /** @brief Emitted when hasDefaultChat() changed: the local user joined or left it. */
+  void hasDefaultChatChanged();
 
   /** @brief Emitted whenever archivedChatCount() could have changed -- rebuild() or Core::chatArchivedChanged(). */
   void archivedChatCountChanged();
@@ -356,13 +382,25 @@ private:
   /** @brief Every row as the state has them, in the list's order, each chat's unread count the state's (0 when absent). */
   [[nodiscard]] QList<Row> rowsFromState() const;
 
+  /** @brief Which rows a catch-up repaints, in which roles. */
+  enum class Repaint
+  {
+    EveryRow,    /**< A person or a group changed: every row kept, in every role, as a sign to whatever follows the list. */
+    ChangedRoles /**< A picture: only the roles that differ from what the views were told; nothing for a row unchanged. */
+  };
+
   /**
-   * @brief After a hold: the rows brought to the state's, by chat id -- each gone row removed, each moved row moved, each new one inserted, every one repainted.
+   * @brief The rows brought to the state's, by chat id -- each gone row removed, each moved row moved, each new one inserted, the rest repainted as repaint says.
    *
    * **Deliberately never a reset**: a reset takes the list back to its top
-   * and the focus off its row.
+   * and the focus off its row. **A picture repaints only what changed**: it
+   * reads every row, and on a slow computer repainting them all outlasts
+   * the hold's second and brings the next hold.
    */
-  void catchUp();
+  void catchUp( Repaint repaint );
+
+  /** @brief Signals the roles of row that repaint names: all of them, or those that differ from what its views were told (nothing when none does). */
+  void signalRow( int row, Repaint repaint );
 
   /**
    * @brief The order of the merged section: the most recent message first, then the chats with no message by name.
@@ -490,6 +528,9 @@ private:
 
   CoreClient& m_client;
   QList<Row> m_rows;
+  bool m_defaultChatAside{ false };
+  ShownRowValues* mp_shownRows{ nullptr }; /**< Owned as a child; what the views were told of each row, for catchUp(). */
+  bool m_hadDefaultChat{ false }; /**< What hasDefaultChatChanged() last said, so it is said only on a change. */
   bool m_anyWaiting{ false }; /**< What anyWaitingChanged() last said, so it is said only on a change. */
 
 };

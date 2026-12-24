@@ -28,6 +28,7 @@
 #include "CoreThreadWait.h"
 #include "DiagnosticsConfig.h"
 #include "Log.h"
+#include "MainThreadStage.h"
 #include "ThreadHandOff.h"
 
 #include <QThread>
@@ -163,6 +164,8 @@ void CoreClient::receive( const CorePublication& publication )
 
 void CoreClient::apply( const CorePublication& publication )
 {
+  // Every model and screen answers here, on the main thread: a stall in it names which of the three it stood in.
+  const MainThreadStage stage( "applying Core's state" );
   std::shared_ptr<const CoreState> previous;
   {
     const QMutexLocker lock( &m_stateMutex );
@@ -173,8 +176,10 @@ void CoreClient::apply( const CorePublication& publication )
   if( publication.picture )
   {
     qCDebug( lcUi ) << qPrintable( objectName() ) << "a picture after a hold:" << publication.replays.size() << "kept replay(s)";
+    const MainThreadStage picture_stage( "catching up with a picture after a hold" );
     emit pictureApplied( *previous );
   }
+  const MainThreadStage replay_stage( "replaying Core's changes" ); // a user updated, a message, a transfer's progress
   for( const std::function<void()>& replay : publication.replays )
     replay();
   m_publisher.acknowledge( publication.sequence ); // taken: Core may post again, and sends its picture if it was holding

@@ -234,6 +234,17 @@ bool ReachabilityLeaseTable::endMesh( const QUuid& uuid, bool* gone )
   return true;
 }
 
+QList<QUuid> ReachabilityLeaseTable::heardOverBluetooth() const
+{
+  QList<QUuid> heard;
+  for( auto entry = m_entries.cbegin(); entry != m_entries.cend(); ++entry )
+  {
+    if( entry->nearbyClaim.has_value() || entry->meshClaim.has_value() )
+      heard.append( entry.key() );
+  }
+  return heard;
+}
+
 void ReachabilityLeaseTable::forget( const QUuid& uuid )
 {
   m_entries.remove( uuid );

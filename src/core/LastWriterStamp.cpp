@@ -25,10 +25,10 @@
 
 #include "LastWriterStamp.h"
 
-QDateTime LastWriterStamp::next( const QDateTime& now, const QDateTime& known ) noexcept
+QDateTime LastWriterStamp::next( const QDateTime& now, const QDateTime& known, const QDateTime& ceiling ) noexcept
 {
-  if( !known.isValid() )
-    return now; // nothing to beat -- the first value this field ever had
+  if( !known.isValid() || ( ceiling.isValid() && known > ceiling ) )
+    return now; // nothing to beat: the first value this field ever had, or one no reader takes
 
   if( !now.isValid() )
     return known.addMSecs( 1 ); // no usable clock at all: still strictly newer than what it replaces

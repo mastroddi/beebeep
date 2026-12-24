@@ -122,6 +122,22 @@ Item
   /** False in a window of its own: the window's close is the way out, as WhatsApp Desktop's call window has no Back. */
   property bool hasBack: true
 
+  /** End was pressed and, where it asks, confirmed: the session is on its way out, and what holds this screen asks nothing more. */
+  property bool ending: false
+  function end()
+  {
+    plugin_session_screen.ending = true
+    pluginController.endSession( plugin_session_screen.sessionId )
+  }
+
+  /** Ends a game for one: in a stack the screen goes by itself (soloOver). */
+  function endAlone()
+  {
+    plugin_session_screen.end()
+    if( !plugin_session_screen.StackView.view )
+      plugin_session_screen.leave()
+  }
+
   /** Back or End where this screen is not on a stack: its own window, or a phone's page over everything, goes. */
   signal leaveRequested()
 
@@ -232,15 +248,13 @@ Item
           text: qsTr( "End" )
           onClicked:
           {
-            // A game for one: nobody else to end it for, so no question.
-            if( plugin_session_screen.fields.solo === true )
-            {
-              pluginController.endSession( plugin_session_screen.sessionId ) // in a stack the screen goes by itself (soloOver)
-              if( !plugin_session_screen.StackView.view )
-                plugin_session_screen.leave()
-              return
-            }
-            end_dialog.open()
+            // A game for one: nobody else to end it for, so no question but where the game would be lost.
+            if( plugin_session_screen.fields.endLosesGame === true )
+              leave_alone_dialog.open()
+            else if( plugin_session_screen.fields.solo === true )
+              plugin_session_screen.endAlone()
+            else
+              end_dialog.open()
           }
         }
       ]
@@ -312,7 +326,7 @@ Item
         kind: "filled"
         iconName: "play"
         text: qsTr( "Resume" )
-        onClicked: pluginController.resumeSession( plugin_session_screen.sessionId )
+        onClicked: pluginController.resumeSession( plugin_session_screen.sessionId, true )
       }
 
       Item { Layout.fillHeight: true; Layout.fillWidth: true }
@@ -323,6 +337,16 @@ Item
   {
     id: overlay_coverage
     area: screen_loader
+  }
+
+  LeaveGameDialog
+  {
+    id: leave_alone_dialog
+    anchors.centerIn: parent
+    width: Math.min( plugin_session_screen.width * 0.9, 340 )
+    gameName: plugin_session_screen.fields.pluginName || ""
+    alone: true
+    onLeft: plugin_session_screen.endAlone()
   }
 
   ConfirmDialog
@@ -338,7 +362,7 @@ Item
       destructive: true
       onTriggered:
       {
-        pluginController.endSession( plugin_session_screen.sessionId )
+        plugin_session_screen.end()
         plugin_session_screen.leave()
       }
     }

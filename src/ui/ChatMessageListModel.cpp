@@ -57,7 +57,6 @@
 #include <QFutureWatcher>
 #include <QLocale>
 #include <QtConcurrent>
-#include <QSaveFile>
 
 #include <algorithm>
 #include <limits>
@@ -642,6 +641,7 @@ void ChatMessageListModel::resetForChat( VNumber new_chat_id )
   m_searchSenderIds.clear();
   m_searchScanning = false;
 
+  forgetPassedMessages();
   beginResetModel();
   m_messages.clear();
   m_chatId = new_chat_id;
@@ -668,7 +668,7 @@ void ChatMessageListModel::resetForChat( VNumber new_chat_id )
   // in -- see setChatId()'s own reasoning for the selection case just above.
   cancelReply();
   cancelEdit();
-  m_draftReplyToUuid = m_client.state().chats().chatDraft( m_chatId ).replyTo; // given back by onChatHistoryLoaded()
+  m_draftReplyToUuid = m_client.chatDraft( m_chatId ).replyTo; // given back by onChatHistoryLoaded()
 
   // Unlike selection/reply, the pin itself isn't cleared here -- it's a
   // durable, per-chat fact, not in-progress local UI state. Only the
@@ -1348,7 +1348,7 @@ QVariantList ChatMessageListModel::mentionCandidates( const QString& query ) con
 
 QString ChatMessageListModel::draftText() const
 {
-  return m_client.state().chats().chatDraft( m_chatId ).text;
+  return m_client.chatDraft( m_chatId ).text;
 }
 
 void ChatMessageListModel::saveDraft( VNumber chat_id, const QString& text )
@@ -1374,13 +1374,13 @@ void ChatMessageListModel::saveDraftReplyChange()
     m_client.setChatDraft( m_chatId, m_composerText, m_replyToMessageUuid );
 }
 
-void ChatMessageListModel::markMessagesReadUpToIndex( int oldest_visible_index )
+void ChatMessageListModel::markMessagesReadBetween( int newest_visible_index, int oldest_visible_index )
 {
   if( oldest_visible_index < 0 || m_messages.isEmpty() )
     return;
 
   const int last_row = std::min( oldest_visible_index, static_cast<int>( m_messages.size() ) - 1 );
-  for( int row = 0; row <= last_row; ++row )
+  for( int row = std::max( newest_visible_index, 0 ); row <= last_row; ++row )
   {
     const ChatMessage& message = m_messages.at( row );
     if( message.senderId() == ID_LOCAL_USER )
@@ -1391,6 +1391,56 @@ void ChatMessageListModel::markMessagesReadUpToIndex( int oldest_visible_index )
 
     m_client.markMessageRead( m_chatId, message.messageUuid() );
   }
+}
+
+void ChatMessageListModel::noteRowsPassed( int newest_visible_index, int oldest_visible_index )
+{
+  if( newest_visible_index < 0 || oldest_visible_index < newest_visible_index || oldest_visible_index >= m_messages.size() )
+    return;
+
+  int newest_row = newest_visible_index;
+  int oldest_row = oldest_visible_index;
+  const int last_newest_row = m_passedNewestUuid.isNull() ? -1 : rowForMessageId( m_passedNewestUuid );
+  const int last_oldest_row = m_passedOldestUuid.isNull() ? -1 : rowForMessageId( m_passedOldestUuid );
+  if( last_newest_row >= 0 && last_oldest_row >= 0 )
+  {
+    newest_row = std::min( newest_row, last_newest_row );
+    oldest_row = std::max( oldest_row, last_oldest_row );
+  }
+  m_passedNewestUuid = m_messages.at( newest_visible_index ).messageUuid();
+  m_passedOldestUuid = m_messages.at( oldest_visible_index ).messageUuid();
+
+  for( int row = newest_row; row <= oldest_row; ++row )
+  {
+    const ChatMessage& message = m_messages.at( row );
+    if( message.senderId() != ID_LOCAL_USER && message.recipientState( ID_LOCAL_USER ) != ReceiptState::Read )
+      m_passedUuids.insert( message.messageUuid() );
+  }
+}
+
+void ChatMessageListModel::endPassing()
+{
+  m_passedNewestUuid = QUuid();
+  m_passedOldestUuid = QUuid();
+}
+
+void ChatMessageListModel::markPassedMessagesRead()
+{
+  const QSet<QUuid> passed_uuids = std::exchange( m_passedUuids, QSet<QUuid>() );
+  if( passed_uuids.isEmpty() )
+    return;
+
+  for( const ChatMessage& message : std::as_const( m_messages ) )
+  {
+    if( passed_uuids.contains( message.messageUuid() ) && message.recipientState( ID_LOCAL_USER ) != ReceiptState::Read )
+      m_client.markMessageRead( m_chatId, message.messageUuid() );
+  }
+}
+
+void ChatMessageListModel::forgetPassedMessages()
+{
+  m_passedUuids.clear();
+  endPassing();
 }
 
 void ChatMessageListModel::markAllRead()
@@ -1694,6 +1744,29 @@ void ChatMessageListModel::cancelReply()
   m_replyToAttachment = ChatMessageAttachment();
   saveDraftReplyChange();
   emit replyChanged();
+}
+
+QVariant ChatMessageListModel::composerState() const
+{
+  return QVariant::fromValue( ComposerState{ m_replyToMessageUuid, m_replyToSenderId, m_replyToTextExcerpt, m_replyToAttachment, m_editingMessageUuid, m_editingOriginalText } );
+}
+
+void ChatMessageListModel::takeComposerState( const QVariant& composer_state )
+{
+  if( composer_state.metaType() != QMetaType::fromType<ComposerState>() )
+    return;
+
+  const ComposerState state = composer_state.value<ComposerState>();
+  clearSelection(); // mutually exclusive, as when either starts
+  m_draftReplyToUuid = QUuid(); // the reply in hand, or none: the draft's would come back with the history and end an edit
+  m_replyToMessageUuid = state.replyToMessageUuid;
+  m_replyToSenderId = state.replyToSenderId;
+  m_replyToTextExcerpt = state.replyToTextExcerpt;
+  m_replyToAttachment = state.replyToAttachment;
+  m_editingMessageUuid = state.editingMessageUuid;
+  m_editingOriginalText = state.editingOriginalText;
+  emit replyChanged();
+  emit editChanged();
 }
 
 bool ChatMessageListModel::canEditMessage( const QUuid& message_uuid ) const
@@ -2678,6 +2751,8 @@ void ChatMessageListModel::takeMessage( const ChatMessage& message )
   upsertMessage( message );
   if( is_new )
     noteArrivalForSearch( message );
+  if( is_new && message.senderId() == ID_LOCAL_USER && !message.isAutoResponse() && !message.isInvitationAnswer() )
+    emit ownMessageAdded();
   if( message.isInvitationAnswer() )
     refreshInvitationRows(); // an answer moves its invitation's state
   if( message.isPluginInvitationAnswer() || message.isPluginMissedAttempt() )
@@ -3221,17 +3296,10 @@ void ChatMessageListModel::onVaultAttachmentReady( const QUuid& message_uuid, Va
   const QString object_name = objectName();
   watcher->setFuture( QtConcurrent::run( [ file_url, bytes, object_name ]()
   {
-    const QString path = file_url.isLocalFile() ? file_url.toLocalFile() : file_url.toString();
-    const QString shown = file_url.isLocalFile() ? LogText::path( path ) : file_url.scheme();
-    QSaveFile file( path );
-    if( path.isEmpty() || !file.open( QIODevice::WriteOnly ) )
+    QString reason;
+    if( !PickedFile::write( file_url, bytes, &reason ) )
     {
-      qCWarning( lcUi ) << qPrintable( object_name ) << "could not open" << qPrintable( shown ) << "to save a screenshot:" << file.errorString();
-      return false;
-    }
-    if( file.write( bytes ) != bytes.size() || !file.commit() )
-    {
-      qCWarning( lcUi ) << qPrintable( object_name ) << "could not write a screenshot to" << qPrintable( shown ) << ":" << file.errorString();
+      qCWarning( lcUi ) << qPrintable( object_name ) << "could not save a screenshot to" << qPrintable( PickedFile::shownInLog( file_url ) ) << ":" << reason;
       return false;
     }
     return true;
@@ -3863,6 +3931,8 @@ QVariantMap ChatMessageListModel::pluginInvitationFields( const ChatMessage& mes
     else
       state = QStringLiteral( "over" );
   }
+  else if( answer_row && *answer_row == PluginInvitationAnswer::Answer::Accept )
+    state = QStringLiteral( "over" ); // taken, its record gone (a live mode keeps none across a restart, and ended ones are pruned): no start can come for it
   else if( answer_row )
     state = answer_word( *answer_row );
   else if( is_own )
@@ -3883,9 +3953,7 @@ QVariantMap ChatMessageListModel::pluginInvitationFields( const ChatMessage& mes
     const bool taken = ( own_seat != nullptr && own_seat->state == PluginInviteRecord::State::Accepted )
                        || ( answer_row && *answer_row == PluginInvitationAnswer::Answer::Accept );
     const bool record_gone_unanswered = !record.isValid() && !answer_row && expired;
-    if( !record.isValid() && answer_row && *answer_row == PluginInvitationAnswer::Answer::Accept )
-      state = QStringLiteral( "over" ); // taken, its record gone (a call keeps none across a restart, and ended ones are pruned): over, not connecting
-    else if( is_own && state == QLatin1String( "over" ) && record_gone_unanswered )
+    if( is_own && state == QLatin1String( "over" ) && record_gone_unanswered )
       state = QStringLiteral( "expired" );
     else if( !is_own && !taken && ( state == QLatin1String( "expired" ) || state == QLatin1String( "over" ) || state == QLatin1String( "busy" ) ) )
       state = QStringLiteral( "missed" );

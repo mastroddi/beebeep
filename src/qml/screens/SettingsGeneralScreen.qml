@@ -55,6 +55,8 @@ SettingsPage
   title: qsTr( "General" )
 
   readonly property bool isDesktop: Qt.platform.os !== "android" && Qt.platform.os !== "ios"
+  /** Set by a test only: a Mac's own words. */
+  property bool onMac: Qt.platform.os === "osx" || Qt.platform.os === "macos"
 
   Loader
   {
@@ -105,7 +107,7 @@ SettingsPage
           lockedByAdministrator: startWindowSetting.locked
           title: qsTranslate( "StartWindowScreen", "At start" )
           value: startWindowSetting.start === "minimized" ? qsTranslate( "CloseActionScreen", "Minimize it" )
-               : startWindowSetting.start === "tray" ? qsTranslate( "CloseActionScreen", "Hide it in the tray" )
+               : startWindowSetting.start === "tray" ? ( general_page.onMac ? qsTranslate( "StartWindowScreen", "Keep it closed" ) : qsTranslate( "CloseActionScreen", "Hide it in the tray" ) )
                : qsTranslate( "StartWindowScreen", "Open the window" )
           navigates: true
           onClicked: general_page.StackView.view.push( Qt.resolvedUrl( "StartWindowScreen.qml" ) )
@@ -116,7 +118,7 @@ SettingsPage
         {
           objectName: "closeActionRow"
           // No choice on a Mac: the window closes and BeeBEEP stays in the Dock, as every Mac application.
-          visible: Qt.platform.os !== "osx" && Qt.platform.os !== "macos"
+          visible: !general_page.onMac
           iconName: "monitor"
           title: qsTr( "When the window is closed" )
           value: closeActionSetting.action === "Minimize" ? qsTr( "Minimize it" )
@@ -124,6 +126,35 @@ SettingsPage
                : qsTr( "Hide it in the tray" )
           navigates: true
           onClicked: general_page.StackView.view.push( Qt.resolvedUrl( "CloseActionScreen.qml" ) )
+        }
+
+        // A chat out of the main window: its own page. A phone and a tablet have none. The administrator's mark only
+        // when the windows are locked off: locked on, the page keeps the person's own "Remember" switch.
+        SettingsRow
+        {
+          objectName: "chatWindowsRow"
+          visible: chatWindowsSetting !== null
+          lockedByAdministrator: chatWindowsSetting !== null && chatWindowsSetting.enabledLocked && !chatWindowsSetting.enabled
+          iconName: "window-detach"
+          title: qsTranslate( "ChatWindowsScreen", "Chats in their own window" )
+          value: chatWindowsSetting !== null && chatWindowsSetting.enabled ? qsTr( "On" ) : qsTr( "Off" )
+          navigates: true
+          onClicked: general_page.StackView.view.push( Qt.resolvedUrl( "ChatWindowsScreen.qml" ) )
+        }
+
+        // An action, done at once: for a window lost off the screen, or left in a shape nobody wants.
+        SettingsRow
+        {
+          objectName: "resetWindowsRow"
+          iconName: "app-window"
+          //: A fresh start for the window's layout, as Visual Studio's "Reset Window Layout": never "restore" in the sense of bringing back an earlier arrangement.
+          title: qsTr( "Reset BeeBEEP's window" )
+          subtitle: chatWindowsSetting !== null && chatWindowsSetting.enabled
+            ? qsTr( "Back to its original size and position, and attaches the chats again" )
+            : qsTr( "Back to its original size and position" )
+          navigates: true // a button for the keyboard and the assistive tools
+          showsChevron: false
+          onClicked: windowGeometryController.resetWindows()
         }
 
         // BeeBEEP's own keys: off until turned on there.

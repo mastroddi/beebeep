@@ -282,12 +282,11 @@ bool NetworkManager::start( quint16 listen_port, quint16 broadcast_port )
     return false;
   }
   m_listenPort = m_server.serverPort();
-  emit listeningStarted( m_listenPort );
+  tellListenPort();
 
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   if( mp_legacyManager )
   {
-    mp_legacyManager->setListenPort( m_listenPort );
     mp_legacyManager->openDirectory();
     mp_legacyManager->startFileTransfer();
   }
@@ -812,6 +811,17 @@ PeerLink::Class NetworkManager::interfaceClass( const QNetworkInterface& network
   }
 }
 
+void NetworkManager::tellListenPort()
+{
+  emit listeningStarted( m_listenPort );
+  m_announcer.setListenPort( m_listenPort );
+  m_multicaster.setAnnouncePort( m_listenPort );
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  if( mp_legacyManager )
+    mp_legacyManager->setListenPort( m_listenPort );
+#endif
+}
+
 void NetworkManager::reopenListeners()
 {
   if( !isActive() )
@@ -832,13 +842,7 @@ void NetworkManager::reopenListeners()
   }
   m_listenPort = m_server.serverPort();
   if( m_listenPort != previous_port )
-  {
-    emit listeningStarted( m_listenPort );
-#ifdef BEEBEEP_USE_LEGACY_BRIDGE
-    if( mp_legacyManager )
-      mp_legacyManager->setListenPort( m_listenPort );
-#endif
-  }
+    tellListenPort();
 
   if( m_broadcaster.isActive() )
   {

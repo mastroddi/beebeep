@@ -1475,6 +1475,9 @@ void Core::onFileTransferRequestMessageReceived( VNumber requester_user_id, cons
 
   qCDebug( lcCore ) << qPrintable( objectName() ) << "user id" << requester_user_id << "requested file transfer for message" << request.messageId()
                      << "at offset" << request.requestedOffset();
+  dropTriesOfEndedTransfers();
+  m_sendsAskedSinceLostLink.insert( PeerTransferKey( request.messageId(), requester.privateUuid() ) ); // a try of the receiver's, counted when the link goes
+  m_requestsNotedAtLinkLoss.insert( PeerTransferKey( request.messageId(), requester.privateUuid() ), m_linkLossesOf.value( requester_user_id ) );
 
   // **Deliberately unanswered, not refused**: whoever holds the new key
   // may know an offer's id from before the change. A refusal would end the
@@ -1565,6 +1568,30 @@ void Core::onFileTransferSendLookupCompleted( const FileTransferRecord& record, 
 
 void Core::serveFileTransferRequest( const FileTransferRecord& record, VNumber requester_id, FileSizeType requested_offset )
 {
+  // **A request is served on the link it came on, or not at all**: it
+  // waits for its row, read on another thread, and maybe for the original
+  // hashed again or the vault, and its link may be lost meanwhile -- over
+  // Bluetooth as over the network, since both reach pauseFileTransfersOf().
+  // Served on the next link, it would stream what nobody asked for there:
+  // this side Transferring, the receiver Paused and throwing every chunk
+  // away. Refused, the row stays as the loss left it, and the receiver asks
+  // again on the new link if it still wants the file. A serve with no
+  // request behind it (a stream opened again after a read failure) has no
+  // note and goes on.
+  const PeerTransferKey noted_key( record.messageId, record.peerUuid );
+  const auto noted = m_requestsNotedAtLinkLoss.constFind( noted_key );
+  if( noted != m_requestsNotedAtLinkLoss.constEnd() )
+  {
+    const quint64 losses_at_request = noted.value();
+    m_requestsNotedAtLinkLoss.erase( noted );
+    if( losses_at_request != m_linkLossesOf.value( requester_id ) )
+    {
+      qCDebug( lcCore ) << qPrintable( objectName() ) << "not serving message" << record.messageId << "to user id" << requester_id
+                         << "-- the request came over a link lost since";
+      return;
+    }
+  }
+
   emit fileTransferStateChanged( record.messageId, record.peerUuid, FileTransferRecord::Direction::Send, FileTransferState::Requesting );
 
   if( requested_offset < 0 || requested_offset > record.fileSize )
@@ -1620,6 +1647,7 @@ void Core::activateSendTransfer( const FileTransferRecord& record, VNumber reque
   transfer.fileSize = record.fileSize;
   transfer.nextOffsetToSend = requested_offset;
   transfer.lastAckedOffset = requested_offset;
+  transfer.ackedAtStart = requested_offset;
   transfer.contentHash = record.contentHash;
   transfer.localPath = record.localPath;
   transfer.fileName = record.fileName;
@@ -2246,8 +2274,7 @@ void Core::onFileTransferControlMessageReceived( VNumber sender_user_id, const M
              receive_it != m_activeReceiveTransfers.end() && is_from_its_sender( receive_it.value().peerUuid ) )
     {
       affected_direction = FileTransferRecord::Direction::Receive;
-      emit closeReceiveFileRequested( control.messageId() );
-      m_activeReceiveTransfers.erase( receive_it );
+      closePausedReceive( control.messageId() );
       found = true;
     }
     else if( QueuedFileTransferActivation queued; takeQueuedFileTransferActivation( key, queued ) )
@@ -2285,7 +2312,10 @@ void Core::onFileTransferControlMessageReceived( VNumber sender_user_id, const M
     // peer held**: nothing else would ever ask, so this side does. The
     // row decides: only one at OtherPerson takes it.
     qCDebug( lcCore ) << qPrintable( objectName() ) << "user id" << sender_user_id << "signaled resume for file transfer message" << control.messageId();
-    if( m_pausedFileTransferKeys.value( key, FileTransferRecord::Direction::Send ) == FileTransferRecord::Direction::Receive )
+    // **One read at a time**: it is said at the tap and again at the link
+    // that brings up, and a second answer would no longer count as theirs --
+    // the file asked for twice, or against the person here who holds it.
+    if( m_pausedFileTransferKeys.value( key, FileTransferRecord::Direction::Send ) == FileTransferRecord::Direction::Receive && !m_resumesAskedByPeer.contains( key ) )
     {
       m_resumesAskedByPeer.insert( key );
       emit fileTransferResumeRequested( control.messageId(), peer.privateUuid(), FileTransferRecord::Direction::Receive );
@@ -2404,8 +2434,7 @@ bool Core::pauseFileTransfer( const QUuid& message_id, const QUuid& peer_uuid )
 
     const QUuid resolved_peer_uuid = receive_it.value().peerUuid;
     const VNumber peer_id = receive_it.value().peerId;
-    emit closeReceiveFileRequested( message_id );
-    m_activeReceiveTransfers.erase( receive_it );
+    closePausedReceive( message_id );
 
     m_pausedFileTransferKeys.insert( PeerTransferKey( message_id, resolved_peer_uuid ), FileTransferRecord::Direction::Receive );
     m_transfersPausedByLostLink.remove( PeerTransferKey( message_id, resolved_peer_uuid ) );
@@ -2483,6 +2512,7 @@ bool Core::resumeFileTransfer( const QUuid& message_id, const QUuid& peer_uuid )
 
   const FileTransferRecord::Direction direction = it.value();
   m_pausedFileTransferKeys.erase( it );
+  m_fruitlessTries.remove( key );
 
   emit fileTransferResumeRequested( message_id, key.second, direction );
   return true;
@@ -2596,8 +2626,11 @@ void Core::onFileTransferResumeLookupCompleted( const FileTransferRecord& record
   const PeerTransferKey resume_key( record.messageId, record.peerUuid );
   if( m_resumesAskedByPeer.remove( resume_key ) )
   {
-    if( record.state != FileTransferState::Paused || record.heldBy != FileTransferHold::OtherPerson )
+    // Held by nobody, it resumes by itself: their Resume counts only once it has stopped trying.
+    const bool waits_for_them = record.heldBy == FileTransferHold::OtherPerson || ( record.heldBy == FileTransferHold::None && hasSpentItsTries( resume_key ) );
+    if( record.state != FileTransferState::Paused || !waits_for_them )
       return; // this side's person holds it, or it moved on: the peer's Resume decides nothing here
+    m_fruitlessTries.remove( resume_key );
     m_pausedFileTransferKeys.remove( resume_key );
   }
 
@@ -2737,6 +2770,7 @@ void Core::activateResumedReceiveTransfer( const FileTransferRecord& record, VNu
   transfer.peerId = peer_id;
   transfer.fileSize = record.fileSize;
   transfer.bytesReceived = record.bytesCheckpoint;
+  transfer.bytesAtStart = record.bytesCheckpoint;
   transfer.bytesCheckpointed = record.bytesCheckpoint;
   transfer.expectedContentHash = record.contentHash;
   transfer.fileName = record.fileName;
@@ -2793,6 +2827,7 @@ void Core::onReceiveFileOpenedForResume( const QUuid& message_id, FileSizeType o
   ActiveReceiveTransfer& transfer = it.value();
   transfer.awaitingResumeOpen = false;
   transfer.bytesReceived = offset;
+  transfer.bytesAtStart = offset;
   const bool below_checkpoint = offset < transfer.bytesCheckpointed;
   if( below_checkpoint )
   {
@@ -2850,13 +2885,22 @@ void Core::onFileTransferActiveRowsForPeerLoaded( VNumber peer_id, const QList<F
     if( record.heldBy != FileTransferHold::None )
       continue; // **A person's pause outlives the link**: it waits for that person
     if( record.direction != FileTransferRecord::Direction::Receive )
+    {
+      if( !primaryLinkIsBluetooth( peer_id ) )
+        m_fruitlessTries.remove( PeerTransferKey( record.messageId, record.peerUuid ) ); // the network: a send's count starts over as a download's
       continue; // only the receiving side re-requests -- see resumeFileTransfer()'s own doc comment; a Send-side row just waits for that fresh request, indistinguishable from a first-time one
+    }
     if( m_activeReceiveTransfers.contains( record.messageId ) || m_queuedFileTransferActivations.contains( PeerTransferKey( record.messageId, record.peerUuid ) ) )
       continue; // already streaming or waiting for a slot: a second connection's scan must not restart it from its checkpoint
     if( !fileTransferCanRunNow( peer_id, record.fileSize ) )
       continue; // too large for the Bluetooth link this peer came back on: Paused until a network link, as a disconnect left it
+    const PeerTransferKey key( record.messageId, record.peerUuid );
+    if( !primaryLinkIsBluetooth( peer_id ) )
+      m_fruitlessTries.remove( key );
+    else if( hasSpentItsTries( key ) )
+      continue; // link after link lost with nothing gained: a person's Resume, or the network
 
-    m_pausedFileTransferKeys.remove( PeerTransferKey( record.messageId, record.peerUuid ) ); // about to become active again -- onFileTransferResumeLookupCompleted() re-derives everything from `record` itself, not this map
+    m_pausedFileTransferKeys.remove( key ); // about to become active again -- onFileTransferResumeLookupCompleted() re-derives everything from `record` itself, not this map
     if( record.state == FileTransferState::Accepted )
       qCDebug( lcCore ) << qPrintable( objectName() ) << "auto-activating restart-survived accepted file transfer" << record.messageId << "with reconnected user id" << peer_id;
     else
@@ -2869,8 +2913,11 @@ void Core::onFileTransferActiveRowsForPeerLoaded( VNumber peer_id, const QList<F
   // sender's row then waits Paused for it. The failover to the links left
   // (failOverToRemainingLinks()) does the same for a link lost while
   // others remain.
-  if( m_userManager.findUser( peer_id ).status() == User::Online )
-    resendFinalFileChunkAcksTo( peer_id );
+  const User peer = m_userManager.findUser( peer_id );
+  if( peer.status() != User::Online )
+    return; // gone again while the rows were read: what waits for a link goes on asking for one
+  resendFinalFileChunkAcksTo( peer_id );
+  m_transfersAwaitingBluetooth.removeIf( [ &peer ]( const PeerTransferKey& key ) { return key.second == peer.privateUuid(); } );
 }
 
 void Core::askStalledDownloadsAgain()
@@ -2929,14 +2976,29 @@ void Core::askStalledDownloadsAgain()
     promoteQueuedFileTransferIfSlotFree();
 }
 
+void Core::closePausedReceive( const QUuid& message_id )
+{
+  const auto it = m_activeReceiveTransfers.find( message_id );
+  if( it == m_activeReceiveTransfers.end() )
+    return;
+  const ActiveReceiveTransfer& transfer = it.value();
+  const QUuid peer_uuid = transfer.peerUuid;
+  const FileSizeType bytes_received = transfer.bytesReceived;
+  const bool has_news = !transfer.inMemory && !transfer.fileClosed && !transfer.awaitingResumeOpen && bytes_received > transfer.bytesCheckpointed;
+  // Erased before the signals: a slot may reach back into Core.
+  m_activeReceiveTransfers.erase( it );
+  emit closeReceiveFileRequested( message_id );
+  if( has_news )
+    emit fileTransferCheckpointChanged( message_id, peer_uuid, FileTransferRecord::Direction::Receive, bytes_received );
+}
+
 void Core::setStalledDownloadAside( const QUuid& message_id )
 {
   const auto it = m_activeReceiveTransfers.find( message_id );
   if( it == m_activeReceiveTransfers.end() )
     return;
   const PeerTransferKey key( message_id, it.value().peerUuid );
-  emit closeReceiveFileRequested( message_id );
-  m_activeReceiveTransfers.erase( it );
+  closePausedReceive( message_id );
   m_pausedFileTransferKeys.insert( key, FileTransferRecord::Direction::Receive );
   m_downloadsSetAsideByStall.insert( key );
   // Held by nobody, as a lost link's: it resumes by itself, and a restart resumes it at the peer's reconnect.
@@ -3130,6 +3192,9 @@ void Core::onFileTransferRowsLookupCompleted( VNumber peer_id, FileTransferRecor
 
 void Core::rememberEndedSend( const PeerTransferKey& key )
 {
+  m_sendsAskedSinceLostLink.remove( key );
+  m_requestsNotedAtLinkLoss.remove( key );
+  m_fruitlessTries.remove( key );
   if( m_endedSendKeys.contains( key ) )
     return;
 
@@ -3161,6 +3226,11 @@ void Core::pauseFileTransfersOf( VNumber user_id, bool small_ones_go_on_over_blu
     return bluetooth_remains && file_size <= c_maxBluetoothFileTransferBytes;
   };
 
+  // A peer still linked over Bluetooth keeps its count: what it asked
+  // there can still be served there.
+  if( !bluetooth_remains )
+    countLinkLossOf( user_id );
+
   const QList<PeerTransferKey> send_keys = m_activeSendTransfers.keys();
   for( const PeerTransferKey& key : send_keys )
   {
@@ -3168,13 +3238,42 @@ void Core::pauseFileTransfersOf( VNumber user_id, bool small_ones_go_on_over_blu
     if( it == m_activeSendTransfers.end() || it.value().peerId != user_id || continues_over_bluetooth( it.value().fileSize ) )
       continue;
 
+    const FileSizeType file_size = it.value().fileSize;
+    if( small_ones_go_on_over_bluetooth )
+    {
+      // A voice message counts whatever it got: its receiver keeps it in memory and asks from 0 again.
+      const bool kept_something = it.value().vaultKind != VaultKind::Voice && it.value().lastAckedOffset > it.value().ackedAtStart;
+      if( m_sendsAskedSinceLostLink.remove( key ) || kept_something )
+        noteTryOverLostLink( key, kept_something );
+    }
     emit closeSendFileRequested( key.first, key.second );
     m_activeSendTransfers.erase( it );
     m_pausedFileTransferKeys.insert( key, FileTransferRecord::Direction::Send );
     if( small_ones_go_on_over_bluetooth )
-      m_transfersPausedByLostLink.insert( key );
+      notePausedByLostLink( key, file_size );
     emit fileTransferStateChanged( key.first, key.second, FileTransferRecord::Direction::Send, FileTransferState::Paused );
     ++paused_count;
+  }
+
+  // **A request is a try, served yet or not**: a request waits while the
+  // original is hashed again, and several merge into one serve, so a send
+  // active at the loss is not each try of the receiver's. What this peer
+  // asked over the link just lost and was not served on it counts here; a
+  // send going on over Bluetooth keeps its own.
+  if( small_ones_go_on_over_bluetooth )
+  {
+    const QUuid peer_uuid = m_userManager.findUser( user_id ).privateUuid();
+    QList<PeerTransferKey> asked; // taken out first: noteTryOverLostLink() prunes the set
+    for( const PeerTransferKey& key : std::as_const( m_sendsAskedSinceLostLink ) )
+    {
+      if( key.second == peer_uuid && !m_activeSendTransfers.contains( key ) )
+        asked.append( key );
+    }
+    for( const PeerTransferKey& key : asked )
+    {
+      m_sendsAskedSinceLostLink.remove( key );
+      noteTryOverLostLink( key, false );
+    }
   }
 
   const QList<QUuid> receive_message_ids = m_activeReceiveTransfers.keys();
@@ -3192,11 +3291,13 @@ void Core::pauseFileTransfersOf( VNumber user_id, bool small_ones_go_on_over_blu
       continue;
 
     const QUuid peer_uuid = it.value().peerUuid;
-    emit closeReceiveFileRequested( message_id );
-    m_activeReceiveTransfers.erase( it );
+    const FileSizeType file_size = it.value().fileSize;
+    if( small_ones_go_on_over_bluetooth )
+      noteTryOverLostLink( PeerTransferKey( message_id, peer_uuid ), !it.value().inMemory && it.value().bytesReceived > it.value().bytesAtStart );
+    closePausedReceive( message_id );
     m_pausedFileTransferKeys.insert( PeerTransferKey( message_id, peer_uuid ), FileTransferRecord::Direction::Receive );
     if( small_ones_go_on_over_bluetooth )
-      m_transfersPausedByLostLink.insert( PeerTransferKey( message_id, peer_uuid ) );
+      notePausedByLostLink( PeerTransferKey( message_id, peer_uuid ), file_size );
     emit fileTransferStateChanged( message_id, peer_uuid, FileTransferRecord::Direction::Receive, FileTransferState::Paused );
     ++paused_count;
   }
@@ -3223,6 +3324,62 @@ void Core::pauseFileTransfersOf( VNumber user_id, bool small_ones_go_on_over_blu
   if( paused_count > 0 )
     qCDebug( lcCore ) << qPrintable( objectName() ) << "auto-paused" << paused_count << "file transfer(s) for user id" << user_id
                        << ( small_ones_go_on_over_bluetooth ? "-- disconnected" : "-- its key changed" );
+}
+
+void Core::countLinkLossOf( VNumber user_id )
+{
+  const quint64 losses = ++m_linkLossesOf[ user_id ];
+  // A note older than the link just lost is a request whose row was never
+  // served nor refused (no row, a pause of this person's): dropped, unless
+  // the original or the vault is still being found for it.
+  const QUuid peer_uuid = m_userManager.findUser( user_id ).privateUuid();
+  m_requestsNotedAtLinkLoss.removeIf( [ this, &peer_uuid, losses ]( const QHash<PeerTransferKey, quint64>::iterator& noted )
+  {
+    return noted.key().second == peer_uuid && noted.value() + 1 < losses && !m_sendRecoveries.contains( noted.key() );
+  } );
+}
+
+void Core::notePausedByLostLink( const PeerTransferKey& key, FileSizeType file_size )
+{
+  m_transfersPausedByLostLink.insert( key );
+  if( file_size <= c_maxBluetoothFileTransferBytes && !hasSpentItsTries( key ) )
+    m_transfersAwaitingBluetooth.insert( key );
+}
+
+void Core::noteTryOverLostLink( const PeerTransferKey& key, bool kept_something )
+{
+  dropTriesOfEndedTransfers();
+  if( kept_something )
+  {
+    m_fruitlessTries.remove( key );
+    return;
+  }
+  const int tries = ++m_fruitlessTries[ key ];
+  if( hasSpentItsTries( key ) )
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "transfer of message" << key.first << "with" << key.second << "lost" << tries << "link(s) in a row with nothing gained -- no more over Bluetooth by itself";
+}
+
+void Core::dropTriesOfEndedTransfers()
+{
+  const auto has_ended = [ this ]( const PeerTransferKey& key )
+  {
+    return !m_pausedFileTransferKeys.contains( key ) && !m_activeReceiveTransfers.contains( key.first ) && !m_activeSendTransfers.contains( key )
+           && !m_sendRecoveries.contains( key );
+  };
+  m_fruitlessTries.removeIf( [ &has_ended ]( const QHash<PeerTransferKey, int>::iterator& tries ) { return has_ended( tries.key() ); } );
+  m_sendsAskedSinceLostLink.removeIf( has_ended );
+}
+
+bool Core::hasSpentItsTries( const PeerTransferKey& key ) const
+{
+  return m_fruitlessTries.value( key, 0 ) >= std::max( 1, m_outboxConfig.fileTransferFruitlessTriesMax );
+}
+
+bool Core::hasTransferAwaitingBluetooth( const User& user )
+{
+  // Resumed, cancelled, failed, or held by a person now: paused by its link no more.
+  m_transfersAwaitingBluetooth.removeIf( [ this ]( const PeerTransferKey& key ) { return !m_pausedFileTransferKeys.contains( key ) || !m_transfersPausedByLostLink.contains( key ); } );
+  return std::ranges::any_of( m_transfersAwaitingBluetooth, [ &user ]( const PeerTransferKey& key ) { return key.second == user.privateUuid(); } );
 }
 
 void Core::askLinkForTransfersPausedByItsLoss( const User& user, const NetworkAddress& heard_address )
@@ -3260,7 +3417,7 @@ void Core::loadPersistedActiveFileTransfers( const QList<FileTransferRecord>& re
     const PeerTransferKey key( record.messageId, record.peerUuid );
     m_pausedFileTransferKeys.insert( key, record.direction );
     if( record.heldBy == FileTransferHold::None )
-      m_transfersPausedByLostLink.insert( key ); // a person's pause asks for no link
+      notePausedByLostLink( key, record.fileSize ); // a person's pause asks for no link
   }
 
   if( !records.isEmpty() )
@@ -3539,6 +3696,7 @@ void Core::activateLegacySendTransfer( const FileTransferRecord& record, VNumber
     transfer.fileSize = record.fileSize;
     transfer.nextOffsetToSend = record.bytesCheckpoint;
     transfer.lastAckedOffset = record.bytesCheckpoint;
+    transfer.ackedAtStart = record.bytesCheckpoint;
     transfer.contentHash = record.contentHash;
     transfer.localPath = record.localPath;
     transfer.fileName = record.fileName;

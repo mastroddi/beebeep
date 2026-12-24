@@ -658,7 +658,7 @@ Item
             id: address_row
             objectName: "addressRow"
             label: search_screen.networkChosen ? qsTr( "Network, or an address in it" ) : qsTr( "Address or computer name" )
-            field.inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+            field.inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase | Qt.ImhNoFullscreen
             onTextChanged: search_screen.followText()
             field.onAccepted: search_screen.performAdd() // Enter adds, as the button
           }

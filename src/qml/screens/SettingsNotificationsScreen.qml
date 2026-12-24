@@ -44,7 +44,8 @@ SettingsPage
   title: qsTr( "Notifications" )
 
   // macOS keeps its own switches for BeeBEEP (banners, sounds, the Dock's count): always one click away.
-  readonly property bool onMac: Qt.platform.os === "osx" || Qt.platform.os === "macos"
+  /** Set by a test only: a Mac's own words. */
+  property bool onMac: Qt.platform.os === "osx" || Qt.platform.os === "macos"
 
   SettingsSection
   {
@@ -168,16 +169,19 @@ SettingsPage
 
     SettingsRow
     {
+      id: window_alert_row
       objectName: "windowAlertRow"
       visible: Qt.platform.os !== "android" && Qt.platform.os !== "ios"
       enabled: notificationController.notificationsEnabled
       iconName: "monitor"
-      title: qsTr( "Flash the window" )
-      subtitle: qsTr( "With each notification, the taskbar button flashes while BeeBEEP is not in front, until you open it." )
+      // A Mac has no taskbar: there the Dock's icon bounces.
+      title: notifications_page.onMac ? qsTr( "Bounce the Dock icon" ) : qsTr( "Flash the window" )
+      subtitle: notifications_page.onMac ? qsTr( "With each notification, BeeBEEP's icon in the Dock bounces while BeeBEEP is not in front, until you open it." )
+                                         : qsTr( "With each notification, the taskbar button flashes while BeeBEEP is not in front, until you open it." )
       trailing: ToggleSwitch
       {
         objectName: "windowAlertSwitch"
-        Accessible.name: qsTr( "Flash the window" ) // the row's title: the switch has no text of its own
+        Accessible.name: window_alert_row.title // the row's title: the switch has no text of its own
         checked: notificationController.windowAlertEnabled
         onToggled: notificationController.windowAlertEnabled = checked
       }

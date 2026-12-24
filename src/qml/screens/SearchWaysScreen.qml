@@ -110,7 +110,8 @@ SettingsPage
         title: qsTr( "Bluetooth" )
         //: Beside the "Bluetooth" switch of a search on a computer, where Bluetooth is off until turned on and not final yet.
         tag: appController.bluetoothExperimental && !unavailable ? qsTr( "Experimental" ) : ""
-        unavailableBecause: appController.bluetoothTurnedOffNote
+        lockedByAdministrator: appController.bluetoothTurnedOffByAdministrator
+        unavailableBecause: appController.bluetoothSearchTurnedOffNote
         subtitle: unavailable ? unavailableBecause
                 : appController.bluetoothRefusal.length > 0 ? appController.bluetoothRefusal
                 : appController.bluetoothSearchProblem.length > 0 ? appController.bluetoothSearchProblem

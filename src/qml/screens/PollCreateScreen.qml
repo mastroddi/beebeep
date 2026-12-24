@@ -244,6 +244,7 @@ Item
                 {
                   id: answer_field
                   objectName: "pollAnswerField" + answer_row.index
+                  inputMethodHints: Qt.ImhNoFullscreen
                   Layout.fillWidth: true
                   text: answer_row.text
                   maximumLength: appController.pollMaxAnswerLength

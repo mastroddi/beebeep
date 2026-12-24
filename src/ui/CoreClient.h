@@ -31,6 +31,7 @@
 #include "ChatArchiveContent.h"
 #include "ChatArchiveImportResult.h"
 #include "AttachmentForwardSource.h"
+#include "ChatDraft.h"
 #include "ChatForwardItem.h"
 #include "ForwardedAttachmentOrigin.h"
 #include "ChatMention.h"
@@ -298,6 +299,7 @@ public:
   /** @brief Core::updateLocalPreferences() with the local preferences as edit leaves them; edit runs on Core's thread. */
   void updateLocalPreferences( std::function<void( UserPreferences& preferences )> edit );
   void updateLocalAvatar( const QByteArray& png_bytes );
+  void removeLocalAvatar();
   /**
    * @brief The first run's network password through Core::updateNetworkPassword() (the switch on), then
    * Core::confirmLocalProfile() -- only when that password is the one in force; then( confirmed ) answers.
@@ -354,6 +356,7 @@ public:
   /** @brief Core::setDownloadFolder(); an empty path goes back to the system's folder. */
   void setDownloadFolder( const QString& folder_path );
   void setUseBonjour( bool enabled );
+  void setBluetoothUsed( bool used );
   void setBluetoothAlwaysOnEnabled( bool enabled );
   void setBluetoothRecognisedBy( BluetoothRecognisedBy recognised_by );
   /** @brief Core::setHearsPeopleNearbyOverBluetooth(); refused there while the rc locks it. */
@@ -468,6 +471,15 @@ public:
   /** @brief Core::requestDueMessagesCount(): the request's id, answered by dueMessagesCounted(). */
   [[nodiscard]] QUuid requestDueMessagesCount( VNumber chat_id, MessageRetention::Rule rule );
   void setChatDraft( VNumber chat_id, const QString& text, const QUuid& reply_to );
+  /**
+   * @brief chat_id's draft as this side last wrote it, else the published one: what a composer opening the chat shows.
+   *
+   * **Deliberately not state() alone**: a write reaches the published state
+   * a moment later, and a chat that changes window is closed in one and
+   * opened in the other within that moment -- the new composer would show
+   * the sentence without its last words, and then save it so.
+   */
+  [[nodiscard]] ChatDraft chatDraft( VNumber chat_id ) const;
   /** @brief Core::setChatDraft() with text and the reply the draft has on Core's thread: a draft saved for a chat not open, whose reply this side does not hold. */
   void setChatDraftText( VNumber chat_id, const QString& text );
   void flushChatDraft( VNumber chat_id );
@@ -847,6 +859,17 @@ private:
   std::shared_ptr<const CoreState> mp_state; /**< Replaced on this thread alone, under m_stateMutex: state() reads it here unlocked. */
   mutable QMutex m_stateMutex;               /**< For sharedState(), which another thread may call. */
   quint64 m_appliedSequence{ 0 };
+
+  /** @brief A draft on its way to Core: dropped once the published state holds it, unless another was written since. */
+  struct DraftOnItsWay
+  {
+    ChatDraft draft;
+    quint64 write{ 0 };
+  };
+  void keepDraftUntilPublished( const ChatDraft& draft, std::function<void( Core& )> change );
+  QHash<VNumber, DraftOnItsWay> m_draftsOnTheirWay;
+  quint64 m_draftWrites{ 0 };
+
   /** @brief Shared with each piece of posted work, which may finish after this object is gone. */
   std::shared_ptr<std::atomic<int>> mp_postsInFlight;
   QList<QMetaObject::Connection> m_relays;

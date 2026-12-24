@@ -44,11 +44,9 @@
  *
  * **One phrase, as typed**: the text trimmed at both ends is looked for
  * whole, never word by word. **Ignoring case and accents**: both sides
- * are folded code point by code point -- decomposed (NFKD), their
- * combining marks dropped, case-folded -- so "perche" finds "Perch\u00E9"
- * and "strasse" finds "Stra\u00DFe". Each folded unit remembers the code
- * point it came from, so a match is given back as a range of the
- * original text, never of the folded one.
+ * are folded by TextFold, so "perche" finds "Perch\u00E9" and "strasse"
+ * finds "Stra\u00DFe"; a match is given back as a range of the original
+ * text, never of the folded one.
  *
  * **Deliberately at least c_minimumLength characters**: one or two
  * letters match most of a long history, and decrypting all of it for

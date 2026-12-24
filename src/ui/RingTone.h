@@ -48,10 +48,17 @@ class QBuffer;
  *
  * **It plays on the person's speaker** (setDeviceProvider(), read at
  * each start): a speaker chosen while it is silent is the next ring's.
- * **In a format the speaker takes**: 16-bit mono at c_sampleRate when the
- * device says it supports it, else the device's preferred format
- * (formatFor()), the cycle synthesized in it -- a sink opened on a format
- * the device refuses plays nothing, with no error a person sees.
+ * **In a format the speaker takes, on all its channels**: 16-bit at
+ * c_sampleRate with the speaker's own channel count, each channel the
+ * same sample, when the device says it supports it, else the device's
+ * preferred format (formatFor(), AudioOutputFormat's rule), the cycle
+ * synthesized in it. A sink opened on a format the device refuses plays
+ * nothing, and a mono one on a speaker set up as 5.1 reaches its centre
+ * channel alone: either way no error a person sees.
+ *
+ * **A speaker's test says in the log what became of it**: the sink's
+ * states and errors, how much was played and, on Windows, the volume and
+ * the mute before and after.
  *
  * **The sound is behind startSound()/stopSound()**, as NotificationSound's
  * beep is, so a test counts the rings without a sound card.
@@ -81,10 +88,10 @@ public:
   void playOnce();
   [[nodiscard]] bool isPlayingOnce() const noexcept { return m_playingOnce; }
 
-  /** @brief The format the ring is made in when the speaker takes it: 16-bit mono at c_sampleRate. */
+  /** @brief The ring's format where there is no speaker to ask: 16-bit mono at c_sampleRate. */
   [[nodiscard]] static QAudioFormat wantedFormat();
 
-  /** @brief wantedFormat() when device supports it (or is null), else device's preferred format. */
+  /** @brief 16-bit at c_sampleRate on device's own channels when it supports it, else its preferred format; wantedFormat() for a null device. */
   [[nodiscard]] static QAudioFormat formatFor( const QAudioDevice& device );
 
   /**
@@ -102,11 +109,16 @@ protected:
 
 private:
   void playCycle();
+  void onSinkStateChanged();
+  /** @brief Stops the sink and deletes it: the next start opens the speaker again. */
+  void letSinkGo();
+  /** @brief The sink's state, error and progress, and Windows' volumes, for the log of a test. */
+  [[nodiscard]] QString testFacts() const;
 
   DeviceProvider m_deviceProvider;
   QByteArray m_cycle;
-  QByteArray m_sinkDeviceId; // the device mp_sink plays on: another one chosen makes a new sink
-  QAudioSink* mp_sink{ nullptr }; // a child, made at the first start
+  QByteArray m_sinkDeviceId; // the device mp_sink plays on
+  QAudioSink* mp_sink{ nullptr }; // a child, made at each start
   QBuffer* mp_buffer{ nullptr };  // a child
   bool m_ringing{ false };
   bool m_playingOnce{ false };

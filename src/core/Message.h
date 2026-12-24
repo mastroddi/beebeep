@@ -135,6 +135,8 @@ public:
    * carries, not whether two builds can talk.
    */
   [[nodiscard]] static quint8 networkFormatVersion() noexcept;
+  /** @brief The lowest frame version read (100): every frame version since, this build's and any later one's, is at least this. */
+  [[nodiscard]] static quint8 oldestReadableVersion() noexcept;
 
   /**
    * @brief Default constructor creating an empty, invalid message instance.

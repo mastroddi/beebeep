@@ -28,7 +28,8 @@ If you find a weakness in BeeBEEP -- in its encryption, its authentication,
 the way it handles what arrives from the network, its plugins or its
 console -- tell its author privately, in either of two ways:
 
-- **by mail**: Marco Mastroddi, **bugs\@beebeep.net**;
+- **by mail**: Marco Mastroddi, **support\@beebeep.net**, with
+  **Security** in the subject;
 - **on GitHub**: the **Report a vulnerability** button on the
   repository's **Security** tab,
   https://github.com/mastroddi/beebeep/security/advisories/new -- only

@@ -1652,7 +1652,7 @@ void PluginHost::closeRecord( PluginSession& record, PluginSessionControlPayload
   }
 }
 
-void PluginHost::forgetRecord( const QUuid& session_id )
+void PluginHost::forgetRecord( QUuid session_id )
 {
   PluginSession* record = m_records.take( session_id );
   if( record == nullptr )
@@ -1803,7 +1803,7 @@ bool PluginHost::adoptSession( const PluginSession& record )
   return true;
 }
 
-void PluginHost::restoreOrForget( const QUuid& session_id, const std::optional<PluginSession>& previous )
+void PluginHost::restoreOrForget( QUuid session_id, const std::optional<PluginSession>& previous )
 {
   if( previous.has_value() )
     touchRecord( *keepRecord( *previous ) );

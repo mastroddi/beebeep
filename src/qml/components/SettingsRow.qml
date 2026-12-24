@@ -61,6 +61,8 @@ import QtQuick.Templates as T
 // disabled as the administrator's, with no mark and nothing on a tap -- the
 // page shows the reason, as this row's own subtitle or once for its card.
 // Tab still reaches the row, and a screen reader reads the reason first.
+// Both at once, the administrator being why: the mark too, with its words
+// on a tap, and the reason read in their place.
 //
 // **A Control, not a plain Item**: it says how the focus came to it
 // (focusReason), so the page brings it into sight for the keyboard alone.
@@ -188,14 +190,15 @@ T.Control
   Accessible.role: settings_row.opens ? Accessible.Button : Accessible.StaticText
   Accessible.name: ( settings_row.tag.length > 0 ? settings_row.title + ", " + settings_row.tag : settings_row.title )
                    + ( settings_row.value.length > 0 ? ", " + settings_row.value : "" )
-  Accessible.description: settings_row.lockedByAdministrator
-                          ? administrator_mark.explanation + ( settings_row.subtitle.length > 0 ? " " + settings_row.subtitle : "" )
-                          : settings_row.unavailable && settings_row.subtitle !== settings_row.unavailableBecause
-                            ? settings_row.unavailableBecause + ( settings_row.subtitle.length > 0 ? " " + settings_row.subtitle : "" )
+  Accessible.description: settings_row.unavailable
+                          ? settings_row.unavailableBecause + ( settings_row.subtitle.length > 0 && settings_row.subtitle !== settings_row.unavailableBecause ? " " + settings_row.subtitle : "" )
+                          : settings_row.lockedByAdministrator
+                            ? administrator_mark.explanation + ( settings_row.subtitle.length > 0 ? " " + settings_row.subtitle : "" )
                             : settings_row.subtitle
   Accessible.focusable: settings_row.opens || settings_row.heldBack
-  Accessible.selectable: settings_row.opens && !settings_row.showsChevron // a sidebar row, one of which is open beside it
-  Accessible.selected: settings_row.selected
+  // A sidebar row, one of which is open beside it. Checked, never selected: Windows reads "selected" of a list's row alone.
+  Accessible.checkable: settings_row.opens && !settings_row.showsChevron
+  Accessible.checked: settings_row.selected
   Accessible.onPressAction: settings_row.opens || settings_row.lockedByAdministrator ? settings_row.press() : undefined
 
   // Lit or pressed: inside a card's rounded corners on its first and last row.
@@ -342,7 +345,7 @@ T.Control
         wrapMode: Text.Wrap
         font.pointSize: theme.fontSizeCaption
         // The reason itself is read in full: never greyed with the rest.
-        color: settings_row.enabled && ( !settings_row.heldBack || ( !settings_row.lockedByAdministrator && settings_row.subtitle === settings_row.unavailableBecause ) ) ? settings_row.subtitleColor : theme.textDisabledColor
+        color: settings_row.enabled && ( !settings_row.heldBack || ( settings_row.unavailable && settings_row.subtitle === settings_row.unavailableBecause ) ) ? settings_row.subtitleColor : theme.textDisabledColor
       }
     }
 

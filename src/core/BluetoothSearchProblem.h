@@ -51,6 +51,8 @@ enum class BluetoothSearchProblem : quint8
   PasswordUnreadable = 8, /**< A network password is wanted but the keyring did not give it: no Bluetooth, never the open air. */
   PasswordMissing = 9,    /**< A network password is wanted but none is stored on this device: no Bluetooth, never the open air. */
   TurnedOff = 10,         /**< This BeeBEEP leaves Bluetooth alone on this system (BluetoothTurnedOff): from the start, for the whole run. */
+  TurnedOffByAdministrator = 11, /**< As TurnedOff, by the administrator's beebeep.rc (`[Bluetooth] Enabled=false`). */
+  TurnedOffByPerson = 12, /**< As TurnedOff, by the person's own "Use Bluetooth" switch: until they turn it on again, no restart needed. */
   NumBluetoothSearchProblems
 };
 

@@ -194,7 +194,7 @@ void CatalogueReader::refresh()
   const QUrl url = urlOf( QLatin1String( c_catalogueName ) );
   if( !m_policy.fetches || !isSourceAllowed( url ) )
   {
-    qCDebug( lcCore ) << qPrintable( objectName() ) << "not read:" << ( !hasCatalogue() ? "no [Catalogue] Source in beebeep.rc" : m_policy.fetches ? "the source is not https" : "[Catalogue] Fetch=off in beebeep.rc" );
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "not read:" << ( !hasCatalogue() ? "no catalogue on this platform without a [Catalogue] Source in beebeep.rc" : m_policy.fetches ? "the source is not https" : "[Catalogue] Fetch=off in beebeep.rc" );
     QMetaObject::invokeMethod( this, [ this ]() { emit readFinished( ReadOutcome::Off ); }, Qt::QueuedConnection );
     return;
   }

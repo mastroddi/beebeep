@@ -27,10 +27,9 @@
 #include "ChatTextFormat.h"
 #include "ChatTextSearch.h"
 #include "Log.h"
-#include "LogText.h"
+#include "PickedFile.h"
 #include "TextRules.h"
 
-#include <QSaveFile>
 #include <QSettings>
 
 #include <algorithm>
@@ -160,20 +159,10 @@ QString CodeViewer::fileNameFor( const QString& language ) const
 
 bool CodeViewer::saveTo( const QUrl& file_url, const QString& code )
 {
-  const QString path = file_url.isLocalFile() ? file_url.toLocalFile() : file_url.toString();
-  if( path.isEmpty() )
-    return false;
-
-  QSaveFile file( path );
-  if( !file.open( QIODevice::WriteOnly ) )
+  QString reason;
+  if( !PickedFile::write( file_url, code.toUtf8(), &reason ) )
   {
-    qCWarning( lcUi ) << qPrintable( objectName() ) << "could not open" << qPrintable( file_url.isLocalFile() ? LogText::path( path ) : file_url.scheme() ) << "to save a code:" << file.errorString();
-    return false;
-  }
-  const QByteArray bytes = code.toUtf8();
-  if( file.write( bytes ) != bytes.size() || !file.commit() )
-  {
-    qCWarning( lcUi ) << qPrintable( objectName() ) << "could not write a code to" << qPrintable( file_url.isLocalFile() ? LogText::path( path ) : file_url.scheme() ) << ":" << file.errorString();
+    qCWarning( lcUi ) << qPrintable( objectName() ) << "could not save a code to" << qPrintable( PickedFile::shownInLog( file_url ) ) << ":" << reason;
     return false;
   }
   return true;

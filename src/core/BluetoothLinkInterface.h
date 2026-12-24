@@ -137,6 +137,19 @@ public:
    */
   [[nodiscard]] virtual QString deviceKey() const { return QString(); }
 
+  /**
+   * @brief Whether a frame written now goes out soon; BluetoothLinkObserverInterface::onLinkTakesFrames() says when it is so again.
+   *
+   * False only on a link that lets its writes out by the clock
+   * (BluetoothNotifyPacer). **A frame written all the same is kept, never
+   * refused**: it is the writer that waits, so what matters more can still
+   * go first.
+   */
+  [[nodiscard]] virtual bool takesFrames() const { return true; }
+
+  /** @brief The peer closed saying it missed some of our chunks: a link that paces its writes slows down. */
+  virtual void notePeerMissedChunks() {}
+
   /** @brief On an accepted link: another central is at its other end, and the platform never said the first one went. What this link learnt of the first (its MTU, its address) is forgotten. */
   virtual void centralReplaced() {}
 };

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><!-- BEEP, the room of whoever is online now: default-chat-signal.svg's sign as an icon among the others, as wide and as heavy as they are. Recolored at runtime. -->
+  <circle cx="12" cy="12" r="2.4" fill="#000000"/>
+  <path d="M 15.75 8.25 A 5.3 5.3 0 0 1 15.75 15.75" fill="none" stroke="#000000" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M 8.25 15.75 A 5.3 5.3 0 0 1 8.25 8.25" fill="none" stroke="#000000" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M 18.72 5.28 A 9.5 9.5 0 0 1 18.72 18.72" fill="none" stroke="#000000" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M 5.28 18.72 A 9.5 9.5 0 0 1 5.28 5.28" fill="none" stroke="#000000" stroke-width="2.1" stroke-linecap="round"/>
+</svg>

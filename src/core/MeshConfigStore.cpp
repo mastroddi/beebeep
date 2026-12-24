@@ -80,6 +80,9 @@ constexpr ParameterBinding c_bindings[] = {
   // 0 or 1: a boolean, as every parameter here is a number.
   { "bluetoothWriteWithResponse", &MeshConfig::bluetoothWriteWithResponse, 0, 1 },
   { "bluetoothWriteTimeoutMsecs", &MeshConfig::bluetoothWriteTimeoutMsecs, 100, 60000 },
+  { "bluetoothNotifyBurst",      &MeshConfig::bluetoothNotifyBurst,      1,    1000 },
+  // 0 is a meaning: all at once.
+  { "bluetoothNotifyPerSecond",  &MeshConfig::bluetoothNotifyPerSecond,  0,    10000 },
   { "bluetoothAdapterPollMsecs", &MeshConfig::bluetoothAdapterPollMsecs, 100,  60000 },
   { "bluetoothAdapterAbsentPollSecs", &MeshConfig::bluetoothAdapterAbsentPollSecs, 1, 3600 },
   // 0 is a meaning: no watchdog.

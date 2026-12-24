@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "AppController.h"
+#include "BootClock.h"
 #include "ShownPresence.h"
 #include "SmartPasswordProtection.h"
 #include "AvatarImagePreparer.h"
@@ -30,6 +31,7 @@
 #include "BluetoothRecognisedByWords.h"
 #include "ChatMessagePublicSender.h"
 #include "BluetoothSearchProblem.h"
+#include "BluetoothTurnedOff.h"
 
 #include "ColorPalette.h"
 #include "CoreClient.h"
@@ -339,6 +341,11 @@ qint64 AppController::localAvatarVersion() const
   return last_modified.isValid() ? last_modified.toMSecsSinceEpoch() : 0;
 }
 
+bool AppController::isLocalAvatarSet() const
+{
+  return m_client.state().users().localUser().avatar().avatar().isValid();
+}
+
 bool AppController::localProfileConfigured() const
 {
   return m_client.state().settings().isLocalProfileConfigured();
@@ -443,7 +450,9 @@ QString AppController::bluetoothSearchProblem() const
   case BluetoothSearchProblem::Refused:
     return tr( "Bluetooth did not start: search again, or turn Bluetooth off and on" );
   case BluetoothSearchProblem::TurnedOff:
-    return bluetoothTurnedOffNote();
+  case BluetoothSearchProblem::TurnedOffByAdministrator:
+  case BluetoothSearchProblem::TurnedOffByPerson:
+    return bluetoothSearchTurnedOffNote();
   case BluetoothSearchProblem::None:
   case BluetoothSearchProblem::NumBluetoothSearchProblems:
     break;
@@ -453,10 +462,39 @@ QString AppController::bluetoothSearchProblem() const
 
 QString AppController::bluetoothTurnedOffNote() const
 {
+  if( isBluetoothTurnedOffByAdministrator() )
+    //: Under each option about Bluetooth on a computer whose administrator turned it off for BeeBEEP; on a page it also stands alone, over the options it is about. As "Turned off by your administrator.", with Bluetooth named.
+    return tr( "Bluetooth is turned off by your administrator." );
+  if( m_client.state().app().bluetoothSearchProblem() == BluetoothSearchProblem::TurnedOffByPerson )
+    //: Under each option about Bluetooth once the person has turned off "Use Bluetooth"; on the Privacy page it also stands alone, over the options it is about. Settings > Network is the page of that switch.
+    return tr( "Bluetooth is turned off in Settings > Network." );
   if( m_client.state().app().bluetoothSearchProblem() != BluetoothSearchProblem::TurnedOff )
     return QString();
   //: Under each option about Bluetooth, which cannot be turned on there: a later version of BeeBEEP for Windows will use Bluetooth again.
   return tr( "For now Bluetooth is turned off in BeeBEEP for Windows." );
+}
+
+QString AppController::bluetoothSearchTurnedOffNote() const
+{
+  if( m_client.state().app().bluetoothSearchProblem() == BluetoothSearchProblem::TurnedOffByPerson )
+    //: Under the search's "Bluetooth" switch, which cannot be used then: the person has turned off "Use Bluetooth", in Settings > Network.
+    return tr( "You cannot search over Bluetooth: it is turned off in Settings > Network." );
+  return bluetoothTurnedOffNote();
+}
+
+bool AppController::usesBluetooth() const
+{
+  return !BluetoothTurnedOff::isReason( m_client.state().app().bluetoothSearchProblem() );
+}
+
+QString AppController::bluetoothUseHeldNote() const
+{
+  return m_client.state().app().bluetoothSearchProblem() == BluetoothSearchProblem::TurnedOffByPerson ? QString() : bluetoothTurnedOffNote();
+}
+
+bool AppController::isBluetoothTurnedOffByAdministrator() const
+{
+  return m_client.state().app().bluetoothSearchProblem() == BluetoothSearchProblem::TurnedOffByAdministrator;
 }
 
 bool AppController::isBluetoothSearchProblemWarning() const
@@ -480,7 +518,7 @@ bool AppController::isBluetoothBarShown() const
   if( !m_bluetoothRefusal.isEmpty() )
     return true;
   const BluetoothSearchProblem problem = m_client.state().app().bluetoothSearchProblem();
-  return problem != BluetoothSearchProblem::None && problem != BluetoothSearchProblem::NoAdapter && problem != BluetoothSearchProblem::TurnedOff;
+  return problem != BluetoothSearchProblem::None && problem != BluetoothSearchProblem::NoAdapter && !BluetoothTurnedOff::isReason( problem );
 }
 
 QString AppController::bluetoothBarText() const
@@ -511,6 +549,8 @@ QString AppController::bluetoothBarText() const
   case BluetoothSearchProblem::None:
   case BluetoothSearchProblem::NoAdapter:
   case BluetoothSearchProblem::TurnedOff:
+  case BluetoothSearchProblem::TurnedOffByAdministrator:
+  case BluetoothSearchProblem::TurnedOffByPerson:
   case BluetoothSearchProblem::NumBluetoothSearchProblems:
     break;
   }
@@ -900,6 +940,11 @@ QString AppController::birthDateText( const QString& iso_date ) const
 QString AppController::compactDuration( qint64 msecs ) const
 {
   return DurationText::compact( msecs );
+}
+
+qint64 AppController::bootMsecs() const noexcept
+{
+  return BootClock::msecs();
 }
 
 QString AppController::clockDuration( qint64 msecs ) const
@@ -1347,8 +1392,12 @@ void AppController::updateBluetoothAlwaysOn( bool enabled )
 
 void AppController::stopUsingBluetooth()
 {
-  setSearchByBluetooth( false );
-  updateBluetoothAlwaysOn( false );
+  updateUsesBluetooth( false ); // the one switch, never the two choices below it: turned on again, they are as they were
+}
+
+void AppController::updateUsesBluetooth( bool used )
+{
+  m_client.setBluetoothUsed( used ); // bluetoothSearchProblemChanged() follows Core's own signal
 }
 
 bool AppController::hearsPeopleNearbyOverBluetooth() const
@@ -1646,6 +1695,11 @@ void AppController::updateAvatar( const QByteArray& png_bytes )
     return;
   }
   m_client.updateLocalAvatar( png_bytes );
+}
+
+void AppController::removeAvatar()
+{
+  m_client.removeLocalAvatar();
 }
 
 void AppController::confirmLocalProfile( const QString& network_password )

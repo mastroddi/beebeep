@@ -48,17 +48,11 @@
  * something a generic QSortFilterProxyModel forwards; only the ListView's
  * own `model:` binding in either screen points at the proxy instead.
  *
- * **Deliberately hybrid matching, not pure "starts with"**: a short
- * filterPrefix (up to `c_containsMinLength - 1` characters) matches via
- * `startsWith()`, a longer one via `contains()` (see filterAcceptsRow()) --
- * a couple of typed characters are almost always someone starting a name,
- * so `startsWith()` alone stays useful/predictable there, but once enough
- * has been typed to be a deliberate search rather than a prefix, requiring
- * the match to start at position 0 stops finding an otherwise-obvious
- * mid-string hit.
- *
- * The match is RowFilter's, shared with RowFilterProxyModel (the chat
- * list, whose rows move: a filter alone, a move forwarded as a move).
+ * **The match is NameSearch's**: each word typed starts a word of the
+ * name, in any order, a long one may be anywhere in it, case and accents
+ * ignored -- through RowFilter, shared with RowFilterProxyModel (the chat
+ * list, whose rows move: a filter alone, a move forwarded as a move), and
+ * matches() for a text the screen shows beside the row.
  *
  * filterPrefix empty means "no filtering" (every row accepted), not
  * "match nothing" -- an unset/typo'd filterRoleName degrades the same
@@ -145,6 +139,9 @@ public:
    * @param value Compared as text: a ListView's `section` is always a string.
    */
   [[nodiscard]] Q_INVOKABLE int countOf( const QString& role_name, const QVariant& value ) const;
+
+  /** @brief Whether text is found by filterPrefix, as a row is: a screen's own text (a person's device) by the same rule. */
+  [[nodiscard]] Q_INVOKABLE bool matches( const QString& text ) const;
 
 signals:
   void filterRoleNameChanged();

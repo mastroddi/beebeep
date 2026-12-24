@@ -31,6 +31,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 
 namespace
 {
@@ -50,6 +51,9 @@ QList<QRect> availableAreas()
   }
   return areas;
 }
+
+/** @brief What saveWindowGeometry() writes of a window, the last one always. */
+constexpr const char* c_savedKeys[] = { "x", "y", "width", "height", "visibility" };
 
 /** @brief The area of r, 0 for an empty rectangle. */
 qint64 areaOf( const QRect& r )
@@ -147,6 +151,23 @@ bool WindowGeometryController::restoreWindowGeometry( QWindow* p_window, const Q
   return true;
 }
 
+void WindowGeometryController::forgetGroup( const QString& group_name )
+{
+  if( !m_readOnly )
+    m_settings.remove( group_name );
+}
+
+bool WindowGeometryController::hasSavedGeometry( const QString& group_name ) const
+{
+  return m_settings.contains( group_name + QLatin1Char( '/' ) + QLatin1String( c_savedKeys[ std::size( c_savedKeys ) - 1 ] ) );
+}
+
+void WindowGeometryController::restoreMaximized( QWindow* p_window, const QString& group_name )
+{
+  if( p_window && m_settings.value( QStringLiteral( "%1/visibility" ).arg( group_name ) ).toInt() == QWindow::Maximized )
+    p_window->setWindowStates( p_window->windowStates() | Qt::WindowMaximized );
+}
+
 void WindowGeometryController::centerWindow( QWindow* p_window )
 {
   if( !p_window )
@@ -175,6 +196,62 @@ void WindowGeometryController::fitWindowToContent( QWindow* p_window, const QSiz
     return;
   const QSize frame_size = client_size.expandedTo( p_window->minimumSize() ).grownBy( frame_margins );
   applyFrame( p_window, centeredFrame( frame_size, screen->availableGeometry() ), frame_margins );
+}
+
+void WindowGeometryController::resetWindows()
+{
+  qCInfo( lcUi ) << qPrintable( objectName() ) << "puts every window back to its first place and size";
+  forgetSavedPlaces();
+  emit windowsReset();
+}
+
+void WindowGeometryController::forgetSavedPlaces()
+{
+  forgetPendingChange();
+  if( m_readOnly )
+    return;
+
+  const QString last_key = QLatin1Char( '/' ) + QLatin1String( c_savedKeys[ std::size( c_savedKeys ) - 1 ] );
+  const QStringList keys = m_settings.allKeys(); // every depth: a chat's window has its group inside another
+  for( const QString& saved_key : keys )
+  {
+    if( !saved_key.endsWith( last_key ) )
+      continue;
+    const QString group_name = saved_key.chopped( last_key.size() );
+    for( const char* key : c_savedKeys )
+      m_settings.remove( group_name + QLatin1Char( '/' ) + QLatin1String( key ) );
+    qCDebug( lcUi ) << qPrintable( objectName() ) << "forgot the place of" << qPrintable( group_name );
+  }
+  m_settings.sync();
+}
+
+void WindowGeometryController::resetWindow( QWindow* p_window, const QSize& first_size, const QSize& content, const QSize& chrome )
+{
+  if( !p_window )
+    return;
+
+  const Qt::WindowStates large_states = Qt::WindowMaximized | Qt::WindowFullScreen;
+  const bool was_large = p_window->windowStates().testAnyFlags( large_states );
+  if( was_large )
+    p_window->setWindowStates( p_window->windowStates() & ~large_states );
+
+  const auto place = [ this, p_window, first_size, content, chrome ]()
+  {
+    if( !content.isEmpty() )
+    {
+      fitWindowToContent( p_window, content, chrome );
+      return;
+    }
+    const QScreen* screen = p_window->screen() ? p_window->screen() : QGuiApplication::primaryScreen();
+    if( !screen )
+      return;
+    const QMargins frame_margins = knownFrameMargins( p_window );
+    const QSize frame_size = first_size.expandedTo( p_window->minimumSize() ).grownBy( frame_margins );
+    applyFrame( p_window, centeredFrame( frame_size, screen->availableGeometry() ), frame_margins );
+  };
+  place();
+  if( was_large )
+    QTimer::singleShot( c_leaveLargeMsecs, p_window, place ); // p_window its context: nothing once it is gone
 }
 
 void WindowGeometryController::watchWindow( QWindow* p_window, const QString& group_name )

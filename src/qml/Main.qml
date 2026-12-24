@@ -45,8 +45,9 @@ ThemedWindow
   // Resizing down to 320x320 exactly (width == height, not >) keeps the
   // bottom bar -- a corner of manual desktop resizing, not a real device
   // orientation, so left as is.
-  width: 340
-  height: 580
+  readonly property size firstSize: Qt.size( 340, 580 )
+  width: main_window.firstSize.width
+  height: main_window.firstSize.height
   minimumWidth: 320
   minimumHeight: 320
   // **Deliberately hidden at first on a computer**: shown at its base 340 x
@@ -120,6 +121,9 @@ ThemedWindow
   flags: Qt.Window | ( main_window.isMobile ? Qt.ExpandedClientAreaHint : 0 )
   visibility: main_window.isMobile ? Window.AutomaticVisibility : Window.Hidden
 
+  /** The chats' own windows while that is on, for the menu bar's Window menu; null otherwise. */
+  readonly property var chatWindowsOn: chatWindows !== null && chatWindows.enabled ? chatWindows : null
+
   readonly property real keyboardInset: main_window.keyboardAvoider.inset
 
   // Keeps notificationController's own windowActive property in sync with
@@ -187,12 +191,22 @@ ThemedWindow
     main_window.placedAtStart = true;
     if( !windowGeometryController.restoreWindowGeometry( main_window, "MainWindow" ) )
       windowGeometryController.centerWindow( main_window );
+    windowGeometryController.restoreMaximized( main_window, "MainWindow" );
     const way = startAtLogin.windowAtStart( windowHider.isTrayAvailable(), !main_window.shell_visible, startWindowSetting.start )
+    // As it is, never show() nor showMinimized(): they would drop the maximized state just given.
     if( way === "minimized" )
-      main_window.showMinimized();
+      windowHider.showMinimizedAsItWas( main_window );
     else if( way === "open" )
-      main_window.show();
+      windowHider.showAsItWas( main_window );
     windowGeometryController.watchWindow( main_window, "MainWindow" );
+  }
+
+  // Settings > General, "Reset BeeBEEP's window", or a later start with --reset-windows.
+  Connections
+  {
+    target: windowGeometryController
+    enabled: !main_window.isMobile && main_window.placedAtStart
+    function onWindowsReset() { windowGeometryController.resetWindow( main_window, main_window.firstSize ) }
   }
 
   Connections
@@ -262,7 +276,13 @@ ThemedWindow
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.top: parent.top
-    sourceComponent: AppMenuBar { showLegacyImport: legacyImportController.available; plugins: pluginController.plugins }
+    sourceComponent: AppMenuBar
+    {
+      showLegacyImport: legacyImportController.available
+      plugins: pluginController.plugins
+      chatWindows: main_window.chatWindowsOn
+      mainWindow: main_window
+    }
   }
 
   // The keys the bar's items would carry, where no bar does: Ctrl+Q,

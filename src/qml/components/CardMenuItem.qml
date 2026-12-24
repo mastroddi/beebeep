@@ -43,6 +43,8 @@ MenuItem
 
   /** The icon's name under qrc:/icons/; empty keeps its place, so the labels stay in one column. */
   property string iconName
+  /** A picture with colours of its own (a Mini App's icon), in the icon's place once it is there; empty for none. */
+  property string iconUrl
   /** An entry that deletes: the icon and the label in the danger colour. */
   property bool destructive: false
   /** An entry that leads on to more entries without a sub-menu of its own (a message's "More"): a sub-menu's chevron. */
@@ -105,8 +107,19 @@ MenuItem
         anchors.fill: parent
         size: 20
         name: menu_item.iconName
-        visible: name.length > 0
+        visible: name.length > 0 && !own_picture.visible
         color: menu_item.unavailable && menu_item.enabled ? theme.textDisabledColor : menu_item.tint
+        Accessible.ignored: true
+      }
+
+      Image
+      {
+        id: own_picture
+        objectName: "cardMenuItemPicture"
+        anchors.fill: parent
+        visible: status === Image.Ready
+        source: menu_item.iconUrl
+        sourceSize: Qt.size( 20 * Screen.devicePixelRatio, 20 * Screen.devicePixelRatio )
         Accessible.ignored: true
       }
     }

@@ -41,6 +41,9 @@ TextField
 {
   id: search_field
 
+  // The page stays in sight on Android, as ManyLineField's; a use that sets its own hints keeps this one among them.
+  inputMethodHints: Qt.ImhNoFullscreen
+
   implicitHeight: 40
   leftPadding: 40
   rightPadding: clear_button.visible ? clear_button.width : 12

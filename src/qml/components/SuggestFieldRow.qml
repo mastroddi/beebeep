@@ -134,6 +134,7 @@ Item
     {
       id: text_field
       objectName: "suggestFieldText"
+      inputMethodHints: Qt.ImhNoFullscreen
       Layout.fillWidth: true
       rightPadding: chevron_button.width + 4
       Accessible.name: suggest_field_row.label
@@ -259,6 +260,7 @@ Item
             highlighted: suggestion_row.index === suggest_field_row.markedIndex
             focusPolicy: Qt.NoFocus
             Accessible.name: suggestion_row.text
+            Accessible.onPressAction: suggestion_row.click() // Qt tells a screen reader that a button can be pressed, never a list's row
             onClicked: suggest_field_row.choose( suggestion_row.modelData.name )
 
             // The line between the last ones used and the rest.

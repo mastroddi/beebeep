@@ -34,9 +34,10 @@ import "../components"
 // closed by its own End or Back or the system's close, and gone with the
 // session when it ends elsewhere. **Closing a live game asks first**: the
 // table ends for everyone (LeaveGameDialog), until a person can leave one
-// alone. **A game for one closes with no question and ends**: nobody else
-// is at the table, and the game keeps its own state in its page, so opened
-// again it goes on where it was. A game's window keeps its size and place
+// alone. **A game for one asks only where closing loses it** (its session's
+// `endLosesGame`): the cards against the computer, whose table goes with the
+// session. One that keeps its own state in its page closes with no question
+// and ends: opened again it goes on where it was. A game's window keeps its size and place
 // per game. **A screen that shows something at its own proportions** (a
 // shared screen: its `preferredContentSize`) gets its window sized to them
 // once, as soon as the size is known -- at most 80 % of the screen's short
@@ -111,6 +112,17 @@ ThemedWindow
     windowGeometryController.fitWindowToContent( plugin_session_window, content, session_screen.contentChrome )
   }
 
+  Connections
+  {
+    target: windowGeometryController
+    function onWindowsReset()
+    {
+      const content = plugin_session_window.isGame ? Qt.size( 0, 0 ) : session_screen.preferredContentSize
+      windowGeometryController.resetWindow( plugin_session_window, Qt.size( plugin_session_window.defaultWidth, plugin_session_window.defaultHeight ),
+                                            content, session_screen.contentChrome )
+    }
+  }
+
   PluginSessionScreen
   {
     id: session_screen
@@ -127,6 +139,7 @@ ThemedWindow
     anchors.centerIn: parent
     width: Math.min( plugin_session_window.width * 0.9, 340 )
     gameName: session_screen.fields.pluginName || ""
+    alone: session_screen.fields.solo === true
     onLeft:
     {
       plugin_session_window.leaving = true
@@ -155,9 +168,11 @@ ThemedWindow
   onClosing: ( close ) =>
   {
     const fields = pluginController.session( plugin_session_window.sessionId )
-    // A game played now, by people at the table together: leaving is ending it for them, so it is asked. A game by
-    // correspondence closes as it is (its page gone puts it aside); a call or a share has its own Hang up and Stop.
-    if( !plugin_session_window.leaving && plugin_session_window.isGame && fields.isLive === true && fields.state === "active" )
+    // A game played now, by people at the table together: leaving is ending it for them, so it is asked; a game for one,
+    // where it would be lost. A game by correspondence closes as it is (its page gone puts it aside); a call or a share has
+    // its own Hang up and Stop. End already answered inside (`ending`): never a second question.
+    const asks = fields.solo === true ? fields.endLosesGame === true : fields.isLive === true
+    if( !plugin_session_window.leaving && !session_screen.ending && plugin_session_window.isGame && asks && fields.state === "active" )
     {
       close.accepted = false
       leave_dialog.open()

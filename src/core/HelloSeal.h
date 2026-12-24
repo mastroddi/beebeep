@@ -101,9 +101,19 @@ public:
     TooShort,       /**< Fewer bytes than the overhead. */
     UnknownVersion, /**< A version byte this build never wrote (0). */
     NewerVersion,   /**< A version byte above this build's -- possibly a newer BeeBEEP, unauthenticated. */
-    NotAuthentic    /**< The tag does not verify: another password, a tampered byte, or the wrong role. */
+    NotAuthentic,   /**< The tag does not verify: another password, a tampered byte, or the wrong role. */
+    NotSealed       /**< A plain Message frame: its first byte is a Message version (100 or above), from a peer with no network password. */
   };
 
+  /**
+   * @brief The seal's format, the frame's first byte.
+   *
+   * **Deliberately kept below Message's frame versions (100 and up), forever**:
+   * a peer with no network password sends its Hello in clear, and its first
+   * byte, a Message version, is how open() tells it from a seal (NotSealed),
+   * where it would otherwise read as a newer seal and send a person to update
+   * BeeBEEP instead of to the other device's password.
+   */
   static constexpr quint8 c_formatVersion = 1;
   static constexpr int c_saltSize = 16;
   /** Version and salt: the clear header, authenticated as additional data. */

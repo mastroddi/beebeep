@@ -60,8 +60,8 @@ import QtQuick.Layouts
 // medium weight so it stands out from "Last seen", avatar still grey with
 // the Bluetooth badge outlined: a hint that they are near, never "Online"
 // (anyone can repeat what a phone puts on the air), and no distance.
-// **Deliberately no online dot** on the avatar: it said again
-// what the colour and the second line already say.
+// Whoever is online, or reached through somebody, has the green dot on the
+// avatar too: the word is small, and a grey picture looks offline.
 //
 // **What the row marks is chosen in one place** (tagged): "none" today --
 // nobody is tagged for not being a contact, since almost everyone met is
@@ -76,8 +76,8 @@ import QtQuick.Layouts
 // then the relationship, wrapping. The name is alone on its line.
 //
 // A contact's presence status shows as a mark on its avatar's bottom
-// corner, only while it has one: red with the people glyph while Busy, red
-// with the phone while in a call, amber with the clock while away, grey for
+// corner, in the dot's place: red with the people glyph while Busy, red
+// with the phone while in a call, amber with the moon while away, grey for
 // a status a newer BeeBEEP sent -- and its word takes "Online"'s place:
 // shape, colour and word together.
 //
@@ -163,6 +163,16 @@ ItemDelegate
   signal contextMenuRequested( real x, real y )
   /** Files dropped on the contact: its private chat opens with them in the strip. */
   signal filesDropped( var urls )
+
+  /** The last press by the mouse or a finger: where in the window, and when (Date.now()); a key's or a screen reader's click sets it to 0. */
+  property point pointerPressPoint
+  property real pointerPressTime: 0
+
+  /** The click just made was the mouse's or a finger's, not a key's or a screen reader's. */
+  function clickedByPointer()
+  {
+    return pointerPressTime > 0 && Date.now() - pointerPressTime < Qt.styleHints.mouseDoubleClickInterval
+  }
 
   width: ListView.view ? ListView.view.width : implicitWidth
   padding: 0
@@ -341,6 +351,7 @@ ItemDelegate
       overBluetooth: model.isOverBluetooth
       presence: model.presence
       showsMark: model.isEffectiveContact
+      blocked: model.isBlocked
     }
 
     ColumnLayout
@@ -610,6 +621,23 @@ ItemDelegate
   }
 
   onPressAndHold: contact_delegate.contextMenuRequested( pressX, pressY )
+
+  // Passive: it only notes the press, the row's own click and swipe go on as they do.
+  PointHandler
+  {
+    acceptedButtons: Qt.LeftButton
+    onActiveChanged:
+    {
+      if( active )
+      {
+        contact_delegate.pointerPressPoint = point.scenePressPosition
+        contact_delegate.pointerPressTime = Date.now()
+      }
+    }
+  }
+  Keys.onPressed: function( event ) { contact_delegate.pointerPressTime = 0; event.accepted = false }
+  // Qt tells a screen reader that a button can be pressed, never a list's row.
+  Accessible.onPressAction: { contact_delegate.pointerPressTime = 0; contact_delegate.click() }
 
   TapHandler
   {

@@ -28,6 +28,7 @@
 
 #include "PluginMode.h"
 #include "PluginSessionInterface.h"
+#include "SharedImageRefusal.h"
 
 #include <QHash>
 #include <QJsonObject>
@@ -95,6 +96,11 @@ public:
   void onConnectionClosed( PluginBridgeConnection* connection );
   /** @brief The app passed `auth`: the facts its reply carries -- sessionFacts(), and whatever a carrier adds (a mini-app's resume token). */
   [[nodiscard]] virtual QJsonObject authenticated();
+  /**
+   * @brief The app hands the person an image, a piece at a time: bytes are the next piece, more says another follows.
+   * @return SharedImageRefusal::NotOffered unless a carrier takes images (MiniAppSession).
+   */
+  [[nodiscard]] virtual SharedImageRefusal takeImagePiece( const QByteArray& bytes, bool more );
 
 protected:
   /** @brief Where the app stands. */
@@ -132,6 +138,9 @@ protected:
   /** @brief The app never came (never_came) or is gone: hold the data, tell the user, then suspend a persistent session and end a live one. */
   void appUnavailable( bool never_came );
 
+  /** @brief Sends the attached app an event; nothing without one. */
+  void sendEvent( const QString& name, const QJsonObject& data );
+
   [[nodiscard]] AppState appState() const noexcept { return m_state; }
   [[nodiscard]] const QString& pluginId() const noexcept { return m_pluginId; }
   [[nodiscard]] const QString& pluginName() const noexcept { return m_pluginName; }
@@ -140,7 +149,6 @@ protected:
 
 private:
   void connectionLost();
-  void sendEvent( const QString& name, const QJsonObject& data );
   void finish( const QString& event_name, const QJsonObject& data );
 
   const QUuid m_sessionId;

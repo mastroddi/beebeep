@@ -33,6 +33,7 @@
 #include "MiniAppIcon.h"
 #include "MiniAppIconProvider.h"
 #include "MiniAppScreenshotProvider.h"
+#include "PickedFile.h"
 #include "PluginInviteCandidate.h"
 #include "PluginInviteOutcome.h"
 #include "PluginLoadNotice.h"
@@ -83,6 +84,7 @@ QVariantMap manifestMap( const PluginManifest& manifest, const CoreStatePlugins&
       { QStringLiteral( "persistent" ), mode.persistent },
       { QStringLiteral( "rings" ), mode.rings },
       { QStringLiteral( "headerAction" ), mode.headerAction },
+      { QStringLiteral( "inChatMenu" ), mode.inChatMenu },
       { QStringLiteral( "iconName" ), mode.iconName },
       { QStringLiteral( "needsMicrophone" ), mode.needsMicrophone },
       { QStringLiteral( "offeredHere" ), mode.offeredHere },
@@ -193,6 +195,30 @@ QVariantList PluginController::plugins() const
   return list;
 }
 
+QVariantList PluginController::chatMenuApps() const
+{
+  QVariantList apps;
+  for( const QVariant& entry : sortedForList( plugins() ) )
+  {
+    const QVariantMap plugin = entry.toMap();
+    for( const QVariant& solo_mode : plugin.value( QStringLiteral( "soloModes" ) ).toList() )
+    {
+      const QVariantMap mode = solo_mode.toMap();
+      if( !mode.value( QStringLiteral( "inChatMenu" ) ).toBool() )
+        continue;
+      apps.append( QVariantMap{
+        { QStringLiteral( "id" ), plugin.value( QStringLiteral( "id" ) ) },
+        { QStringLiteral( "modeId" ), mode.value( QStringLiteral( "id" ) ) },
+        { QStringLiteral( "name" ), plugin.value( QStringLiteral( "listName" ) ) },
+        { QStringLiteral( "icon" ), plugin.value( QStringLiteral( "category" ) ).toString() == QLatin1String( "game" ) ? QStringLiteral( "ball" ) : QStringLiteral( "settings" ) },
+        { QStringLiteral( "iconUrl" ), plugin.value( QStringLiteral( "iconUrl" ) ) },
+      } );
+      break; // one row for each app: its first
+    }
+  }
+  return apps;
+}
+
 QVariantList PluginController::turnedOffPlugins() const
 {
   const CoreStatePlugins& plugins = m_client.state().plugins();
@@ -221,7 +247,8 @@ bool PluginController::miniAppsAllowed() const
 bool PluginController::hasGamesSwitch() const
 {
   const PluginPolicy& policy = m_client.state().plugins().policy();
-  return policy.enabled && policy.gamesDecider != PluginPolicy::GamesDecider::Domain;
+  // What somebody above the person turned off is not shown at all, never greyed; games the administrator wants on keep the row, locked.
+  return policy.enabled && ( policy.gamesDecider == PluginPolicy::GamesDecider::Person || policy.allows( PluginManifest::Category::Game ) );
 }
 
 bool PluginController::gamesSwitchLocked() const
@@ -391,8 +418,13 @@ QVariantMap PluginController::session( const QString& session_id ) const
   return record.isValid() ? sessionMap( record ) : QVariantMap();
 }
 
-void PluginController::playAlone( const QString& plugin_id, const QString& mode_id )
+void PluginController::playAlone( const QString& plugin_id, const QString& mode_id, VNumber chat_id )
 {
+  // Before the session is there: its screen opens on sessionStarted(), and reads it.
+  if( chat_id == ID_INVALID )
+    m_openedFromChat.remove( plugin_id );
+  else
+    m_openedFromChat.insert( plugin_id, chat_id );
   m_client.playAlone( plugin_id, mode_id, this, [ this, plugin_id ]( std::pair<QUuid, bool> answer )
   {
     const auto [ session_id, already_running ] = answer;
@@ -426,8 +458,11 @@ void PluginController::suspendSession( const QString& session_id )
   m_client.suspendSession( QUuid::fromString( session_id ) );
 }
 
-void PluginController::resumeSession( const QString& session_id )
+void PluginController::resumeSession( const QString& session_id, bool over_its_chat )
 {
+  const PluginSession record = m_client.state().plugins().session( QUuid::fromString( session_id ) );
+  if( !over_its_chat && record.isValid() && record.state == PluginSessionState::Suspended )
+    m_openedFromChat.remove( record.pluginId );
   m_client.resumeSession( QUuid::fromString( session_id ) );
 }
 
@@ -632,6 +667,7 @@ QVariantMap PluginController::sessionMap( const PluginSession& record ) const
   const std::optional<PluginManifest> found = plugins.findManifest( record.pluginId );
   const PluginManifest manifest = found.value_or( PluginManifest() );
   const PluginMode mode = manifest.mode( record.modeId );
+  const bool solo = !mode.id.isEmpty() && SmartPluginInvitePolicy::isSoloMode( mode );
   QVariantList participants;
   for( const QUuid& participant : record.participants )
   {
@@ -676,7 +712,10 @@ QVariantMap PluginController::sessionMap( const PluginSession& record ) const
     { QStringLiteral( "state" ), PluginSession::stateName( record.state ) },
     { QStringLiteral( "persistent" ), record.persistent },
     { QStringLiteral( "isLive" ), !mode.id.isEmpty() && SmartPluginInvitePolicy::isLiveMode( mode ) },
-    { QStringLiteral( "solo" ), !mode.id.isEmpty() && SmartPluginInvitePolicy::isSoloMode( mode ) },
+    { QStringLiteral( "solo" ), solo },
+    // A game for one played now and not kept, as cards against the computer: ending it loses it, so it is asked first.
+    // One that is kept (a 2048, a chess against the computer) goes on where it was when opened again.
+    { QStringLiteral( "endLosesGame" ), solo && SmartPluginInvitePolicy::isLiveMode( mode ) && !mode.persistent },
     { QStringLiteral( "rings" ), !mode.id.isEmpty() && mode.rings },
     { QStringLiteral( "isInviter" ), record.inviterId == state.users().localUser().privateUuid() },
     { QStringLiteral( "hasPlugin" ), found && !mode.id.isEmpty() },
@@ -685,6 +724,7 @@ QVariantMap PluginController::sessionMap( const PluginSession& record ) const
     { QStringLiteral( "isBundle" ), plugins.isBundle( record.pluginId ) },
     { QStringLiteral( "chatId" ), static_cast<qulonglong>( chatIdOf( record ) ) },
     { QStringLiteral( "chatName" ), chatNameOf( record ) },
+    { QStringLiteral( "openedFromChat" ), static_cast<qulonglong>( solo ? m_openedFromChat.value( record.pluginId, ID_INVALID ) : ID_INVALID ) },
     { QStringLiteral( "participants" ), participants },
     { QStringLiteral( "seats" ), seats },
     { QStringLiteral( "canStartNow" ), plugins.canStartWithAccepted( record.sessionId ) },
@@ -754,7 +794,7 @@ void PluginController::startBundleInstall( const QUrl& file )
     // Android's picker gives a content:// URL, which QFile opens by its string: toLocalFile() would make it empty.
     // On the installer's thread, Core's: its answer comes back as installFinished().
     MiniAppInstaller* installer = mp_bundleInstaller;
-    const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
+    const QString path = PickedFile::pathOf( file );
     m_client.post( [ installer, path ]( Core& ) { installer->startInstall( path ); } );
     return;
   }

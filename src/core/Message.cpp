@@ -81,6 +81,11 @@ quint8 Message::networkFormatVersion() noexcept
   return c_networkFormatVersion;
 }
 
+quint8 Message::oldestReadableVersion() noexcept
+{
+  return c_oldestReadableVersion;
+}
+
 QByteArray Message::toByteArray() const
 {
   // Not QDataStream: three bytes and an optional stamp, by position, are

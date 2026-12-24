@@ -34,6 +34,7 @@
 
 class CoreClient;
 class CoreStateUsers;
+class ShownRowValues;
 class User;
 
 /**
@@ -124,6 +125,7 @@ public:
     MemberCountRole,        /**< A group's members, always 0 here (UserGroupRowsModel's rows). */
     HasOwnNameRole,         /**< TextRules::isOwnName() of the display name: false for "Bee-123456" or none -- sorted after every named row. Always true for a group's row. */
     DeviceNameRole,         /**< The name of the device they are on, or were last (DeviceName); empty when they told none, or blocked. Always empty for a group's row. */
+    StateCaughtUpRole,      /**< No value and no name for QML: told once over every row after a picture, so whoever reads the state beyond the rows (a screen's onDataChanged) reads it again, while no delegate repaints. */
   };
 
   /**
@@ -270,8 +272,18 @@ private:
    *
    * **Deliberately silent on the counts**: a picture patches every row,
    * and its caller announces the counts once, not once per user.
+   * **A picture signals only the roles that changed** (Repaint::ChangedRoles):
+   * it reads every row, and most have not changed. One user updated repaints
+   * every role of its row, as a sign to the models that follow the list
+   * (circle sections, recipients) that this user changed in what no role
+   * says.
    */
-  bool patchUser( VNumber user_id );
+  enum class Repaint
+  {
+    EveryRole,   /**< One user's own change: the row's every role, whether or not its value moved. */
+    ChangedRoles /**< A picture: only the roles that differ from what the views were told; nothing when none does. */
+  };
+  bool patchUser( VNumber user_id, Repaint repaint );
 
   /** @brief RelayNameRole's value: the name of the relay Core::reportedRelayHopFor() names, as its own row shows it; empty when none. */
   [[nodiscard]] QString relayNameOf( VNumber user_id ) const;
@@ -326,6 +338,7 @@ private:
   QList<VNumber> m_userIds;
   /** Core::defaultChatReachableUsers() as last announced to the rows -- refreshDefaultChatReach() compares against it. */
   VNumberSet m_defaultChatReach;
+  ShownRowValues* mp_shownRows{ nullptr }; /**< Owned as a child; what the views were told of each row, for patchUser(). */
 
 };
 

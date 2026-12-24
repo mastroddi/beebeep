@@ -749,7 +749,7 @@ private:
   [[nodiscard]] QList<QUuid> sessionIds() const;
 
   /** @brief After a session failed to start: the record that was there before (previous) put back, or none was and the new one is forgotten -- never an Active record with no runtime. */
-  void restoreOrForget( const QUuid& session_id, const std::optional<PluginSession>& previous );
+  void restoreOrForget( QUuid session_id, const std::optional<PluginSession>& previous );
 
   /** @brief Drops the saved plugin_outbox rows older than endedSessionKeepDays that no session claimed: at load and on the housekeeping tick. */
   void pruneSavedOutbox();
@@ -782,8 +782,8 @@ private:
   void saveRecord( PluginSession& record );
   /** @brief Marks record Ended with reason, the runtime gone if any (onEnded() called), its outbox rows removed; announces sessionEnded(), then withdraws the still undelivered invitation of every offer to continue it. Nothing new goes on the wire here. */
   void closeRecord( PluginSession& record, PluginSessionControlPayload::Reason reason );
-  /** @brief Forgets record and its row. */
-  void forgetRecord( const QUuid& session_id );
+  /** @brief Forgets record and its row. The uuid by value: it may be the record's own, deleted in here. */
+  void forgetRecord( QUuid session_id );
 
   // The invite flow
 

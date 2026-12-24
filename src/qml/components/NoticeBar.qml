@@ -93,25 +93,6 @@ Rectangle
         button.outlinedColor = Qt.binding( () => theme.criticalTextColor )
   }
 
-  /**
-   * No button in the slot is wider than the row, and one that would be folds its word: a Flow gives each the width it
-   * asks for, even past the window's edge. **Deliberately only that one**: a folding word is centred by itself, a
-   * fraction of a pixel away from where it stands otherwise, and a word that fits is drawn as it always was.
-   * **Never while a button is being created**: its width is asked here, and in a Repeater's bar the theme that width is made of is
-   * not there yet.
-   */
-  function holdButtons()
-  {
-    for( const button of buttons_flow.children )
-    {
-      if( button.folds === undefined )
-        continue // no ActionButton
-      const is_too_wide = () => buttons_flow.width > 0 && button.implicitWidth > buttons_flow.width
-      button.folds = Qt.binding( is_too_wide )
-      button.width = Qt.binding( () => is_too_wide() ? buttons_flow.width : button.implicitWidth )
-    }
-  }
-
   /** One of the bar's two parts: as high as its content, or scrolling what does not fit, the bar of a page shown on a computer. */
   component HeldPart: Flickable
   {
@@ -173,15 +154,7 @@ Rectangle
     words_view.measureAgain()
     buttons_view.measureAgain()
   }
-  /** The bar and the buttons declared in it are created. */
-  property bool isComplete: false
-
-  Component.onCompleted:
-  {
-    notice_bar.isComplete = true
-    tintCriticalButtons()
-    holdButtons()
-  }
+  Component.onCompleted: tintCriticalButtons()
 
   /** The height the words and the buttons share, on top of the window: half of it, less the inset, the paddings and the gap between them. */
   readonly property real heldHeight: card || Window.height <= 0 ? Number.POSITIVE_INFINITY
@@ -316,12 +289,7 @@ Rectangle
           spacing: 8
           // **On a critical bar every outlined button is red**, the caller's too: its words, outline and pressed
           // tint in criticalTextColor, set here once rather than at each call site.
-          onChildrenChanged:
-          {
-            notice_bar.tintCriticalButtons()
-            if( notice_bar.isComplete )
-              Qt.callLater( notice_bar.holdButtons )
-          }
+          onChildrenChanged: notice_bar.tintCriticalButtons()
 
           ActionButton
           {

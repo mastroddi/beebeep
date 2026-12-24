@@ -34,12 +34,14 @@
 #include "ForegroundProbeInterface.h"
 #include "Log.h"
 #include "MainThreadStage.h"
+#include "PickedFile.h"
 #include "NotificationSound.h"
 #include "PluginManifest.h"
 #include "SystemQuietProbe.h"
 #include "WindowAlertInterface.h"
 
 #include <algorithm>
+#include <QWindow>
 #include <utility>
 
 namespace
@@ -185,6 +187,8 @@ void NotificationController::setWindowActive( bool active )
     return;
 
   m_windowActive = active;
+  if( active )
+    m_windowAlerts.seen( nullptr );
   emit windowActiveChanged();
 }
 
@@ -206,6 +210,21 @@ void NotificationController::setApplicationState( Qt::ApplicationState state, bo
 bool NotificationController::isWindowInFront()
 {
   return m_windowActive && m_applicationInFront && isForegroundOurs();
+}
+
+void NotificationController::setChatWindowActive( bool active ) noexcept
+{
+  m_chatWindowActive = active;
+}
+
+bool NotificationController::isLookedAt( VNumber chat_id )
+{
+  return chat_id == m_currentChatId && isAnyWindowInFront();
+}
+
+bool NotificationController::isAnyWindowInFront()
+{
+  return ( m_windowActive || m_chatWindowActive ) && m_applicationInFront && isForegroundOurs();
 }
 
 bool NotificationController::isForegroundOurs()
@@ -347,7 +366,7 @@ bool NotificationController::usesSystemSound()
 
 bool NotificationController::chooseOwnBeepFile( const QUrl& file )
 {
-  const QString file_path = file.isLocalFile() ? file.toLocalFile() : file.toString();
+  const QString file_path = PickedFile::pathOf( file );
   QString reason;
   if( !BeepFileCheck::isPlayableWavFile( file_path, &reason ) )
   {
@@ -399,6 +418,11 @@ void NotificationController::setWindowAlert( WindowAlertInterface* alert ) noexc
   mp_windowAlert = alert;
 }
 
+void NotificationController::setChatWindowFinder( std::function<QWindow*( VNumber chat_id )> finder )
+{
+  m_chatWindowFinder = std::move( finder );
+}
+
 void NotificationController::forgetQuietNoticed( VNumber chat_id )
 {
   const CoreState& state = m_client.state();
@@ -434,16 +458,16 @@ void NotificationController::openNewestNoticed()
 {
   if( m_noticed.isEmpty() )
     return;
-  emit mainWindowRequested();
+  emit mainWindowRequested( m_noticed.newestChatId() );
   emit chatOpenRequested( m_noticed.newestChatId(), m_noticed.newestMessageUuid() );
 }
 
 void NotificationController::remindOfUnread()
 {
-  if( m_noticed.isEmpty() || isWindowInFront() || ( mp_quietProbe != nullptr && mp_quietProbe->isQuiet() ) )
+  if( m_noticed.isEmpty() || isAnyWindowInFront() || ( mp_quietProbe != nullptr && mp_quietProbe->isQuiet() ) )
     return;
   qCDebug( lcUi ) << qPrintable( objectName() ) << "BeeBEEP left with" << m_noticed.count() << "notified message(s) unread";
-  requestWindowAlert();
+  requestWindowAlert( m_noticed.newestChatId() ); // the window its chat is in, one alone: reading it there ends the mark
 }
 
 void NotificationController::onUnreadCountChanged( VNumber chat_id, int unread_count )
@@ -461,6 +485,14 @@ void NotificationController::onUnreadCountChanged( VNumber chat_id, int unread_c
   m_inChatNotice.withdrawChat( chat_id );
   if( mp_desktopNotifier )
     mp_desktopNotifier->withdrawChat( chat_id );
+  // Read in another window, or on another device: what called for it has nothing left to say.
+  const QList<QWindow*> ended = m_windowAlerts.read( chat_id );
+  for( QWindow* window : ended )
+  {
+    if( mp_windowAlert )
+      mp_windowAlert->stopFlashing( window );
+    emit windowAlertEnded( window );
+  }
 }
 
 void NotificationController::onChatMessageAdded( const ChatMessage& message )
@@ -471,7 +503,7 @@ void NotificationController::onChatMessageAdded( const ChatMessage& message )
     return;
 
   note( message.groupId(), message.messageUuid(), 1 );
-  requestWindowAlert();
+  requestWindowAlert( message.groupId() );
   requestWindowShow( notification->notice.chatId );
 
   // Said once: on the open chat's line, or by the system where a notifier
@@ -544,7 +576,8 @@ void NotificationController::catchUpFrom( const QHash<VNumber, int>& unread_befo
   qCDebug( lcUi ) << qPrintable( objectName() ) << ( alerts_window ? "after a hold:" : "received before the window:" ) << derived.size() << "notification(s), one sound at most";
   if( alerts_window )
   {
-    requestWindowAlert();
+    for( const HeldNotification& notification : std::as_const( derived ) )
+      requestWindowAlert( notification.notice.chatId );
     requestWindowShow( derived.constLast().notice.chatId );
   }
   if( !m_ringsShown.isEmpty() )
@@ -626,7 +659,7 @@ std::optional<NotificationController::HeldNotification> NotificationController::
 
   // Suppressed: this exact chat is already the one on screen and the
   // window itself is in front -- the user has already, effectively, seen it.
-  if( isWindowInFront() && message.groupId() == m_currentChatId )
+  if( isLookedAt( message.groupId() ) )
     return std::nullopt;
 
   // A ring is its own notification, never a chat message's: the ringing
@@ -661,10 +694,10 @@ void NotificationController::onChatMessageReactionChanged( VNumber chat_id, cons
   if( reactor_id == ID_LOCAL_USER || is_removal || emoji.isEmpty() || message_sender_id != ID_LOCAL_USER )
     return; // see this method's own doc comment -- only a peer reacting to something we sent
 
-  if( isWindowInFront() && chat_id == m_currentChatId )
+  if( isLookedAt( chat_id ) )
     return;
 
-  requestWindowAlert();
+  requestWindowAlert( chat_id );
   if( !mp_desktopNotifier )
     return;
 
@@ -727,20 +760,30 @@ QString NotificationController::chatTitleFor( VNumber chat_id ) const
   return m_client.state().users().findUser( chat_id ).profile().displayName();
 }
 
-void NotificationController::requestWindowAlert()
+void NotificationController::requestWindowAlert( VNumber chat_id )
 {
   if( !m_client.state().settings().windowAlertEnabled() )
     return;
   const MainThreadStage stage( "alerting the window" ); // the system's own call: the Dock's bounce, the taskbar's flash
-  if( !m_windowActive )
-    emit windowAlertRequested();
+  QWindow* chat_window = m_chatWindowFinder && chat_id != ID_INVALID ? m_chatWindowFinder( chat_id ) : nullptr;
+  if( chat_window ? !chat_window->isActive() : !m_windowActive )
+  {
+    m_windowAlerts.note( chat_window, chat_id );
+    if( chat_window )
+      emit chatWindowAlertRequested( chat_window );
+    else
+      emit windowAlertRequested();
+  }
   else if( mp_windowAlert && !isForegroundOurs() )
-    mp_windowAlert->flashUntilForeground(); // Qt believes the window active: its alert() would not flash
+  {
+    m_windowAlerts.note( chat_window, chat_id );
+    mp_windowAlert->flashUntilForeground( chat_window ); // Qt believes the window active: its alert() would not flash
+  }
 }
 
 void NotificationController::requestWindowShow( VNumber chat_id )
 {
-  if( !m_windowShowSupported || !windowShownOnMessage() || isPersonAway() || isWindowInFront() || ( mp_quietProbe != nullptr && mp_quietProbe->isQuiet() ) )
+  if( !m_windowShowSupported || !windowShownOnMessage() || isPersonAway() || isAnyWindowInFront() || ( mp_quietProbe != nullptr && mp_quietProbe->isQuiet() ) )
     return;
   forgetTheReturn(); // a message just after the return brings the window up for those before it too
   emit windowShowRequested( chat_id );
@@ -832,7 +875,7 @@ void NotificationController::releaseHeldNotifications()
   QList<HeldNotification> due;
   for( const HeldNotification& notification : held )
   {
-    if( !isWindowInFront() || notification.notice.chatId != m_currentChatId ) // that chat on screen now: seen
+    if( !isLookedAt( notification.notice.chatId ) ) // that chat on screen now: seen
       due.append( notification );
   }
   showTogether( due );

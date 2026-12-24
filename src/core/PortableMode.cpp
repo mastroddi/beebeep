@@ -27,30 +27,38 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFileInfo>
+
+#include <algorithm>
+
+namespace
+{
+
+/** One spelling for a folder, its name closed by a slash: "C:/Program Files/" is no beginning of "C:/Program FilesX/". */
+QString comparable( const QString& folder )
+{
+  // Not QDir::fromNativeSeparators(), which leaves a backslash alone everywhere but on Windows: the rule is one, and tested everywhere.
+  const QString path = QDir::cleanPath( QString( folder ).replace( QLatin1Char( '\\' ), QLatin1Char( '/' ) ) );
+  return path.isEmpty() || path.endsWith( QLatin1Char( '/' ) ) ? path : path + QLatin1Char( '/' );
+}
+
+} // anonymous namespace
 
 namespace PortableMode
 {
 
-QString detect()
+bool isUnderAnyOf( const QString& folder, const QStringList& parent_folders )
 {
-#if defined( Q_OS_MACOS ) || defined( Q_OS_ANDROID ) || defined( Q_OS_IOS )
-  return QString();
-#else
-  const QString exe_dir = QCoreApplication::applicationDirPath();
-  if( exe_dir.isEmpty() )
-    return QString();
-
-#if defined( Q_OS_WIN )
-  static const char* const c_programFilesEnvVars[] = { "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432" };
-  for( const char* env_var : c_programFilesEnvVars )
+  const QString path = comparable( folder );
+  return std::any_of( parent_folders.cbegin(), parent_folders.cend(), [ &path ]( const QString& parent_folder )
   {
-    const QString program_files = qEnvironmentVariable( env_var );
-    if( !program_files.isEmpty() && exe_dir.startsWith( program_files, Qt::CaseInsensitive ) )
-      return QString();
-  }
-#endif
+    return !parent_folder.isEmpty() && path.startsWith( comparable( parent_folder ), Qt::CaseInsensitive );
+  } );
+}
 
-  if( !FolderAccess::isWritable( exe_dir ) )
+QString dataFolderFor( const QString& executable_folder, const QString& application_name, const QStringList& installation_folders )
+{
+  if( executable_folder.isEmpty() )
     return QString();
 
   // Named after the application, so two executables sharing one folder --
@@ -58,14 +66,29 @@ QString detect()
   // build directory -- get one data folder each instead of fighting over
   // the same database (SingleInstanceGuard keys on this very path). The GUI
   // keeps the "beebeep-data" name it always had, so nothing existing moves.
-  const QString application_name = QCoreApplication::applicationName().toLower();
-  const QString data_folder_name = application_name.isEmpty() ? QStringLiteral( "beebeep-data" )
-                                                              : application_name + QStringLiteral( "-data" );
-  const QString data_dir = QDir( exe_dir ).filePath( data_folder_name );
-  if( !QDir().mkpath( data_dir ) )
+  const QString name = application_name.toLower();
+  const QString data_folder_name = name.isEmpty() ? QStringLiteral( "beebeep-data" ) : name + QStringLiteral( "-data" );
+  const QString data_folder = QDir( executable_folder ).filePath( data_folder_name );
+
+  if( isUnderAnyOf( executable_folder, installation_folders ) && !QFileInfo::exists( QDir( data_folder ).filePath( QStringLiteral( "beebeep.db" ) ) ) )
+    return QString();
+  if( !FolderAccess::isWritable( executable_folder ) )
     return QString();
 
-  return data_dir;
+  return QDir().mkpath( data_folder ) ? data_folder : QString();
+}
+
+QString detect()
+{
+#if defined( Q_OS_MACOS ) || defined( Q_OS_ANDROID ) || defined( Q_OS_IOS )
+  return QString();
+#else
+  QStringList installation_folders;
+#if defined( Q_OS_WIN )
+  for( const char* variable : { "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432" } )
+    installation_folders << qEnvironmentVariable( variable );
+#endif
+  return dataFolderFor( QCoreApplication::applicationDirPath(), QCoreApplication::applicationName(), installation_folders );
 #endif
 }
 

@@ -3,6 +3,7 @@
         <file>beebeep.svg</file>
         <file>beebeep-dark.svg</file>
         <file>default-chat-signal.svg</file>
+        <file>beep.svg</file>
         <file>chat.svg</file>
         <file>chat-fill.svg</file>
         <file>users.svg</file>
@@ -88,6 +89,8 @@
         <file>clock.svg</file>
         <file>battery.svg</file>
         <file>archive.svg</file>
+        <file>window-attach.svg</file>
+        <file>window-detach.svg</file>
         <file>unarchive.svg</file>
         <file>deleted.svg</file>
         <file>block.svg</file>

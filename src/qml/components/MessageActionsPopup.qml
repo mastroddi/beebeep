@@ -211,6 +211,20 @@ Popup
     menu_rect.x = actions_popup.anchorHugsRight ? width - menu_rect.width : 0
   }
 
+  /** The device's keyboard, on screen: a test tells it otherwise. */
+  property bool keyboardVisible: Qt.inputMethod.visible
+
+  // **Deliberately no way back for the focus to a field whose keyboard is closed**: a popup gives the focus back as it
+  // closes, and a text field opens the keyboard whenever it gets it. A person who had closed it saw it come up again.
+  // Called before open(): a Popup notes who has the focus before it says aboutToShow(). An action that goes on to typing
+  // asks for the field by itself.
+  function leaveFieldWithoutKeyboard()
+  {
+    const focused = parent ? parent.Window.activeFocusItem : null
+    if( formFactor.isTouch && !keyboardVisible && focused && focused.cursorPosition !== undefined )
+      focused.focus = false
+  }
+
   onAboutToShow:
   {
     actions_popup.page = 0

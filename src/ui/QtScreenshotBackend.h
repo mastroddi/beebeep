@@ -42,7 +42,10 @@ class QtWindowFrameGrabber;
  *
  * **Every BeeBEEP window is hidden**, not the one the user is in (the 5.x
  * hid the floating chat only), and shown again in the state it had --
- * maximized, full screen. **The picture at the screen's native
+ * maximized, full screen. **The window that asked comes back last, the only
+ * one activated**: with a chat in a window of its own, another shown after it
+ * or asked for in its place takes the keyboard, and what is typed next goes
+ * to another chat's people. **The picture at the screen's native
  * resolution**: grabWindow() gives the device pixels on a HiDPI screen,
  * never the logical size (the 5.x scaled them down, and shared text came
  * out blurry). **Wayland** answers with an error for now: grabWindow() is
@@ -67,7 +70,7 @@ public:
 
   [[nodiscard]] QStringList screenNames() const override;
   [[nodiscard]] int currentScreen() const override;
-  void hideWindows() override;
+  void hideWindows( QWindow* asking_window ) override;
   [[nodiscard]] bool windowsHidden() const override;
   void showWindows() override;
   void grab( int screen_index, std::function<void( const QImage& picture, const QString& error )> done ) override;
@@ -83,6 +86,7 @@ private:
     Qt::WindowStates states;
   };
   QList<Hidden> m_hidden;
+  QPointer<QWindow> mp_askingWindow;
   std::unique_ptr<QtWindowFrameGrabber> mp_frameGrabber; ///< macOS and X11 only
 };
 

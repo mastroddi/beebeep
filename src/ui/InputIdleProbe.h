@@ -38,9 +38,9 @@
  * adapter per platform, an in-memory fake in the tests. **The adapter only
  * reports the fact**; IdleWatcher decides what it means. **Deliberately
  * never the keyboard's content, nor a hook on it**: what a probe watches
- * for the return is the mouse, an unlock, the system's own idle time --
- * a key pressed in another application alone does not end it, BeeBEEP
- * becoming the active application does.
+ * for the return is an unlock and the system's own idle time, which counts
+ * the keyboard without saying a key. BeeBEEP becoming the active
+ * application is a return too, as whoever knows it says (noteInput()).
  */
 class InputIdleProbe : public QObject
 {

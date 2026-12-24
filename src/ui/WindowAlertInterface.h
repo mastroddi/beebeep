@@ -25,9 +25,11 @@
 #ifndef MM_WINDOWALERTINTERFACE_H
 #define MM_WINDOWALERTINTERFACE_H
 
+class QWindow;
+
 /**
  * @class WindowAlertInterface
- * @brief The main window's taskbar button flashed by the system itself, until the window comes in front.
+ * @brief A window's taskbar button flashed by the system itself, until the window comes in front.
  *
  * **For the one case QWindow::alert() refuses**: Qt alerts only a window
  * it believes inactive, and a window activated inside its own thread while
@@ -48,8 +50,11 @@ public:
   WindowAlertInterface( WindowAlertInterface&& ) = delete;
   WindowAlertInterface& operator=( WindowAlertInterface&& ) = delete;
 
-  /** @brief Flashes the main window's taskbar button until the window comes to the foreground. */
-  virtual void flashUntilForeground() = 0;
+  /** @brief Flashes chat_window's taskbar button, the main window's when null, until that window comes to the foreground. */
+  virtual void flashUntilForeground( QWindow* chat_window ) = 0;
+
+  /** @brief Ends the flash of chat_window's taskbar button, the main window's when null, before it is in front; nothing when it does not flash. */
+  virtual void stopFlashing( QWindow* chat_window ) = 0;
 };
 
 #endif // MM_WINDOWALERTINTERFACE_H

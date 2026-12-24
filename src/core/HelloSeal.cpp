@@ -24,6 +24,7 @@
 
 
 #include "HelloSeal.h"
+#include "Message.h"
 #include "HkdfSha256.h"
 #include "NetworkPasswordKeys.h"
 #include "SecretBytes.h"
@@ -130,6 +131,8 @@ HelloSeal::OpenResult HelloSeal::open( Role sender, const QByteArray& sealed, QB
     return OpenResult::TooShort;
 
   const quint8* const header = reinterpret_cast<const quint8*>( sealed.constData() );
+  if( header[ 0 ] >= Message::oldestReadableVersion() ) // a frame version only grows: a later BeeBEEP's Hello in clear too
+    return OpenResult::NotSealed;
   if( header[ 0 ] > c_formatVersion )
     return OpenResult::NewerVersion;
   if( header[ 0 ] != c_formatVersion )
@@ -200,6 +203,8 @@ const char* HelloSeal::describe( OpenResult result ) noexcept
     return "sealed in a format newer than this build's -- a newer BeeBEEP? (unauthenticated, not trusted)";
   case OpenResult::NotAuthentic:
     return "failed authentication -- another network password, or modified on the way";
+  case OpenResult::NotSealed:
+    return "not sealed -- the peer has no network password";
   }
   return "unknown result";
 }

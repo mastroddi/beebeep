@@ -707,7 +707,7 @@ LegacyImport LegacyInstallationImporter::toImport( const LegacyInstallation& ins
     // them, would be someone else's word; the cleaned name only.
     if( details && own_installation )
     {
-      profile.setColor( LegacyUserColor::shown( details->color ) );
+      profile.setColor( LegacyUserColor::shown( details->color, user_uuid ) );
       profile.setFirstName( details->firstName );
       profile.setLastName( details->lastName );
       profile.setEmail( details->email );

@@ -106,7 +106,7 @@ int CatalogueController::updateCount() const
 
 bool CatalogueController::offersMiniApps() const noexcept
 {
-  return CataloguePolicy::offersMiniApps();
+  return CataloguePolicy::offersMiniApps( CataloguePolicy::platform() );
 }
 
 void CatalogueController::takeEntries( const QVariantList& mini_apps )
@@ -205,9 +205,16 @@ void CatalogueController::setEntriesForTesting( const QVariantList& mini_apps, c
   emit entriesChanged();
 }
 
-void CatalogueController::setAvailableForTesting( bool available )
+void CatalogueController::setPacksForTesting( const QVariantList& packs )
+{
+  m_packs = packs;
+  emit entriesChanged();
+}
+
+void CatalogueController::setAvailableForTesting( bool available, bool fetch_allowed )
 {
   m_available = available;
+  m_fetchAllowed = fetch_allowed;
   emit readStateChanged();
 }
 

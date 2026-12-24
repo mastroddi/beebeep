@@ -138,7 +138,7 @@ SettingsPage
             source: mini_app_info_screen.plugin.iconUrl ?? ""
             fillMode: Image.PreserveAspectFit
             smooth: true
-            mipmap: true
+            sourceSize: Qt.size( 96 * Screen.devicePixelRatio, 96 * Screen.devicePixelRatio )
             Accessible.ignored: true
           }
 

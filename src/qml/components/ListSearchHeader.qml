@@ -44,6 +44,9 @@ import QtQuick
 // **below**: what heads the list under the field and scrolls away with it
 // (the Chats list's tip), there whether the field is shown or not; "needed"
 // leaves it out, as the field, since the header's height counts both.
+// **What comes there is seen by whoever is at the list's top**: a ListView
+// grows its header upwards, so the list goes up with it; one the person has
+// scrolled, is moving, or that staysPut() does not move.
 Item
 {
   id: list_search_header
@@ -54,6 +57,8 @@ Item
   property alias placeholderText: search_field.placeholderText
   /** Items under the field, at the head of the list, scrolling with it. */
   property alias below: below_column.data
+  /** True while the list keeps its place, whatever comes above it: asked when below grows. */
+  property var staysPut: () => false
 
   /** The list is searched from a field over it (PinnedSearchField.qml): this one never shows, whatever is pulled. */
   property bool replaced: false
@@ -71,7 +76,13 @@ Item
 
   width: list ? list.width : 0
   /** The field's own part of the header: none while it is closed. */
-  readonly property real fieldHeight: shown ? search_field.implicitHeight + 16 : 0
+  readonly property real fieldHeight: shown ? roomAbove + search_field.implicitHeight + 8 : 0
+  /**
+   * Over the field, inside the list, which cuts what goes past its top. Half a line more on a touch device: Android's
+   * style draws the placeholder of a field in use as a label astride the field's top edge.
+   */
+  readonly property real roomAbove: formFactor.isTouch ? Math.max( 8, Math.ceil( field_metrics.height / 2 ) + 4 ) : 8
+  FontMetrics { id: field_metrics; font: search_field.font }
 
   height: fieldHeight + below_column.height
   clip: true
@@ -94,6 +105,50 @@ Item
     list_search_header.open = false
   }
 
+  /** The current row when the field took the focus, and how many the list had: put back while the list is the same. */
+  property int rowBefore: -1
+  property int countBefore: -1
+
+  // **No current row while the field is typed in**: a ListView gives the focus
+  // to its current row each time that changes -- the one a letter filters out,
+  // a chat that comes first -- and the field, its header, is in the same scope:
+  // it lost the focus at the first letter, and a phone its keyboard. An arrow
+  // from the field goes to the first row; with the focus elsewhere the list has
+  // its row again: the one of before while the list is the same, else the first in sight.
+  function leaveCurrentRow( typing )
+  {
+    const list = list_search_header.list
+    if( typing )
+    {
+      list_search_header.rowBefore = list.currentIndex
+      list_search_header.countBefore = list.count
+      list.currentIndex = -1
+      return
+    }
+    Qt.callLater( list_search_header.takeCurrentRowOnceLeft ) // a method: dropped with the header, were it gone by then
+  }
+
+  function takeCurrentRowOnceLeft()
+  {
+    if( !search_field.activeFocus )
+      list_search_header.takeCurrentRow()
+  }
+
+  // **Never a row out of sight**: a list goes to its current row, and the results somebody scrolled would jump away.
+  function takeCurrentRow()
+  {
+    const list = list_search_header.list
+    if( !list || list.currentIndex >= 0 || list.count === 0 )
+      return
+    const first = Math.max( 0, list.indexAt( 1, Math.max( 0, list.contentY ) ) )
+    const last = list.indexAt( 1, list.contentY + list.height - 1 )
+    const before = list.count === list_search_header.countBefore ? list_search_header.rowBefore : -1
+    if( before >= first && ( last < 0 || before <= last ) )
+      list.currentIndex = before
+    else // the first whole one
+      list.currentIndex = first + ( list.itemAtIndex( first )?.y < list.contentY && first + 1 < list.count ? 1 : 0 )
+  }
+
   function closeIfEmpty()
   {
     if( search_field.text.length === 0 )
@@ -111,17 +166,24 @@ Item
     anchors.top: parent.top
     anchors.leftMargin: theme.pageMargin
     anchors.rightMargin: theme.pageMargin
-    anchors.topMargin: 8
+    anchors.topMargin: list_search_header.roomAbove
 
     onActiveFocusChanged:
     {
+      list_search_header.leaveCurrentRow( activeFocus )
       if( !activeFocus )
         list_search_header.closeIfEmpty()
     }
     Keys.onEscapePressed:
     {
+      // To the row itself: given to the list it would come back to this field, hidden, the last to have it there.
       list_search_header.close()
-      list_search_header.list.forceActiveFocus()
+      list_search_header.takeCurrentRow()
+      const row = list_search_header.list.currentItem
+      if( row )
+        row.forceActiveFocus()
+      else
+        list_search_header.list.forceActiveFocus()
     }
   }
 
@@ -131,6 +193,19 @@ Item
     anchors.left: parent.left
     anchors.right: parent.right
     y: list_search_header.fieldHeight
+
+    property real heightBefore: 0
+    onHeightChanged:
+    {
+      const list = list_search_header.list
+      const header_before = list_search_header.fieldHeight + heightBefore
+      const grew = height > heightBefore
+      heightBefore = height
+      const first_row = list ? list.itemAtIndex( 0 ) : null
+      // From the first row, never from originY: here it may be the header's old place or its new one.
+      if( grew && first_row && list.contentY <= first_row.y - header_before + 1 && !list.moving && !list_search_header.staysPut() )
+        Qt.callLater( function() { if( list && !list.moving ) list.contentY = list.originY } )
+    }
   }
 
   Connections

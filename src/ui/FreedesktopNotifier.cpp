@@ -28,6 +28,7 @@
 
 #include <QCoreApplication>
 #include <QStandardPaths>
+#include <QTimer>
 
 #include <QDBusMessage>
 #include <QDBusServiceWatcher>
@@ -35,18 +36,23 @@
 #include <QDBusPendingReply>
 #include <QVariantMap>
 
+#include <chrono>
+
 namespace
 {
 const QString c_service = QStringLiteral( "org.freedesktop.Notifications" );
 const QString c_path = QStringLiteral( "/org/freedesktop/Notifications" );
 const QString c_interface = QStringLiteral( "org.freedesktop.Notifications" );
 constexpr int c_defaultTimeout = -1; // the daemon's own
+constexpr auto c_activationTokenVariable = "XDG_ACTIVATION_TOKEN"; ///< Where Qt's Wayland platform looks for a token given by others.
+constexpr std::chrono::seconds c_activationTokenLife{ 2 }; ///< A click's window asks for the focus at once: past this nobody will.
 }
 
-FreedesktopNotifier::FreedesktopNotifier( const QDBusConnection& bus, DesktopNotifier* p_fallback, QObject* parent )
+FreedesktopNotifier::FreedesktopNotifier( const QDBusConnection& bus, DesktopNotifier* p_fallback, const QString& platform_name, QObject* parent )
  : DesktopNotifier( parent ),
    m_bus( bus ),
-   mp_fallback( p_fallback )
+   mp_fallback( p_fallback ),
+   m_takesActivationTokens( platform_name.startsWith( QLatin1String( "wayland" ) ) )
 {
   setObjectName( QStringLiteral( "FreedesktopNotifier" ) );
 
@@ -66,6 +72,8 @@ FreedesktopNotifier::FreedesktopNotifier( const QDBusConnection& bus, DesktopNot
   FreedesktopNotificationIcon::apply( theme_has_icon, cached_icon_path, m_appIcon, m_iconHints );
   qCDebug( lcUi ) << qPrintable( objectName() ) << "names the icon" << m_appIcon;
 
+  if( m_takesActivationTokens )
+    m_bus.connect( c_service, c_path, c_interface, QStringLiteral( "ActivationToken" ), this, SLOT( onActivationToken( uint, QString ) ) );
   m_bus.connect( c_service, c_path, c_interface, QStringLiteral( "ActionInvoked" ), this, SLOT( onActionInvoked( uint, QString ) ) );
   m_bus.connect( c_service, c_path, c_interface, QStringLiteral( "NotificationClosed" ), this, SLOT( onNotificationClosed( uint, uint ) ) );
 
@@ -195,6 +203,7 @@ void FreedesktopNotifier::withdraw( const QUuid& message_uuid )
       call << static_cast<uint>( it.key() );
       m_bus.asyncCall( call ); // nothing to wait for: an id the daemon no longer shows is no error worth a line
     }
+    m_activationTokens.remove( it.key() );
     it = m_targets.erase( it );
   }
 }
@@ -213,11 +222,31 @@ void FreedesktopNotifier::onActionInvoked( uint notification_id, const QString& 
 
   const QPair<VNumber, QUuid> target = it.value();
   m_targets.erase( it );
+  handOver( m_activationTokens.take( notification_id ) );
   emit clicked( target.first, target.second );
+}
+
+void FreedesktopNotifier::onActivationToken( uint notification_id, const QString& token )
+{
+  if( m_takesActivationTokens && m_targets.contains( notification_id ) ) // the signal reaches every program on the bus
+    m_activationTokens.insert( notification_id, token );
+}
+
+void FreedesktopNotifier::handOver( const QString& token )
+{
+  if( token.isEmpty() )
+    return; // a daemon that gives none: the focus is asked for as before
+  qputenv( c_activationTokenVariable, token.toUtf8() );
+  QTimer::singleShot( c_activationTokenLife, this, [ token ]()
+  {
+    if( qEnvironmentVariable( c_activationTokenVariable ) == token )
+      qunsetenv( c_activationTokenVariable );
+  } );
 }
 
 void FreedesktopNotifier::onNotificationClosed( uint notification_id, uint reason )
 {
   Q_UNUSED( reason )
   m_targets.remove( notification_id );
+  m_activationTokens.remove( notification_id );
 }

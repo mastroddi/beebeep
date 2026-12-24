@@ -904,8 +904,7 @@ bool Core::updateLocalAvatar( const QByteArray& png_bytes )
     return false;
   }
 
-  User local_user = m_userManager.localUser();
-  UserAvatar avatar = local_user.avatar();
+  UserAvatar avatar = m_userManager.localUser().avatar();
   const UserMedia previous_avatar = avatar.avatar();
   avatar.setAvatarPng( png_bytes );
   if( avatar.avatar() == previous_avatar )
@@ -914,6 +913,24 @@ bool Core::updateLocalAvatar( const QByteArray& png_bytes )
     return false;
   }
 
+  applyLocalAvatar( avatar );
+  return true;
+}
+
+bool Core::removeLocalAvatar()
+{
+  UserAvatar avatar = m_userManager.localUser().avatar();
+  if( !avatar.avatar().isValid() )
+    return false;
+
+  avatar.setAvatarPng( QByteArray() );
+  applyLocalAvatar( avatar );
+  return true;
+}
+
+void Core::applyLocalAvatar( UserAvatar avatar )
+{
+  User local_user = m_userManager.localUser();
   avatar.setLastModified( LastWriterStamp::next( m_clockGuard.now(), local_user.avatar().lastModified() ) ); // see updateLocalProfile()'s own comment
   local_user.setAvatar( avatar );
   m_userManager.setLocalUser( local_user );
@@ -924,10 +941,9 @@ bool Core::updateLocalAvatar( const QByteArray& png_bytes )
   const UserAvatarPayload payload( avatar );
   broadcastToOnlinePeers( Message( Message::Type::UserAvatar, payload.toByteArray() ) );
 
-  qCDebug( lcCore ) << qPrintable( objectName() ) << "local avatar updated and re-announced to every online peer";
+  qCDebug( lcCore ) << qPrintable( objectName() ) << "local avatar" << ( avatar.avatar().isValid() ? "updated" : "removed" ) << "and re-announced to every online peer";
   postAnnounceBindingsToLinkedPeers(); // a new avatar version: every linked peer is told at once
   emit userUpdated( ID_LOCAL_USER );
-  return true;
 }
 
 LocalAnnounce Core::localAnnounce() const
@@ -3771,6 +3787,7 @@ bool Core::acceptUserClockTime( const QDateTime& stated_now )
 
   noteClockSeen(); // the answer is the next start's own floor too
   emitClockStateIfChanged();
+  askForGroupsStampedPastTheCeiling();
   return true;
 }
 
@@ -3781,6 +3798,7 @@ bool Core::confirmSystemClock()
 
   noteClockSeen(); // persists the confirmation with the new "last time seen"
   emitClockStateIfChanged();
+  askForGroupsStampedPastTheCeiling();
   return true;
 }
 
@@ -3818,6 +3836,17 @@ bool Core::eraseUserRow( const User& user )
   if( !m_userManager.removeUser( user ) )
     return false;
   forgetNearby( user );
+  // Kept apart from the members, and the id may be given to someone new: nobody else inherits an old admin's word.
+  for( Group group : m_groupManager.customGroups() )
+  {
+    if( !group.adminsBeforeJump() || !group.adminsBeforeJump()->contains( user.id() ) )
+      continue;
+    VNumberSet admins_before = *group.adminsBeforeJump();
+    admins_before.remove( user.id() );
+    group.setAdminsBeforeJump( admins_before );
+    m_groupManager.setGroup( group );
+    emit groupUpdated( group.id() );
+  }
   m_relayRoutingTable.forgetUser( user.privateUuid() );
   m_keptLinkWords.remove( user.id() );
   m_bindingsOfOtherKeys.remove( user.id() );

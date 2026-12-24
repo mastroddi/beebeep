@@ -140,7 +140,7 @@ Item
                 Layout.preferredWidth: 110
                 text: auto_download_screen.customSelected && appController.autoAcceptMaxSizeMiB > 0 ? appController.autoAcceptMaxSizeMiB : ""
                 placeholderText: "250"
-                inputMethodHints: Qt.ImhDigitsOnly
+                inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhNoFullscreen
                 validator: IntValidator { bottom: 1; top: 1048576 }
                 onEditingFinished:
                 {

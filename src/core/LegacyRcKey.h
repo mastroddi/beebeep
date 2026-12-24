@@ -70,7 +70,8 @@ struct LegacyRcKey
     BeepSend,                      /**< `[BEEP] Send`, the same boolean: false only receives. */
     IdentityFullName,              /**< `[Identity] DisplayNameSource`: true is `fullname`; false says nothing. */
     IdentityAllowNameChange,       /**< `[Identity] AllowDisplayNameChange`, the same value. */
-    NotificationsShowWindow        /**< `[Notifications] ShowWindow`: true shows it; false says nothing. */
+    NotificationsShowWindow,       /**< `[Notifications] ShowWindow`: true shows it; false says nothing. */
+    ChatWindowsEveryChat           /**< `[ChatWindows] EveryChat` and `Enabled`: true is both true; false says nothing. */
   };
 
   const char* section;      /**< The 5.x section, as written. */

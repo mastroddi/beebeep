@@ -26,9 +26,10 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// The question closing a live game's window asks: leaving a live table ends
-// the game for everyone (a session has no way yet to lose one person and go
-// on). A ConfirmDialog: Leave in the danger colour, "Stay" in place of
+// The question before a live game ends: leaving a live table ends the game
+// for everyone (a session has no way yet to lose one person and go on), and
+// a game for one that is not kept (`alone`: cards against the computer) is
+// lost. Asked closing its window, and by End for one alone. A ConfirmDialog: Leave in the danger colour, "Stay" in place of
 // Cancel, with the focus. The caller centers it and handles `left`.
 ConfirmDialog
 {
@@ -36,6 +37,8 @@ ConfirmDialog
 
   /** The game's name, as the window's title shows it. */
   property string gameName: ""
+  /** A game for one: nobody else to end it for, the game itself is what goes. */
+  property bool alone: false
 
   signal left()
 
@@ -47,7 +50,7 @@ ConfirmDialog
     //: The button that leaves a live game, ending it for everyone.
     text: qsTr( "Leave" )
     //: What a screen reader says for the Leave button: %1 is the game.
-    accessibleName: qsTr( "Leave %1, ending it for everyone" ).arg( leave_game_dialog.gameName )
+    accessibleName: leave_game_dialog.alone ? text : qsTr( "Leave %1, ending it for everyone" ).arg( leave_game_dialog.gameName )
     destructive: true
     onTriggered: leave_game_dialog.left()
   }
@@ -65,7 +68,7 @@ ConfirmDialog
       textFormat: Text.PlainText
       Layout.fillWidth: true
       wrapMode: Text.WordWrap
-      text: qsTr( "The game ends for everyone." )
+      text: leave_game_dialog.alone ? qsTr( "The game in progress will be lost." ) : qsTr( "The game ends for everyone." )
     }
   }
 }

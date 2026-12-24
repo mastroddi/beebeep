@@ -44,7 +44,8 @@ namespace
 
 constexpr auto c_serverNamePrefix = "beebeep-instance-";
 constexpr int c_connectTimeoutMs = 2000; // generous on purpose -- only ever paid on the genuine-collision path, see tryAcquire()'s own doc comment
-constexpr char c_raiseByte = 'r'; // a later launch's whole message: raise your window
+constexpr char c_raiseByte = 'r'; // a later launch's message: raise your window
+constexpr char c_resetByte = 'w'; // before it, with --reset-windows: put your windows back first. An owner that does not know it raises its window
 constexpr auto c_lockFileName = "beebeep.instance.lock";
 
 /**
@@ -97,7 +98,7 @@ SingleInstanceGuard::~SingleInstanceGuard()
     mp_localServer->close(); // also removes the platform socket/pipe -- QLocalServer::close()'s own documented behavior
 }
 
-SingleInstanceGuard::Acquisition SingleInstanceGuard::tryAcquire( const QString& data_folder_path, bool take_over, bool ask_to_raise )
+SingleInstanceGuard::Acquisition SingleInstanceGuard::tryAcquire( const QString& data_folder_path, bool take_over, bool ask_to_raise, bool ask_to_reset )
 {
   m_holderHost.clear();
   std::unique_ptr<QLockFile> lock = lockFor( data_folder_path );
@@ -115,7 +116,7 @@ SingleInstanceGuard::Acquisition SingleInstanceGuard::tryAcquire( const QString&
       host = lockHost( *lock );
     if( isThisComputer( host, lockHostName() ) )
     {
-      ( void )probe( data_folder_path, ask_to_raise ); // the owner raises its window when asked; refused either way
+      ( void )probe( data_folder_path, ask_to_raise, ask_to_reset ); // the owner raises its window when asked; refused either way
       qCDebug( lcApp ) << qPrintable( objectName() ) << "another instance already owns data folder" << LogText::ownPath( data_folder_path );
       return Acquisition::OwnedHere;
     }
@@ -144,7 +145,7 @@ SingleInstanceGuard::Acquisition SingleInstanceGuard::tryAcquire( const QString&
     // No lock can be made here (a read-only folder, a permission refused): the socket's question alone.
     qCWarning( lcApp ) << qPrintable( objectName() ) << "no lock in data folder" << LogText::ownPath( data_folder_path ) << "-- error" << int( lock->error() )
                        << "; only the running instance's socket is asked";
-    if( probe( data_folder_path, true ) )
+    if( probe( data_folder_path, true, ask_to_reset ) )
       return Acquisition::OwnedHere;
   }
 
@@ -170,7 +171,13 @@ void SingleInstanceGuard::listenForRaise( const QString& data_folder_path )
       {
         if( socket->property( "raised" ).toBool() )
           return;
-        if( socket->readAll().contains( c_raiseByte ) )
+        const QByteArray request = socket->readAll();
+        if( request.contains( c_resetByte ) )
+        {
+          qCDebug( lcApp ) << qPrintable( objectName() ) << "a later launch on this computer asked this instance to put its windows back";
+          emit windowResetRequested();
+        }
+        if( request.contains( c_raiseByte ) )
         {
           socket->setProperty( "raised", true );
           socket->disconnectFromServer(); // the later launch waits for this before it exits
@@ -233,7 +240,7 @@ bool SingleInstanceGuard::isThisComputer( const QString& lock_host, const QStrin
   return lock_host.isEmpty() || lock_host.compare( this_computer, c_case ) == 0;
 }
 
-bool SingleInstanceGuard::probe( const QString& data_folder_path, bool ask_to_raise )
+bool SingleInstanceGuard::probe( const QString& data_folder_path, bool ask_to_raise, bool ask_to_reset )
 {
   QLocalSocket probe_socket;
   probe_socket.connectToServer( serverNameForFolder( data_folder_path ) );
@@ -257,7 +264,7 @@ bool SingleInstanceGuard::probe( const QString& data_folder_path, bool ask_to_ra
 #endif
     // Closed by the owner once it has read the byte: closing first could
     // drop the byte before the owner's side reads it.
-    probe_socket.write( QByteArray( 1, c_raiseByte ) );
+    probe_socket.write( ask_to_reset ? QByteArray( 1, c_resetByte ) + c_raiseByte : QByteArray( 1, c_raiseByte ) ); // one write: they arrive together
     if( !probe_socket.waitForBytesWritten( c_connectTimeoutMs ) || !probe_socket.waitForDisconnected( c_connectTimeoutMs ) )
       qCWarning( lcApp ) << "SingleInstanceGuard could not ask the owner to raise its window --" << probe_socket.errorString();
   }

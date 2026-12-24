@@ -173,6 +173,11 @@ void CoreClient::updateLocalAvatar( const QByteArray& png_bytes )
   post( [ png_bytes ]( Core& core ) { (void)core.updateLocalAvatar( png_bytes ); } );
 }
 
+void CoreClient::removeLocalAvatar()
+{
+  post( []( Core& core ) { (void)core.removeLocalAvatar(); } );
+}
+
 void CoreClient::startBackupExport( const QString& target_path, QString password, QObject* context, std::function<void( bool started )> then )
 {
   askChanging<bool>( CorePublisher::Domain::App, [ target_path, password = std::move( password ) ]( Core& core ) mutable
@@ -348,6 +353,11 @@ void CoreClient::setLegacyBridgeEnabled( bool enabled )
 void CoreClient::setDownloadFolder( const QString& folder_path )
 {
   postChanging( CorePublisher::Domain::Settings, [ folder_path ]( Core& core ) { (void)core.setDownloadFolder( folder_path ); } );
+}
+
+void CoreClient::setBluetoothUsed( bool used )
+{
+  postChanging( CorePublisher::Domain::Settings, [ used ]( Core& core ) { (void)core.setBluetoothUsed( used ); } );
 }
 
 void CoreClient::setUseBonjour( bool enabled )

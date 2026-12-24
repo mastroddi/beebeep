@@ -159,7 +159,7 @@ Item
                 color: theme.textSecondaryColor
               }
 
-              TextArea
+              ManyLineField
               {
                 id: text_area
                 objectName: "presetMessageTextArea"

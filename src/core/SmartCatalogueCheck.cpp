@@ -29,6 +29,8 @@ bool SmartCatalogueCheck::readsNow( const CatalogueCheckFacts& facts ) noexcept
 {
   if( !facts.catalogueOffered || !facts.updateChecksOn || !facts.gamesOn )
     return false;
+  if( !facts.everRead )
+    return false;
   if( facts.listKnown ? !facts.listedInstalled : !facts.miniAppInstalled )
     return false;
   return !facts.today.isValid() || facts.today != facts.lastReadDay;

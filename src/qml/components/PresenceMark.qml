@@ -25,19 +25,19 @@
 import QtQuick
 import "PresenceText.js" as PresenceText
 
-// The state of a private chat's person, on the corner of their avatar in
-// the Chats list: a plain green disc online, the moon on amber away, the
+// A person's state, on the corner of their avatar in every list of people
+// and of chats: a plain green disc online, the moon on amber away, the
 // people on red busy, the phone on red in a call, the people on grey for a
 // status a newer BeeBEEP sent; nothing offline. **Each its own shape**,
 // never its colour alone. Silent for a screen reader: the row's own
 // description says the word, and its tooltip.
-// **Deliberately not the Users list's marks**: there a row already says
-// "Online" in words, its avatar greyed while it cannot be written to, and a
-// dot beside them would say it twice.
+// **Deliberately beside the word "Online" too**: a small word and an avatar
+// not greyed are easily missed, and a grey picture looks like somebody
+// offline.
 // Anchored by whoever draws it, in the corner of the avatar.
 Rectangle
 {
-  id: chat_presence_mark
+  id: presence_mark
 
   property bool online: false
   /** ShownPresence's key: "" for Available. */
@@ -58,12 +58,12 @@ Rectangle
 
   Icon
   {
-    objectName: "chatRowMarkGlyph"
-    visible: chat_presence_mark.hasGlyph
+    objectName: "avatarMarkGlyph"
+    visible: presence_mark.hasGlyph
     anchors.centerIn: parent
-    name: chat_presence_mark.presence === "away" ? "moon" : PresenceText.markIcon( chat_presence_mark.presence )
+    name: PresenceText.markIcon( presence_mark.presence )
     size: 11
-    color: PresenceText.markGlyphColor( chat_presence_mark.presence, theme )
+    color: PresenceText.markGlyphColor( presence_mark.presence, theme )
     Accessible.ignored: true
   }
 }

@@ -60,7 +60,11 @@ class QSettings;
  * and log paths from), with only its lastModified() timestamp kept in
  * QSettings -- base64-into-an-INI-file would repeat the exact "keep
  * binary data out of a text format" cost this codebase already avoided
- * for Message and for remote-User persistence.
+ * for Message and for remote-User persistence. **The timestamp without the
+ * file is a removed avatar**: the file goes, the date stays, so a peer that
+ * was away still learns the picture is gone. A file that is there but
+ * refused (broken, too large) is no removal: it gives neither a picture nor
+ * a date, and is never deleted.
  *
  * profile().color() and profile().lastModified() are each a second,
  * differently-shaped case: generated/stamped once and saved immediately on

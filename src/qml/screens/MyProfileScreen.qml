@@ -135,34 +135,22 @@ Item
             colorHex: appController.localColorHex
           }
 
-          Rectangle
+          AvatarCameraButton
           {
-            width: 36
-            height: 36
-            radius: 18
+            id: avatar_camera
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.rightMargin: -2
-            anchors.bottomMargin: -2
-            color: theme.accentColor
-            border.width: 3
-            border.color: theme.backgroundColor
-
-            Icon
-            {
-              anchors.centerIn: parent
-              name: "camera"
-              size: 18
-              color: theme.textOnAccentColor
-            }
-
-            MouseArea
-            {
-              anchors.fill: parent
-              cursorShape: Qt.PointingHandCursor
-              onClicked: avatar_photo_chooser.open()
-            }
+            anchors.rightMargin: -overhang
+            anchors.bottomMargin: -overhang
+            onClicked: avatar_photo_chooser.open()
           }
+        }
+
+        RemovePhotoButton
+        {
+          Layout.alignment: Qt.AlignHCenter
+          Layout.topMargin: -6
+          cameraButton: avatar_camera
         }
 
         PlainLabel

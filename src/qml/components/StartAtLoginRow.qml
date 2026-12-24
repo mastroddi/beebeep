@@ -33,11 +33,14 @@ SettingsRow
 
   property bool switchOn: false
   property bool switchEnabled: true
+  /** Set by a test only: a Mac's own words. */
+  property bool onMac: Qt.platform.os === "osx" || Qt.platform.os === "macos"
   signal switched( bool on )
 
   iconName: "monitor"
   title: qsTr( "Start BeeBEEP when you log in" )
-  subtitle: typeof windowHider !== "undefined" && windowHider.isTrayAvailable()
+  subtitle: start_at_login_row.onMac ? qsTr( "BeeBEEP stays in the Dock and receives your messages." )
+            : typeof windowHider !== "undefined" && windowHider.isTrayAvailable()
             ? qsTr( "It stays in the system tray and receives your messages." )
             : qsTr( "It starts minimized and receives your messages." )
   trailing: ToggleSwitch

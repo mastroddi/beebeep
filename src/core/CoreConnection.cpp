@@ -34,9 +34,11 @@
  */
 
 #include "Core.h"
+#include "ColorPalette.h"
 #include "IdentityCardPayload.h"
 #include "IdentityCardsPayload.h"
 #include "BirthDateRules.h"
+#include "BluetoothTurnedOff.h"
 #include "GossipPayload.h"
 #include "PeerListDigestPayload.h"
 #include "SecretStoreInterface.h"
@@ -508,9 +510,20 @@ void Core::onLegacyKnownPeersLoaded( const QList<QUuid>& user_uuids )
     // the native protocol, never that it still does -- a 6.x tried and left
     // for 5.x again keeps its key (and its 5.x client is then refused at
     // onLegacyIdentityResolutionRequested(); the saved mark is harmless).
-    const User user = m_userManager.findUserByUuid( user_uuid );
-    if( user.isValid() && m_legacyPeerIds.add( user.id() ) ) // see isLegacyPeer() -- known legacy even while offline
+    User user = m_userManager.findUserByUuid( user_uuid );
+    if( !user.isValid() )
+      continue;
+    if( m_legacyPeerIds.add( user.id() ) ) // see isLegacyPeer() -- known legacy even while offline
       ++newly_known;
+
+    // Saved by an earlier version in the grey of somebody offline: the colour the bridge gives them now.
+    // **Their lastModified stays**: what they said of themselves has not changed, only how it is shown here.
+    if( user.profile().color() == QLatin1String( ColorPalette::c_middleGrey ) )
+    {
+      user.profile().setColor( ColorPalette::neverGreyForUuid( user_uuid ) );
+      m_userManager.setUser( user );
+      emit userUpdated( user.id() );
+    }
   }
 
   qCDebug( lcCore ) << qPrintable( objectName() ) << "was named" << user_uuids.size() << "saved 5.x peer(s) by the bridge's directory --"
@@ -3151,6 +3164,10 @@ void Core::onBluetoothPeerDisconnected( VNumber user_id )
   if( !held_keys.isEmpty() && !was_reachable )
     return;
   handleTransportDown( user_id, m_bluetoothReachableUsers );
+  // After it, when Bluetooth no longer counts: with no network link either, a file or a voice message on its way
+  // waits for the next link, as when the network goes, instead of reading on for a link that is not there.
+  if( !m_networkReachableUsers.contains( user_id ) )
+    pauseFileTransfersForDisconnectedPeer( user_id );
   releaseAnnounceBinding( user_id );
 }
 
@@ -4952,12 +4969,14 @@ const QString& Core::lastRunReportKind() const noexcept
   return m_lastRunReportKind;
 }
 
-void Core::turnBluetoothOff()
+void Core::turnBluetoothOff( BluetoothSearchProblem why )
 {
-  if( isBluetoothTurnedOff() )
+  if( isBluetoothTurnedOff() || !BluetoothTurnedOff::isReason( why ) )
     return;
-  m_bluetoothSearchProblem = BluetoothSearchProblem::TurnedOff;
-  qCDebug( lcCore ) << qPrintable( objectName() ) << "Bluetooth is turned off in this BeeBEEP: nothing of it is started, and the person's choices about it stay as they are";
+  m_bluetoothSearchProblem = why;
+  qCDebug( lcCore ) << qPrintable( objectName() ) << "Bluetooth is turned off in this BeeBEEP" << ( why == BluetoothSearchProblem::TurnedOffByAdministrator ? "by the administrator's beebeep.rc:"
+                                                                                                                       : why == BluetoothSearchProblem::TurnedOffByPerson ? "by the person:" : "on this system:" )
+                     << "nothing of it is started, and the person's choices about it stay as they are";
   emit bluetoothSearchProblemChanged();
   emit searchMechanismsChanged(); // both read as off from now on
   emit bluetoothAlwaysOnSettingsChanged();
@@ -4965,13 +4984,18 @@ void Core::turnBluetoothOff()
 
 bool Core::isBluetoothTurnedOff() const noexcept
 {
-  return m_bluetoothSearchProblem == BluetoothSearchProblem::TurnedOff;
+  return BluetoothTurnedOff::isReason( m_bluetoothSearchProblem );
+}
+
+bool Core::isBluetoothUseLocked() const noexcept
+{
+  return isBluetoothTurnedOff() && m_bluetoothSearchProblem != BluetoothSearchProblem::TurnedOffByPerson;
 }
 
 void Core::reportBluetoothSearchProblem( BluetoothSearchProblem problem )
 {
   if( isBluetoothTurnedOff() )
-    return; // for the whole run
+    return; // the reason stands: a late word of the thread that went is no news
   if( problem != BluetoothSearchProblem::None )
     applySearchDue( m_searchProgress.endBluetooth() );
 

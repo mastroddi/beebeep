@@ -143,7 +143,8 @@ constexpr ParameterBinding c_bindings[] = {
   { "relayIdentityRequestMsecs",   nullptr, &OutboxConfig::relayIdentityRequestMsecs, 1 },
   { "fileTransferStallMsecs",      nullptr, &OutboxConfig::fileTransferStallMsecs, 1 },
   { "fileTransferStallMaxMsecs",   nullptr, &OutboxConfig::fileTransferStallMaxMsecs, 1 },
-  { "fileTransferStallAsksMax",    nullptr, &OutboxConfig::fileTransferStallAsksMax, 1 }
+  { "fileTransferStallAsksMax",    nullptr, &OutboxConfig::fileTransferStallAsksMax, 1 },
+  { "fileTransferFruitlessTriesMax", nullptr, &OutboxConfig::fileTransferFruitlessTriesMax, 1 }
 };
 
 /** @brief The binding named name, or nullptr. */

@@ -32,6 +32,7 @@
 #include <QHash>
 #include <QList>
 #include <QObject>
+#include <QPointer>
 #include <QString>
 #include <QUuid>
 
@@ -68,6 +69,7 @@ class QSettings;
 class VoiceRecorder : public QObject, private VoiceRecorderObserverInterface
 {
   Q_OBJECT
+  Q_PROPERTY( QObject* user READ user NOTIFY userChanged )
 
 public:
   /**
@@ -152,8 +154,18 @@ public:
    * recording has started, so the composer gets the finished() or the
    * silence it expects.
    * @param chat_id The chat the note is for: its recipients' links choose the rate. ID_INVALID: the person's rate.
+   * @param user Who records: the conversation, user() until the recording is over. Refused while another one's is not.
    */
-  Q_INVOKABLE void start( VNumber chat_id = ID_INVALID );
+  Q_INVOKABLE void start( VNumber chat_id = ID_INVALID, QObject* user = nullptr );
+
+  /**
+   * @brief Who start()-ed the recording not over yet: null when there is none, or who started it did not say.
+   *
+   * **One microphone for every conversation**: more than one may be alive,
+   * each in a window of its own. While one records the others' microphone
+   * button is off, and a conversation takes only what it recorded itself.
+   */
+  [[nodiscard]] inline QObject* user() const noexcept;
 
   /** @brief Stops recording, keeping what was captured -- finished() follows once the backend confirms. A no-op if not currently recording. */
   Q_INVOKABLE void stop();
@@ -187,6 +199,8 @@ public:
   [[nodiscard]] int heldCount() const noexcept { return static_cast<int>( m_held.size() ); }
 
 signals:
+  void userChanged();
+
   /** @brief The recording's own elapsed duration so far -- relayed from VoiceRecorderObserverInterface::onDurationChanged() verbatim. */
   void durationChanged( qint64 duration_ms );
 
@@ -212,6 +226,9 @@ private:
   /** @brief The backend started at bitrate_bps (lowered: below the person's rate); then a stop() or cancel() kept while the rate was asked. */
   void startBackend( int bitrate_bps, bool lowered );
   void endRecording();
+  void setUser( QObject* user );
+  /** @brief Nothing recorded, asked or queued any more: nobody's microphone. */
+  void releaseUserWhenIdle();
 
   // VoiceRecorderObserverInterface
   void onDurationChanged( qint64 duration_ms ) override;
@@ -222,6 +239,8 @@ private:
   QSettings& m_settings;
   MicrophoneAccess* mp_microphoneAccess = nullptr;
   BitrateChooser m_bitrateChooser;
+  QPointer<QObject> m_user;
+  bool m_userSaid = false; // m_user null for one gone, not for one never said
   VNumber m_chatId = ID_INVALID; // start()'s, kept for a queued start
   bool m_askingPermission = false;
   bool m_askingBitrate = false;
@@ -235,5 +254,7 @@ private:
   QList<QUuid> m_heldOrder;        // m_held's tokens, oldest first: what c_maxHeld lets go
 
 };
+
+inline QObject* VoiceRecorder::user() const noexcept { return m_user; }
 
 #endif // MM_VOICERECORDER_H

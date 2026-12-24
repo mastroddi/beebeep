@@ -72,7 +72,7 @@ constexpr const char* c_valueArgPrefixes[] = {
 };
 // Every flag that takes none, ours.
 constexpr const char* c_bareFlags[] = { "--console-debug", "--started-at-login", "--hide-menu-bar", "--synthetic-microphone", "--no-microphone", "--panic-mode", "--no-gui",
-                                        "--no-discovery", "--test-plugin", "--version", "--help", "--take-over-data-folder" };
+                                        "--no-discovery", "--test-plugin", "--version", "--help", "--take-over-data-folder", "--reset-windows" };
 // Qt's own options, which QGuiApplication also takes with two dashes ("--platform xcb", "--qmljsdebugger=port:3768").
 constexpr const char* c_qtOptions[] = { "platform", "platformpluginpath", "platformtheme", "plugin", "qwindowgeometry", "qwindowicon", "qwindowtitle",
                                         "reverse", "session", "style", "stylesheet", "widgetcount", "qmljsdebugger", "testability", "display",
@@ -143,6 +143,8 @@ const QList<Option>& all()
       QStringLiteral( "Development builds only: uses Bluetooth, or leaves it alone, whatever this system's BeeBEEP does (on Windows it is turned off for now) -- to work on it there, and to see elsewhere what a person on Windows sees. Refused by a release build." ) },
     { QStringLiteral( "--started-at-login" ),
       QStringLiteral( "Passed by the system's login entry: the window starts hidden in the tray, minimized where there is none." ) },
+    { QStringLiteral( "--reset-windows" ),
+      QStringLiteral( "Resets BeeBEEP's window, back to its original size and position, and every other window of BeeBEEP with it. For a window that ended where it cannot be reached. With BeeBEEP already running, it is done there at once." ) },
     { QStringLiteral( "--hide-menu-bar" ),
       QStringLiteral( "Development builds only: the window shows no menu bar, as a phone or a tablet never does. For the screenshots of the guides and the site, taken on a computer. Refused by a release build." ) },
     { QStringLiteral( "--synthetic-microphone" ),
@@ -227,7 +229,7 @@ QStringList withoutOneStartAnswers( const QStringList& arguments )
       return argument.startsWith( QLatin1String( prefix ) ) || argument == QLatin1String( prefix ).chopped( 1 );
     } );
     if( !restore_option && argument != QLatin1String( "--accept-new-keys" ) && argument != QLatin1String( "--started-at-login" )
-        && argument != QLatin1String( "--take-over-data-folder" ) )
+        && argument != QLatin1String( "--take-over-data-folder" ) && argument != QLatin1String( "--reset-windows" ) )
       kept.append( argument );
   }
   return kept;
@@ -365,6 +367,7 @@ CommandLineArguments parse( const QStringList& given_arguments )
   parsed.hideMenuBar = arguments.contains( QStringLiteral( "--hide-menu-bar" ) );
   parsed.syntheticMicrophone = arguments.contains( QStringLiteral( "--synthetic-microphone" ) );
   parsed.noMicrophone = arguments.contains( QStringLiteral( "--no-microphone" ) );
+  parsed.resetWindows = arguments.contains( QStringLiteral( "--reset-windows" ) );
   parsed.startedAtLogin = arguments.contains( QStringLiteral( "--started-at-login" ) );
   return parsed;
 }

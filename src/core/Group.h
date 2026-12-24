@@ -38,6 +38,8 @@
 #include <QMetaType>
 #include <QUuid>
 
+#include <optional>
+
 /**
  * @class Group
  * @brief Represents a group or direct 1-to-1 conversation entity in the P2P network.
@@ -298,6 +300,19 @@ public:
    */
   inline int removeAdmins( const VNumberSet& user_ids );
 
+  /**
+   * @brief The administrators this group had before its admins' stamp jumped more than a year ahead; nothing when it never did.
+   *
+   * **Local, never on the wire**: an admins aspect written under a clock
+   * years ahead is refused by everybody else, and may have dropped the
+   * very admin who signed the one they hold. Once our clock is right
+   * again that admin's word must still count here, so the set is kept
+   * (GroupManager::asItCounts() reads it, and nothing else does).
+   */
+  [[nodiscard]] inline const std::optional<VNumberSet>& adminsBeforeJump() const noexcept;
+  /** @brief Sets adminsBeforeJump(). */
+  inline void setAdminsBeforeJump( const std::optional<VNumberSet>& admins_id );
+
   // Signatures
 
   /** @brief Who signed aspect as this group holds it, and the signature -- forwarded unchanged with the aspect; unsigned when a 5.x admin set it or nobody could sign. */
@@ -453,6 +468,7 @@ private:
   QString m_color;
   VNumberSet m_usersId;
   VNumberSet m_adminsId;
+  std::optional<VNumberSet> m_adminsBeforeJump;
   QDateTime m_nameLastModified;
   QDateTime m_membersLastModified;
   QDateTime m_adminsLastModified;
@@ -520,6 +536,8 @@ inline bool Group::removeUser( VNumber user_id ) { return m_usersId.remove( user
 inline int Group::removeUsers( const VNumberSet& user_ids ) { return m_usersId.remove( user_ids ); }
 inline const VNumberSet& Group::adminsId() const noexcept { return m_adminsId; }
 inline VNumberSet& Group::adminsId() noexcept { return m_adminsId; }
+inline const std::optional<VNumberSet>& Group::adminsBeforeJump() const noexcept { return m_adminsBeforeJump; }
+inline void Group::setAdminsBeforeJump( const std::optional<VNumberSet>& admins_id ) { m_adminsBeforeJump = admins_id; }
 inline bool Group::addAdmin( VNumber user_id ) { return m_adminsId.add( user_id ); }
 inline int Group::addAdmins( const VNumberSet& user_ids ) { return m_adminsId.add( user_ids ); }
 inline bool Group::isAdmin( VNumber user_id ) const { return m_adminsId.contains( user_id ); }

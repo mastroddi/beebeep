@@ -29,12 +29,14 @@
 #include "CoreTypes.h"
 #include "InChatNotice.h"
 #include "NoticedMessages.h"
+#include "WindowAlerts.h"
 #include "TrayHideNotice.h"
 
 #include <QHash>
 #include <QList>
 #include <QObject>
 
+#include <functional>
 #include <optional>
 #include <QSet>
 #include <QString>
@@ -48,6 +50,7 @@ class CoreClient;
 class DesktopNotifier;
 class ForegroundProbeInterface;
 class NotificationSound;
+class QWindow;
 class SystemQuietProbe;
 class WindowAlertInterface;
 
@@ -129,7 +132,9 @@ class WindowAlertInterface;
  * is the system's** (setWindowAlert()): QWindow::alert() does nothing for
  * a window Qt believes active, so requestWindowAlert() picks Qt's alert
  * (windowAlertRequested(), Main.qml) for an inactive window and
- * WindowAlertInterface's for an active one that is not in front.
+ * WindowAlertInterface's for an active one that is not in front. **A chat in
+ * a window of its own flashes that one** (setChatWindowFinder()), also while
+ * the main one is in front: it may be behind another program, or minimized.
  */
 class NotificationController : public QObject
 {
@@ -173,6 +178,15 @@ public:
    * and make no notification.
    */
   void setApplicationState( Qt::ApplicationState state, bool is_phone );
+
+  /** @brief Whether a chat's own window has the focus (ChatWindows::activeChanged()): the chat in it is looked at with the main window behind. */
+  void setChatWindowActive( bool active ) noexcept;
+
+  /** @brief Whether chat_id is the chat being seen, in the main window or in its own, the foreground ours: nothing of it is notified. */
+  [[nodiscard]] bool isLookedAt( VNumber chat_id );
+
+  /** @brief Whether the person looks at BeeBEEP, in the main window or in a chat's own: nothing of ours comes over what they are doing. */
+  [[nodiscard]] bool isAnyWindowInFront();
 
   /** @brief Whether the person looks at the window: Qt's active, and the foreground ours when a probe can say (setForegroundProbe()). */
   [[nodiscard]] bool isWindowInFront();
@@ -397,6 +411,9 @@ public:
    */
   void setWindowAlert( WindowAlertInterface* alert ) noexcept;
 
+  /** @brief Sets who says which window a chat has of its own, null for a chat in the main one. Unset, every chat is the main one's. */
+  void setChatWindowFinder( std::function<QWindow*( VNumber chat_id )> finder );
+
   /**
    * @brief What came before this controller: the messages Core received between the database's load and the window, notified once -- called when the notifier and the sound are set.
    *
@@ -446,14 +463,18 @@ signals:
 
   /** @brief A notification arrived while Qt says the window is not active: Main.qml calls the window's alert() -- see this class's own header comment. */
   void windowAlertRequested();
+  /** @brief The same for a chat in window, a window of its own: its alert() is to be called. */
+  void chatWindowAlertRequested( QWindow* window );
+  /** @brief What window (null: the main one) was asked to call for has been read elsewhere, and nothing else waits for it: WindowAlerts::end() is to be called. */
+  void windowAlertEnded( QWindow* window );
   void currentChatIdChanged();
   void chatListInSightChanged();
   /** @brief A message was just notified, or said in the open chat. */
   void messageNoticed();
   /** @brief noticedCount() changed. After messageNoticed() when a new one is why. */
   void noticedCountChanged();
-  /** @brief A chat is being opened from outside the window (openNewestNoticed()): the window comes forward. */
-  void mainWindowRequested();
+  /** @brief chat_id is being opened from outside the window (openNewestNoticed()): the main window comes forward, unless the chat has its own. */
+  void mainWindowRequested( VNumber chat_id );
 
   /**
    * @brief The user clicked an OS-level notification raised through setDesktopNotifier() -- relays DesktopNotifier::clicked() verbatim.
@@ -520,8 +541,9 @@ private:
    * windowAlertRequested() (QWindow::alert()) while Qt says inactive; the
    * WindowAlertInterface's own while Qt says active but the foreground is
    * another program's; nothing while the window is in front.
+   * @param chat_id The chat it is about: its own window flashes, if it has one. ID_INVALID for what is about none.
    */
-  void requestWindowAlert();
+  void requestWindowAlert( VNumber chat_id = ID_INVALID );
 
   /** @brief windowShowRequested(), when chosen and possible, the window not in front already and the system not asking for quiet; chat_id is the message's. With nobody there, note() keeps it for the return. */
   void requestWindowShow( VNumber chat_id );
@@ -613,9 +635,12 @@ private:
   NotificationSound* mp_notificationSound{ nullptr };
   ForegroundProbeInterface* mp_foregroundProbe{ nullptr };
   WindowAlertInterface* mp_windowAlert{ nullptr };
+  WindowAlerts m_windowAlerts;                  /**< Which windows call the person now, and for which chats. */
+  std::function<QWindow*( VNumber )> m_chatWindowFinder;
   bool m_windowShowSupported{ false };
   SystemQuietProbe* mp_quietProbe{ nullptr };
   bool m_windowActive{ true };
+  bool m_chatWindowActive{ false };
   bool m_applicationInFront{ true };
   bool m_systemSoundFallbackSaid{ false };
   VNumber m_currentChatId{ ID_INVALID };

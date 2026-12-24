@@ -122,7 +122,7 @@ Item
       visible: !value_field.readOnly
       selectByMouse: true
       echoMode: value_field.concealable && !value_field.shown ? TextInput.Password : TextInput.Normal
-      inputMethodHints: value_field.concealable ? Qt.ImhSensitiveData | Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText : Qt.ImhNone
+      inputMethodHints: Qt.ImhNoFullscreen | ( value_field.concealable ? Qt.ImhSensitiveData | Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText : Qt.ImhNone )
       Accessible.role: Accessible.EditableText
       Accessible.name: value_field.accessibleName
       Accessible.description: value_field.accessibleDescription.length > 0 ? value_field.accessibleDescription : placeholderText

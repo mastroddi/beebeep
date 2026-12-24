@@ -92,6 +92,7 @@ public:
   void onMeshChunkReceived( BluetoothLinkInterface& link, const QByteArray& chunk ) override { m_manager.handleMeshChunkReceived( link, chunk ); }
   void onMeshSubscribed( BluetoothLinkInterface& link ) override { m_manager.handleMeshSubscribed( link ); }
   void onMessageSubscribed( BluetoothLinkInterface& link ) override { m_manager.handleMessageSubscribed( link ); }
+  void onLinkTakesFrames( BluetoothLinkInterface& link ) override { m_manager.handleLinkTakesFrames( link ); }
   void onLinkMtuChanged( BluetoothLinkInterface& link ) override { m_manager.handleLinkMtuChanged( link ); }
   void onWriteLost( BluetoothLinkInterface& link, const QBluetoothUuid& characteristic ) override { m_manager.handleWriteLost( link, characteristic ); }
 
@@ -320,6 +321,7 @@ void BluetoothManager::setMeshConfig( const MeshConfig& config )
 {
   m_meshConfig = config;
   m_centralBackend.setMeshConfig( config );
+  m_peripheralBackend.setMeshConfig( config );
   m_meshRouter.setConfig( config );
   m_readQueue.setConfig( config );
   // The read queue's rules for the dials for the mesh, within their own number of links.
@@ -933,6 +935,11 @@ qint64 BluetoothManager::unclaimedLinkDeadlineMsecs() const
   {
     if( !it->holdsDials || m_linkClaims.contains( it.key() ) )
       continue;
+    // **Our own connection holds nothing**: an accepted link from a device this side holds a link it dialed to is that
+    // dial reported back to our own peripheral (BlueZ and Android both do it), and it never says a beacon id. Known
+    // now, not at its deadline (onBareDeadline()), where it held every dial of ours for the whole read timeout.
+    if( dialedLinkTo( it.key()->deviceKey(), it.key() ) )
+      continue;
     deadline_msecs = std::max( deadline_msecs, it->acceptedMsecs + m_meshConfig.bluetoothReadTimeoutMsecs );
   }
   return deadline_msecs;
@@ -1291,7 +1298,9 @@ int BluetoothManager::telling( BluetoothSearchProblem problem ) noexcept
   case BluetoothSearchProblem::Refused:
     return 1;
   case BluetoothSearchProblem::None:
-  case BluetoothSearchProblem::TurnedOff: // Core's own word: where it is said, no manager exists
+  case BluetoothSearchProblem::TurnedOff: // Core's own three words: where they are said, no manager exists
+  case BluetoothSearchProblem::TurnedOffByAdministrator:
+  case BluetoothSearchProblem::TurnedOffByPerson:
   case BluetoothSearchProblem::NumBluetoothSearchProblems:
     break;
   }
@@ -1545,6 +1554,12 @@ void BluetoothManager::handleWriteLost( BluetoothLinkInterface& link, const QBlu
   qCWarning( lcNetwork ) << qPrintable( objectName() ) << "a write lost on the link to user id" << connection->userId()
                          << "-- its Message stream cannot get back into step: closing the link";
   removeConnection( connection, LinkState::Open );
+}
+
+void BluetoothManager::handleLinkTakesFrames( BluetoothLinkInterface& link )
+{
+  if( BluetoothConnection* connection = m_linkToConnection.value( &link, nullptr ) )
+    connection->pumpSendQueue();
 }
 
 void BluetoothManager::handleLinkMtuChanged( BluetoothLinkInterface& link )
@@ -2086,6 +2101,12 @@ BluetoothConnection* BluetoothManager::createConnection( BluetoothLinkInterface&
   // A Bye of a dedup is the peer's tie-break: the link rides the other one.
   connect( connection, &BluetoothConnectionSocket::byeReceived, this, [ this, connection ]( LinkByeReason reason )
   {
+    // What a side says as it closes on a hole in our chunks (BluetoothConnectionSocket::handleSequenceGap()).
+    if( reason == LinkByeReason::AuthenticationFailed )
+    {
+      if( BluetoothLinkInterface* link = m_linkToConnection.key( connection, nullptr ) )
+        link->notePeerMissedChunks();
+    }
     // Not answered: a contact not searching, or a stranger. This search never dials it on sight again.
     if( reason == LinkByeReason::NotAnswered && m_isSearching )
     {

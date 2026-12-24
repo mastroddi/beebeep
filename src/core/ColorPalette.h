@@ -112,6 +112,20 @@ namespace ColorPalette
  */
 [[nodiscard]] QString forUuid( const QUuid& uuid );
 
+/** @brief The grey a BeeBEEP 5.x user without a color of their own was shown in, and saved with, up to 5.99.3. */
+inline constexpr char c_middleGrey[] = "#808080";
+
+/** @brief Whether a "#rrggbb" color is a grey; false for any other text. */
+[[nodiscard]] bool isGrey( const QString& color );
+
+/**
+ * @brief forUuid(), but never a grey: an avatar with no color reads as one of somebody offline.
+ *
+ * forUuid()'s own color whenever it is not a grey; otherwise the same
+ * fold picks among the others, once -- **no second try**, so it always ends.
+ */
+[[nodiscard]] QString neverGreyForUuid( const QUuid& uuid );
+
 } // namespace ColorPalette
 
 #endif // MM_COLORPALETTE_H

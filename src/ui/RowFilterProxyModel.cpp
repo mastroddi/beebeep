@@ -121,6 +121,12 @@ void RowFilterProxyModel::setExcludedRoleName( const QString& role_name )
   emit excludedRoleNameChanged();
 }
 
+void RowFilterProxyModel::setAsideRoleName( const QString& role_name )
+{
+  if( m_rowFilter.setAsideRoleName( role_name ) )
+    showOnly( acceptedRows() );
+}
+
 int RowFilterProxyModel::rowOf( const QString& role_name, const QVariant& value ) const
 {
   const int role = sourceModel() == nullptr ? -1 : sourceModel()->roleNames().key( role_name.toUtf8(), -1 );

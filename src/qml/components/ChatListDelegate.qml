@@ -43,7 +43,7 @@ import "PresenceText.js" as PresenceText
 // wrong kind of reuse.
 //
 // A private chat says whether its person is there by a mark on the avatar's
-// corner (ChatPresenceMark.qml), at any width; the word of a status (Busy,
+// corner (PresenceMark.qml), at any width; the word of a status (Busy,
 // In a call, Away) is beside the name too while there is room for both. The
 // mark's word is in the tooltip over the avatar and in the description.
 //
@@ -59,7 +59,17 @@ ItemDelegate
   /** Files dropped on the row: its chat opens with them in the strip. */
   signal filesDropped( var urls )
 
+  /**
+   * An archived chat says so: the chat list sets it, where only a search
+   * finds one and nothing else tells it from the others. Never in the
+   * Archive, whose every row is one.
+   */
+  property bool tellsArchived: false
+  readonly property bool showsArchived: chat_list_delegate.tellsArchived && model.isArchived
+
   readonly property bool hasUnread: model.unreadCount > 0
+  /** The chat is out of the main window, in its own: the row keeps its place, and a click brings that window forward. */
+  readonly property bool inOwnWindow: chatWindows !== null && chatWindows.openChats.includes( model.chatId )
   // ChatMessage::ReceiptState's own values (docs: Pending 0, Sent 1,
   // Delivered 2, Read 3, Failed 4) -- a double tick from Delivered on,
   // in the accent once Read.
@@ -104,11 +114,14 @@ ItemDelegate
     <= chat_list_delegate.width - chat_list_delegate.leftPadding - chat_list_delegate.rightPadding - theme.avatarListSize - 12
 
   Accessible.name: chat_list_delegate.shownTitle
+  Accessible.onPressAction: chat_list_delegate.click() // Qt tells a screen reader that a button can be pressed, never a list's row
   // "Group." first: the glyph tells a group from a person at a glance, and this tells a screen reader.
   // Not BEEP: its own icon and its reach ("5 reachable people") already say what it is.
   //: Said first by a screen reader on a group's row and header, before the rest of what it reads.
-  Accessible.description: ( model.isGroup && !model.isDefaultChat ? qsTr( "Group." ) + " " : "" )
+  Accessible.description: ( chat_list_delegate.showsArchived ? archived_tag.text + ". " : "" )
+                          + ( model.isGroup && !model.isDefaultChat ? qsTr( "Group." ) + " " : "" )
                           + ( chat_list_delegate.statusWord.length > 0 ? chat_list_delegate.statusWord + ". " : "" )
+                          + ( chat_list_delegate.inOwnWindow ? qsTr( "In its own window." ) + " " : "" )
                           + ( model.unreadMentionCount > 0 ? qsTr( "You were mentioned." ) + " " : "" )
                           + ( chat_list_delegate.hasWaiting ? qsTr( "%n message(s) waiting to be sent.", "", model.waitingCount ) + " " : "" )
                           + ( chat_list_delegate.showsNotDelivered ? qsTr( "Not delivered." ) + " " : "" )
@@ -193,7 +206,7 @@ ItemDelegate
         initialsOnly: !listPhotos.shown
       }
 
-      ChatPresenceMark
+      PresenceMark
       {
         objectName: "chatRowMark"
         online: model.isOnline
@@ -234,6 +247,17 @@ ItemDelegate
           elide: Text.ElideRight
           color: theme.textPrimaryColor
           font.weight: chat_list_delegate.hasUnread ? Font.Bold : Font.DemiBold
+        }
+
+        // The chat is in a window of its own: the header's own drawing, small. Its words are the row's description.
+        Icon
+        {
+          objectName: "chatRowOwnWindow"
+          visible: chat_list_delegate.inOwnWindow
+          name: "window-detach"
+          size: 16
+          color: theme.textSecondaryColor
+          Accessible.ignored: true
         }
 
         // A private chat's contact Busy, in a call or away: the word after the
@@ -453,6 +477,17 @@ ItemDelegate
             }
 
           }
+        }
+
+        // Found by a search, and not in the list without it: at most half the row, the preview gives way.
+        RowTag
+        {
+          id: archived_tag
+          objectName: "chatRowArchived"
+          visible: chat_list_delegate.showsArchived
+          availableWidth: chat_list_delegate.width / 2
+          //: On a chat that a search found: it is in the Archive.
+          text: qsTr( "Archived" )
         }
 
         // A muted chat: its notifications are held, its unread count and

@@ -26,6 +26,7 @@
 #include "ScreenshotTaker.h"
 #include "Log.h"
 #include "LogText.h"
+#include "RemoteFileName.h"
 #include "SafePictureReader.h"
 #include "ScreenshotBackendInterface.h"
 
@@ -39,6 +40,8 @@
 #include <QImageReader>
 #include <QImageWriter>
 #include <QMutexLocker>
+#include <QQuickItem>
+#include <QQuickWindow>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QUuid>
@@ -125,16 +128,18 @@ void ScreenshotTaker::setTimings( int poll_msecs, int settle_msecs, int max_wait
   m_pollTimer.setInterval( m_pollMsecs );
 }
 
-void ScreenshotTaker::take( int screen_index )
+void ScreenshotTaker::take( int screen_index, QObject* asker )
 {
   if( m_busy || !isAvailable() || isFull() || !takeBlockedNote().isEmpty() )
     return;
   const int screens = static_cast<int>( m_backend.screenNames().size() );
   m_screen = screen_index >= 0 && screen_index < screens ? screen_index : m_backend.currentScreen(); // chosen before the windows go
+  m_asker = Asker{ asker, asker != nullptr };
   m_busy = true;
   emit busyChanged();
   m_waitedMsecs = 0;
-  m_backend.hideWindows();
+  const auto* asking_item = qobject_cast<const QQuickItem*>( asker );
+  m_backend.hideWindows( asking_item ? asking_item->window() : nullptr );
   m_pollTimer.start();
 }
 
@@ -157,10 +162,11 @@ void ScreenshotTaker::grabNow()
   } );
 }
 
-void ScreenshotTaker::takeWindow( const QString& window_id )
+void ScreenshotTaker::takeWindow( const QString& window_id, QObject* asker )
 {
   if( m_busy || !isAvailable() || isFull() || !takeBlockedNote().isEmpty() )
     return;
+  m_asker = Asker{ asker, asker != nullptr };
   m_busy = true;
   emit busyChanged();
   m_backend.grabWindow( window_id, [ this, window_id ]( const QImage& picture, const QString& error ) {
@@ -174,7 +180,7 @@ void ScreenshotTaker::save( const QImage& picture, const QString& error, const Q
   {
     qCWarning( lcUi ) << qPrintable( objectName() ) << "no screenshot of" << what << "--" << error;
     finish();
-    emit failed( failure );
+    emit failed( failure, m_asker.object );
     return;
   }
   //: The file name of a screenshot sent in a chat, what the receiver sees; %1 the date and time.
@@ -196,7 +202,7 @@ void ScreenshotTaker::save( const QImage& picture, const QString& error, const Q
       {
         qCWarning( lcUi ) << qPrintable( objectName() ) << "cannot write" << qPrintable( LogText::path( path ) );
         finish();
-        emit failed( failure );
+        emit failed( failure, m_asker.object );
         return;
       }
     }
@@ -205,37 +211,54 @@ void ScreenshotTaker::save( const QImage& picture, const QString& error, const Q
   }
 
   // Otherwise never on disk: encoded in memory, under a token of its own. Either way on the pool.
-  encodeOnPool( picture, name, path, what, failure );
+  encodeOnPool( picture, name, path, what, failure, m_asker );
   finish(); // the next picture may be taken while this one is encoded
 }
 
-bool ScreenshotTaker::holdPasted( const QImage& picture )
+bool ScreenshotTaker::holdPasted( const QImage& picture, QObject* asker )
 {
   //: What the composer says when a picture pasted from the clipboard cannot be held for sending.
   const QString failure = tr( "The picture could not be pasted." );
   if( picture.isNull() )
   {
     qCWarning( lcUi ) << qPrintable( objectName() ) << "no pasted picture -- the clipboard's could not be read";
-    emit failed( failure );
-    return false;
-  }
-  if( !pasteBlockedNote().isEmpty() )
-  {
-    qCDebug( lcUi ) << qPrintable( objectName() ) << "refuses a pasted picture -- the administrator's file types refuse WebP and PNG";
-    emit failed( pasteBlockedNote() );
-    return false;
-  }
-  if( isFull() )
-  {
-    qCDebug( lcUi ) << qPrintable( objectName() ) << "refuses a pasted picture --" << c_maxHeld << "already held";
-    //: What the composer says when a picture is pasted while the most pictures it holds already wait for Send.
-    emit failed( tr( "Too many pictures wait to be sent: send or remove one first." ) );
+    emit failed( failure, asker );
     return false;
   }
   //: The file name of a picture pasted into a chat, what the receiver sees; %1 the date and time.
   const QString name = tr( "Pasted image %1" ).arg( QDateTime::currentDateTime().toString( c_nameTimeFormat ) );
-  encodeOnPool( picture, name, QString(), QStringLiteral( "a pasted picture" ), failure );
-  return true;
+  return !holdGiven( picture, name, QStringLiteral( "a pasted picture" ), failure, asker ).isEmpty();
+}
+
+QString ScreenshotTaker::holdFromMiniApp( const QImage& picture, const QString& app_name, QObject* asker )
+{
+  // The app's name is its author's: made fit for a file as any name from outside.
+  const QString name = RemoteFileName::sanitized( QStringLiteral( "%1 %2" ).arg( app_name, QDateTime::currentDateTime().toString( c_nameTimeFormat ) ) );
+  //: What the composer says when a picture made in a Mini App cannot be held for sending.
+  return holdGiven( picture, name, QStringLiteral( "a Mini App's picture" ), tr( "The picture could not be added." ), asker );
+}
+
+bool ScreenshotTaker::isEncoding( const QString& token ) const
+{
+  return std::any_of( m_encoding.cbegin(), m_encoding.cend(), [ &token ]( const Encoding& encoding ) { return encoding.token == token; } );
+}
+
+QString ScreenshotTaker::holdGiven( const QImage& picture, const QString& name, const QString& what, const QString& failure, QObject* asker )
+{
+  if( !pasteBlockedNote().isEmpty() )
+  {
+    qCDebug( lcUi ) << qPrintable( objectName() ) << "refuses" << what << "-- the administrator's file types refuse WebP and PNG";
+    emit failed( pasteBlockedNote(), asker );
+    return QString();
+  }
+  if( isFull() )
+  {
+    qCDebug( lcUi ) << qPrintable( objectName() ) << "refuses" << what << "--" << c_maxHeld << "already held";
+    //: What the composer says when a picture is pasted while the most pictures it holds already wait for Send.
+    emit failed( tr( "Too many pictures wait to be sent: send or remove one first." ), asker );
+    return QString();
+  }
+  return encodeOnPool( picture, name, QString(), what, failure, Asker{ asker, asker != nullptr } );
 }
 
 QString ScreenshotTaker::heldExtension() const
@@ -286,10 +309,10 @@ QString ScreenshotTaker::pasteBlockedNote() const
   return heldFormat().isEmpty() ? tr( "Blocked by the administrator" ) : QString();
 }
 
-void ScreenshotTaker::encodeOnPool( const QImage& picture, const QString& name, const QString& path, const QString& what, const QString& failure )
+QString ScreenshotTaker::encodeOnPool( const QImage& picture, const QString& name, const QString& path, const QString& what, const QString& failure, const Asker& asker )
 {
   const QString token = QUuid::createUuid().toString( QUuid::WithoutBraces );
-  m_encoding.append( Encoding{ token, name, path, picture.size(), what, failure, false, Encoded() } );
+  m_encoding.append( Encoding{ token, name, path, picture.size(), what, failure, asker, false, Encoded() } );
   if( path.isEmpty() )
     emit heldChanged(); // counted as held: full may have changed
   auto* watcher = new QFutureWatcher<Encoded>( this );
@@ -302,6 +325,7 @@ void ScreenshotTaker::encodeOnPool( const QImage& picture, const QString& name, 
     watcher->setFuture( QtConcurrent::run( &ScreenshotTaker::encode, picture, heldFormat() ) );
   else
     watcher->setFuture( QtConcurrent::run( &ScreenshotTaker::writePng, picture, path ) );
+  return token;
 }
 
 ScreenshotTaker::Encoded ScreenshotTaker::writePng( const QImage& picture, const QString& path )
@@ -359,18 +383,24 @@ void ScreenshotTaker::onEncoded( const QString& token, const Encoded& encoded )
       {
         qCWarning( lcUi ) << qPrintable( objectName() ) << "cannot write" << qPrintable( LogText::path( done.path ) );
         QFile::remove( done.path ); // the name it reserved, never a file of someone else's
-        emit failed( done.failure );
+        emit failed( done.failure, done.asker.object );
         continue;
       }
       qCDebug( lcUi ) << qPrintable( objectName() ) << "screenshot of" << done.what << done.size << "in" << qPrintable( LogText::path( done.path ) );
-      emit taken( done.path, done.size );
+      emit taken( done.path, done.size, done.asker.object );
       continue;
     }
     if( !done.encoded.ok )
     {
       qCWarning( lcUi ) << qPrintable( objectName() ) << "cannot encode the screenshot of" << done.what;
       emit heldChanged();
-      emit failed( done.failure );
+      emit failed( done.failure, done.asker.object );
+      continue;
+    }
+    if( done.asker.isGone() )
+    {
+      qCDebug( lcUi ) << qPrintable( objectName() ) << "lets the screenshot of" << done.what << "go: the conversation it was for is closed";
+      emit heldChanged();
       continue;
     }
     const QString name = done.name + done.encoded.extension;
@@ -380,7 +410,7 @@ void ScreenshotTaker::onEncoded( const QString& token, const Encoded& encoded )
     }
     qCDebug( lcUi ) << qPrintable( objectName() ) << "screenshot of" << done.what << done.size << "held in memory," << done.encoded.bytes.size() << "bytes as" << qPrintable( done.encoded.extension );
     emit heldChanged();
-    emit held( done.token, name, done.size );
+    emit held( done.token, name, done.size, done.asker.object );
   }
 }
 

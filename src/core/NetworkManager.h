@@ -1773,6 +1773,16 @@ private:
   /** @brief Writes one unicast discovery datagram through its family's socket, behind the administrator's list. @return True when the socket lost it. */
   bool writeDiscoveryUnicast( const QByteArray& datagram, const QHostAddress& address, quint16 port );
 
+  /**
+   * @brief Tells m_listenPort to everyone who keeps it past a start: Core, the announcer, the multicast group, the 5.x bridge.
+   *
+   * **One place for both roads**, start() and reopenListeners(): whoever
+   * goes on saying the old port after a return sends every peer to the
+   * program that took it. The transports reopened with the listener (the
+   * broadcaster, IPv6, Bonjour) are given it as they start.
+   */
+  void tellListenPort();
+
   /** @brief Binds m_server to listen_port, else to defaultListenPort(), else to any port (start()'s three steps); false, logged, when none binds. */
   [[nodiscard]] bool listenWithFallbacks( quint16 listen_port );
 

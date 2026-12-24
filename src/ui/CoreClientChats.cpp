@@ -170,12 +170,42 @@ QUuid CoreClient::requestDueMessagesCount( VNumber chat_id, MessageRetention::Ru
 
 void CoreClient::setChatDraft( VNumber chat_id, const QString& text, const QUuid& reply_to )
 {
-  postChanging( CorePublisher::Domain::Chats, [ chat_id, text, reply_to ]( Core& core ) { core.setChatDraft( chat_id, text, reply_to ); } );
+  ChatDraft draft;
+  draft.chatId = chat_id;
+  draft.text = text;
+  draft.replyTo = reply_to;
+  keepDraftUntilPublished( draft, [ chat_id, text, reply_to ]( Core& core ) { core.setChatDraft( chat_id, text, reply_to ); } );
+}
+
+void CoreClient::keepDraftUntilPublished( const ChatDraft& draft, std::function<void( Core& )> change )
+{
+  const quint64 write = ++m_draftWrites;
+  m_draftsOnTheirWay.insert( draft.chatId, { draft, write } );
+  // The answer comes after the state that holds the change.
+  askChanging<bool>( CorePublisher::Domain::Chats, [ change = std::move( change ) ]( Core& core )
+  {
+    change( core );
+    return true;
+  }, this, [ this, chat_id = draft.chatId, write ]( bool )
+  {
+    const auto it = m_draftsOnTheirWay.constFind( chat_id );
+    if( it != m_draftsOnTheirWay.constEnd() && it->write == write )
+      m_draftsOnTheirWay.erase( it );
+  } );
+}
+
+ChatDraft CoreClient::chatDraft( VNumber chat_id ) const
+{
+  const auto it = m_draftsOnTheirWay.constFind( chat_id );
+  return it != m_draftsOnTheirWay.constEnd() ? it->draft : state().chats().chatDraft( chat_id );
 }
 
 void CoreClient::setChatDraftText( VNumber chat_id, const QString& text )
 {
-  postChanging( CorePublisher::Domain::Chats, [ chat_id, text ]( Core& core ) { core.setChatDraft( chat_id, text, core.chatDraft( chat_id ).replyTo ); } );
+  ChatDraft draft = chatDraft( chat_id );
+  draft.chatId = chat_id;
+  draft.text = text;
+  keepDraftUntilPublished( draft, [ chat_id, text ]( Core& core ) { core.setChatDraft( chat_id, text, core.chatDraft( chat_id ).replyTo ); } );
 }
 
 void CoreClient::flushChatDraft( VNumber chat_id )

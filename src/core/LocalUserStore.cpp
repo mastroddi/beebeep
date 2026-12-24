@@ -207,9 +207,16 @@ User loadOrCreate( QSettings& settings, const QDateTime& now, const std::functio
   }
   preferences.setCircles( circles );
 
+  const QVariant saved_avatar_last_modified = settings.value( QLatin1String( c_avatarLastModifiedKey ) );
   const QString avatar_path = avatarFilePath( settings );
   QFile avatar_file( avatar_path );
-  if( avatar_file.exists() && avatar_file.size() <= PngImage::c_maxAvatarBytes && avatar_file.open( QIODevice::ReadOnly ) )
+  if( !avatar_file.exists() )
+  {
+    // Removed: the date says when, and a peer still holding the picture hears of it (save()).
+    if( saved_avatar_last_modified.isValid() )
+      user.avatar().setLastModified( QDateTime::fromMSecsSinceEpoch( saved_avatar_last_modified.toLongLong() ) );
+  }
+  else if( avatar_file.size() <= PngImage::c_maxAvatarBytes && avatar_file.open( QIODevice::ReadOnly ) )
   {
     // The bytes as they were saved, never decoded: an unacceptable file
     // (hand-replaced, truncated) is ignored, as a broken one always was.
@@ -218,7 +225,6 @@ User loadOrCreate( QSettings& settings, const QDateTime& now, const std::functio
     {
       UserAvatar& avatar = user.avatar();
       avatar.setAvatarPng( saved_avatar_png );
-      const QVariant saved_avatar_last_modified = settings.value( QLatin1String( c_avatarLastModifiedKey ) );
       if( saved_avatar_last_modified.isValid() )
         avatar.setLastModified( QDateTime::fromMSecsSinceEpoch( saved_avatar_last_modified.toLongLong() ) );
     }
@@ -284,6 +290,20 @@ void save( QSettings& settings, const User& local_user )
     }
     if( avatar.lastModified().isValid() )
       settings.setValue( QLatin1String( c_avatarLastModifiedKey ), avatar.lastModified().toMSecsSinceEpoch() );
+  }
+  else if( !avatar.avatar().isValid() && avatar.lastModified().isValid() )
+  {
+    // Removed: the date alone stays, which loadOrCreate() reads back as a
+    // removal. On disk before the file goes: the old date without the file
+    // would be a removal no peer holding the picture hears of.
+    settings.setValue( QLatin1String( c_avatarLastModifiedKey ), avatar.lastModified().toMSecsSinceEpoch() );
+    QFile avatar_file( avatarFilePath( settings ) );
+    if( avatar_file.exists() )
+    {
+      settings.sync();
+      if( !avatar_file.remove() )
+        qCWarning( lcCore ) << "LocalUserStore cannot delete the removed avatar's file, which comes back at the next start:" << avatar_file.errorString();
+    }
   }
 }
 

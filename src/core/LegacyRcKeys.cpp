@@ -191,7 +191,8 @@ constexpr LegacyRcKey c_keys[]{
   { "Gui", "SortUsersAscending", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "true" },
   { "Gui", "ShowChatTextInModeRTL", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "Gui", "PlayBuzzSound", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "true" },
-  { "Gui", "AlwaysOpenNewFloatingChat", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, nullptr },
+  { "Gui", "AlwaysOpenNewFloatingChat", LegacyRcKey::Verdict::Used, LegacyRcKey::Translation::ChatWindowsEveryChat, nullptr },
+  // Its false is 5.x's own default, written for everybody: in an rc it cannot tell an administrator's choice from a copied file.
   { "Gui", "ShowChatsInOneWindow", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, nullptr },
   { "Gui", "IconSourcePath", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "" },
   { "Gui", "EmoticonSourcePath", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "" },
@@ -338,6 +339,8 @@ const RcKey* newKey( LegacyRcKey::Translation translation ) noexcept
     return &RcKeys::c_identityAllowDisplayNameChange;
   case LegacyRcKey::Translation::NotificationsShowWindow:
     return &RcKeys::c_notificationsShowWindow;
+  case LegacyRcKey::Translation::ChatWindowsEveryChat:
+    return &RcKeys::c_chatWindowsEveryChat;
   }
   return nullptr;
 }

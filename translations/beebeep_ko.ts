@@ -135,18 +135,18 @@
 <context>
     <name>AlbumScreen</name>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="117"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="111"/>
         <source>You</source>
         <translation>나</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="171"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="165"/>
         <source>Video %1</source>
         <extracomment>One video of an album, read by a screen reader; %1 is its file name.</extracomment>
         <translation>동영상 %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="173"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="167"/>
         <source>Picture: %1</source>
         <extracomment>One photo of an album, read by a screen reader; %1 is its file name.</extracomment>
         <translation>사진: %1</translation>
@@ -334,7 +334,7 @@
 <context>
     <name>AppController</name>
     <message numerus="yes">
-        <location filename="../src/ui/AppController.cpp" line="160"/>
+        <location filename="../src/ui/AppController.cpp" line="162"/>
         <source>%n contact(s) not seen for %1 days were removed</source>
         <extracomment>%1 is the number of days, always a large number.</extracomment>
         <translation>
@@ -342,182 +342,223 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="407"/>
+        <location filename="../src/ui/AppController.cpp" line="414"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, Apps, BeeBEEP, Permissions, Location</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language. Android 9 to 11, where Bluetooth search needs the location permission.</extracomment>
         <translation>BeeBEEP에서 Bluetooth를 사용할 수 없습니다. 설정, 앱, BeeBEEP, 권한, 위치에서 허용하세요</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="410"/>
+        <location filename="../src/ui/AppController.cpp" line="417"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, Apps, BeeBEEP, Permissions, Nearby devices</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>BeeBEEP에서 Bluetooth를 사용할 수 없습니다. 설정, 앱, BeeBEEP, 권한, 근처 기기에서 허용하세요</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="413"/>
+        <location filename="../src/ui/AppController.cpp" line="420"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, BeeBEEP, Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>BeeBEEP에서 Bluetooth를 사용할 수 없습니다. 설정, BeeBEEP, Bluetooth에서 허용하세요</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="416"/>
+        <location filename="../src/ui/AppController.cpp" line="423"/>
         <source>BeeBEEP may not use Bluetooth: allow it in System Settings, Privacy &amp; Security, Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>BeeBEEP에서 Bluetooth를 사용할 수 없습니다. 시스템 설정, 개인정보 보호 및 보안, Bluetooth에서 허용하세요</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="419"/>
+        <location filename="../src/ui/AppController.cpp" line="426"/>
         <source>BeeBEEP may not use Bluetooth: allow it in the system&apos;s settings</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>BeeBEEP에서 Bluetooth를 사용할 수 없습니다. 시스템 설정에서 허용하세요</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="436"/>
+        <location filename="../src/ui/AppController.cpp" line="443"/>
         <source>Bluetooth is off: turn it on and search again</source>
         <translation>Bluetooth가 꺼져 있습니다: 켠 다음 다시 검색하세요</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="438"/>
+        <location filename="../src/ui/AppController.cpp" line="445"/>
         <source>This device has no Bluetooth BeeBEEP can search with</source>
         <translation>이 기기에는 BeeBEEP가 검색에 사용할 수 있는 Bluetooth가 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="440"/>
+        <location filename="../src/ui/AppController.cpp" line="447"/>
         <source>This device searches with Bluetooth only while Location is on: turn it on and search again</source>
         <translation>이 기기는 위치가 켜져 있을 때만 Bluetooth로 검색합니다: 위치를 켠 다음 다시 검색하세요</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="444"/>
+        <location filename="../src/ui/AppController.cpp" line="451"/>
         <source>Bluetooth did not start: search again, or turn Bluetooth off and on</source>
         <translation>Bluetooth가 시작되지 않았습니다: 다시 검색하거나 Bluetooth를 껐다 켜세요</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="491"/>
-        <location filename="../src/ui/AppController.cpp" line="508"/>
+        <location filename="../src/ui/AppController.cpp" line="529"/>
+        <location filename="../src/ui/AppController.cpp" line="546"/>
         <source>Bluetooth not allowed: nearby users cannot be found</source>
         <translation>Bluetooth가 허용되지 않았습니다: 근처 사용자를 찾을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="428"/>
+        <location filename="../src/ui/AppController.cpp" line="435"/>
         <source>Bluetooth is not used: the encryption library failed while applying the network password. Restart BeeBEEP.</source>
         <translation>Bluetooth를 사용하지 않습니다: 네트워크 비밀번호를 적용하는 중 암호화 라이브러리에 오류가 발생했습니다. BeeBEEP를 다시 시작하세요.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="430"/>
+        <location filename="../src/ui/AppController.cpp" line="437"/>
         <source>Bluetooth is not used yet: there is not enough free memory to apply the network password.</source>
         <translation>아직 Bluetooth를 사용하지 않습니다: 네트워크 비밀번호를 적용하기에 여유 메모리가 부족합니다.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="432"/>
+        <location filename="../src/ui/AppController.cpp" line="439"/>
         <source>Bluetooth is not used: BeeBEEP could not read the network password from the keyring.</source>
         <translation>Bluetooth를 사용하지 않습니다: BeeBEEP가 키체인에서 네트워크 비밀번호를 읽지 못했습니다.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="434"/>
+        <location filename="../src/ui/AppController.cpp" line="441"/>
         <source>Bluetooth is not used: the network password is not stored on this device.</source>
         <translation>Bluetooth를 사용하지 않습니다: 이 기기에 네트워크 비밀번호가 저장되어 있지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="459"/>
+        <location filename="../src/ui/AppController.cpp" line="467"/>
+        <source>Bluetooth is turned off by your administrator.</source>
+        <extracomment>Under each option about Bluetooth on a computer whose administrator turned it off for BeeBEEP; on a page it also stands alone, over the options it is about. As &quot;Turned off by your administrator.&quot;, with Bluetooth named.</extracomment>
+        <translation>관리자가 Bluetooth를 꺼 두었습니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="474"/>
         <source>For now Bluetooth is turned off in BeeBEEP for Windows.</source>
         <extracomment>Under each option about Bluetooth, which cannot be turned on there: a later version of BeeBEEP for Windows will use Bluetooth again.</extracomment>
         <translation>현재 Windows용 BeeBEEP에서는 Bluetooth가 꺼져 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="495"/>
+        <location filename="../src/ui/AppController.cpp" line="533"/>
         <source>Bluetooth is not used: the encryption library failed while applying the network password</source>
         <translation>Bluetooth를 사용하지 않습니다: 네트워크 비밀번호를 적용하는 중 암호화 라이브러리에 오류가 발생했습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="497"/>
+        <location filename="../src/ui/AppController.cpp" line="535"/>
         <source>Bluetooth is not used yet: there is not enough free memory to apply the network password</source>
         <translation>아직 Bluetooth를 사용하지 않습니다: 네트워크 비밀번호를 적용하기에 여유 메모리가 부족합니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="499"/>
+        <location filename="../src/ui/AppController.cpp" line="537"/>
         <source>Bluetooth is not used: BeeBEEP could not read the network password from the keyring</source>
         <translation>Bluetooth를 사용하지 않습니다: BeeBEEP가 키체인에서 네트워크 비밀번호를 읽지 못했습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="501"/>
+        <location filename="../src/ui/AppController.cpp" line="539"/>
         <source>Bluetooth is not used: the network password is not stored on this device</source>
         <translation>Bluetooth를 사용하지 않습니다: 이 기기에 네트워크 비밀번호가 저장되어 있지 않습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="503"/>
+        <location filename="../src/ui/AppController.cpp" line="541"/>
         <source>Bluetooth is off: nearby users cannot be found</source>
         <translation>Bluetooth가 꺼져 있습니다: 근처 사용자를 찾을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="506"/>
+        <location filename="../src/ui/AppController.cpp" line="544"/>
         <source>Location is off: nearby users cannot be found over Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>위치가 꺼져 있습니다: Bluetooth로 근처 사용자를 찾을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="510"/>
+        <location filename="../src/ui/AppController.cpp" line="548"/>
         <source>Bluetooth did not start: nearby users cannot be found</source>
         <translation>Bluetooth가 시작되지 않았습니다: 근처 사용자를 찾을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="877"/>
+        <location filename="../src/ui/AppController.cpp" line="917"/>
         <source>The name can&apos;t be empty.</source>
         <translation>이름은 비워 둘 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="879"/>
+        <location filename="../src/ui/AppController.cpp" line="919"/>
         <source>The name must start with a letter or a digit.</source>
         <translation>이름은 글자 또는 숫자로 시작해야 합니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/AppController.cpp" line="881"/>
+        <location filename="../src/ui/AppController.cpp" line="921"/>
         <source>The name can be at most %n characters long.</source>
         <translation>
             <numerusform>이름은 최대 %n자까지 입력할 수 있습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="883"/>
+        <location filename="../src/ui/AppController.cpp" line="923"/>
         <source>The name is too long: use fewer emoji or special characters.</source>
         <translation>이름이 너무 깁니다: 이모지나 특수 문자를 줄이세요.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="1317"/>
+        <location filename="../src/ui/AppController.cpp" line="1362"/>
         <source>Received files cannot be saved in the computer&apos;s startup folder.</source>
         <translation>받은 파일은 컴퓨터의 시작 프로그램 폴더에 저장할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="1563"/>
+        <location filename="../src/ui/AppController.cpp" line="1612"/>
         <source>%1 is no longer in your list</source>
         <translation>%1님은 더 이상 목록에 없습니다</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="470"/>
+        <source>Bluetooth is turned off in Settings &gt; Network.</source>
+        <extracomment>Under each option about Bluetooth once the person has turned off &quot;Use Bluetooth&quot;; on the Privacy page it also stands alone, over the options it is about. Settings &gt; Network is the page of that switch.</extracomment>
+        <translation>설정 &gt; 네트워크에서 Bluetooth가 꺼져 있습니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="481"/>
+        <source>You cannot search over Bluetooth: it is turned off in Settings &gt; Network.</source>
+        <extracomment>Under the search&apos;s &quot;Bluetooth&quot; switch, which cannot be used then: the person has turned off &quot;Use Bluetooth&quot;, in Settings &gt; Network.</extracomment>
+        <translation>Bluetooth로 검색할 수 없습니다. 설정 &gt; 네트워크에서 꺼져 있습니다.</translation>
     </message>
 </context>
 <context>
     <name>AppMenuBar</name>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="110"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="157"/>
         <source>&amp;File</source>
         <translation>파일(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="128"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="175"/>
         <source>&amp;Edit</source>
         <translation>편집(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="138"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="185"/>
         <source>&amp;Apps</source>
         <translation>앱(&amp;A)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="165"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="212"/>
         <source>Help</source>
         <translation>도움말</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="165"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="212"/>
         <source>?</source>
         <translation>도움말(&amp;H)</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="224"/>
+        <source>&amp;Window</source>
+        <translation>창(&amp;W)</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="230"/>
+        <source>Minimize</source>
+        <extracomment>The Mac menu bar&apos;s Window menu: the window in front goes to the Dock.</extracomment>
+        <translation>최소화</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="236"/>
+        <source>Zoom</source>
+        <extracomment>The Mac menu bar&apos;s Window menu: the window in front as large as the screen, or back.</extracomment>
+        <translation>확대/축소</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="243"/>
+        <source>Bring All to Front</source>
+        <extracomment>The Mac menu bar&apos;s Window menu: every window of BeeBEEP over the other programs&apos;.</extracomment>
+        <translation>모두 앞으로 가져오기</translation>
     </message>
 </context>
 <context>
@@ -544,7 +585,7 @@
     </message>
     <message>
         <location filename="../src/qml/screens/AppsScreen.qml" line="142"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="381"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="378"/>
         <source>In progress</source>
         <translation>진행 중</translation>
     </message>
@@ -622,29 +663,13 @@
         <translation>Mini App을 설치하는 중…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="361"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="362"/>
         <source>Catalogue</source>
         <extracomment>The list of Mini Apps and packs that BeeBEEP&apos;s site offers to install.</extracomment>
         <translation>카탈로그</translation>
     </message>
-    <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="363"/>
-        <source>Turned off by your administrator.</source>
-        <extracomment>What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.</extracomment>
-        <translation>관리자가 꺼 두었습니다.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="365"/>
-        <source>Emoji and sticker packs to install</source>
-        <translation>설치할 이모지 및 스티커 팩</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="366"/>
-        <source>Mini Apps, emoji and sticker packs to install</source>
-        <translation>설치할 Mini App, 이모지 및 스티커 팩</translation>
-    </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="368"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="366"/>
         <source>%n update(s)</source>
         <extracomment>A mark beside &quot;Catalogue&quot;: how many of the Mini Apps installed here have a newer version to install.</extracomment>
         <translation>
@@ -652,127 +677,127 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="465"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="462"/>
         <source>Start now</source>
         <translation>지금 시작</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="475"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="472"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>열기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="485"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="482"/>
         <source>Resume</source>
         <translation>다시 시작</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="496"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="493"/>
         <source>End</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>종료</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="517"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="521"/>
         <source>Tools</source>
         <translation>도구</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="523"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="527"/>
         <source>File transfers</source>
         <translation>파일 전송</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="524"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="528"/>
         <source>%n in progress</source>
         <translation>
             <numerusform>%n개 진행 중</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="544"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="548"/>
         <source>Preset messages</source>
         <translation>자주 쓰는 메시지</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="545"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="549"/>
         <source>%n preset message(s)</source>
         <translation>
             <numerusform>자주 쓰는 메시지 %n개</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="558"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="562"/>
         <source>Import from BeeBEEP 5.x</source>
         <translation>BeeBEEP 5.x에서 가져오기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="588"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="591"/>
         <source>Mini Apps</source>
         <translation>Mini App</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="598"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="601"/>
         <source>Games</source>
         <extracomment>The Apps tab&apos;s switch for all the games at once.</extracomment>
         <translation>게임</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="599"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="602"/>
         <source>Recharge your mind with a game of chess or cards, with your contacts too.</source>
         <translation>체스나 카드 게임 한 판으로 머리를 식혀 보세요. 연락처와도 함께할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="630"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="633"/>
         <source>No Mini Apps installed.</source>
         <translation>설치된 Mini App이 없습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="660"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="663"/>
         <source>Turned off</source>
         <extracomment>The Apps tab: the section of the Mini Apps the person turned off.</extracomment>
         <translation>꺼짐</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="721"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="724"/>
         <source>Info</source>
         <translation>정보</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="746"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="749"/>
         <source>Turn games off?</source>
         <extracomment>The question before all the games are turned off while some are in progress.</extracomment>
         <translation>게임을 끄시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="749"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="752"/>
         <source>Turn off</source>
         <translation>끄기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="750"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="753"/>
         <source>Turn games off</source>
         <translation>게임 끄기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="760"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="763"/>
         <source>The games in progress end for everybody.</source>
         <translation>진행 중인 게임이 모든 참가자에 대해 종료됩니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="767"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="770"/>
         <source>Choose a Mini App</source>
         <translation>Mini App 선택</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="768"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="771"/>
         <source>BeeBEEP Mini Apps (*.beebundle)</source>
         <translation>BeeBEEP Mini App (*.beebundle)</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/AppsScreen.qml" line="345"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="792"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="795"/>
         <source>Not installed</source>
         <translation>설치되지 않음</translation>
     </message>
@@ -789,36 +814,42 @@
         <translation>설치할 이모지, 스티커, 스타일</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="364"/>
+        <source>Mini Apps to install</source>
+        <extracomment>The Catalogue row&apos;s second line: what the catalogue offers.</extracomment>
+        <translation>설치할 Mini App</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="563"/>
         <source>Contacts, groups, profile and saved chats from an old installation.</source>
         <translation>이전 설치의 연락처, 그룹, 프로필, 저장된 채팅입니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="691"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="694"/>
         <source>%n plugin(s) could not be loaded</source>
         <translation>
             <numerusform>플러그인 %n개를 불러오지 못했습니다</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="724"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="727"/>
         <source>Start</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>시작</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="803"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="806"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="816"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="819"/>
         <source>End session</source>
         <translation>세션 종료</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="807"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="820"/>
         <source>End the session for everybody</source>
         <translation>모든 참가자에 대해 세션 종료</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="817"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="830"/>
         <source>End this session for everybody?</source>
         <translation>모든 참가자에 대해 이 세션을 종료하시겠습니까?</translation>
     </message>
@@ -842,7 +873,7 @@
     </message>
     <message>
         <location filename="../src/qml/screens/ArchiveListScreen.qml" line="70"/>
-        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="145"/>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="144"/>
         <source>From BeeBEEP 5.x, read only</source>
         <translation>BeeBEEP 5.x에서 가져옴, 읽기 전용</translation>
     </message>
@@ -853,7 +884,7 @@
         <translation>채팅</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="280"/>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="279"/>
         <source>No archived chats.</source>
         <translation>보관된 채팅이 없습니다.</translation>
     </message>
@@ -1055,8 +1086,8 @@
     <message>
         <location filename="../src/qml/components/AttachmentGoneDialog.qml" line="54"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="95"/>
-        <location filename="../src/qml/Main.qml" line="323"/>
-        <location filename="../src/qml/Main.qml" line="351"/>
+        <location filename="../src/qml/Main.qml" line="343"/>
+        <location filename="../src/qml/Main.qml" line="371"/>
         <source>OK</source>
         <translation>확인</translation>
     </message>
@@ -1140,6 +1171,14 @@
     </message>
 </context>
 <context>
+    <name>AvatarCameraButton</name>
+    <message>
+        <location filename="../src/qml/components/AvatarCameraButton.qml" line="46"/>
+        <source>Choose photo</source>
+        <translation>사진 선택</translation>
+    </message>
+</context>
+<context>
     <name>AvatarCropScreen</name>
     <message>
         <location filename="../src/qml/components/AvatarCropScreen.qml" line="125"/>
@@ -1171,12 +1210,12 @@
 <context>
     <name>AvatarPhotoChooser</name>
     <message>
-        <location filename="../src/qml/components/AvatarPhotoChooser.qml" line="117"/>
+        <location filename="../src/qml/components/AvatarPhotoChooser.qml" line="111"/>
         <source>Choose an avatar image</source>
         <translation>아바타 이미지 선택</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AvatarPhotoChooser.qml" line="118"/>
+        <location filename="../src/qml/components/AvatarPhotoChooser.qml" line="112"/>
         <source>Images (*.png *.jpg *.jpeg *.bmp *.gif)</source>
         <translation>이미지 (*.png *.jpg *.jpeg *.bmp *.gif)</translation>
     </message>
@@ -1184,22 +1223,22 @@
 <context>
     <name>AvatarPicker</name>
     <message>
-        <location filename="../src/qml/components/AvatarPicker.qml" line="183"/>
+        <location filename="../src/qml/components/AvatarPicker.qml" line="179"/>
         <source>Color</source>
         <translation>색상</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AvatarPicker.qml" line="205"/>
+        <location filename="../src/qml/components/AvatarPicker.qml" line="203"/>
         <source>Color %1</source>
         <translation>색상 %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AvatarPicker.qml" line="247"/>
+        <location filename="../src/qml/components/AvatarPicker.qml" line="243"/>
         <source>Tap the picture to change its color</source>
         <translation>사진을 탭하면 색상이 바뀝니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AvatarPicker.qml" line="247"/>
+        <location filename="../src/qml/components/AvatarPicker.qml" line="243"/>
         <source>Click the picture to change its color</source>
         <translation>사진을 클릭하면 색상이 바뀝니다</translation>
     </message>
@@ -1336,7 +1375,7 @@
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="71"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="94"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="114"/>
-        <location filename="../src/qml/Main.qml" line="349"/>
+        <location filename="../src/qml/Main.qml" line="369"/>
         <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="121"/>
         <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="180"/>
         <source>Restore from a backup file</source>
@@ -1921,180 +1960,179 @@
 <context>
     <name>CatalogueScreen</name>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="40"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="41"/>
         <source>Catalogue</source>
         <translation>카탈로그</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="49"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="50"/>
         <source>Styles</source>
         <extracomment>The third section&apos;s header: colors, corners and chat backgrounds to install.</extracomment>
         <translation>스타일</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="51"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="52"/>
         <source>Turn on</source>
         <extracomment>An installed style&apos;s button: uses this style now. As in Settings &gt; Appearance &gt; Style.</extracomment>
         <translation>켜기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="53"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="54"/>
         <source>Turn on %1</source>
         <extracomment>The name a screen reader says for Turn on: %1 the style&apos;s name.</extracomment>
         <translation>%1 켜기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="55"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="56"/>
         <source>On</source>
         <extracomment>The state of the style turned on, with no button.</extracomment>
         <translation>켜짐</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="88"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="90"/>
         <source>Reading the catalogue…</source>
         <translation>카탈로그를 읽는 중…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="91"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="93"/>
         <source>The catalogue could not be read: this is the copy of %1.</source>
         <translation>카탈로그를 읽을 수 없어 %1의 사본을 표시합니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="92"/>
-        <source>The catalogue could not be read. Check the Internet connection, then try again.</source>
-        <translation>카탈로그를 읽을 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.</translation>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="94"/>
+        <source>The catalogue could not be read. Check the Internet connection, or try again later.</source>
+        <translation>카탈로그를 읽을 수 없습니다. 인터넷 연결을 확인하거나 나중에 다시 시도하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="96"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="98"/>
         <source>The catalogue received could not be trusted and was not used: this is the copy of %1.</source>
         <extracomment>&quot;Could not be trusted&quot;: not signed by BeeBEEP, or older than the one already read.</extracomment>
         <translation>받은 카탈로그를 신뢰할 수 없어 사용하지 않았습니다. %1의 사본을 사용합니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="98"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="100"/>
         <source>The catalogue received could not be trusted and was not used.</source>
         <extracomment>&quot;Could not be trusted&quot;: not signed by BeeBEEP, or older than the one already read.</extracomment>
         <translation>받은 카탈로그를 신뢰할 수 없어 사용하지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="101"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="103"/>
         <source>Turned off by your administrator.</source>
         <extracomment>What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.</extracomment>
         <translation>관리자가 꺼 두었습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="103"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="105"/>
         <source>Last read: %1</source>
         <translation>마지막으로 읽음: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="113"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="115"/>
         <source>Try again</source>
         <translation>다시 시도</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="127"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="129"/>
         <source>Mini Apps</source>
         <translation>Mini App</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="155"/>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="195"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="157"/>
         <source>Nothing to install here yet.</source>
         <translation>아직 설치할 항목이 없습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="168"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="171"/>
         <source>Emoji and stickers</source>
         <translation>이모지 및 스티커</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="216"/>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="365"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="205"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="354"/>
         <source>Installed</source>
         <translation>설치됨</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="216"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="205"/>
         <source>Update available</source>
         <translation>업데이트 있음</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="216"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="205"/>
         <source>Not installed</source>
         <translation>설치되지 않음</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="226"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="215"/>
         <source>%1, %2</source>
         <translation>%1, %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="332"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="321"/>
         <source>Version %1</source>
         <translation>버전 %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="333"/>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="335"/>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="337"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="322"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="324"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="326"/>
         <source>%1 · %2</source>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="335"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="324"/>
         <source>Licence: %1</source>
         <translation>라이선스: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="337"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="326"/>
         <source>By %1</source>
         <translation>작성자: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="348"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="337"/>
         <source>Update</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>업데이트</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="350"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="339"/>
         <source>Install</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>설치</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="353"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="342"/>
         <source>Update %1 to version %2</source>
         <translation>%1 업데이트 (버전 %2)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="354"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="343"/>
         <source>Install %1</source>
         <translation>%1 설치</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="380"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="369"/>
         <source>Installing…</source>
         <translation>설치하는 중…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="380"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="369"/>
         <source>Downloading… %1%</source>
         <translation>다운로드하는 중… %1%</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="382"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="371"/>
         <source>%1: downloading, %2%</source>
         <translation>%1: 다운로드 중, %2%</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="389"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="378"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="390"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="379"/>
         <source>Cancel the download of %1</source>
         <translation>%1 다운로드 취소</translation>
     </message>
@@ -2102,7 +2140,7 @@
 <context>
     <name>ChatArchiveEntryModel</name>
     <message>
-        <location filename="../src/ui/ChatArchiveEntryModel.cpp" line="301"/>
+        <location filename="../src/ui/ChatArchiveEntryModel.cpp" line="299"/>
         <source>Exported from BeeBEEP. This file is not encrypted: anyone who can open it can read it.</source>
         <translation>BeeBEEP에서 내보냄. 이 파일은 암호화되어 있지 않습니다. 파일을 열 수 있는 사람은 누구나 읽을 수 있습니다.</translation>
     </message>
@@ -2110,82 +2148,93 @@
 <context>
     <name>ChatListDelegate</name>
     <message numerus="yes">
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="90"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="100"/>
         <source>%n reachable people</source>
         <translation>
             <numerusform>연결 가능한 사람 %n명</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="97"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="107"/>
         <source>Online</source>
         <translation>온라인</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="110"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="122"/>
         <source>Group.</source>
         <extracomment>Said first by a screen reader on a group&apos;s row and header, before the rest of what it reads.</extracomment>
         <translation>그룹.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="112"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="124"/>
+        <source>In its own window.</source>
+        <translation>별도 창에 있습니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="125"/>
         <source>You were mentioned.</source>
         <translation>멘션되었습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="113"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="126"/>
         <source>%n message(s) waiting to be sent.</source>
         <translation>
             <numerusform>보내기 대기 중인 메시지 %n개</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="114"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="127"/>
         <source>Not delivered.</source>
         <translation>전달되지 않음</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="391"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="415"/>
         <source>Draft:</source>
         <translation>임시 저장:</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="490"/>
+        <source>Archived</source>
+        <extracomment>On a chat that a search found: it is in the Archive.</extracomment>
+        <translation>보관됨</translation>
     </message>
 </context>
 <context>
     <name>ChatListModel</name>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="262"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="278"/>
         <source>You are no longer an admin of this group: ask one of its admins to invite %1.</source>
         <translation>더 이상 이 그룹의 관리자가 아닙니다. 그룹 관리자에게 %1님 초대를 요청하세요.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="265"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="281"/>
         <source>The message is too long: at most %1 characters.</source>
         <translation>메시지가 너무 깁니다: 최대 %1자입니다.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="268"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="284"/>
         <source>Could not invite %1.</source>
         <translation>%1님을 초대할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="499"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="515"/>
         <source>%1: %2</source>
         <comment>sender name, then their message preview</comment>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="550"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="566"/>
         <source>You reacted with %1</source>
         <translation>%1 반응을 남겼습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="556"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="572"/>
         <source>%1 reacted with %2</source>
         <comment>reactor name, then their emoji</comment>
         <translation>%1님이 %2 반응을 남겼습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="558"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="574"/>
         <source>Reacted with %1</source>
         <translation>%1 반응</translation>
     </message>
@@ -2193,29 +2242,29 @@
 <context>
     <name>ChatMessageListModel</name>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="944"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="945"/>
         <source>Deleted message</source>
         <translation>삭제된 메시지</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1327"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1328"/>
         <source>all</source>
         <comment>the mention of everyone in a group</comment>
         <extracomment>What an Italian types after &quot;@&quot; to find the mention of the whole group (&quot;tutti&quot;): only matched while typing; the message always says &quot;@all&quot;.</extracomment>
         <translation>모두</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1617"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1668"/>
         <source>Final results</source>
         <translation>최종 결과</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1634"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1685"/>
         <source>Did not vote</source>
         <translation>투표하지 않음</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3074"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3150"/>
         <source>%n photo(s)</source>
         <extracomment>How many photos an album holds: &quot;7 photos&quot;.</extracomment>
         <translation>
@@ -2223,7 +2272,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3076"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3152"/>
         <source>%n video(s)</source>
         <extracomment>How many videos an album holds: &quot;5 videos&quot;.</extracomment>
         <translation>
@@ -2231,116 +2280,116 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3079"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3155"/>
         <source>%1 and %2</source>
         <extracomment>An album with both kinds: &quot;6 photos and 1 video&quot;.</extracomment>
         <translation>%1 및 %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3632"/>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3648"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3704"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3720"/>
         <source>You</source>
         <translation>나</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3948"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4020"/>
         <source>Ringing...</source>
         <translation>호출 중...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3950"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4022"/>
         <source>Connecting...</source>
         <translation>연결 중...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3952"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4024"/>
         <source>In progress</source>
         <translation>진행 중</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3955"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4027"/>
         <source>Interrupted</source>
         <extracomment>A call badge: a call cut short when BeeBEEP stopped.</extracomment>
         <translation>중단됨</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3958"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4030"/>
         <source>Your microphone could not start</source>
         <extracomment>A call badge: the call ended at once, this computer&apos;s microphone did not start (%1 the other person&apos;s, below).</extracomment>
         <translation>내 마이크를 시작할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3958"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4030"/>
         <source>%1&apos;s microphone could not start</source>
         <translation>%1님의 마이크를 시작할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3960"/>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3976"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4032"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4048"/>
         <source>Ended</source>
         <translation>종료됨</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3962"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4034"/>
         <source>Declined</source>
         <translation>거절됨</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3962"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4034"/>
         <source>You declined</source>
         <translation>거절했습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3964"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4036"/>
         <source>Busy</source>
         <translation>다른 용무 중</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3967"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4039"/>
         <source>%1 does not have %2</source>
         <extracomment>A call badge: %1 is who was called, %2 the plugin they lack.</extracomment>
         <translation>%1님에게 %2 플러그인이 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3967"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4039"/>
         <source>Could not be answered here</source>
         <translation>여기에서 응답할 수 없음</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3970"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4042"/>
         <source>%1 has no microphone</source>
         <extracomment>A call badge: %1&apos;s computer has no microphone, so it answered by itself without ringing.</extracomment>
         <translation>%1님에게 마이크가 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3970"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4042"/>
         <source>No microphone found</source>
         <translation>마이크를 찾을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3972"/>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3974"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4044"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4046"/>
         <source>Missed</source>
         <translation>부재중</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3974"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4046"/>
         <source>No answer</source>
         <translation>응답 없음</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="4131"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4203"/>
         <source>Verify %1</source>
         <extracomment>The button of a non-contact&apos;s line when their security key changed: opens their details to verify them.</extracomment>
         <translation>%1님 확인</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="4136"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4208"/>
         <source>Add to contacts and call back</source>
         <translation>연락처에 추가하고 다시 걸기</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="4141"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4213"/>
         <source>Add to contacts</source>
         <translation>연락처에 추가</translation>
     </message>
@@ -2692,103 +2741,145 @@
 <context>
     <name>ChatRowMenu</name>
     <message>
-        <location filename="../src/qml/components/ChatRowMenu.qml" line="49"/>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="54"/>
+        <source>Open in its own window</source>
+        <translation>별도 창에서 열기</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="56"/>
         <source>Archive chat</source>
         <translation>채팅 보관</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatRowMenu.qml" line="51"/>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="58"/>
         <source>Unarchive chat</source>
         <translation>채팅 보관 해제</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatRowMenu.qml" line="52"/>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="59"/>
         <source>Unmute notifications</source>
         <translation>알림 켜기</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatRowMenu.qml" line="53"/>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="60"/>
         <source>Mute notifications</source>
         <translation>알림 끄기</translation>
     </message>
 </context>
 <context>
+    <name>ChatWindowsScreen</name>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="48"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="139"/>
+        <source>Chats in their own window</source>
+        <translation>별도 창의 채팅</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="78"/>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="85"/>
+        <source>Allow chats to be detached into their own window</source>
+        <translation>채팅을 별도 창으로 분리할 수 있게 허용</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="79"/>
+        <source>An icon at the top of each chat detaches it from the main window, and brings it back</source>
+        <translation>각 채팅 위쪽의 아이콘으로 기본 창에서 분리하고 다시 되돌립니다</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="97"/>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="101"/>
+        <source>Open every chat in its own window</source>
+        <translation>모든 채팅을 별도 창에서 열기</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="112"/>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="118"/>
+        <source>Remember the state of the windows and their position</source>
+        <translation>창의 상태와 위치 기억</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="113"/>
+        <source>The chats you detached open in their own window, where you left them</source>
+        <translation>분리한 채팅은 별도 창으로, 두었던 자리에서 열립니다</translation>
+    </message>
+</context>
+<context>
     <name>ChatsScreen</name>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="145"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="173"/>
         <source>Chats</source>
         <extracomment>A title or section name: the noun.</extracomment>
         <translation>채팅</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="165"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="193"/>
         <source>File transfers</source>
         <translation>파일 전송</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="173"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="201"/>
         <source>New group</source>
         <translation>새 그룹</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="158"/>
         <location filename="../src/qml/screens/ChatsScreen.qml" line="186"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="370"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="214"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="403"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>검색</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="197"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="198"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="226"/>
         <source>All</source>
         <translation>전체</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="197"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="198"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="226"/>
         <source>Unread</source>
         <translation>읽지 않음</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="197"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="198"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="226"/>
         <source>Groups</source>
         <translation>그룹</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="197"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="225"/>
         <source>Waiting</source>
         <translation>대기 중</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="223"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="291"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="252"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="320"/>
         <source>Archive</source>
         <extracomment>A title: the noun, the list of archived chats.</extracomment>
         <translation>보관함</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="254"/>
         <source>%n unread message(s)</source>
         <translation>
             <numerusform>읽지 않은 메시지 %n개</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="302"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="331"/>
         <source>From BeeBEEP 5.x, read only</source>
         <translation>BeeBEEP 5.x에서 가져옴, 읽기 전용</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="303"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="332"/>
         <source>%n archived chat(s)</source>
         <translation>
             <numerusform>보관된 채팅 %n개</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="305"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="334"/>
         <source>%n archived chat(s) and BeeBEEP 5.x</source>
         <extracomment>A count line: the archived chats plus the imported 5.x history.</extracomment>
         <translation>
@@ -2799,7 +2890,7 @@
 <context>
     <name>ChoiceRow</name>
     <message>
-        <location filename="../src/qml/components/ChoiceRow.qml" line="189"/>
+        <location filename="../src/qml/components/ChoiceRow.qml" line="188"/>
         <source>(default)</source>
         <translation>(기본값)</translation>
     </message>
@@ -2921,8 +3012,8 @@
     </message>
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="79"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="107"/>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="92"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="109"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="94"/>
         <source>Minimize it</source>
         <translation>최소화</translation>
     </message>
@@ -2933,8 +3024,8 @@
     </message>
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="89"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="108"/>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="101"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="110"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="104"/>
         <source>Hide it in the tray</source>
         <translation>알림 영역에 숨기기</translation>
     </message>
@@ -2945,7 +3036,7 @@
     </message>
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="92"/>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="103"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="107"/>
         <source>This desktop has no system tray: the window is minimized instead.</source>
         <translation>이 데스크톱에는 알림 영역이 없습니다: 대신 창이 최소화됩니다.</translation>
     </message>
@@ -3048,46 +3139,46 @@
         <translation>예: Python, C++, bash</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="206"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="209"/>
         <source>Paste the code here</source>
         <translation>여기에 코드를 붙여넣으세요</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="208"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="212"/>
         <source>Code</source>
         <translation>코드</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="251"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="260"/>
         <source>Too long for a message: %1 of %2 characters. Send it as a file.</source>
         <translation>메시지로 보내기에는 너무 깁니다: %1자 / 최대 %2자. 파일로 보내세요.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="253"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="262"/>
         <source>%n line(s), %1 characters: long code is easier to read as a file.</source>
         <translation>
             <numerusform>%n줄, %1자: 긴 코드는 파일로 보내면 읽기 더 편합니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="254"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="263"/>
         <source>%n line(s), %1 characters</source>
         <translation>
             <numerusform>%n줄, %1자</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="283"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="292"/>
         <source>Send as a file</source>
         <translation>파일로 보내기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="293"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="302"/>
         <source>Save</source>
         <translation>저장</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="293"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="302"/>
         <source>Send</source>
         <translation>보내기</translation>
     </message>
@@ -3116,63 +3207,63 @@
         <translation>복사됨</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="128"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="122"/>
         <location filename="../src/qml/screens/CodeViewerScreen.qml" line="113"/>
         <source>Save as...</source>
         <translation>다른 이름으로 저장...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="140"/>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="142"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="141"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="143"/>
         <source>Search in the code</source>
         <translation>코드에서 검색</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="157"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="158"/>
         <source>Type at least %1 characters</source>
         <translation>%1자 이상 입력하세요</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="158"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="159"/>
         <source>%n match(es)</source>
         <translation>
             <numerusform>일치 %n개</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="158"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="159"/>
         <source>Not found</source>
         <translation>찾을 수 없음</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="244"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="245"/>
         <source>Line %1: %2</source>
         <translation>줄 %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="296"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="297"/>
         <source>Wrap lines</source>
         <translation>줄 바꿈</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="303"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="304"/>
         <source>Smaller</source>
         <translation>작게</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="311"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="312"/>
         <source>Larger</source>
         <translation>크게</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="103"/>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="325"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="97"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="326"/>
         <source>Saved.</source>
         <translation>저장했습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="103"/>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="327"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="97"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="328"/>
         <source>The file could not be written.</source>
         <translation>파일을 쓸 수 없습니다.</translation>
     </message>
@@ -3188,37 +3279,37 @@
 <context>
     <name>ComposerActionsMenu</name>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="62"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="64"/>
         <source>Photos and videos</source>
         <translation>사진 및 동영상</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="63"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="65"/>
         <source>Send a file</source>
         <translation>파일 보내기</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="64"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="66"/>
         <source>Poll</source>
         <translation>투표</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="65"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="67"/>
         <source>Send code</source>
         <translation>코드 보내기</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="66"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="68"/>
         <source>Screenshot</source>
         <translation>스크린샷</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="68"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="70"/>
         <source>Preset messages</source>
         <translation>자주 쓰는 메시지</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="101"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="105"/>
         <source>Add</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>추가</translation>
@@ -3484,14 +3575,14 @@
         <translation>연락처가 아님</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/ContactDelegate.qml" line="421"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="432"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>멤버 %n명</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="578"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="589"/>
         <source>View details</source>
         <translation>상세 보기</translation>
     </message>
@@ -3880,234 +3971,234 @@
 <context>
     <name>ContactsScreen</name>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="357"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="371"/>
         <source>Users</source>
         <translation>사용자</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="284"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="285"/>
         <source>Send message</source>
         <translation>메시지 보내기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="285"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="286"/>
         <source>View details</source>
         <translation>상세 보기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="378"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="549"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="702"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="392"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="563"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="716"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>검색</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="389"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="403"/>
         <source>A search is running</source>
         <translation>검색 중</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="390"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="404"/>
         <source>Every way to search is off</source>
         <translation>모든 검색 방법이 꺼져 있음</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="444"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="458"/>
         <source>Online first</source>
         <translation>온라인 먼저</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="451"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="465"/>
         <source>By name</source>
         <translation>이름순</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="493"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="507"/>
         <source>Group users by circle</source>
         <translation>서클별로 사용자 그룹화</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="189"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="190"/>
         <source>Without the network password and your circles, anyone on this network can find you and write to you. Turn it off only on a network you trust.</source>
         <translation>네트워크 비밀번호와 내 서클이 없으면 이 네트워크의 누구나 나를 찾고 메시지를 보낼 수 있습니다. 사무실은 신뢰하는 네트워크에서만 끄세요.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="205"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="206"/>
         <source>Add %n person(s) to your contacts?</source>
         <translation>
             <numerusform>%n명을 연락처에 추가하시겠습니까?</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="206"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="207"/>
         <source>Remove %n person(s) from your contacts?</source>
         <translation>
             <numerusform>%n명을 연락처에서 삭제하시겠습니까?</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="207"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="208"/>
         <source>Unblock %n person(s)?</source>
         <translation>
             <numerusform>%n명의 차단을 해제하시겠습니까?</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="209"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="210"/>
         <source>Add</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>추가</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="209"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="210"/>
         <source>Remove</source>
         <translation>제거</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="209"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="535"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="210"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="549"/>
         <source>Unblock</source>
         <translation>차단 해제</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="213"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="214"/>
         <source>They will no longer be able to call you, share their screen with you or invite you to a Mini App session.</source>
         <extracomment>In the confirmation of removing people from the contacts: what it changes for them.</extracomment>
         <translation>이들은 더 이상 나에게 전화하거나, 화면을 공유하거나, Mini App 세션에 초대할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="287"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="288"/>
         <source>Select</source>
         <translation>선택</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="288"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="289"/>
         <source>Copy name</source>
         <translation>이름 복사</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="289"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="290"/>
         <source>Copy IP address</source>
         <translation>IP 주소 복사</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="291"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="292"/>
         <source>Copy device name</source>
         <extracomment>The name of the computer, phone or tablet the person is on.</extracomment>
         <translation>기기 이름 복사</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="293"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="294"/>
         <source>Remove %1 from list</source>
         <translation>목록에서 %1 제거</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="294"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="295"/>
         <source>You can remove %1 when they are offline</source>
         <translation>%1님이 오프라인일 때 제거할 수 있습니다</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="357"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="371"/>
         <source>%n selected</source>
         <translation>
             <numerusform>%n개 선택됨</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="365"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="379"/>
         <source>Cancel selection</source>
         <translation>선택 취소</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="387"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="401"/>
         <source>Refresh users</source>
         <translation>사용자 새로 고침</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="397"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="411"/>
         <source>Add users</source>
         <translation>사용자 추가</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="408"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="422"/>
         <source>More options</source>
         <translation>옵션 더 보기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="432"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="446"/>
         <source>Select users</source>
         <translation>사용자 선택</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="459"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="473"/>
         <source>Groups first</source>
         <translation>그룹 먼저</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="468"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="482"/>
         <source>Compact list</source>
         <extracomment>A tick in the Users list&apos;s menu: each person on one line, so that more people fit on the screen.</extracomment>
         <translation>간단한 목록</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="477"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="491"/>
         <source>Show device names</source>
         <extracomment>A tick in the Users list&apos;s menu: the name of the computer, phone or tablet each person is on, beside their state.</extracomment>
         <translation>기기 이름 표시</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="506"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="520"/>
         <source>Select all</source>
         <translation>모두 선택</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="515"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="529"/>
         <source>Add to contacts</source>
         <translation>연락처에 추가</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="525"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="539"/>
         <source>Remove from contacts</source>
         <translation>연락처에서 삭제</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>All</source>
         <translation>전체</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>Contacts</source>
         <translation>연락처</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>Online</source>
         <translation>온라인</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>Favorites</source>
         <translation>즐겨찾기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>Blocked</source>
         <translation>차단됨</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>Groups</source>
         <translation>그룹</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="595"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="609"/>
         <source>Office is off: you meet everyone, without the network password or circles.</source>
         <translation>사무실 꺼짐: 네트워크 비밀번호나 서클 없이 모든 사람을 만납니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="639"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="653"/>
         <source>Nobody online. %n reachable.</source>
         <extracomment>The Users list&apos;s notice when nobody is online but some contacts are heard nearby over Bluetooth: a message to them can still go.</extracomment>
         <translation>
@@ -4115,52 +4206,52 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="640"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="654"/>
         <source>Nobody on your list is online right now.</source>
         <translation>현재 목록에 온라인인 사람이 없습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="655"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="669"/>
         <source>Nobody here? Office may be hiding people around you: another network password, or other circles.</source>
         <translation>아무도 없나요? 다른 네트워크 비밀번호나 다른 서클 때문에 사무실이 주변 사람을 가리고 있을 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="656"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="670"/>
         <source>Nobody here? People around you use Office: your network password or your circles.</source>
         <translation>아무도 없나요? 주변 사람들이 사무실을 사용합니다: 내 네트워크 비밀번호나 내 서클.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="175"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="178"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="661"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="813"/>
+        <source>No name matches &quot;%1&quot;.</source>
+        <translation>&quot;%1&quot;과(와) 일치하는 이름이 없습니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="176"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="179"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="675"/>
         <source>Turn Office off</source>
         <translation>사무실 끄기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="662"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="676"/>
         <source>Turn Office on</source>
         <translation>사무실 켜기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="663"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="677"/>
         <source>Use circles again</source>
         <translation>서클 다시 사용</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="784"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="802"/>
         <source>Nobody to show here.</source>
         <translation>표시할 사람이 없습니다.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="795"/>
-        <source>No name starts with &quot;%1&quot;.</source>
-        <translation>“%1”(으)로 시작하는 이름이 없습니다.</translation>
     </message>
 </context>
 <context>
     <name>ContextMenu</name>
     <message>
-        <location filename="../src/qml/components/ContextMenu.qml" line="244"/>
+        <location filename="../src/qml/components/ContextMenu.qml" line="301"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
@@ -4168,217 +4259,222 @@
 <context>
     <name>ConversationScreen</name>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="926"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="955"/>
         <source>%n reachable people</source>
         <translation>
             <numerusform>연결 가능한 사람 %n명</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="933"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="962"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>멤버 %n명</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="954"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="983"/>
         <source>Online</source>
         <translation>온라인</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="952"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="981"/>
         <source>Not responding</source>
         <extracomment>A user&apos;s status when they are online and only Bluetooth connects you, no Wi-Fi or network.</extracomment>
         <translation>응답 없음</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="967"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="996"/>
         <source>Last seen: %1</source>
         <translation>마지막 접속: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1448"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1476"/>
         <source>%n message(s) waiting: your network is down.</source>
         <translation>
             <numerusform>메시지 %n개 대기 중: 네트워크가 끊겼습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1454"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1482"/>
         <source>%n message(s) waiting: %1 is not visible to you (no circle in common).</source>
         <translation>
             <numerusform>메시지 %n개 대기 중: %1님이 나에게 보이지 않습니다 (공통 서클 없음).</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1455"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1483"/>
         <source>%n message(s) waiting for %1: not visible to you (no circle in common).</source>
         <translation>
             <numerusform>%1님에게 보낼 메시지 %n개 대기 중: 나에게 보이지 않음 (공통 서클 없음).</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1459"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1487"/>
         <source>%n message(s) waiting: %1 is offline since %2.</source>
         <translation>
             <numerusform>메시지 %n개 대기 중: %1님은 %2부터 오프라인입니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1460"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1488"/>
         <source>%n message(s) waiting: %1 is offline.</source>
         <translation>
             <numerusform>메시지 %n개 대기 중: %1님은 오프라인입니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1462"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1490"/>
         <source>%n message(s) waiting for %1: offline.</source>
         <translation>
             <numerusform>%1님에게 보낼 메시지 %n개 대기 중: 오프라인.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1630"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1694"/>
         <source>%1 is recording audio…</source>
         <translation>%1님이 음성을 녹음하는 중…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1632"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1696"/>
         <source>%1 and %2 are recording audio…</source>
         <translation>%1님과 %2님이 음성을 녹음하는 중…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1634"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1698"/>
         <source>%n people are recording audio…</source>
         <translation>
             <numerusform>%n명이 음성을 녹음하는 중…</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1641"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1705"/>
         <source>%1 is typing…</source>
         <translation>%1님이 입력하는 중…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1644"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1708"/>
         <source>%1 and %2 are typing…</source>
         <translation>%1님과 %2님이 입력하는 중…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1646"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1710"/>
         <source>%n people are typing…</source>
         <translation>
             <numerusform>%n명이 입력하는 중…</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2198"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2423"/>
         <source>Back</source>
         <translation>뒤로</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2432"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2657"/>
         <source>Unmute notifications</source>
         <translation>알림 켜기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2432"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2657"/>
         <source>Mute notifications</source>
         <translation>알림 끄기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="165"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="185"/>
         <source>Unarchive chat</source>
         <translation>채팅 보관 해제</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="165"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="185"/>
         <source>Archive chat</source>
         <translation>채팅 보관</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="296"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="315"/>
         <source>Too many files wait to be sent: send or remove one first.</source>
         <extracomment>Said at the composer&apos;s &quot;+&quot; when the strip above it holds the most files that may wait for Send.</extracomment>
         <translation>전송 대기 중인 파일이 너무 많습니다: 먼저 하나를 보내거나 제거하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="855"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2565"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="884"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2814"/>
         <source>Notifications off</source>
         <extracomment>The header&apos;s line under the chat&apos;s name while its notifications are muted.</extracomment>
         <translation>알림 꺼짐</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="857"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="886"/>
         <source>%1 · %2</source>
         <extracomment>The header&apos;s line: the status (&quot;Online&quot;, &quot;4 members&quot;), then &quot;Notifications off&quot;.</extracomment>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="954"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="983"/>
         <source>Online via Bluetooth</source>
         <translation>Bluetooth로 온라인</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="958"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="987"/>
         <source>Online through %1</source>
         <extracomment>A user&apos;s status when only another BeeBEEP passes our messages on: %1 is the name of whoever runs that BeeBEEP.</extracomment>
         <translation>%1 경유 온라인</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="964"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="993"/>
         <source>Nearby over Bluetooth</source>
         <extracomment>A contact&apos;s status when their phone or computer is heard one Bluetooth hop away, with no connection: a hint that they are near, not that they are online.</extracomment>
         <translation>Bluetooth로 근처에 있음</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1378"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1406"/>
         <source>This message is no longer available</source>
         <translation>이 메시지를 더 이상 볼 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1451"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1479"/>
         <source>Waiting for you to confirm %1&apos;s new security key</source>
         <translation>%1님의 새 보안 키 확인을 기다리는 중</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1865"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1923"/>
+        <source>Finish the voice message you are recording first.</source>
+        <translation>녹음 중인 음성 메시지를 먼저 마치세요.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2020"/>
         <source>Too long for a BEEP: it was not sent.</source>
         <translation>BEEP로 보내기에는 너무 길어 보내지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1972"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2136"/>
         <source>Searching...</source>
         <translation>검색 중...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1972"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2136"/>
         <source>No match</source>
         <translation>일치하는 항목 없음</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1975"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2139"/>
         <source>%1 of %2...</source>
         <extracomment>The current match&apos;s place among those found so far, while the chat&apos;s history is still being read: &quot;2 of 14...&quot;.</extracomment>
         <translation>%2 중 %1...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1977"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2141"/>
         <source>%1 of %2</source>
         <extracomment>The current match&apos;s place among all of them, the chat&apos;s whole history read: &quot;2 of 37&quot;.</extracomment>
         <translation>%2 중 %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2041"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2229"/>
         <source>Not changed for %1: a 5.x client cannot edit or delete a message.</source>
         <extracomment>%1 names the 5.x users the edit or the deletion did not reach.</extracomment>
         <translation>%1님에게는 변경되지 않음: 5.x 클라이언트는 메시지를 편집하거나 삭제할 수 없습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2198"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2423"/>
         <source>Back, %n unread</source>
         <extracomment>The chat&apos;s Back with the messages waiting in the other chats beside it; %n is how many.</extracomment>
         <translation>
@@ -4386,461 +4482,478 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2231"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2456"/>
         <source>Group.</source>
         <extracomment>Said first by a screen reader on a group&apos;s row and header, before the rest of what it reads.</extracomment>
         <translation>그룹.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2417"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2549"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2642"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2798"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>검색</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2476"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2701"/>
         <source>Chat options</source>
         <translation>채팅 옵션</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2565"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2722"/>
+        <source>Attach: bring this chat back to the main window</source>
+        <extracomment>The button that takes a chat&apos;s own window back into the main one: the verb to join again, as the opposite of &quot;Detach&quot;.</extracomment>
+        <translation>합치기: 이 채팅을 기본 창으로 되돌리기</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2724"/>
+        <source>Detach: open this chat in its own window</source>
+        <extracomment>The button that takes a chat out of the main window, into a window of its own.</extracomment>
+        <translation>분리: 이 채팅을 별도 창에서 열기</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2814"/>
         <source>Notifications on</source>
         <extracomment>The &quot;Chat options&quot; entry while this chat&apos;s notifications are on; a tap turns them off.</extracomment>
         <translation>알림 켜짐</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2568"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2817"/>
         <source>Notifications</source>
         <extracomment>The spoken name of the &quot;Chat options&quot; entry that turns this chat&apos;s notifications on and off.</extracomment>
         <translation>알림</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2638"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2888"/>
         <source>Tools</source>
         <translation>도구</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2662"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2912"/>
         <source>Delete conversation</source>
         <translation>대화 삭제</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2715"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2716"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2965"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2966"/>
         <source>Search in this chat</source>
         <translation>이 채팅에서 검색</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2743"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2993"/>
         <source>Previous match</source>
         <translation>이전 일치 항목</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2753"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3003"/>
         <source>Next match</source>
         <translation>다음 일치 항목</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2762"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3012"/>
         <source>Close search</source>
         <translation>검색 닫기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2860"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3110"/>
         <source>Unpin</source>
         <translation>고정 해제</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2936"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3186"/>
         <source>%1&apos;s security key has changed. Messages to %1 wait until you confirm.</source>
         <translation>%1님의 보안 키가 변경되었습니다. 확인할 때까지 %1님에게 보내는 메시지는 대기합니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2938"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3188"/>
         <source>%1&apos;s security key has changed.</source>
         <translation>%1님의 보안 키가 변경되었습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2940"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3190"/>
         <source>Someone presented %1&apos;s identity with another security key. It was ignored: the key verified in person stays in use.</source>
         <translation>누군가 %1님의 신원을 다른 보안 키로 제시했습니다. 이는 무시되었습니다: 직접 확인한 키를 계속 사용합니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2942"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3192"/>
         <source>A different security key for %1 arrived over the network and was ignored: the key verified in person stays in use.</source>
         <translation>%1님의 다른 보안 키가 네트워크로 도착했으나 무시되었습니다: 직접 확인한 키를 계속 사용합니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2944"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3194"/>
         <source>The security key exchanged in person with %1 doesn&apos;t match the one used so far. Earlier messages may not have been private.</source>
         <translation>%1님과 직접 교환한 보안 키가 지금까지 사용한 키와 일치하지 않습니다. 이전 메시지는 비공개가 아니었을 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2948"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3198"/>
         <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really %1.</source>
         <translation>%1님의 보안 키가 변경되었습니다. 여기에서도 업데이트할 때까지 다른 사용자를 거쳐 전달되는(릴레이) %1님과의 메시지는 전달되지 않습니다. 채팅에서 %1님에게 정말 %1님이 맞는지 확인해 달라고 요청하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2969"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
         <source>Confirm</source>
         <translation>확인</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3001"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3251"/>
         <source>Close</source>
         <translation>닫기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3069"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3319"/>
         <source>Link</source>
         <extracomment>Says yes: the person met now is the contact already known; their chats become one.</extracomment>
         <translation>연결</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3127"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3377"/>
         <source>From now on BeeBEEP will use the key exchanged in person with %1.</source>
         <translation>이제부터 BeeBEEP는 %1님과 직접 교환한 키를 사용합니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3179"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3429"/>
         <source>Mark all as read</source>
         <translation>모두 읽음으로 표시</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3361"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3614"/>
         <source>Messages are encrypted and never pass through a server.</source>
         <translation>메시지는 암호화되며 서버를 거치지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3402"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3655"/>
         <source>You joined. Earlier messages are not available.</source>
         <translation>참여했습니다. 이전 메시지는 볼 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3431"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3684"/>
         <source>Set by your administrator.</source>
         <translation>관리자가 설정했습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3446"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3699"/>
         <source>Change when messages are deleted</source>
         <translation>메시지 삭제 시기 변경</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3506"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3759"/>
         <source>Loading earlier messages...</source>
         <translation>이전 메시지 불러오는 중...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3519"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3772"/>
         <source>Start of the conversation</source>
         <translation>대화 시작</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3543"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3796"/>
         <source>Earlier messages could not be loaded.</source>
         <translation>이전 메시지를 불러오지 못했습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3557"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3810"/>
         <source>Try again</source>
         <translation>다시 시도</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4002"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4267"/>
         <source>Go to the oldest unread mention of you</source>
         <translation>나를 멘션한 가장 오래된 읽지 않은 메시지로 이동</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4105"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4373"/>
         <source>You are no longer a member of this group.</source>
         <translation>더 이상 이 그룹의 멤버가 아닙니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4118"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4386"/>
         <source>Waiting for someone to accept the invitation.</source>
         <translation>초대 수락을 기다리는 중입니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4133"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4401"/>
         <source>You can only receive messages in %1.</source>
         <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
         <translation>%1에서는 메시지를 받기만 할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4148"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4416"/>
         <source>Too many people are online for %1 right now: write to the people you need in a group.</source>
         <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
         <translation>온라인인 사람이 너무 많아 지금은 %1에 쓸 수 없습니다: 필요한 사람에게는 그룹으로 메시지를 쓰세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4182"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4450"/>
         <source>Your clock looks wrong: people nearby may not see your BEEP</source>
         <extracomment>The BEEP composer while this device&apos;s clock looks wrong. BEEP: the message, always upper case.</extracomment>
         <translation>시계가 잘못된 것 같습니다: 근처 사람들이 내 BEEP를 보지 못할 수 있습니다</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4308"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4576"/>
         <source>%n message(s) copied</source>
         <translation>
             <numerusform>메시지 %n개 복사됨</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4345"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4613"/>
         <source>Cancel selection</source>
         <translation>선택 취소</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4354"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4622"/>
         <source>%n selected</source>
         <translation>
             <numerusform>%n개 선택됨</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4362"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4630"/>
         <source>Actions</source>
         <translation>동작</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4386"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4654"/>
         <source>Copy</source>
         <translation>복사</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4395"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4663"/>
         <source>Forward</source>
         <translation>전달</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4406"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4430"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4878"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4674"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4698"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5158"/>
         <source>Delete</source>
         <translation>삭제</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4427"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4695"/>
         <source>Delete messages</source>
         <translation>메시지 삭제</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4431"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4699"/>
         <source>Delete %n message(s) for me only</source>
         <translation>
             <numerusform>나에게서 메시지 %n개 삭제</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4444"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4712"/>
         <source>Delete %n message(s)? They will only be removed for you.</source>
         <translation>
             <numerusform>메시지 %n개를 삭제하시겠습니까? 나에게서만 삭제됩니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4501"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4527"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4769"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4795"/>
         <source>Editing</source>
         <translation>편집 중</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4549"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4817"/>
         <source>Cancel editing</source>
         <translation>편집 취소</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4639"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4907"/>
         <source>Cancel reply</source>
         <translation>답장 취소</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4671"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4939"/>
         <source>Too long to send as a file.</source>
         <translation>파일로 보내기에는 너무 깁니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4673"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4941"/>
         <source>Too long for a message: %1 of %2 characters.</source>
         <translation>메시지로 보내기에는 너무 깁니다: %1자 / 최대 %2자.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4674"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4942"/>
         <source>%1 of %2 characters</source>
         <translation>%1 / %2자</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4682"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4950"/>
         <source>Send as file</source>
         <translation>파일로 보내기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1861"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2016"/>
         <source>Nobody online can receive this BEEP: it was not sent.</source>
         <translation>온라인 중 이 BEEP를 받을 수 있는 사람이 없어 보내지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1863"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5383"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2018"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5668"/>
         <source>Wait a moment before the next BEEP</source>
         <translation>다음 BEEP를 보내기 전에 잠시 기다리세요</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2460"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2685"/>
         <source>Mini Apps and tools</source>
         <translation>Mini App 및 도구</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2616"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2866"/>
         <source>Mini Apps</source>
         <comment>the menu of the Mini Apps this chat can start, beside Tools</comment>
         <translation>Mini App</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2934"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3184"/>
         <source>%1 moved to the new BeeBEEP. Messages to %1 wait until you confirm it is really %1; if it is not, they keep going to %1&apos;s BeeBEEP 5.x.</source>
         <extracomment>A colleague known as a BeeBEEP 5.x user now presents a new-generation identity; %1 is their name. Anyone who knows their account could present it.</extracomment>
         <translation>%1님이 새 BeeBEEP로 전환했습니다. %1님이 맞는지 확인할 때까지 %1님에게 보내는 메시지는 대기하며, 맞지 않으면 계속 %1님의 BeeBEEP 5.x로 전달됩니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2946"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
         <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if you&apos;re sure %1 reinstalled BeeBEEP, for example because %1 told you in person.</source>
         <translation>누군가 %1님의 신원을 다른 보안 키로 제시했습니다. 이 채팅의 메시지가 그 사람에게서 온 것일 수 있습니다. %1님이 BeeBEEP를 다시 설치했다고 확신할 때만, 예를 들어 %1님이 직접 말해 준 경우에만 키를 업데이트하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2969"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
         <source>It&apos;s %1</source>
         <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
         <translation>%1님입니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2981"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3231"/>
         <source>Not %1</source>
         <extracomment>The person says it is not the colleague: messages keep going to the colleague&apos;s BeeBEEP 5.x; %1 is the colleague&apos;s name.</extracomment>
         <translation>%1님이 아닙니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2992"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3242"/>
         <source>Update key…</source>
         <translation>키 업데이트…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3054"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3304"/>
         <source>You already have %1 as a contact: is this the same person?</source>
         <extracomment>Above a chat with someone met now: %1 the name of a contact you already have, which they bear too -- the same person on a new device or after a reinstall?</extracomment>
         <translation>이미 %1님이 연락처에 있습니다: 같은 사람입니까?</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3084"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3334"/>
         <source>Keep both</source>
         <extracomment>Says no to that question: two separate contacts, never asked again for these two.</extracomment>
         <translation>둘 다 유지</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3112"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3362"/>
         <source>Update the security key?</source>
         <translation>보안 키를 업데이트하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3115"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3365"/>
         <source>Update key</source>
         <translation>키 업데이트</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3116"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3366"/>
         <source>Update the security key of %1</source>
         <translation>%1님의 보안 키 업데이트</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3129"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3379"/>
         <source>Update it only if you&apos;re sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too.</source>
         <translation>정말 %1님이 맞다고 확신할 때만 업데이트하세요: 이 채팅에 쓴 확인 메시지만으로는 충분하지 않습니다. 다른 키를 제시한 사람도 여기에 글을 쓸 수 있기 때문입니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3130"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
         <source>Update it only if you&apos;re sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled.</source>
         <translation>정말 %1님이 맞다고 확신할 때만 업데이트하세요. 예를 들어 %1님이 채팅에서 BeeBEEP를 다시 설치했다고 알려 준 경우입니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4891"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5171"/>
         <source>Choose a file to send</source>
         <translation>보낼 파일 선택</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4918"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5198"/>
         <source>Emoji</source>
         <translation>이모지</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4985"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5265"/>
         <source>%n seconds left</source>
         <translation>
             <numerusform>%n초 남음</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5024"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5304"/>
         <source>Pause</source>
         <translation>일시 중지</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5024"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5304"/>
         <source>Play</source>
         <translation>재생</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5082"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5362"/>
         <source>Message</source>
         <translation>메시지</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5082"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5362"/>
         <source>Send a BEEP…</source>
         <translation>BEEP 보내기…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5244"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5525"/>
         <source>Paste</source>
         <translation>붙여넣기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5244"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5525"/>
         <source>Paste image</source>
         <translation>이미지 붙여넣기</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5284"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5565"/>
         <source>%n left</source>
         <translation>
             <numerusform>%n개 남음</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5331"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5612"/>
         <source>No microphone found: connect one to record</source>
         <extracomment>The voice message button&apos;s reason, said by a screen reader and a tap: no microphone is connected.</extracomment>
         <translation>마이크를 찾을 수 없습니다: 녹음하려면 마이크를 연결하세요</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5368"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5615"/>
+        <source>Another chat is recording a voice message</source>
+        <translation>다른 채팅에서 음성 메시지를 녹음하고 있습니다</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5652"/>
         <source>Save edit</source>
         <translation>편집 저장</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5369"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5653"/>
         <source>Stop recording</source>
         <translation>녹음 중지</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5370"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5371"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5654"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5655"/>
         <source>Send</source>
         <translation>보내기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5372"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5656"/>
         <source>Record a voice message</source>
         <translation>음성 메시지 녹음</translation>
     </message>
@@ -4868,69 +4981,69 @@
         <translation>더 이상 이 그룹의 멤버가 아니어서 메시지가 전달되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreConnection.cpp" line="3632"/>
+        <location filename="../src/core/CoreConnection.cpp" line="3654"/>
         <source>%1 uses an older BeeBEEP (%2): a message of a kind it cannot read was not delivered.</source>
         <translation>%1님이 이전 BeeBEEP(%2)를 사용 중이어서 읽을 수 없는 종류의 메시지가 전달되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="667"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="668"/>
         <source>%1 does not accept voice messages.</source>
         <translation>%1님은 음성 메시지를 받지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="668"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="669"/>
         <source>%1 does not accept files.</source>
         <translation>%1님은 파일을 받지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1033"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1034"/>
         <source>Do not move or delete &apos;%1&apos; until the transfer completes.</source>
         <translation>전송이 완료될 때까지 &apos;%1&apos; 파일을 이동하거나 삭제하지 마세요.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1066"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1067"/>
         <source>I have disabled voice messages, so I can&apos;t download this one.</source>
         <translation>음성 메시지를 꺼 두어서 이 메시지를 다운로드할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1068"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1069"/>
         <source>I have disabled file transfers, so I can&apos;t download &quot;%1&quot;.</source>
         <extracomment>Sent as the person, in the first person: keep it gender-neutral.</extracomment>
         <translation>파일 전송을 꺼 두어서 &quot;%1&quot; 파일을 다운로드할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1298"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1299"/>
         <source>An error occurred during the transfer.</source>
         <translation>전송 중 오류가 발생했습니다.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="3317"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="3475"/>
         <source>It was not possible to deliver the file &quot;%1&quot; -- the offer has expired.</source>
         <translation>&quot;%1&quot; 파일을 전달하지 못했습니다 -- 제안이 만료되었습니다.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4241"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4400"/>
         <source>You can forward it once it has been downloaded.</source>
         <translation>다운로드가 끝나면 전달할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4243"/>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4252"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4402"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4411"/>
         <source>&quot;%1&quot; is no longer on this device: it was not forwarded.</source>
         <translation>&quot;%1&quot; 파일이 이 기기에 더 이상 없어 전달되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreUser.cpp" line="2850"/>
+        <location filename="../src/core/CoreUser.cpp" line="2866"/>
         <source>You said this was not %1. Messages keep going to %1&apos;s BeeBEEP 5.x. If %1 did move to the new BeeBEEP, talk in person.</source>
         <translation>%1님이 아니라고 하셨습니다. 메시지는 계속 %1님의 BeeBEEP 5.x로 전달됩니다. %1님이 실제로 새 BeeBEEP로 전환했다면 직접 만나서 이야기하세요.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreUser.cpp" line="3896"/>
+        <location filename="../src/core/CoreUser.cpp" line="3925"/>
         <source>%1 has updated BeeBEEP: messages, files and voice messages travel with the newer encryption.</source>
         <translation>%1님이 BeeBEEP를 업데이트했습니다: 메시지, 파일, 음성 메시지가 더 새로운 암호화로 전송됩니다.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreUser.cpp" line="3928"/>
+        <location filename="../src/core/CoreUser.cpp" line="3957"/>
         <source>%1 is using a newer BeeBEEP (%2). Download it from %3</source>
         <extracomment>%3 is a web address.</extracomment>
         <translation>%1님이 더 새로운 BeeBEEP(%2)를 사용 중입니다. %3에서 다운로드하세요</translation>
@@ -5332,7 +5445,7 @@
     </message>
     <message>
         <location filename="../src/qml/components/DatePicker.qml" line="648"/>
-        <location filename="../src/qml/components/SearchField.qml" line="77"/>
+        <location filename="../src/qml/components/SearchField.qml" line="80"/>
         <source>Clear</source>
         <translation>지우기</translation>
     </message>
@@ -5689,7 +5802,7 @@
         <translation>깃발</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/EmojiPicker.qml" line="288"/>
+        <location filename="../src/qml/components/EmojiPicker.qml" line="291"/>
         <source>The emoji you pick will show up here.</source>
         <translation>선택한 이모지가 여기에 표시됩니다.</translation>
     </message>
@@ -5726,34 +5839,28 @@
         <translation>%1 제거</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="56"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="57"/>
         <source>Emoji and stickers</source>
         <translation>이모지 및 스티커</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="69"/>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="69"/>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="75"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="70"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="70"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="76"/>
         <source>Large emoji</source>
         <extracomment>A message made only of emoji is shown larger, as on Telegram.</extracomment>
         <translation>큰 이모지</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="70"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="71"/>
         <source>A message of emoji only is shown larger. When off, every message is shown at the text&apos;s size.</source>
         <translation>이모지만 있는 메시지는 더 크게 표시됩니다. 끄면 모든 메시지가 글자 크기로 표시됩니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="93"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="94"/>
         <source>Catalogue</source>
         <extracomment>The list of Mini Apps and packs that BeeBEEP&apos;s site offers to install.</extracomment>
         <translation>카탈로그</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="95"/>
-        <source>Turned off by your administrator.</source>
-        <extracomment>What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.</extracomment>
-        <translation>관리자가 꺼 두었습니다.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="95"/>
@@ -5829,13 +5936,13 @@
 <context>
     <name>FileTransferController</name>
     <message>
-        <location filename="../src/ui/FileTransferController.cpp" line="440"/>
+        <location filename="../src/ui/FileTransferController.cpp" line="451"/>
         <source>files without an extension</source>
         <extracomment>Settings &gt; Preferences, &quot;Allowed file types&quot;: after the list, as one more of its items (&quot;PDF, DOCX, files without an extension&quot;).</extracomment>
         <translation>확장자 없는 파일</translation>
     </message>
     <message>
-        <location filename="../src/ui/FileTransferController.cpp" line="459"/>
+        <location filename="../src/ui/FileTransferController.cpp" line="470"/>
         <source>Allowed file types</source>
         <extracomment>The file picker&apos;s filter, followed by the patterns it shows: &quot;Allowed file types (*.pdf *.docx)&quot;.</extracomment>
         <translation>허용되는 파일 형식</translation>
@@ -6338,7 +6445,7 @@
     </message>
     <message>
         <location filename="../src/qml/screens/FirstRunScreen.qml" line="601"/>
-        <location filename="../src/qml/Shell.qml" line="2158"/>
+        <location filename="../src/qml/Shell.qml" line="2559"/>
         <source>BeeBEEP %1 is on this computer. Bring its contacts and groups here?</source>
         <extracomment>%1 is the old version, e.g. 5.8.6.</extracomment>
         <translation>이 컴퓨터에 BeeBEEP %1이(가) 있습니다. 연락처와 그룹을 여기로 가져오시겠습니까?</translation>
@@ -6433,7 +6540,7 @@
 <context>
     <name>FreedesktopNotifier</name>
     <message>
-        <location filename="../src/ui/FreedesktopNotifier.cpp" line="130"/>
+        <location filename="../src/ui/FreedesktopNotifier.cpp" line="138"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>열기</translation>
@@ -6472,126 +6579,126 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="264"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="244"/>
         <source>Group settings</source>
         <translation>그룹 설정</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="271"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="251"/>
         <source>Name</source>
         <translation>이름</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="277"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="257"/>
         <source>Color</source>
         <translation>색상</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="278"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="258"/>
         <source>Tap to change</source>
         <translation>탭하여 변경</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="311"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="291"/>
         <source>Save</source>
         <translation>저장</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="322"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="302"/>
         <source>Administrators (%1)</source>
         <translation>관리자 (%1)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="340"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="423"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="320"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="403"/>
         <source>You</source>
         <translation>나</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="344"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="429"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="324"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="409"/>
         <source>Not visible to you</source>
         <translation>나에게 보이지 않음</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="365"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="451"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="345"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="431"/>
         <source>Remove from group</source>
         <translation>그룹에서 제거</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="382"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="362"/>
         <source>This group currently has no admin. Anyone can claim it.</source>
         <translation>이 그룹에는 현재 관리자가 없습니다. 누구나 맡을 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="384"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="364"/>
         <source>Tap to claim it</source>
         <extracomment>&apos;It&apos; is the administrator role of the group.</extracomment>
         <translation>탭하여 맡기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="397"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="377"/>
         <source>Edit administrators</source>
         <translation>관리자 편집</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="409"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="389"/>
         <source>Members (%1)</source>
         <translation>멤버 (%1)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="465"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="445"/>
         <source>Invite</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>초대</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="497"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="477"/>
         <source>Warning</source>
         <extracomment>Read by a screen reader for the warning sign before a note.</extracomment>
         <translation>경고</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="550"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="530"/>
         <source>Pending invitations (%1)</source>
         <translation>대기 중인 초대 (%1)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="564"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="544"/>
         <source>Waiting for an answer</source>
         <translation>응답 대기 중</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="570"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="550"/>
         <source>Withdraw</source>
         <extracomment>A button that takes back an invitation.</extracomment>
         <translation>철회</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="589"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="569"/>
         <source>Auto-delete messages</source>
         <translation>메시지 자동 삭제</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="610"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="590"/>
         <source>Delete conversation</source>
         <translation>대화 삭제</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="658"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="638"/>
         <source>Leave the group %1</source>
         <translation>%1 그룹 나가기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="675"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="655"/>
         <source>Leave &quot;%1&quot;? You&apos;ll need a new invitation from an admin to rejoin.</source>
         <translation>&quot;%1&quot; 그룹에서 나가시겠습니까? 다시 들어오려면 관리자에게 새 초대를 받아야 합니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="619"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="654"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="657"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="599"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="634"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="637"/>
         <source>Leave group</source>
         <translation>그룹 나가기</translation>
     </message>
@@ -6810,19 +6917,19 @@
 <context>
     <name>InCallBar</name>
     <message>
-        <location filename="../src/qml/components/InCallBar.qml" line="131"/>
+        <location filename="../src/qml/components/InCallBar.qml" line="134"/>
         <source>Unmute</source>
         <translation>음소거 해제</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/InCallBar.qml" line="133"/>
-        <location filename="../src/qml/components/InCallBar.qml" line="135"/>
+        <location filename="../src/qml/components/InCallBar.qml" line="136"/>
+        <location filename="../src/qml/components/InCallBar.qml" line="138"/>
         <source>Mute</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>음소거</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/InCallBar.qml" line="248"/>
+        <location filename="../src/qml/components/InCallBar.qml" line="252"/>
         <source>Hang up</source>
         <translation>끊기</translation>
     </message>
@@ -7093,35 +7200,40 @@
 <context>
     <name>LeaveGameDialog</name>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="44"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="47"/>
         <source>Stay in the game</source>
         <translation>게임에 남기</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="50"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="53"/>
         <source>Leave %1, ending it for everyone</source>
         <extracomment>What a screen reader says for the Leave button: %1 is the game.</extracomment>
         <translation>%1 나가기: 모든 사람에게 종료됩니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="56"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="59"/>
         <source>Leave %1?</source>
         <extracomment>The title of the question closing a live game&apos;s window: %1 is the game (&quot;Card games&quot;).</extracomment>
         <translation>%1에서 나가시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="68"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="71"/>
         <source>The game ends for everyone.</source>
         <translation>게임이 모든 사람에게 종료됩니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="48"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="71"/>
+        <source>The game in progress will be lost.</source>
+        <translation>진행 중인 게임이 사라집니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="51"/>
         <source>Leave</source>
         <extracomment>The button that leaves a live game, ending it for everyone.</extracomment>
         <translation>나가기</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="43"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="46"/>
         <source>Stay</source>
         <extracomment>The button that keeps playing: the window stays.</extracomment>
         <translation>남기</translation>
@@ -7399,7 +7511,7 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../src/qml/Main.qml" line="81"/>
+        <location filename="../src/qml/Main.qml" line="82"/>
         <source>%1 - P2P Messenger</source>
         <translation>%1 - P2P 메신저</translation>
     </message>
@@ -7427,7 +7539,7 @@
 <context>
     <name>MemberRow</name>
     <message>
-        <location filename="../src/qml/components/MemberRow.qml" line="232"/>
+        <location filename="../src/qml/components/MemberRow.qml" line="233"/>
         <source>Admin</source>
         <extracomment>A tag under a member&apos;s name in a group&apos;s details: they administer the group.</extracomment>
         <translation>관리자</translation>
@@ -7462,7 +7574,7 @@
     <name>MessageActionsPopup</name>
     <message>
         <location filename="../src/qml/components/MessageActionsPopup.qml" line="101"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="3043"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="3039"/>
         <source>Reply</source>
         <translation>답장</translation>
     </message>
@@ -7577,12 +7689,12 @@
         <translation>삭제</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageActionsPopup.qml" line="263"/>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="277"/>
         <source>Remove reaction %1</source>
         <translation>%1 반응 삭제</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageActionsPopup.qml" line="263"/>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="277"/>
         <source>React with %1</source>
         <translation>%1 반응하기</translation>
     </message>
@@ -7603,7 +7715,7 @@
     <message>
         <location filename="../src/qml/components/MessageBubble.qml" line="163"/>
         <location filename="../src/qml/components/MessageBubble.qml" line="218"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="465"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="462"/>
         <source>Declined</source>
         <translation>거절됨</translation>
     </message>
@@ -7687,19 +7799,19 @@
         <translation>%1 GB</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="483"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="480"/>
         <source>Not enough free disk space</source>
         <translation>디스크 여유 공간 부족</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="500"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="497"/>
         <source>Completed</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>완료</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="472"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="487"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="469"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="484"/>
         <source>Rejected</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>거절됨</translation>
@@ -7786,30 +7898,30 @@
         <translation>여기에서는 수락할 수 없음</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="467"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="464"/>
         <source>Not accepting files</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>파일을 받지 않음</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="468"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="465"/>
         <source>Could not be received</source>
         <translation>받을 수 없음</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="509"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="506"/>
         <source>The file could not be saved in %1: choose another download folder.</source>
         <extracomment>A received file&apos;s row: the download folder (%1, as the system writes it) refused it -- at the end or before it began.</extracomment>
         <translation>%1에 파일을 저장할 수 없습니다: 다른 다운로드 폴더를 선택하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="511"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="508"/>
         <source>Failed</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>실패</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="506"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="503"/>
         <source>File no longer available</source>
         <translation>파일을 더 이상 사용할 수 없음</translation>
     </message>
@@ -7830,216 +7942,216 @@
         <translation>마이크를 찾을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="470"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="467"/>
         <source>Refused by the recipient&apos;s settings</source>
         <extracomment>Our file, refused by a recipient&apos;s settings that do not say which (file transfers off, or a type it refuses).</extracomment>
         <translation>수신자의 설정으로 거부됨</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="496"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="493"/>
         <source>The file was changed after it was sent</source>
         <extracomment>Under a sent file whose original was edited on this device after it was sent: what was sent is not that file any more.</extracomment>
         <translation>보낸 후 파일이 변경됨</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="513"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="510"/>
         <source>Canceled</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>취소됨</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="723"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="720"/>
         <source>Delete message</source>
         <translation>메시지 삭제</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="726"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="723"/>
         <source>Delete</source>
         <translation>삭제</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="727"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="724"/>
         <source>Delete the message for me only</source>
         <translation>나에게서 메시지 삭제</translation>
     </message>
     <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="758"/>
         <location filename="../src/qml/components/MessageBubble.qml" line="761"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="764"/>
         <source>Close poll</source>
         <translation>투표 마감</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="765"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="762"/>
         <source>Close the poll for everyone</source>
         <translation>모든 사람에게 투표 마감</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="775"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="772"/>
         <source>Close the poll? Nobody can vote any more, and everyone sees the final results.</source>
         <translation>투표를 마감하시겠습니까? 더 이상 아무도 투표할 수 없으며 모두 최종 결과를 보게 됩니다.</translation>
     </message>
     <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="819"/>
         <location filename="../src/qml/components/MessageBubble.qml" line="822"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="825"/>
         <source>Block</source>
         <translation>차단</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="826"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="823"/>
         <source>Block %1</source>
         <translation>%1님 차단</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="836"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="833"/>
         <source>Its announcements won&apos;t be shown here any more. You can unblock it in Settings &gt; Privacy &gt; Blocked businesses.</source>
         <translation>이 업체의 소식은 더 이상 여기에 표시되지 않습니다. 설정 &gt; 개인정보 보호 &gt; 차단된 업체에서 차단을 해제할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1086"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1083"/>
         <source>%1 - sent to %2</source>
         <extracomment>A message its sender wrote to BEEP, kept in the private chat: %1 the sender, %2 BEEP&apos;s name.</extracomment>
         <translation>%1 - %2에게 보냄</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1100"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1097"/>
         <source>↪ Forwarded from %1</source>
         <extracomment>The arrow points along the reading direction: a right-to-left language uses ↩ instead.</extracomment>
         <translation>↪ 전달됨: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1116"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1113"/>
         <source>Call for help</source>
         <translation>도움 요청</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1138"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1135"/>
         <source>%1 (automatic reply)</source>
         <translation>%1 (자동 응답)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1161"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1158"/>
         <source>Business</source>
         <comment>a tag beside a venue&apos;s name in BEEP: an announcement over Bluetooth from a shop, a bar, an office</comment>
         <translation>업체</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1167"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1164"/>
         <source>Not a contact</source>
         <translation>연락처가 아님</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1184"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1181"/>
         <source>Date not checked</source>
         <comment>a venue&apos;s announcement whose validity this device could not check: its clock looks wrong</comment>
         <translation>날짜 확인 안 됨</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1256"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1253"/>
         <source>Message not available</source>
         <translation>메시지를 사용할 수 없음</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1335"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1332"/>
         <source>You invited %1 to %2</source>
         <translation>%1님을 %2에 초대했습니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1336"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1333"/>
         <source>%1 invites you to %2</source>
         <translation>%1님이 %2에 초대합니다</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="1344"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1341"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>멤버 %n명</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1359"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1356"/>
         <source>%1 is not one of your contacts: if you accept, the group&apos;s members will learn who you are.</source>
         <translation>%1님은 연락처가 아닙니다: 수락하면 그룹 멤버들이 내가 누구인지 알게 됩니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1374"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1795"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2157"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1371"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1791"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2153"/>
         <source>Accept</source>
         <translation>수락</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1382"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1807"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1379"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1803"/>
         <source>Decline</source>
         <translation>거절</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1457"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1454"/>
         <source>Tap to call back</source>
         <translation>탭하여 다시 걸기</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1457"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1454"/>
         <source>Click to call back</source>
         <translation>클릭하여 다시 걸기</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1458"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1455"/>
         <source>Tap to return</source>
         <translation>탭하여 돌아가기</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1458"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1455"/>
         <source>Click to return</source>
         <translation>클릭하여 돌아가기</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1459"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1456"/>
         <source>%1 · %2</source>
         <comment>where a call stands, then what a tap does</comment>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1480"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1477"/>
         <source>%1, %2, %3</source>
         <comment>a call badge read aloud: what it was, incoming or outgoing, where it stands</comment>
         <translation>%1, %2, %3</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1481"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1478"/>
         <source>outgoing</source>
         <translation>발신</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1481"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1478"/>
         <source>incoming</source>
         <translation>수신</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1655"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1651"/>
         <source>%1 to %2</source>
         <comment>a ring this side sent: the mode, then whom</comment>
         <translation>%1 발신: %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1656"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1652"/>
         <source>%1 from %2</source>
         <comment>a ring this side received: the mode, then who</comment>
         <translation>%1 수신: %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1659"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1655"/>
         <source>You offered to share your screen with %1</source>
         <translation>%1님에게 화면 공유를 제안했습니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1660"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1656"/>
         <source>%1 wants to share the screen with you</source>
         <translation>%1님이 화면을 공유하려고 합니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="822"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1664"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="819"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1660"/>
         <source>%1 - %2</source>
         <extracomment>A dialog&apos;s title: a business&apos;s name - what is about to be done (&quot;Libreria Rossi - Block&quot;).
 ----------
@@ -8047,128 +8159,128 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1666"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1662"/>
         <source>%1 - Session</source>
         <extracomment>The title of a host&apos;s offer to continue a session this side lost, its app not here: %1 is the host, name first.</extracomment>
         <translation>%1 - 세션</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1668"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1664"/>
         <source>You invited %1 to %2 (%3)</source>
         <translation>%1님을 %2 (%3)에 초대했습니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1669"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1665"/>
         <source>%1 invites you to %2 (%3)</source>
         <translation>%1님이 %2 (%3)에 초대합니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1682"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1678"/>
         <source>Do you want to continue the session in progress?</source>
         <translation>진행 중인 세션을 계속하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1759"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1755"/>
         <source>You do not have %1.</source>
         <translation>%1 플러그인이 없습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1769"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1765"/>
         <source>Get it</source>
         <extracomment>The button that installs the missing plugin.</extracomment>
         <translation>받기</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1792"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1788"/>
         <source>View</source>
         <extracomment>Accepting an invitation to watch someone&apos;s shared screen.</extracomment>
         <translation>보기</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1704"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1700"/>
         <source>Start now</source>
         <translation>지금 시작</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1725"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1721"/>
         <source>Resume %1</source>
         <extracomment>The invitation card&apos;s button, named after what it resumes: %1 is the game or tool (&quot;Resume BeeChess&quot;).</extracomment>
         <translation>%1 다시 시작</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1727"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1723"/>
         <source>Open %1</source>
         <extracomment>The invitation card&apos;s button, named after what it opens: %1 is the game or tool (&quot;Open BeeChess&quot;).</extracomment>
         <translation>%1 열기</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1931"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1927"/>
         <source>More...</source>
         <translation>더 보기...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1932"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1928"/>
         <source>Opens the whole message in the private chat with its sender</source>
         <translation>보낸 사람과의 비공개 채팅에서 전체 메시지를 엽니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2045"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2041"/>
         <source>You deleted this message</source>
         <translation>이 메시지를 삭제했습니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2045"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2041"/>
         <source>This message was deleted</source>
         <translation>이 메시지는 삭제되었습니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2164"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2160"/>
         <source>Reject</source>
         <translation>거절</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2185"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2736"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2181"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2732"/>
         <source>Waiting for recipient...</source>
         <translation>받는 사람을 기다리는 중...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2206"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2202"/>
         <source>Preparing...</source>
         <translation>준비 중...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2238"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2680"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2234"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2676"/>
         <source>Pause</source>
         <translation>일시 중지</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2313"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2309"/>
         <source>Picture: %1</source>
         <translation>사진: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1722"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2451"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1718"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2447"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>열기</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2462"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2458"/>
         <source>Not available</source>
         <translation>사용할 수 없음</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2474"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2470"/>
         <source>Show folder</source>
         <translation>폴더 표시</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2196"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2245"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2286"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2192"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2241"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2282"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
@@ -8180,18 +8292,18 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
     <message>
         <location filename="../src/qml/components/MessageBubble.qml" line="232"/>
         <location filename="../src/qml/components/MessageBubble.qml" line="249"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2264"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2738"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2260"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2734"/>
         <source>Paused</source>
         <translation>일시 중지</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="745"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="742"/>
         <source>Delete this message? It will only be removed for you; the other person&apos;s own copy is not affected.</source>
         <translation>이 메시지를 삭제하시겠습니까? 나에게서만 삭제되며 상대방의 사본은 영향을 받지 않습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="1684"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1680"/>
         <source>%n participant(s)</source>
         <extracomment>A participant fills a seat: a player&apos;s place in a game or session.</extracomment>
         <translation>
@@ -8199,85 +8311,85 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1720"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2279"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2678"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1716"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2275"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2674"/>
         <source>Resume</source>
         <translation>다시 시작</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1756"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1752"/>
         <source>Games are turned off. You can turn them on in Apps.</source>
         <extracomment>On an invitation to a game received with the games off. &apos;Apps&apos; is the tab of that name.</extracomment>
         <translation>게임이 꺼져 있습니다. 앱 탭에서 켤 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1758"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1754"/>
         <source>Games are turned off. Only your administrator can turn them on.</source>
         <extracomment>The same where the person cannot turn them on.</extracomment>
         <translation>게임이 꺼져 있습니다. 관리자만 켤 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1794"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1790"/>
         <source>Continue</source>
         <extracomment>Accepting a host&apos;s offer to continue the session this side lost.</extracomment>
         <translation>계속</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1807"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1803"/>
         <source>End</source>
         <extracomment>Declining a host&apos;s offer to continue the session this side lost: it ends for everybody. A button: the verb.</extracomment>
         <translation>종료</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2094"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2346"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2090"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2342"/>
         <source>Reduced for Bluetooth</source>
         <extracomment>Refers to a photo or image.</extracomment>
         <translation>Bluetooth용으로 축소됨</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2264"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2738"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2260"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2734"/>
         <source>Paused by %1</source>
         <extracomment>%1 is the person at the other end who paused this transfer.</extracomment>
         <translation>%1님이 일시 중지함</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2485"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2679"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2481"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2675"/>
         <source>Try again</source>
         <translation>다시 시도</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2499"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2495"/>
         <source>Send the changed file</source>
         <extracomment>Under a sent file whose original was edited after it was sent: sends the file as it is now, as a new message.</extracomment>
         <translation>변경된 파일 보내기</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2662"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2658"/>
         <source>%1%</source>
         <extracomment>a percentage; put the sign where your language writes it</extracomment>
         <translation>%1%</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2679"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2675"/>
         <source>Download now</source>
         <translation>지금 다운로드</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2680"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2676"/>
         <source>Play</source>
         <translation>재생</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2737"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2733"/>
         <source>Waiting for %1</source>
         <translation>%1님을 기다리는 중</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="2857"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2853"/>
         <source>Delivered to %n</source>
         <extracomment>The footer of your own BEEP, at the bubble&apos;s leading edge: %n people have it.</extracomment>
         <translation>
@@ -8285,13 +8397,13 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2901"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2897"/>
         <source>edited</source>
         <extracomment>Beside a message&apos;s time when its sender changed its text.</extracomment>
         <translation>편집됨</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2928"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2924"/>
         <source>not saved</source>
         <translation>저장되지 않음</translation>
     </message>
@@ -8412,6 +8524,15 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         <source>BeeBEEP may not use the microphone: allow it in the system&apos;s settings</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>BeeBEEP에서 마이크를 사용할 수 없습니다: 시스템 설정에서 허용하세요</translation>
+    </message>
+</context>
+<context>
+    <name>MiniAppImageChatScreen</name>
+    <message>
+        <location filename="../src/qml/screens/MiniAppImageChatScreen.qml" line="76"/>
+        <source>Choose a chat</source>
+        <extracomment>The title of a page: which chat a picture made in a Mini App goes in.</extracomment>
+        <translation>채팅 선택</translation>
     </message>
 </context>
 <context>
@@ -8844,22 +8965,22 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>MiniAppSession</name>
     <message>
-        <location filename="../src/core/MiniAppSession.cpp" line="197"/>
+        <location filename="../src/core/MiniAppSession.cpp" line="260"/>
         <source>%1 could not be opened. The session is paused: resume it to try again.</source>
         <translation>%1 열기에 실패했습니다. 세션이 일시 중지되었습니다: 다시 시도하려면 세션을 다시 시작하세요.</translation>
     </message>
     <message>
-        <location filename="../src/core/MiniAppSession.cpp" line="198"/>
+        <location filename="../src/core/MiniAppSession.cpp" line="261"/>
         <source>%1 could not be opened. The session ends for everyone.</source>
         <translation>%1 열기에 실패했습니다. 세션이 모든 참가자에 대해 종료됩니다.</translation>
     </message>
     <message>
-        <location filename="../src/core/MiniAppSession.cpp" line="200"/>
+        <location filename="../src/core/MiniAppSession.cpp" line="263"/>
         <source>%1&apos;s page was closed: the session ends for everyone.</source>
         <translation>%1 페이지가 닫혔습니다: 세션이 모든 참가자에 대해 종료됩니다.</translation>
     </message>
     <message>
-        <location filename="../src/core/MiniAppSession.cpp" line="199"/>
+        <location filename="../src/core/MiniAppSession.cpp" line="262"/>
         <source>%1 closed: its page was closed. The session is paused: resume it to go on.</source>
         <translation>%1 닫힘: 페이지가 닫혔습니다. 세션이 일시 중지되었습니다: 계속하려면 다시 시작하세요.</translation>
     </message>
@@ -8991,86 +9112,86 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>MyProfileScreen</name>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="76"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="77"/>
         <source>You</source>
         <translation>나</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="82"/>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="99"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="83"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="100"/>
         <source>Edit</source>
         <translation>편집</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="92"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="93"/>
         <source>Your profile</source>
         <translation>내 프로필</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="184"/>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="197"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="180"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="193"/>
         <source>Info</source>
         <translation>정보</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="190"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="186"/>
         <source>First name</source>
         <translation>이름</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="191"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="187"/>
         <source>Last name</source>
         <translation>성</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="192"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="188"/>
         <source>Birth date</source>
         <translation>생년월일</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="193"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="189"/>
         <source>Email</source>
         <translation>이메일</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="194"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="190"/>
         <source>Phone number</source>
         <translation>전화번호</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="196"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="192"/>
         <source>Location</source>
         <extracomment>A profile field: the place where the person is, not the phone&apos;s Location setting.</extracomment>
         <translation>장소</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="206"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="202"/>
         <source>Circles</source>
         <translation>서클</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="212"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="208"/>
         <source>You are not in any circle</source>
         <translation>속한 서클이 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="230"/>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="259"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="226"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="255"/>
         <source>Your address</source>
         <translation>내 주소</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="249"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="245"/>
         <source>not started yet</source>
         <translation>아직 시작되지 않음</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="250"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="246"/>
         <source>No reachable network address found yet.</source>
         <translation>연결 가능한 네트워크 주소를 아직 찾지 못했습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="251"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="247"/>
         <source>Tell it to someone who can&apos;t find you automatically.</source>
         <translation>자동으로 찾을 수 없는 사람에게 알려 주세요.</translation>
     </message>
@@ -9102,7 +9223,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>NavTab</name>
     <message>
-        <location filename="../src/qml/components/NavTab.qml" line="71"/>
+        <location filename="../src/qml/components/NavTab.qml" line="87"/>
         <source>%1, %2</source>
         <extracomment>A navigation tab&apos;s accessible name: %1 is the tab&apos;s name, %2 what its badge counts.</extracomment>
         <translation>%1, %2</translation>
@@ -9167,47 +9288,47 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>NotificationController</name>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="101"/>
+        <location filename="../src/ui/NotificationController.cpp" line="116"/>
         <source>%1 made a move: resume the game to see it.</source>
         <translation>%1님이 수를 두었습니다: 게임을 다시 시작하면 볼 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="480"/>
+        <location filename="../src/ui/NotificationController.cpp" line="565"/>
         <source>You were mentioned in %1</source>
         <comment>the chat&apos;s name</comment>
         <translation>%1에서 멘션되었습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="617"/>
+        <location filename="../src/ui/NotificationController.cpp" line="706"/>
         <source>Reacted %1 to your message</source>
         <translation>내 메시지에 %1 반응</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="618"/>
+        <location filename="../src/ui/NotificationController.cpp" line="707"/>
         <source>%1 reacted %2 to your message</source>
         <comment>reactor name, then their emoji</comment>
         <translation>%1님이 내 메시지에 %2 반응을 남겼습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="634"/>
+        <location filename="../src/ui/NotificationController.cpp" line="723"/>
         <source>%1 mentioned you in %2</source>
         <comment>sender name, then the group&apos;s name</comment>
         <translation>%1님이 %2에서 나를 멘션했습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="635"/>
+        <location filename="../src/ui/NotificationController.cpp" line="724"/>
         <source>%1 replied to you in %2</source>
         <comment>sender name, then the group&apos;s name</comment>
         <translation>%1님이 %2에서 나에게 답장했습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="651"/>
+        <location filename="../src/ui/NotificationController.cpp" line="740"/>
         <source>%1 - %2</source>
         <extracomment>A notification&apos;s title for a host&apos;s offer to continue a session this side lost: %1 is the host, %2 the app (&quot;Giulia - Briscola&quot;).</extracomment>
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="653"/>
+        <location filename="../src/ui/NotificationController.cpp" line="742"/>
         <source>%1 - Session</source>
         <extracomment>A notification&apos;s title for a host&apos;s offer to continue a session this side lost, its app not here: %1 is the host.</extracomment>
         <translation>%1 - 세션</translation>
@@ -9307,106 +9428,106 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>PluginController</name>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="353"/>
+        <location filename="../src/ui/PluginController.cpp" line="380"/>
         <source>%1: %2</source>
         <comment>who could not be invited: why</comment>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="355"/>
+        <location filename="../src/ui/PluginController.cpp" line="382"/>
         <source>Could not invite %1</source>
         <translation>%1님을 초대할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="408"/>
+        <location filename="../src/ui/PluginController.cpp" line="440"/>
         <source>Could not open %1</source>
         <extracomment>%1 is the game that could not be opened.</extracomment>
         <translation>열 수 없음: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="574"/>
+        <location filename="../src/ui/PluginController.cpp" line="609"/>
         <source>%1 is now one of your contacts</source>
         <extracomment>The toast after a call, a screen share or an invitation made someone a contact first (&quot;add and go on&quot;).</extracomment>
         <translation>이제 %1님이 연락처입니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="576"/>
+        <location filename="../src/ui/PluginController.cpp" line="611"/>
         <source>%1 are now your contacts</source>
         <extracomment>The same toast when an invitation added several people: %1 their names, comma-separated.</extracomment>
         <translation>이제 %1님이 연락처입니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="584"/>
+        <location filename="../src/ui/PluginController.cpp" line="619"/>
         <source>May not have %1</source>
         <translation>%1 플러그인이 없을 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="587"/>
+        <location filename="../src/ui/PluginController.cpp" line="622"/>
         <source>Does not have %1</source>
         <translation>%1 플러그인이 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="587"/>
+        <location filename="../src/ui/PluginController.cpp" line="622"/>
         <source>Does not have %1, or has games turned off</source>
         <extracomment>A greyed line under a contact who cannot be invited to a game: %1 the game (&quot;BeeChess&quot;).</extracomment>
         <translation>%1 게임이 없거나 게임이 꺼져 있음</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="590"/>
+        <location filename="../src/ui/PluginController.cpp" line="625"/>
         <source>Blocked</source>
         <translation>차단됨</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="599"/>
+        <location filename="../src/ui/PluginController.cpp" line="634"/>
         <source>Not available on this device</source>
         <translation>이 기기에서는 사용할 수 없음</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="621"/>
+        <location filename="../src/ui/PluginController.cpp" line="656"/>
         <source>You are already in a session</source>
         <translation>이미 세션 중입니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="766"/>
-        <location filename="../src/ui/PluginController.cpp" line="780"/>
-        <location filename="../src/ui/PluginController.cpp" line="803"/>
+        <location filename="../src/ui/PluginController.cpp" line="806"/>
+        <location filename="../src/ui/PluginController.cpp" line="820"/>
+        <location filename="../src/ui/PluginController.cpp" line="843"/>
         <source>This version of BeeBEEP cannot install Mini Apps.</source>
         <translation>이 버전의 BeeBEEP에서는 Mini App을 설치할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="595"/>
+        <location filename="../src/ui/PluginController.cpp" line="630"/>
         <source>Offline</source>
         <translation>오프라인</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="589"/>
+        <location filename="../src/ui/PluginController.cpp" line="624"/>
         <source>Once a connection proves it&apos;s really them</source>
         <extracomment>An invitation picker&apos;s row, greyed: no connection has proved who this person is yet.</extracomment>
         <translation>연결로 본인임이 증명되면</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="596"/>
+        <location filename="../src/ui/PluginController.cpp" line="631"/>
         <source>The connection is too weak for this</source>
         <translation>연결이 너무 약해서 사용할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="597"/>
+        <location filename="../src/ui/PluginController.cpp" line="632"/>
         <source>Too many invitations pending</source>
         <translation>대기 중인 초대가 너무 많습니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="598"/>
+        <location filename="../src/ui/PluginController.cpp" line="633"/>
         <source>Uses BeeBEEP 5.x</source>
         <translation>BeeBEEP 5.x 사용 중</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="619"/>
+        <location filename="../src/ui/PluginController.cpp" line="654"/>
         <source>You are already in a call</source>
         <translation>이미 통화 중입니다</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="592"/>
-        <location filename="../src/ui/PluginController.cpp" line="623"/>
+        <location filename="../src/ui/PluginController.cpp" line="627"/>
+        <location filename="../src/ui/PluginController.cpp" line="658"/>
         <source>You are using %1: finish it first</source>
         <extracomment>%1 is the plugin that already runs a live session here.</extracomment>
         <translation>%1 사용 중입니다: 먼저 끝내세요</translation>
@@ -9688,50 +9809,50 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="219"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="236"/>
         <source>Waiting for %1</source>
         <extracomment>A running session&apos;s header while a participant that left is offered to continue it: %1 is who (or several, comma separated).</extracomment>
         <translation>%1님을 기다리는 중</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="231"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="248"/>
         <source>End</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>종료</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="301"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="316"/>
         <source>Paused.</source>
         <translation>일시 중지됨.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="302"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="317"/>
         <source>Waiting for the invitations to be answered.</source>
         <translation>초대 응답을 기다리는 중입니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="303"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="318"/>
         <source>This session is over.</source>
         <translation>이 세션은 끝났습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="313"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="328"/>
         <source>Resume</source>
         <translation>다시 시작</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="332"/>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="335"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="357"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="360"/>
         <source>End session</source>
         <translation>세션 종료</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="336"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="361"/>
         <source>End the session for everybody</source>
         <translation>모든 참가자에 대해 세션 종료</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="350"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="375"/>
         <source>End this session for everybody?</source>
         <translation>모든 참가자에 대해 이 세션을 종료하시겠습니까?</translation>
     </message>
@@ -9739,7 +9860,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>PluginSessionWindow</name>
     <message>
-        <location filename="../src/qml/screens/PluginSessionWindow.qml" line="82"/>
+        <location filename="../src/qml/screens/PluginSessionWindow.qml" line="83"/>
         <source>%1 - %2</source>
         <extracomment>A window&apos;s title: a person&apos;s name (or a group&apos;s) - the service (&quot;Alessandra - BeeChess&quot;).</extracomment>
         <translation>%1 - %2</translation>
@@ -9764,37 +9885,30 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message numerus="yes">
         <location filename="../src/qml/components/PollCard.qml" line="122"/>
-        <source>%1, %n vote(s), %2 percent, chosen</source>
-        <translation>
-            <numerusform>%1, %n표, %2퍼센트, 선택됨</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../src/qml/components/PollCard.qml" line="123"/>
         <source>%1, %n vote(s), %2 percent</source>
         <translation>
             <numerusform>%1, %n표, %2퍼센트</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/PollCard.qml" line="237"/>
+        <location filename="../src/qml/components/PollCard.qml" line="236"/>
         <source>No votes yet</source>
         <translation>아직 투표가 없습니다</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/PollCard.qml" line="237"/>
+        <location filename="../src/qml/components/PollCard.qml" line="236"/>
         <source>%n vote(s)</source>
         <translation>
             <numerusform>%n표</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/PollCard.qml" line="246"/>
+        <location filename="../src/qml/components/PollCard.qml" line="245"/>
         <source>View votes</source>
         <translation>투표 보기</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/PollCard.qml" line="262"/>
+        <location filename="../src/qml/components/PollCard.qml" line="261"/>
         <source>You have not voted yet</source>
         <translation>아직 투표하지 않았습니다</translation>
     </message>
@@ -9852,34 +9966,34 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>답변</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="250"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="251"/>
         <source>Add an answer</source>
         <translation>답변 추가</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="250"/>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="252"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="251"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="253"/>
         <source>Answer %1</source>
         <translation>답변 %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="272"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="273"/>
         <source>Remove answer %1</source>
         <translation>답변 %1 제거</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="294"/>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="299"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="295"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="300"/>
         <source>Allow multiple answers</source>
         <translation>복수 선택 허용</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="315"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="316"/>
         <source>Everyone in the chat sees who voted for what.</source>
         <translation>채팅의 모든 사람이 누가 무엇에 투표했는지 볼 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="348"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="349"/>
         <source>Send</source>
         <translation>보내기</translation>
     </message>
@@ -10074,43 +10188,43 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="156"/>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="170"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="171"/>
         <source>Text</source>
         <translation>텍스트</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="184"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="185"/>
         <source>Too long for a message: %1 of %2 characters.</source>
         <translation>메시지로 보내기에는 너무 깁니다: %1자 / 최대 %2자.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="185"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="186"/>
         <source>%1 of %2 characters</source>
         <translation>%1 / %2자</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="220"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="221"/>
         <source>Save</source>
         <translation>저장</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="209"/>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="237"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="210"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="238"/>
         <source>Delete</source>
         <translation>삭제</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="234"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="235"/>
         <source>Delete preset message</source>
         <translation>자주 쓰는 메시지 삭제</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="238"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="239"/>
         <source>Delete the preset message</source>
         <translation>자주 쓰는 메시지 삭제</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="252"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="253"/>
         <source>&quot;%1&quot; will be deleted.</source>
         <extracomment>%1 is the preset message&apos;s name, or its text&apos;s first line.</extracomment>
         <translation>&quot;%1&quot; 항목이 삭제됩니다.</translation>
@@ -10119,7 +10233,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>PresetMessageListModel</name>
     <message>
-        <location filename="../src/ui/PresetMessageListModel.cpp" line="164"/>
+        <location filename="../src/ui/PresetMessageListModel.cpp" line="151"/>
         <source>The name is too long: at most %1 characters.</source>
         <translation>이름이 너무 깁니다: 최대 %1자입니다.</translation>
     </message>
@@ -10323,28 +10437,28 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>사람</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="142"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="143"/>
         <source>%1, selected</source>
         <translation>%1, 선택됨</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="144"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="145"/>
         <source>%1, online</source>
         <translation>%1, 온라인</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="144"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="145"/>
         <source>%1, offline</source>
         <translation>%1, 오프라인</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="146"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="147"/>
         <source>Group.</source>
         <extracomment>Said first by a screen reader on a group&apos;s row and header, before the rest of what it reads.</extracomment>
         <translation>그룹.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="225"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="226"/>
         <source>Nobody found.</source>
         <translation>찾은 사람이 없습니다.</translation>
     </message>
@@ -10414,6 +10528,14 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <location filename="../src/qml/components/RemoveFromListDialog.qml" line="58"/>
         <source>%1 leaves your list. Your conversation stays under Archive. If %1 connects again, they come back by themselves, not as a contact.</source>
         <translation>%1님이 목록에서 사라집니다. 대화는 보관함에 남습니다. %1님이 다시 연결하면 자동으로 목록에 다시 나타나지만 연락처로는 아닙니다.</translation>
+    </message>
+</context>
+<context>
+    <name>RemovePhotoButton</name>
+    <message>
+        <location filename="../src/qml/components/RemovePhotoButton.qml" line="41"/>
+        <source>Remove photo</source>
+        <translation>사진 삭제</translation>
     </message>
 </context>
 <context>
@@ -10784,42 +10906,48 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>ScreenshotTaker</name>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="156"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="161"/>
         <source>The screen could not be captured.</source>
         <translation>화면을 캡처할 수 없었습니다.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="167"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="173"/>
         <source>The window could not be captured.</source>
         <translation>창을 캡처할 수 없었습니다.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="181"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="187"/>
         <source>Screenshot %1</source>
         <extracomment>The file name of a screenshot sent in a chat, what the receiver sees; %1 the date and time.</extracomment>
         <translation>스크린샷 %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="215"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="221"/>
         <source>The picture could not be pasted.</source>
         <extracomment>What the composer says when a picture pasted from the clipboard cannot be held for sending.</extracomment>
         <translation>이미지를 붙여넣을 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="232"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="238"/>
+        <source>The picture could not be added.</source>
+        <extracomment>What the composer says when a picture made in a Mini App cannot be held for sending.</extracomment>
+        <translation>이미지를 추가할 수 없습니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="258"/>
         <source>Too many pictures wait to be sent: send or remove one first.</source>
         <extracomment>What the composer says when a picture is pasted while the most pictures it holds already wait for Send.</extracomment>
         <translation>전송 대기 중인 이미지가 너무 많습니다: 먼저 하나를 보내거나 제거하세요.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="236"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="229"/>
         <source>Pasted image %1</source>
         <extracomment>The file name of a picture pasted into a chat, what the receiver sees; %1 the date and time.</extracomment>
         <translation>붙여넣은 이미지 %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="280"/>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="286"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="303"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="309"/>
         <source>Blocked by the administrator</source>
         <extracomment>Under a menu entry an administrator turned off (the composer&apos;s Screenshot, Paste image).</extracomment>
         <translation>관리자가 차단함</translation>
@@ -11678,7 +11806,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/SearchWaysScreen.qml" line="110"/>
-        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="121"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="122"/>
         <source>Bluetooth</source>
         <translation>Bluetooth</translation>
     </message>
@@ -11689,18 +11817,18 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>실험적</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="117"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="118"/>
         <source>Find nearby devices directly, without a shared Wi-Fi network.</source>
         <translation>공유 Wi-Fi 네트워크 없이 근처 기기를 직접 찾습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="153"/>
-        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="158"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="154"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="159"/>
         <source>Multicast</source>
         <translation>멀티캐스트</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="154"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="155"/>
         <source>Also look across the office&apos;s other networks. Some networks block it.</source>
         <translation>사무실의 다른 네트워크에서도 찾습니다. 일부 네트워크는 이를 차단합니다.</translation>
     </message>
@@ -11708,7 +11836,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>ServiceHost</name>
     <message>
-        <location filename="../src/core/ServiceHost.cpp" line="3339"/>
+        <location filename="../src/core/ServiceHost.cpp" line="3348"/>
         <source>Disk space recovered: everything held in memory has been saved.</source>
         <translation>디스크 공간이 확보되었습니다: 메모리에 있던 모든 내용이 저장되었습니다.</translation>
     </message>
@@ -11809,6 +11937,30 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <extracomment>Its second line.</extracomment>
         <translation>언제든 다시 읽을 수 있습니다</translation>
     </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="225"/>
+        <source>Side bar</source>
+        <extracomment>The group of settings about the column of icons at the window&apos;s side.</extracomment>
+        <translation>사이드바</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="233"/>
+        <source>Archive in the side bar</source>
+        <extracomment>A switch: the Archive (the list of archived chats) has an icon in the column at the window&apos;s side, in place of its row in the list of chats.</extracomment>
+        <translation>사이드바에 보관함 표시</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="234"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="251"/>
+        <source>When the window has room for it; otherwise in the list of chats</source>
+        <translation>창에 공간이 있을 때, 없으면 채팅 목록에 표시</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="250"/>
+        <source>BEEP in the side bar</source>
+        <extracomment>A switch: BEEP, the chat with everyone online, has an icon in the column at the window&apos;s side, in place of its row in the list of chats.</extracomment>
+        <translation>사이드바에 BEEP 표시</translation>
+    </message>
 </context>
 <context>
     <name>SettingsAudioScreen</name>
@@ -11898,133 +12050,151 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>일반</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="90"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="92"/>
         <source>Turned off in System Settings. BeeBEEP cannot turn it back on from here.</source>
         <translation>시스템 설정에서 꺼져 있습니다. 여기서는 BeeBEEP가 다시 켤 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="94"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="221"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="96"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="252"/>
         <source>Open settings</source>
         <translation>설정 열기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="121"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="123"/>
         <source>When the window is closed</source>
         <translation>창을 닫을 때</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="122"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="124"/>
         <source>Minimize it</source>
         <translation>최소화</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="123"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="125"/>
         <source>Quit BeeBEEP</source>
         <translation>BeeBEEP 종료</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="124"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="126"/>
         <source>Hide it in the tray</source>
         <translation>알림 영역에 숨기기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="133"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="151"/>
+        <source>Reset BeeBEEP&apos;s window</source>
+        <extracomment>A fresh start for the window&apos;s layout, as Visual Studio&apos;s &quot;Reset Window Layout&quot;: never &quot;restore&quot; in the sense of bringing back an earlier arrangement.</extracomment>
+        <translation>BeeBEEP 창 초기화</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="154"/>
+        <source>Back to its original size and position</source>
+        <translation>원래 크기와 위치로 되돌립니다</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="164"/>
         <source>Keyboard shortcuts</source>
         <translation>키보드 단축키</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="135"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="140"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="166"/>
         <source>On</source>
         <translation>켜짐</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="137"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="140"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="168"/>
         <source>Off</source>
         <extracomment>The state of the keyboard shortcuts: the subject is plural.</extracomment>
         <translation>꺼짐</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="172"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="179"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="153"/>
+        <source>Back to its original size and position, and attaches the chats again</source>
+        <translation>원래 크기와 위치로 되돌리고 채팅을 다시 합칩니다</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="203"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="210"/>
         <source>Run in the background</source>
         <translation>백그라운드에서 실행</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="174"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="205"/>
         <source>Get messages even with the screen locked and other apps open. BeeBEEP shows it in a notification, and uses a little more battery.</source>
         <translation>화면이 잠겨 있고 다른 앱이 열려 있어도 메시지를 받습니다. BeeBEEP가 알림에 표시되며 배터리를 조금 더 사용합니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="175"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="206"/>
         <source>Turn it on to get messages even with the screen locked: otherwise the phone may pause BeeBEEP, and messages wait until you open it.</source>
         <translation>화면이 잠겨 있어도 메시지를 받으려면 켜세요. 그렇지 않으면 휴대폰이 BeeBEEP를 일시 중지할 수 있으며, 앱을 열 때까지 메시지가 대기합니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="196"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="227"/>
         <source>Battery use</source>
         <translation>배터리 사용량</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="199"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="230"/>
         <source>Restricted: messages wait until you open BeeBEEP. To get them with the screen locked, set its battery use to Unrestricted in Android&apos;s settings for BeeBEEP.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>제한됨: BeeBEEP를 열 때까지 메시지가 대기합니다. 화면이 잠겨 있을 때도 받으려면 Android의 BeeBEEP 설정에서 배터리 사용량을 &quot;제한 없음&quot;으로 설정하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="202"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="233"/>
         <source>Unrestricted: messages arrive even with the screen locked.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>제한 없음: 화면이 잠겨 있어도 메시지가 도착합니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="205"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="236"/>
         <source>Optimized: while the phone sleeps, messages may arrive late. Allow gets them at once.</source>
         <extracomment>Names the button &apos;Allow&apos;: use exactly that button&apos;s translation. The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>최적화됨: 휴대폰이 절전 상태일 때 메시지가 늦게 도착할 수 있습니다. &quot;허용&quot;을 누르면 바로 받습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="221"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="252"/>
         <source>Allow</source>
         <translation>허용</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="230"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="261"/>
         <source>Apps put to sleep</source>
         <translation>잠자는 앱</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="231"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="262"/>
         <source>Some phones put apps to sleep when you do not open them for a few days. In your phone&apos;s battery settings, let BeeBEEP stay active.</source>
         <translation>일부 휴대폰은 며칠 동안 열지 않은 앱을 잠자기 상태로 전환합니다. 휴대폰의 배터리 설정에서 BeeBEEP가 활성 상태를 유지하도록 허용하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="245"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="276"/>
         <source>Open app info</source>
         <translation>앱 정보 열기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="255"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="286"/>
         <source>Good to know</source>
         <translation>알아 두기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="261"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="292"/>
         <source>After a restart of the phone</source>
         <translation>휴대폰을 다시 시작한 후</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="262"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="293"/>
         <source>BeeBEEP runs again once you open it.</source>
         <translation>BeeBEEP를 열면 다시 실행됩니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="269"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="300"/>
         <source>Closing BeeBEEP</source>
         <translation>BeeBEEP 종료</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="271"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="302"/>
         <source>Swiping BeeBEEP away from the recent apps quits it, as Quit in its notification does.</source>
         <extracomment>Names the button &apos;Quit&apos;: use exactly that button&apos;s translation.</extracomment>
         <translation>최근 앱 목록에서 BeeBEEP를 밀어 내면 알림의 &quot;종료&quot;와 같이 BeeBEEP가 종료됩니다.</translation>
@@ -12252,43 +12422,55 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>브로드캐스트가 닿지 않는 네트워크를 위해 Bonjour(mDNS)로도 다른 기기를 찾습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="286"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="297"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="308"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="317"/>
         <source>Bluetooth always on</source>
         <translation>Bluetooth 항상 켜기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="288"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="310"/>
         <source>Experimental</source>
         <extracomment>Beside the &quot;Bluetooth always on&quot; option on a computer, where Bluetooth is off until turned on and not final yet.</extracomment>
         <translation>실험적</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="292"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="312"/>
         <source>While BeeBEEP is open, your contacts nearby see you and can write to you without Wi-Fi. Turn it off if Wi-Fi gets slow.</source>
         <translation>BeeBEEP가 열려 있는 동안 근처 연락처가 나를 보고 Wi-Fi 없이도 나에게 메시지를 쓸 수 있습니다. Wi-Fi가 느려지면 끄세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="294"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="314"/>
         <source>Starts once BeeBEEP may use Bluetooth.</source>
         <translation>BeeBEEP가 Bluetooth를 사용할 수 있게 되면 시작됩니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="317"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="337"/>
         <source>Allow Bluetooth</source>
         <translation>Bluetooth 허용</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="327"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="332"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="347"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="352"/>
         <source>Prefer IPv6 over IPv4</source>
         <translation>IPv4보다 IPv6 우선 사용</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="329"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="349"/>
         <source>Applies to the next connection. The IPv6 announcement at startup follows only at the next start.</source>
         <extracomment>Technical wording: IPv6 is the name of a protocol.</extracomment>
         <translation>다음 연결부터 적용됩니다. 시작 시의 IPv6 공지는 다음 시작부터 따릅니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="284"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="292"/>
+        <source>Use Bluetooth</source>
+        <translation>Bluetooth 사용</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="288"/>
+        <source>To find and reach people nearby without Wi-Fi. Turned off, BeeBEEP does not use Bluetooth.</source>
+        <extracomment>Under the &quot;Use Bluetooth&quot; switch, which turns on and off all that BeeBEEP does with Bluetooth, never the device&apos;s own Bluetooth.</extracomment>
+        <translation>Wi-Fi 없이 근처에 있는 사람을 찾고 연락하는 데 사용합니다. 끄면 BeeBEEP가 Bluetooth를 사용하지 않습니다.</translation>
     </message>
 </context>
 <context>
@@ -12299,129 +12481,138 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>알림</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="59"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="60"/>
         <source>macOS does not let BeeBEEP show notifications</source>
         <translation>macOS에서 BeeBEEP의 알림 표시를 허용하지 않습니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="60"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="61"/>
         <source>Android does not let BeeBEEP show notifications</source>
         <translation>Android에서 BeeBEEP의 알림 표시를 허용하지 않습니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="61"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="62"/>
         <source>New messages show only in the chat list, and the Dock shows no unread count.</source>
         <translation>새 메시지는 채팅 목록에만 표시되고 Dock에는 읽지 않은 메시지 수가 표시되지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="62"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="63"/>
         <source>New messages show only in the chat list, and BeeBEEP running in the background only in Android&apos;s list of active apps.</source>
         <translation>새 메시지는 채팅 목록에만 표시되고, 백그라운드에서 실행 중인 BeeBEEP는 Android의 활성 앱 목록에만 표시됩니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="77"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="78"/>
         <source>Open settings</source>
         <translation>설정 열기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="93"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="94"/>
         <source>Notifications and badges in macOS settings</source>
         <translation>macOS 설정의 알림 및 배지</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="94"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="95"/>
         <source>Banners, sounds and the unread count on the Dock are chosen there.</source>
         <translation>배너, 소리, Dock의 읽지 않은 메시지 수는 그곳에서 선택합니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="109"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="110"/>
         <source>Open macOS settings</source>
         <translation>macOS 설정 열기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="122"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="126"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="123"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="127"/>
         <source>Show notifications</source>
         <translation>알림 표시</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="123"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="124"/>
         <source>When off, new messages only show up in the chat list with their unread count. A single chat can be muted from the bell at its top.</source>
         <translation>끄면 새 메시지가 읽지 않은 개수와 함께 채팅 목록에만 표시됩니다. 채팅 하나는 맨 위의 종 아이콘으로 알림을 끌 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="137"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="147"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="138"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="148"/>
         <source>Play a sound</source>
         <translation>소리 재생</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="141"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="142"/>
         <source>Each notification sounds as Android&apos;s settings set it for its kind, unless do not disturb is on.</source>
         <extracomment>&apos;Do not disturb&apos; is the system&apos;s own mode (Android Do Not Disturb, iOS Focus): use the system&apos;s word.</extracomment>
         <translation>방해 금지 모드가 켜져 있지 않으면, 알림마다 Android 설정에서 해당 종류에 지정된 소리가 납니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="143"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="144"/>
         <source>A sound with each notification, unless your system&apos;s do not disturb is on.</source>
         <extracomment>&apos;Do not disturb&apos; is the system&apos;s own mode (Android Do Not Disturb, iOS Focus): use the system&apos;s word.</extracomment>
         <translation>시스템의 “방해 금지 모드”가 켜져 있지 않으면 알림마다 소리가 납니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="160"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="161"/>
         <source>Sound of new messages</source>
         <translation>새 메시지 소리</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="161"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="162"/>
         <source>BeeBEEP 5.x</source>
         <translation>BeeBEEP 5.x</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="162"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="163"/>
         <source>Your own</source>
         <translation>내 소리</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="163"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="164"/>
         <source>The system&apos;s</source>
         <translation>시스템 소리</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="164"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="165"/>
         <source>BeeBEEP</source>
         <translation>BeeBEEP</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="175"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="180"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="178"/>
         <source>Flash the window</source>
         <translation>창 깜박이기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="176"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="178"/>
+        <source>Bounce the Dock icon</source>
+        <translation>Dock 아이콘 튀어 오르기</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="179"/>
+        <source>With each notification, BeeBEEP&apos;s icon in the Dock bounces while BeeBEEP is not in front, until you open it.</source>
+        <translation>알림이 올 때마다 BeeBEEP가 앞에 있지 않으면 열 때까지 Dock의 아이콘이 튀어 오릅니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="180"/>
         <source>With each notification, the taskbar button flashes while BeeBEEP is not in front, until you open it.</source>
         <translation>알림이 올 때마다 BeeBEEP가 앞에 있지 않으면 열 때까지 작업 표시줄 버튼이 깜박입니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="192"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="197"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="196"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="201"/>
         <source>Bring BeeBEEP to the front</source>
         <translation>BeeBEEP를 맨 앞으로 가져오기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="211"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="215"/>
         <source>A small bar near the clock says how many new messages wait, over the other windows, until you read them. With &quot;Bring BeeBEEP to the front&quot; on, the window comes instead.</source>
         <translation>시계 근처의 작은 막대가 새 메시지를 읽을 때까지 다른 창 위에 그 개수를 표시합니다. “BeeBEEP를 맨 앞으로 가져오기”가 켜져 있으면 막대 대신 창이 나타납니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="193"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="197"/>
         <source>A new message brings BeeBEEP in sight, over the other windows. You keep typing where you are.</source>
         <translation>새 메시지가 오면 BeeBEEP이 다른 창 위에 나타납니다. 입력하던 곳에서 계속 입력할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="210"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="215"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="214"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="219"/>
         <source>Show a bar for new messages</source>
         <extracomment>A switch: a small bar, always in sight by the taskbar&apos;s clock, that says how many new messages wait.</extracomment>
         <translation>새 메시지 막대 표시</translation>
@@ -12681,24 +12872,24 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     <message>
         <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="57"/>
         <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="63"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="102"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="103"/>
         <source>Contacts</source>
         <translation>연락처</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="63"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="101"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="102"/>
         <source>Everyone</source>
         <translation>모든 사람</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="96"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="97"/>
         <source>Who can recognize me over Bluetooth</source>
         <translation>Bluetooth로 나를 알아볼 수 있는 사람</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="74"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="99"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="100"/>
         <source>Nobody</source>
         <translation>아무도 없음</translation>
     </message>
@@ -12718,147 +12909,147 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>활동이 없으면 자리 비움</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="100"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="101"/>
         <source>Contacts and group members</source>
         <translation>연락처와 그룹 멤버</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="112"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="116"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="113"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="117"/>
         <source>Group invitations only from contacts</source>
         <translation>그룹 초대는 연락처에서만</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="113"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="114"/>
         <source>Invitations from people who are not your contacts are discarded without being shown.</source>
         <translation>연락처가 아닌 사람의 초대는 표시되지 않고 삭제됩니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="127"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="131"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="128"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="132"/>
         <source>Accept group invitations from contacts</source>
         <translation>연락처의 그룹 초대 수락</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="128"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="129"/>
         <source>You join without being asked; you can leave any group at any time.</source>
         <translation>묻지 않고 참여합니다. 언제든 그룹에서 나갈 수 있습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="146"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="147"/>
         <source>Remove contacts not seen for %n day(s)</source>
         <translation>
             <numerusform>%n일 동안 접속하지 않은 연락처 제거</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="147"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="148"/>
         <source>Counted in the days BeeBEEP was used on this device. Their messages stay.</source>
         <translation>이 기기에서 BeeBEEP를 사용한 일수로 계산합니다. 메시지는 그대로 남습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="188"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="273"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="189"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="274"/>
         <source>Days of use:</source>
         <translation>사용 일수:</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="202"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="203"/>
         <source>Days of use before removal</source>
         <translation>제거까지의 사용 일수</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="236"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="237"/>
         <source>Remove members of new groups not seen for %n day(s)</source>
         <translation>
             <numerusform>%n일 동안 접속하지 않은 새 그룹의 멤버 제거</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="237"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="238"/>
         <source>Each group keeps its own number; its admins change it in the group&apos;s details.</source>
         <translation>각 그룹은 자신의 일수를 유지하며, 그룹 관리자가 그룹 상세 정보에서 변경합니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="287"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="288"/>
         <source>Days of use before a member of a new group is removed</source>
         <translation>새 그룹의 멤버를 제거하기까지의 사용 일수</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="327"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="328"/>
         <source>Nearby over Bluetooth</source>
         <extracomment>A Privacy card: BEEP over Bluetooth from people and businesses that are not contacts.</extracomment>
         <translation>Bluetooth로 근처에 있음</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="343"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="344"/>
         <source>Hear people nearby over Bluetooth</source>
         <translation>Bluetooth로 근처 사람들에게 귀 기울이기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="345"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="346"/>
         <source>BEEPs from people who are not your contacts. Your device passes them on too. A contact&apos;s BEEP and a call for help always reach you.</source>
         <translation>연락처가 아닌 사람들의 BEEP입니다. 내 기기가 이것도 중계합니다. 연락처의 BEEP와 도움 요청은 항상 도착합니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="361"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="362"/>
         <source>Show announcements from businesses</source>
         <translation>업체 소식 표시</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="363"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="364"/>
         <source>Offers and news from businesses nearby, shown in BEEP. Your device passes them on too.</source>
         <translation>근처 업체의 혜택과 소식이 BEEP에 표시됩니다. 내 기기가 이것도 중계합니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="379"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="380"/>
         <source>How far your BEEPs travel over Bluetooth</source>
         <translation>Bluetooth로 내 BEEP가 전달되는 거리</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="381"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="382"/>
         <source>A call for help always travels as far as it can.</source>
         <translation>도움 요청은 항상 갈 수 있는 한 멀리까지 전달됩니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="382"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="383"/>
         <source>Near</source>
         <translation>가까이</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="383"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="384"/>
         <source>Far</source>
         <translation>멀리</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="384"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="385"/>
         <source>Normal</source>
         <translation>보통</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="385"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="401"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="386"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="402"/>
         <source>Custom</source>
         <translation>사용자 지정</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="396"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="397"/>
         <source>Earlier BEEPs over Bluetooth</source>
         <translation>Bluetooth로 이전 BEEP</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="398"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="399"/>
         <source>BEEPs you missed in the last quarter of an hour, handed over when you meet someone.</source>
         <translation>지난 15분간 놓친 BEEP를 누군가를 만날 때 건네받습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="399"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="412"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="400"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="414"/>
         <source>None</source>
         <translation>없음</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="410"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="412"/>
         <source>Blocked businesses</source>
         <translation>차단된 업체</translation>
     </message>
@@ -12874,82 +13065,82 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>SettingsSectionList</name>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="62"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="63"/>
         <source>Preferences</source>
         <translation>환경설정</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="63"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="64"/>
         <source>Privacy</source>
         <translation>개인정보 보호</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="64"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="65"/>
         <source>Notifications</source>
         <translation>알림</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="66"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="67"/>
         <source>Appearance</source>
         <translation>모양</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="67"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="68"/>
         <source>Emoji and stickers</source>
         <translation>이모지 및 스티커</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="69"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="70"/>
         <source>Large emoji, animations and sticker packs</source>
         <translation>큰 이모지, 애니메이션, 스티커 팩</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="60"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="61"/>
         <source>General</source>
         <translation>일반</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="65"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="66"/>
         <source>Audio</source>
         <translation>오디오</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="71"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="72"/>
         <source>Office</source>
         <translation>사무실</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="71"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="72"/>
         <source>Network password and circles</source>
         <translation>네트워크 비밀번호 및 서클</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="72"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="73"/>
         <source>Network</source>
         <translation>네트워크</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="73"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="74"/>
         <source>Security</source>
         <translation>보안</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="74"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="75"/>
         <source>Data</source>
         <translation>데이터</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="75"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="76"/>
         <source>Automation</source>
         <translation>자동화</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="76"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="77"/>
         <source>Help</source>
         <translation>도움말</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="77"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="78"/>
         <source>About %1</source>
         <translation>%1 정보</translation>
     </message>
@@ -13066,20 +13257,20 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>Shell</name>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1102"/>
+        <location filename="../src/qml/Shell.qml" line="1439"/>
         <source>Chats</source>
         <extracomment>A title or section name: the noun.</extracomment>
         <translation>채팅</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1104"/>
+        <location filename="../src/qml/Shell.qml" line="1441"/>
         <source>Users</source>
         <translation>사용자</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1094"/>
-        <location filename="../src/qml/Shell.qml" line="1747"/>
-        <location filename="../src/qml/Shell.qml" line="1864"/>
+        <location filename="../src/qml/Shell.qml" line="1431"/>
+        <location filename="../src/qml/Shell.qml" line="2148"/>
+        <location filename="../src/qml/Shell.qml" line="2265"/>
         <source>Settings</source>
         <translation>설정</translation>
     </message>
@@ -13103,6 +13294,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message numerus="yes">
         <location filename="../src/qml/Shell.qml" line="136"/>
+        <location filename="../src/qml/Shell.qml" line="1499"/>
         <source>%n unread</source>
         <extracomment>The Chats tab&apos;s badge, for a screen reader: how many messages wait unread.</extracomment>
         <translation>
@@ -13118,20 +13310,20 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="945"/>
+        <location filename="../src/qml/Shell.qml" line="1318"/>
         <source>%n plugin(s) could not be loaded</source>
         <translation>
             <numerusform>플러그인 %n개를 불러오지 못했습니다</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1950"/>
+        <location filename="../src/qml/Shell.qml" line="2351"/>
         <source>%1 moved to the new BeeBEEP: confirm it is really %1</source>
         <extracomment>%1 is a colleague&apos;s name: they moved from BeeBEEP 5.x to the new BeeBEEP.</extracomment>
         <translation>%1님이 새 BeeBEEP로 전환했습니다: %1님이 맞는지 확인하세요</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="1952"/>
+        <location filename="../src/qml/Shell.qml" line="2353"/>
         <source>%n colleague(s) moved to the new BeeBEEP: confirm each one</source>
         <extracomment>%n is how many colleagues moved from BeeBEEP 5.x to the new BeeBEEP.</extracomment>
         <translation>
@@ -13139,130 +13331,130 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2520"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="237"/>
         <source>%1 - File already sent</source>
         <extracomment>The question&apos;s title: %1 the person or the group, the name first.</extracomment>
         <translation>%1 - 이미 보낸 파일</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2538"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="255"/>
         <source>You have already sent &quot;%2&quot; to %1 and it has not arrived yet. Send it again?</source>
         <extracomment>%1 the person or the group, %2 the file&apos;s name (several, separated by commas, when the same action holds several).</extracomment>
         <translation>이미 &quot;%2&quot; 파일을 %1님에게 보냈지만 아직 도착하지 않았습니다. 다시 보내시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2526"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="243"/>
         <source>Yes, cancel the previous one</source>
         <extracomment>Sends this one and cancels the earlier send.</extracomment>
         <translation>예, 이전 전송 취소</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2521"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="238"/>
         <source>No, cancel this one</source>
         <translation>아니요, 이번 전송 취소</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1092"/>
-        <location filename="../src/qml/Shell.qml" line="1096"/>
+        <location filename="../src/qml/Shell.qml" line="1429"/>
+        <location filename="../src/qml/Shell.qml" line="1433"/>
         <source>You</source>
         <translation>나</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1106"/>
+        <location filename="../src/qml/Shell.qml" line="1443"/>
         <source>Apps</source>
         <translation>앱</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1107"/>
+        <location filename="../src/qml/Shell.qml" line="1444"/>
         <source>Choose a tool or a Mini App</source>
         <translation>도구 또는 Mini App 선택</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1557"/>
+        <location filename="../src/qml/Shell.qml" line="1958"/>
         <source>Offline: no usable network connection</source>
         <translation>오프라인: 사용할 수 있는 네트워크 연결이 없습니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1527"/>
+        <location filename="../src/qml/Shell.qml" line="1928"/>
         <source>Not connected: %1 could not read the network password from the keyring. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <translation>연결 안 됨: %1 앱이 키체인에서 네트워크 비밀번호를 읽지 못했습니다. 키체인 잠금을 해제하거나 %1 앱이 키체인을 사용하도록 허용한 다음 %1 앱을 다시 시작하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1530"/>
+        <location filename="../src/qml/Shell.qml" line="1931"/>
         <source>Not connected: BeeBEEP could not open a network port, so nobody can find you. Restart BeeBEEP.</source>
         <translation>연결 안 됨: BeeBEEP가 네트워크 포트를 열지 못해 아무도 나를 찾을 수 없습니다. BeeBEEP를 다시 시작하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1580"/>
+        <location filename="../src/qml/Shell.qml" line="1981"/>
         <source>Cannot write to the data folder: your data may not be saved</source>
         <translation>데이터 폴더에 쓸 수 없음: 데이터가 저장되지 않을 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1629"/>
+        <location filename="../src/qml/Shell.qml" line="2030"/>
         <source>%1 could not save the database password in the keyring and does not open your data. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <extracomment>The &apos;database password&apos; is the key BeeBEEP keeps in the keyring, not a password the person typed.</extracomment>
         <translation>%1 앱이 키체인에 데이터베이스 비밀번호를 저장하지 못해 데이터를 열지 않습니다. 키체인 잠금을 해제하거나 %1 앱이 키체인을 사용하도록 허용한 다음 %1 앱을 다시 시작하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1654"/>
+        <location filename="../src/qml/Shell.qml" line="2055"/>
         <source>%1 could not read the database password from the keyring and does not open your data. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <extracomment>The &apos;database password&apos; is the key BeeBEEP keeps in the keyring, not a password the person typed.</extracomment>
         <translation>%1 앱이 키체인에서 데이터베이스 비밀번호를 읽지 못해 데이터를 열지 않습니다. 키체인 잠금을 해제하거나 %1 앱이 키체인을 사용하도록 허용한 다음 %1 앱을 다시 시작하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1678"/>
+        <location filename="../src/qml/Shell.qml" line="2079"/>
         <source>Low disk space: new messages are kept in memory until space is freed</source>
         <translation>디스크 공간 부족: 공간이 확보될 때까지 새 메시지는 메모리에 보관됩니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1979"/>
+        <location filename="../src/qml/Shell.qml" line="2380"/>
         <source>It says %1</source>
         <translation>시계 시각: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1874"/>
+        <location filename="../src/qml/Shell.qml" line="2275"/>
         <source>Turn on</source>
         <translation>켜기</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1875"/>
+        <location filename="../src/qml/Shell.qml" line="2276"/>
         <source>Turn on Bluetooth</source>
         <translation>Bluetooth 켜기</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1884"/>
+        <location filename="../src/qml/Shell.qml" line="2285"/>
         <source>Try again</source>
         <translation>다시 시도</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1891"/>
+        <location filename="../src/qml/Shell.qml" line="2292"/>
         <source>Don&apos;t use Bluetooth</source>
         <translation>Bluetooth 사용 안 함</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1466"/>
+        <location filename="../src/qml/Shell.qml" line="1867"/>
         <source>Your profile is open on another device</source>
         <extracomment>Here the profile is the same thing as the identity.</extracomment>
         <translation>다른 기기에서 내 프로필이 열려 있습니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1471"/>
+        <location filename="../src/qml/Shell.qml" line="1872"/>
         <source>BeeBEEP on another device (%1) is using your profile with a different security key. If it is you, keep BeeBEEP open on one device at a time; if it is not, tell whoever manages your network.</source>
         <translation>다른 기기의 BeeBEEP(%1)가 다른 보안 키로 내 프로필을 사용하고 있습니다. 본인이라면 한 번에 한 기기에서만 BeeBEEP를 열어 두세요. 본인이 아니라면 네트워크 관리자에게 알리세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1488"/>
+        <location filename="../src/qml/Shell.qml" line="1889"/>
         <source>Use a separate identity on this device</source>
         <extracomment>Here the identity is the same thing as the profile.</extracomment>
         <translation>이 기기에서 별도의 신원 사용</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1488"/>
+        <location filename="../src/qml/Shell.qml" line="1889"/>
         <source>Use a separate identity on this computer</source>
         <translation>이 컴퓨터에서 별도의 신원 사용</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NoticeBar.qml" line="256"/>
+        <location filename="../src/qml/components/NoticeBar.qml" line="257"/>
         <location filename="../src/qml/components/TopBanner.qml" line="208"/>
         <location filename="../src/qml/Shell.qml" line="114"/>
         <source>Close</source>
@@ -13272,120 +13464,120 @@ The notice&apos;s other button.</extracomment>
         <translation>닫기</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2204"/>
+        <location filename="../src/qml/Shell.qml" line="2605"/>
         <source>BeeBEEP 5.x - Users on this network</source>
         <translation>BeeBEEP 5.x - 이 네트워크의 사용자</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2076"/>
-        <location filename="../src/qml/Shell.qml" line="2212"/>
-        <location filename="../src/qml/Shell.qml" line="2328"/>
+        <location filename="../src/qml/Shell.qml" line="2477"/>
+        <location filename="../src/qml/Shell.qml" line="2613"/>
+        <location filename="../src/qml/Shell.qml" line="2729"/>
         <source>Don&apos;t show this again</source>
         <translation>다시 표시하지 않음</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1772"/>
+        <location filename="../src/qml/Shell.qml" line="2173"/>
         <source>Connection problems: nobody on this network is answering; messages wait to be sent</source>
         <translation>연결 문제: 이 네트워크에서 아무도 응답하지 않습니다. 메시지는 전송 대기 중입니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2110"/>
+        <location filename="../src/qml/Shell.qml" line="2511"/>
         <source>%1 closed unexpectedly last time. Do you want to tell us what happened?</source>
         <extracomment>The bar on top after a run that did not end; %1 is the application&apos;s name.</extracomment>
         <translation>%1 앱이 지난번에 예기치 않게 종료되었습니다. 무슨 일이 있었는지 알려 주시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2117"/>
+        <location filename="../src/qml/Shell.qml" line="2518"/>
         <source>Send</source>
         <translation>보내기</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2277"/>
+        <location filename="../src/qml/Shell.qml" line="2678"/>
         <source>BeeBEEP %1 is available</source>
         <extracomment>The bar on top when a newer version is out; %1 is the version, e.g. &quot;6.0.1&quot;.</extracomment>
         <translation>BeeBEEP %1 사용 가능</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2284"/>
+        <location filename="../src/qml/Shell.qml" line="2685"/>
         <source>Download</source>
         <extracomment>Opens the download page of the newer version in the browser.</extracomment>
         <translation>다운로드</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2131"/>
-        <location filename="../src/qml/Shell.qml" line="2292"/>
+        <location filename="../src/qml/Shell.qml" line="2532"/>
+        <location filename="../src/qml/Shell.qml" line="2693"/>
         <source>Not now</source>
         <extracomment>Hides the bar of a newer version until a later one is out.</extracomment>
         <translation>나중에</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1605"/>
+        <location filename="../src/qml/Shell.qml" line="2006"/>
         <source>Your settings cannot be saved: %1 is read-only.</source>
         <extracomment>A banner on top: the settings file (%1, as the system writes it) cannot be written, so changed settings are lost at the next start.</extracomment>
         <translation>설정을 저장할 수 없습니다: %1 파일이 읽기 전용입니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1708"/>
+        <location filename="../src/qml/Shell.qml" line="2109"/>
         <source>Voice messages and picture previews cannot be saved right now. Messages still work. Check the free space and the data folder, then restart %1.</source>
         <translation>지금은 음성 메시지와 사진 미리보기를 저장할 수 없습니다. 메시지는 계속 작동합니다. 여유 공간과 데이터 폴더를 확인한 다음 %1 앱을 다시 시작하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1740"/>
+        <location filename="../src/qml/Shell.qml" line="2141"/>
         <source>%1 cannot reach this network. If macOS asked and was refused, allow %1 in System Settings &gt; Privacy &amp; Security &gt; Local Network.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>%1 앱이 이 네트워크에 연결할 수 없습니다. macOS에서 물었을 때 거부했다면 시스템 설정 &gt; 개인정보 보호 및 보안 &gt; 로컬 네트워크에서 %1 앱을 허용하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1470"/>
+        <location filename="../src/qml/Shell.qml" line="1871"/>
         <source>BeeBEEP is open with your profile on another device too. Quit BeeBEEP on the one you no longer use.</source>
         <extracomment>A copy of this installation, with the same profile and key, is running on another device at the same time.</extracomment>
         <translation>다른 기기에서도 BeeBEEP가 내 프로필로 열려 있습니다. 더 이상 사용하지 않는 기기에서 BeeBEEP를 종료하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1523"/>
+        <location filename="../src/qml/Shell.qml" line="1924"/>
         <source>Not connected: the encryption library failed while applying the network password. Restart BeeBEEP; if it happens again, report the problem.</source>
         <translation>연결 안 됨: 네트워크 비밀번호를 적용하는 중 암호화 라이브러리에 오류가 발생했습니다. BeeBEEP를 다시 시작하세요. 다시 발생하면 문제를 신고하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1525"/>
+        <location filename="../src/qml/Shell.qml" line="1926"/>
         <source>Not connected yet: there is not enough free memory to apply the network password. BeeBEEP tries again by itself.</source>
         <translation>아직 연결 안 됨: 네트워크 비밀번호를 적용하기에 여유 메모리가 부족합니다. BeeBEEP가 자동으로 다시 시도합니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1529"/>
+        <location filename="../src/qml/Shell.qml" line="1930"/>
         <source>Not connected: the network password is not stored on this device. Type it again in Settings &gt; Office.</source>
         <translation>연결 안 됨: 이 기기에 네트워크 비밀번호가 저장되어 있지 않습니다. 설정 &gt; 사무실에서 다시 입력하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1677"/>
+        <location filename="../src/qml/Shell.qml" line="2078"/>
         <source>Low disk space: some of your messages could not be kept. Free some space now.</source>
         <translation>디스크 공간 부족: 일부 메시지를 보관하지 못했습니다. 지금 공간을 확보하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1813"/>
+        <location filename="../src/qml/Shell.qml" line="2214"/>
         <source>Windows Firewall blocks incoming connections</source>
         <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains. Windows Firewall is the operating system&apos;s own name: use what that system shows in this language.</extracomment>
         <translation>Windows 방화벽이 들어오는 연결을 차단하고 있습니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1816"/>
+        <location filename="../src/qml/Shell.qml" line="2217"/>
         <source>Another security program may be keeping other devices from connecting</source>
         <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains.</extracomment>
         <translation>다른 보안 프로그램이 다른 기기의 연결을 막고 있을 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1819"/>
+        <location filename="../src/qml/Shell.qml" line="2220"/>
         <source>The administrator&apos;s firewall may be keeping other devices from connecting</source>
         <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains.</extracomment>
         <translation>관리자의 방화벽이 다른 기기의 연결을 막고 있을 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1978"/>
+        <location filename="../src/qml/Shell.qml" line="2379"/>
         <source>Your device&apos;s clock looks wrong</source>
         <translation>기기의 시계가 잘못된 것 같습니다</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1923"/>
+        <location filename="../src/qml/Shell.qml" line="2324"/>
         <source>BeeBEEP 5.x - Open with your profile</source>
         <extracomment>Banner title: the old BeeBEEP 5.x is running with the same profile (account) as this BeeBEEP.</extracomment>
         <translation>BeeBEEP 5.x - 내 프로필로 열려 있음</translation>
@@ -13399,143 +13591,154 @@ The notice&apos;s other button.</extracomment>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1521"/>
+        <location filename="../src/qml/Shell.qml" line="384"/>
+        <source>Too many chats are in their own window: close one first.</source>
+        <translation>별도 창에 있는 채팅이 너무 많습니다: 먼저 하나를 닫으세요.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1607"/>
+        <source>Archive</source>
+        <extracomment>A title: the noun, the list of archived chats.</extracomment>
+        <translation>보관함</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1922"/>
         <source>Another program is using UDP port %1, so %2 cannot find people on this network by itself, nor be found. Add them with &quot;Add by address&quot;.</source>
         <translation>다른 프로그램이 UDP 포트(%1)를 사용 중이어서 %2 앱이 이 네트워크에서 사람을 스스로 찾을 수도, 찾아질 수도 없습니다. &quot;주소로 추가&quot;로 추가하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1896"/>
-        <source>Bluetooth is off for BeeBEEP. Turn it on in Add users &gt; How BeeBEEP searches and in Settings &gt; Network.</source>
-        <extracomment>After the Bluetooth bar&apos;s &quot;Don&apos;t use Bluetooth&quot;, which turned off two switches: the search&apos;s Bluetooth switch, on the &quot;Add users&quot; screen&apos;s last row, and &quot;Bluetooth always on&quot;, in Settings &gt; Network. Three lines at most on a phone.</extracomment>
-        <translation>BeeBEEP의 Bluetooth가 꺼져 있습니다. &quot;사용자 추가&quot; &gt; &quot;BeeBEEP 검색 방법&quot;과 설정 &gt; 네트워크에서 켜세요.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1926"/>
+        <location filename="../src/qml/Shell.qml" line="2327"/>
         <source>BeeBEEP 5.x is open with your profile, on this computer or on the network: some things may not work. Close BeeBEEP 5.x, or use it with a different profile.</source>
         <extracomment>Banner detail under &quot;BeeBEEP 5.x - Open with your profile&quot;.</extracomment>
         <translation>이 컴퓨터 또는 네트워크에서 BeeBEEP 5.x가 내 프로필로 열려 있습니다: 일부 기능이 작동하지 않을 수 있습니다. BeeBEEP 5.x를 닫거나 다른 프로필로 사용하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2038"/>
+        <location filename="../src/qml/Shell.qml" line="2439"/>
         <source>This portable copy keeps its key with its data: whoever copies this folder can read your messages.</source>
         <translation>이 포터블 복사본은 키를 데이터와 함께 보관합니다: 이 폴더를 복사하는 사람은 내 메시지를 읽을 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2039"/>
+        <location filename="../src/qml/Shell.qml" line="2440"/>
         <source>This folder cannot be made private: other users of this computer may be able to read it.</source>
         <translation>이 폴더를 비공개로 만들 수 없습니다: 이 컴퓨터의 다른 사용자가 읽을 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2165"/>
+        <location filename="../src/qml/Shell.qml" line="2566"/>
         <source>Import</source>
         <extracomment>Brings the contacts and groups of the old BeeBEEP 5.x here.</extracomment>
         <translation>가져오기</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2173"/>
+        <location filename="../src/qml/Shell.qml" line="2574"/>
         <source>Don&apos;t import</source>
         <extracomment>Beside &quot;Import&quot;: the contacts and groups of the old BeeBEEP 5.x stay there, and it is not asked again.</extracomment>
         <translation>가져오지 않기</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2206"/>
+        <location filename="../src/qml/Shell.qml" line="2607"/>
         <source>Some people on this network still use BeeBEEP 5.x, which is less secure. Update every BeeBEEP on this network as soon as you can.</source>
         <translation>이 네트워크의 일부 사용자는 아직 BeeBEEP 5.x를 사용하고 있으며, 이는 덜 안전합니다. 가능한 한 빨리 이 네트워크의 모든 BeeBEEP를 업데이트하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2248"/>
+        <location filename="../src/qml/Shell.qml" line="2649"/>
         <source>Some options in this computer&apos;s beebeep.rc are not used by this version of BeeBEEP. Your administrator can update it.</source>
         <translation>이 컴퓨터의 beebeep.rc에 있는 일부 옵션은 이 버전의 BeeBEEP에서 사용하지 않습니다. 관리자가 업데이트할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2549"/>
+        <location filename="../src/qml/Shell.qml" line="2921"/>
         <source>Use a separate identity?</source>
         <translation>별도의 신원을 사용하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2552"/>
+        <location filename="../src/qml/Shell.qml" line="2924"/>
         <source>Use a separate identity</source>
         <translation>별도의 신원 사용</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2561"/>
+        <location filename="../src/qml/Shell.qml" line="2933"/>
         <source>BeeBEEP will start again as a new person on this device. Your contacts will see a new contact and must add you again or link you to the contact they had. Your chats here stay, but they no longer reach the identity you had.</source>
         <translation>BeeBEEP가 이 기기에서 새로운 사람으로 다시 시작합니다. 연락처에는 새 연락처로 보이며, 나를 다시 추가하거나 이전에 있던 연락처에 연결해야 합니다. 여기 있는 채팅은 그대로 남지만 이전 신원에는 더 이상 닿지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2562"/>
+        <location filename="../src/qml/Shell.qml" line="2934"/>
         <source>BeeBEEP will start again as a new person on this computer. Your contacts will see a new contact and must add you again or link you to the contact they had. Your chats here stay, but they no longer reach the identity you had.</source>
         <translation>BeeBEEP가 이 컴퓨터에서 새로운 사람으로 다시 시작합니다. 연락처에는 새 연락처로 보이며, 나를 다시 추가하거나 이전에 있던 연락처에 연결해야 합니다. 여기 있는 채팅은 그대로 남지만 이전 신원에는 더 이상 닿지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2585"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="270"/>
         <source>%1 - Open file?</source>
         <extracomment>%1 is the file&apos;s name, or the other computer&apos;s, or the web site&apos;s.</extracomment>
         <translation>%1 - 파일을 여시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2586"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="271"/>
         <source>%1 - Open link?</source>
         <translation>%1 - 링크를 여시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2587"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="272"/>
         <source>%1 - Open in browser?</source>
         <translation>%1 - 브라우저에서 여시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2591"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="276"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>열기</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2602"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="287"/>
         <source>This file can run programs on your computer. Open it only if you trust %1.</source>
         <extracomment>%1 is who sent the file.</extracomment>
         <translation>이 파일은 컴퓨터에서 프로그램을 실행할 수 있습니다. %1님을 신뢰하는 경우에만 여세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2605"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="290"/>
         <source>This link points to another computer (%1). Opening it may send your sign-in to that computer.</source>
         <extracomment>%1 is the other computer&apos;s name.</extracomment>
         <translation>이 링크는 다른 컴퓨터(%1)를 가리킵니다. 열면 내 로그인 정보가 그 컴퓨터로 전송될 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2607"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="292"/>
         <source>%1 sent this link to get %2.</source>
         <extracomment>%1 is who sent the invitation, %2 the app it is for.</extracomment>
         <translation>%1님이 %2 앱을 받도록 이 링크를 보냈습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2644"/>
+        <location filename="../src/qml/Shell.qml" line="2979"/>
         <source>The network password could not be saved in the data folder. Check the free space and that the folder can be written to, then try again.</source>
         <extracomment>A snackbar: the network password just typed in Settings &gt; Office was refused by the data folder&apos;s store; nothing changed.</extracomment>
         <translation>네트워크 비밀번호를 데이터 폴더에 저장하지 못했습니다. 여유 공간과 폴더에 쓸 수 있는지 확인한 다음 다시 시도하세요.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2721"/>
-        <location filename="../src/qml/Shell.qml" line="2731"/>
+        <location filename="../src/qml/Shell.qml" line="3056"/>
+        <location filename="../src/qml/Shell.qml" line="3066"/>
         <source>Saved: %1</source>
         <extracomment>%1 is the file&apos;s name.</extracomment>
         <translation>저장됨: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1103"/>
+        <location filename="../src/qml/Shell.qml" line="1440"/>
         <source>Select a chat to start messaging</source>
         <translation>채팅을 선택해 대화를 시작하세요</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NoticeBar.qml" line="303"/>
+        <location filename="../src/qml/components/NoticeBar.qml" line="300"/>
         <source>OK</source>
         <translation>확인</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="57"/>
-        <location filename="../src/qml/Shell.qml" line="2247"/>
+        <location filename="../src/qml/Shell.qml" line="2648"/>
         <source>The configuration in beebeep.rc is not up to date</source>
         <extracomment>The notice on top when the administrator&apos;s beebeep.rc, written for BeeBEEP 5.x, sets options this version does not use. Also Settings &gt; Help&apos;s row.</extracomment>
         <translation>beebeep.rc의 구성이 최신이 아닙니다</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2297"/>
+        <source>BeeBEEP no longer uses Bluetooth. You can turn it on again in Settings &gt; Network.</source>
+        <extracomment>After the Bluetooth bar&apos;s &quot;Don&apos;t use Bluetooth&quot;, which turned off the &quot;Use Bluetooth&quot; switch, in Settings &gt; Network. Three lines at most on a phone.</extracomment>
+        <translation>BeeBEEP가 더 이상 Bluetooth를 사용하지 않습니다. 설정 &gt; 네트워크에서 다시 켤 수 있습니다.</translation>
     </message>
 </context>
 <context>
@@ -13659,17 +13862,17 @@ The notice&apos;s other button.</extracomment>
 <context>
     <name>StagedAttachmentStrip</name>
     <message>
-        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="49"/>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="54"/>
         <source>Attachments to send</source>
         <translation>보낼 첨부 파일</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="86"/>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="106"/>
         <source>Video %1</source>
         <translation>동영상 %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="187"/>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="210"/>
         <source>Remove %1</source>
         <translation>%1 제거</translation>
     </message>
@@ -13677,17 +13880,23 @@ The notice&apos;s other button.</extracomment>
 <context>
     <name>StartAtLoginRow</name>
     <message>
-        <location filename="../src/qml/components/StartAtLoginRow.qml" line="39"/>
+        <location filename="../src/qml/components/StartAtLoginRow.qml" line="41"/>
         <source>Start BeeBEEP when you log in</source>
         <translation>로그인할 때 BeeBEEP 시작</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/StartAtLoginRow.qml" line="41"/>
+        <location filename="../src/qml/components/StartAtLoginRow.qml" line="42"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="105"/>
+        <source>BeeBEEP stays in the Dock and receives your messages.</source>
+        <translation>BeeBEEP는 Dock에 남아 메시지를 받습니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/StartAtLoginRow.qml" line="44"/>
         <source>It stays in the system tray and receives your messages.</source>
         <translation>알림 영역에 상주하며 메시지를 받습니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/StartAtLoginRow.qml" line="42"/>
+        <location filename="../src/qml/components/StartAtLoginRow.qml" line="45"/>
         <source>It starts minimized and receives your messages.</source>
         <translation>최소화된 상태로 시작하여 메시지를 받습니다.</translation>
     </message>
@@ -13695,19 +13904,25 @@ The notice&apos;s other button.</extracomment>
 <context>
     <name>StartWindowScreen</name>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="106"/>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="54"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="108"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="56"/>
         <source>At start</source>
         <translation>시작할 때</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="109"/>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="82"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="110"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="104"/>
+        <source>Keep it closed</source>
+        <translation>닫힌 상태로 두기</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="111"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="84"/>
         <source>Open the window</source>
         <translation>창 열기</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="104"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="108"/>
         <source>Windows may keep the icon under the ^ arrow, out of sight.</source>
         <translation>Windows에서는 아이콘이 ^ 화살표 아래에 숨겨져 보이지 않을 수 있습니다.</translation>
     </message>
@@ -13877,12 +14092,12 @@ The notice&apos;s other button.</extracomment>
 <context>
     <name>SuggestFieldRow</name>
     <message>
-        <location filename="../src/qml/components/SuggestFieldRow.qml" line="204"/>
+        <location filename="../src/qml/components/SuggestFieldRow.qml" line="205"/>
         <source>Hide the list</source>
         <translation>목록 숨기기</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SuggestFieldRow.qml" line="204"/>
+        <location filename="../src/qml/components/SuggestFieldRow.qml" line="205"/>
         <source>Show the list</source>
         <translation>목록 표시</translation>
     </message>
@@ -14575,7 +14790,7 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
 <context>
     <name>UserListModel</name>
     <message>
-        <location filename="../src/ui/UserListModel.cpp" line="57"/>
+        <location filename="../src/ui/UserListModel.cpp" line="58"/>
         <source>Connecting…</source>
         <translation>연결 중…</translation>
     </message>
@@ -14667,7 +14882,7 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/VoiceRecorder.cpp" line="177"/>
+        <location filename="../src/ui/VoiceRecorder.cpp" line="208"/>
         <source>No microphone is available for recording.</source>
         <translation>녹음에 사용할 수 있는 마이크가 없습니다.</translation>
     </message>
@@ -14675,18 +14890,18 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
 <context>
     <name>YouScreen</name>
     <message>
-        <location filename="../src/qml/screens/YouScreen.qml" line="56"/>
+        <location filename="../src/qml/screens/YouScreen.qml" line="55"/>
         <source>You</source>
         <translation>나</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/YouScreen.qml" line="91"/>
+        <location filename="../src/qml/screens/YouScreen.qml" line="90"/>
         <source>Your profile, %1</source>
         <extracomment>The You tab&apos;s first row, read by a screen reader; %1 is the local user&apos;s display name.</extracomment>
         <translation>내 프로필, %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/YouScreen.qml" line="143"/>
+        <location filename="../src/qml/screens/YouScreen.qml" line="142"/>
         <source>No reachable network address found yet.</source>
         <translation>연결 가능한 네트워크 주소를 아직 찾지 못했습니다.</translation>
     </message>

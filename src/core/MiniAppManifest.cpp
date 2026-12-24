@@ -119,6 +119,7 @@ bool readModes( const QJsonValue& value, QList<MiniAppManifest::Mode>* modes, QS
     mode.persistent = json.value( QStringLiteral( "persistent" ) ).toBool( false );
     mode.resumable = json.value( QStringLiteral( "resumable" ) ).toBool( false );
     mode.headerAction = json.value( QStringLiteral( "headerAction" ) ).toBool( false );
+    mode.inChatMenu = mode.maxPlayers == 1 && json.value( QStringLiteral( "inChatMenu" ) ).toBool( false );
     mode.iconName = json.value( QStringLiteral( "iconName" ) ).toString().trimmed();
     modes->append( parsed );
   }

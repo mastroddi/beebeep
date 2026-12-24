@@ -65,12 +65,12 @@
         <translation>Con %1</translation>
     </message>
     <message>
-        <location filename="../SampleSessionScreen.qml" line="85"/>
+        <location filename="../SampleSessionScreen.qml" line="86"/>
         <source>Type something to echo</source>
         <translation>Scrivi qualcosa da far rimbalzare</translation>
     </message>
     <message>
-        <location filename="../SampleSessionScreen.qml" line="96"/>
+        <location filename="../SampleSessionScreen.qml" line="97"/>
         <source>Send</source>
         <translation>Invia</translation>
     </message>

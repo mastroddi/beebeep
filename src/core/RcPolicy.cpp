@@ -415,6 +415,14 @@ std::optional<bool> alwaysDeleteSecurely( const QString& rc_file_path, QStringLi
   return rcBool( rc, RcKeys::c_securityAlwaysDeleteSecurely, false, warnings );
 }
 
+bool turnsBluetoothOff( const QString& rc_file_path, QStringList* warnings )
+{
+  const RcFile rc = RcFile::read( rc_file_path );
+  if( rc.format() == RcFile::Format::Missing || rc.value( RcKeys::c_bluetoothEnabled ).toString().trimmed().isEmpty() )
+    return false;
+  return !rcBool( rc, RcKeys::c_bluetoothEnabled, false, warnings );
+}
+
 std::optional<bool> voiceMessages( const QString& rc_file_path, QStringList* warnings )
 {
   const RcFile rc = RcFile::read( rc_file_path );
@@ -624,12 +632,32 @@ std::optional<bool> alwaysShowSearchDefault( const QString& rc_file_path, QStrin
   return rcBoolStart( rc_file_path, RcKeys::c_appearanceAlwaysShowSearch, true, warnings );
 }
 
+std::optional<bool> archiveInSideBarStart( const QString& rc_file_path, QStringList* warnings )
+{
+  return rcBoolStart( rc_file_path, RcKeys::c_appearanceArchiveInSideBar, true, warnings );
+}
+
+std::optional<bool> beepInSideBarStart( const QString& rc_file_path, QStringList* warnings )
+{
+  return rcBoolStart( rc_file_path, RcKeys::c_appearanceBeepInSideBar, false, warnings );
+}
+
 std::optional<bool> listPhotosShown( const QString& rc_file_path, QStringList* warnings )
 {
   const RcFile rc = RcFile::read( rc_file_path );
   if( rc.format() == RcFile::Format::Missing || rc.value( RcKeys::c_usersShowPhotos ).toString().trimmed().isEmpty() )
     return std::nullopt; // locked only by a word
   return rcBool( rc, RcKeys::c_usersShowPhotos, true, warnings );
+}
+
+std::optional<bool> chatWindowsEnabled( const QString& rc_file_path, QStringList* warnings )
+{
+  return rcBoolStart( rc_file_path, RcKeys::c_chatWindowsEnabled, false, warnings );
+}
+
+std::optional<bool> chatWindowsEveryChat( const QString& rc_file_path, QStringList* warnings )
+{
+  return rcBoolStart( rc_file_path, RcKeys::c_chatWindowsEveryChat, false, warnings );
 }
 
 std::optional<bool> usersCompactListStart( const QString& rc_file_path, QStringList* warnings )

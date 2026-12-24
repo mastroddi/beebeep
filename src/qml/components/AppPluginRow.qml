@@ -159,7 +159,7 @@ Item
         source: app_plugin_row.iconSource
         fillMode: Image.PreserveAspectFit
         smooth: true
-        mipmap: true
+        sourceSize: Qt.size( 32 * Screen.devicePixelRatio, 32 * Screen.devicePixelRatio )
         Accessible.ignored: true
       }
 

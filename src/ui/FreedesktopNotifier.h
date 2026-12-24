@@ -28,6 +28,7 @@
 #include "DesktopNotifier.h"
 
 #include <QDBusConnection>
+#include <QGuiApplication>
 #include <QHash>
 #include <QStringList>
 #include <QPair>
@@ -53,6 +54,13 @@
  * DesktopNotifier -- SystemTrayController's showMessage() -- and its
  * clicked() is relayed as this one's, so nothing upstream needs to know
  * which one showed it.
+ *
+ * **On Wayland a click brings its own permission** (`ActivationToken`,
+ * sent just before `ActionInvoked`): without it GNOME refuses the focus to
+ * a program in the background and says only "BeeBEEP is ready". It is put
+ * where Qt looks for it, `XDG_ACTIVATION_TOKEN`, as Qt's own tray does: the
+ * first window that asks for the focus, the main one or a chat's own,
+ * spends it.
  */
 class FreedesktopNotifier : public DesktopNotifier
 {
@@ -63,9 +71,10 @@ public:
    * @brief Listens for the daemon's ActionInvoked and NotificationClosed on bus.
    * @param bus The session bus (a test hands its own).
    * @param p_fallback Shows what the daemon cannot, e.g. SystemTrayController; may be null (then silent). Must outlive this object.
+   * @param platform_name Qt's platform: a click's token is handed on only on Wayland, where Qt reads it.
    * @param parent Optional QObject parent.
    */
-  FreedesktopNotifier( const QDBusConnection& bus, DesktopNotifier* p_fallback, QObject* parent = nullptr );
+  FreedesktopNotifier( const QDBusConnection& bus, DesktopNotifier* p_fallback, const QString& platform_name = QGuiApplication::platformName(), QObject* parent = nullptr );
 
   /** @brief Asks the daemon to show it; a failure hands it to the fallback. */
   void show( const QString& title, const QString& text, VNumber chat_id, const QUuid& message_uuid ) override;
@@ -112,6 +121,9 @@ private slots:
   /** @brief The daemon reports a click (the "default" action, or any other) on notification_id. */
   void onActionInvoked( uint notification_id, const QString& action_key );
 
+  /** @brief The daemon gives, just before a click on notification_id, the desktop's permission to come forward: kept for that click. */
+  void onActivationToken( uint notification_id, const QString& token );
+
   /** @brief The daemon closed notification_id (expired, dismissed, replaced): forgotten. */
   void onNotificationClosed( uint notification_id, uint reason );
 
@@ -122,11 +134,22 @@ private slots:
   void askCapabilities();
 
 private:
+  /**
+   * @brief Puts token where the next request for the focus spends it, and takes it back when nobody has.
+   *
+   * **Never left there**: a token too old would be spent, and refused, in
+   * place of the fresh one a later request asks for, and every program
+   * BeeBEEP starts would inherit it.
+   */
+  void handOver( const QString& token );
+
   QDBusConnection m_bus;
   DesktopNotifier* mp_fallback;
   QString m_appIcon{ QStringLiteral( "beebeep" ) }; /**< FreedesktopNotificationIcon::apply()'s, decided at construction. */
   QVariantMap m_iconHints;                          /**< ...and its image-path hint, when it names the cached logo. */
   QHash<uint, QPair<VNumber, QUuid>> m_targets;
+  QHash<uint, QString> m_activationTokens; /**< Of a notification of ours, between its token and its click. */
+  bool m_takesActivationTokens;            /**< On Wayland. */
   bool m_daemonReadsMarkup{ true }; /**< Until GetCapabilities() answers, as if it did: an escaped body is the safe guess. */
   bool m_daemonSounds{ false };     /**< GetCapabilities() lists `sound`: until it answers, not. */
 };

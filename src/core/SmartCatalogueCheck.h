@@ -31,8 +31,12 @@ struct CatalogueCheckFacts;
  * @class SmartCatalogueCheck
  * @brief Decides whether BeeBEEP reads the catalogue by itself today, to say how many Mini Apps have a newer version.
  *
+ * **Never before the person has opened the catalogue once**, and that read
+ * succeeded: who never looked at it asks the site nothing, even with a Mini
+ * App received from a contact. A list read and found empty counts as read.
+ *
  * **Only for who has something to update**: a Mini App of the list is
- * installed here -- or, while no list was ever read, any Mini App is. Who
+ * installed here -- or, while the list read is empty, any Mini App is. Who
  * has none asks nothing, and the request, when there is one, never says what
  * is installed.
  *

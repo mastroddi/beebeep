@@ -69,7 +69,8 @@ AbstractButton
   Layout.fillWidth: true
   implicitHeight: content_row.implicitHeight + 24 + hitGrowth
   padding: 0
-  checkable: false
+  checkable: true // its own state, the one Windows hears; the owner decides the choice, so a tap's own turn is undone
+  onToggled: toggle()
   focusPolicy: Qt.StrongFocus
   background: null
   Accessible.role: Accessible.RadioButton
@@ -77,8 +78,6 @@ AbstractButton
   Accessible.description: choice_row.lockedByAdministrator
                           ? administrator_mark.explanation + ( choice_row.description.length > 0 ? " " + choice_row.description : "" )
                           : choice_row.description
-  Accessible.checkable: true
-  Accessible.checked: choice_row.checked
   Accessible.focusable: true
   Accessible.onPressAction: choice_row.lockedByAdministrator ? administrator_mark.show() : choice_row.clicked()
   Keys.onReturnPressed: choice_row.lockedByAdministrator ? administrator_mark.show() : choice_row.clicked()

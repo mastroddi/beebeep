@@ -25,6 +25,7 @@
 #include "QmlRemoteRefusingAccessManagerFactory.h"
 #include "AttachmentOpener.h"
 #include "AppController.h"
+#include "ApplicationStateWatcher.h"
 #include "AvatarCropper.h"
 #include "LegacyImportController.h"
 #include "AvatarImagePreparer.h"
@@ -32,6 +33,7 @@
 #include "UserAvatarImageProvider.h"
 #include "ChatListModel.h"
 #include "ChatMessageListModel.h"
+#include "ChatWindowModels.h"
 #include "PresetMessageListModel.h"
 #include "ClipboardController.h"
 #include "CodeViewer.h"
@@ -75,6 +77,7 @@
 #include "MiniAppIconProvider.h"
 #include "MiniAppScreenshotProvider.h"
 #include "MiniAppViewBackend.h"
+#include "MiniAppImageController.h"
 #include "MiniAppViewController.h"
 #include "CatalogueController.h"
 #include "CatalogueIconProvider.h"
@@ -87,6 +90,7 @@
 #include "SmartForegroundService.h"
 #include "RingTone.h"
 #include "ShortcutSettings.h"
+#include "SideBar.h"
 #include "TipCatalogue.h"
 #include "SmartTopBars.h"
 #include "TipController.h"
@@ -101,6 +105,7 @@
 #include "CjkFallbackFonts.h"
 #include "EmojiFont.h"
 #include "LanguageListModel.h"
+#include "TextMenuPalette.h"
 #include "TextRules.h"
 #include "ThirdPartyComponents.h"
 #include "PortableMode.h"
@@ -121,6 +126,10 @@
 #include "AppBadge.h"
 #include "SystemBanner.h"
 #include "SystemTrayController.h"
+#include "ChatWindows.h"
+#include "ChatWindowServices.h"
+#include "ChatWindowLayout.h"
+#include "ChatWindowsSetting.h"
 #include "CloseActionSetting.h"
 #include "StartWindowSetting.h"
 #include "KeyWindow.h"
@@ -146,6 +155,7 @@
 #endif
 #if defined( Q_OS_MACOS )
 #include "AppleUserNotificationCenter.h"
+#include "MacInputIdleProbe.h"
 #include "MacUserNotifier.h"
 #endif
 #if defined( Q_OS_WIN )
@@ -224,6 +234,7 @@
 #include "IosSystemShare.h"
 #endif
 #if defined( Q_OS_MACOS )
+#include "MacSpaceWatcher.h"
 #include "MacSystemShare.h"
 #endif
 #if defined( Q_OS_WIN )
@@ -232,6 +243,7 @@
 #include "ScreenSharingBar.h"
 #include "SystemShare.h"
 #include "VoicePlaybackController.h"
+#include "WindowAlerts.h"
 #include "WindowGeometryController.h"
 #include "FormFactor.h"
 #include "PlatformQuickStyle.h"
@@ -250,9 +262,11 @@
 #include <QFileInfo>
 #include <QIcon>
 #include <QLocale>
+#include <QPointer>
 #include <QProcess>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQuickWindow>
 #include <QSettings>
 #include <QUrl>
 #include <QWindow>
@@ -417,19 +431,23 @@ std::unique_ptr<StartAtLoginStoreInterface> startAtLoginStore()
  * AppActions::show() (the tray's Show, a left-click on it) and
  * SystemTrayController::clicked(), the desktop-only events that all mean
  * "bring the real window to the front".
+ * With chat_windows, the chats' own windows hidden together with it come back
+ * too, and the one used last takes the keyboard.
  */
-void raiseMainWindow( QQmlApplicationEngine& qml_engine, SessionActivityWatcher& session_activity_watcher )
+void raiseMainWindow( QQmlApplicationEngine& qml_engine, SessionActivityWatcher& session_activity_watcher, ChatWindows* chat_windows = nullptr )
 {
   const MainThreadStage stage( "raising the main window" );
   // Asked while the session is locked (a later launch): shown at the return,
   // neither raised nor activated -- the return never takes the focus.
   const bool session_active = session_activity_watcher.isSessionActive();
-  session_activity_watcher.whenActive( &qml_engine, [ &qml_engine, session_active ]()
+  session_activity_watcher.whenActive( &qml_engine, [ &qml_engine, session_active, chats = QPointer<ChatWindows>( chat_windows ) ]()
   {
     for( QObject* root_object : qml_engine.rootObjects() )
     {
       if( auto* window = qobject_cast<QWindow*>( root_object ) )
       {
+        if( chats && chats->bringBack( window, session_active ) )
+          continue;
         WindowShower::showAsItWas( window );
         if( !session_active )
           continue;
@@ -675,7 +693,9 @@ int runBeeBEEP( int argc, char* argv[] )
         p_services->pause();
     }, bootstrap.diagnosticsConfig().corePauseBudgetMsecs, running ? "the heartbeat's resume" : "the heartbeat's pause" );
   } );
-  QObject::connect( &app, &QGuiApplication::applicationStateChanged, &background_heartbeat,
+  // Whoever asks whether BeeBEEP is in front hears it from here, never from Qt's signal, whose value may be old.
+  ApplicationStateWatcher application_state_watcher;
+  QObject::connect( &application_state_watcher, &ApplicationStateWatcher::stateChanged, &background_heartbeat,
     [ &core_services, &background_heartbeat, &bootstrap, in_front_judge = SmartInFrontJudge() ]( Qt::ApplicationState state ) mutable
     { onApplicationStateChanged( core_services, background_heartbeat, in_front_judge, bootstrap.diagnosticsConfig().corePauseBudgetMsecs, state ); } );
 
@@ -766,7 +786,7 @@ int runBeeBEEP( int argc, char* argv[] )
   // Again whenever BeeBEEP comes back to the front: a new size is chosen in Android's settings.
   theme_controller.setSystemPointSizeSource( [ &android_font_scale ]() { return android_font_scale.pointSize(); } );
   QObject android_font_scale_context; // after theme_controller: gone first, the connection never outlives it
-  QObject::connect( &app, &QGuiApplication::applicationStateChanged, &android_font_scale_context, [ &android_font_scale, &theme_controller ]( Qt::ApplicationState state )
+  QObject::connect( &application_state_watcher, &ApplicationStateWatcher::stateChanged, &android_font_scale_context, [ &android_font_scale, &theme_controller ]( Qt::ApplicationState state )
   {
     if( state == Qt::ApplicationActive && android_font_scale.update() )
       theme_controller.followSystemFont();
@@ -778,6 +798,9 @@ int runBeeBEEP( int argc, char* argv[] )
   QStringList appearance_rc_warnings;
   theme_controller.setTextSizeDefault( RcPolicy::textSizeDefault( bootstrap.rcFileInForce(), &appearance_rc_warnings ) );
   ListSearchSetting list_search( settings, RcPolicy::alwaysShowSearchDefault( bootstrap.rcFileInForce(), &appearance_rc_warnings ) );
+  // The Archive's and BEEP's icons in the side bar: the person's last choice, or the administrator's start.
+  SideBar side_bar( settings, RcPolicy::archiveInSideBarStart( bootstrap.rcFileInForce(), &appearance_rc_warnings ),
+                    RcPolicy::beepInSideBarStart( bootstrap.rcFileInForce(), &appearance_rc_warnings ) );
   for( const QString& warning : std::as_const( appearance_rc_warnings ) )
     qCWarning( lcApp ) << qPrintable( LogText::ownPath( bootstrap.rcFileInForce() ) ) << ":" << qPrintable( warning );
   // A mini-app's page follows BeeBEEP's light or dark, not the browser's.
@@ -903,7 +926,7 @@ int runBeeBEEP( int argc, char* argv[] )
 #else
   constexpr bool is_phone = false;
 #endif
-  QObject::connect( &app, &QGuiApplication::applicationStateChanged, &notification_controller,
+  QObject::connect( &application_state_watcher, &ApplicationStateWatcher::stateChanged, &notification_controller,
                     [ &notification_controller ]( Qt::ApplicationState state ) { notification_controller.setApplicationState( state, is_phone ); } );
   notification_controller.setApplicationState( app.applicationState(), is_phone ); // started with no window in sight, Qt reports no change
 
@@ -926,6 +949,12 @@ int runBeeBEEP( int argc, char* argv[] )
   window_hider.endOnlyWhenAsked(); // a game's or a call's window closed, the main one in the tray: BeeBEEP goes on
   // What the close button does; the retired switch's key leaves the settings here.
   CloseActionSetting close_action_setting( settings );
+  // Whether a chat may have a window of its own: off until turned on, or the administrator's rc sets it.
+  QStringList chat_windows_rc_warnings;
+  const std::optional<bool> chat_windows_rc_enabled = RcPolicy::chatWindowsEnabled( bootstrap.rcFileInForce(), &chat_windows_rc_warnings );
+  ChatWindowsSetting chat_windows_setting( settings, chat_windows_rc_enabled, RcPolicy::chatWindowsEveryChat( bootstrap.rcFileInForce(), &chat_windows_rc_warnings ) );
+  for( const QString& warning : std::as_const( chat_windows_rc_warnings ) )
+    qCWarning( lcApp ) << qPrintable( LogText::ownPath( bootstrap.rcFileInForce() ) ) << ":" << qPrintable( warning );
   // How the window comes up at every start: the person's, or locked by the administrator's rc.
   QStringList start_window_rc_warnings;
   StartWindowSetting start_window_setting( settings, RcPolicy::windowStart( bootstrap.rcFileInForce(), &start_window_rc_warnings ) );
@@ -1048,10 +1077,7 @@ int runBeeBEEP( int argc, char* argv[] )
   ChatListModel chat_list_model( core_client );
   AttachmentThumbnailCache attachment_thumbnail_cache; // before the model and the engine: both reach it until they go
   ChatMessageListModel chat_message_list_model( core_client );
-  chat_message_list_model.setAttachmentThumbnailCache( &attachment_thumbnail_cache );
-  chat_message_list_model.setEmojiCatalog( &emoji_controller.catalog() ); // emoji_controller is built above and outlives the model
-  chat_message_list_model.setLargeEmoji( emoji_controller.largeEmoji() );
-  QObject::connect( &emoji_controller, &EmojiController::largeEmojiChanged, &chat_message_list_model, &ChatMessageListModel::setLargeEmoji );
+  ChatWindowModels::prepareMessages( chat_message_list_model, attachment_thumbnail_cache, emoji_controller ); // emoji_controller is built above and outlives the model
   PresetMessageListModel preset_message_list_model( core_client );
   FileTransferController file_transfer_controller( core_client, &settings ); // [FileTransfer] ConvertUnreadablePictures, the GUI thread's settings
   FileTransferListModel file_transfer_list_model( core_client );
@@ -1218,7 +1244,7 @@ int runBeeBEEP( int argc, char* argv[] )
   };
   QObject::connect( &app_controller, &AppController::localIdentityChanged, &notification_permission, ask_once );
   QObject::connect( &run_in_background, &RunInBackgroundSetting::enabledChanged, &battery_exemption, ask_once ); // turned on the first time
-  QObject::connect( &app, &QGuiApplication::applicationStateChanged, &notification_permission,
+  QObject::connect( &application_state_watcher, &ApplicationStateWatcher::stateChanged, &notification_permission,
                     [ &notification_permission, &battery_exemption, ask_once, notification_center ]( Qt::ApplicationState state )
   {
     if( state != Qt::ApplicationActive )
@@ -1262,7 +1288,7 @@ int runBeeBEEP( int argc, char* argv[] )
   smart_foreground_service.setRunInBackground( run_in_background.isEnabled() );
   QObject::connect( &run_in_background, &RunInBackgroundSetting::enabledChanged, &smart_foreground_service,
                     [ &smart_foreground_service, &run_in_background ]() { smart_foreground_service.setRunInBackground( run_in_background.isEnabled() ); } );
-  QObject::connect( &app, &QGuiApplication::applicationStateChanged, &smart_foreground_service,
+  QObject::connect( &application_state_watcher, &ApplicationStateWatcher::stateChanged, &smart_foreground_service,
                     [ &smart_foreground_service ]( Qt::ApplicationState state ) { smart_foreground_service.setInFront( state == Qt::ApplicationActive ); } );
   smart_foreground_service.setInFront( QGuiApplication::applicationState() == Qt::ApplicationActive );
   // Nothing restarts BeeBEEP after its process dies: each start says how the
@@ -1323,6 +1349,7 @@ int runBeeBEEP( int argc, char* argv[] )
   for( const QString& warning : std::as_const( screenshot_rc_warnings ) )
     qCWarning( lcApp ) << qPrintable( LogText::ownPath( bootstrap.rcFileInForce() ) ) << ":" << qPrintable( warning );
   file_transfer_controller.setScreenshotTaker( &screenshot_taker );
+  MiniAppImageController mini_app_image_controller( core_client, screenshot_taker ); // a picture made in a Mini App, for a chat's strip
   file_transfer_controller.setVoiceRecorder( &voice_recorder ); // the held notes it sends
   ScreenshotSourceModel screenshot_sources( screenshot_backend );
   ScreenCapturePermissionGate screen_capture_permission;
@@ -1399,7 +1426,7 @@ int runBeeBEEP( int argc, char* argv[] )
   RowFilterProxyModel chat_list_filter_model;
   chat_list_filter_model.setSourceModel( &chat_list_model );
   chat_list_filter_model.setFilterRoleName( QStringLiteral( "title" ) );
-  chat_list_filter_model.setExcludedRoleName( QStringLiteral( "isArchived" ) ); // they are under "Archive"
+  chat_list_filter_model.setAsideRoleName( QStringLiteral( "isAside" ) ); // the archived chats, and BEEP while it has an icon in the side bar
   // The archived chats, for ArchiveListScreen.qml: the same rows, the same order.
   RowFilterProxyModel archived_chat_list_model;
   archived_chat_list_model.setSourceModel( &chat_list_model );
@@ -1413,12 +1440,12 @@ int runBeeBEEP( int argc, char* argv[] )
   // Whom AddGroupMemberScreen.qml can invite: its pills set the required
   // role; the ones invited as they are first, then in the Users list's order.
   PrefixFilterProxyModel group_candidate_model;
-  group_candidate_model.setSourceModel( &user_list_model );
-  group_candidate_model.setRequiredRoleName( QStringLiteral( "isGroupCandidate" ) );
-  group_candidate_model.setSortRoleNames( QStringList{ QStringLiteral( "isAddableToGroup" ) } + UserListSorting::byReachRoleNames() );
+  ChatWindowModels::prepareGroupCandidates( group_candidate_model, user_list_model );
 
   WindowGeometryController window_geometry_controller( settings );
   window_geometry_controller.setReadOnly( bootstrap.isDataFolderReadOnly() ); // the window's place is not written either
+  if( bootstrap.arguments().resetWindows )
+    window_geometry_controller.forgetSavedPlaces(); // before any window reads its own
   // A phone always one column; --form-factor, checked by the bootstrap, forces it.
   FormFactor form_factor;
   if( const std::optional<FormFactor::Kind> forced_kind = FormFactor::kindFromWord( bootstrap.arguments().formFactor ) )
@@ -1470,13 +1497,15 @@ int runBeeBEEP( int argc, char* argv[] )
   // GNOME's Mutter tells when the person left the computer alone; elsewhere (KDE Plasma, XFCE) the probe says so
   // once and only the lock says Away.
   input_idle_probe = std::make_unique<MutterInputIdleProbe>( QDBusConnection::sessionBus() );
+#elif defined( Q_OS_MACOS )
+  input_idle_probe = std::make_unique<MacInputIdleProbe>();
 #endif
   if( !input_idle_probe )
     input_idle_probe = std::make_unique<NoInputIdleProbe>();
   IdleWatcher idle_watcher( *input_idle_probe );
   QObject::connect( &session_activity_watcher, &SessionActivityWatcher::sessionActivityChanged, &idle_watcher,
                     [ &idle_watcher ]( bool active, const QString& ) { idle_watcher.setSessionActive( active ); } );
-  QObject::connect( qApp, &QGuiApplication::applicationStateChanged, &idle_watcher,
+  QObject::connect( &application_state_watcher, &ApplicationStateWatcher::stateChanged, &idle_watcher,
                     [ &idle_watcher ]( Qt::ApplicationState state ) { idle_watcher.setApplicationActive( state == Qt::ApplicationActive ); } );
   QObject::connect( &core_client, &CoreClient::awayAfterMinutesChanged, &idle_watcher,
                     [ &idle_watcher, &core_client ]() { idle_watcher.setAwayAfterMinutes( core_client.state().settings().awayAfterMinutes() ); } );
@@ -1525,6 +1554,8 @@ int runBeeBEEP( int argc, char* argv[] )
   // preference. Before any context property below is set and before
   // qml_engine.load() runs.
   theme_controller.publishTo( qml_engine );
+  TextMenuPalette text_menu_palette;
+  QObject::connect( &theme_controller, &ThemeController::darkChanged, &text_menu_palette, &TextMenuPalette::scheduleRefresh );
 
   qml_engine.rootContext()->setContextProperty( "windowGeometryController", &window_geometry_controller );
   qml_engine.rootContext()->setContextProperty( "formFactor", &form_factor );
@@ -1545,13 +1576,45 @@ int runBeeBEEP( int argc, char* argv[] )
   qml_engine.rootContext()->setContextProperty( "windowHider", &window_hider );
   qml_engine.rootContext()->setContextProperty( "closeActionSetting", &close_action_setting );
   qml_engine.rootContext()->setContextProperty( "startWindowSetting", &start_window_setting );
+  ChatWindowLayout chat_window_layout( window_geometry_controller, chat_windows_setting );
+  // After the engine, whose context the windows' own sit under: gone before it.
+  ChatWindows chat_windows( ChatWindowServices{ core_client, *qml_engine.rootContext(), chat_list_model, user_list_model, emoji_controller, attachment_thumbnail_cache,
+                                                chat_archive_image_cache, voice_playback_controller, chat_window_layout },
+                            chat_windows_setting, QUrl( QStringLiteral( "qrc:/qt/qml/BeeBEEP/src/qml/components/ChatWindow.qml" ) ) );
+  QObject::connect( &chat_windows, &ChatWindows::activeChanged, &notification_controller, [ &chat_windows, &notification_controller ]()
+  {
+    notification_controller.setChatWindowActive( chat_windows.isActive() );
+  } );
+  // Guarded: the windows go before the controller.
+  notification_controller.setChatWindowFinder( [ windows = QPointer<ChatWindows>( &chat_windows ) ]( VNumber chat_id ) -> QWindow*
+  {
+    return windows && windows->isOpen( chat_id ) ? windows->window( chat_id ) : nullptr;
+  } );
+  QObject::connect( &notification_controller, &NotificationController::chatWindowAlertRequested, &chat_windows, []( QWindow* window ) { window->alert( 0 ); } ); // until it is activated, as the main one
+  QObject::connect( &notification_controller, &NotificationController::windowAlertEnded, &chat_windows, [ &qml_engine ]( QWindow* window )
+  {
+    if( window )
+    {
+      WindowAlerts::end( window );
+      return;
+    }
+    for( QObject* root_object : qml_engine.rootObjects() ) // Main.qml's, which alerts itself
+      WindowAlerts::end( qobject_cast<QWindow*>( root_object ) );
+  } );
+  qml_engine.rootContext()->setContextProperty( "chatWindowsSetting", &chat_windows_setting );
+  qml_engine.rootContext()->setContextProperty( "chatWindows", &chat_windows );
   qml_engine.rootContext()->setContextProperty( "trayHideNotice", &tray_hide_notice );
+#else
+  // A phone and a tablet show one window: the name is there, and says none.
+  qml_engine.rootContext()->setContextProperty( "chatWindowsSetting", static_cast<QObject*>( nullptr ) );
+  qml_engine.rootContext()->setContextProperty( "chatWindows", static_cast<QObject*>( nullptr ) );
 #endif
   qml_engine.rootContext()->setContextProperty( "userListModel", &user_list_model );
   qml_engine.rootContext()->setContextProperty( "chatListModel", &chat_list_model );
   qml_engine.rootContext()->setContextProperty( "userListFilterModel", &user_list_filter_model );
   qml_engine.rootContext()->setContextProperty( "userListSorting", &user_list_sorting );
   qml_engine.rootContext()->setContextProperty( "userListLayout", &user_list_layout );
+  qml_engine.rootContext()->setContextProperty( "sideBar", &side_bar );
   qml_engine.rootContext()->setContextProperty( "userListPill", &user_list_pill );
   qml_engine.rootContext()->setContextProperty( "userSelection", &user_selection );
   qml_engine.rootContext()->setContextProperty( "listPhotos", &list_photos );
@@ -1586,6 +1649,7 @@ int runBeeBEEP( int argc, char* argv[] )
   qml_engine.rootContext()->setContextProperty( "firstContactController", &first_contact_controller );
   qml_engine.rootContext()->setContextProperty( "searchBannerController", &search_banner_controller );
   qml_engine.rootContext()->setContextProperty( "pluginController", &plugin_controller );
+  qml_engine.rootContext()->setContextProperty( "miniAppImages", &mini_app_image_controller );
   qml_engine.rootContext()->setContextProperty( "catalogueController", &catalogue_controller );
   qml_engine.rootContext()->setContextProperty( "miniAppView", &mini_app_view_controller );
   qml_engine.rootContext()->setContextProperty( "systemBanner", &system_banner );
@@ -1663,10 +1727,15 @@ int runBeeBEEP( int argc, char* argv[] )
 
 #if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
   // A new message with "Bring BeeBEEP to the front" on: in sight, the keyboard left where it is. At the return when the session is locked.
-  QObject::connect( &notification_controller, &NotificationController::windowShowRequested, &qml_engine, [ &qml_engine, &session_activity_watcher ]()
+  QObject::connect( &notification_controller, &NotificationController::windowShowRequested, &qml_engine, [ &qml_engine, &session_activity_watcher, &chat_windows ]( VNumber chat_id )
   {
-    session_activity_watcher.whenActive( &qml_engine, [ &qml_engine ]()
+    session_activity_watcher.whenActive( &qml_engine, [ &qml_engine, chat_id, chats = QPointer<ChatWindows>( &chat_windows ) ]()
     {
+      if( chats && chats->isOpen( chat_id ) )
+      {
+        WindowShower::showWithoutFocus( chats->window( chat_id ) ); // the window the message is in
+        return;
+      }
       for( QObject* root_object : qml_engine.rootObjects() )
         WindowShower::showWithoutFocus( qobject_cast<QWindow*>( root_object ) );
     } );
@@ -1678,9 +1747,10 @@ int runBeeBEEP( int argc, char* argv[] )
   // rather than adding a QML-facing signal elsewhere:
   // SingleInstanceGuard itself has no QML/UI-layer awareness, and this is
   // the one place that already has both it and qml_engine.rootObjects().
-  QObject::connect( &bootstrap.singleInstanceGuard(), &SingleInstanceGuard::anotherInstanceLaunched, &qml_engine, [ &qml_engine, &session_activity_watcher ]()
+  QObject::connect( &bootstrap.singleInstanceGuard(), &SingleInstanceGuard::windowResetRequested, &window_geometry_controller, &WindowGeometryController::resetWindows );
+  QObject::connect( &bootstrap.singleInstanceGuard(), &SingleInstanceGuard::anotherInstanceLaunched, &qml_engine, [ &qml_engine, &session_activity_watcher, &chat_windows ]()
   {
-    raiseMainWindow( qml_engine, session_activity_watcher );
+    raiseMainWindow( qml_engine, session_activity_watcher, &chat_windows );
   } );
 
   // Show (the tray's menu, or a left-click on its icon -- both
@@ -1690,22 +1760,41 @@ int runBeeBEEP( int argc, char* argv[] )
   // constructor via setDesktopNotifier()) for Shell.qml to actually
   // navigate to -- these connections only handle the window-raising half.
   // The tray's Quit is AppActions::quit(), connected once above.
-  QObject::connect( app_actions.show(), &AppAction::triggered, &qml_engine, [ &qml_engine, &session_activity_watcher ]()
+  QObject::connect( app_actions.show(), &AppAction::triggered, &qml_engine, [ &qml_engine, &session_activity_watcher, &chat_windows ]()
   {
-    raiseMainWindow( qml_engine, session_activity_watcher );
+    raiseMainWindow( qml_engine, session_activity_watcher, &chat_windows );
   } );
   // An answer from the ring window: the call and what is said about it are in the main window.
   QObject::connect( &ring_controller, &RingController::mainWindowRequested, &qml_engine, [ &qml_engine, &session_activity_watcher ]()
   {
     raiseMainWindow( qml_engine, session_activity_watcher );
   } );
-  // The new messages' bar clicked: their chat opens in the main window.
-  QObject::connect( &notification_controller, &NotificationController::mainWindowRequested, &qml_engine, [ &qml_engine, &session_activity_watcher ]()
+  // The new messages' bar clicked: the main window, unless the chat has its own, which the Shell brings forward.
+  QObject::connect( &notification_controller, &NotificationController::mainWindowRequested, &qml_engine, [ &qml_engine, &session_activity_watcher, &chat_windows ]( VNumber chat_id )
+  {
+    if( !chat_windows.isOpen( chat_id ) && !chat_windows.opensApart( chat_id ) )
+      raiseMainWindow( qml_engine, session_activity_watcher );
+  } );
+  // A chat's own window gives it back, or asks for what only the main one shows.
+  QObject::connect( &chat_windows, &ChatWindows::mainWindowRequested, &qml_engine, [ &qml_engine, &session_activity_watcher ]()
   {
     raiseMainWindow( qml_engine, session_activity_watcher );
   } );
-  QObject::connect( app_actions.hide(), &AppAction::triggered, &qml_engine, [ &qml_engine, &window_hider ]()
+#if defined( Q_OS_MACOS )
+  const MacSpaceWatcher space_watcher;
+  chat_windows.setFullScreenIsASpace( true );
+  QObject::connect( &space_watcher, &MacSpaceWatcher::activeSpaceChanged, &chat_windows, &ChatWindows::onActiveSpaceChanged );
+#endif
+  QObject::connect( &window_geometry_controller, &WindowGeometryController::windowsReset, &chat_windows, &ChatWindows::resetLayout );
+  // A notification's click: the main window, unless the chat has its own or opens in one, which the Shell brings forward.
+  const auto raise_for_chat = [ &qml_engine, &session_activity_watcher, &chat_windows ]( VNumber chat_id, const QUuid& )
   {
+    if( !chat_windows.isOpen( chat_id ) && !chat_windows.opensApart( chat_id ) )
+      raiseMainWindow( qml_engine, session_activity_watcher );
+  };
+  QObject::connect( app_actions.hide(), &AppAction::triggered, &qml_engine, [ &qml_engine, &window_hider, &chat_windows ]()
+  {
+    chat_windows.putAway( [ &window_hider ]( QWindow* window ) { window_hider.hide( window ); } ); // first: the one in use is remembered
     hideMainWindow( qml_engine, window_hider );
   } );
   QObject::connect( app_actions.closeWindow(), &AppAction::triggered, &qml_engine, [ &qml_engine ]()
@@ -1717,44 +1806,35 @@ int runBeeBEEP( int argc, char* argv[] )
   // BeeBEEP's own windows to another, the system may say "none" for a moment.
   // **Deliberately not on a Mac**: there the same request is a bounce of the Dock's icon that does not stop until the
   // return, and the icon keeps the number of what waits.
-  QObject::connect( &app, &QGuiApplication::applicationStateChanged, &notification_controller, [ &notification_controller ]()
+  QObject::connect( &application_state_watcher, &ApplicationStateWatcher::stateChanged, &notification_controller, [ &notification_controller ]()
   {
     if( QGuiApplication::applicationState() != Qt::ApplicationActive )
       notification_controller.remindOfUnread();
   }, Qt::QueuedConnection );
 #endif
 #if defined( Q_OS_MACOS )
-  // A click on the Dock icon with every window put away: the tray's own Show (DockReopenWatcher), as every Mac app.
-  DockReopenWatcher dock_reopen_watcher( app_actions.show(), []() { return DockReopenWatcher::anyShown( QGuiApplication::topLevelWindows() ); },
+  // A click on the Dock icon with every window put away, or a chat's own alone in sight: the tray's own Show (DockReopenWatcher), as every Mac app.
+  DockReopenWatcher dock_reopen_watcher( app_actions.show(), [ &chat_windows ]() { return chat_windows.anyOtherShown( QGuiApplication::topLevelWindows() ); },
                                          QGuiApplication::applicationState() );
 #endif
 #if defined( Q_OS_LINUX )
-  QObject::connect( &freedesktop_notifier, &DesktopNotifier::clicked, &qml_engine, [ &qml_engine, &session_activity_watcher ]( VNumber, const QUuid& )
-  {
-    raiseMainWindow( qml_engine, session_activity_watcher );
-  } );
+  QObject::connect( &freedesktop_notifier, &DesktopNotifier::clicked, &qml_engine, raise_for_chat );
 #elif defined( Q_OS_WIN )
-  QObject::connect( &windows_toast_notifier, &DesktopNotifier::clicked, &qml_engine, [ &qml_engine, &session_activity_watcher ]( VNumber, const QUuid& )
-  {
-    raiseMainWindow( qml_engine, session_activity_watcher );
-  } );
+  QObject::connect( &windows_toast_notifier, &DesktopNotifier::clicked, &qml_engine, raise_for_chat );
 #endif
-  QObject::connect( &system_tray_controller, &SystemTrayController::clicked, &qml_engine, [ &qml_engine, &session_activity_watcher ]( VNumber, const QUuid& )
-  {
-    raiseMainWindow( qml_engine, session_activity_watcher );
-  } );
+  QObject::connect( &system_tray_controller, &SystemTrayController::clicked, &qml_engine, raise_for_chat );
 #if defined( Q_OS_MACOS )
   if( mac_user_notifier )
   {
-    QObject::connect( mac_user_notifier.get(), &DesktopNotifier::clicked, &qml_engine, [ &qml_engine, &session_activity_watcher ]( VNumber, const QUuid& )
-    {
-      raiseMainWindow( qml_engine, session_activity_watcher );
-    } );
+    QObject::connect( mac_user_notifier.get(), &DesktopNotifier::clicked, &qml_engine, raise_for_chat );
   }
 #endif
 #endif
 
   const int exit_code = bootstrap.exec();
+#if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
+  qml_engine.rootContext()->setContextProperty( "chatWindows", static_cast<QObject*>( nullptr ) ); // gone before the main window, which still reads the name
+#endif
   // The console outlives this function's locals: it must not reach the window's controller once gone.
   CoreThreadWait::runWithin( core_services, [ p_core_services ]() { p_core_services->setConsoleGui( nullptr, nullptr ); },
                              bootstrap.diagnosticsConfig().coreShutdownBudgetMsecs, "the console's GUI withdrawn" );

@@ -23,9 +23,11 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "BluetoothAdvertiser.h"
+#include "BlueZAdvertisements.h"
 #include "BluetoothBeaconId.h"
 #include "BluetoothDefaults.h"
 #include "BluetoothGattWriter.h"
+#include "BluetoothNotifyPacer.h"
 #include "BluetoothWriteProof.h"
 #include "BluetoothLinkInterface.h"
 #include "BluetoothLinkObserverInterface.h"
@@ -75,12 +77,13 @@ public:
     if( m_isClosing || !m_notifyCharacteristic.isValid() )
       return false;
 
-    return BluetoothGattWriter::writeCharacteristic( m_service, m_notifyCharacteristic, chunk, QLowEnergyService::WriteWithResponse, m_advertiser.objectName() );
+    return m_advertiser.notify( m_service, m_notifyCharacteristic, chunk );
   }
 
   void close() override
   {
     m_isClosing = true;
+    m_advertiser.mp_notifyPacer->hurryOut();
     m_advertiser.scheduleDropCentral( m_generation );
   }
 
@@ -107,7 +110,7 @@ public:
     if( m_isClosing || !m_meshNotifyCharacteristic.isValid() )
       return false;
 
-    return BluetoothGattWriter::writeCharacteristic( m_service, m_meshNotifyCharacteristic, chunk, QLowEnergyService::WriteWithResponse, m_advertiser.objectName() );
+    return m_advertiser.notify( m_service, m_meshNotifyCharacteristic, chunk );
   }
 
   [[nodiscard]] QString deviceKey() const override { return m_deviceKey; }
@@ -117,6 +120,14 @@ public:
   {
     m_writeProof = BluetoothWriteProof();
     m_deviceKey.clear();
+    m_advertiser.mp_notifyPacer->clear(); // what waited was for the one before
+  }
+
+  [[nodiscard]] bool takesFrames() const override { return m_advertiser.mp_notifyPacer->hasRoom(); }
+  void notePeerMissedChunks() override
+  {
+    if( BluetoothDefaults::c_platformPacesNotifications )
+      m_advertiser.mp_notifyPacer->notePeerMissedChunks();
   }
 
   /** @brief Names the central once its address is known: a key already set never changes. */
@@ -140,8 +151,19 @@ private:
 BluetoothAdvertiser::BluetoothAdvertiser( bool sends_scan_response, QObject* parent )
   : QObject( parent )
   , m_sendsScanResponse( sends_scan_response )
+  , mp_notifyPacer( new BluetoothNotifyPacer( [ this ]( const QBluetoothUuid& characteristic, const QByteArray& value )
+  {
+    if( mp_service )
+      static_cast<void>( BluetoothGattWriter::writeCharacteristic( *mp_service, mp_service->characteristic( characteristic ), value,
+                                                                   QLowEnergyService::WriteWithResponse, objectName() ) );
+  }, this ) )
 {
   setObjectName( "BluetoothAdvertiser" );
+  connect( mp_notifyPacer, &BluetoothNotifyPacer::roomMade, this, [ this ]()
+  {
+    if( mp_link && m_observer )
+      m_observer->onLinkTakesFrames( *mp_link );
+  } );
 }
 
 BluetoothAdvertiser::~BluetoothAdvertiser()
@@ -152,6 +174,26 @@ BluetoothAdvertiser::~BluetoothAdvertiser()
 void BluetoothAdvertiser::setObserver( BluetoothLinkObserverInterface* observer )
 {
   m_observer = observer;
+}
+
+void BluetoothAdvertiser::setMeshConfig( const MeshConfig& config )
+{
+  mp_notifyPacer->setConfig( config );
+}
+
+bool BluetoothAdvertiser::notify( QLowEnergyService& service, const QLowEnergyCharacteristic& characteristic, const QByteArray& value )
+{
+  if( !BluetoothDefaults::c_platformPacesNotifications || !BluetoothGattWriter::fitsOneWrite( value ) )
+    return BluetoothGattWriter::writeCharacteristic( service, characteristic, value, QLowEnergyService::WriteWithResponse, objectName() );
+  mp_notifyPacer->enqueue( characteristic.uuid(), value );
+  return true;
+}
+
+void BluetoothAdvertiser::forgetLink()
+{
+  mp_notifyPacer->clear();
+  delete mp_link;
+  mp_link = nullptr;
 }
 
 QLowEnergyAdvertisingData BluetoothAdvertiser::buildAdvertisingData() const
@@ -313,7 +355,14 @@ void BluetoothAdvertiser::stopAdvertising()
 {
   m_isAdvertising = false;
   if( mp_controller )
-    mp_controller->stopAdvertising();
+    takeOffTheAir( *mp_controller );
+}
+
+void BluetoothAdvertiser::takeOffTheAir( QLowEnergyController& controller )
+{
+  const QStringList advertisements = BlueZAdvertisements::current(); // read first: Qt forgets their names
+  controller.stopAdvertising();
+  BlueZAdvertisements::takeDown( advertisements );
 }
 
 bool BluetoothAdvertiser::isOnAir() const
@@ -400,8 +449,7 @@ void BluetoothAdvertiser::onControllerDisconnected()
     if( m_observer )
       m_observer->onLinkClosed( *mp_link );
 
-    delete mp_link;
-    mp_link = nullptr;
+    forgetLink();
   }
 
   // Most backends support only one peripheral-role connection per
@@ -448,8 +496,7 @@ void BluetoothAdvertiser::scheduleDropCentral( quint64 link_generation )
     // the controller is replaced all the same.
     if( m_observer )
       m_observer->onLinkClosed( *mp_link );
-    delete mp_link;
-    mp_link = nullptr;
+    forgetLink();
     const quint64 controller_generation = m_controllerGeneration;
     mp_controller->disconnectFromDevice();
     QTimer::singleShot( c_dropDisconnectedTimeoutMs, this, [ this, controller_generation ]()
@@ -551,8 +598,7 @@ void BluetoothAdvertiser::onErrorOccurred( QLowEnergyController::Error error )
     qCDebug( lcNetwork ) << qPrintable( objectName() ) << "the adapter is gone -- the central's link ends here";
     if( m_observer )
       m_observer->onLinkClosed( *mp_link );
-    delete mp_link;
-    mp_link = nullptr;
+    forgetLink();
     const quint64 controller_generation = m_controllerGeneration;
     QTimer::singleShot( 0, this, [ this, controller_generation ]()
     {
@@ -570,8 +616,7 @@ void BluetoothAdvertiser::onErrorOccurred( QLowEnergyController::Error error )
 
 void BluetoothAdvertiser::teardownController()
 {
-  delete mp_link;
-  mp_link = nullptr;
+  forgetLink();
   mp_service = nullptr; // owned by mp_controller, deleted along with it below
 
   // Detached first: a controller may still report disconnected() while it
@@ -585,6 +630,6 @@ void BluetoothAdvertiser::teardownController()
   // advertising set stays on the air -- an old beacon id heard after its
   // rotation, one more set at each.
   if( controller->state() == QLowEnergyController::AdvertisingState )
-    controller->stopAdvertising();
+    takeOffTheAir( *controller );
   delete controller;
 }

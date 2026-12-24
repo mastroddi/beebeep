@@ -44,7 +44,7 @@
 
 namespace
 {
-constexpr auto c_address = "bugs@beebeep.net";
+constexpr auto c_address = "support@beebeep.net";
 constexpr auto c_subject = "[BeeBEEP] crash report"; // the same in every language: it is what we sort the mail by
 }
 

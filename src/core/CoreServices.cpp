@@ -346,8 +346,7 @@ void CoreServices::startServices( quint16 listen_port, const QUuid& identity_ove
   mp_core->setHostsFileLines( m_userHostsFileLines, m_administratorHostsFileLines );
   mp_core->setPolicyFilePaths( m_rcFilePath, m_hostsFilePaths );
   mp_core->setFileTransferPolicy( RcPolicy::fileTransferPolicy( m_rcFilePath ) );
-  if( m_bluetoothTurnedOff )
-    mp_core->turnBluetoothOff();
+  mp_core->turnBluetoothOff( m_bluetoothTurnedOff ); // None turns nothing off
   mp_core->setLocalNodeClass( m_nodeClass );
   mp_core->setLocalOperatingSystem( QSysInfo::productType() );
   mp_core->setLocalReadableImageTypes( m_readableImageTypes );
@@ -665,9 +664,9 @@ void CoreServices::setCirclesPolicy( const CirclesPolicy& policy )
     mp_core->setCirclesPolicy( policy );
 }
 
-void CoreServices::setBluetoothTurnedOff( bool turned_off ) noexcept
+void CoreServices::setBluetoothTurnedOff( BluetoothSearchProblem why ) noexcept
 {
-  m_bluetoothTurnedOff = turned_off;
+  m_bluetoothTurnedOff = why;
 }
 
 void CoreServices::setNodeClass( NodeClass node_class )

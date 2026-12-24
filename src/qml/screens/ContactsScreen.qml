@@ -345,14 +345,27 @@ Item
     value: users_header.naturalTitleHeight
   }
 
+  // A phone's keyboard open over a low list, its search open: the title and the pills go, the field and what it finds stay.
+  LowRoom
+  {
+    id: low_room
+    objectName: "lowRoom"
+    height: contacts_screen.height - page_edges.SafeArea.margins.top
+    needed: users_header.naturalTitleHeight - users_header.SafeArea.margins.top + users_header.contentHeightBelow + 56 + theme.avatarListSize + 20 // the field and one row
+  }
+  Item { id: page_edges; anchors.fill: parent } // its safe area is the page's, which the header's own margin is not once moved
+  readonly property bool searchAlone: low_room.stage > 0 && !!contacts_list_view.headerItem && contacts_list_view.headerItem.shown && !contacts_screen.selecting
+
   ColumnLayout
   {
     anchors.fill: parent
+    anchors.topMargin: contacts_screen.searchAlone ? page_edges.SafeArea.margins.top : 0
     spacing: 0
 
     ScreenHeader
     {
       id: users_header
+      visible: !contacts_screen.searchAlone
       Layout.fillWidth: true
       // Selecting, the title line is the selection's bar: Cancel, the count, Select all, the actions.
       title: contacts_screen.selecting ? qsTr( "%n selected", "", userSelection.count ) : qsTr( "Users" )
@@ -569,7 +582,7 @@ Item
     RowLayout
     {
       objectName: "officeOffLine"
-      visible: !officeController.enabled
+      visible: !officeController.enabled && !contacts_screen.searchAlone
       Layout.fillWidth: true
       Layout.leftMargin: 14
       Layout.rightMargin: 14
@@ -611,7 +624,7 @@ Item
       readonly property bool explained: contacts_screen.newcomer && !contacts_screen.besideDetail
 
       Layout.fillWidth: true
-      phase: searchBannerController.phase === "searching" ? "searching"
+      phase: contacts_screen.searchAlone ? "" : searchBannerController.phase === "searching" ? "searching"
         : searchBannerController.phase === "finished" ? ( contacts_screen.newcomer ? "" : "finished" )
         : appController.searchingForPeers && !explained ? "moving" : ""
       permille: searchBannerController.permille
@@ -635,7 +648,7 @@ Item
     NoticeBar
     {
       objectName: "nobodyOnlineLine"
-      visible: !contacts_screen.newcomer && userListModel.onlineCount === 0 && !status_line.visible && officeController.offer.length === 0
+      visible: !contacts_screen.searchAlone && !contacts_screen.newcomer && userListModel.onlineCount === 0 && !status_line.visible && officeController.offer.length === 0
       //: The Users list's notice when nobody is online but some contacts are heard nearby over Bluetooth: a message to them can still go.
       text: userListModel.nearbyCount > 0 ? qsTr( "Nobody online. %n reachable.", "", userListModel.nearbyCount )
                                           : qsTr( "Nobody on your list is online right now." )
@@ -651,7 +664,7 @@ Item
     NoticeBar
     {
       objectName: "officeOfferBar"
-      visible: officeController.offer.length > 0 && userListModel.onlineCount === 0 && !status_line.visible
+      visible: !contacts_screen.searchAlone && officeController.offer.length > 0 && userListModel.onlineCount === 0 && !status_line.visible
       text: officeController.offer === "off"
             ? qsTr( "Nobody here? Office may be hiding people around you: another network password, or other circles." )
             : qsTr( "Nobody here? People around you use Office: your network password or your circles." )
@@ -740,7 +753,7 @@ Item
         compact: userListLayout.compact
         // Found by the device's name, the row shows it whatever the menu's tick says: otherwise nothing in it would say why it is here.
         showsDevice: userListLayout.deviceNames
-                     || ( userListFilterModel.filterPrefix.length > 0 && ( model.deviceName || "" ).toLowerCase().includes( userListFilterModel.filterPrefix.toLowerCase() ) )
+                     || ( userListFilterModel.filterPrefix.length > 0 && userListFilterModel.matches( model.deviceName || "" ) )
         found: !model.isGroup && searchBannerController.justFoundUsers.includes( model.userId )
         // A folded section's rows take no room and no focus.
         visible: !contacts_screen.isFolded( model.circleSection )
@@ -753,8 +766,12 @@ Item
         // Shift held on a computer, the click is the selection's.
         onClicked:
         {
-          if( !userSelection.click( model.userId ) )
-            contacts_screen.openChat( model.userId, model.displayName, model.colorHex, model.avatarVersion )
+          if( userSelection.click( model.userId ) )
+            return
+          const by_pointer = contact_row.clickedByPointer()
+          contacts_screen.openChat( model.userId, model.displayName, model.colorHex, model.avatarVersion )
+          if( by_pointer )
+            contacts_screen.StackView.view.guardDoubleClick( contact_row.pointerPressPoint )
         }
         onDetailsRequested: contacts_screen.showDetails( model.userId, model.isGroup )
         onFilesDropped: ( urls ) => contacts_screen.openChat( model.userId, model.displayName, model.colorHex, model.avatarVersion, urls )
@@ -793,7 +810,7 @@ Item
       {
         anchors.centerIn: parent
         visible: contacts_list_view.count === 0 && userListFilterModel.filterPrefix.length > 0
-        text: qsTr( "No name starts with \"%1\"." ).arg( userListFilterModel.filterPrefix )
+        text: qsTr( "No name matches \"%1\"." ).arg( userListFilterModel.filterPrefix )
         color: theme.textSecondaryColor
         wrapMode: Text.WordWrap
         horizontalAlignment: Text.AlignHCenter

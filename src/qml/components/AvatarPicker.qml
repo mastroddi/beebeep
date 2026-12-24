@@ -89,7 +89,7 @@ Column
   property bool opensColorPicker: false
   signal colorPickerRequested()
 
-  readonly property bool hasCustomAvatar: appController.localAvatarVersion !== 0
+  readonly property bool hasCustomAvatar: appController.localAvatarSet
 
   Item
   {
@@ -140,36 +140,32 @@ Column
         }
       }
 
-      // The camera badge on the avatar's corner: "change the picture".
-      Rectangle
+      AvatarCameraButton
       {
-        readonly property int side: Math.round( avatar_picker.shownAvatarSize * 0.34 )
-        width: side
-        height: side
-        radius: side / 2
+        id: avatar_camera
+        side: Math.round( avatar_picker.shownAvatarSize * 0.34 )
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.rightMargin: -2
-        anchors.bottomMargin: -2
-        color: theme.accentColor
-        border.width: 3
-        border.color: theme.backgroundColor
-
-        Icon
-        {
-          anchors.centerIn: parent
-          name: "camera"
-          size: Math.round( parent.side / 2 )
-          color: theme.textOnAccentColor
-        }
-
-        MouseArea
-        {
-          anchors.fill: parent
-          cursorShape: Qt.PointingHandCursor
-          onClicked: avatar_photo_chooser.open()
-        }
+        anchors.rightMargin: -overhang
+        anchors.bottomMargin: -overhang
+        onClicked: avatar_photo_chooser.open()
       }
+    }
+  }
+
+  // Under the comb, whose lowest cell hangs a few pixels out of its box.
+  Item
+  {
+    anchors.horizontalCenter: parent.horizontalCenter
+    visible: avatar_picker.hasCustomAvatar
+    width: remove_photo_button.width
+    height: remove_photo_button.height + ( avatar_picker.swatchesShown ? 8 : 0 )
+
+    RemovePhotoButton
+    {
+      id: remove_photo_button
+      anchors.bottom: parent.bottom
+      cameraButton: avatar_camera
     }
   }
 
@@ -200,11 +196,11 @@ Column
         padding: 0
         focusPolicy: Qt.StrongFocus
         background: null
-        checkable: false
+        checkable: true // its own state, the one Windows hears; the owner decides the choice, so a tap's own turn is undone
+        checked: swatch.chosen
+        onToggled: toggle()
         Accessible.role: Accessible.RadioButton
         Accessible.name: qsTr( "Color %1" ).arg( index + 1 )
-        Accessible.checkable: true
-        Accessible.checked: swatch.chosen
         Accessible.focusable: true
         Accessible.onPressAction: swatch.clicked()
         Keys.onReturnPressed: swatch.clicked()

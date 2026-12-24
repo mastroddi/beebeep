@@ -111,16 +111,15 @@ Item
         objectName: "pollAnswerRow" + answer_row.index
         width: card_column.width
         enabled: !poll_card.closed
-        checkable: false
+        checkable: true // its own state, the one Windows hears; the owner decides the choice, so a tap's own turn is undone
+        checked: answer_row.chosen
+        onToggled: toggle()
         hoverEnabled: true
         focusPolicy: Qt.StrongFocus
         padding: 4
         Accessible.role: poll_card.multiple ? Accessible.CheckBox : Accessible.RadioButton
-        Accessible.checkable: true
-        Accessible.checked: answer_row.chosen
-        Accessible.name: answer_row.chosen
-                         ? qsTr( "%1, %n vote(s), %2 percent, chosen", "", answer_row.count ).arg( answer_row.modelData.text ).arg( answer_row.percent )
-                         : qsTr( "%1, %n vote(s), %2 percent", "", answer_row.count ).arg( answer_row.modelData.text ).arg( answer_row.percent )
+        // Chosen or not is the state, never in the name too.
+        Accessible.name: qsTr( "%1, %n vote(s), %2 percent", "", answer_row.count ).arg( answer_row.modelData.text ).arg( answer_row.percent )
         onClicked: poll_card.answerToggled( answer_row.index )
 
         background: Rectangle

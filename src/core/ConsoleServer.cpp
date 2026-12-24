@@ -2373,8 +2373,9 @@ void ConsoleServer::registerCommands()
       { "circlesPaused", "True pauses the circles, their names kept.", false, ArgType::Bool } },
     [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleSetOffice( request ); } );
 
-  m_commandManager.registerCommand( QStringLiteral( "set_avatar" ), c_scopeUser, QStringLiteral( "Loads a local image file and sets it as the local user's own avatar." ),
-    { { .name = "filePath", .description = "Local path to an image file -- a PNG of at most 512x512 pixels unless this executable converts images (the GUI beebeep does).", .required = true, .type = ArgType::String, .isLocalPath = true } },
+  m_commandManager.registerCommand( QStringLiteral( "set_avatar" ), c_scopeUser, QStringLiteral( "Loads a local image file and sets it as the local user's own avatar, or removes it." ),
+    { { .name = "filePath", .description = "Local path to an image file -- a PNG of at most 512x512 pixels unless this executable converts images (the GUI beebeep does). Needed unless remove is true.", .required = false, .type = ArgType::String, .isLocalPath = true },
+      { "remove", "True takes the avatar away; not together with filePath.", false, ArgType::Bool } },
     [ this ]( const QJsonObject& request, QLocalSocket* ) { return handleSetAvatar( request ); } );
 
   m_commandManager.registerCommand( QStringLiteral( "set_beep_file" ), c_scopeUser, QStringLiteral( "Copies a local WAV file into the data folder as the sound of a new message, and chooses it (beepSound own). Another beepSound deletes the copy." ),
@@ -3287,17 +3288,17 @@ void ConsoleServer::registerCommands()
     { { "command", "The command name to describe; omit to list every command.", false, ArgType::String } },
     [ this ]( const QJsonObject& request, QLocalSocket* socket ) { return handleHelp( request, socket ); } );
 
-  m_commandManager.registerCommand( QStringLiteral( "set" ), c_scopeRead, QStringLiteral( "Sets a runtime parameter: param=beepSound (value=beebeep|beebeep5|system; a sound of one's own: set_beep_file), param=textSize (value=Small|Default|Large|Larger|Largest; with a window only, as alwaysShowSearch, compactList and showDeviceNames), param=notifications|notificationsEnabled|notificationSound|flashWindow|showWindow|newMessagesBar|alwaysShowSearch|compactList|showDeviceNames|autoAcceptKeyChanges|dropGroupInvitationsFromNonContacts|acceptGroupInvitationsFromContacts|bonjour|preferIPv6|hearPeopleNearbyOverBluetooth|showBusinessesAnnouncements|alwaysDeleteSecurely (value=on|off), param=shareProfileWith (value=everyone|contactsonly), param=shareStatusWith (value=contacts|nobody), param=autoAcceptMaxSizeMiB (value=0 for no limit, or a size in MiB), param=inactiveUserDays (value=0 for never, or a number of active days)." ),
+  m_commandManager.registerCommand( QStringLiteral( "set" ), c_scopeRead, QStringLiteral( "Sets a runtime parameter: param=beepSound (value=beebeep|beebeep5|system; a sound of one's own: set_beep_file), param=textSize (value=Small|Default|Large|Larger|Largest; with a window only, as alwaysShowSearch, compactList and showDeviceNames), param=notifications|notificationsEnabled|notificationSound|flashWindow|showWindow|newMessagesBar|alwaysShowSearch|compactList|showDeviceNames|autoAcceptKeyChanges|dropGroupInvitationsFromNonContacts|acceptGroupInvitationsFromContacts|bonjour|useBluetooth|preferIPv6|hearPeopleNearbyOverBluetooth|showBusinessesAnnouncements|alwaysDeleteSecurely (value=on|off), param=shareProfileWith (value=everyone|contactsonly), param=shareStatusWith (value=contacts|nobody), param=autoAcceptMaxSizeMiB (value=0 for no limit, or a size in MiB), param=inactiveUserDays (value=0 for never, or a number of active days)." ),
     {
-      { .name = "param", .description = "The parameter name; each one needs its own scope (valueScopes).", .required = true, .type = ArgType::String, .enumValues = { "notifications", "notificationsEnabled", "notificationSound", "beepSound", "flashWindow", "showWindow", "newMessagesBar", "textSize", "alwaysShowSearch", "compactList", "showDeviceNames", "shareProfileWith", "shareStatusWith", "dropGroupInvitationsFromNonContacts", "acceptGroupInvitationsFromContacts", "autoAcceptKeyChanges", "autoAcceptMaxSizeMiB", "inactiveUserDays", "bonjour", "preferIPv6", "hearPeopleNearbyOverBluetooth", "showBusinessesAnnouncements", "earlierBeepsOverBluetooth", "alwaysDeleteSecurely", "awayAfterMinutes" },
-        .valueScopes = { { "notifications", c_scopeRead }, { "notificationsEnabled", c_scopeUser }, { "notificationSound", c_scopeUser }, { "beepSound", c_scopeUser }, { "flashWindow", c_scopeUser }, { "showWindow", c_scopeUser }, { "newMessagesBar", c_scopeUser }, { "textSize", c_scopeUser }, { "alwaysShowSearch", c_scopeUser }, { "compactList", c_scopeUser }, { "showDeviceNames", c_scopeUser }, { "shareProfileWith", c_scopeUser }, { "shareStatusWith", c_scopeUser }, { "dropGroupInvitationsFromNonContacts", c_scopeUser }, { "acceptGroupInvitationsFromContacts", c_scopeUser }, { "autoAcceptKeyChanges", c_scopeAdmin }, { "autoAcceptMaxSizeMiB", c_scopeAdmin }, { "inactiveUserDays", c_scopeUser }, { "bonjour", c_scopeUser }, { "preferIPv6", c_scopeUser }, { "hearPeopleNearbyOverBluetooth", c_scopeUser }, { "showBusinessesAnnouncements", c_scopeUser }, { "earlierBeepsOverBluetooth", c_scopeUser }, { "alwaysDeleteSecurely", c_scopeAdmin }, { "awayAfterMinutes", c_scopeUser } } },
+      { .name = "param", .description = "The parameter name; each one needs its own scope (valueScopes).", .required = true, .type = ArgType::String, .enumValues = { "notifications", "notificationsEnabled", "notificationSound", "beepSound", "flashWindow", "showWindow", "newMessagesBar", "textSize", "alwaysShowSearch", "compactList", "showDeviceNames", "shareProfileWith", "shareStatusWith", "dropGroupInvitationsFromNonContacts", "acceptGroupInvitationsFromContacts", "autoAcceptKeyChanges", "autoAcceptMaxSizeMiB", "inactiveUserDays", "bonjour", "useBluetooth", "preferIPv6", "hearPeopleNearbyOverBluetooth", "showBusinessesAnnouncements", "earlierBeepsOverBluetooth", "alwaysDeleteSecurely", "awayAfterMinutes" },
+        .valueScopes = { { "notifications", c_scopeRead }, { "notificationsEnabled", c_scopeUser }, { "notificationSound", c_scopeUser }, { "beepSound", c_scopeUser }, { "flashWindow", c_scopeUser }, { "showWindow", c_scopeUser }, { "newMessagesBar", c_scopeUser }, { "textSize", c_scopeUser }, { "alwaysShowSearch", c_scopeUser }, { "compactList", c_scopeUser }, { "showDeviceNames", c_scopeUser }, { "shareProfileWith", c_scopeUser }, { "shareStatusWith", c_scopeUser }, { "dropGroupInvitationsFromNonContacts", c_scopeUser }, { "acceptGroupInvitationsFromContacts", c_scopeUser }, { "autoAcceptKeyChanges", c_scopeAdmin }, { "autoAcceptMaxSizeMiB", c_scopeAdmin }, { "inactiveUserDays", c_scopeUser }, { "bonjour", c_scopeUser }, { "useBluetooth", c_scopeUser }, { "preferIPv6", c_scopeUser }, { "hearPeopleNearbyOverBluetooth", c_scopeUser }, { "showBusinessesAnnouncements", c_scopeUser }, { "earlierBeepsOverBluetooth", c_scopeUser }, { "alwaysDeleteSecurely", c_scopeAdmin }, { "awayAfterMinutes", c_scopeUser } } },
       { .name = "value", .description = "\"on\"/\"off\", \"everyone\"/\"contactsonly\", \"contacts\"/\"nobody\" (case-insensitive), or a whole number of MiB -- as the param needs (valuesBy).", .required = true, .type = ArgType::Any,
         .valuesDependOn = "param",
         .valuesBy = { { "notifications", c_onOff }, { "notificationsEnabled", c_onOff }, { "notificationSound", c_onOff }, { "beepSound", c_beepSounds }, { "flashWindow", c_onOff }, { "showWindow", c_onOff }, { "newMessagesBar", c_onOff }, { "textSize", c_textSizes }, { "alwaysShowSearch", c_onOff }, { "compactList", c_onOff }, { "showDeviceNames", c_onOff }, { "shareProfileWith", c_everyoneOrContactsOnly }, { "shareStatusWith", c_contactsOrNobody },
                       { "dropGroupInvitationsFromNonContacts", c_onOff }, { "acceptGroupInvitationsFromContacts", c_onOff }, { "autoAcceptKeyChanges", c_onOff },
                       { "autoAcceptMaxSizeMiB", CommandValueShape{ .type = ArgType::Int, .minimum = 0, .maximum = Core::c_maxAutoAcceptMaxSizeMiB, .description = QStringLiteral( "MiB, 0 for no limit" ) } },
                       { "inactiveUserDays", CommandValueShape{ .type = ArgType::Int, .minimum = 0, .maximum = Core::c_maxInactiveUserDays, .description = QStringLiteral( "active days, 0 for never" ) } },
-                      { "bonjour", c_onOff }, { "preferIPv6", c_onOff }, { "hearPeopleNearbyOverBluetooth", c_onOff }, { "showBusinessesAnnouncements", c_onOff }, { "earlierBeepsOverBluetooth", c_earlierBeeps }, { "alwaysDeleteSecurely", c_onOff },
+                      { "bonjour", c_onOff }, { "useBluetooth", c_onOff }, { "preferIPv6", c_onOff }, { "hearPeopleNearbyOverBluetooth", c_onOff }, { "showBusinessesAnnouncements", c_onOff }, { "earlierBeepsOverBluetooth", c_earlierBeeps }, { "alwaysDeleteSecurely", c_onOff },
                       { "awayAfterMinutes", CommandValueShape{ .type = ArgType::Int, .minimum = 0, .maximum = 30, .description = QStringLiteral( "minutes without input before Away, 0 never" ) } } } }
     },
     [ this ]( const QJsonObject& request, QLocalSocket* socket ) { return handleSet( request, socket ); } );
@@ -3371,6 +3372,8 @@ QJsonObject ConsoleServer::handleStatus() const
     data["listenPort"] = m_core.localListenPort();
     data["powerSaving"] = m_core.isPowerSaving();
     data["bonjour"] = m_core.useBonjour();
+    data["useBluetooth"] = !m_core.isBluetoothTurnedOff();
+    data["useBluetoothLocked"] = m_core.isBluetoothUseLocked();
     data["preferIPv6"] = m_core.preferIPv6();
     data["hearPeopleNearbyOverBluetooth"] = m_core.hearsPeopleNearbyOverBluetooth();
     data["hearPeopleNearbyOverBluetoothLocked"] = m_core.isHearPeopleNearbyLocked();
@@ -3596,10 +3599,18 @@ QByteArray ConsoleServer::avatarPngFromFile( const QString& file_path ) const
 QJsonObject ConsoleServer::handleSetAvatar( const QJsonObject& request )
 {
   const QString file_path = request.value( "filePath" ).toString();
+  const bool removes = request.value( "remove" ).toBool();
+  if( removes == request.contains( "filePath" ) )
+    return makeError( QStringLiteral( "set_avatar takes either filePath or remove: true" ) );
 
   QJsonObject response;
-  runOnCoreThread( [ this, &file_path, &response ]()
+  runOnCoreThread( [ this, &file_path, removes, &response ]()
   {
+    if( removes )
+    {
+      response = makeOk( QJsonObject{ { "changed", m_core.removeLocalAvatar() } } );
+      return;
+    }
     if( !m_core.updateLocalAvatar( avatarPngFromFile( file_path ) ) )
     {
       response = makeError( QStringLiteral( "avatar unchanged (file could not be loaded as an image, or is identical to the current avatar)" ) );
@@ -4109,9 +4120,22 @@ QJsonObject ConsoleServer::handleAcceptFileTransfer( const QJsonObject& request 
   QJsonObject response;
   runOnCoreThread( [ this, message_id, &response ]()
   {
-    if( !m_core.acceptFileTransfer( message_id ) )
+    // A file that cannot be saved refuses too, and says so by changing the
+    // offer's record before the call returns: an offer it knows nothing of
+    // changes none.
+    FileTransferState refused_state = FileTransferState::None;
+    const QMetaObject::Connection refusal = connect( &m_core, &Core::fileTransferRecordChanged, this, [ message_id, &refused_state ]( const FileTransferRecord& record )
     {
-      response = makeError( QStringLiteral( "no such pending file offer" ) );
+      if( record.messageId == message_id && record.direction == FileTransferRecord::Direction::Receive )
+        refused_state = record.state;
+    }, Qt::DirectConnection );
+    const bool accepted = m_core.acceptFileTransfer( message_id );
+    disconnect( refusal );
+    if( !accepted )
+    {
+      response = makeError( refused_state == FileTransferState::Failed     ? QStringLiteral( "the file cannot be saved: its folder cannot be written, or has no room left" )
+                            : refused_state == FileTransferState::Rejected ? QStringLiteral( "not enough free disk space to receive the file" )
+                                                                           : QStringLiteral( "no such pending file offer" ) );
       return;
     }
     response = makeOk( QJsonObject{ { "accepted", true } } );
@@ -4412,7 +4436,7 @@ QJsonObject ConsoleServer::handleListPlugins()
         modes.append( QJsonObject{ { "id", mode.id }, { "name", mode.name }, { "pace", static_cast<int>( mode.pace ) },
                                    { "minPlayers", mode.minPlayers }, { "maxPlayers", mode.maxPlayers },
                                    { "requiredPath", static_cast<int>( mode.requiredPath ) }, { "persistent", mode.persistent }, { "resumable", mode.resumable },
-                                   { "needsLiveChannel", mode.needsLiveChannel }, { "rings", mode.rings }, { "headerAction", mode.headerAction },
+                                   { "needsLiveChannel", mode.needsLiveChannel }, { "rings", mode.rings }, { "headerAction", mode.headerAction }, { "inChatMenu", mode.inChatMenu },
                                    { "iconName", mode.iconName }, { "needsMicrophone", mode.needsMicrophone }, { "offeredHere", mode.offeredHere }, { "relayAllowed", mode.relayAllowed }, { "capturesScreen", mode.capturesScreen },
                                    { "sessionOptions", sessionOptionsToJson( mode.sessionOptions ) },
                                    { "allowed", m_core.pluginHost().policy().allowsMode( mode ) } } );
@@ -6893,6 +6917,14 @@ QJsonObject ConsoleServer::handleSet( const QJsonObject& request, QLocalSocket* 
   {
     runOnCoreThread( [ this, on ]() { m_core.setUseBonjour( on ); } );
     return makeOk();
+  }
+
+  if( param == QLatin1String( "useBluetooth" ) )
+  {
+    // Turned off by the administrator's rc, or on this system: refused, the person's choice left as it is.
+    bool taken = false;
+    runOnCoreThread( [ this, on, &taken ]() { taken = m_core.setBluetoothUsed( on ); } );
+    return taken ? makeOk() : makeError( QStringLiteral( "Bluetooth is turned off by the administrator's beebeep.rc, or on this system" ), CommandReplyCode::BluetoothUseLocked );
   }
 
   if( param == QLatin1String( "preferIPv6" ) )

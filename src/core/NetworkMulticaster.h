@@ -118,6 +118,9 @@ public:
    */
   bool startMulticastingIPv6( quint16 announce_port, quint16 multicast_port = NetworkDefaults::c_broadcastPort );
 
+  /** @brief The TCP port a 5.x is told from now on, when the listener came back on another one while the group is joined. */
+  void setAnnouncePort( quint16 announce_port ) noexcept;
+
   /**
    * @brief Returns whether the IPv6 group is joined, and announced on, an interface with this name, these flags and this type.
    *

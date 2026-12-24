@@ -106,6 +106,41 @@ bool reasonFromWord( const QString& word, PluginSessionControlPayload::Reason* r
   return enumFromWord( word, PluginSessionControlPayload::Reason::NumReasons, reasonWord, reason );
 }
 
+QString imageRefusalWord( SharedImageRefusal refusal )
+{
+  switch( refusal )
+  {
+  case SharedImageRefusal::None: return QStringLiteral( "none" );
+  case SharedImageRefusal::NotOffered: return QStringLiteral( "imageNotOffered" );
+  case SharedImageRefusal::TooLarge: return QStringLiteral( "imageTooLarge" );
+  case SharedImageRefusal::NotSupported: return QStringLiteral( "imageNotSupported" );
+  case SharedImageRefusal::Busy: return QStringLiteral( "imageBusy" );
+  case SharedImageRefusal::NumRefusals: break;
+  }
+  return QStringLiteral( "unknown" );
+}
+
+SharedImageRefusal imageRefusalFromWord( const QString& word )
+{
+  SharedImageRefusal refusal = SharedImageRefusal::None;
+  enumFromWord( word, SharedImageRefusal::NumRefusals, imageRefusalWord, &refusal );
+  return refusal;
+}
+
+QString imageRefusalText( SharedImageRefusal refusal )
+{
+  switch( refusal )
+  {
+  case SharedImageRefusal::NotOffered: return QStringLiteral( "only a mini app's page can share an image" );
+  case SharedImageRefusal::TooLarge: return QStringLiteral( "the image is too large" );
+  case SharedImageRefusal::NotSupported: return QStringLiteral( "not a PNG or JPEG image" );
+  case SharedImageRefusal::Busy: return QStringLiteral( "an image is already waiting" );
+  case SharedImageRefusal::None:
+  case SharedImageRefusal::NumRefusals: break;
+  }
+  return QString();
+}
+
 QJsonObject pathToJson( const PluginParticipantPath& path )
 {
   QString kind;

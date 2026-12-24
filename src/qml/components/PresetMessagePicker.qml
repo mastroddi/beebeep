@@ -181,7 +181,7 @@ Rectangle
         visible: !preset_picker.isEmpty
         placeholderText: qsTr( "Filter preset messages" )
         Accessible.name: placeholderText
-        inputMethodHints: Qt.ImhNoPredictiveText
+        inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoFullscreen
         onTextChanged:
         {
           preset_picker.refresh()

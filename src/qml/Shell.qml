@@ -123,7 +123,7 @@ Item
   function tabBadgeCount( index )
   {
     if( index === shell.chatsTabIndex )
-      return chatListModel.totalUnreadCount
+      return chatListModel.listUnreadCount
     if( index === shell.appsTabIndex )
       return shell.catalogueScope.updateCount
     return index === shell.usersTabIndex ? userListModel.onlineCount : 0
@@ -133,7 +133,7 @@ Item
   {
     if( index === shell.chatsTabIndex )
       //: The Chats tab's badge, for a screen reader: how many messages wait unread.
-      return qsTr( "%n unread", "", chatListModel.totalUnreadCount )
+      return qsTr( "%n unread", "", chatListModel.listUnreadCount )
     if( index === shell.usersTabIndex )
       //: The Users tab's badge, for a screen reader: how many people are online now.
       return qsTr( "%n online", "", userListModel.onlineCount )
@@ -146,20 +146,11 @@ Item
   function tabBadgeColor( index ) { return index === shell.usersTabIndex ? theme.onlineStatusColor : theme.unreadBadgeColor }
   function tabBadgeTextColor( index ) { return index === shell.usersTabIndex ? theme.textOnOnlineBadgeColor : theme.textOnUnreadBadgeColor }
 
-  // The one place a peer's file or link waits for the person, from attachmentOpener: "runnable" (it runs or installs),
-  // "network" (on another computer) or "store" (an invitation's address to get an app). Only a yes opens it.
-  function askBeforeOpening( kind, target, details )
-  {
-    open_confirm_dialog.openKind = kind
-    open_confirm_dialog.target = target
-    open_confirm_dialog.details = details
-    open_confirm_dialog.open()
-  }
-
+  // A peer's file or link that asks first: in the window it was pressed in.
   Connections
   {
     target: typeof attachmentOpener !== "undefined" ? attachmentOpener : null
-    function onConfirmationNeeded( kind, target, details ) { shell.askBeforeOpening( kind, target, details ) }
+    function onConfirmationNeeded( kind, target, details ) { shell.frontNotices().askBeforeOpening( kind, target, details ) }
   }
 
   /** The TabPane of the tab at index, made on first use and kept for the run; null for no such tab. */
@@ -195,29 +186,119 @@ Item
     return false
   }
 
+  /**
+   * A row's click by the mouse or a finger in tab from_tab, its press at scene_point, once it asked for what it opens.
+   * When that took the person to another tab, for the system's double-click time a press within its double-click distance
+   * of scene_point is the second half of a double click begun on the row, and is kept from what the new tab shows under
+   * it. A double click on a Users row opened its chat in 5.x, and people keep the habit. Nothing when the click left the
+   * tab as it was: a second click there meets the row it was meant for.
+   *
+   * **Deliberately timed from now, not from the press**: opening a chat can take longer than the double-click time, and
+   * the second press, waiting meanwhile, still comes after it.
+   */
+  function guardDoubleClick( scene_point, from_tab )
+  {
+    if( tab_bar.currentIndex === from_tab )
+      return
+    double_click_guard.from = shell.mapFromItem( null, scene_point.x, scene_point.y )
+    double_click_guard_time.restart()
+  }
+
   // Every "open this chat" in the app comes through here (ChatsScreen.qml's
   // and ContactsScreen.qml's rows, a notification click): the chat opens in
   // the Chats tab's right column -- beside the list on a wide window, over it
   // on a narrow one -- whichever tab asked, so one conversation exists at
   // a time and no screen needs to know which layout is in effect.
   //
+  // A chat in a window of its own is brought forward there instead, whoever
+  // asked, and this window stays as it is: one chat in one place. One that
+  // opens apart (ChatWindows.opensApart()) gets its window now.
+  //
   // The chat already open there (a notification's click on it) stays as it
   // is, with whatever is over it -- an Invite half written, a group's detail.
   // props.stagedUrls (optional): files dropped on a chat's row or a contact, put in the chat's strip once it is open --
   // never a property of the screen, which stages them as its own drop (ConversationScreen.stageFiles()).
+  //
+  // The tab shown when it opened, unless Chats, is where its Back goes (rememberChatOrigin()). props.noOrigin: none,
+  // for the console's open; a chat coming back from its own window (props.composer) has none either.
   function openConversation( props )
   {
+    const from_tab = tab_bar.currentIndex
     const staged_urls = props.stagedUrls
     const screen_props = Object.assign( {}, props )
     delete screen_props.stagedUrls
+    delete screen_props.noOrigin
+    const out = chatWindows !== null ? chatWindows.bringForward( props.chatId ) : null
+    if( out )
+    {
+      if( staged_urls && staged_urls.length > 0 )
+        out.stageFiles( staged_urls )
+      return out
+    }
     const chats = shell.pane( shell.chatsTabIndex )
+    const here = chats.detail.get( 0 )
+    // A composer comes with a chat just attached: the one time a chat that opens apart comes here.
+    if( chatWindows !== null && !props.composer && !( here && here.objectName === "conversationScreen" && here.chatId === props.chatId ) )
+    {
+      if( chatWindows.opensApart( props.chatId ) && chatWindows.detach( screen_props, shell.columnOnScreen( chats.detail ) ) )
+        return shell.openConversation( props ) // out now: forward, with its files
+      if( chatWindows.isKeptByTheLimit( props.chatId ) )
+        shell.sayNoMoreWindows()
+    }
     shell.showTab( shell.chatsTabIndex )
     let chat = chats.detail.get( 0 )
     if( !chat || chat.objectName !== "conversationScreen" || chat.chatId !== props.chatId )
       chat = chats.openInDetail( Qt.resolvedUrl( "screens/ConversationScreen.qml" ), screen_props )
     if( chat && staged_urls && staged_urls.length > 0 )
       chat.stageFiles( staged_urls )
+    if( chat )
+      shell.rememberChatOrigin( props.noOrigin || props.composer ? shell.chatsTabIndex : from_tab, props.chatId )
     return chat
+  }
+
+  /**
+   * Back from a chat goes where the person was when it opened, as Telegram's does: the tab shown then, as it was left
+   * (a tab's screens are never unloaded: its scroll, its search, a page over it stay). Chats itself has no origin: its
+   * list is where Back goes anyway. Forgotten at any change of tab -- a tab picked, Back itself -- and when another
+   * chat opens; it belongs to the chat at the Chats column's root, and to no other.
+   */
+  property int chatOriginTab: -1
+  property var chatOriginChatId: undefined
+
+  function rememberChatOrigin( tab, chat_id )
+  {
+    shell.chatOriginTab = tab === shell.chatsTabIndex ? -1 : tab
+    shell.chatOriginChatId = shell.chatOriginTab < 0 ? undefined : chat_id
+  }
+
+  /** The chat on top of Chats' column, at its root, opened from another tab: its Back goes to that tab. */
+  readonly property bool chatBackGoesToOrigin:
+  {
+    if( shell.chatOriginTab < 0 || panes.count === 0 )
+      return false
+    const loader = panes.itemAt( shell.chatsTabIndex )
+    const chats = loader ? loader.item : null
+    const top = chats ? chats.detail.currentItem : null
+    return chats !== null && chats.detail.depth === 1 && top !== null && top.objectName === "conversationScreen" && top.chatId === shell.chatOriginChatId
+  }
+
+  /** Back from that chat: to the tab it was opened from; on a narrow window the column closes first, as its Back does. */
+  function backToChatOrigin()
+  {
+    const tab = shell.chatOriginTab
+    const chats = shell.pane( shell.chatsTabIndex )
+    if( !chats.wide )
+      chats.closeDetail()
+    shell.showTab( tab )
+  }
+
+  /** Back at the root of a tab's right column (its chat's arrow, Esc): the chat's origin when it has one, else the column closes. */
+  function backFromColumnRoot( pane, index )
+  {
+    if( index === shell.chatsTabIndex && shell.chatBackGoesToOrigin )
+      shell.backToChatOrigin()
+    else
+      pane.closeDetail()
   }
 
   /**
@@ -232,8 +313,10 @@ Item
     const chat = chatListModel.chatAsMap( chat_id )
     if( Object.keys( chat ).length === 0 )
       return // no row for it
+    if( chatWindows !== null && ( chatWindows.openChats.includes( chat.chatId ) || chatWindows.opensApart( chat.chatId ) ) )
+      return // its own window came up; or it has none yet, and none opens by itself
     // What is open over the window is an item of the Overlay while it shows: a dialog, a menu. The snackbar is nobody's work.
-    const snackbar = notification_popup.contentItem.parent
+    const snackbar = window_notices.popup.contentItem.parent
     if( shell.Overlay.overlay.visibleChildren.some( item => item !== snackbar ) )
       return
     const detail = shell.pane( shell.chatsTabIndex ).detail
@@ -242,6 +325,87 @@ Item
       return
     shell.openConversation( { chatId: chat.chatId, chatTitle: chat.title,
       chatColorHex: chat.colorHex, chatAvatarVersion: chat.avatarVersion } )
+  }
+
+  // A chat leaves this window for one of its own (ChatWindows): its header's
+  // icon, with the conversation that asks; the list's menu, by its id. The
+  // column empties at once and the window opens over it, what the composer
+  // holds carried along.
+  function moveToOwnWindow( conversation )
+  {
+    if( chatWindows.full )
+    {
+      shell.sayNoMoreWindows()
+      return
+    }
+    const detail = shell.pane( shell.chatsTabIndex ).detail
+    const column = shell.columnOnScreen( detail )
+    const props = conversation.handOver()
+    detail.clear( StackView.Immediate )
+    if( !chatWindows.detach( props, column ) )
+      shell.openConversation( props ) // no window could be made: the chat stays here, nothing lost
+  }
+
+  function openInOwnWindow( chat_id )
+  {
+    if( chatWindows === null || !chatWindows.enabled )
+      return
+    const chats = shell.pane( shell.chatsTabIndex )
+    const open_chat = chats.detail.depth > 0 ? chats.detail.get( 0 ) : null
+    if( open_chat && open_chat.objectName === "conversationScreen" && open_chat.chatId === chat_id )
+    {
+      // Something is open over it, maybe half written (a poll, an invitation): the chat comes forward where it is.
+      if( chats.detail.depth > 1 )
+        shell.showTab( shell.chatsTabIndex )
+      else
+        open_chat.changePlace()
+      return
+    }
+    const chat = chatListModel.chatAsMap( chat_id )
+    if( Object.keys( chat ).length === 0 )
+      return
+    if( chatWindows.full )
+    {
+      shell.sayNoMoreWindows()
+      return
+    }
+    chatWindows.detach( { chatId: chat.chatId, chatTitle: chat.title, chatColorHex: chat.colorHex, chatAvatarVersion: chat.avatarVersion },
+                        shell.columnOnScreen( chats.detail ) )
+  }
+
+  function columnOnScreen( column )
+  {
+    const corner = column.mapToGlobal( 0, 0 )
+    return Qt.rect( corner.x, corner.y, column.width, column.height )
+  }
+
+  function sayNoMoreWindows()
+  {
+    shell.showSnackbar( qsTr( "Too many chats are in their own window: close one first." ), 5000 )
+  }
+
+  // What a chat's own window asks of this one; null where a chat has none (a phone, a tablet).
+  Connections
+  {
+    target: chatWindows
+    function onActiveChanged()
+    {
+      if( chatWindows.activeChat )
+        shell.frontChat = chatWindows.activeChat
+    }
+    function onNoticesLeft( held ) { window_notices.takeOver( held ) }
+    function onAttachRequested( conversation ) { shell.openConversation( conversation ) }
+    function onConversationRequested( conversation )
+    {
+      if( !chatWindows.openChats.includes( conversation.chatId ) && !chatWindows.opensApart( conversation.chatId ) )
+        chatWindows.mainWindowRequested()
+      shell.openConversation( conversation )
+    }
+    function onSettingsSectionRequested( source, name )
+    {
+      chatWindows.mainWindowRequested()
+      shell.showSettingsPage( source, name, "", "" )
+    }
   }
 
   // A tab chosen from outside the tabs (a menu bar command, AppActionRouter.qml
@@ -279,10 +443,16 @@ Item
   // only came to look. Chosen again on a computer with the list in sight,
   // the next one opens; on a phone or a tablet, and wherever the tap first
   // had a page to close, that comes first and a row is only brought into view.
+  // With the Archive or BEEP open from its icon in the side bar, Chats leaves
+  // it: the bar's one marker comes back to the icon just chosen. The person
+  // comes from another icon, so nothing is opened, as from another tab.
   function chooseTab( index, was_current )
   {
+    const leaves_aside = index === shell.chatsTabIndex && shell.asideIn( shell.pane( index ) ).length > 0
+    if( leaves_aside )
+      shell.pane( index ).closeDetail()
     const chats_list = index === shell.chatsTabIndex ? shell.pane( index ).master.get( 0 ) : null
-    if( was_current )
+    if( was_current && !leaves_aside )
     {
       const pane = shell.pane( index )
       const had_pages = pane.detailCovers || pane.master.depth > 1 || ( formFactor.isTouch && pane.detail.depth > 1 )
@@ -299,7 +469,78 @@ Item
       shell.showTab( index )
       if( chats_list )
         chats_list.showNextUnread( false, true )
+      if( leaves_aside ) // a computer's only: what had the keyboard is gone
+        shell.pane( index ).giveFocusBack()
     }
+  }
+
+  // The Archive and BEEP, each with an icon under Users in a computer's side
+  // bar or with its row on top of the Chats list, never both. sideBar holds
+  // the person's two wishes and what is shown now, which the list reads too.
+  readonly property bool hasArchive: chatListModel.archivedChatCount > 0 || chatArchiveListModel.count > 0
+  readonly property bool archiveHasPlace: shell.usesRail && !formFactor.isTouch && sideBar.archiveWanted && shell.hasArchive
+  readonly property bool beepHasPlace: shell.usesRail && !formFactor.isTouch && sideBar.beepWanted && chatListModel.hasDefaultChat
+  readonly property int asideCount: ( shell.archiveHasPlace ? 1 : 0 ) + ( shell.beepHasPlace ? 1 : 0 )
+  readonly property real railHeight: shell.height - shell_safe_area.SafeArea.margins.top - shell_safe_area.SafeArea.margins.bottom
+  readonly property bool railShowsBee: sideBar.hasRoomForBee( shell.railHeight, theme.touchTargetSize, shell.screens.length, shell.asideCount )
+  readonly property bool asidesFit: sideBar.hasRoomForIcons( shell.railHeight, theme.touchTargetSize, shell.screens.length, shell.asideCount )
+  /** "archive", "beep", both or neither: one value, so that the two change together. */
+  readonly property string asides: !shell.asidesFit ? "" : ( shell.archiveHasPlace ? "archive " : "" ) + ( shell.beepHasPlace ? "beep" : "" )
+  onAsidesChanged: shell.placeAsides()
+
+  // **The keyboard's place first, then the move**: an item that goes takes the focus with it, and nothing else asks for it.
+  function placeAsides()
+  {
+    const archive = shell.asides.includes( "archive" )
+    const beep = shell.asides.includes( "beep" )
+    const chats = panes.count > 0 ? shell.pane( shell.chatsTabIndex ) : null
+    const chats_list = chats ? chats.master.get( 0 ) : null
+    if( archive && chats_list )
+      chats_list.leaveArchiveRow()
+    const window = shell.Window.window
+    const icon_goes = ( !archive && rail_archive_tab.activeFocus ) || ( !beep && rail_beep_tab.activeFocus )
+    sideBar.archiveShown = archive
+    sideBar.beepShown = beep
+    chatListModel.defaultChatAside = beep
+    if( chats_list && window && ( icon_goes || !window.activeFocusItem ) )
+      chats_list.takeFocus()
+  }
+
+  /** What pane's right column shows from an icon of the side bar: "archive", "beep", or "" for anything else. */
+  function asideIn( pane )
+  {
+    const root = pane && !pane.detailClosing ? pane.detail.root : null
+    if( !root )
+      return ""
+    if( sideBar.archiveShown && root.objectName === "archiveListScreen" )
+      return "archive"
+    return sideBar.beepShown && root.objectName === "conversationScreen" && root.isDefaultChat ? "beep" : ""
+  }
+  /** The same of the tab shown: the icon the bar's marker is on, "" while it is on a tab. */
+  readonly property string asideOpen:
+  {
+    const loader = panes.count > 0 && tab_bar.currentIndex === shell.chatsTabIndex ? panes.itemAt( shell.chatsTabIndex ) : null
+    return loader ? shell.asideIn( loader.item ) : ""
+  }
+
+  // As its row in the list opens it; already open, back to its first page.
+  function openAside( key )
+  {
+    const chats = shell.pane( shell.chatsTabIndex )
+    shell.showTab( shell.chatsTabIndex )
+    if( shell.asideIn( chats ) === key )
+    {
+      if( chats.detail.depth > 1 )
+        chats.detail.pop( null )
+      return
+    }
+    if( key === "archive" )
+    {
+      chats.showPage( Qt.resolvedUrl( "screens/ArchiveListScreen.qml" ), {} )
+      return
+    }
+    const beep = chatListModel.defaultChatAsMap()
+    shell.openConversation( { chatId: beep.chatId, chatTitle: beep.title, chatColorHex: beep.colorHex, chatAvatarVersion: beep.avatarVersion } )
   }
 
   // The one way into Settings from outside its list -- the menu bar's
@@ -360,6 +601,8 @@ Item
     const current = loader ? loader.item : null
     if( !current )
       return false
+    if( tab_bar.currentIndex === shell.chatsTabIndex && shell.chatBackGoesToOrigin )
+      return true
     return current.detailHasBack || current.master.depth > 1 || tab_bar.currentIndex !== shell.chatsTabIndex
   }
 
@@ -371,6 +614,8 @@ Item
     const current = shell.currentPane()
     if( shell.usersSelecting )
       userSelection.end()
+    else if( tab_bar.currentIndex === shell.chatsTabIndex && shell.chatBackGoesToOrigin )
+      shell.backToChatOrigin()
     else if( current.detailHasBack )
       current.detail.back()
     else if( current.master.depth > 1 )
@@ -503,6 +748,7 @@ Item
     "settings/emoji-stickers": [ "screens/EmojiStickersScreen.qml", "emojiStickersScreen", "", "" ],
     "settings/general": [ "screens/SettingsGeneralScreen.qml", "settingsGeneral", "", "" ],
     "settings/general/shortcuts": [ "screens/SettingsGeneralScreen.qml", "settingsGeneral", "screens/ShortcutsScreen.qml", "" ],
+    "settings/general/chat-windows": [ "screens/SettingsGeneralScreen.qml", "settingsGeneral", "screens/ChatWindowsScreen.qml", "" ],
     "settings/general/close-action": [ "screens/SettingsGeneralScreen.qml", "settingsGeneral", "screens/CloseActionScreen.qml", "" ],
     "settings/office": [ "screens/SettingsOfficeScreen.qml", "settingsOffice", "", "" ],
     "settings/office/add-circle": [ "screens/SettingsOfficeScreen.qml", "settingsOffice", "screens/AddCircleScreen.qml", "addCircleScreen" ],
@@ -697,7 +943,9 @@ Item
       const chat = chatListModel.chatAsMap( args.chatId )
       if( !chat.title )
         return null
-      const conversation = shell.openConversation( { chatId: args.chatId, chatTitle: chat.title, chatColorHex: chat.colorHex, chatAvatarVersion: chat.avatarVersion } )
+      // No origin: a script's Back is always the Chats list's.
+      const conversation = shell.openConversation( { chatId: args.chatId, chatTitle: chat.title, chatColorHex: chat.colorHex, chatAvatarVersion: chat.avatarVersion,
+                                                      noOrigin: true } )
       if( name === "chat" )
         return conversation
       // What its header opens: a group's detail, the person's, or the people BEEP reaches now (an empty list says so).
@@ -751,6 +999,13 @@ Item
   // list's search even with a conversation beside it.
   function showSearch()
   {
+    const own = shell.ownPage()
+    if( own !== null )
+    {
+      if( own.revealChatSearch )
+        own.revealChatSearch()
+      return // over its chat, a page with something half written: it stays
+    }
     const pane = shell.currentPane()
     const top = ( pane.split ? pane.detail : pane.master ).currentItem
     const in_list = pane.split && pane.wide && shell.holdsFocus( pane.master ) // a list covered keeps its focus: not chosen then
@@ -775,12 +1030,30 @@ Item
   // closes; anywhere else, their list in Apps, their one home.
   function showPresetMessages()
   {
+    const own = shell.ownPage()
+    if( own !== null && own.togglePresetMessages && own.togglePresetMessages() )
+      return
+    shell.comeForward()
     const pane = shell.currentPane()
     const stack = pane.split ? pane.detail : pane.master
     const top = stack.currentItem
     if( top && top.togglePresetMessages && top.togglePresetMessages() )
       return
     shell.showAppsTool( "screens/PresetMessagesScreen.qml", "presetMessagesScreen" )
+  }
+
+  /** The page on top in the chat's own window that has the focus; null with none. */
+  function ownPage()
+  {
+    const notices = chatWindows !== null ? shell.chatNotices( chatWindows.activeChat ) : null
+    return notices ? notices.page : null
+  }
+
+  /** A command given in a chat's own window (its keys, the Mac's menu bar) opens a screen of the main one: that comes in front. */
+  function comeForward()
+  {
+    if( chatWindows !== null && chatWindows.activeChat )
+      chatWindows.mainWindowRequested()
   }
 
   AppActionRouter { navigator: shell }
@@ -834,13 +1107,113 @@ Item
     }
     if( placement === "host" )
       shell.keepMiniAppView( session_id )
-    // A game for one lives in no chat: shown in Apps, where it was played from.
-    const tab_index = pluginController.session( session_id ).solo === true ? shell.appsTabIndex : shell.chatsTabIndex
+    const tab_index = shell.sessionScreenTab( session_id, placement )
     const tab = shell.pane( tab_index )
     shell.showTab( tab_index )
     if( tab.detail.currentItem && tab.detail.currentItem.sessionId === session_id )
       return
     tab.pushInDetail( Qt.resolvedUrl( "screens/PluginSessionScreen.qml" ), { sessionId: session_id } )
+  }
+
+  /**
+   * The tab whose right column shows session_id's screen. A session with others is over its chat. **One for one lives in
+   * no chat**: Apps, where it was played from -- or over the chat whose "+" opened it, while that chat is in the column.
+   * A page in the browser already shown by the other tab stays there: a second screen would launch the page anew.
+   */
+  function sessionScreenTab( session_id, placement )
+  {
+    const session = pluginController.session( session_id )
+    if( session.solo !== true )
+      return shell.chatsTabIndex
+    const chat = session.openedFromChat ? shell.pane( shell.chatsTabIndex ).detail.get( 0 ) : null
+    const wanted = chat && chat.objectName === "conversationScreen" && chat.chatId === session.openedFromChat ? shell.chatsTabIndex : shell.appsTabIndex
+    if( placement === "host" )
+      return wanted // its view is lent to whichever screen shows it
+    const other = wanted === shell.chatsTabIndex ? shell.appsTabIndex : shell.chatsTabIndex
+    const shown = shell.pane( other ).detail.currentItem
+    return shown && shown.sessionId === session_id ? other : wanted
+  }
+
+  /** What openConversation() takes for chat_id, a chat of the list or a person not written to yet; null when there is neither (a group left, a contact removed). */
+  function conversationProps( chat_id )
+  {
+    if( !chat_id )
+      return null
+    const chat = chatListModel.chatAsMap( chat_id )
+    if( chat.title )
+      return { chatId: chat.chatId, chatTitle: chat.title, chatColorHex: chat.colorHex, chatAvatarVersion: chat.avatarVersion }
+    const user = userListModel.userAsMap( chat_id )
+    return user.displayName ? { chatId: user.userId, chatTitle: user.displayName, chatColorHex: user.colorHex, chatAvatarVersion: user.avatarVersion } : null
+  }
+
+  /** session_id's page is in sight: in its window or on a phone's screen. A page in the browser is the browser's to show: always. */
+  function miniAppPageInSight( session_id )
+  {
+    if( !miniAppView.webViewInUse )
+      return true
+    const host = miniAppView.host( session_id )
+    if( host )
+      return host.onScreen
+    const page_window = shell.pluginSessionWindows[ session_id ]
+    return page_window ? page_window.visible && page_window.visibility !== Window.Minimized : shell.fullScreenSessionId === session_id
+  }
+
+  /**
+   * A picture made in a Mini App goes in a chat's strip, where the person sends it or not: the chat the Mini App was
+   * opened from, else the one the person picks. **Only from a page in sight**: a parked page moves nothing on screen.
+   */
+  function placeMiniAppImage( session_id )
+  {
+    if( !shell.miniAppPageInSight( session_id ) )
+    {
+      miniAppImages.decline( session_id )
+      return
+    }
+    if( screenshotTaker.pasteBlockedNote.length > 0 ) // no chat could take it: said before one is asked for
+    {
+      miniAppImages.decline( session_id )
+      shell.showSnackbarInFront( screenshotTaker.pasteBlockedNote, 5000 )
+      return
+    }
+    const props = shell.conversationProps( pluginController.session( session_id ).openedFromChat )
+    if( props )
+    {
+      shell.putMiniAppImage( session_id, props )
+      return
+    }
+    if( chatWindows !== null )
+      chatWindows.mainWindowRequested()
+    shell.showTab( shell.appsTabIndex )
+    const page = shell.pane( shell.appsTabIndex ).pushInDetail( Qt.resolvedUrl( "screens/MiniAppImageChatScreen.qml" ), { sessionId: session_id } )
+    page.chatChosen.connect( function( chat_id ) { shell.putMiniAppImage( session_id, shell.conversationProps( chat_id ) ) } )
+  }
+
+  /** The chat comes forward as for a file dropped on its row, and takes the picture; the Mini App's own page over it steps back, still alive. */
+  function putMiniAppImage( session_id, props )
+  {
+    if( !props )
+    {
+      miniAppImages.decline( session_id )
+      return
+    }
+    if( chatWindows !== null && !chatWindows.openChats.includes( props.chatId ) && !chatWindows.opensApart( props.chatId ) )
+      chatWindows.mainWindowRequested()
+    const conversation = shell.openConversation( props )
+    if( !conversation )
+    {
+      miniAppImages.decline( session_id )
+      return
+    }
+    const stack = conversation.StackView.view
+    if( stack && stack.currentItem !== conversation && stack.currentItem.sessionId === session_id )
+      stack.pop( conversation )
+    conversation.takeMiniAppImage( session_id )
+  }
+
+  Connections
+  {
+    target: miniAppImages
+    function onImageReady( session_id ) { shell.placeMiniAppImage( session_id ) }
   }
 
   /** The sessions that asked for a window while the session was locked, by id: opened at the return if still live. */
@@ -912,7 +1285,7 @@ Item
     target: pluginController
     function onSessionStarted( session_id ) { shell.openPluginSession( session_id ) }
     function onOpenSessionRequested( session_id ) { shell.openPluginSession( session_id ) }
-    function onNoticeRequested( text ) { shell.showSnackbar( text, 5000 ) }
+    function onNoticeRequested( text ) { shell.showSnackbarInFront( text, 5000 ) }
     // **Deliberately the controller's own state**, as PluginSessionWindow's: the page goes with its session.
     function onSessionsChanged()
     {
@@ -953,18 +1326,6 @@ Item
    */
   property bool covered: false
 
-  /** The snackbar that waits for the cover to go: its text and its time; the last one asked for, as on the snackbar itself. */
-  property var waitingSnackbar: null
-
-  onCoveredChanged:
-  {
-    if( shell.covered || shell.waitingSnackbar === null )
-      return
-    const waiting = shell.waitingSnackbar
-    shell.waitingSnackbar = null
-    shell.showSnackbar( waiting.text, waiting.msecs, waiting.sessionId, waiting.screen, waiting.action )
-  }
-
   /**
    * The band under a game's lent web view on the shown screen (PluginSessionScreen.gameNoticeClearance), its height;
    * 0 with none. The view is native, drawn above the scene, and hides while anything of the Overlay is over it: **the
@@ -988,79 +1349,55 @@ Item
     const top = loader && loader.item && loader.item.detail ? loader.item.detail.currentItem : null
     return systemBanner.available && top !== null && top.showsLentView === true
   }
-  onNoticesGoOverAViewChanged:
+
+  // Where a line or a question is said, with chats in windows of their own:
+  // what names a chat, in that chat's window; what the person just asked for,
+  // in the window they asked it from; the rest here while this window can be
+  // seen, else in the chat window used last. **Never in a window nobody
+  // sees**: with none to be seen the line waits here for the window's return.
+
+  /** This window cannot be seen: in the tray or minimized. A phone's window is left to its system. */
+  readonly property bool putAway: !shell.onPhoneOrTablet && ( shell.Window.visibility === Window.Hidden || shell.Window.visibility === Window.Minimized )
+  readonly property bool windowActive: shell.Window.active && notificationController.applicationInFront
+  onWindowActiveChanged: if( shell.windowActive ) shell.frontChat = 0
+  /** The chat whose own window the person used last; 0 for this window. It stays while a dialog of the system has the keyboard. */
+  property var frontChat: 0
+
+  /** chat_id's own window's notices; null while it has none. */
+  function chatNotices( chat_id ) { return chatWindows !== null && chat_id ? chatWindows.noticesOf( chat_id ) : null }
+  /** The notices of the window the person is in. */
+  function frontNotices() { return shell.chatNotices( shell.frontChat ) || window_notices }
+  /** Where what belongs to no chat is said. */
+  function generalNotices()
   {
-    if( !shell.noticesGoOverAView || !notification_popup.opened )
-      return
-    const action = shell.snackbarAction
-    notification_timer.stop()
-    notification_popup.close()
-    shell.showSnackbar( notification_label.text, notification_timer.interval, shell.snackbarSessionId, shell.snackbarScreen, action )
+    const front = shell.putAway ? shell.chatNotices( shell.frontChat ) : null
+    return front !== null && !front.putAway ? front : window_notices
   }
 
-  Connections
-  {
-    target: systemBanner
-    function onTapped()
-    {
-      if( shell.snackbarScreen.length > 0 )
-        shell.showScreen( shell.snackbarScreen, {} )
-    }
-    function onActionTriggered()
-    {
-      if( shell.snackbarAction !== null )
-        shell.snackbarAction.run()
-    }
-  }
-
-  /** The plugin session the snackbar's text is about; empty for any other text. */
-  property string snackbarSessionId: ""
-  /** The screen a tap on the snackbar opens (a showScreen() name); empty: a tap does nothing. */
-  property string snackbarScreen: ""
-  /** The snackbar's button, { text, run }: what the person can do about the line at once (Open settings); null: none. */
-  property var snackbarAction: null
-
-  /**
-   * The one way onto the transient snackbar below, with its display time: a plugin notice stays longer than a toast.
-   * session_id (optional) names the plugin session a notice is about: withdrawSessionSnackbar() takes it back.
-   * screen (optional) is what a tap on it opens, by its showScreen() name.
-   * action (optional), { text, run }, is a button under the line, as Android's Snackbar has: it takes the keyboard's
-   * focus while the snackbar is up, as a small question would, and Escape closes it.
-   */
+  /** A line that belongs to no chat. With a screen it is this window's: only this one has the tabs. */
   function showSnackbar( text, msecs, session_id, screen, action )
   {
-    if( shell.covered )
-    {
-      shell.waitingSnackbar = { text: text, msecs: msecs, sessionId: session_id || "", screen: screen || "", action: action || null }
-      return
-    }
-    shell.snackbarSessionId = session_id || ""
-    shell.snackbarScreen = screen || ""
-    shell.snackbarAction = action || null
-    if( shell.noticesGoOverAView )
-    {
-      systemBanner.show( text, shell.snackbarAction !== null ? shell.snackbarAction.text : "", msecs, theme.textPrimaryColor, theme.backgroundColor )
-      return // the banner says itself to a screen reader
-    }
-    notification_label.text = text
-    notification_timer.interval = msecs
-    notification_popup.open()
-    notification_timer.restart()
-    notification_label.Accessible.announce( text, Accessible.Polite ) // the focus stays where it is: said, not only shown
+    const notices = screen ? window_notices : shell.generalNotices()
+    notices.showSnackbar( text, msecs, session_id, screen, action )
+  }
+  /** The answer to what the person just asked for. */
+  function showSnackbarInFront( text, msecs, action ) { shell.frontNotices().showSnackbar( text, msecs, "", "", action ) }
+  /** A line about a chat. */
+  function showSnackbarFor( chat_id, text, msecs, session_id )
+  {
+    const notices = shell.chatNotices( chat_id ) || shell.generalNotices()
+    notices.showSnackbar( text, msecs, session_id )
   }
 
-  // A session's notice goes once its screen is seen: the game says it itself, and the snackbar over its screen would hide a
-  // phone's native web view for the rest of its time. Any other text stays.
   function withdrawSessionSnackbar( session_id )
   {
-    if( shell.waitingSnackbar !== null && shell.waitingSnackbar.sessionId === session_id )
-      shell.waitingSnackbar = null
-    if( systemBanner.shown && shell.snackbarSessionId === session_id )
-      systemBanner.hide()
-    if( notification_popup.opened && shell.snackbarSessionId === session_id )
+    window_notices.withdrawSessionSnackbar( session_id )
+    const chats = chatWindows !== null ? chatWindows.openChats : []
+    for( const chat_id of chats )
     {
-      notification_timer.stop()
-      notification_popup.close()
+      const notices = shell.chatNotices( chat_id )
+      if( notices !== null )
+        notices.withdrawSessionSnackbar( session_id )
     }
   }
 
@@ -1146,6 +1483,30 @@ Item
     + appController.localAvatarVersion + "/" + encodeURIComponent( appController.localDisplayName )
     + "/" + encodeURIComponent( appController.localColorHex ) + "/" + shell.avatarTabFacePercent
 
+  // An icon of the side bar that is no tab: the Archive's and BEEP's. Its
+  // word on hover, as IconButton's: in the list it stood beside the picture.
+  component RailAside: NavTab
+  {
+    id: rail_aside
+
+    /** "archive" or "beep". */
+    required property string key
+
+    width: parent ? parent.width : implicitWidth
+    showLabel: false
+    checked: shell.asideOpen === rail_aside.key
+    onClicked: shell.openAside( rail_aside.key )
+    badgeCountPhrase: qsTr( "%n unread", "", rail_aside.badgeCount )
+
+    PlainToolTip
+    {
+      parent: rail_aside
+      delay: 600
+      visible: rail_aside.hovered && rail_aside.visible
+      plainText: rail_aside.text
+    }
+  }
+
   // The whole shell's safe area, read here rather than on shell itself.
   // **Deliberately a sibling, never an ancestor of another SafeArea reader**:
   // Qt 6.12 inherits an item's margins from its closest ancestor with a
@@ -1225,13 +1586,54 @@ Item
           source: theme.dark ? "qrc:/icons/beebeep-dark.svg" : "qrc:/icons/beebeep.svg"
           sourceSize: Qt.size( 40 * Screen.devicePixelRatio, 40 * Screen.devicePixelRatio )
           fillMode: Image.PreserveAspectFit
+          visible: shell.railShowsBee // the first to give up its place in a low window
         }
 
-        Item { width: 1; height: 16 }
+        Item { width: 1; height: 16; visible: shell.railShowsBee }
 
         Repeater
         {
-          model: shell.screens
+          model: shell.screens.slice( 0, shell.usersTabIndex + 1 )
+          delegate: rail_tab_component
+        }
+
+        RailAside
+        {
+          id: rail_archive_tab
+          objectName: "railArchive"
+          key: "archive"
+          visible: sideBar.archiveShown
+          //: A title: the noun, the list of archived chats.
+          text: qsTr( "Archive" )
+          icon.source: IconSource.source( "archive", theme.platform )
+          badgeCount: chatListModel.archivedUnreadCount
+        }
+
+        RailAside
+        {
+          id: rail_beep_tab
+          objectName: "railBeep"
+          key: "beep"
+          visible: sideBar.beepShown
+          text: appController.defaultChatTitleWithAudience
+          readonly property var chat: chatListModel.hasDefaultChat ? chatListModel.defaultChatAsMap() : ( {} )
+          // The shape it has in the list, **in the bar's own colours**: its amber alone, with no name beside it, is too pale on a light bar.
+          icon.source: IconSource.source( "beep", theme.platform )
+          badgeCount: chatListModel.defaultChatUnreadCount
+
+          TapHandler
+          {
+            acceptedButtons: Qt.RightButton
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus // a touchscreen's tap is no right click
+            onTapped: function( event_point ) { rail_beep_menu.openFor( rail_beep_tab, event_point.position.x, event_point.position.y, rail_beep_tab.chat.chatId, true ) }
+          }
+
+          ChatRowMenu { id: rail_beep_menu }
+        }
+
+        Repeater
+        {
+          model: shell.screens.slice( shell.usersTabIndex + 1 ).filter( tab => tab.foot !== true )
           delegate: rail_tab_component
         }
       }
@@ -1241,6 +1643,8 @@ Item
       Column
       {
         objectName: "railFoot"
+        // A phone on its side with its keyboard open: no room for both, and the tabs above stay clear of these.
+        visible: !formFactor.isTouch || shell.railHeight >= 24 + shell.screens.length * theme.touchTargetSize
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
@@ -1249,7 +1653,7 @@ Item
 
         Repeater
         {
-          model: shell.screens
+          model: shell.screens.filter( tab => tab.foot === true )
           delegate: rail_tab_component
         }
       }
@@ -1257,29 +1661,26 @@ Item
       // The same NavTab the bottom TabBar uses, icon-only here (72px
       // can't fit a translated label) -- a TabButton outside a TabBar
       // is just a checkable button, so checked/onClicked are wired to
-      // tab_bar.currentIndex by hand. Each column shows its own tabs: the
-      // top one those without foot, the foot the others.
+      // tab_bar.currentIndex by hand.
       Component
       {
         id: rail_tab_component
 
         NavTab
         {
-          required property int index
           required property var modelData
-          readonly property bool inFoot: parent ? parent.objectName === "railFoot" : false
-          visible: modelData.foot === true ? inFoot : !inFoot
+          readonly property int tabIndex: shell.tabIndex( modelData.key )
           width: parent ? parent.width : implicitWidth
           text: modelData.title // plain: the app's own tab titles
           showLabel: false
           icon.source: modelData.isAvatarTab ? shell.localAvatarIconSource : IconSource.source( checked ? modelData.iconSelected : modelData.icon, theme.platform ) // filled while selected
           tintIcon: !modelData.isAvatarTab
-          checked: index === tab_bar.currentIndex
-          onClicked: shell.chooseTab( index, index === tab_bar.currentIndex )
-          badgeCount: shell.tabBadgeCount( index )
-          badgeCountPhrase: shell.tabBadgeCountPhrase( index )
-          badgeColor: shell.tabBadgeColor( index )
-          badgeTextColor: shell.tabBadgeTextColor( index )
+          checked: tabIndex === tab_bar.currentIndex && shell.asideOpen.length === 0
+          onClicked: shell.chooseTab( tabIndex, tabIndex === tab_bar.currentIndex )
+          badgeCount: shell.tabBadgeCount( tabIndex )
+          badgeCountPhrase: shell.tabBadgeCountPhrase( tabIndex )
+          badgeColor: shell.tabBadgeColor( tabIndex )
+          badgeTextColor: shell.tabBadgeTextColor( tabIndex )
         }
       }
     }
@@ -1892,8 +2293,8 @@ Item
           onClicked:
           {
             appController.stopUsingBluetooth()
-            //: After the Bluetooth bar's "Don't use Bluetooth", which turned off two switches: the search's Bluetooth switch, on the "Add users" screen's last row, and "Bluetooth always on", in Settings > Network. Three lines at most on a phone.
-            shell.showSnackbar( qsTr( "Bluetooth is off for BeeBEEP. Turn it on in Add users > How BeeBEEP searches and in Settings > Network." ), 5000 )
+            //: After the Bluetooth bar's "Don't use Bluetooth", which turned off the "Use Bluetooth" switch, in Settings > Network. Three lines at most on a phone.
+            shell.showSnackbar( qsTr( "BeeBEEP no longer uses Bluetooth. You can turn it on again in Settings > Network." ), 5000 )
           }
         }
       }
@@ -2374,7 +2775,12 @@ Item
               wide: shell.isWide
               current: pane_loader.isCurrent
               onConversationRequested: function( props ) { shell.openConversation( props ) }
+              onDoubleClickGuardRequested: function( scene_point ) { shell.guardDoubleClick( scene_point, pane_loader.index ) }
+              onDetailRootBackRequested: shell.backFromColumnRoot( pane_loader.item, pane_loader.index )
+              detailRootBackChatId: pane_loader.index === shell.chatsTabIndex && shell.chatOriginTab >= 0 ? shell.chatOriginChatId : undefined
               onSettingsSectionRequested: function( source, name ) { shell.showSettingsPage( source, name, "", "" ) }
+              onPlaceChangeRequested: function( conversation ) { shell.moveToOwnWindow( conversation ) }
+              onOwnWindowRequested: function( chatId ) { shell.openInOwnWindow( chatId ) }
             }
           }
         }
@@ -2384,6 +2790,7 @@ Item
       {
         id: tab_bar
         objectName: "navigationTabBar"
+        onCurrentIndexChanged: shell.rememberChatOrigin( shell.chatsTabIndex, undefined ) // any change of tab forgets it
         Layout.fillWidth: true
         // Hidden while a phone's keyboard is up: Main.qml shrinks the
         // content to the keyboard's top edge, and the tabs would otherwise
@@ -2440,7 +2847,7 @@ Item
             text: modelData.title // plain: the app's own tab titles
             showLabel: shell.barShowsLabels
             minimumHeight: Math.max( theme.touchTargetSize, theme.tabBarHeight )
-            onPressed: bar_tab.wasCurrent = index === tab_bar.currentIndex
+            onPressStarted: bar_tab.wasCurrent = index === tab_bar.currentIndex
             onClicked: shell.chooseTab( index, bar_tab.wasCurrent )
             icon.source: modelData.isAvatarTab ? shell.localAvatarIconSource : IconSource.source( checked ? modelData.iconSelected : modelData.icon, theme.platform ) // filled while selected
             tintIcon: !modelData.isAvatarTab
@@ -2504,41 +2911,6 @@ Item
     onDeclined: ringController.answer( false )
   }
 
-  // The same file again in one chat while the earlier send has not arrived: the person chooses which one to cancel.
-  // Cancel, Escape and a tap outside keep the earlier send: nothing already on its way is lost by accident.
-  ConfirmDialog
-  {
-    id: same_file_dialog
-    objectName: "sameFileDialog"
-    property string actionId: ""
-    property var chatId: 0
-    property string chatName: ""
-    property var fileNames: []
-    anchors.centerIn: parent
-    width: Math.min( shell.width * 0.9, 360 )
-    //: The question's title: %1 the person or the group, the name first.
-    heading: qsTr( "%1 - File already sent" ).arg( same_file_dialog.chatName )
-    cancelText: qsTr( "No, cancel this one" )
-    actions: ConfirmAction
-    {
-      destructive: true
-      //: Sends this one and cancels the earlier send.
-      text: qsTr( "Yes, cancel the previous one" )
-      onTriggered: fileTransferController.answerSameFileQuestion( same_file_dialog.actionId, same_file_dialog.chatId, true )
-    }
-    onRejected: fileTransferController.answerSameFileQuestion( same_file_dialog.actionId, same_file_dialog.chatId, false )
-
-    Label
-    {
-      objectName: "sameFileQuestionText"
-      width: parent.width
-      wrapMode: Text.Wrap
-      textFormat: Text.PlainText // a file's name may hold anything
-      //: %1 the person or the group, %2 the file's name (several, separated by commas, when the same action holds several).
-      text: qsTr( "You have already sent \"%2\" to %1 and it has not arrived yet. Send it again?" ).arg( same_file_dialog.chatName ).arg( same_file_dialog.fileNames.join( ", " ) )
-    }
-  }
-
   // "Use a separate identity on this computer": this data folder becomes a new person, its chats kept; BeeBEEP starts again.
   ConfirmDialog
   {
@@ -2570,43 +2942,6 @@ Item
 
   // "Restore from a backup file..." from the Shell (appActions.restoreBackup): BeeBEEP starts again to restore.
   RestoreBackupFlow { id: restore_backup_flow; objectName: "restoreBackupFlow" }
-
-  // Before a peer's file or link is opened (askBeforeOpening()): the title names what, the body why to think twice.
-  ConfirmDialog
-  {
-    id: open_confirm_dialog
-    objectName: "openConfirmDialog"
-    property string openKind // askBeforeOpening()'s: never ConfirmDialog's own kind, its icon
-    property string target
-    property var details: ( {} )
-    anchors.centerIn: parent
-    width: Math.min( shell.width * 0.9, 360 )
-    //: %1 is the file's name, or the other computer's, or the web site's.
-    heading: open_confirm_dialog.openKind === "runnable" ? qsTr( "%1 - Open file?" ).arg( open_confirm_dialog.details.fileName || "" )
-             : open_confirm_dialog.openKind === "network" ? qsTr( "%1 - Open link?" ).arg( open_confirm_dialog.details.host || "" )
-             : qsTr( "%1 - Open in browser?" ).arg( open_confirm_dialog.details.host || "" )
-    actions: ConfirmAction
-    {
-      //: A button: the verb.
-      text: qsTr( "Open" )
-      onTriggered: attachmentOpener.openConfirmed( open_confirm_dialog.openKind, open_confirm_dialog.target )
-    }
-
-    PlainLabel
-    {
-      id: open_confirm_body
-      width: open_confirm_dialog.availableWidth
-      wrapMode: Text.WordWrap
-      text: open_confirm_dialog.openKind === "runnable"
-            //: %1 is who sent the file.
-            ? qsTr( "This file can run programs on your computer. Open it only if you trust %1." ).arg( open_confirm_dialog.details.sender || "" )
-            : open_confirm_dialog.openKind === "network"
-              //: %1 is the other computer's name.
-              ? qsTr( "This link points to another computer (%1). Opening it may send your sign-in to that computer." ).arg( open_confirm_dialog.details.host || "" )
-              //: %1 is who sent the invitation, %2 the app it is for.
-              : qsTr( "%1 sent this link to get %2." ).arg( open_confirm_dialog.details.sender || "" ).arg( open_confirm_dialog.details.plugin || "" )
-    }
-  }
 
   // BeeBEEP's sentence before Android's battery question, once, while
   // batteryExemption.askPending; it waits while the splash, the network
@@ -2656,7 +2991,7 @@ Item
   {
     target: notificationController
     // A plugin's notify() while the window is active.
-    function onPluginNoticeRequested( text, sessionId ) { shell.showSnackbar( text, 5000, sessionId ) }
+    function onPluginNoticeRequested( text, sessionId ) { shell.showSnackbarFor( pluginController.session( sessionId ).chatId, text, 5000, sessionId ) }
     function onPluginNoticeWithdrawn( sessionId ) { shell.withdrawSessionSnackbar( sessionId ) }
     // Later: a chat's first message is told here before its row is in the list.
     function onWindowShowRequested( messageChatId ) { Qt.callLater( shell.showMessagedChat, messageChatId ) }
@@ -2681,7 +3016,7 @@ Item
   Connections
   {
     target: ringController
-    function onNoticeRequested( text ) { shell.showSnackbar( text, 5000 ) }
+    function onNoticeRequested( text ) { shell.showSnackbarInFront( text, 5000 ) }
     function onMicrophoneDenied( text ) { shell.sayMicrophoneDenied( text ) }
   }
 
@@ -2696,14 +3031,14 @@ Item
   function sayMicrophoneDenied( text )
   {
     const action = microphoneAccess.canOpenSettings() ? { text: microphoneAccess.settingsActionText(), run: () => microphoneAccess.openSettings() } : null
-    shell.showSnackbar( text, action ? 10000 : 8000, "", "", action )
+    shell.showSnackbarInFront( text, action ? 10000 : 8000, action )
   }
 
   // "Share..." on a file whose sheet could not open: why, in one line.
   Connections
   {
     target: systemShare
-    function onFailed( reason ) { shell.showSnackbar( reason, 5000 ) }
+    function onFailed( reason ) { shell.showSnackbarInFront( reason, 5000 ) }
   }
 
   // The support file is written (Settings > Help, "Ask for help"): a desktop opens its folder, a phone -- with no Downloads
@@ -2736,7 +3071,7 @@ Item
   Connections
   {
     target: screenCapturePermission
-    function onDenied( text ) { shell.showSnackbar( text, 8000 ) }
+    function onDenied( text ) { shell.showSnackbarInFront( text, 8000 ) }
   }
 
   // Reuses the exact same snackbar as appController.notificationReceived()
@@ -2745,123 +3080,55 @@ Item
   Connections
   {
     target: fileTransferController
-    function onFileTransferWarning( chatId, text ) { shell.showSnackbar( text, 3000 ) }
+    function onFileTransferWarning( chatId, text ) { shell.showSnackbarFor( chatId, text, 3000 ) }
     function onSameFileQuestionAsked( actionId, chatId, chatName, fileNames )
     {
-      same_file_dialog.actionId = actionId
-      same_file_dialog.chatId = chatId
-      same_file_dialog.chatName = chatName
-      same_file_dialog.fileNames = fileNames
-      same_file_dialog.open()
+      const notices = shell.chatNotices( chatId ) || window_notices
+      notices.askSameFile( actionId, chatId, chatName, fileNames )
     }
-    function onFileTransferError( messageId, chatId, reason ) { shell.showSnackbar( reason, 3000 ) }
+    function onFileTransferError( messageId, chatId, reason ) { shell.showSnackbarFor( chatId, reason, 3000 ) }
   }
 
-  // Inverted surface (dark on light, light on dark) -- the one snackbar
-  // convention that reads as "transient system message" in both themes.
-  Popup
+  // The snackbar and the questions of this window; a chat's own window has its own (ChatWindow).
+  WindowNotices
   {
-    id: notification_popup
-    x: ( shell.width - width ) / 2
-    // In the band under a game's lent web view, at its bottom: 8 above the
-    // tabs or the edge, or the safe area where it is larger -- the band's
-    // own gap below. Else above the bottom tabs while they show (their
-    // height holds the safe area already), never over them; above a phone's
-    // chat's composer where the chat took the tabs' place; above the safe
-    // area otherwise.
-    y: shell.gameNoticeClearance > 0 ? shell.height - height - ( tab_bar.visible ? tab_bar.height + 8 : Math.max( 8, shell_safe_area.SafeArea.margins.bottom ) )
-                                     : shell.height - height - ( tab_bar.visible ? tab_bar.height + 12
-                                                                                 : shell.chatComposerClearance > 0 ? shell.chatComposerClearance + 12
-                                                                                                                   : 24 + shell_safe_area.SafeArea.margins.bottom )
-    width: Math.min( shell.width * 0.9, 360 )
-    modal: false
-    // With a button, the keyboard reaches it: the snackbar takes the focus as a small question would, and gives it back.
-    focus: shell.snackbarAction !== null
-    closePolicy: shell.snackbarAction !== null ? Popup.CloseOnEscape : Popup.NoAutoClose
-    padding: 12
-    // Each side too: FluentWinUI3's Popup sets the four itself, which padding alone does not override.
-    leftPadding: padding
-    rightPadding: padding
-    topPadding: padding
-    bottomPadding: padding
+    id: window_notices
+    objectName: "windowNotices"
+    anchors.fill: parent
+    putAway: shell.putAway
+    covered: shell.covered || shell.putAway
+    overAView: shell.noticesGoOverAView
+    gameNoticeClearance: shell.gameNoticeClearance
+    // Above the bottom tabs while they show (their height holds the safe area already), never over them; above a phone's
+    // chat's composer where the chat took the tabs' place; above the safe area otherwise.
+    edgeClearance: tab_bar.visible ? tab_bar.height : 0
+    bottomClearance: tab_bar.visible ? tab_bar.height : shell.chatComposerClearance
+    safeBottom: shell_safe_area.SafeArea.margins.bottom
+    onScreenRequested: function( screen ) { shell.showScreen( screen, {} ) }
+  }
 
-    background: Rectangle
+  // Over everything of the Shell while a double click begun on a row may still end (guardDoubleClick()): only a press
+  // where that one began is kept, a press anywhere else goes through. The keyboard never meets it.
+  MouseArea
+  {
+    id: double_click_guard
+    objectName: "doubleClickGuard"
+    property point from
+    anchors.fill: parent
+    z: 1000
+    // Not there at all between two double clicks: nothing over the Shell for what looks at its items.
+    visible: double_click_guard_time.running
+    onPressed: function( mouse )
     {
-      color: theme.textPrimaryColor
-      radius: theme.chipRadius
+      const distance = Qt.styleHints.mouseDoubleClickDistance
+      mouse.accepted = Math.abs( mouse.x - from.x ) <= distance && Math.abs( mouse.y - from.y ) <= distance
     }
+    onReleased: double_click_guard_time.stop() // one press kept, no more
+  }
 
-    // The content item, not a child anchored to fill it: the popup takes its
-    // height from the text's own, measured at the width it wraps to, so a
-    // text that wraps to a second line is shown whole. The button, when
-    // there is one, under the line on its trailing side, anchored there.
-    // **Deliberately an Item whose height is a binding**, never a Column:
-    // a Column sizes itself and places its children only at its next
-    // polish, so right after open() the popup was as short as its padding
-    // and the button at the top -- a click on the line fell outside it
-    // under a style that opens at once (Fusion, Basic). Never a row either,
-    // whose wrapped Label would read its own height back.
-    contentItem: Item
-    {
-      implicitHeight: notification_label.implicitHeight + ( notification_action.visible ? 8 + notification_action.implicitHeight : 0 )
-
-      Label
-      {
-        id: notification_label
-        objectName: "snackbarText"
-        textFormat: Text.PlainText
-        width: parent.width
-        color: theme.backgroundColor
-        wrapMode: Text.WordWrap
-        // Two lines at most in a game's band, cut with "...": a third would reach the game's view and hide it.
-        maximumLineCount: shell.gameNoticeClearance > 0 ? 2 : undefined
-        elide: Text.ElideRight
-
-        // A notice that names a place: a tap goes there (the same place has its own way in, the snackbar only shortens it).
-        TapHandler
-        {
-          enabled: shell.snackbarScreen.length > 0
-          onTapped:
-          {
-            const screen = shell.snackbarScreen
-            notification_timer.stop()
-            notification_popup.close()
-            shell.showScreen( screen, {} )
-          }
-        }
-      }
-
-      ActionButton
-      {
-        id: notification_action
-        objectName: "snackbarAction"
-        anchors.top: notification_label.bottom
-        anchors.topMargin: 8
-        anchors.right: parent.right
-        visible: shell.snackbarAction !== null
-        kind: "filled" // the accent's own fill and word: readable on the snackbar's dark ground and on its light one
-        text: shell.snackbarAction !== null ? shell.snackbarAction.text : ""
-        // The keyboard's focus as the snackbar opens (the popup takes it for this button): Enter or Space presses it,
-        // Escape closes the line, and the focus goes back where it was.
-        focus: visible
-        onClicked:
-        {
-          const action = shell.snackbarAction
-          notification_timer.stop()
-          notification_popup.close()
-          if( action !== null )
-            action.run()
-        }
-      }
-    }
-
-    Timer
-    {
-      id: notification_timer
-      interval: 3000
-      onTriggered: notification_popup.close()
-    }
-
-    onClosed: shell.snackbarAction = null
+  Timer
+  {
+    id: double_click_guard_time
+    interval: Qt.styleHints.mouseDoubleClickInterval
   }
 }

@@ -136,6 +136,7 @@ Item
       {
         id: search_field
         objectName: "codeViewerSearchField"
+        inputMethodHints: Qt.ImhNoFullscreen
         Layout.fillWidth: true
         placeholderText: qsTr( "Search in the code" )
         color: theme.textPrimaryColor

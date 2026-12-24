@@ -90,7 +90,7 @@ public:
   using ConfigSource = std::function<PluginConfig()>;
 
   /** @brief The protocol version the banner and the `auth` reply name: fields and commands only grow. */
-  static constexpr int c_protocolVersion = 1;
+  static constexpr int c_protocolVersion = 2;
 
   PluginBridgeServer( NetworkStats& stats, ConfigSource config_source, QObject* parent = nullptr );
   ~PluginBridgeServer() override;
@@ -156,6 +156,7 @@ private:
   void registerCommands();
   [[nodiscard]] QJsonObject guard( const QString& name, const QJsonObject& request, PluginBridgeConnection* connection );
   [[nodiscard]] QJsonObject handleSend( const QJsonObject& request, PluginBridgeConnection* connection, bool to_one ) const;
+  [[nodiscard]] QJsonObject handleShareImage( const QJsonObject& request, PluginBridgeConnection* connection ) const;
   [[nodiscard]] int pendingConnections() const;
 
   NetworkStats& m_stats;

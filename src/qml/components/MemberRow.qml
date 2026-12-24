@@ -127,10 +127,11 @@ FocusScope
     focusPolicy: member_row.choosable ? Qt.StrongFocus : Qt.NoFocus
     hoverEnabled: false
     text: member_row.displayName
+    checkable: member_row.tickable // its own state, the one Windows hears; the owner decides the choice, so a tap's own turn is undone
+    checked: member_row.ticked
+    onToggled: toggle()
     Accessible.ignored: !member_row.choosable
     Accessible.role: member_row.tickable ? Accessible.CheckBox : member_row.clickable ? Accessible.Button : Accessible.ListItem
-    Accessible.checkable: member_row.tickable
-    Accessible.checked: member_row.ticked
     Accessible.name: member_row.displayName
     Accessible.description: member_row.subtitle
     Accessible.onPressAction: press_area.clicked()

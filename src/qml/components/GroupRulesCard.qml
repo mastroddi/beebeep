@@ -171,7 +171,7 @@ SettingsSection
         objectName: "removeDaysField"
         Layout.preferredWidth: 110
         text: group_rules_card.removeAfterDays
-        inputMethodHints: Qt.ImhDigitsOnly
+        inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhNoFullscreen
         validator: IntValidator { bottom: 1; top: appController.maxInactiveUserDays }
         Accessible.name: qsTr( "Days of use before a member is removed" )
         Accessible.description: remove_row.subtitle

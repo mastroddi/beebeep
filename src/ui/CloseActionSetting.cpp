@@ -30,7 +30,9 @@
 namespace
 {
 
+#if !defined( Q_OS_MACOS ) // no choice on a Mac
 constexpr auto c_closeActionKey = "SystemTray/CloseAction";
+#endif
 // Retired: the switch the choice of three replaced. Removed, never read.
 constexpr auto c_retiredMinimizeToTrayKey = "SystemTray/MinimizeToTray";
 

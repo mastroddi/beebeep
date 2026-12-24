@@ -90,6 +90,8 @@ QString codeWord( CommandReplyCode code )
     return QStringLiteral( "autoAcceptKeyChangesLocked" );
   case CommandReplyCode::VoiceMessagesLocked:
     return QStringLiteral( "voiceMessagesLocked" );
+  case CommandReplyCode::BluetoothUseLocked:
+    return QStringLiteral( "bluetoothUseLocked" );
   case CommandReplyCode::KeepMessagesLocked:
     return QStringLiteral( "keepMessagesLocked" );
   case CommandReplyCode::DefaultChatReceiveOnly:

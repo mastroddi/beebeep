@@ -49,8 +49,7 @@ class CoreClient;
  * Mini App here may have a newer version (SmartCatalogueCheck): updateCount()
  * says how many do, for the badges. An
  * entry's `installedVersion` is 0 when it is not here. **`packs` is empty
- * until a content bundle can be installed**: the section is there, and says
- * so, from the first version.
+ * until a content bundle can be installed**: nothing speaks of packs until then.
  */
 class CatalogueController : public QObject
 {
@@ -83,13 +82,13 @@ public:
   [[nodiscard]] const QVariantList& miniApps() const noexcept { return m_miniApps; }
   /** @brief How many Mini Apps installed here have a newer version in the catalogue. One not installed never counts. */
   [[nodiscard]] int updateCount() const;
-  /** @brief CataloguePolicy::offersMiniApps(): whether this platform is offered the Mini Apps at all. */
+  /** @brief CataloguePolicy::offersMiniApps() here: whether this platform is offered the Mini Apps at all. */
   [[nodiscard]] bool offersMiniApps() const noexcept;
   [[nodiscard]] const QVariantList& packs() const noexcept { return m_packs; }
   [[nodiscard]] QDateTime lastRead() const { return m_lastRead; }
   /** @brief "idle" (no read yet), "reading", "ok", "unreachable", "untrusted" or "off". */
   [[nodiscard]] const QString& readState() const noexcept { return m_readState; }
-  /** @brief Whether this BeeBEEP has a catalogue: every way in is shown only then. False until Core has answered. */
+  /** @brief Whether this BeeBEEP has a catalogue: every way in is shown only then, and only where it may be fetched. False until Core has answered. */
   [[nodiscard]] bool available() const noexcept { return m_available; }
   [[nodiscard]] bool fetchAllowed() const noexcept { return m_fetchAllowed; }
   /** @brief The entry being downloaded or installed; empty when none. */
@@ -127,8 +126,10 @@ public:
 
   /** @brief **Testing only**: these entries, with no reader behind them, read at last_read (none by default). */
   void setEntriesForTesting( const QVariantList& mini_apps, const QDateTime& last_read = QDateTime() );
-  /** @brief **Testing only**: a catalogue there or not, as the administrator's source decides. */
-  void setAvailableForTesting( bool available );
+  /** @brief **Testing only**: these packs, as once a content bundle can be installed. */
+  void setPacksForTesting( const QVariantList& packs );
+  /** @brief **Testing only**: a catalogue there or not, and to be fetched or not, as the platform and the administrator decide. */
+  void setAvailableForTesting( bool available, bool fetch_allowed = true );
   /** @brief **Testing only**: entry \p id's last result, as an install's end sets it; an empty text clears it. */
   void setResultForTesting( const QString& id, const QString& text, bool installed ) { setResult( id, text, installed ); }
   /** @brief **Testing only**: the entries' icons, id to PNG, with no reader behind them. */

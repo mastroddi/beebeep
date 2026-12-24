@@ -28,6 +28,7 @@
 #include <QByteArray>
 
 class BluetoothLinkObserverInterface;
+struct MeshConfig;
 
 /**
  * @class BluetoothPeripheralBackendInterface
@@ -75,6 +76,9 @@ public:
 
   /** @brief Sets the beacon id of the scan response (BluetoothBeaconId), restarting an advertisement on the air; empty sends no scan response. */
   virtual void setBeaconId( const QByteArray& beacon_id ) { Q_UNUSED( beacon_id ); }
+
+  /** @brief The mesh's numbers the backend uses itself: bluetoothNotifyBurst and bluetoothNotifyPerSecond, from now on. */
+  virtual void setMeshConfig( const MeshConfig& config ) { Q_UNUSED( config ); }
 };
 
 #endif // MM_BLUETOOTHPERIPHERALBACKENDINTERFACE_H

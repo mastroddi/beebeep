@@ -74,6 +74,9 @@ public:
   /** @brief The way back, for Main.qml: WindowShower::showAsItWas(). */
   Q_INVOKABLE void showAsItWas( QWindow* window ) const;
 
+  /** @brief Shows window minimized, whatever else it is: maximized stays its state once brought back (QWindow::showMinimized() would drop it). */
+  Q_INVOKABLE void showMinimizedAsItWas( QWindow* window ) const;
+
   /**
    * @brief What the close button does now for window, given the action chosen (a CloseActionSetting name): its name.
    *

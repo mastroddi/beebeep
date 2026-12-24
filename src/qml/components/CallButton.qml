@@ -64,8 +64,6 @@ ColumnLayout
     KeyNavigation.backtab: call_button_column.backtabTarget
     Accessible.role: Accessible.Button
     Accessible.name: text
-    Accessible.checkable: checkable
-    Accessible.checked: checked
     onClicked: call_button_column.clicked()
 
     readonly property color tint: call_button_column.danger ? theme.dangerColor : theme.textPrimaryColor

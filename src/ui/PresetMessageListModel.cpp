@@ -25,26 +25,13 @@
 #include "PresetMessageListModel.h"
 #include "CoreClient.h"
 #include "PresetMessageList.h"
+#include "TextFold.h"
 #include "TextRules.h"
 
 #include <algorithm>
 
 namespace
 {
-
-/** @brief text in lower case without its accents (an "e" with an acute accent becomes a plain "e"): what the filter compares. */
-QString foldedForSearch( const QString& text )
-{
-  const QString decomposed = text.normalized( QString::NormalizationForm_KD );
-  QString folded;
-  folded.reserve( decomposed.size() );
-  for( const QChar c : decomposed )
-  {
-    if( c.category() != QChar::Mark_NonSpacing )
-      folded.append( c );
-  }
-  return folded.toCaseFolded();
-}
 
 /** @brief The text's first line that holds something, trimmed. */
 QString firstLine( const QString& text )
@@ -131,11 +118,11 @@ int PresetMessageListModel::maxNameLength() noexcept
 
 QVariantList PresetMessageListModel::matching( const QString& query ) const
 {
-  const QString folded_query = foldedForSearch( query.trimmed() );
+  const QString folded_query = TextFold::folded( query.trimmed() );
   QVariantList rows;
   for( const PresetMessage& preset : m_rows )
   {
-    if( !folded_query.isEmpty() && !foldedForSearch( preset.name ).contains( folded_query ) && !foldedForSearch( preset.text ).contains( folded_query ) )
+    if( !folded_query.isEmpty() && !TextFold::folded( preset.name ).contains( folded_query ) && !TextFold::folded( preset.text ).contains( folded_query ) )
       continue;
     rows.append( mapOf( preset ) );
   }

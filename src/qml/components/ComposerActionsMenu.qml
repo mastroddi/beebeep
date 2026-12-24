@@ -54,6 +54,8 @@ Item
   property bool canTakeScreenshot: false
   /** Why Screenshot is turned off by the administrator ("Blocked by the administrator"); empty otherwise. The entry then stays, muted, its note the reason. */
   property string screenshotNote: ""
+  /** The Mini Apps that make something for a chat (pluginController.chatMenuApps), a row each after everything else; empty in BEEP. */
+  property var miniApps: []
   /** The menu is open: the button shows it in the accent colour. */
   readonly property bool opened: actions_menu.opened
 
@@ -66,10 +68,12 @@ Item
     { action: "screenshot", text: qsTr( "Screenshot" ), icon: "camera", available: composer_actions.canTakeScreenshot || composer_actions.screenshotNote.length > 0,
       note: composer_actions.screenshotNote },
     { action: "presetMessages", text: qsTr( "Preset messages" ), icon: "preset-message", available: true }
-  ]
+  ].concat( composer_actions.miniApps.map( ( app, index ) => ( { action: "miniApp/" + app.id, text: app.name, icon: app.icon, iconUrl: app.iconUrl,
+                                                                available: true, startsGroup: index === 0 } ) ) )
   /** What the menu offers now. */
   readonly property var entries: allEntries.filter( entry => entry.available )
 
+  /** A Mini App's row says "miniApp/<id>". */
   signal triggered( string action )
 
   function open()

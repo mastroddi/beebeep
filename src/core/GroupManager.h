@@ -381,19 +381,55 @@ public:
   /** @brief See setStampCeiling(). */
   [[nodiscard]] inline const QDateTime& stampCeiling() const noexcept { return m_stampCeiling; }
 
+  /**
+   * @brief The latest stamp that counts in our own copy of a group: one past it is no stamp, as it already is for everybody else.
+   *
+   * **Why**: a copy written while our clock was years ahead is refused by
+   * the others, and would refuse theirs for as long. Core sets it with
+   * setStampCeiling(), under a stricter condition: only with a clock that
+   * cannot be far behind, or good stamps would look years ahead.
+   * @param ceiling The latest stamp that counts; invalid for none.
+   */
+  inline void setHeldStampCeiling( const QDateTime& ceiling ) { m_heldStampCeiling = ceiling; }
+  /** @brief See setHeldStampCeiling(). */
+  [[nodiscard]] inline const QDateTime& heldStampCeiling() const noexcept { return m_heldStampCeiling; }
+
+  /**
+   * @brief Our copy of a group as it counts against an incoming one: every stamp past heldStampCeiling() taken for none, the rest untouched.
+   *
+   * Only for judging, never to store or show: the values stay as held
+   * until something replaces them. With the admins' stamp past the
+   * ceiling, the admins are those of before it (Group::adminsBeforeJump())
+   * when known.
+   */
+  [[nodiscard]] Group asItCounts( const Group& local ) const;
+
+  /**
+   * @brief asItCounts(), but a group we are out of stays as held for a join by the old path.
+   *
+   * **A leave is a consent withdrawn**: a 5.x peer sends its group again
+   * at any time and asks nobody, so a leave stamped far ahead must still
+   * stand against it. An invitation we accept is our own word, and counts.
+   */
+  [[nodiscard]] Group asItCounts( const Group& local, const JoinFacts& join_facts ) const;
+
+  /** @brief True when some stamp of our copy is past heldStampCeiling(): the others refused that value, and hold another. */
+  [[nodiscard]] bool holdsAStampPastTheCeiling( const Group& local ) const;
+
   /** @brief True when incoming's aspect carries a timestamp strictly newer than local's (or local holds none) -- the last-writer-wins test, asked before anything else. */
   [[nodiscard]] static bool isNewer( const Group& local, const Group& incoming, GroupAspectSigning::Aspect aspect );
   /** @brief The same test for a trailing aspect: incoming's timestamp strictly newer than local's aspect of that id, or local holds none. */
   [[nodiscard]] static bool isNewer( const Group& local, const GroupTrailingAspect& incoming );
 
 private:
-  /** Takes every stamp of incoming past m_stampCeiling for no stamp, a trailing aspect past it out; returns how many. */
-  int withoutStampsPastTheCeiling( Group& incoming ) const;
+  /** Takes every stamp of group past ceiling for no stamp, a trailing aspect past it out; returns how many. */
+  static int withoutStampsPast( const QDateTime& ceiling, Group& group );
 
   Group m_defaultGroup;
   QHash<VNumber, Group> m_groups;
 
   QDateTime m_stampCeiling; /**< See setStampCeiling(); invalid: none. */
+  QDateTime m_heldStampCeiling; /**< See setHeldStampCeiling(); invalid: none. */
 };
 
 // Inline Functions

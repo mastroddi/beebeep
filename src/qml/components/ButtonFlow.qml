@@ -36,12 +36,45 @@ import QtQuick
 // ActionButton in this row hands Tab and Shift+Tab to moveFocus(): to the
 // visible button beside, and past the row's edge on from where the default
 // chain leaves the row.
+//
+// **No button is wider than the row**: see holdButtons().
 Flow
 {
   id: button_flow
   layoutDirection: Qt.RightToLeft
 
   property bool movingFocus: false /**< True while moveFocus() moves it: a button so focused is not entering the row. */
+
+  property bool isComplete: false /**< Its buttons are made, and what their width is made of is there. */
+
+  Component.onCompleted:
+  {
+    isComplete = true
+    holdButtons()
+  }
+  onChildrenChanged: if( isComplete ) Qt.callLater( holdButtons )
+
+  /**
+   * @brief No button is wider than the row, and one that would be folds its word: a Flow gives each the width it asks
+   * for, even past the window's edge.
+   *
+   * **Deliberately only that one**: a folding word is centred by itself, a fraction of a pixel away from where it
+   * stands otherwise, and a word that fits is drawn as it always was. One whose word is cut in its middle, a person's
+   * name in it, holds itself to the row where it is written: a name has no length to fold for.
+   * **Never while a button is being created**: its width is asked here, and in a Repeater's row the theme that width
+   * is made of is not there yet.
+   */
+  function holdButtons()
+  {
+    for( const button of children )
+    {
+      if( button.folds === undefined || button.textElide === Text.ElideMiddle )
+        continue // no ActionButton, or one that holds itself
+      const is_too_wide = () => button_flow.width > 0 && button.implicitWidth > button_flow.width
+      button.folds = Qt.binding( is_too_wide )
+      button.width = Qt.binding( () => is_too_wide() ? button_flow.width : button.implicitWidth )
+    }
+  }
 
   /**
    * @brief The row's focusable buttons as it reads: line by line from the top, each line from the left -- from the

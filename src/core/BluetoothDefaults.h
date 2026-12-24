@@ -139,6 +139,20 @@ inline constexpr bool c_platformSendsScanResponse = false;
 inline constexpr bool c_platformSendsScanResponse = true;
 #endif
 
+/**
+ * @brief Whether this platform's peripheral lets its notifications out by the clock (BluetoothNotifyPacer).
+ *
+ * **Deliberately Android alone**: it refuses a notification that finds its
+ * queue full, and Qt's Android backend keeps the refusal to itself. Apple's
+ * and BlueZ's keep what they are given until the radio takes it, so a pace
+ * there would only be slower.
+ */
+#if defined( Q_OS_ANDROID )
+inline constexpr bool c_platformPacesNotifications = true;
+#else
+inline constexpr bool c_platformPacesNotifications = false;
+#endif
+
 #if defined( Q_OS_ANDROID ) || defined( Q_OS_IOS )
 inline constexpr bool c_onPhoneOrTablet = true;
 #else

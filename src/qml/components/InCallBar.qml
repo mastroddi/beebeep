@@ -136,8 +136,9 @@ Rectangle
         : qsTr( "Mute" )
       //: A button: the verb.
       Accessible.name: qsTr( "Mute" )
-      Accessible.checkable: true
-      Accessible.checked: in_call_bar.session.muted === true
+      checkable: true // its own state, the one Windows hears; the owner decides the choice, so a tap's own turn is undone
+      checked: in_call_bar.session.muted === true
+      onToggled: toggle()
       onClicked: in_call_bar.muteToggled()
     }
 

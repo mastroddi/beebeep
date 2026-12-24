@@ -135,18 +135,18 @@
 <context>
     <name>AlbumScreen</name>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="117"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="111"/>
         <source>You</source>
         <translation>Bạn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="171"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="165"/>
         <source>Video %1</source>
         <extracomment>One video of an album, read by a screen reader; %1 is its file name.</extracomment>
         <translation>Video %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="173"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="167"/>
         <source>Picture: %1</source>
         <extracomment>One photo of an album, read by a screen reader; %1 is its file name.</extracomment>
         <translation>Ảnh: %1</translation>
@@ -334,7 +334,7 @@
 <context>
     <name>AppController</name>
     <message numerus="yes">
-        <location filename="../src/ui/AppController.cpp" line="160"/>
+        <location filename="../src/ui/AppController.cpp" line="162"/>
         <source>%n contact(s) not seen for %1 days were removed</source>
         <extracomment>%1 is the number of days, always a large number.</extracomment>
         <translation>
@@ -342,182 +342,223 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="407"/>
+        <location filename="../src/ui/AppController.cpp" line="414"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, Apps, BeeBEEP, Permissions, Location</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language. Android 9 to 11, where Bluetooth search needs the location permission.</extracomment>
         <translation>BeeBEEP có thể không dùng được Bluetooth: hãy cho phép trong Cài đặt, Ứng dụng, BeeBEEP, Quyền, Vị trí</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="410"/>
+        <location filename="../src/ui/AppController.cpp" line="417"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, Apps, BeeBEEP, Permissions, Nearby devices</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>BeeBEEP có thể không dùng được Bluetooth: hãy cho phép trong Cài đặt, Ứng dụng, BeeBEEP, Quyền, Thiết bị ở gần</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="413"/>
+        <location filename="../src/ui/AppController.cpp" line="420"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, BeeBEEP, Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>BeeBEEP có thể không dùng được Bluetooth: hãy cho phép trong Cài đặt, BeeBEEP, Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="416"/>
+        <location filename="../src/ui/AppController.cpp" line="423"/>
         <source>BeeBEEP may not use Bluetooth: allow it in System Settings, Privacy &amp; Security, Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>BeeBEEP có thể không dùng được Bluetooth: hãy cho phép trong Cài đặt hệ thống, Quyền riêng tư và bảo mật, Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="419"/>
+        <location filename="../src/ui/AppController.cpp" line="426"/>
         <source>BeeBEEP may not use Bluetooth: allow it in the system&apos;s settings</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>BeeBEEP có thể không dùng được Bluetooth: hãy cho phép trong cài đặt của hệ thống</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="436"/>
+        <location filename="../src/ui/AppController.cpp" line="443"/>
         <source>Bluetooth is off: turn it on and search again</source>
         <translation>Bluetooth đang tắt: hãy bật lên rồi tìm lại</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="438"/>
+        <location filename="../src/ui/AppController.cpp" line="445"/>
         <source>This device has no Bluetooth BeeBEEP can search with</source>
         <translation>Thiết bị này không có Bluetooth để BeeBEEP tìm kiếm</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="440"/>
+        <location filename="../src/ui/AppController.cpp" line="447"/>
         <source>This device searches with Bluetooth only while Location is on: turn it on and search again</source>
         <translation>Thiết bị này chỉ tìm bằng Bluetooth khi Vị trí đang bật: hãy bật lên rồi tìm lại</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="444"/>
+        <location filename="../src/ui/AppController.cpp" line="451"/>
         <source>Bluetooth did not start: search again, or turn Bluetooth off and on</source>
         <translation>Bluetooth không khởi động được: hãy tìm lại, hoặc tắt rồi bật lại Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="491"/>
-        <location filename="../src/ui/AppController.cpp" line="508"/>
+        <location filename="../src/ui/AppController.cpp" line="529"/>
+        <location filename="../src/ui/AppController.cpp" line="546"/>
         <source>Bluetooth not allowed: nearby users cannot be found</source>
         <translation>Bluetooth không được cho phép: không thể tìm thấy người dùng ở gần</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="428"/>
+        <location filename="../src/ui/AppController.cpp" line="435"/>
         <source>Bluetooth is not used: the encryption library failed while applying the network password. Restart BeeBEEP.</source>
         <translation>Bluetooth không được dùng: thư viện mã hóa gặp lỗi khi áp dụng mật khẩu mạng. Hãy khởi động lại BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="430"/>
+        <location filename="../src/ui/AppController.cpp" line="437"/>
         <source>Bluetooth is not used yet: there is not enough free memory to apply the network password.</source>
         <translation>Bluetooth chưa được dùng: không đủ bộ nhớ trống để áp dụng mật khẩu mạng.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="432"/>
+        <location filename="../src/ui/AppController.cpp" line="439"/>
         <source>Bluetooth is not used: BeeBEEP could not read the network password from the keyring.</source>
         <translation>Bluetooth không được dùng: BeeBEEP không đọc được mật khẩu mạng từ kho khóa.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="434"/>
+        <location filename="../src/ui/AppController.cpp" line="441"/>
         <source>Bluetooth is not used: the network password is not stored on this device.</source>
         <translation>Bluetooth không được dùng: mật khẩu mạng chưa được lưu trên thiết bị này.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="459"/>
+        <location filename="../src/ui/AppController.cpp" line="467"/>
+        <source>Bluetooth is turned off by your administrator.</source>
+        <extracomment>Under each option about Bluetooth on a computer whose administrator turned it off for BeeBEEP; on a page it also stands alone, over the options it is about. As &quot;Turned off by your administrator.&quot;, with Bluetooth named.</extracomment>
+        <translation>Bluetooth đã bị quản trị viên của bạn tắt.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="474"/>
         <source>For now Bluetooth is turned off in BeeBEEP for Windows.</source>
         <extracomment>Under each option about Bluetooth, which cannot be turned on there: a later version of BeeBEEP for Windows will use Bluetooth again.</extracomment>
         <translation>Hiện tại Bluetooth đang tắt trong BeeBEEP cho Windows.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="495"/>
+        <location filename="../src/ui/AppController.cpp" line="533"/>
         <source>Bluetooth is not used: the encryption library failed while applying the network password</source>
         <translation>Bluetooth không được dùng: thư viện mã hóa gặp lỗi khi áp dụng mật khẩu mạng</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="497"/>
+        <location filename="../src/ui/AppController.cpp" line="535"/>
         <source>Bluetooth is not used yet: there is not enough free memory to apply the network password</source>
         <translation>Bluetooth chưa được dùng: không đủ bộ nhớ trống để áp dụng mật khẩu mạng</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="499"/>
+        <location filename="../src/ui/AppController.cpp" line="537"/>
         <source>Bluetooth is not used: BeeBEEP could not read the network password from the keyring</source>
         <translation>Bluetooth không được dùng: BeeBEEP không đọc được mật khẩu mạng từ kho khóa</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="501"/>
+        <location filename="../src/ui/AppController.cpp" line="539"/>
         <source>Bluetooth is not used: the network password is not stored on this device</source>
         <translation>Bluetooth không được dùng: mật khẩu mạng chưa được lưu trên thiết bị này</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="503"/>
+        <location filename="../src/ui/AppController.cpp" line="541"/>
         <source>Bluetooth is off: nearby users cannot be found</source>
         <translation>Bluetooth đang tắt: không thể tìm thấy người dùng ở gần</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="506"/>
+        <location filename="../src/ui/AppController.cpp" line="544"/>
         <source>Location is off: nearby users cannot be found over Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Vị trí đang tắt: không thể tìm thấy người dùng ở gần qua Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="510"/>
+        <location filename="../src/ui/AppController.cpp" line="548"/>
         <source>Bluetooth did not start: nearby users cannot be found</source>
         <translation>Bluetooth không khởi động được: không thể tìm thấy người dùng ở gần</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="877"/>
+        <location filename="../src/ui/AppController.cpp" line="917"/>
         <source>The name can&apos;t be empty.</source>
         <translation>Tên không được để trống.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="879"/>
+        <location filename="../src/ui/AppController.cpp" line="919"/>
         <source>The name must start with a letter or a digit.</source>
         <translation>Tên phải bắt đầu bằng một chữ cái hoặc chữ số.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/AppController.cpp" line="881"/>
+        <location filename="../src/ui/AppController.cpp" line="921"/>
         <source>The name can be at most %n characters long.</source>
         <translation>
             <numerusform>Tên dài tối đa %n ký tự.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="883"/>
+        <location filename="../src/ui/AppController.cpp" line="923"/>
         <source>The name is too long: use fewer emoji or special characters.</source>
         <translation>Tên quá dài: hãy dùng ít biểu tượng cảm xúc hoặc ký tự đặc biệt hơn.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="1317"/>
+        <location filename="../src/ui/AppController.cpp" line="1362"/>
         <source>Received files cannot be saved in the computer&apos;s startup folder.</source>
         <translation>Không lưu được các tệp đã nhận vào thư mục khởi động của máy tính.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="1563"/>
+        <location filename="../src/ui/AppController.cpp" line="1612"/>
         <source>%1 is no longer in your list</source>
         <translation>%1 không còn trong danh sách của bạn</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="470"/>
+        <source>Bluetooth is turned off in Settings &gt; Network.</source>
+        <extracomment>Under each option about Bluetooth once the person has turned off &quot;Use Bluetooth&quot;; on the Privacy page it also stands alone, over the options it is about. Settings &gt; Network is the page of that switch.</extracomment>
+        <translation>Bluetooth đang tắt trong Cài đặt &gt; Mạng.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="481"/>
+        <source>You cannot search over Bluetooth: it is turned off in Settings &gt; Network.</source>
+        <extracomment>Under the search&apos;s &quot;Bluetooth&quot; switch, which cannot be used then: the person has turned off &quot;Use Bluetooth&quot;, in Settings &gt; Network.</extracomment>
+        <translation>Bạn không thể tìm kiếm qua Bluetooth: Bluetooth đang tắt trong Cài đặt &gt; Mạng.</translation>
     </message>
 </context>
 <context>
     <name>AppMenuBar</name>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="110"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="157"/>
         <source>&amp;File</source>
         <translation>&amp;Tệp</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="128"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="175"/>
         <source>&amp;Edit</source>
         <translation>&amp;Chỉnh sửa</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="138"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="185"/>
         <source>&amp;Apps</source>
         <translation>&amp;Ứng dụng</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="165"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="212"/>
         <source>Help</source>
         <translation>Trợ giúp</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="165"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="212"/>
         <source>?</source>
         <translation>?</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="224"/>
+        <source>&amp;Window</source>
+        <translation>&amp;Cửa sổ</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="230"/>
+        <source>Minimize</source>
+        <extracomment>The Mac menu bar&apos;s Window menu: the window in front goes to the Dock.</extracomment>
+        <translation>Thu nhỏ</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="236"/>
+        <source>Zoom</source>
+        <extracomment>The Mac menu bar&apos;s Window menu: the window in front as large as the screen, or back.</extracomment>
+        <translation>Thu phóng</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="243"/>
+        <source>Bring All to Front</source>
+        <extracomment>The Mac menu bar&apos;s Window menu: every window of BeeBEEP over the other programs&apos;.</extracomment>
+        <translation>Đưa tất cả ra phía trước</translation>
     </message>
 </context>
 <context>
@@ -544,7 +585,7 @@
     </message>
     <message>
         <location filename="../src/qml/screens/AppsScreen.qml" line="142"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="381"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="378"/>
         <source>In progress</source>
         <translation>Đang diễn ra</translation>
     </message>
@@ -622,29 +663,13 @@
         <translation>Đang cài đặt Mini App…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="361"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="362"/>
         <source>Catalogue</source>
         <extracomment>The list of Mini Apps and packs that BeeBEEP&apos;s site offers to install.</extracomment>
         <translation>Danh mục</translation>
     </message>
-    <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="363"/>
-        <source>Turned off by your administrator.</source>
-        <extracomment>What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.</extracomment>
-        <translation>Đã bị quản trị viên của bạn tắt.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="365"/>
-        <source>Emoji and sticker packs to install</source>
-        <translation>Gói biểu tượng cảm xúc và nhãn dán để cài đặt</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="366"/>
-        <source>Mini Apps, emoji and sticker packs to install</source>
-        <translation>Mini App, gói biểu tượng cảm xúc và nhãn dán để cài đặt</translation>
-    </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="368"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="366"/>
         <source>%n update(s)</source>
         <extracomment>A mark beside &quot;Catalogue&quot;: how many of the Mini Apps installed here have a newer version to install.</extracomment>
         <translation>
@@ -652,127 +677,127 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="465"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="462"/>
         <source>Start now</source>
         <translation>Bắt đầu ngay</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="475"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="472"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Mở</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="485"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="482"/>
         <source>Resume</source>
         <translation>Tiếp tục</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="496"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="493"/>
         <source>End</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Kết thúc</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="517"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="521"/>
         <source>Tools</source>
         <translation>Công cụ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="523"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="527"/>
         <source>File transfers</source>
         <translation>Truyền tệp</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="524"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="528"/>
         <source>%n in progress</source>
         <translation>
             <numerusform>%n đang diễn ra</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="544"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="548"/>
         <source>Preset messages</source>
         <translation>Tin nhắn cài sẵn</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="545"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="549"/>
         <source>%n preset message(s)</source>
         <translation>
             <numerusform>%n tin nhắn cài sẵn</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="558"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="562"/>
         <source>Import from BeeBEEP 5.x</source>
         <translation>Nhập từ BeeBEEP 5.x</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="588"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="591"/>
         <source>Mini Apps</source>
         <translation>Mini App</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="598"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="601"/>
         <source>Games</source>
         <extracomment>The Apps tab&apos;s switch for all the games at once.</extracomment>
         <translation>Trò chơi</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="599"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="602"/>
         <source>Recharge your mind with a game of chess or cards, with your contacts too.</source>
         <translation>Nạp lại năng lượng cho trí óc với một ván cờ vua hoặc ván bài, cùng cả các liên hệ của bạn.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="630"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="633"/>
         <source>No Mini Apps installed.</source>
         <translation>Chưa cài đặt Mini App nào.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="660"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="663"/>
         <source>Turned off</source>
         <extracomment>The Apps tab: the section of the Mini Apps the person turned off.</extracomment>
         <translation>Đã tắt</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="721"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="724"/>
         <source>Info</source>
         <translation>Thông tin</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="746"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="749"/>
         <source>Turn games off?</source>
         <extracomment>The question before all the games are turned off while some are in progress.</extracomment>
         <translation>Tắt trò chơi?</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="749"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="752"/>
         <source>Turn off</source>
         <translation>Tắt</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="750"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="753"/>
         <source>Turn games off</source>
         <translation>Tắt trò chơi</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="760"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="763"/>
         <source>The games in progress end for everybody.</source>
         <translation>Các trò chơi đang diễn ra sẽ kết thúc đối với mọi người.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="767"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="770"/>
         <source>Choose a Mini App</source>
         <translation>Chọn một Mini App</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="768"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="771"/>
         <source>BeeBEEP Mini Apps (*.beebundle)</source>
         <translation>Mini App của BeeBEEP (*.beebundle)</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/AppsScreen.qml" line="345"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="792"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="795"/>
         <source>Not installed</source>
         <translation>Chưa cài đặt</translation>
     </message>
@@ -789,36 +814,42 @@
         <translation>Biểu tượng cảm xúc, nhãn dán và kiểu giao diện để cài đặt</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="364"/>
+        <source>Mini Apps to install</source>
+        <extracomment>The Catalogue row&apos;s second line: what the catalogue offers.</extracomment>
+        <translation>Mini App để cài đặt</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="563"/>
         <source>Contacts, groups, profile and saved chats from an old installation.</source>
         <translation>Danh bạ, nhóm, hồ sơ và các chat đã lưu từ một bản cài đặt cũ.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="691"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="694"/>
         <source>%n plugin(s) could not be loaded</source>
         <translation>
             <numerusform>Không tải được %n plugin</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="724"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="727"/>
         <source>Start</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Bắt đầu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="803"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="806"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="816"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="819"/>
         <source>End session</source>
         <translation>Kết thúc phiên</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="807"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="820"/>
         <source>End the session for everybody</source>
         <translation>Kết thúc phiên đối với mọi người</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="817"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="830"/>
         <source>End this session for everybody?</source>
         <translation>Kết thúc phiên này đối với mọi người?</translation>
     </message>
@@ -842,7 +873,7 @@
     </message>
     <message>
         <location filename="../src/qml/screens/ArchiveListScreen.qml" line="70"/>
-        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="145"/>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="144"/>
         <source>From BeeBEEP 5.x, read only</source>
         <translation>Từ BeeBEEP 5.x, chỉ đọc</translation>
     </message>
@@ -853,7 +884,7 @@
         <translation>Các chat</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="280"/>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="279"/>
         <source>No archived chats.</source>
         <translation>Không có chat nào đã lưu trữ.</translation>
     </message>
@@ -1055,8 +1086,8 @@
     <message>
         <location filename="../src/qml/components/AttachmentGoneDialog.qml" line="54"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="95"/>
-        <location filename="../src/qml/Main.qml" line="323"/>
-        <location filename="../src/qml/Main.qml" line="351"/>
+        <location filename="../src/qml/Main.qml" line="343"/>
+        <location filename="../src/qml/Main.qml" line="371"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
@@ -1140,6 +1171,14 @@
     </message>
 </context>
 <context>
+    <name>AvatarCameraButton</name>
+    <message>
+        <location filename="../src/qml/components/AvatarCameraButton.qml" line="46"/>
+        <source>Choose photo</source>
+        <translation>Chọn ảnh</translation>
+    </message>
+</context>
+<context>
     <name>AvatarCropScreen</name>
     <message>
         <location filename="../src/qml/components/AvatarCropScreen.qml" line="125"/>
@@ -1171,12 +1210,12 @@
 <context>
     <name>AvatarPhotoChooser</name>
     <message>
-        <location filename="../src/qml/components/AvatarPhotoChooser.qml" line="117"/>
+        <location filename="../src/qml/components/AvatarPhotoChooser.qml" line="111"/>
         <source>Choose an avatar image</source>
         <translation>Chọn ảnh đại diện</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AvatarPhotoChooser.qml" line="118"/>
+        <location filename="../src/qml/components/AvatarPhotoChooser.qml" line="112"/>
         <source>Images (*.png *.jpg *.jpeg *.bmp *.gif)</source>
         <translation>Ảnh (*.png *.jpg *.jpeg *.bmp *.gif)</translation>
     </message>
@@ -1184,22 +1223,22 @@
 <context>
     <name>AvatarPicker</name>
     <message>
-        <location filename="../src/qml/components/AvatarPicker.qml" line="183"/>
+        <location filename="../src/qml/components/AvatarPicker.qml" line="179"/>
         <source>Color</source>
         <translation>Màu</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AvatarPicker.qml" line="205"/>
+        <location filename="../src/qml/components/AvatarPicker.qml" line="203"/>
         <source>Color %1</source>
         <translation>Màu %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AvatarPicker.qml" line="247"/>
+        <location filename="../src/qml/components/AvatarPicker.qml" line="243"/>
         <source>Tap the picture to change its color</source>
         <translation>Nhấn vào ảnh để đổi màu</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AvatarPicker.qml" line="247"/>
+        <location filename="../src/qml/components/AvatarPicker.qml" line="243"/>
         <source>Click the picture to change its color</source>
         <translation>Nhấp vào ảnh để đổi màu</translation>
     </message>
@@ -1336,7 +1375,7 @@
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="71"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="94"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="114"/>
-        <location filename="../src/qml/Main.qml" line="349"/>
+        <location filename="../src/qml/Main.qml" line="369"/>
         <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="121"/>
         <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="180"/>
         <source>Restore from a backup file</source>
@@ -1921,180 +1960,179 @@
 <context>
     <name>CatalogueScreen</name>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="40"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="41"/>
         <source>Catalogue</source>
         <translation>Danh mục</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="49"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="50"/>
         <source>Styles</source>
         <extracomment>The third section&apos;s header: colors, corners and chat backgrounds to install.</extracomment>
         <translation>Kiểu giao diện</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="51"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="52"/>
         <source>Turn on</source>
         <extracomment>An installed style&apos;s button: uses this style now. As in Settings &gt; Appearance &gt; Style.</extracomment>
         <translation>Bật</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="53"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="54"/>
         <source>Turn on %1</source>
         <extracomment>The name a screen reader says for Turn on: %1 the style&apos;s name.</extracomment>
         <translation>Bật %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="55"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="56"/>
         <source>On</source>
         <extracomment>The state of the style turned on, with no button.</extracomment>
         <translation>Đang bật</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="88"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="90"/>
         <source>Reading the catalogue…</source>
         <translation>Đang đọc danh mục…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="91"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="93"/>
         <source>The catalogue could not be read: this is the copy of %1.</source>
         <translation>Không đọc được danh mục: đây là bản sao của %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="92"/>
-        <source>The catalogue could not be read. Check the Internet connection, then try again.</source>
-        <translation>Không đọc được danh mục. Hãy kiểm tra kết nối Internet rồi thử lại.</translation>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="94"/>
+        <source>The catalogue could not be read. Check the Internet connection, or try again later.</source>
+        <translation>Không đọc được danh mục. Hãy kiểm tra kết nối Internet hoặc thử lại sau.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="96"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="98"/>
         <source>The catalogue received could not be trusted and was not used: this is the copy of %1.</source>
         <extracomment>&quot;Could not be trusted&quot;: not signed by BeeBEEP, or older than the one already read.</extracomment>
         <translation>Danh mục nhận được không đáng tin cậy nên không được dùng: đây là bản sao của %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="98"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="100"/>
         <source>The catalogue received could not be trusted and was not used.</source>
         <extracomment>&quot;Could not be trusted&quot;: not signed by BeeBEEP, or older than the one already read.</extracomment>
         <translation>Danh mục nhận được không đáng tin cậy nên không được dùng.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="101"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="103"/>
         <source>Turned off by your administrator.</source>
         <extracomment>What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.</extracomment>
         <translation>Đã bị quản trị viên của bạn tắt.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="103"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="105"/>
         <source>Last read: %1</source>
         <translation>Đọc lần cuối: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="113"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="115"/>
         <source>Try again</source>
         <translation>Thử lại</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="127"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="129"/>
         <source>Mini Apps</source>
         <translation>Mini App</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="155"/>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="195"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="157"/>
         <source>Nothing to install here yet.</source>
         <translation>Chưa có gì để cài đặt ở đây.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="168"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="171"/>
         <source>Emoji and stickers</source>
         <translation>Biểu tượng cảm xúc và nhãn dán</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="216"/>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="365"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="205"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="354"/>
         <source>Installed</source>
         <translation>Đã cài đặt</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="216"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="205"/>
         <source>Update available</source>
         <translation>Có bản cập nhật</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="216"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="205"/>
         <source>Not installed</source>
         <translation>Chưa cài đặt</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="226"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="215"/>
         <source>%1, %2</source>
         <translation>%1, %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="332"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="321"/>
         <source>Version %1</source>
         <translation>Phiên bản %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="333"/>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="335"/>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="337"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="322"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="324"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="326"/>
         <source>%1 · %2</source>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="335"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="324"/>
         <source>Licence: %1</source>
         <translation>Giấy phép: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="337"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="326"/>
         <source>By %1</source>
         <translation>Bởi %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="348"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="337"/>
         <source>Update</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Cập nhật</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="350"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="339"/>
         <source>Install</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Cài đặt</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="353"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="342"/>
         <source>Update %1 to version %2</source>
         <translation>Cập nhật %1 lên phiên bản %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="354"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="343"/>
         <source>Install %1</source>
         <translation>Cài đặt %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="380"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="369"/>
         <source>Installing…</source>
         <translation>Đang cài đặt…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="380"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="369"/>
         <source>Downloading… %1%</source>
         <translation>Đang tải xuống… %1%</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="382"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="371"/>
         <source>%1: downloading, %2%</source>
         <translation>%1: đang tải xuống, %2%</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="389"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="378"/>
         <source>Cancel</source>
         <translation>Hủy</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="390"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="379"/>
         <source>Cancel the download of %1</source>
         <translation>Hủy tải xuống %1</translation>
     </message>
@@ -2102,7 +2140,7 @@
 <context>
     <name>ChatArchiveEntryModel</name>
     <message>
-        <location filename="../src/ui/ChatArchiveEntryModel.cpp" line="301"/>
+        <location filename="../src/ui/ChatArchiveEntryModel.cpp" line="299"/>
         <source>Exported from BeeBEEP. This file is not encrypted: anyone who can open it can read it.</source>
         <translation>Xuất từ BeeBEEP. Tệp này không được mã hóa: bất kỳ ai mở được đều đọc được.</translation>
     </message>
@@ -2110,82 +2148,93 @@
 <context>
     <name>ChatListDelegate</name>
     <message numerus="yes">
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="90"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="100"/>
         <source>%n reachable people</source>
         <translation>
             <numerusform>%n người có thể liên lạc</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="97"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="107"/>
         <source>Online</source>
         <translation>Trực tuyến</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="110"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="122"/>
         <source>Group.</source>
         <extracomment>Said first by a screen reader on a group&apos;s row and header, before the rest of what it reads.</extracomment>
         <translation>Nhóm.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="112"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="124"/>
+        <source>In its own window.</source>
+        <translation>Trong cửa sổ riêng.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="125"/>
         <source>You were mentioned.</source>
         <translation>Bạn đã được nhắc đến.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="113"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="126"/>
         <source>%n message(s) waiting to be sent.</source>
         <translation>
             <numerusform>%n tin nhắn đang chờ gửi.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="114"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="127"/>
         <source>Not delivered.</source>
         <translation>Chưa được gửi đến.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="391"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="415"/>
         <source>Draft:</source>
         <translation>Bản nháp:</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="490"/>
+        <source>Archived</source>
+        <extracomment>On a chat that a search found: it is in the Archive.</extracomment>
+        <translation>Đã lưu trữ</translation>
     </message>
 </context>
 <context>
     <name>ChatListModel</name>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="262"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="278"/>
         <source>You are no longer an admin of this group: ask one of its admins to invite %1.</source>
         <translation>Bạn không còn là quản trị viên của nhóm này: hãy nhờ một quản trị viên mời %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="265"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="281"/>
         <source>The message is too long: at most %1 characters.</source>
         <translation>Tin nhắn quá dài: tối đa %1 ký tự.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="268"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="284"/>
         <source>Could not invite %1.</source>
         <translation>Không mời được %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="499"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="515"/>
         <source>%1: %2</source>
         <comment>sender name, then their message preview</comment>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="550"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="566"/>
         <source>You reacted with %1</source>
         <translation>Bạn đã thả cảm xúc %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="556"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="572"/>
         <source>%1 reacted with %2</source>
         <comment>reactor name, then their emoji</comment>
         <translation>%1 đã thả cảm xúc %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="558"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="574"/>
         <source>Reacted with %1</source>
         <translation>Đã thả cảm xúc %1</translation>
     </message>
@@ -2193,29 +2242,29 @@
 <context>
     <name>ChatMessageListModel</name>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="944"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="945"/>
         <source>Deleted message</source>
         <translation>Tin nhắn đã bị xóa</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1327"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1328"/>
         <source>all</source>
         <comment>the mention of everyone in a group</comment>
         <extracomment>What an Italian types after &quot;@&quot; to find the mention of the whole group (&quot;tutti&quot;): only matched while typing; the message always says &quot;@all&quot;.</extracomment>
         <translation>tất cả</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1617"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1668"/>
         <source>Final results</source>
         <translation>Kết quả cuối cùng</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1634"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1685"/>
         <source>Did not vote</source>
         <translation>Chưa bình chọn</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3074"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3150"/>
         <source>%n photo(s)</source>
         <extracomment>How many photos an album holds: &quot;7 photos&quot;.</extracomment>
         <translation>
@@ -2223,7 +2272,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3076"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3152"/>
         <source>%n video(s)</source>
         <extracomment>How many videos an album holds: &quot;5 videos&quot;.</extracomment>
         <translation>
@@ -2231,116 +2280,116 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3079"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3155"/>
         <source>%1 and %2</source>
         <extracomment>An album with both kinds: &quot;6 photos and 1 video&quot;.</extracomment>
         <translation>%1 và %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3632"/>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3648"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3704"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3720"/>
         <source>You</source>
         <translation>Bạn</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3948"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4020"/>
         <source>Ringing...</source>
         <translation>Đang đổ chuông...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3950"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4022"/>
         <source>Connecting...</source>
         <translation>Đang kết nối...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3952"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4024"/>
         <source>In progress</source>
         <translation>Đang diễn ra</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3955"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4027"/>
         <source>Interrupted</source>
         <extracomment>A call badge: a call cut short when BeeBEEP stopped.</extracomment>
         <translation>Bị gián đoạn</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3958"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4030"/>
         <source>Your microphone could not start</source>
         <extracomment>A call badge: the call ended at once, this computer&apos;s microphone did not start (%1 the other person&apos;s, below).</extracomment>
         <translation>Không thể khởi động micrô của bạn</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3958"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4030"/>
         <source>%1&apos;s microphone could not start</source>
         <translation>Không thể khởi động micrô của %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3960"/>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3976"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4032"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4048"/>
         <source>Ended</source>
         <translation>Đã kết thúc</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3962"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4034"/>
         <source>Declined</source>
         <translation>Đã từ chối</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3962"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4034"/>
         <source>You declined</source>
         <translation>Bạn đã từ chối</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3964"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4036"/>
         <source>Busy</source>
         <translation>Bận</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3967"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4039"/>
         <source>%1 does not have %2</source>
         <extracomment>A call badge: %1 is who was called, %2 the plugin they lack.</extracomment>
         <translation>%1 không có %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3967"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4039"/>
         <source>Could not be answered here</source>
         <translation>Không thể trả lời ở đây</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3970"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4042"/>
         <source>%1 has no microphone</source>
         <extracomment>A call badge: %1&apos;s computer has no microphone, so it answered by itself without ringing.</extracomment>
         <translation>%1 không có micrô</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3970"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4042"/>
         <source>No microphone found</source>
         <translation>Không tìm thấy micrô</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3972"/>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3974"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4044"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4046"/>
         <source>Missed</source>
         <translation>Nhỡ</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3974"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4046"/>
         <source>No answer</source>
         <translation>Không trả lời</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="4131"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4203"/>
         <source>Verify %1</source>
         <extracomment>The button of a non-contact&apos;s line when their security key changed: opens their details to verify them.</extracomment>
         <translation>Xác minh %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="4136"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4208"/>
         <source>Add to contacts and call back</source>
         <translation>Thêm vào danh bạ và gọi lại</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="4141"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4213"/>
         <source>Add to contacts</source>
         <translation>Thêm vào danh bạ</translation>
     </message>
@@ -2692,103 +2741,145 @@
 <context>
     <name>ChatRowMenu</name>
     <message>
-        <location filename="../src/qml/components/ChatRowMenu.qml" line="49"/>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="54"/>
+        <source>Open in its own window</source>
+        <translation>Mở trong cửa sổ riêng</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="56"/>
         <source>Archive chat</source>
         <translation>Lưu trữ chat</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatRowMenu.qml" line="51"/>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="58"/>
         <source>Unarchive chat</source>
         <translation>Bỏ lưu trữ chat</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatRowMenu.qml" line="52"/>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="59"/>
         <source>Unmute notifications</source>
         <translation>Bật thông báo</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatRowMenu.qml" line="53"/>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="60"/>
         <source>Mute notifications</source>
         <translation>Tắt thông báo</translation>
     </message>
 </context>
 <context>
+    <name>ChatWindowsScreen</name>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="48"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="139"/>
+        <source>Chats in their own window</source>
+        <translation>Chat trong cửa sổ riêng</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="78"/>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="85"/>
+        <source>Allow chats to be detached into their own window</source>
+        <translation>Cho phép tách chat ra cửa sổ riêng</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="79"/>
+        <source>An icon at the top of each chat detaches it from the main window, and brings it back</source>
+        <translation>Một biểu tượng ở đầu mỗi chat tách nó khỏi cửa sổ chính và đưa nó trở lại</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="97"/>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="101"/>
+        <source>Open every chat in its own window</source>
+        <translation>Mở mỗi chat trong cửa sổ riêng</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="112"/>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="118"/>
+        <source>Remember the state of the windows and their position</source>
+        <translation>Ghi nhớ trạng thái và vị trí của các cửa sổ</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="113"/>
+        <source>The chats you detached open in their own window, where you left them</source>
+        <translation>Các chat bạn đã tách mở trong cửa sổ riêng, ở nơi bạn để chúng</translation>
+    </message>
+</context>
+<context>
     <name>ChatsScreen</name>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="145"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="173"/>
         <source>Chats</source>
         <extracomment>A title or section name: the noun.</extracomment>
         <translation>Các chat</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="165"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="193"/>
         <source>File transfers</source>
         <translation>Truyền tệp</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="173"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="201"/>
         <source>New group</source>
         <translation>Nhóm mới</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="158"/>
         <location filename="../src/qml/screens/ChatsScreen.qml" line="186"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="370"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="214"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="403"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>Tìm kiếm</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="197"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="198"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="226"/>
         <source>All</source>
         <translation>Tất cả</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="197"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="198"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="226"/>
         <source>Unread</source>
         <translation>Chưa đọc</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="197"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="198"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="226"/>
         <source>Groups</source>
         <translation>Các nhóm</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="197"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="225"/>
         <source>Waiting</source>
         <translation>Đang chờ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="223"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="291"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="252"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="320"/>
         <source>Archive</source>
         <extracomment>A title: the noun, the list of archived chats.</extracomment>
         <translation>Kho lưu trữ</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="254"/>
         <source>%n unread message(s)</source>
         <translation>
             <numerusform>%n tin nhắn chưa đọc</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="302"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="331"/>
         <source>From BeeBEEP 5.x, read only</source>
         <translation>Từ BeeBEEP 5.x, chỉ đọc</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="303"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="332"/>
         <source>%n archived chat(s)</source>
         <translation>
             <numerusform>%n chat đã lưu trữ</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="305"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="334"/>
         <source>%n archived chat(s) and BeeBEEP 5.x</source>
         <extracomment>A count line: the archived chats plus the imported 5.x history.</extracomment>
         <translation>
@@ -2799,7 +2890,7 @@
 <context>
     <name>ChoiceRow</name>
     <message>
-        <location filename="../src/qml/components/ChoiceRow.qml" line="189"/>
+        <location filename="../src/qml/components/ChoiceRow.qml" line="188"/>
         <source>(default)</source>
         <translation>(mặc định)</translation>
     </message>
@@ -2921,8 +3012,8 @@
     </message>
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="79"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="107"/>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="92"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="109"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="94"/>
         <source>Minimize it</source>
         <translation>Thu nhỏ</translation>
     </message>
@@ -2933,8 +3024,8 @@
     </message>
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="89"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="108"/>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="101"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="110"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="104"/>
         <source>Hide it in the tray</source>
         <translation>Ẩn vào khu vực thông báo</translation>
     </message>
@@ -2945,7 +3036,7 @@
     </message>
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="92"/>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="103"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="107"/>
         <source>This desktop has no system tray: the window is minimized instead.</source>
         <translation>Máy tính này không có khu vực thông báo: cửa sổ sẽ được thu nhỏ thay thế.</translation>
     </message>
@@ -3048,46 +3139,46 @@
         <translation>Ví dụ Python, C++, bash</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="206"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="209"/>
         <source>Paste the code here</source>
         <translation>Dán mã vào đây</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="208"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="212"/>
         <source>Code</source>
         <translation>Mã</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="251"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="260"/>
         <source>Too long for a message: %1 of %2 characters. Send it as a file.</source>
         <translation>Quá dài cho một tin nhắn: %1 trên %2 ký tự. Hãy gửi dưới dạng tệp.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="253"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="262"/>
         <source>%n line(s), %1 characters: long code is easier to read as a file.</source>
         <translation>
             <numerusform>%n dòng, %1 ký tự: mã dài dễ đọc hơn khi gửi dưới dạng tệp.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="254"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="263"/>
         <source>%n line(s), %1 characters</source>
         <translation>
             <numerusform>%n dòng, %1 ký tự</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="283"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="292"/>
         <source>Send as a file</source>
         <translation>Gửi dưới dạng tệp</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="293"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="302"/>
         <source>Save</source>
         <translation>Lưu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="293"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="302"/>
         <source>Send</source>
         <translation>Gửi</translation>
     </message>
@@ -3116,63 +3207,63 @@
         <translation>Đã sao chép</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="128"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="122"/>
         <location filename="../src/qml/screens/CodeViewerScreen.qml" line="113"/>
         <source>Save as...</source>
         <translation>Lưu thành...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="140"/>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="142"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="141"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="143"/>
         <source>Search in the code</source>
         <translation>Tìm trong mã</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="157"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="158"/>
         <source>Type at least %1 characters</source>
         <translation>Nhập ít nhất %1 ký tự</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="158"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="159"/>
         <source>%n match(es)</source>
         <translation>
             <numerusform>%n kết quả</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="158"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="159"/>
         <source>Not found</source>
         <translation>Không tìm thấy</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="244"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="245"/>
         <source>Line %1: %2</source>
         <translation>Dòng %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="296"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="297"/>
         <source>Wrap lines</source>
         <translation>Ngắt dòng</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="303"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="304"/>
         <source>Smaller</source>
         <translation>Nhỏ hơn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="311"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="312"/>
         <source>Larger</source>
         <translation>Lớn hơn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="103"/>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="325"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="97"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="326"/>
         <source>Saved.</source>
         <translation>Đã lưu.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="103"/>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="327"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="97"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="328"/>
         <source>The file could not be written.</source>
         <translation>Không ghi được tệp.</translation>
     </message>
@@ -3188,37 +3279,37 @@
 <context>
     <name>ComposerActionsMenu</name>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="62"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="64"/>
         <source>Photos and videos</source>
         <translation>Ảnh và video</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="63"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="65"/>
         <source>Send a file</source>
         <translation>Gửi một tệp</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="64"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="66"/>
         <source>Poll</source>
         <translation>Bình chọn</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="65"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="67"/>
         <source>Send code</source>
         <translation>Gửi mã</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="66"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="68"/>
         <source>Screenshot</source>
         <translation>Ảnh chụp màn hình</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="68"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="70"/>
         <source>Preset messages</source>
         <translation>Tin nhắn cài sẵn</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="101"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="105"/>
         <source>Add</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Thêm</translation>
@@ -3484,14 +3575,14 @@
         <translation>Không phải liên hệ</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/ContactDelegate.qml" line="421"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="432"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n thành viên</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="578"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="589"/>
         <source>View details</source>
         <translation>Xem chi tiết</translation>
     </message>
@@ -3880,234 +3971,234 @@
 <context>
     <name>ContactsScreen</name>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="357"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="371"/>
         <source>Users</source>
         <translation>Người dùng</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="284"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="285"/>
         <source>Send message</source>
         <translation>Gửi tin nhắn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="285"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="286"/>
         <source>View details</source>
         <translation>Xem chi tiết</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="378"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="549"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="702"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="392"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="563"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="716"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>Tìm kiếm</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="389"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="403"/>
         <source>A search is running</source>
         <translation>Đang tìm kiếm</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="390"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="404"/>
         <source>Every way to search is off</source>
         <translation>Mọi cách tìm kiếm đều đang tắt</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="444"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="458"/>
         <source>Online first</source>
         <translation>Trực tuyến trước</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="451"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="465"/>
         <source>By name</source>
         <translation>Theo tên</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="493"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="507"/>
         <source>Group users by circle</source>
         <translation>Nhóm người dùng theo vòng kết nối</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="189"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="190"/>
         <source>Without the network password and your circles, anyone on this network can find you and write to you. Turn it off only on a network you trust.</source>
         <translation>Không có mật khẩu mạng và các vòng kết nối của bạn, bất kỳ ai trên mạng này cũng có thể tìm thấy và nhắn tin cho bạn. Chỉ tắt Văn phòng trên mạng mà bạn tin tưởng.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="205"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="206"/>
         <source>Add %n person(s) to your contacts?</source>
         <translation>
             <numerusform>Thêm %n người vào danh bạ của bạn?</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="206"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="207"/>
         <source>Remove %n person(s) from your contacts?</source>
         <translation>
             <numerusform>Xóa %n người khỏi danh bạ của bạn?</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="207"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="208"/>
         <source>Unblock %n person(s)?</source>
         <translation>
             <numerusform>Bỏ chặn %n người?</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="209"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="210"/>
         <source>Add</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Thêm</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="209"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="210"/>
         <source>Remove</source>
         <translation>Xóa</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="209"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="535"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="210"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="549"/>
         <source>Unblock</source>
         <translation>Bỏ chặn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="213"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="214"/>
         <source>They will no longer be able to call you, share their screen with you or invite you to a Mini App session.</source>
         <extracomment>In the confirmation of removing people from the contacts: what it changes for them.</extracomment>
         <translation>Họ sẽ không thể gọi cho bạn, chia sẻ màn hình với bạn hoặc mời bạn vào một phiên Mini App nữa.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="287"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="288"/>
         <source>Select</source>
         <translation>Chọn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="288"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="289"/>
         <source>Copy name</source>
         <translation>Sao chép tên</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="289"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="290"/>
         <source>Copy IP address</source>
         <translation>Sao chép địa chỉ IP</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="291"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="292"/>
         <source>Copy device name</source>
         <extracomment>The name of the computer, phone or tablet the person is on.</extracomment>
         <translation>Sao chép tên thiết bị</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="293"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="294"/>
         <source>Remove %1 from list</source>
         <translation>Xóa %1 khỏi danh sách</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="294"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="295"/>
         <source>You can remove %1 when they are offline</source>
         <translation>Bạn có thể xóa %1 khi họ ngoại tuyến</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="357"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="371"/>
         <source>%n selected</source>
         <translation>
             <numerusform>Đã chọn %n</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="365"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="379"/>
         <source>Cancel selection</source>
         <translation>Hủy chọn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="387"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="401"/>
         <source>Refresh users</source>
         <translation>Làm mới người dùng</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="397"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="411"/>
         <source>Add users</source>
         <translation>Thêm người dùng</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="408"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="422"/>
         <source>More options</source>
         <translation>Thêm tùy chọn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="432"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="446"/>
         <source>Select users</source>
         <translation>Chọn người dùng</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="459"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="473"/>
         <source>Groups first</source>
         <translation>Nhóm trước</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="468"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="482"/>
         <source>Compact list</source>
         <extracomment>A tick in the Users list&apos;s menu: each person on one line, so that more people fit on the screen.</extracomment>
         <translation>Danh sách thu gọn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="477"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="491"/>
         <source>Show device names</source>
         <extracomment>A tick in the Users list&apos;s menu: the name of the computer, phone or tablet each person is on, beside their state.</extracomment>
         <translation>Hiện tên thiết bị</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="506"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="520"/>
         <source>Select all</source>
         <translation>Chọn tất cả</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="515"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="529"/>
         <source>Add to contacts</source>
         <translation>Thêm vào danh bạ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="525"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="539"/>
         <source>Remove from contacts</source>
         <translation>Xóa khỏi danh bạ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>All</source>
         <translation>Tất cả</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>Contacts</source>
         <translation>Danh bạ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>Online</source>
         <translation>Trực tuyến</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>Favorites</source>
         <translation>Yêu thích</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>Blocked</source>
         <translation>Đã chặn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>Groups</source>
         <translation>Các nhóm</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="595"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="609"/>
         <source>Office is off: you meet everyone, without the network password or circles.</source>
         <translation>Văn phòng đang tắt: bạn gặp mọi người, không cần mật khẩu mạng hay vòng kết nối.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="639"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="653"/>
         <source>Nobody online. %n reachable.</source>
         <extracomment>The Users list&apos;s notice when nobody is online but some contacts are heard nearby over Bluetooth: a message to them can still go.</extracomment>
         <translation>
@@ -4115,52 +4206,52 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="640"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="654"/>
         <source>Nobody on your list is online right now.</source>
         <translation>Hiện không có ai trong danh sách của bạn trực tuyến.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="655"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="669"/>
         <source>Nobody here? Office may be hiding people around you: another network password, or other circles.</source>
         <translation>Không có ai ở đây? Văn phòng có thể đang ẩn những người quanh bạn: mật khẩu mạng khác, hoặc vòng kết nối khác.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="656"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="670"/>
         <source>Nobody here? People around you use Office: your network password or your circles.</source>
         <translation>Không có ai ở đây? Những người quanh bạn dùng Văn phòng: mật khẩu mạng của bạn hoặc vòng kết nối của bạn.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="175"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="178"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="661"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="813"/>
+        <source>No name matches &quot;%1&quot;.</source>
+        <translation>Không có tên nào khớp với &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="176"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="179"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="675"/>
         <source>Turn Office off</source>
         <translation>Tắt Văn phòng</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="662"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="676"/>
         <source>Turn Office on</source>
         <translation>Bật Văn phòng</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="663"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="677"/>
         <source>Use circles again</source>
         <translation>Dùng lại vòng kết nối</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="784"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="802"/>
         <source>Nobody to show here.</source>
         <translation>Không có ai để hiển thị ở đây.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="795"/>
-        <source>No name starts with &quot;%1&quot;.</source>
-        <translation>Không có tên nào bắt đầu bằng “%1”.</translation>
     </message>
 </context>
 <context>
     <name>ContextMenu</name>
     <message>
-        <location filename="../src/qml/components/ContextMenu.qml" line="244"/>
+        <location filename="../src/qml/components/ContextMenu.qml" line="301"/>
         <source>Cancel</source>
         <translation>Hủy</translation>
     </message>
@@ -4168,217 +4259,222 @@
 <context>
     <name>ConversationScreen</name>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="926"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="955"/>
         <source>%n reachable people</source>
         <translation>
             <numerusform>%n người có thể liên lạc</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="933"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="962"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n thành viên</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="954"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="983"/>
         <source>Online</source>
         <translation>Trực tuyến</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="952"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="981"/>
         <source>Not responding</source>
         <extracomment>A user&apos;s status when they are online and only Bluetooth connects you, no Wi-Fi or network.</extracomment>
         <translation>Không phản hồi</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="967"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="996"/>
         <source>Last seen: %1</source>
         <translation>Truy cập lần cuối: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1448"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1476"/>
         <source>%n message(s) waiting: your network is down.</source>
         <translation>
             <numerusform>%n tin nhắn đang chờ: mạng của bạn bị ngắt.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1454"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1482"/>
         <source>%n message(s) waiting: %1 is not visible to you (no circle in common).</source>
         <translation>
             <numerusform>%n tin nhắn đang chờ: bạn không thấy được %1 (không có vòng kết nối chung).</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1455"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1483"/>
         <source>%n message(s) waiting for %1: not visible to you (no circle in common).</source>
         <translation>
             <numerusform>%n tin nhắn đang chờ %1: không thấy được (không có vòng kết nối chung).</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1459"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1487"/>
         <source>%n message(s) waiting: %1 is offline since %2.</source>
         <translation>
             <numerusform>%n tin nhắn đang chờ: %1 ngoại tuyến từ %2.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1460"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1488"/>
         <source>%n message(s) waiting: %1 is offline.</source>
         <translation>
             <numerusform>%n tin nhắn đang chờ: %1 đang ngoại tuyến.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1462"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1490"/>
         <source>%n message(s) waiting for %1: offline.</source>
         <translation>
             <numerusform>%n tin nhắn đang chờ %1: ngoại tuyến.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1630"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1694"/>
         <source>%1 is recording audio…</source>
         <translation>%1 đang ghi âm…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1632"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1696"/>
         <source>%1 and %2 are recording audio…</source>
         <translation>%1 và %2 đang ghi âm…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1634"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1698"/>
         <source>%n people are recording audio…</source>
         <translation>
             <numerusform>%n người đang ghi âm…</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1641"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1705"/>
         <source>%1 is typing…</source>
         <translation>%1 đang nhập…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1644"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1708"/>
         <source>%1 and %2 are typing…</source>
         <translation>%1 và %2 đang nhập…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1646"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1710"/>
         <source>%n people are typing…</source>
         <translation>
             <numerusform>%n người đang nhập…</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2198"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2423"/>
         <source>Back</source>
         <translation>Quay lại</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2432"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2657"/>
         <source>Unmute notifications</source>
         <translation>Bật thông báo</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2432"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2657"/>
         <source>Mute notifications</source>
         <translation>Tắt thông báo</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="165"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="185"/>
         <source>Unarchive chat</source>
         <translation>Bỏ lưu trữ chat</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="165"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="185"/>
         <source>Archive chat</source>
         <translation>Lưu trữ chat</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="296"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="315"/>
         <source>Too many files wait to be sent: send or remove one first.</source>
         <extracomment>Said at the composer&apos;s &quot;+&quot; when the strip above it holds the most files that may wait for Send.</extracomment>
         <translation>Có quá nhiều tệp đang chờ gửi: hãy gửi hoặc xóa bớt một tệp trước.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="855"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2565"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="884"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2814"/>
         <source>Notifications off</source>
         <extracomment>The header&apos;s line under the chat&apos;s name while its notifications are muted.</extracomment>
         <translation>Đã tắt thông báo</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="857"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="886"/>
         <source>%1 · %2</source>
         <extracomment>The header&apos;s line: the status (&quot;Online&quot;, &quot;4 members&quot;), then &quot;Notifications off&quot;.</extracomment>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="954"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="983"/>
         <source>Online via Bluetooth</source>
         <translation>Trực tuyến qua Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="958"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="987"/>
         <source>Online through %1</source>
         <extracomment>A user&apos;s status when only another BeeBEEP passes our messages on: %1 is the name of whoever runs that BeeBEEP.</extracomment>
         <translation>Trực tuyến qua %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="964"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="993"/>
         <source>Nearby over Bluetooth</source>
         <extracomment>A contact&apos;s status when their phone or computer is heard one Bluetooth hop away, with no connection: a hint that they are near, not that they are online.</extracomment>
         <translation>Ở gần qua Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1378"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1406"/>
         <source>This message is no longer available</source>
         <translation>Tin nhắn này không còn nữa</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1451"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1479"/>
         <source>Waiting for you to confirm %1&apos;s new security key</source>
         <translation>Đang chờ bạn xác nhận khóa bảo mật mới của %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1865"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1923"/>
+        <source>Finish the voice message you are recording first.</source>
+        <translation>Hãy hoàn tất tin nhắn thoại bạn đang ghi trước.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2020"/>
         <source>Too long for a BEEP: it was not sent.</source>
         <translation>Quá dài cho một BEEP: chưa được gửi.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1972"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2136"/>
         <source>Searching...</source>
         <translation>Đang tìm kiếm...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1972"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2136"/>
         <source>No match</source>
         <translation>Không có kết quả</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1975"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2139"/>
         <source>%1 of %2...</source>
         <extracomment>The current match&apos;s place among those found so far, while the chat&apos;s history is still being read: &quot;2 of 14...&quot;.</extracomment>
         <translation>%1 trên %2...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1977"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2141"/>
         <source>%1 of %2</source>
         <extracomment>The current match&apos;s place among all of them, the chat&apos;s whole history read: &quot;2 of 37&quot;.</extracomment>
         <translation>%1 trên %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2041"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2229"/>
         <source>Not changed for %1: a 5.x client cannot edit or delete a message.</source>
         <extracomment>%1 names the 5.x users the edit or the deletion did not reach.</extracomment>
         <translation>Không đổi cho %1: máy khách 5.x không thể sửa hoặc xóa tin nhắn.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2198"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2423"/>
         <source>Back, %n unread</source>
         <extracomment>The chat&apos;s Back with the messages waiting in the other chats beside it; %n is how many.</extracomment>
         <translation>
@@ -4386,461 +4482,478 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2231"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2456"/>
         <source>Group.</source>
         <extracomment>Said first by a screen reader on a group&apos;s row and header, before the rest of what it reads.</extracomment>
         <translation>Nhóm.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2417"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2549"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2642"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2798"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>Tìm kiếm</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2476"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2701"/>
         <source>Chat options</source>
         <translation>Tùy chọn chat</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2565"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2722"/>
+        <source>Attach: bring this chat back to the main window</source>
+        <extracomment>The button that takes a chat&apos;s own window back into the main one: the verb to join again, as the opposite of &quot;Detach&quot;.</extracomment>
+        <translation>Gắn lại: đưa chat này trở về cửa sổ chính</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2724"/>
+        <source>Detach: open this chat in its own window</source>
+        <extracomment>The button that takes a chat out of the main window, into a window of its own.</extracomment>
+        <translation>Tách: mở chat này trong cửa sổ riêng</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2814"/>
         <source>Notifications on</source>
         <extracomment>The &quot;Chat options&quot; entry while this chat&apos;s notifications are on; a tap turns them off.</extracomment>
         <translation>Đã bật thông báo</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2568"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2817"/>
         <source>Notifications</source>
         <extracomment>The spoken name of the &quot;Chat options&quot; entry that turns this chat&apos;s notifications on and off.</extracomment>
         <translation>Thông báo</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2638"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2888"/>
         <source>Tools</source>
         <translation>Công cụ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2662"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2912"/>
         <source>Delete conversation</source>
         <translation>Xóa cuộc trò chuyện</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2715"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2716"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2965"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2966"/>
         <source>Search in this chat</source>
         <translation>Tìm trong chat này</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2743"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2993"/>
         <source>Previous match</source>
         <translation>Kết quả trước</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2753"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3003"/>
         <source>Next match</source>
         <translation>Kết quả tiếp theo</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2762"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3012"/>
         <source>Close search</source>
         <translation>Đóng tìm kiếm</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2860"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3110"/>
         <source>Unpin</source>
         <translation>Bỏ ghim</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2936"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3186"/>
         <source>%1&apos;s security key has changed. Messages to %1 wait until you confirm.</source>
         <translation>Khóa bảo mật của %1 đã đổi. Tin nhắn gửi cho %1 sẽ chờ cho đến khi bạn xác nhận.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2938"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3188"/>
         <source>%1&apos;s security key has changed.</source>
         <translation>Khóa bảo mật của %1 đã đổi.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2940"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3190"/>
         <source>Someone presented %1&apos;s identity with another security key. It was ignored: the key verified in person stays in use.</source>
         <translation>Có người đã trình diện danh tính của %1 bằng một khóa bảo mật khác. Khóa đó đã bị bỏ qua: khóa đã xác minh trực tiếp vẫn được dùng.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2942"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3192"/>
         <source>A different security key for %1 arrived over the network and was ignored: the key verified in person stays in use.</source>
         <translation>Một khóa bảo mật khác của %1 đã đến qua mạng và bị bỏ qua: khóa đã xác minh trực tiếp vẫn được dùng.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2944"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3194"/>
         <source>The security key exchanged in person with %1 doesn&apos;t match the one used so far. Earlier messages may not have been private.</source>
         <translation>Khóa bảo mật đã trao đổi trực tiếp với %1 không khớp với khóa đã dùng từ trước đến nay. Các tin nhắn trước đó có thể không riêng tư.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2948"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3198"/>
         <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really %1.</source>
         <translation>Khóa bảo mật của %1 đã thay đổi. Cho đến khi bạn cập nhật khóa ở đây, tin nhắn với %1 đi qua những người dùng khác (relay) sẽ không thể được gửi. Hãy nhắn cho %1 để xác nhận đúng là %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2969"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
         <source>Confirm</source>
         <translation>Xác nhận</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3001"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3251"/>
         <source>Close</source>
         <translation>Đóng</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3069"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3319"/>
         <source>Link</source>
         <extracomment>Says yes: the person met now is the contact already known; their chats become one.</extracomment>
         <translation>Liên kết</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3127"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3377"/>
         <source>From now on BeeBEEP will use the key exchanged in person with %1.</source>
         <translation>Từ giờ BeeBEEP sẽ dùng khóa đã trao đổi trực tiếp với %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3179"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3429"/>
         <source>Mark all as read</source>
         <translation>Đánh dấu tất cả là đã đọc</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3361"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3614"/>
         <source>Messages are encrypted and never pass through a server.</source>
         <translation>Tin nhắn được mã hóa và không bao giờ đi qua máy chủ.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3402"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3655"/>
         <source>You joined. Earlier messages are not available.</source>
         <translation>Bạn đã tham gia. Không xem được các tin nhắn trước đó.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3431"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3684"/>
         <source>Set by your administrator.</source>
         <translation>Do quản trị viên của bạn đặt.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3446"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3699"/>
         <source>Change when messages are deleted</source>
         <translation>Thay đổi thời điểm xóa tin nhắn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3506"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3759"/>
         <source>Loading earlier messages...</source>
         <translation>Đang tải các tin nhắn trước đó...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3519"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3772"/>
         <source>Start of the conversation</source>
         <translation>Đầu cuộc trò chuyện</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3543"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3796"/>
         <source>Earlier messages could not be loaded.</source>
         <translation>Không tải được các tin nhắn trước đó.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3557"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3810"/>
         <source>Try again</source>
         <translation>Thử lại</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4002"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4267"/>
         <source>Go to the oldest unread mention of you</source>
         <translation>Đến lần nhắc đến bạn chưa đọc cũ nhất</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4105"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4373"/>
         <source>You are no longer a member of this group.</source>
         <translation>Bạn không còn là thành viên của nhóm này.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4118"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4386"/>
         <source>Waiting for someone to accept the invitation.</source>
         <translation>Đang chờ ai đó chấp nhận lời mời.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4133"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4401"/>
         <source>You can only receive messages in %1.</source>
         <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
         <translation>Trong %1 bạn chỉ có thể nhận tin nhắn.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4148"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4416"/>
         <source>Too many people are online for %1 right now: write to the people you need in a group.</source>
         <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
         <translation>Hiện có quá nhiều người trực tuyến cho %1: hãy viết cho những người bạn cần trong một nhóm.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4182"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4450"/>
         <source>Your clock looks wrong: people nearby may not see your BEEP</source>
         <extracomment>The BEEP composer while this device&apos;s clock looks wrong. BEEP: the message, always upper case.</extracomment>
         <translation>Đồng hồ của bạn có vẻ sai: những người ở gần có thể không thấy BEEP của bạn</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4308"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4576"/>
         <source>%n message(s) copied</source>
         <translation>
             <numerusform>Đã sao chép %n tin nhắn</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4345"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4613"/>
         <source>Cancel selection</source>
         <translation>Hủy chọn</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4354"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4622"/>
         <source>%n selected</source>
         <translation>
             <numerusform>Đã chọn %n</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4362"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4630"/>
         <source>Actions</source>
         <translation>Thao tác</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4386"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4654"/>
         <source>Copy</source>
         <translation>Sao chép</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4395"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4663"/>
         <source>Forward</source>
         <translation>Chuyển tiếp</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4406"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4430"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4878"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4674"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4698"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5158"/>
         <source>Delete</source>
         <translation>Xóa</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4427"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4695"/>
         <source>Delete messages</source>
         <translation>Xóa tin nhắn</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4431"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4699"/>
         <source>Delete %n message(s) for me only</source>
         <translation>
             <numerusform>Xóa %n tin nhắn chỉ đối với tôi</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4444"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4712"/>
         <source>Delete %n message(s)? They will only be removed for you.</source>
         <translation>
             <numerusform>Xóa %n tin nhắn? Chúng chỉ bị xóa đối với bạn.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4501"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4527"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4769"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4795"/>
         <source>Editing</source>
         <translation>Đang chỉnh sửa</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4549"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4817"/>
         <source>Cancel editing</source>
         <translation>Hủy chỉnh sửa</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4639"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4907"/>
         <source>Cancel reply</source>
         <translation>Hủy trả lời</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4671"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4939"/>
         <source>Too long to send as a file.</source>
         <translation>Quá dài để gửi dưới dạng tệp.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4673"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4941"/>
         <source>Too long for a message: %1 of %2 characters.</source>
         <translation>Quá dài cho một tin nhắn: %1 trên %2 ký tự.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4674"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4942"/>
         <source>%1 of %2 characters</source>
         <translation>%1 trên %2 ký tự</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4682"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4950"/>
         <source>Send as file</source>
         <translation>Gửi dưới dạng tệp</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1861"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2016"/>
         <source>Nobody online can receive this BEEP: it was not sent.</source>
         <translation>Không ai đang trực tuyến có thể nhận BEEP này: chưa được gửi.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1863"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5383"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2018"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5668"/>
         <source>Wait a moment before the next BEEP</source>
         <translation>Hãy đợi một chút trước khi gửi BEEP tiếp theo</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2460"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2685"/>
         <source>Mini Apps and tools</source>
         <translation>Mini App và công cụ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2616"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2866"/>
         <source>Mini Apps</source>
         <comment>the menu of the Mini Apps this chat can start, beside Tools</comment>
         <translation>Mini App</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2934"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3184"/>
         <source>%1 moved to the new BeeBEEP. Messages to %1 wait until you confirm it is really %1; if it is not, they keep going to %1&apos;s BeeBEEP 5.x.</source>
         <extracomment>A colleague known as a BeeBEEP 5.x user now presents a new-generation identity; %1 is their name. Anyone who knows their account could present it.</extracomment>
         <translation>%1 đã chuyển sang BeeBEEP mới. Tin nhắn gửi cho %1 sẽ chờ cho đến khi bạn xác nhận đúng là %1; nếu không phải, tin nhắn tiếp tục đến BeeBEEP 5.x của %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2946"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
         <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if you&apos;re sure %1 reinstalled BeeBEEP, for example because %1 told you in person.</source>
         <translation>Có người đã trình diện danh tính của %1 bằng một khóa bảo mật khác. Tin nhắn trong chat này có thể đến từ họ. Chỉ cập nhật khóa nếu bạn chắc chắn %1 đã cài đặt lại BeeBEEP, ví dụ vì %1 đã nói trực tiếp với bạn.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2969"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
         <source>It&apos;s %1</source>
         <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
         <translation>Đúng là %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2981"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3231"/>
         <source>Not %1</source>
         <extracomment>The person says it is not the colleague: messages keep going to the colleague&apos;s BeeBEEP 5.x; %1 is the colleague&apos;s name.</extracomment>
         <translation>Không phải %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2992"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3242"/>
         <source>Update key…</source>
         <translation>Cập nhật khóa…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3054"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3304"/>
         <source>You already have %1 as a contact: is this the same person?</source>
         <extracomment>Above a chat with someone met now: %1 the name of a contact you already have, which they bear too -- the same person on a new device or after a reinstall?</extracomment>
         <translation>Bạn đã có %1 trong danh bạ: đây có phải cùng một người không?</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3084"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3334"/>
         <source>Keep both</source>
         <extracomment>Says no to that question: two separate contacts, never asked again for these two.</extracomment>
         <translation>Giữ cả hai</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3112"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3362"/>
         <source>Update the security key?</source>
         <translation>Cập nhật khóa bảo mật?</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3115"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3365"/>
         <source>Update key</source>
         <translation>Cập nhật khóa</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3116"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3366"/>
         <source>Update the security key of %1</source>
         <translation>Cập nhật khóa bảo mật của %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3129"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3379"/>
         <source>Update it only if you&apos;re sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too.</source>
         <translation>Chỉ cập nhật nếu bạn chắc chắn đúng là %1: lời xác nhận viết trong chat này là chưa đủ, vì người đã trình diện khóa kia cũng có thể viết ở đây.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3130"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
         <source>Update it only if you&apos;re sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled.</source>
         <translation>Chỉ cập nhật nếu bạn chắc chắn đúng là %1, ví dụ vì %1 đã xác nhận trong chat rằng BeeBEEP đã được cài đặt lại.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4891"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5171"/>
         <source>Choose a file to send</source>
         <translation>Chọn tệp để gửi</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4918"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5198"/>
         <source>Emoji</source>
         <translation>Biểu tượng cảm xúc</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4985"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5265"/>
         <source>%n seconds left</source>
         <translation>
             <numerusform>Còn %n giây</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5024"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5304"/>
         <source>Pause</source>
         <translation>Tạm dừng</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5024"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5304"/>
         <source>Play</source>
         <translation>Phát</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5082"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5362"/>
         <source>Message</source>
         <translation>Tin nhắn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5082"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5362"/>
         <source>Send a BEEP…</source>
         <translation>Gửi một BEEP…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5244"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5525"/>
         <source>Paste</source>
         <translation>Dán</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5244"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5525"/>
         <source>Paste image</source>
         <translation>Dán ảnh</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5284"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5565"/>
         <source>%n left</source>
         <translation>
             <numerusform>Còn %n</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5331"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5612"/>
         <source>No microphone found: connect one to record</source>
         <extracomment>The voice message button&apos;s reason, said by a screen reader and a tap: no microphone is connected.</extracomment>
         <translation>Không tìm thấy micrô: hãy kết nối một micrô để ghi âm</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5368"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5615"/>
+        <source>Another chat is recording a voice message</source>
+        <translation>Một chat khác đang ghi tin nhắn thoại</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5652"/>
         <source>Save edit</source>
         <translation>Lưu chỉnh sửa</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5369"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5653"/>
         <source>Stop recording</source>
         <translation>Dừng ghi âm</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5370"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5371"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5654"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5655"/>
         <source>Send</source>
         <translation>Gửi</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5372"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5656"/>
         <source>Record a voice message</source>
         <translation>Ghi tin nhắn thoại</translation>
     </message>
@@ -4868,69 +4981,69 @@
         <translation>Bạn không còn là thành viên của nhóm này; tin nhắn của bạn chưa được gửi.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreConnection.cpp" line="3632"/>
+        <location filename="../src/core/CoreConnection.cpp" line="3654"/>
         <source>%1 uses an older BeeBEEP (%2): a message of a kind it cannot read was not delivered.</source>
         <translation>%1 dùng BeeBEEP phiên bản cũ hơn (%2): một tin nhắn loại mà họ không đọc được đã không được gửi.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="667"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="668"/>
         <source>%1 does not accept voice messages.</source>
         <translation>%1 không nhận tin nhắn thoại.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="668"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="669"/>
         <source>%1 does not accept files.</source>
         <translation>%1 không nhận tệp.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1033"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1034"/>
         <source>Do not move or delete &apos;%1&apos; until the transfer completes.</source>
         <translation>Đừng di chuyển hoặc xóa &apos;%1&apos; cho đến khi quá trình truyền hoàn tất.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1066"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1067"/>
         <source>I have disabled voice messages, so I can&apos;t download this one.</source>
         <translation>Tôi đã tắt tin nhắn thoại nên không tải được tin này.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1068"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1069"/>
         <source>I have disabled file transfers, so I can&apos;t download &quot;%1&quot;.</source>
         <extracomment>Sent as the person, in the first person: keep it gender-neutral.</extracomment>
         <translation>Tôi đã tắt truyền tệp nên không tải được &quot;%1&quot;.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1298"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1299"/>
         <source>An error occurred during the transfer.</source>
         <translation>Đã xảy ra lỗi trong khi truyền.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="3317"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="3475"/>
         <source>It was not possible to deliver the file &quot;%1&quot; -- the offer has expired.</source>
         <translation>Không thể gửi tệp &quot;%1&quot; -- lời đề nghị đã hết hạn.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4241"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4400"/>
         <source>You can forward it once it has been downloaded.</source>
         <translation>Bạn có thể chuyển tiếp sau khi đã tải xuống.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4243"/>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4252"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4402"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4411"/>
         <source>&quot;%1&quot; is no longer on this device: it was not forwarded.</source>
         <translation>&quot;%1&quot; không còn trên thiết bị này: chưa được chuyển tiếp.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreUser.cpp" line="2850"/>
+        <location filename="../src/core/CoreUser.cpp" line="2866"/>
         <source>You said this was not %1. Messages keep going to %1&apos;s BeeBEEP 5.x. If %1 did move to the new BeeBEEP, talk in person.</source>
         <translation>Bạn đã nói đây không phải %1. Tin nhắn tiếp tục đến BeeBEEP 5.x của %1. Nếu %1 thực sự đã chuyển sang BeeBEEP mới, hãy nói chuyện trực tiếp.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreUser.cpp" line="3896"/>
+        <location filename="../src/core/CoreUser.cpp" line="3925"/>
         <source>%1 has updated BeeBEEP: messages, files and voice messages travel with the newer encryption.</source>
         <translation>%1 đã cập nhật BeeBEEP: tin nhắn, tệp và tin nhắn thoại được truyền với mã hóa mới hơn.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreUser.cpp" line="3928"/>
+        <location filename="../src/core/CoreUser.cpp" line="3957"/>
         <source>%1 is using a newer BeeBEEP (%2). Download it from %3</source>
         <extracomment>%3 is a web address.</extracomment>
         <translation>%1 đang dùng BeeBEEP mới hơn (%2). Hãy tải xuống từ %3</translation>
@@ -5332,7 +5445,7 @@
     </message>
     <message>
         <location filename="../src/qml/components/DatePicker.qml" line="648"/>
-        <location filename="../src/qml/components/SearchField.qml" line="77"/>
+        <location filename="../src/qml/components/SearchField.qml" line="80"/>
         <source>Clear</source>
         <translation>Xóa</translation>
     </message>
@@ -5689,7 +5802,7 @@
         <translation>Cờ</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/EmojiPicker.qml" line="288"/>
+        <location filename="../src/qml/components/EmojiPicker.qml" line="291"/>
         <source>The emoji you pick will show up here.</source>
         <translation>Biểu tượng cảm xúc bạn chọn sẽ hiện ở đây.</translation>
     </message>
@@ -5726,34 +5839,28 @@
         <translation>Xóa %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="56"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="57"/>
         <source>Emoji and stickers</source>
         <translation>Biểu tượng cảm xúc và nhãn dán</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="69"/>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="69"/>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="75"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="70"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="70"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="76"/>
         <source>Large emoji</source>
         <extracomment>A message made only of emoji is shown larger, as on Telegram.</extracomment>
         <translation>Biểu tượng cảm xúc lớn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="70"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="71"/>
         <source>A message of emoji only is shown larger. When off, every message is shown at the text&apos;s size.</source>
         <translation>Tin nhắn chỉ có emoji được hiện lớn hơn. Khi tắt, mọi tin nhắn hiện ở cỡ chữ của văn bản.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="93"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="94"/>
         <source>Catalogue</source>
         <extracomment>The list of Mini Apps and packs that BeeBEEP&apos;s site offers to install.</extracomment>
         <translation>Danh mục</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="95"/>
-        <source>Turned off by your administrator.</source>
-        <extracomment>What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.</extracomment>
-        <translation>Đã bị quản trị viên của bạn tắt.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="95"/>
@@ -5829,13 +5936,13 @@
 <context>
     <name>FileTransferController</name>
     <message>
-        <location filename="../src/ui/FileTransferController.cpp" line="440"/>
+        <location filename="../src/ui/FileTransferController.cpp" line="451"/>
         <source>files without an extension</source>
         <extracomment>Settings &gt; Preferences, &quot;Allowed file types&quot;: after the list, as one more of its items (&quot;PDF, DOCX, files without an extension&quot;).</extracomment>
         <translation>tệp không có phần mở rộng</translation>
     </message>
     <message>
-        <location filename="../src/ui/FileTransferController.cpp" line="459"/>
+        <location filename="../src/ui/FileTransferController.cpp" line="470"/>
         <source>Allowed file types</source>
         <extracomment>The file picker&apos;s filter, followed by the patterns it shows: &quot;Allowed file types (*.pdf *.docx)&quot;.</extracomment>
         <translation>Loại tệp được phép</translation>
@@ -6338,7 +6445,7 @@
     </message>
     <message>
         <location filename="../src/qml/screens/FirstRunScreen.qml" line="601"/>
-        <location filename="../src/qml/Shell.qml" line="2158"/>
+        <location filename="../src/qml/Shell.qml" line="2559"/>
         <source>BeeBEEP %1 is on this computer. Bring its contacts and groups here?</source>
         <extracomment>%1 is the old version, e.g. 5.8.6.</extracomment>
         <translation>Máy tính này có BeeBEEP %1. Chuyển các liên hệ và nhóm của nó sang đây?</translation>
@@ -6433,7 +6540,7 @@
 <context>
     <name>FreedesktopNotifier</name>
     <message>
-        <location filename="../src/ui/FreedesktopNotifier.cpp" line="130"/>
+        <location filename="../src/ui/FreedesktopNotifier.cpp" line="138"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Mở</translation>
@@ -6472,126 +6579,126 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="264"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="244"/>
         <source>Group settings</source>
         <translation>Cài đặt nhóm</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="271"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="251"/>
         <source>Name</source>
         <translation>Tên</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="277"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="257"/>
         <source>Color</source>
         <translation>Màu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="278"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="258"/>
         <source>Tap to change</source>
         <translation>Nhấn để thay đổi</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="311"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="291"/>
         <source>Save</source>
         <translation>Lưu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="322"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="302"/>
         <source>Administrators (%1)</source>
         <translation>Quản trị viên (%1)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="340"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="423"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="320"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="403"/>
         <source>You</source>
         <translation>Bạn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="344"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="429"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="324"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="409"/>
         <source>Not visible to you</source>
         <translation>Bạn không thấy được</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="365"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="451"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="345"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="431"/>
         <source>Remove from group</source>
         <translation>Xóa khỏi nhóm</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="382"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="362"/>
         <source>This group currently has no admin. Anyone can claim it.</source>
         <translation>Nhóm này hiện không có quản trị viên. Ai cũng có thể nhận vai trò này.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="384"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="364"/>
         <source>Tap to claim it</source>
         <extracomment>&apos;It&apos; is the administrator role of the group.</extracomment>
         <translation>Nhấn để nhận</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="397"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="377"/>
         <source>Edit administrators</source>
         <translation>Sửa quản trị viên</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="409"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="389"/>
         <source>Members (%1)</source>
         <translation>Thành viên (%1)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="465"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="445"/>
         <source>Invite</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Mời</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="497"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="477"/>
         <source>Warning</source>
         <extracomment>Read by a screen reader for the warning sign before a note.</extracomment>
         <translation>Cảnh báo</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="550"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="530"/>
         <source>Pending invitations (%1)</source>
         <translation>Lời mời đang chờ (%1)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="564"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="544"/>
         <source>Waiting for an answer</source>
         <translation>Đang chờ trả lời</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="570"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="550"/>
         <source>Withdraw</source>
         <extracomment>A button that takes back an invitation.</extracomment>
         <translation>Thu hồi</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="589"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="569"/>
         <source>Auto-delete messages</source>
         <translation>Tự động xóa tin nhắn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="610"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="590"/>
         <source>Delete conversation</source>
         <translation>Xóa cuộc trò chuyện</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="658"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="638"/>
         <source>Leave the group %1</source>
         <translation>Rời nhóm %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="675"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="655"/>
         <source>Leave &quot;%1&quot;? You&apos;ll need a new invitation from an admin to rejoin.</source>
         <translation>Rời &quot;%1&quot;? Bạn sẽ cần một lời mời mới từ quản trị viên để tham gia lại.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="619"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="654"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="657"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="599"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="634"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="637"/>
         <source>Leave group</source>
         <translation>Rời nhóm</translation>
     </message>
@@ -6810,19 +6917,19 @@
 <context>
     <name>InCallBar</name>
     <message>
-        <location filename="../src/qml/components/InCallBar.qml" line="131"/>
+        <location filename="../src/qml/components/InCallBar.qml" line="134"/>
         <source>Unmute</source>
         <translation>Bật tiếng</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/InCallBar.qml" line="133"/>
-        <location filename="../src/qml/components/InCallBar.qml" line="135"/>
+        <location filename="../src/qml/components/InCallBar.qml" line="136"/>
+        <location filename="../src/qml/components/InCallBar.qml" line="138"/>
         <source>Mute</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Tắt tiếng</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/InCallBar.qml" line="248"/>
+        <location filename="../src/qml/components/InCallBar.qml" line="252"/>
         <source>Hang up</source>
         <translation>Kết thúc</translation>
     </message>
@@ -7093,35 +7200,40 @@
 <context>
     <name>LeaveGameDialog</name>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="44"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="47"/>
         <source>Stay in the game</source>
         <translation>Ở lại trò chơi</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="50"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="53"/>
         <source>Leave %1, ending it for everyone</source>
         <extracomment>What a screen reader says for the Leave button: %1 is the game.</extracomment>
         <translation>Rời %1, kết thúc trò chơi đối với mọi người</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="56"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="59"/>
         <source>Leave %1?</source>
         <extracomment>The title of the question closing a live game&apos;s window: %1 is the game (&quot;Card games&quot;).</extracomment>
         <translation>Rời %1?</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="68"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="71"/>
         <source>The game ends for everyone.</source>
         <translation>Trò chơi kết thúc đối với mọi người.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="48"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="71"/>
+        <source>The game in progress will be lost.</source>
+        <translation>Trò chơi đang diễn ra sẽ bị mất.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="51"/>
         <source>Leave</source>
         <extracomment>The button that leaves a live game, ending it for everyone.</extracomment>
         <translation>Rời</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="43"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="46"/>
         <source>Stay</source>
         <extracomment>The button that keeps playing: the window stays.</extracomment>
         <translation>Ở lại</translation>
@@ -7399,7 +7511,7 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../src/qml/Main.qml" line="81"/>
+        <location filename="../src/qml/Main.qml" line="82"/>
         <source>%1 - P2P Messenger</source>
         <translation>%1 - Ứng dụng nhắn tin P2P</translation>
     </message>
@@ -7427,7 +7539,7 @@
 <context>
     <name>MemberRow</name>
     <message>
-        <location filename="../src/qml/components/MemberRow.qml" line="232"/>
+        <location filename="../src/qml/components/MemberRow.qml" line="233"/>
         <source>Admin</source>
         <extracomment>A tag under a member&apos;s name in a group&apos;s details: they administer the group.</extracomment>
         <translation>Quản trị viên</translation>
@@ -7462,7 +7574,7 @@
     <name>MessageActionsPopup</name>
     <message>
         <location filename="../src/qml/components/MessageActionsPopup.qml" line="101"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="3043"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="3039"/>
         <source>Reply</source>
         <translation>Trả lời</translation>
     </message>
@@ -7577,12 +7689,12 @@
         <translation>Xóa</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageActionsPopup.qml" line="263"/>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="277"/>
         <source>Remove reaction %1</source>
         <translation>Gỡ cảm xúc %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageActionsPopup.qml" line="263"/>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="277"/>
         <source>React with %1</source>
         <translation>Thả cảm xúc %1</translation>
     </message>
@@ -7603,7 +7715,7 @@
     <message>
         <location filename="../src/qml/components/MessageBubble.qml" line="163"/>
         <location filename="../src/qml/components/MessageBubble.qml" line="218"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="465"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="462"/>
         <source>Declined</source>
         <translation>Đã từ chối</translation>
     </message>
@@ -7687,19 +7799,19 @@
         <translation>%1 GB</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="483"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="480"/>
         <source>Not enough free disk space</source>
         <translation>Không đủ dung lượng đĩa trống</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="500"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="497"/>
         <source>Completed</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Hoàn tất</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="472"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="487"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="469"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="484"/>
         <source>Rejected</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Đã từ chối</translation>
@@ -7786,30 +7898,30 @@
         <translation>Không thể chấp nhận ở đây</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="467"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="464"/>
         <source>Not accepting files</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Không nhận tệp</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="468"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="465"/>
         <source>Could not be received</source>
         <translation>Không nhận được</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="509"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="506"/>
         <source>The file could not be saved in %1: choose another download folder.</source>
         <extracomment>A received file&apos;s row: the download folder (%1, as the system writes it) refused it -- at the end or before it began.</extracomment>
         <translation>Không lưu được tệp vào %1: hãy chọn thư mục tải xuống khác.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="511"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="508"/>
         <source>Failed</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Thất bại</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="506"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="503"/>
         <source>File no longer available</source>
         <translation>Tệp không còn nữa</translation>
     </message>
@@ -7830,216 +7942,216 @@
         <translation>Không tìm thấy micrô</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="470"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="467"/>
         <source>Refused by the recipient&apos;s settings</source>
         <extracomment>Our file, refused by a recipient&apos;s settings that do not say which (file transfers off, or a type it refuses).</extracomment>
         <translation>Bị từ chối theo cài đặt của người nhận</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="496"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="493"/>
         <source>The file was changed after it was sent</source>
         <extracomment>Under a sent file whose original was edited on this device after it was sent: what was sent is not that file any more.</extracomment>
         <translation>Tệp đã được thay đổi sau khi gửi</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="513"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="510"/>
         <source>Canceled</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Đã hủy</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="723"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="720"/>
         <source>Delete message</source>
         <translation>Xóa tin nhắn</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="726"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="723"/>
         <source>Delete</source>
         <translation>Xóa</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="727"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="724"/>
         <source>Delete the message for me only</source>
         <translation>Xóa tin nhắn chỉ đối với tôi</translation>
     </message>
     <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="758"/>
         <location filename="../src/qml/components/MessageBubble.qml" line="761"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="764"/>
         <source>Close poll</source>
         <translation>Đóng bình chọn</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="765"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="762"/>
         <source>Close the poll for everyone</source>
         <translation>Đóng bình chọn đối với mọi người</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="775"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="772"/>
         <source>Close the poll? Nobody can vote any more, and everyone sees the final results.</source>
         <translation>Đóng bình chọn? Không ai có thể bình chọn nữa, và mọi người sẽ thấy kết quả cuối cùng.</translation>
     </message>
     <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="819"/>
         <location filename="../src/qml/components/MessageBubble.qml" line="822"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="825"/>
         <source>Block</source>
         <translation>Chặn</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="826"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="823"/>
         <source>Block %1</source>
         <translation>Chặn %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="836"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="833"/>
         <source>Its announcements won&apos;t be shown here any more. You can unblock it in Settings &gt; Privacy &gt; Blocked businesses.</source>
         <translation>Bản tin của doanh nghiệp này sẽ không hiện ở đây nữa. Bạn có thể bỏ chặn trong Cài đặt &gt; Quyền riêng tư &gt; Doanh nghiệp đã chặn.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1086"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1083"/>
         <source>%1 - sent to %2</source>
         <extracomment>A message its sender wrote to BEEP, kept in the private chat: %1 the sender, %2 BEEP&apos;s name.</extracomment>
         <translation>%1 - đã gửi cho %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1100"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1097"/>
         <source>↪ Forwarded from %1</source>
         <extracomment>The arrow points along the reading direction: a right-to-left language uses ↩ instead.</extracomment>
         <translation>↪ Đã chuyển tiếp từ %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1116"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1113"/>
         <source>Call for help</source>
         <translation>Yêu cầu trợ giúp</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1138"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1135"/>
         <source>%1 (automatic reply)</source>
         <translation>%1 (trả lời tự động)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1161"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1158"/>
         <source>Business</source>
         <comment>a tag beside a venue&apos;s name in BEEP: an announcement over Bluetooth from a shop, a bar, an office</comment>
         <translation>Doanh nghiệp</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1167"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1164"/>
         <source>Not a contact</source>
         <translation>Không phải liên hệ</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1184"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1181"/>
         <source>Date not checked</source>
         <comment>a venue&apos;s announcement whose validity this device could not check: its clock looks wrong</comment>
         <translation>Chưa kiểm tra ngày</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1256"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1253"/>
         <source>Message not available</source>
         <translation>Tin nhắn không có sẵn</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1335"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1332"/>
         <source>You invited %1 to %2</source>
         <translation>Bạn đã mời %1 vào %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1336"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1333"/>
         <source>%1 invites you to %2</source>
         <translation>%1 mời bạn vào %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="1344"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1341"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n thành viên</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1359"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1356"/>
         <source>%1 is not one of your contacts: if you accept, the group&apos;s members will learn who you are.</source>
         <translation>%1 không phải là liên hệ của bạn: nếu bạn chấp nhận, các thành viên trong nhóm sẽ biết bạn là ai.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1374"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1795"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2157"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1371"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1791"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2153"/>
         <source>Accept</source>
         <translation>Chấp nhận</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1382"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1807"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1379"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1803"/>
         <source>Decline</source>
         <translation>Từ chối</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1457"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1454"/>
         <source>Tap to call back</source>
         <translation>Nhấn để gọi lại</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1457"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1454"/>
         <source>Click to call back</source>
         <translation>Nhấp để gọi lại</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1458"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1455"/>
         <source>Tap to return</source>
         <translation>Nhấn để quay lại</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1458"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1455"/>
         <source>Click to return</source>
         <translation>Nhấp để quay lại</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1459"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1456"/>
         <source>%1 · %2</source>
         <comment>where a call stands, then what a tap does</comment>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1480"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1477"/>
         <source>%1, %2, %3</source>
         <comment>a call badge read aloud: what it was, incoming or outgoing, where it stands</comment>
         <translation>%1, %2, %3</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1481"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1478"/>
         <source>outgoing</source>
         <translation>gọi đi</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1481"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1478"/>
         <source>incoming</source>
         <translation>gọi đến</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1655"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1651"/>
         <source>%1 to %2</source>
         <comment>a ring this side sent: the mode, then whom</comment>
         <translation>%1 đến %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1656"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1652"/>
         <source>%1 from %2</source>
         <comment>a ring this side received: the mode, then who</comment>
         <translation>%1 từ %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1659"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1655"/>
         <source>You offered to share your screen with %1</source>
         <translation>Bạn đã đề nghị chia sẻ màn hình với %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1660"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1656"/>
         <source>%1 wants to share the screen with you</source>
         <translation>%1 muốn chia sẻ màn hình với bạn</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="822"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1664"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="819"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1660"/>
         <source>%1 - %2</source>
         <extracomment>A dialog&apos;s title: a business&apos;s name - what is about to be done (&quot;Libreria Rossi - Block&quot;).
 ----------
@@ -8047,128 +8159,128 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1666"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1662"/>
         <source>%1 - Session</source>
         <extracomment>The title of a host&apos;s offer to continue a session this side lost, its app not here: %1 is the host, name first.</extracomment>
         <translation>%1 - Phiên</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1668"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1664"/>
         <source>You invited %1 to %2 (%3)</source>
         <translation>Bạn đã mời %1 vào %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1669"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1665"/>
         <source>%1 invites you to %2 (%3)</source>
         <translation>%1 mời bạn vào %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1682"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1678"/>
         <source>Do you want to continue the session in progress?</source>
         <translation>Bạn có muốn tiếp tục phiên đang diễn ra không?</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1759"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1755"/>
         <source>You do not have %1.</source>
         <translation>Bạn không có %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1769"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1765"/>
         <source>Get it</source>
         <extracomment>The button that installs the missing plugin.</extracomment>
         <translation>Tải về</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1792"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1788"/>
         <source>View</source>
         <extracomment>Accepting an invitation to watch someone&apos;s shared screen.</extracomment>
         <translation>Xem</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1704"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1700"/>
         <source>Start now</source>
         <translation>Bắt đầu ngay</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1725"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1721"/>
         <source>Resume %1</source>
         <extracomment>The invitation card&apos;s button, named after what it resumes: %1 is the game or tool (&quot;Resume BeeChess&quot;).</extracomment>
         <translation>Tiếp tục %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1727"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1723"/>
         <source>Open %1</source>
         <extracomment>The invitation card&apos;s button, named after what it opens: %1 is the game or tool (&quot;Open BeeChess&quot;).</extracomment>
         <translation>Mở %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1931"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1927"/>
         <source>More...</source>
         <translation>Thêm...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1932"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1928"/>
         <source>Opens the whole message in the private chat with its sender</source>
         <translation>Mở toàn bộ tin nhắn trong chat riêng với người gửi</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2045"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2041"/>
         <source>You deleted this message</source>
         <translation>Bạn đã xóa tin nhắn này</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2045"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2041"/>
         <source>This message was deleted</source>
         <translation>Tin nhắn này đã bị xóa</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2164"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2160"/>
         <source>Reject</source>
         <translation>Từ chối</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2185"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2736"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2181"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2732"/>
         <source>Waiting for recipient...</source>
         <translation>Đang chờ người nhận...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2206"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2202"/>
         <source>Preparing...</source>
         <translation>Đang chuẩn bị...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2238"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2680"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2234"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2676"/>
         <source>Pause</source>
         <translation>Tạm dừng</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2313"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2309"/>
         <source>Picture: %1</source>
         <translation>Ảnh: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1722"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2451"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1718"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2447"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Mở</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2462"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2458"/>
         <source>Not available</source>
         <translation>Không có sẵn</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2474"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2470"/>
         <source>Show folder</source>
         <translation>Hiện thư mục</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2196"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2245"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2286"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2192"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2241"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2282"/>
         <source>Cancel</source>
         <translation>Hủy</translation>
     </message>
@@ -8180,18 +8292,18 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
     <message>
         <location filename="../src/qml/components/MessageBubble.qml" line="232"/>
         <location filename="../src/qml/components/MessageBubble.qml" line="249"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2264"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2738"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2260"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2734"/>
         <source>Paused</source>
         <translation>Đã tạm dừng</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="745"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="742"/>
         <source>Delete this message? It will only be removed for you; the other person&apos;s own copy is not affected.</source>
         <translation>Xóa tin nhắn này? Tin nhắn chỉ bị xóa đối với bạn; bản của người kia không bị ảnh hưởng.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="1684"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1680"/>
         <source>%n participant(s)</source>
         <extracomment>A participant fills a seat: a player&apos;s place in a game or session.</extracomment>
         <translation>
@@ -8199,85 +8311,85 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1720"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2279"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2678"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1716"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2275"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2674"/>
         <source>Resume</source>
         <translation>Tiếp tục</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1756"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1752"/>
         <source>Games are turned off. You can turn them on in Apps.</source>
         <extracomment>On an invitation to a game received with the games off. &apos;Apps&apos; is the tab of that name.</extracomment>
         <translation>Trò chơi đang tắt. Bạn có thể bật trong Ứng dụng.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1758"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1754"/>
         <source>Games are turned off. Only your administrator can turn them on.</source>
         <extracomment>The same where the person cannot turn them on.</extracomment>
         <translation>Trò chơi đang tắt. Chỉ quản trị viên của bạn mới có thể bật.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1794"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1790"/>
         <source>Continue</source>
         <extracomment>Accepting a host&apos;s offer to continue the session this side lost.</extracomment>
         <translation>Tiếp tục</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1807"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1803"/>
         <source>End</source>
         <extracomment>Declining a host&apos;s offer to continue the session this side lost: it ends for everybody. A button: the verb.</extracomment>
         <translation>Kết thúc</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2094"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2346"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2090"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2342"/>
         <source>Reduced for Bluetooth</source>
         <extracomment>Refers to a photo or image.</extracomment>
         <translation>Đã giảm cho Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2264"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2738"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2260"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2734"/>
         <source>Paused by %1</source>
         <extracomment>%1 is the person at the other end who paused this transfer.</extracomment>
         <translation>%1 đã tạm dừng</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2485"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2679"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2481"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2675"/>
         <source>Try again</source>
         <translation>Thử lại</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2499"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2495"/>
         <source>Send the changed file</source>
         <extracomment>Under a sent file whose original was edited after it was sent: sends the file as it is now, as a new message.</extracomment>
         <translation>Gửi tệp đã thay đổi</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2662"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2658"/>
         <source>%1%</source>
         <extracomment>a percentage; put the sign where your language writes it</extracomment>
         <translation>%1%</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2679"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2675"/>
         <source>Download now</source>
         <translation>Tải xuống ngay</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2680"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2676"/>
         <source>Play</source>
         <translation>Phát</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2737"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2733"/>
         <source>Waiting for %1</source>
         <translation>Đang chờ %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="2857"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2853"/>
         <source>Delivered to %n</source>
         <extracomment>The footer of your own BEEP, at the bubble&apos;s leading edge: %n people have it.</extracomment>
         <translation>
@@ -8285,13 +8397,13 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2901"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2897"/>
         <source>edited</source>
         <extracomment>Beside a message&apos;s time when its sender changed its text.</extracomment>
         <translation>đã sửa</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2928"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2924"/>
         <source>not saved</source>
         <translation>chưa lưu</translation>
     </message>
@@ -8412,6 +8524,15 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         <source>BeeBEEP may not use the microphone: allow it in the system&apos;s settings</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>BeeBEEP có thể không dùng được micrô: hãy cho phép trong cài đặt của hệ thống</translation>
+    </message>
+</context>
+<context>
+    <name>MiniAppImageChatScreen</name>
+    <message>
+        <location filename="../src/qml/screens/MiniAppImageChatScreen.qml" line="76"/>
+        <source>Choose a chat</source>
+        <extracomment>The title of a page: which chat a picture made in a Mini App goes in.</extracomment>
+        <translation>Chọn một chat</translation>
     </message>
 </context>
 <context>
@@ -8844,22 +8965,22 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>MiniAppSession</name>
     <message>
-        <location filename="../src/core/MiniAppSession.cpp" line="197"/>
+        <location filename="../src/core/MiniAppSession.cpp" line="260"/>
         <source>%1 could not be opened. The session is paused: resume it to try again.</source>
         <translation>Không mở được %1. Phiên đã tạm dừng: hãy tiếp tục để thử lại.</translation>
     </message>
     <message>
-        <location filename="../src/core/MiniAppSession.cpp" line="198"/>
+        <location filename="../src/core/MiniAppSession.cpp" line="261"/>
         <source>%1 could not be opened. The session ends for everyone.</source>
         <translation>Không mở được %1. Phiên sẽ kết thúc đối với mọi người.</translation>
     </message>
     <message>
-        <location filename="../src/core/MiniAppSession.cpp" line="200"/>
+        <location filename="../src/core/MiniAppSession.cpp" line="263"/>
         <source>%1&apos;s page was closed: the session ends for everyone.</source>
         <translation>Trang của %1 đã bị đóng: phiên kết thúc đối với mọi người.</translation>
     </message>
     <message>
-        <location filename="../src/core/MiniAppSession.cpp" line="199"/>
+        <location filename="../src/core/MiniAppSession.cpp" line="262"/>
         <source>%1 closed: its page was closed. The session is paused: resume it to go on.</source>
         <translation>%1 đã đóng: trang của nó đã bị đóng. Phiên đã tạm dừng: hãy tiếp tục để đi tiếp.</translation>
     </message>
@@ -8991,86 +9112,86 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>MyProfileScreen</name>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="76"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="77"/>
         <source>You</source>
         <translation>Bạn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="82"/>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="99"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="83"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="100"/>
         <source>Edit</source>
         <translation>Chỉnh sửa</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="92"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="93"/>
         <source>Your profile</source>
         <translation>Hồ sơ của bạn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="184"/>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="197"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="180"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="193"/>
         <source>Info</source>
         <translation>Thông tin</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="190"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="186"/>
         <source>First name</source>
         <translation>Tên</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="191"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="187"/>
         <source>Last name</source>
         <translation>Họ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="192"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="188"/>
         <source>Birth date</source>
         <translation>Ngày sinh</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="193"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="189"/>
         <source>Email</source>
         <translation>Email</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="194"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="190"/>
         <source>Phone number</source>
         <translation>Số điện thoại</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="196"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="192"/>
         <source>Location</source>
         <extracomment>A profile field: the place where the person is, not the phone&apos;s Location setting.</extracomment>
         <translation>Vị trí</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="206"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="202"/>
         <source>Circles</source>
         <translation>Vòng kết nối</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="212"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="208"/>
         <source>You are not in any circle</source>
         <translation>Bạn không ở trong vòng kết nối nào</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="230"/>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="259"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="226"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="255"/>
         <source>Your address</source>
         <translation>Địa chỉ của bạn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="249"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="245"/>
         <source>not started yet</source>
         <translation>chưa khởi động</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="250"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="246"/>
         <source>No reachable network address found yet.</source>
         <translation>Chưa tìm thấy địa chỉ mạng nào có thể kết nối.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="251"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="247"/>
         <source>Tell it to someone who can&apos;t find you automatically.</source>
         <translation>Hãy cho địa chỉ này người không tự tìm thấy bạn được.</translation>
     </message>
@@ -9102,7 +9223,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>NavTab</name>
     <message>
-        <location filename="../src/qml/components/NavTab.qml" line="71"/>
+        <location filename="../src/qml/components/NavTab.qml" line="87"/>
         <source>%1, %2</source>
         <extracomment>A navigation tab&apos;s accessible name: %1 is the tab&apos;s name, %2 what its badge counts.</extracomment>
         <translation>%1, %2</translation>
@@ -9167,47 +9288,47 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>NotificationController</name>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="101"/>
+        <location filename="../src/ui/NotificationController.cpp" line="116"/>
         <source>%1 made a move: resume the game to see it.</source>
         <translation>%1 đã đi một nước: hãy tiếp tục trò chơi để xem.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="480"/>
+        <location filename="../src/ui/NotificationController.cpp" line="565"/>
         <source>You were mentioned in %1</source>
         <comment>the chat&apos;s name</comment>
         <translation>Bạn được nhắc đến trong %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="617"/>
+        <location filename="../src/ui/NotificationController.cpp" line="706"/>
         <source>Reacted %1 to your message</source>
         <translation>Đã thả cảm xúc %1 với tin nhắn của bạn</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="618"/>
+        <location filename="../src/ui/NotificationController.cpp" line="707"/>
         <source>%1 reacted %2 to your message</source>
         <comment>reactor name, then their emoji</comment>
         <translation>%1 đã thả cảm xúc %2 với tin nhắn của bạn</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="634"/>
+        <location filename="../src/ui/NotificationController.cpp" line="723"/>
         <source>%1 mentioned you in %2</source>
         <comment>sender name, then the group&apos;s name</comment>
         <translation>%1 đã nhắc đến bạn trong %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="635"/>
+        <location filename="../src/ui/NotificationController.cpp" line="724"/>
         <source>%1 replied to you in %2</source>
         <comment>sender name, then the group&apos;s name</comment>
         <translation>%1 đã trả lời bạn trong %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="651"/>
+        <location filename="../src/ui/NotificationController.cpp" line="740"/>
         <source>%1 - %2</source>
         <extracomment>A notification&apos;s title for a host&apos;s offer to continue a session this side lost: %1 is the host, %2 the app (&quot;Giulia - Briscola&quot;).</extracomment>
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="653"/>
+        <location filename="../src/ui/NotificationController.cpp" line="742"/>
         <source>%1 - Session</source>
         <extracomment>A notification&apos;s title for a host&apos;s offer to continue a session this side lost, its app not here: %1 is the host.</extracomment>
         <translation>%1 - Phiên</translation>
@@ -9307,106 +9428,106 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>PluginController</name>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="353"/>
+        <location filename="../src/ui/PluginController.cpp" line="380"/>
         <source>%1: %2</source>
         <comment>who could not be invited: why</comment>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="355"/>
+        <location filename="../src/ui/PluginController.cpp" line="382"/>
         <source>Could not invite %1</source>
         <translation>Không mời được %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="408"/>
+        <location filename="../src/ui/PluginController.cpp" line="440"/>
         <source>Could not open %1</source>
         <extracomment>%1 is the game that could not be opened.</extracomment>
         <translation>Không mở được %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="574"/>
+        <location filename="../src/ui/PluginController.cpp" line="609"/>
         <source>%1 is now one of your contacts</source>
         <extracomment>The toast after a call, a screen share or an invitation made someone a contact first (&quot;add and go on&quot;).</extracomment>
         <translation>%1 giờ là một liên hệ của bạn</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="576"/>
+        <location filename="../src/ui/PluginController.cpp" line="611"/>
         <source>%1 are now your contacts</source>
         <extracomment>The same toast when an invitation added several people: %1 their names, comma-separated.</extracomment>
         <translation>%1 giờ là liên hệ của bạn</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="584"/>
+        <location filename="../src/ui/PluginController.cpp" line="619"/>
         <source>May not have %1</source>
         <translation>Có thể không có %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="587"/>
+        <location filename="../src/ui/PluginController.cpp" line="622"/>
         <source>Does not have %1</source>
         <translation>Không có %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="587"/>
+        <location filename="../src/ui/PluginController.cpp" line="622"/>
         <source>Does not have %1, or has games turned off</source>
         <extracomment>A greyed line under a contact who cannot be invited to a game: %1 the game (&quot;BeeChess&quot;).</extracomment>
         <translation>Không có %1 hoặc đã tắt trò chơi</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="590"/>
+        <location filename="../src/ui/PluginController.cpp" line="625"/>
         <source>Blocked</source>
         <translation>Đã chặn</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="599"/>
+        <location filename="../src/ui/PluginController.cpp" line="634"/>
         <source>Not available on this device</source>
         <translation>Không có sẵn trên thiết bị này</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="621"/>
+        <location filename="../src/ui/PluginController.cpp" line="656"/>
         <source>You are already in a session</source>
         <translation>Bạn đang trong một phiên</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="766"/>
-        <location filename="../src/ui/PluginController.cpp" line="780"/>
-        <location filename="../src/ui/PluginController.cpp" line="803"/>
+        <location filename="../src/ui/PluginController.cpp" line="806"/>
+        <location filename="../src/ui/PluginController.cpp" line="820"/>
+        <location filename="../src/ui/PluginController.cpp" line="843"/>
         <source>This version of BeeBEEP cannot install Mini Apps.</source>
         <translation>Phiên bản BeeBEEP này không thể cài đặt Mini App.</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="595"/>
+        <location filename="../src/ui/PluginController.cpp" line="630"/>
         <source>Offline</source>
         <translation>Ngoại tuyến</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="589"/>
+        <location filename="../src/ui/PluginController.cpp" line="624"/>
         <source>Once a connection proves it&apos;s really them</source>
         <extracomment>An invitation picker&apos;s row, greyed: no connection has proved who this person is yet.</extracomment>
         <translation>Khi một kết nối chứng minh được danh tính của người này</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="596"/>
+        <location filename="../src/ui/PluginController.cpp" line="631"/>
         <source>The connection is too weak for this</source>
         <translation>Kết nối quá yếu cho việc này</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="597"/>
+        <location filename="../src/ui/PluginController.cpp" line="632"/>
         <source>Too many invitations pending</source>
         <translation>Quá nhiều lời mời đang chờ</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="598"/>
+        <location filename="../src/ui/PluginController.cpp" line="633"/>
         <source>Uses BeeBEEP 5.x</source>
         <translation>Dùng BeeBEEP 5.x</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="619"/>
+        <location filename="../src/ui/PluginController.cpp" line="654"/>
         <source>You are already in a call</source>
         <translation>Bạn đang trong một cuộc gọi</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="592"/>
-        <location filename="../src/ui/PluginController.cpp" line="623"/>
+        <location filename="../src/ui/PluginController.cpp" line="627"/>
+        <location filename="../src/ui/PluginController.cpp" line="658"/>
         <source>You are using %1: finish it first</source>
         <extracomment>%1 is the plugin that already runs a live session here.</extracomment>
         <translation>Bạn đang dùng %1: hãy kết thúc nó trước</translation>
@@ -9688,50 +9809,50 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="219"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="236"/>
         <source>Waiting for %1</source>
         <extracomment>A running session&apos;s header while a participant that left is offered to continue it: %1 is who (or several, comma separated).</extracomment>
         <translation>Đang chờ %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="231"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="248"/>
         <source>End</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Kết thúc</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="301"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="316"/>
         <source>Paused.</source>
         <translation>Đã tạm dừng.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="302"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="317"/>
         <source>Waiting for the invitations to be answered.</source>
         <translation>Đang chờ mọi người trả lời lời mời.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="303"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="318"/>
         <source>This session is over.</source>
         <translation>Phiên này đã kết thúc.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="313"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="328"/>
         <source>Resume</source>
         <translation>Tiếp tục</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="332"/>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="335"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="357"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="360"/>
         <source>End session</source>
         <translation>Kết thúc phiên</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="336"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="361"/>
         <source>End the session for everybody</source>
         <translation>Kết thúc phiên đối với mọi người</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="350"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="375"/>
         <source>End this session for everybody?</source>
         <translation>Kết thúc phiên này đối với mọi người?</translation>
     </message>
@@ -9739,7 +9860,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>PluginSessionWindow</name>
     <message>
-        <location filename="../src/qml/screens/PluginSessionWindow.qml" line="82"/>
+        <location filename="../src/qml/screens/PluginSessionWindow.qml" line="83"/>
         <source>%1 - %2</source>
         <extracomment>A window&apos;s title: a person&apos;s name (or a group&apos;s) - the service (&quot;Alessandra - BeeChess&quot;).</extracomment>
         <translation>%1 - %2</translation>
@@ -9764,37 +9885,30 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message numerus="yes">
         <location filename="../src/qml/components/PollCard.qml" line="122"/>
-        <source>%1, %n vote(s), %2 percent, chosen</source>
-        <translation>
-            <numerusform>%1, %n phiếu, %2 phần trăm, đã chọn</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../src/qml/components/PollCard.qml" line="123"/>
         <source>%1, %n vote(s), %2 percent</source>
         <translation>
             <numerusform>%1, %n phiếu, %2 phần trăm</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/PollCard.qml" line="237"/>
+        <location filename="../src/qml/components/PollCard.qml" line="236"/>
         <source>No votes yet</source>
         <translation>Chưa có phiếu nào</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/PollCard.qml" line="237"/>
+        <location filename="../src/qml/components/PollCard.qml" line="236"/>
         <source>%n vote(s)</source>
         <translation>
             <numerusform>%n phiếu</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/PollCard.qml" line="246"/>
+        <location filename="../src/qml/components/PollCard.qml" line="245"/>
         <source>View votes</source>
         <translation>Xem phiếu bầu</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/PollCard.qml" line="262"/>
+        <location filename="../src/qml/components/PollCard.qml" line="261"/>
         <source>You have not voted yet</source>
         <translation>Bạn chưa bình chọn</translation>
     </message>
@@ -9852,34 +9966,34 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Đáp án</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="250"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="251"/>
         <source>Add an answer</source>
         <translation>Thêm đáp án</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="250"/>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="252"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="251"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="253"/>
         <source>Answer %1</source>
         <translation>Đáp án %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="272"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="273"/>
         <source>Remove answer %1</source>
         <translation>Xóa đáp án %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="294"/>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="299"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="295"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="300"/>
         <source>Allow multiple answers</source>
         <translation>Cho phép chọn nhiều đáp án</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="315"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="316"/>
         <source>Everyone in the chat sees who voted for what.</source>
         <translation>Mọi người trong chat đều thấy ai đã bình chọn gì.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="348"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="349"/>
         <source>Send</source>
         <translation>Gửi</translation>
     </message>
@@ -10074,43 +10188,43 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="156"/>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="170"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="171"/>
         <source>Text</source>
         <translation>Nội dung</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="184"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="185"/>
         <source>Too long for a message: %1 of %2 characters.</source>
         <translation>Quá dài cho một tin nhắn: %1 trên %2 ký tự.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="185"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="186"/>
         <source>%1 of %2 characters</source>
         <translation>%1 trên %2 ký tự</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="220"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="221"/>
         <source>Save</source>
         <translation>Lưu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="209"/>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="237"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="210"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="238"/>
         <source>Delete</source>
         <translation>Xóa</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="234"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="235"/>
         <source>Delete preset message</source>
         <translation>Xóa tin nhắn cài sẵn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="238"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="239"/>
         <source>Delete the preset message</source>
         <translation>Xóa tin nhắn cài sẵn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="252"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="253"/>
         <source>&quot;%1&quot; will be deleted.</source>
         <extracomment>%1 is the preset message&apos;s name, or its text&apos;s first line.</extracomment>
         <translation>&quot;%1&quot; sẽ bị xóa.</translation>
@@ -10119,7 +10233,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>PresetMessageListModel</name>
     <message>
-        <location filename="../src/ui/PresetMessageListModel.cpp" line="164"/>
+        <location filename="../src/ui/PresetMessageListModel.cpp" line="151"/>
         <source>The name is too long: at most %1 characters.</source>
         <translation>Tên quá dài: tối đa %1 ký tự.</translation>
     </message>
@@ -10323,28 +10437,28 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Mọi người</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="142"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="143"/>
         <source>%1, selected</source>
         <translation>%1, đã chọn</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="144"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="145"/>
         <source>%1, online</source>
         <translation>%1, trực tuyến</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="144"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="145"/>
         <source>%1, offline</source>
         <translation>%1, ngoại tuyến</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="146"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="147"/>
         <source>Group.</source>
         <extracomment>Said first by a screen reader on a group&apos;s row and header, before the rest of what it reads.</extracomment>
         <translation>Nhóm.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="225"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="226"/>
         <source>Nobody found.</source>
         <translation>Không tìm thấy ai.</translation>
     </message>
@@ -10414,6 +10528,14 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <location filename="../src/qml/components/RemoveFromListDialog.qml" line="58"/>
         <source>%1 leaves your list. Your conversation stays under Archive. If %1 connects again, they come back by themselves, not as a contact.</source>
         <translation>%1 rời khỏi danh sách của bạn. Cuộc trò chuyện vẫn nằm trong Kho lưu trữ. Nếu %1 kết nối lại, họ sẽ tự quay lại danh sách, nhưng không phải là liên hệ.</translation>
+    </message>
+</context>
+<context>
+    <name>RemovePhotoButton</name>
+    <message>
+        <location filename="../src/qml/components/RemovePhotoButton.qml" line="41"/>
+        <source>Remove photo</source>
+        <translation>Xóa ảnh</translation>
     </message>
 </context>
 <context>
@@ -10784,42 +10906,48 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>ScreenshotTaker</name>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="156"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="161"/>
         <source>The screen could not be captured.</source>
         <translation>Không chụp được màn hình.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="167"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="173"/>
         <source>The window could not be captured.</source>
         <translation>Không chụp được cửa sổ.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="181"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="187"/>
         <source>Screenshot %1</source>
         <extracomment>The file name of a screenshot sent in a chat, what the receiver sees; %1 the date and time.</extracomment>
         <translation>Ảnh chụp màn hình %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="215"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="221"/>
         <source>The picture could not be pasted.</source>
         <extracomment>What the composer says when a picture pasted from the clipboard cannot be held for sending.</extracomment>
         <translation>Không thể dán ảnh.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="232"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="238"/>
+        <source>The picture could not be added.</source>
+        <extracomment>What the composer says when a picture made in a Mini App cannot be held for sending.</extracomment>
+        <translation>Không thể thêm ảnh.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="258"/>
         <source>Too many pictures wait to be sent: send or remove one first.</source>
         <extracomment>What the composer says when a picture is pasted while the most pictures it holds already wait for Send.</extracomment>
         <translation>Có quá nhiều ảnh đang chờ gửi: hãy gửi hoặc xóa bớt một ảnh trước.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="236"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="229"/>
         <source>Pasted image %1</source>
         <extracomment>The file name of a picture pasted into a chat, what the receiver sees; %1 the date and time.</extracomment>
         <translation>Ảnh đã dán %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="280"/>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="286"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="303"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="309"/>
         <source>Blocked by the administrator</source>
         <extracomment>Under a menu entry an administrator turned off (the composer&apos;s Screenshot, Paste image).</extracomment>
         <translation>Bị quản trị viên chặn</translation>
@@ -11678,7 +11806,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/SearchWaysScreen.qml" line="110"/>
-        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="121"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="122"/>
         <source>Bluetooth</source>
         <translation>Bluetooth</translation>
     </message>
@@ -11689,18 +11817,18 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Thử nghiệm</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="117"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="118"/>
         <source>Find nearby devices directly, without a shared Wi-Fi network.</source>
         <translation>Tìm các thiết bị ở gần trực tiếp, không cần mạng Wi-Fi chung.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="153"/>
-        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="158"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="154"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="159"/>
         <source>Multicast</source>
         <translation>Multicast</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="154"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="155"/>
         <source>Also look across the office&apos;s other networks. Some networks block it.</source>
         <translation>Tìm cả trong các mạng khác của văn phòng. Một số mạng chặn việc này.</translation>
     </message>
@@ -11708,7 +11836,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>ServiceHost</name>
     <message>
-        <location filename="../src/core/ServiceHost.cpp" line="3339"/>
+        <location filename="../src/core/ServiceHost.cpp" line="3348"/>
         <source>Disk space recovered: everything held in memory has been saved.</source>
         <translation>Đã giải phóng dung lượng đĩa: mọi thứ đang giữ trong bộ nhớ đã được lưu.</translation>
     </message>
@@ -11809,6 +11937,30 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <extracomment>Its second line.</extracomment>
         <translation>Để đọc lại bất cứ khi nào bạn muốn</translation>
     </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="225"/>
+        <source>Side bar</source>
+        <extracomment>The group of settings about the column of icons at the window&apos;s side.</extracomment>
+        <translation>Thanh bên</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="233"/>
+        <source>Archive in the side bar</source>
+        <extracomment>A switch: the Archive (the list of archived chats) has an icon in the column at the window&apos;s side, in place of its row in the list of chats.</extracomment>
+        <translation>Kho lưu trữ ở thanh bên</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="234"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="251"/>
+        <source>When the window has room for it; otherwise in the list of chats</source>
+        <translation>Khi cửa sổ đủ chỗ; nếu không thì trong danh sách chat</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="250"/>
+        <source>BEEP in the side bar</source>
+        <extracomment>A switch: BEEP, the chat with everyone online, has an icon in the column at the window&apos;s side, in place of its row in the list of chats.</extracomment>
+        <translation>BEEP ở thanh bên</translation>
+    </message>
 </context>
 <context>
     <name>SettingsAudioScreen</name>
@@ -11898,133 +12050,151 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Chung</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="90"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="92"/>
         <source>Turned off in System Settings. BeeBEEP cannot turn it back on from here.</source>
         <translation>Đã tắt trong Cài đặt hệ thống. BeeBEEP không thể bật lại từ đây.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="94"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="221"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="96"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="252"/>
         <source>Open settings</source>
         <translation>Mở cài đặt</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="121"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="123"/>
         <source>When the window is closed</source>
         <translation>Khi đóng cửa sổ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="122"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="124"/>
         <source>Minimize it</source>
         <translation>Thu nhỏ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="123"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="125"/>
         <source>Quit BeeBEEP</source>
         <translation>Thoát BeeBEEP</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="124"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="126"/>
         <source>Hide it in the tray</source>
         <translation>Ẩn vào khu vực thông báo</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="133"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="151"/>
+        <source>Reset BeeBEEP&apos;s window</source>
+        <extracomment>A fresh start for the window&apos;s layout, as Visual Studio&apos;s &quot;Reset Window Layout&quot;: never &quot;restore&quot; in the sense of bringing back an earlier arrangement.</extracomment>
+        <translation>Đặt lại cửa sổ BeeBEEP</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="154"/>
+        <source>Back to its original size and position</source>
+        <translation>Trở về kích thước và vị trí ban đầu</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="164"/>
         <source>Keyboard shortcuts</source>
         <translation>Phím tắt</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="135"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="140"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="166"/>
         <source>On</source>
         <translation>Đang bật</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="137"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="140"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="168"/>
         <source>Off</source>
         <extracomment>The state of the keyboard shortcuts: the subject is plural.</extracomment>
         <translation>Tắt</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="172"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="179"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="153"/>
+        <source>Back to its original size and position, and attaches the chats again</source>
+        <translation>Trở về kích thước và vị trí ban đầu, và gắn lại các chat</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="203"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="210"/>
         <source>Run in the background</source>
         <translation>Chạy nền</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="174"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="205"/>
         <source>Get messages even with the screen locked and other apps open. BeeBEEP shows it in a notification, and uses a little more battery.</source>
         <translation>Nhận tin nhắn ngay cả khi màn hình đang khóa và các ứng dụng khác đang mở. BeeBEEP hiện trong một thông báo và tốn pin hơn một chút.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="175"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="206"/>
         <source>Turn it on to get messages even with the screen locked: otherwise the phone may pause BeeBEEP, and messages wait until you open it.</source>
         <translation>Hãy bật để nhận tin nhắn ngay cả khi màn hình khóa: nếu không, điện thoại có thể tạm dừng BeeBEEP, và tin nhắn sẽ chờ đến khi bạn mở.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="196"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="227"/>
         <source>Battery use</source>
         <translation>Mức sử dụng pin</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="199"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="230"/>
         <source>Restricted: messages wait until you open BeeBEEP. To get them with the screen locked, set its battery use to Unrestricted in Android&apos;s settings for BeeBEEP.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Hạn chế: tin nhắn sẽ chờ đến khi bạn mở BeeBEEP. Để nhận tin nhắn khi màn hình khóa, hãy đặt mức sử dụng pin của BeeBEEP thành Không hạn chế trong cài đặt Android.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="202"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="233"/>
         <source>Unrestricted: messages arrive even with the screen locked.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Không hạn chế: tin nhắn đến ngay cả khi màn hình khóa.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="205"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="236"/>
         <source>Optimized: while the phone sleeps, messages may arrive late. Allow gets them at once.</source>
         <extracomment>Names the button &apos;Allow&apos;: use exactly that button&apos;s translation. The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Đã tối ưu hoá: khi điện thoại ở chế độ ngủ, tin nhắn có thể đến muộn. Cho phép sẽ giúp nhận chúng ngay.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="221"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="252"/>
         <source>Allow</source>
         <translation>Cho phép</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="230"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="261"/>
         <source>Apps put to sleep</source>
         <translation>Ứng dụng bị đưa vào chế độ ngủ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="231"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="262"/>
         <source>Some phones put apps to sleep when you do not open them for a few days. In your phone&apos;s battery settings, let BeeBEEP stay active.</source>
         <translation>Một số điện thoại đưa ứng dụng vào chế độ ngủ khi bạn không mở chúng trong vài ngày. Trong cài đặt pin của điện thoại, hãy để BeeBEEP luôn hoạt động.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="245"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="276"/>
         <source>Open app info</source>
         <translation>Mở thông tin ứng dụng</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="255"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="286"/>
         <source>Good to know</source>
         <translation>Nên biết</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="261"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="292"/>
         <source>After a restart of the phone</source>
         <translation>Sau khi khởi động lại điện thoại</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="262"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="293"/>
         <source>BeeBEEP runs again once you open it.</source>
         <translation>BeeBEEP chạy lại khi bạn mở nó.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="269"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="300"/>
         <source>Closing BeeBEEP</source>
         <translation>Đóng BeeBEEP</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="271"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="302"/>
         <source>Swiping BeeBEEP away from the recent apps quits it, as Quit in its notification does.</source>
         <extracomment>Names the button &apos;Quit&apos;: use exactly that button&apos;s translation.</extracomment>
         <translation>Vuốt BeeBEEP khỏi danh sách ứng dụng gần đây sẽ thoát nó, giống như Thoát trong thông báo của nó.</translation>
@@ -12252,43 +12422,55 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Tìm thêm các thiết bị khác qua Bonjour (mDNS), cho những mạng mà gói quảng bá không đến được.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="286"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="297"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="308"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="317"/>
         <source>Bluetooth always on</source>
         <translation>Luôn bật Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="288"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="310"/>
         <source>Experimental</source>
         <extracomment>Beside the &quot;Bluetooth always on&quot; option on a computer, where Bluetooth is off until turned on and not final yet.</extracomment>
         <translation>Thử nghiệm</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="292"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="312"/>
         <source>While BeeBEEP is open, your contacts nearby see you and can write to you without Wi-Fi. Turn it off if Wi-Fi gets slow.</source>
         <translation>Khi BeeBEEP đang mở, các liên hệ ở gần thấy bạn và có thể nhắn tin cho bạn mà không cần Wi-Fi. Hãy tắt nếu Wi-Fi bị chậm.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="294"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="314"/>
         <source>Starts once BeeBEEP may use Bluetooth.</source>
         <translation>Bắt đầu khi BeeBEEP được phép dùng Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="317"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="337"/>
         <source>Allow Bluetooth</source>
         <translation>Cho phép Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="327"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="332"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="347"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="352"/>
         <source>Prefer IPv6 over IPv4</source>
         <translation>Ưu tiên IPv6 hơn IPv4</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="329"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="349"/>
         <source>Applies to the next connection. The IPv6 announcement at startup follows only at the next start.</source>
         <extracomment>Technical wording: IPv6 is the name of a protocol.</extracomment>
         <translation>Áp dụng cho kết nối tiếp theo. Quảng bá IPv6 khi khởi động chỉ theo ở lần khởi động sau.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="284"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="292"/>
+        <source>Use Bluetooth</source>
+        <translation>Dùng Bluetooth</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="288"/>
+        <source>To find and reach people nearby without Wi-Fi. Turned off, BeeBEEP does not use Bluetooth.</source>
+        <extracomment>Under the &quot;Use Bluetooth&quot; switch, which turns on and off all that BeeBEEP does with Bluetooth, never the device&apos;s own Bluetooth.</extracomment>
+        <translation>Để tìm và liên lạc với những người ở gần mà không cần Wi-Fi. Khi tắt, BeeBEEP không dùng Bluetooth.</translation>
     </message>
 </context>
 <context>
@@ -12299,129 +12481,138 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Thông báo</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="59"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="60"/>
         <source>macOS does not let BeeBEEP show notifications</source>
         <translation>macOS không cho phép BeeBEEP hiển thị thông báo</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="60"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="61"/>
         <source>Android does not let BeeBEEP show notifications</source>
         <translation>Android không cho BeeBEEP hiển thị thông báo</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="61"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="62"/>
         <source>New messages show only in the chat list, and the Dock shows no unread count.</source>
         <translation>Tin nhắn mới chỉ hiện trong danh sách chat, và Dock không hiển thị số tin chưa đọc.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="62"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="63"/>
         <source>New messages show only in the chat list, and BeeBEEP running in the background only in Android&apos;s list of active apps.</source>
         <translation>Tin nhắn mới chỉ hiện trong danh sách chat, và BeeBEEP đang chạy nền chỉ hiện trong danh sách ứng dụng đang hoạt động của Android.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="77"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="78"/>
         <source>Open settings</source>
         <translation>Mở cài đặt</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="93"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="94"/>
         <source>Notifications and badges in macOS settings</source>
         <translation>Thông báo và huy hiệu trong cài đặt macOS</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="94"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="95"/>
         <source>Banners, sounds and the unread count on the Dock are chosen there.</source>
         <translation>Biểu ngữ, âm thanh và số tin chưa đọc trên Dock được chọn tại đó.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="109"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="110"/>
         <source>Open macOS settings</source>
         <translation>Mở cài đặt macOS</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="122"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="126"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="123"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="127"/>
         <source>Show notifications</source>
         <translation>Hiện thông báo</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="123"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="124"/>
         <source>When off, new messages only show up in the chat list with their unread count. A single chat can be muted from the bell at its top.</source>
         <translation>Khi tắt, tin nhắn mới chỉ hiện trong danh sách chat cùng số tin chưa đọc. Có thể tắt tiếng riêng từng chat bằng biểu tượng chuông ở đầu chat.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="137"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="147"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="138"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="148"/>
         <source>Play a sound</source>
         <translation>Phát âm thanh</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="141"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="142"/>
         <source>Each notification sounds as Android&apos;s settings set it for its kind, unless do not disturb is on.</source>
         <extracomment>&apos;Do not disturb&apos; is the system&apos;s own mode (Android Do Not Disturb, iOS Focus): use the system&apos;s word.</extracomment>
         <translation>Mỗi thông báo phát âm thanh theo cài đặt của Android cho loại thông báo đó, trừ khi chế độ Không làm phiền đang bật.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="143"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="144"/>
         <source>A sound with each notification, unless your system&apos;s do not disturb is on.</source>
         <extracomment>&apos;Do not disturb&apos; is the system&apos;s own mode (Android Do Not Disturb, iOS Focus): use the system&apos;s word.</extracomment>
         <translation>Một âm thanh cho mỗi thông báo, trừ khi chế độ “Không làm phiền” của hệ thống đang bật.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="160"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="161"/>
         <source>Sound of new messages</source>
         <translation>Âm thanh tin nhắn mới</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="161"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="162"/>
         <source>BeeBEEP 5.x</source>
         <translation>BeeBEEP 5.x</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="162"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="163"/>
         <source>Your own</source>
         <translation>Âm thanh riêng</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="163"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="164"/>
         <source>The system&apos;s</source>
         <translation>Âm thanh hệ thống</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="164"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="165"/>
         <source>BeeBEEP</source>
         <translation>BeeBEEP</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="175"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="180"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="178"/>
         <source>Flash the window</source>
         <translation>Nhấp nháy cửa sổ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="176"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="178"/>
+        <source>Bounce the Dock icon</source>
+        <translation>Làm nảy biểu tượng trên Dock</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="179"/>
+        <source>With each notification, BeeBEEP&apos;s icon in the Dock bounces while BeeBEEP is not in front, until you open it.</source>
+        <translation>Với mỗi thông báo, biểu tượng BeeBEEP trên Dock sẽ nảy khi BeeBEEP không ở phía trước, cho đến khi bạn mở nó.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="180"/>
         <source>With each notification, the taskbar button flashes while BeeBEEP is not in front, until you open it.</source>
         <translation>Với mỗi thông báo, nút trên thanh tác vụ sẽ nhấp nháy khi BeeBEEP không ở phía trước, cho đến khi bạn mở nó.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="192"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="197"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="196"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="201"/>
         <source>Bring BeeBEEP to the front</source>
         <translation>Đưa BeeBEEP lên phía trước</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="211"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="215"/>
         <source>A small bar near the clock says how many new messages wait, over the other windows, until you read them. With &quot;Bring BeeBEEP to the front&quot; on, the window comes instead.</source>
         <translation>Một thanh nhỏ gần đồng hồ cho biết có bao nhiêu tin nhắn mới đang chờ, nằm trên các cửa sổ khác, cho đến khi bạn đọc. Khi bật “Đưa BeeBEEP lên phía trước”, cửa sổ sẽ hiện ra thay cho thanh này.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="193"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="197"/>
         <source>A new message brings BeeBEEP in sight, over the other windows. You keep typing where you are.</source>
         <translation>Tin nhắn mới đưa BeeBEEP lên trên các cửa sổ khác. Bạn vẫn tiếp tục gõ ở nơi đang gõ.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="210"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="215"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="214"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="219"/>
         <source>Show a bar for new messages</source>
         <extracomment>A switch: a small bar, always in sight by the taskbar&apos;s clock, that says how many new messages wait.</extracomment>
         <translation>Hiện thanh báo tin nhắn mới</translation>
@@ -12681,24 +12872,24 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     <message>
         <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="57"/>
         <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="63"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="102"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="103"/>
         <source>Contacts</source>
         <translation>Danh bạ</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="63"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="101"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="102"/>
         <source>Everyone</source>
         <translation>Mọi người</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="96"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="97"/>
         <source>Who can recognize me over Bluetooth</source>
         <translation>Ai có thể nhận ra tôi qua Bluetooth</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="74"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="99"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="100"/>
         <source>Nobody</source>
         <translation>Không ai</translation>
     </message>
@@ -12718,147 +12909,147 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Vắng mặt khi không hoạt động</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="100"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="101"/>
         <source>Contacts and group members</source>
         <translation>Liên hệ và thành viên nhóm</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="112"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="116"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="113"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="117"/>
         <source>Group invitations only from contacts</source>
         <translation>Chỉ nhận lời mời vào nhóm từ liên hệ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="113"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="114"/>
         <source>Invitations from people who are not your contacts are discarded without being shown.</source>
         <translation>Lời mời từ những người không phải liên hệ của bạn bị loại bỏ mà không hiển thị.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="127"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="131"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="128"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="132"/>
         <source>Accept group invitations from contacts</source>
         <translation>Chấp nhận lời mời vào nhóm từ liên hệ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="128"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="129"/>
         <source>You join without being asked; you can leave any group at any time.</source>
         <translation>Bạn tham gia mà không cần hỏi; bạn có thể rời bất kỳ nhóm nào bất cứ lúc nào.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="146"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="147"/>
         <source>Remove contacts not seen for %n day(s)</source>
         <translation>
             <numerusform>Xóa các liên hệ không thấy trong %n ngày</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="147"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="148"/>
         <source>Counted in the days BeeBEEP was used on this device. Their messages stay.</source>
         <translation>Tính theo số ngày BeeBEEP được dùng trên thiết bị này. Tin nhắn của họ vẫn được giữ.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="188"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="273"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="189"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="274"/>
         <source>Days of use:</source>
         <translation>Số ngày dùng:</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="202"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="203"/>
         <source>Days of use before removal</source>
         <translation>Số ngày dùng trước khi xóa</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="236"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="237"/>
         <source>Remove members of new groups not seen for %n day(s)</source>
         <translation>
             <numerusform>Xóa các thành viên của nhóm mới không thấy trong %n ngày</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="237"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="238"/>
         <source>Each group keeps its own number; its admins change it in the group&apos;s details.</source>
         <translation>Mỗi nhóm giữ số riêng của mình; quản trị viên của nhóm thay đổi nó trong phần chi tiết của nhóm.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="287"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="288"/>
         <source>Days of use before a member of a new group is removed</source>
         <translation>Số ngày dùng trước khi xóa một thành viên của nhóm mới</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="327"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="328"/>
         <source>Nearby over Bluetooth</source>
         <extracomment>A Privacy card: BEEP over Bluetooth from people and businesses that are not contacts.</extracomment>
         <translation>Ở gần qua Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="343"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="344"/>
         <source>Hear people nearby over Bluetooth</source>
         <translation>Nghe những người ở gần qua Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="345"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="346"/>
         <source>BEEPs from people who are not your contacts. Your device passes them on too. A contact&apos;s BEEP and a call for help always reach you.</source>
         <translation>BEEP từ những người không phải liên hệ của bạn. Thiết bị của bạn cũng trung chuyển chúng. BEEP của một liên hệ và một yêu cầu trợ giúp luôn đến với bạn.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="361"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="362"/>
         <source>Show announcements from businesses</source>
         <translation>Hiện bản tin từ doanh nghiệp</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="363"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="364"/>
         <source>Offers and news from businesses nearby, shown in BEEP. Your device passes them on too.</source>
         <translation>Ưu đãi và tin tức từ các doanh nghiệp ở gần, hiện trong BEEP. Thiết bị của bạn cũng trung chuyển chúng.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="379"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="380"/>
         <source>How far your BEEPs travel over Bluetooth</source>
         <translation>BEEP của bạn đi xa đến đâu qua Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="381"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="382"/>
         <source>A call for help always travels as far as it can.</source>
         <translation>Một yêu cầu trợ giúp luôn đi xa hết mức có thể.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="382"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="383"/>
         <source>Near</source>
         <translation>Gần</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="383"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="384"/>
         <source>Far</source>
         <translation>Xa</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="384"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="385"/>
         <source>Normal</source>
         <translation>Bình thường</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="385"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="401"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="386"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="402"/>
         <source>Custom</source>
         <translation>Tùy chỉnh</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="396"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="397"/>
         <source>Earlier BEEPs over Bluetooth</source>
         <translation>BEEP trước đó qua Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="398"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="399"/>
         <source>BEEPs you missed in the last quarter of an hour, handed over when you meet someone.</source>
         <translation>Các BEEP bạn đã bỏ lỡ trong mười lăm phút gần nhất, được trao khi bạn gặp ai đó.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="399"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="412"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="400"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="414"/>
         <source>None</source>
         <translation>Không có</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="410"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="412"/>
         <source>Blocked businesses</source>
         <translation>Doanh nghiệp đã chặn</translation>
     </message>
@@ -12874,82 +13065,82 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>SettingsSectionList</name>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="62"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="63"/>
         <source>Preferences</source>
         <translation>Tùy chọn</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="63"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="64"/>
         <source>Privacy</source>
         <translation>Quyền riêng tư</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="64"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="65"/>
         <source>Notifications</source>
         <translation>Thông báo</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="66"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="67"/>
         <source>Appearance</source>
         <translation>Giao diện</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="67"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="68"/>
         <source>Emoji and stickers</source>
         <translation>Biểu tượng cảm xúc và nhãn dán</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="69"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="70"/>
         <source>Large emoji, animations and sticker packs</source>
         <translation>Emoji lớn, ảnh động và gói nhãn dán</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="60"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="61"/>
         <source>General</source>
         <translation>Chung</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="65"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="66"/>
         <source>Audio</source>
         <translation>Âm thanh</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="71"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="72"/>
         <source>Office</source>
         <translation>Văn phòng</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="71"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="72"/>
         <source>Network password and circles</source>
         <translation>Mật khẩu mạng và vòng kết nối</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="72"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="73"/>
         <source>Network</source>
         <translation>Mạng</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="73"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="74"/>
         <source>Security</source>
         <translation>Bảo mật</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="74"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="75"/>
         <source>Data</source>
         <translation>Dữ liệu</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="75"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="76"/>
         <source>Automation</source>
         <translation>Tự động hóa</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="76"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="77"/>
         <source>Help</source>
         <translation>Trợ giúp</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="77"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="78"/>
         <source>About %1</source>
         <translation>Giới thiệu %1</translation>
     </message>
@@ -13066,20 +13257,20 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>Shell</name>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1102"/>
+        <location filename="../src/qml/Shell.qml" line="1439"/>
         <source>Chats</source>
         <extracomment>A title or section name: the noun.</extracomment>
         <translation>Các chat</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1104"/>
+        <location filename="../src/qml/Shell.qml" line="1441"/>
         <source>Users</source>
         <translation>Người dùng</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1094"/>
-        <location filename="../src/qml/Shell.qml" line="1747"/>
-        <location filename="../src/qml/Shell.qml" line="1864"/>
+        <location filename="../src/qml/Shell.qml" line="1431"/>
+        <location filename="../src/qml/Shell.qml" line="2148"/>
+        <location filename="../src/qml/Shell.qml" line="2265"/>
         <source>Settings</source>
         <translation>Cài đặt</translation>
     </message>
@@ -13103,6 +13294,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message numerus="yes">
         <location filename="../src/qml/Shell.qml" line="136"/>
+        <location filename="../src/qml/Shell.qml" line="1499"/>
         <source>%n unread</source>
         <extracomment>The Chats tab&apos;s badge, for a screen reader: how many messages wait unread.</extracomment>
         <translation>
@@ -13118,20 +13310,20 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="945"/>
+        <location filename="../src/qml/Shell.qml" line="1318"/>
         <source>%n plugin(s) could not be loaded</source>
         <translation>
             <numerusform>Không tải được %n plugin</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1950"/>
+        <location filename="../src/qml/Shell.qml" line="2351"/>
         <source>%1 moved to the new BeeBEEP: confirm it is really %1</source>
         <extracomment>%1 is a colleague&apos;s name: they moved from BeeBEEP 5.x to the new BeeBEEP.</extracomment>
         <translation>%1 đã chuyển sang BeeBEEP mới: hãy xác nhận đúng là %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="1952"/>
+        <location filename="../src/qml/Shell.qml" line="2353"/>
         <source>%n colleague(s) moved to the new BeeBEEP: confirm each one</source>
         <extracomment>%n is how many colleagues moved from BeeBEEP 5.x to the new BeeBEEP.</extracomment>
         <translation>
@@ -13139,130 +13331,130 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2520"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="237"/>
         <source>%1 - File already sent</source>
         <extracomment>The question&apos;s title: %1 the person or the group, the name first.</extracomment>
         <translation>%1 - Tệp đã được gửi</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2538"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="255"/>
         <source>You have already sent &quot;%2&quot; to %1 and it has not arrived yet. Send it again?</source>
         <extracomment>%1 the person or the group, %2 the file&apos;s name (several, separated by commas, when the same action holds several).</extracomment>
         <translation>Bạn đã gửi &quot;%2&quot; cho %1 và tệp chưa đến nơi. Gửi lại?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2526"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="243"/>
         <source>Yes, cancel the previous one</source>
         <extracomment>Sends this one and cancels the earlier send.</extracomment>
         <translation>Có, hủy lần gửi trước</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2521"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="238"/>
         <source>No, cancel this one</source>
         <translation>Không, hủy lần này</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1092"/>
-        <location filename="../src/qml/Shell.qml" line="1096"/>
+        <location filename="../src/qml/Shell.qml" line="1429"/>
+        <location filename="../src/qml/Shell.qml" line="1433"/>
         <source>You</source>
         <translation>Bạn</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1106"/>
+        <location filename="../src/qml/Shell.qml" line="1443"/>
         <source>Apps</source>
         <translation>Ứng dụng</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1107"/>
+        <location filename="../src/qml/Shell.qml" line="1444"/>
         <source>Choose a tool or a Mini App</source>
         <translation>Chọn một công cụ hoặc Mini App</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1557"/>
+        <location filename="../src/qml/Shell.qml" line="1958"/>
         <source>Offline: no usable network connection</source>
         <translation>Ngoại tuyến: không có kết nối mạng dùng được</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1527"/>
+        <location filename="../src/qml/Shell.qml" line="1928"/>
         <source>Not connected: %1 could not read the network password from the keyring. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <translation>Chưa kết nối: %1 không đọc được mật khẩu mạng từ kho khóa. Hãy mở khóa kho khóa (hoặc cho phép %1 dùng nó), rồi khởi động lại %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1530"/>
+        <location filename="../src/qml/Shell.qml" line="1931"/>
         <source>Not connected: BeeBEEP could not open a network port, so nobody can find you. Restart BeeBEEP.</source>
         <translation>Chưa kết nối: BeeBEEP không mở được cổng mạng nên không ai tìm thấy bạn. Hãy khởi động lại BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1580"/>
+        <location filename="../src/qml/Shell.qml" line="1981"/>
         <source>Cannot write to the data folder: your data may not be saved</source>
         <translation>Không ghi được vào thư mục dữ liệu: dữ liệu của bạn có thể không được lưu</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1629"/>
+        <location filename="../src/qml/Shell.qml" line="2030"/>
         <source>%1 could not save the database password in the keyring and does not open your data. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <extracomment>The &apos;database password&apos; is the key BeeBEEP keeps in the keyring, not a password the person typed.</extracomment>
         <translation>%1 không lưu được mật khẩu cơ sở dữ liệu vào kho khóa nên không mở dữ liệu của bạn. Hãy mở khóa kho khóa (hoặc cho phép %1 dùng nó), rồi khởi động lại %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1654"/>
+        <location filename="../src/qml/Shell.qml" line="2055"/>
         <source>%1 could not read the database password from the keyring and does not open your data. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <extracomment>The &apos;database password&apos; is the key BeeBEEP keeps in the keyring, not a password the person typed.</extracomment>
         <translation>%1 không đọc được mật khẩu cơ sở dữ liệu từ kho khóa nên không mở dữ liệu của bạn. Hãy mở khóa kho khóa (hoặc cho phép %1 dùng nó), rồi khởi động lại %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1678"/>
+        <location filename="../src/qml/Shell.qml" line="2079"/>
         <source>Low disk space: new messages are kept in memory until space is freed</source>
         <translation>Sắp hết dung lượng đĩa: tin nhắn mới được giữ trong bộ nhớ cho đến khi có thêm dung lượng</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1979"/>
+        <location filename="../src/qml/Shell.qml" line="2380"/>
         <source>It says %1</source>
         <translation>Nó hiện %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1874"/>
+        <location filename="../src/qml/Shell.qml" line="2275"/>
         <source>Turn on</source>
         <translation>Bật</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1875"/>
+        <location filename="../src/qml/Shell.qml" line="2276"/>
         <source>Turn on Bluetooth</source>
         <translation>Bật Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1884"/>
+        <location filename="../src/qml/Shell.qml" line="2285"/>
         <source>Try again</source>
         <translation>Thử lại</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1891"/>
+        <location filename="../src/qml/Shell.qml" line="2292"/>
         <source>Don&apos;t use Bluetooth</source>
         <translation>Không dùng Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1466"/>
+        <location filename="../src/qml/Shell.qml" line="1867"/>
         <source>Your profile is open on another device</source>
         <extracomment>Here the profile is the same thing as the identity.</extracomment>
         <translation>Hồ sơ của bạn đang mở trên một thiết bị khác</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1471"/>
+        <location filename="../src/qml/Shell.qml" line="1872"/>
         <source>BeeBEEP on another device (%1) is using your profile with a different security key. If it is you, keep BeeBEEP open on one device at a time; if it is not, tell whoever manages your network.</source>
         <translation>BeeBEEP trên một thiết bị khác (%1) đang dùng hồ sơ của bạn với một khóa bảo mật khác. Nếu là bạn, hãy chỉ mở BeeBEEP trên một thiết bị mỗi lần; nếu không phải, hãy báo cho người quản lý mạng của bạn.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1488"/>
+        <location filename="../src/qml/Shell.qml" line="1889"/>
         <source>Use a separate identity on this device</source>
         <extracomment>Here the identity is the same thing as the profile.</extracomment>
         <translation>Dùng một danh tính riêng trên thiết bị này</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1488"/>
+        <location filename="../src/qml/Shell.qml" line="1889"/>
         <source>Use a separate identity on this computer</source>
         <translation>Dùng một danh tính riêng trên máy tính này</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NoticeBar.qml" line="256"/>
+        <location filename="../src/qml/components/NoticeBar.qml" line="257"/>
         <location filename="../src/qml/components/TopBanner.qml" line="208"/>
         <location filename="../src/qml/Shell.qml" line="114"/>
         <source>Close</source>
@@ -13272,120 +13464,120 @@ The notice&apos;s other button.</extracomment>
         <translation>Đóng</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2204"/>
+        <location filename="../src/qml/Shell.qml" line="2605"/>
         <source>BeeBEEP 5.x - Users on this network</source>
         <translation>BeeBEEP 5.x - Người dùng trên mạng này</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2076"/>
-        <location filename="../src/qml/Shell.qml" line="2212"/>
-        <location filename="../src/qml/Shell.qml" line="2328"/>
+        <location filename="../src/qml/Shell.qml" line="2477"/>
+        <location filename="../src/qml/Shell.qml" line="2613"/>
+        <location filename="../src/qml/Shell.qml" line="2729"/>
         <source>Don&apos;t show this again</source>
         <translation>Không hiện lại</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1772"/>
+        <location filename="../src/qml/Shell.qml" line="2173"/>
         <source>Connection problems: nobody on this network is answering; messages wait to be sent</source>
         <translation>Sự cố kết nối: không ai trên mạng này trả lời; tin nhắn đang chờ được gửi</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2110"/>
+        <location filename="../src/qml/Shell.qml" line="2511"/>
         <source>%1 closed unexpectedly last time. Do you want to tell us what happened?</source>
         <extracomment>The bar on top after a run that did not end; %1 is the application&apos;s name.</extracomment>
         <translation>Lần trước %1 đã đóng đột ngột. Bạn có muốn cho chúng tôi biết chuyện gì đã xảy ra không?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2117"/>
+        <location filename="../src/qml/Shell.qml" line="2518"/>
         <source>Send</source>
         <translation>Gửi</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2277"/>
+        <location filename="../src/qml/Shell.qml" line="2678"/>
         <source>BeeBEEP %1 is available</source>
         <extracomment>The bar on top when a newer version is out; %1 is the version, e.g. &quot;6.0.1&quot;.</extracomment>
         <translation>Đã có BeeBEEP %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2284"/>
+        <location filename="../src/qml/Shell.qml" line="2685"/>
         <source>Download</source>
         <extracomment>Opens the download page of the newer version in the browser.</extracomment>
         <translation>Tải xuống</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2131"/>
-        <location filename="../src/qml/Shell.qml" line="2292"/>
+        <location filename="../src/qml/Shell.qml" line="2532"/>
+        <location filename="../src/qml/Shell.qml" line="2693"/>
         <source>Not now</source>
         <extracomment>Hides the bar of a newer version until a later one is out.</extracomment>
         <translation>Để sau</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1605"/>
+        <location filename="../src/qml/Shell.qml" line="2006"/>
         <source>Your settings cannot be saved: %1 is read-only.</source>
         <extracomment>A banner on top: the settings file (%1, as the system writes it) cannot be written, so changed settings are lost at the next start.</extracomment>
         <translation>Không lưu được cài đặt của bạn: %1 chỉ có thể đọc.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1708"/>
+        <location filename="../src/qml/Shell.qml" line="2109"/>
         <source>Voice messages and picture previews cannot be saved right now. Messages still work. Check the free space and the data folder, then restart %1.</source>
         <translation>Hiện không lưu được tin nhắn thoại và bản xem trước ảnh. Tin nhắn vẫn hoạt động. Hãy kiểm tra dung lượng trống và thư mục dữ liệu, rồi khởi động lại %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1740"/>
+        <location filename="../src/qml/Shell.qml" line="2141"/>
         <source>%1 cannot reach this network. If macOS asked and was refused, allow %1 in System Settings &gt; Privacy &amp; Security &gt; Local Network.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>%1 không liên lạc được với mạng này. Nếu macOS đã hỏi và bị từ chối, hãy cho phép %1 trong Cài đặt hệ thống &gt; Quyền riêng tư &amp; Bảo mật &gt; Mạng cục bộ.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1470"/>
+        <location filename="../src/qml/Shell.qml" line="1871"/>
         <source>BeeBEEP is open with your profile on another device too. Quit BeeBEEP on the one you no longer use.</source>
         <extracomment>A copy of this installation, with the same profile and key, is running on another device at the same time.</extracomment>
         <translation>BeeBEEP cũng đang mở với hồ sơ của bạn trên một thiết bị khác. Hãy thoát BeeBEEP trên thiết bị bạn không dùng nữa.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1523"/>
+        <location filename="../src/qml/Shell.qml" line="1924"/>
         <source>Not connected: the encryption library failed while applying the network password. Restart BeeBEEP; if it happens again, report the problem.</source>
         <translation>Chưa kết nối: thư viện mã hóa gặp lỗi khi áp dụng mật khẩu mạng. Hãy khởi động lại BeeBEEP; nếu lỗi lặp lại, hãy báo cáo sự cố.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1525"/>
+        <location filename="../src/qml/Shell.qml" line="1926"/>
         <source>Not connected yet: there is not enough free memory to apply the network password. BeeBEEP tries again by itself.</source>
         <translation>Chưa kết nối: không đủ bộ nhớ trống để áp dụng mật khẩu mạng. BeeBEEP sẽ tự thử lại.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1529"/>
+        <location filename="../src/qml/Shell.qml" line="1930"/>
         <source>Not connected: the network password is not stored on this device. Type it again in Settings &gt; Office.</source>
         <translation>Chưa kết nối: mật khẩu mạng chưa được lưu trên thiết bị này. Hãy nhập lại trong Cài đặt &gt; Văn phòng.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1677"/>
+        <location filename="../src/qml/Shell.qml" line="2078"/>
         <source>Low disk space: some of your messages could not be kept. Free some space now.</source>
         <translation>Sắp hết dung lượng đĩa: một số tin nhắn của bạn không thể được lưu. Hãy giải phóng dung lượng ngay.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1813"/>
+        <location filename="../src/qml/Shell.qml" line="2214"/>
         <source>Windows Firewall blocks incoming connections</source>
         <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains. Windows Firewall is the operating system&apos;s own name: use what that system shows in this language.</extracomment>
         <translation>Tường lửa Windows đang chặn các kết nối đến</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1816"/>
+        <location filename="../src/qml/Shell.qml" line="2217"/>
         <source>Another security program may be keeping other devices from connecting</source>
         <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains.</extracomment>
         <translation>Một chương trình bảo mật khác có thể đang ngăn các thiết bị khác kết nối</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1819"/>
+        <location filename="../src/qml/Shell.qml" line="2220"/>
         <source>The administrator&apos;s firewall may be keeping other devices from connecting</source>
         <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains.</extracomment>
         <translation>Tường lửa của quản trị viên có thể đang ngăn các thiết bị khác kết nối</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1978"/>
+        <location filename="../src/qml/Shell.qml" line="2379"/>
         <source>Your device&apos;s clock looks wrong</source>
         <translation>Đồng hồ thiết bị của bạn có vẻ sai</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1923"/>
+        <location filename="../src/qml/Shell.qml" line="2324"/>
         <source>BeeBEEP 5.x - Open with your profile</source>
         <extracomment>Banner title: the old BeeBEEP 5.x is running with the same profile (account) as this BeeBEEP.</extracomment>
         <translation>BeeBEEP 5.x - Đang mở bằng hồ sơ của bạn</translation>
@@ -13399,143 +13591,154 @@ The notice&apos;s other button.</extracomment>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1521"/>
+        <location filename="../src/qml/Shell.qml" line="384"/>
+        <source>Too many chats are in their own window: close one first.</source>
+        <translation>Có quá nhiều chat trong cửa sổ riêng: hãy đóng một chat trước.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1607"/>
+        <source>Archive</source>
+        <extracomment>A title: the noun, the list of archived chats.</extracomment>
+        <translation>Kho lưu trữ</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1922"/>
         <source>Another program is using UDP port %1, so %2 cannot find people on this network by itself, nor be found. Add them with &quot;Add by address&quot;.</source>
         <translation>Một chương trình khác đang dùng cổng UDP %1, nên %2 không tự tìm thấy mọi người trên mạng này, và cũng không được tìm thấy. Hãy thêm họ bằng &quot;Thêm bằng địa chỉ&quot;.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1896"/>
-        <source>Bluetooth is off for BeeBEEP. Turn it on in Add users &gt; How BeeBEEP searches and in Settings &gt; Network.</source>
-        <extracomment>After the Bluetooth bar&apos;s &quot;Don&apos;t use Bluetooth&quot;, which turned off two switches: the search&apos;s Bluetooth switch, on the &quot;Add users&quot; screen&apos;s last row, and &quot;Bluetooth always on&quot;, in Settings &gt; Network. Three lines at most on a phone.</extracomment>
-        <translation>Bluetooth đang tắt đối với BeeBEEP. Hãy bật trong Thêm người dùng &gt; Cách BeeBEEP tìm kiếm và trong Cài đặt &gt; Mạng.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1926"/>
+        <location filename="../src/qml/Shell.qml" line="2327"/>
         <source>BeeBEEP 5.x is open with your profile, on this computer or on the network: some things may not work. Close BeeBEEP 5.x, or use it with a different profile.</source>
         <extracomment>Banner detail under &quot;BeeBEEP 5.x - Open with your profile&quot;.</extracomment>
         <translation>BeeBEEP 5.x đang mở bằng hồ sơ của bạn, trên máy tính này hoặc trên mạng: một số thứ có thể không hoạt động. Hãy đóng BeeBEEP 5.x, hoặc dùng nó với hồ sơ khác.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2038"/>
+        <location filename="../src/qml/Shell.qml" line="2439"/>
         <source>This portable copy keeps its key with its data: whoever copies this folder can read your messages.</source>
         <translation>Bản portable này giữ khóa cùng với dữ liệu: ai sao chép thư mục này đều đọc được tin nhắn của bạn.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2039"/>
+        <location filename="../src/qml/Shell.qml" line="2440"/>
         <source>This folder cannot be made private: other users of this computer may be able to read it.</source>
         <translation>Không thể đặt thư mục này ở chế độ riêng tư: những người dùng khác của máy tính này có thể đọc được.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2165"/>
+        <location filename="../src/qml/Shell.qml" line="2566"/>
         <source>Import</source>
         <extracomment>Brings the contacts and groups of the old BeeBEEP 5.x here.</extracomment>
         <translation>Nhập</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2173"/>
+        <location filename="../src/qml/Shell.qml" line="2574"/>
         <source>Don&apos;t import</source>
         <extracomment>Beside &quot;Import&quot;: the contacts and groups of the old BeeBEEP 5.x stay there, and it is not asked again.</extracomment>
         <translation>Không nhập</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2206"/>
+        <location filename="../src/qml/Shell.qml" line="2607"/>
         <source>Some people on this network still use BeeBEEP 5.x, which is less secure. Update every BeeBEEP on this network as soon as you can.</source>
         <translation>Một số người trên mạng này vẫn dùng BeeBEEP 5.x, kém bảo mật hơn. Hãy cập nhật mọi BeeBEEP trên mạng này sớm nhất có thể.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2248"/>
+        <location filename="../src/qml/Shell.qml" line="2649"/>
         <source>Some options in this computer&apos;s beebeep.rc are not used by this version of BeeBEEP. Your administrator can update it.</source>
         <translation>Một số tùy chọn trong beebeep.rc của máy tính này không được phiên bản BeeBEEP này dùng. Quản trị viên của bạn có thể cập nhật nó.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2549"/>
+        <location filename="../src/qml/Shell.qml" line="2921"/>
         <source>Use a separate identity?</source>
         <translation>Dùng một danh tính riêng?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2552"/>
+        <location filename="../src/qml/Shell.qml" line="2924"/>
         <source>Use a separate identity</source>
         <translation>Dùng một danh tính riêng</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2561"/>
+        <location filename="../src/qml/Shell.qml" line="2933"/>
         <source>BeeBEEP will start again as a new person on this device. Your contacts will see a new contact and must add you again or link you to the contact they had. Your chats here stay, but they no longer reach the identity you had.</source>
         <translation>BeeBEEP sẽ khởi động lại như một người mới trên thiết bị này. Các liên hệ của bạn sẽ thấy một liên hệ mới và phải thêm bạn lại hoặc liên kết bạn với liên hệ họ đã có. Các chat của bạn ở đây vẫn còn, nhưng không còn đến được danh tính bạn đã có.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2562"/>
+        <location filename="../src/qml/Shell.qml" line="2934"/>
         <source>BeeBEEP will start again as a new person on this computer. Your contacts will see a new contact and must add you again or link you to the contact they had. Your chats here stay, but they no longer reach the identity you had.</source>
         <translation>BeeBEEP sẽ khởi động lại như một người mới trên máy tính này. Các liên hệ của bạn sẽ thấy một liên hệ mới và phải thêm bạn lại hoặc liên kết bạn với liên hệ họ đã có. Các chat của bạn ở đây vẫn còn, nhưng không còn đến được danh tính bạn đã có.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2585"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="270"/>
         <source>%1 - Open file?</source>
         <extracomment>%1 is the file&apos;s name, or the other computer&apos;s, or the web site&apos;s.</extracomment>
         <translation>%1 - Mở tệp?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2586"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="271"/>
         <source>%1 - Open link?</source>
         <translation>%1 - Mở liên kết?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2587"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="272"/>
         <source>%1 - Open in browser?</source>
         <translation>%1 - Mở trong trình duyệt?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2591"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="276"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Mở</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2602"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="287"/>
         <source>This file can run programs on your computer. Open it only if you trust %1.</source>
         <extracomment>%1 is who sent the file.</extracomment>
         <translation>Tệp này có thể chạy chương trình trên máy tính của bạn. Chỉ mở nếu bạn tin tưởng %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2605"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="290"/>
         <source>This link points to another computer (%1). Opening it may send your sign-in to that computer.</source>
         <extracomment>%1 is the other computer&apos;s name.</extracomment>
         <translation>Liên kết này trỏ đến một máy tính khác (%1). Mở nó có thể gửi thông tin đăng nhập của bạn đến máy tính đó.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2607"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="292"/>
         <source>%1 sent this link to get %2.</source>
         <extracomment>%1 is who sent the invitation, %2 the app it is for.</extracomment>
         <translation>%1 đã gửi liên kết này để lấy %2.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2644"/>
+        <location filename="../src/qml/Shell.qml" line="2979"/>
         <source>The network password could not be saved in the data folder. Check the free space and that the folder can be written to, then try again.</source>
         <extracomment>A snackbar: the network password just typed in Settings &gt; Office was refused by the data folder&apos;s store; nothing changed.</extracomment>
         <translation>Không lưu được mật khẩu mạng vào thư mục dữ liệu. Hãy kiểm tra dung lượng trống và thư mục có ghi được không, rồi thử lại.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2721"/>
-        <location filename="../src/qml/Shell.qml" line="2731"/>
+        <location filename="../src/qml/Shell.qml" line="3056"/>
+        <location filename="../src/qml/Shell.qml" line="3066"/>
         <source>Saved: %1</source>
         <extracomment>%1 is the file&apos;s name.</extracomment>
         <translation>Đã lưu: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1103"/>
+        <location filename="../src/qml/Shell.qml" line="1440"/>
         <source>Select a chat to start messaging</source>
         <translation>Chọn một chat để bắt đầu nhắn tin</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NoticeBar.qml" line="303"/>
+        <location filename="../src/qml/components/NoticeBar.qml" line="300"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="57"/>
-        <location filename="../src/qml/Shell.qml" line="2247"/>
+        <location filename="../src/qml/Shell.qml" line="2648"/>
         <source>The configuration in beebeep.rc is not up to date</source>
         <extracomment>The notice on top when the administrator&apos;s beebeep.rc, written for BeeBEEP 5.x, sets options this version does not use. Also Settings &gt; Help&apos;s row.</extracomment>
         <translation>Cấu hình trong beebeep.rc chưa được cập nhật</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2297"/>
+        <source>BeeBEEP no longer uses Bluetooth. You can turn it on again in Settings &gt; Network.</source>
+        <extracomment>After the Bluetooth bar&apos;s &quot;Don&apos;t use Bluetooth&quot;, which turned off the &quot;Use Bluetooth&quot; switch, in Settings &gt; Network. Three lines at most on a phone.</extracomment>
+        <translation>BeeBEEP không còn dùng Bluetooth. Bạn có thể bật lại trong Cài đặt &gt; Mạng.</translation>
     </message>
 </context>
 <context>
@@ -13659,17 +13862,17 @@ The notice&apos;s other button.</extracomment>
 <context>
     <name>StagedAttachmentStrip</name>
     <message>
-        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="49"/>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="54"/>
         <source>Attachments to send</source>
         <translation>Tệp đính kèm sẽ gửi</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="86"/>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="106"/>
         <source>Video %1</source>
         <translation>Video %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="187"/>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="210"/>
         <source>Remove %1</source>
         <translation>Xóa %1</translation>
     </message>
@@ -13677,17 +13880,23 @@ The notice&apos;s other button.</extracomment>
 <context>
     <name>StartAtLoginRow</name>
     <message>
-        <location filename="../src/qml/components/StartAtLoginRow.qml" line="39"/>
+        <location filename="../src/qml/components/StartAtLoginRow.qml" line="41"/>
         <source>Start BeeBEEP when you log in</source>
         <translation>Khởi động BeeBEEP khi bạn đăng nhập</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/StartAtLoginRow.qml" line="41"/>
+        <location filename="../src/qml/components/StartAtLoginRow.qml" line="42"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="105"/>
+        <source>BeeBEEP stays in the Dock and receives your messages.</source>
+        <translation>BeeBEEP nằm trên Dock và nhận tin nhắn của bạn.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/StartAtLoginRow.qml" line="44"/>
         <source>It stays in the system tray and receives your messages.</source>
         <translation>Ứng dụng nằm trong khu vực thông báo và nhận tin nhắn của bạn.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/StartAtLoginRow.qml" line="42"/>
+        <location filename="../src/qml/components/StartAtLoginRow.qml" line="45"/>
         <source>It starts minimized and receives your messages.</source>
         <translation>Ứng dụng khởi động ở dạng thu nhỏ và nhận tin nhắn của bạn.</translation>
     </message>
@@ -13695,19 +13904,25 @@ The notice&apos;s other button.</extracomment>
 <context>
     <name>StartWindowScreen</name>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="106"/>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="54"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="108"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="56"/>
         <source>At start</source>
         <translation>Khi khởi động</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="109"/>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="82"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="110"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="104"/>
+        <source>Keep it closed</source>
+        <translation>Giữ cửa sổ đóng</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="111"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="84"/>
         <source>Open the window</source>
         <translation>Mở cửa sổ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="104"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="108"/>
         <source>Windows may keep the icon under the ^ arrow, out of sight.</source>
         <translation>Windows có thể giữ biểu tượng dưới mũi tên ^, khuất tầm nhìn.</translation>
     </message>
@@ -13877,12 +14092,12 @@ The notice&apos;s other button.</extracomment>
 <context>
     <name>SuggestFieldRow</name>
     <message>
-        <location filename="../src/qml/components/SuggestFieldRow.qml" line="204"/>
+        <location filename="../src/qml/components/SuggestFieldRow.qml" line="205"/>
         <source>Hide the list</source>
         <translation>Ẩn danh sách</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SuggestFieldRow.qml" line="204"/>
+        <location filename="../src/qml/components/SuggestFieldRow.qml" line="205"/>
         <source>Show the list</source>
         <translation>Hiện danh sách</translation>
     </message>
@@ -14575,7 +14790,7 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
 <context>
     <name>UserListModel</name>
     <message>
-        <location filename="../src/ui/UserListModel.cpp" line="57"/>
+        <location filename="../src/ui/UserListModel.cpp" line="58"/>
         <source>Connecting…</source>
         <translation>Đang kết nối…</translation>
     </message>
@@ -14667,7 +14882,7 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/VoiceRecorder.cpp" line="177"/>
+        <location filename="../src/ui/VoiceRecorder.cpp" line="208"/>
         <source>No microphone is available for recording.</source>
         <translation>Không có micrô để ghi âm.</translation>
     </message>
@@ -14675,18 +14890,18 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
 <context>
     <name>YouScreen</name>
     <message>
-        <location filename="../src/qml/screens/YouScreen.qml" line="56"/>
+        <location filename="../src/qml/screens/YouScreen.qml" line="55"/>
         <source>You</source>
         <translation>Bạn</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/YouScreen.qml" line="91"/>
+        <location filename="../src/qml/screens/YouScreen.qml" line="90"/>
         <source>Your profile, %1</source>
         <extracomment>The You tab&apos;s first row, read by a screen reader; %1 is the local user&apos;s display name.</extracomment>
         <translation>Hồ sơ của bạn, %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/YouScreen.qml" line="143"/>
+        <location filename="../src/qml/screens/YouScreen.qml" line="142"/>
         <source>No reachable network address found yet.</source>
         <translation>Chưa tìm thấy địa chỉ mạng nào có thể kết nối.</translation>
     </message>

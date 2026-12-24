@@ -194,10 +194,12 @@ Item
           anchors.margins: 4
           clip: true
 
+          // tab: code is indented with it; Ctrl+Tab and Ctrl+Shift+Tab move on and back
           TextArea
           {
             id: code_area
             objectName: "codeTextArea"
+            inputMethodHints: Qt.ImhNoFullscreen
             wrapMode: TextArea.NoWrap
             verticalAlignment: TextArea.AlignTop // FluentWinUI3 centres a text area's text
             textFormat: TextEdit.PlainText

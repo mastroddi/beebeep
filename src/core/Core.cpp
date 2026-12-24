@@ -863,7 +863,11 @@ void Core::onTickEvent()
   // somebody (NTP, the user) moves the clock. Only a real change of
   // verdict is announced, never the check itself.
   if( m_clockGuard.checkForJump() )
+  {
     emitClockStateIfChanged();
+    askForGroupsStampedPastTheCeiling();
+  }
+  askAgainForGroupsStampedPastTheCeiling();
 
   askForMissingMemberCards();
 

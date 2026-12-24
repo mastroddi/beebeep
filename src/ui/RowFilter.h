@@ -24,8 +24,11 @@
 #ifndef MM_ROWFILTER_H
 #define MM_ROWFILTER_H
 
+#include "NameSearch.h"
+
 #include <QList>
 #include <QString>
+#include <QStringView>
 
 class QAbstractItemModel;
 
@@ -36,16 +39,18 @@ class QAbstractItemModel;
  *
  * The rule both filter proxies share (PrefixFilterProxyModel,
  * RowFilterProxyModel), so a row a search finds is the same in both:
- * - **filterRoleName** + **filterPrefix**: a short prefix (up to
- *   `c_containsMinLength - 1` characters) matches the start of the role's
- *   text, a longer one anywhere in it, case ignored. An empty prefix
- *   matches every row.
+ * - **filterRoleName** + **filterPrefix**: the role's text is found by
+ *   the prefix as NameSearch finds a name (each word typed starts one of
+ *   its words, a long one anywhere, case and accents ignored). An empty
+ *   prefix matches every row.
  * - **alsoFilterRoleName**: a second role the search reads the same way; a
  *   row is found by either (a person by their device's name too).
  * - **requiredRoleName**: the row's role must be truthy
  *   (`QVariant::toBool()`: a bool as is, an int when non-zero).
  * - **excludedRoleName**: the row's role must not be.
- * All three must hold. A role name the source does not know degrades to no
+ * - **asideRoleName**: nor must this one, but only while nothing is
+ *   searched: a search finds what the window shows somewhere else.
+ * All must hold. A role name the source does not know degrades to no
  * constraint, never to hiding every row on a misspelling.
  *
  * **Deliberately the roles resolved once per source**: a source's
@@ -67,6 +72,8 @@ public:
   [[nodiscard]] QString filterPrefix() const noexcept;
   /** @brief Sets the prefix, its blanks at both ends left out. @return True if it changed. */
   [[nodiscard]] bool setFilterPrefix( const QString& prefix );
+  /** @brief Whether text is found by the prefix, as a row's role is: what a screen asks of a text it shows besides. */
+  [[nodiscard]] bool matches( QStringView text ) const;
 
   [[nodiscard]] QString requiredRoleName() const noexcept;
   /** @return True if the name changed. */
@@ -75,6 +82,10 @@ public:
   [[nodiscard]] QString excludedRoleName() const noexcept;
   /** @return True if the name changed. */
   [[nodiscard]] bool setExcludedRoleName( const QString& role_name );
+
+  [[nodiscard]] QString asideRoleName() const noexcept;
+  /** @return True if the name changed. */
+  [[nodiscard]] bool setAsideRoleName( const QString& role_name );
 
   /** @brief Resolves the role names again at the next use: the source was reset. */
   void forgetRoles() noexcept;
@@ -91,13 +102,16 @@ private:
   QString m_filterRoleName;
   QString m_alsoFilterRoleName;
   QString m_filterPrefix;
+  NameSearch m_search;
   QString m_requiredRoleName;
   QString m_excludedRoleName;
+  QString m_asideRoleName;
   mutable const QAbstractItemModel* mp_resolvedFor = nullptr; /**< Never dereferenced: which source the roles below belong to. */
   mutable int m_filterRole = -1;
   mutable int m_alsoFilterRole = -1;
   mutable int m_requiredRole = -1;
   mutable int m_excludedRole = -1;
+  mutable int m_asideRole = -1;
 };
 
 #endif // MM_ROWFILTER_H

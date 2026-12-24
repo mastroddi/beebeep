@@ -62,6 +62,12 @@ namespace
 /** The least time between two snapshots of one group answering one peer's GroupRequests, and between two of ours asking one peer for one group: neither side can make the other loop. CPU and bytes, not network tuning. */
 constexpr qint64 c_minMsecsBetweenGroupAnswers = 60 * 1000;
 
+/** How many members online are asked for a group whose stamps of ours nobody takes: one may hold a stale copy, all of them would answer with the same. */
+constexpr int c_peersAskedForAFarStampGroup = 3;
+
+/** How long past c_minMsecsBetweenGroupAnswers the second request waits: the peer's minute began after ours. */
+constexpr qint64 c_farStampAskSlackMsecs = 5 * 1000;
+
 /** The trailing aspect that tells the names of who has no card. */
 constexpr quint8 c_memberNamesAspect = static_cast<quint8>( GroupAspectSigning::TrailingAspect::MemberNames );
 
@@ -385,7 +391,7 @@ ChatMessage Core::answerGroupInvitation( VNumber inviter_id, const GroupInvitati
   // Strictly after our leave of a group we still hold (read-only): the
   // re-add compares the two, and the admin's clock stamped our removal --
   // a skew must not make a fresh acceptance look older than it.
-  answer.answeredAt = held ? LastWriterStamp::next( now, group.membersLastModified() ) : now;
+  answer.answeredAt = held ? nextGroupStamp( group.membersLastModified() ) : now;
   if( accept )
   {
     const IdentityCardPayload& card = localIdentityCard();
@@ -770,6 +776,79 @@ bool Core::isInvitableAsNewContact( VNumber user_id ) const
          && !isUserBlocked( user.privateUuid() );
 }
 
+QDateTime Core::groupStampCeiling() const
+{
+  return m_clockGuard.looksWrong() ? QDateTime() : m_clockGuard.nowUtc().addYears( m_groupsConfig.aspectStampFutureYears );
+}
+
+QDateTime Core::heldGroupStampCeiling() const
+{
+  // With no certain floor a clock years behind can go unnoticed, and every
+  // good stamp we hold would look years ahead of it.
+  return m_clockGuard.buildFloor().isValid() ? groupStampCeiling() : QDateTime();
+}
+
+void Core::refreshGroupStampCeilings()
+{
+  m_groupManager.setStampCeiling( groupStampCeiling() );
+  m_groupManager.setHeldStampCeiling( heldGroupStampCeiling() );
+}
+
+QDateTime Core::nextGroupStamp( const QDateTime& known ) const
+{
+  return LastWriterStamp::next( m_clockGuard.now(), known, heldGroupStampCeiling() );
+}
+
+void Core::askForGroupsStampedPastTheCeiling()
+{
+  m_farStampGroupsAskAgainAt.reset();
+  refreshGroupStampCeilings();
+  bool asked = false;
+  for( const Group& group : m_groupManager.customGroups() )
+  {
+    if( !group.hasUser( ID_LOCAL_USER ) || !m_groupManager.holdsAStampPastTheCeiling( group ) )
+      continue;
+
+    // Whoever administered it before too: our copy may have dropped the one
+    // member left to ask. Admins first.
+    const VNumberSet admins = m_groupManager.asItCounts( group ).adminsId();
+    VNumberSet others = group.usersId();
+    QList<VNumber> candidates;
+    for( VNumber admin_id : admins )
+    {
+      others.remove( admin_id );
+      candidates.append( admin_id );
+    }
+    for( VNumber member_id : others )
+      candidates.append( member_id );
+
+    int left = c_peersAskedForAFarStampGroup;
+    for( VNumber peer_id : std::as_const( candidates ) )
+    {
+      const User peer = m_userManager.findUser( peer_id );
+      if( peer_id == ID_LOCAL_USER || peer.status() != User::Online || peer.signingPublicKey().isEmpty() || peer.isE2eKeyChangeUnconfirmed()
+          || isUserBlocked( peer.privateUuid() ) )
+        continue; // not there, on 5.x, or nobody whose word we would take
+      qCDebug( lcCore ) << qPrintable( objectName() ) << "group id" << group.id() << "holds a stamp nobody else takes -- asking user id" << peer_id << "for its copy";
+      post( peer_id, Message( Message::Type::GroupRequest, GroupRequestPayload( { group.privateUuid() } ).toByteArray() ), SmartOutbox::Kind::Backlog );
+      m_networkStats.noteGroupRequestSent();
+      asked = true;
+      if( --left == 0 )
+        break;
+    }
+  }
+  if( asked )
+    m_farStampGroupsAskAgainAt = m_monotonicClock.elapsed() + c_minMsecsBetweenGroupAnswers + c_farStampAskSlackMsecs;
+}
+
+void Core::askAgainForGroupsStampedPastTheCeiling()
+{
+  if( !m_farStampGroupsAskAgainAt || m_monotonicClock.elapsed() < *m_farStampGroupsAskAgainAt )
+    return; // nothing due: one comparison a tick
+  askForGroupsStampedPastTheCeiling();
+  m_farStampGroupsAskAgainAt.reset(); // once: from here on the next link's digest
+}
+
 QDateTime Core::nextMembersLastModified( const Group& group ) const
 {
   // Strictly later than the stored value:
@@ -778,9 +857,9 @@ QDateTime Core::nextMembersLastModified( const Group& group ) const
   // millisecond (a script adding members back to back) would otherwise share a
   // timestamp and the second snapshot would be ignored by whoever already
   // applied the first. The rule generalized to every last-writer-wins field is
-  // LastWriterStamp's own; this method stays as the one place that knows
+  // nextGroupStamp()'s own; this method stays as the one place that knows
   // *which* field is meant.
-  return LastWriterStamp::next( m_clockGuard.now(), group.membersLastModified() );
+  return nextGroupStamp( group.membersLastModified() );
 }
 
 bool Core::updateGroupIdentity( VNumber group_id, const QString& new_name, const QString& new_color_hex )
@@ -811,11 +890,11 @@ bool Core::updateGroupIdentity( VNumber group_id, const QString& new_name, const
 
   group.setName( cleaned_name );
   group.setColor( new_color_hex );
-  // LastWriterStamp, never the bare clock: a rename made from a machine
+  // nextGroupStamp(), never the bare clock: a rename made from a machine
   // whose clock is behind must still beat the stamp every peer holds for
   // this same field, and one made under a date in the future must not
   // freeze it.
-  group.setNameLastModified( LastWriterStamp::next( m_clockGuard.now(), group.nameLastModified() ) );
+  group.setNameLastModified( nextGroupStamp( group.nameLastModified() ) );
   signGroupAspect( group, GroupAspectSigning::Aspect::Name );
   m_groupManager.setGroup( group );
 
@@ -853,7 +932,7 @@ bool Core::updateGroupAvatar( VNumber group_id, const QByteArray& png_bytes )
   }
 
   group.setAvatar( new_avatar );
-  group.setAvatarLastModified( LastWriterStamp::next( m_clockGuard.now(), group.avatarLastModified() ) ); // see updateGroupIdentity()'s own comment
+  group.setAvatarLastModified( nextGroupStamp( group.avatarLastModified() ) ); // see updateGroupIdentity()'s own comment
   signGroupAspect( group, GroupAspectSigning::Aspect::Avatar );
   m_groupManager.setGroup( group );
 
@@ -898,7 +977,7 @@ void Core::leaveGroup( VNumber group_id )
   // set even though it already arrived correctly in this same snapshot.
   if( was_admin )
   {
-    group.setAdminsLastModified( LastWriterStamp::next( m_clockGuard.now(), group.adminsLastModified() ) ); // see updateGroupIdentity()'s own comment
+    group.setAdminsLastModified( nextGroupStamp( group.adminsLastModified() ) ); // see updateGroupIdentity()'s own comment
     signGroupAspect( group, GroupAspectSigning::Aspect::Admins ); // as the admin it still was: the members check its authority as one
   }
 
@@ -913,6 +992,9 @@ void Core::leaveGroup( VNumber group_id )
   // adopted as a never-seen group. From now on only a re-add is
   // accepted, see GroupManager::applyIncomingGroupUpdate().
   m_groupManager.setGroup( group );
+  // An acceptance from before this leave is spent: only a later one brings
+  // us back, whatever the leave's stamp says.
+  dropGroupAcceptance( group.privateUuid() );
   emit groupUpdated( group_id );
 
   broadcastGroupUpdateToMembers( group );
@@ -952,7 +1034,7 @@ bool Core::removeUserFromGroup( VNumber group_id, VNumber user_id, GroupRefusal*
   signGroupAspect( group, GroupAspectSigning::Aspect::Members );
   if( was_admin )
   {
-    group.setAdminsLastModified( LastWriterStamp::next( m_clockGuard.now(), group.adminsLastModified() ) ); // same reasoning as leaveGroup()'s own equivalent bump -- see its comment
+    group.setAdminsLastModified( nextGroupStamp( group.adminsLastModified() ) ); // same reasoning as leaveGroup()'s own equivalent bump -- see its comment
     signGroupAspect( group, GroupAspectSigning::Aspect::Admins );
   }
   m_groupManager.setGroup( group );
@@ -991,7 +1073,7 @@ bool Core::setGroupRules( VNumber group_id, const GroupRules& rules, GroupRefusa
   if( kept == group.rules() && ( held.lastModified.isValid() ? rulesSignedHere( group ) : !kept.isActive() ) )
     return true;
 
-  group.setRules( kept, LastWriterStamp::next( m_clockGuard.now(), held.lastModified ) );
+  group.setRules( kept, nextGroupStamp( held.lastModified ) );
   signTrailingAspect( group, static_cast<quint8>( GroupAspectSigning::TrailingAspect::Rules ) );
   m_groupManager.setGroup( group );
   qCDebug( lcCore ) << qPrintable( objectName() ) << "group id" << group_id << "rules: add" << qPrintable( GroupRules::addModeName( kept.addMode ) )
@@ -1156,7 +1238,7 @@ bool Core::setGroupAdmin( VNumber group_id, VNumber user_id, bool is_admin, Grou
     return false;
   }
 
-  group.setAdminsLastModified( LastWriterStamp::next( m_clockGuard.now(), group.adminsLastModified() ) ); // see updateGroupIdentity()'s own comment
+  group.setAdminsLastModified( nextGroupStamp( group.adminsLastModified() ) ); // see updateGroupIdentity()'s own comment
   signGroupAspect( group, GroupAspectSigning::Aspect::Admins );
   m_groupManager.setGroup( group );
 
@@ -1191,7 +1273,7 @@ bool Core::claimGroupAdmin( VNumber group_id, GroupRefusal* refusal )
   }
 
   group.addAdmin( ID_LOCAL_USER );
-  group.setAdminsLastModified( LastWriterStamp::next( m_clockGuard.now(), group.adminsLastModified() ) ); // see updateGroupIdentity()'s own comment
+  group.setAdminsLastModified( nextGroupStamp( group.adminsLastModified() ) ); // see updateGroupIdentity()'s own comment
   signGroupAspect( group, GroupAspectSigning::Aspect::Admins );
   m_groupManager.setGroup( group );
 
@@ -1212,6 +1294,8 @@ void Core::onGroupMessageReceived( VNumber sender_user_id, const Message& messag
     return;
   }
 
+  // The ceilings from our clock, years ahead -- none while that clock looks wrong.
+  refreshGroupStampCeilings();
   const Group local = m_groupManager.findGroupByUuid( payload.uuid() );
 
   // What lets a group we do not hold, or left, in: an acceptance of ours,
@@ -1263,13 +1347,13 @@ void Core::onGroupMessageReceived( VNumber sender_user_id, const Message& messag
   // knows the group's uuid could otherwise make and save a row for every
   // uuid it lists, in every snapshot, whatever is refused after.
   bool any_verified = false;
-  const GroupManager::AspectAuthorities authorities = groupAspectAuthorities( payload, local, translateIncomingGroupPayload( payload, false, false ), sender_user_id, any_verified );
+  // Our copy as the manager will judge it, so who speaks is asked for just the aspects it may take.
+  const Group held = m_groupManager.asItCounts( local, join_facts );
+  const GroupManager::AspectAuthorities authorities = groupAspectAuthorities( payload, held, translateIncomingGroupPayload( payload, false, false ), sender_user_id, any_verified );
   // Joining (a group never held, or left) the snapshot's own admins judge, as the inviter's copy is the one that counts.
-  const Group judged_by = would_bring_us_in ? Group() : local;
+  const Group judged_by = would_bring_us_in ? Group() : held;
   const Group incoming = translateIncomingGroupPayload( payload, mintsGroupRows( authorities[ GroupAspectSigning::Aspect::Members ], judged_by, payload, join_facts.inviterId ),
                                                         mintsGroupRows( authorities[ GroupAspectSigning::Aspect::Admins ], judged_by, payload, join_facts.inviterId ) );
-  // The ceiling from our clock, years ahead -- none while that clock looks wrong.
-  m_groupManager.setStampCeiling( m_clockGuard.looksWrong() ? QDateTime() : m_clockGuard.nowUtc().addYears( m_groupsConfig.aspectStampFutureYears ) );
   const GroupManager::UpdateOutcome outcome = m_groupManager.applyIncomingGroupUpdate( incoming, authorities, join_facts );
   if( outcome.farFutureStamps > 0 && !m_farFutureStampGroups.contains( incoming.privateUuid() ) )
   {
@@ -1666,7 +1750,7 @@ bool Core::refreshGroupMemberNames( Group& group, VNumber renamed_user_id ) cons
     return false;
 
   names_aspect.value = value;
-  names_aspect.lastModified = LastWriterStamp::next( m_clockGuard.nowUtc(), names_aspect.lastModified );
+  names_aspect.lastModified = nextGroupStamp( names_aspect.lastModified );
   group.setTrailingAspect( names_aspect );
   signTrailingAspect( group, c_memberNamesAspect );
   return true;
@@ -1945,23 +2029,27 @@ void Core::onGroupNotMemberReceived( VNumber sender_user_id, const Message& mess
   if( notice.removedUuid() != m_userManager.localUser().privateUuid() )
     return ignore( "it removes someone else" );
 
+  // Our copy as it counts: a stamp of ours no admin would take bounds no notice.
+  refreshGroupStampCeilings();
+  const Group held = m_groupManager.asItCounts( group );
+
   // **Only an admin of our own copy whose key verifies it**: never a
   // removal on a claim we cannot check.
   const User signer = m_userManager.findUserByUuid( notice.signerUuid() );
-  if( !signer.isValid() || !group.isAdmin( signer.id() ) )
+  if( !signer.isValid() || !held.isAdmin( signer.id() ) )
     return ignore( "its signer is not an admin of our copy" );
   if( !notice.verify( signer.signingPublicKey() ) )
     return ignore( "its signature does not verify with the admin's key we hold" );
 
   // The stamp under the members' own rules: past the ceiling a clock far
   // ahead wrote it, none at all while our own clock looks wrong.
-  const QDateTime ceiling = m_clockGuard.looksWrong() ? QDateTime() : m_clockGuard.nowUtc().addYears( m_groupsConfig.aspectStampFutureYears );
+  const QDateTime ceiling = groupStampCeiling();
   if( ceiling.isValid() && notice.stamp() > ceiling )
     return ignore( "its stamp is past the ceiling a clock may be ahead" );
   // Newer than our members and than any notice taken: never replayed past a re-add.
-  if( group.membersLastModified().isValid() && notice.stamp() <= group.membersLastModified() )
+  if( held.membersLastModified().isValid() && notice.stamp() <= held.membersLastModified() )
     return ignore( "not newer than our members" );
-  if( group.notMemberNoticeAt().isValid() && notice.stamp() <= group.notMemberNoticeAt() )
+  if( held.notMemberNoticeAt().isValid() && notice.stamp() <= held.notMemberNoticeAt() )
     return ignore( "not newer than the notice already taken" );
 
   // Out, as an admin's snapshot without us would put us -- a re-add then

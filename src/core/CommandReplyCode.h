@@ -77,6 +77,7 @@ enum class CommandReplyCode : quint8
   UserOnline,                 /**< `remove_from_list` of a person online now, who would be back within seconds. */
   KeepMessagesLocked,         /**< `set_keep_messages`, for every chat or for one, while the administrator's rc holds the rule. */
   Blocked,                    /**< A blocked person where one is refused; the group refusals' own word. */
+  BluetoothUseLocked,         /**< `set useBluetooth` while the administrator's rc, or this system, turns Bluetooth off. */
   NumCommandReplyCodes
 };
 

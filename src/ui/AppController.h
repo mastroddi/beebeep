@@ -100,6 +100,7 @@ class AppController : public QObject
   Q_PROPERTY( QString localRelayMode READ localRelayMode NOTIFY localIdentityChanged )
   Q_PROPERTY( QString defaultRelayMode READ defaultRelayMode CONSTANT )
   Q_PROPERTY( qint64 localAvatarVersion READ localAvatarVersion NOTIFY localIdentityChanged )
+  Q_PROPERTY( bool localAvatarSet READ isLocalAvatarSet NOTIFY localIdentityChanged )
   Q_PROPERTY( bool localProfileConfigured READ localProfileConfigured NOTIFY localIdentityChanged )
   Q_PROPERTY( bool isOnline READ isOnline NOTIFY onlineStateChanged )
   Q_PROPERTY( QStringList availableColors READ availableColors CONSTANT )
@@ -113,8 +114,16 @@ class AppController : public QObject
   Q_PROPERTY( QString bluetoothRefusal READ bluetoothRefusal NOTIFY bluetoothRefusalChanged )
   Q_PROPERTY( QString bluetoothSearchProblem READ bluetoothSearchProblem NOTIFY bluetoothSearchProblemChanged )
   Q_PROPERTY( bool bluetoothSearchProblemIsWarning READ isBluetoothSearchProblemWarning NOTIFY bluetoothSearchProblemChanged )
-  /** Where this BeeBEEP leaves Bluetooth alone (Windows, for now), the sentence that says so; empty where it is used. Every option about Bluetooth is off and disabled while it is set. */
+  /** Where this BeeBEEP leaves Bluetooth alone (the administrator's beebeep.rc, Windows for now, or the person's "Use Bluetooth" off), the sentence that says so; empty where it is used. Every option about Bluetooth is off and disabled while it is set. */
   Q_PROPERTY( QString bluetoothTurnedOffNote READ bluetoothTurnedOffNote NOTIFY bluetoothSearchProblemChanged )
+  /** The note for the search's own Bluetooth option: as bluetoothTurnedOffNote, the person's own switch named in full. */
+  Q_PROPERTY( QString bluetoothSearchTurnedOffNote READ bluetoothSearchTurnedOffNote NOTIFY bluetoothSearchProblemChanged )
+  /** The person's "Use Bluetooth" switch, off too where somebody else turned Bluetooth off. */
+  Q_PROPERTY( bool usesBluetooth READ usesBluetooth NOTIFY bluetoothSearchProblemChanged )
+  /** Why "Use Bluetooth" is not the person's to change; empty while it is. */
+  Q_PROPERTY( QString bluetoothUseHeldNote READ bluetoothUseHeldNote NOTIFY bluetoothSearchProblemChanged )
+  /** The administrator's beebeep.rc is why: the options carry the administrator's mark too. */
+  Q_PROPERTY( bool bluetoothTurnedOffByAdministrator READ isBluetoothTurnedOffByAdministrator NOTIFY bluetoothSearchProblemChanged )
   Q_PROPERTY( bool bluetoothBarShown READ isBluetoothBarShown NOTIFY bluetoothBarChanged )
   Q_PROPERTY( QString bluetoothBarText READ bluetoothBarText NOTIFY bluetoothBarChanged )
   Q_PROPERTY( bool bluetoothBarOpensSettings READ bluetoothBarOpensSettings NOTIFY bluetoothBarChanged )
@@ -303,8 +312,11 @@ public:
   /** @brief The relay mode this platform uses until the user picks one, same names as localRelayMode() -- see LocalUserStore::defaultLocalRelayMode(). */
   [[nodiscard]] QString defaultRelayMode() const;
 
-  /** @brief A value that changes whenever the local avatar does, for AvatarImage.qml's own cache-busting URL -- see its own comment. 0 if no avatar has ever been set. */
+  /** @brief A value that changes whenever the local avatar does, for AvatarImage.qml's own cache-busting URL -- see its own comment. 0 if no avatar has ever been set; a removed one has a version too (isLocalAvatarSet()). */
   [[nodiscard]] qint64 localAvatarVersion() const;
+
+  /** @brief True while the local user has a picture of their own, false when the initials are drawn. */
+  [[nodiscard]] bool isLocalAvatarSet() const;
 
   /** @brief True once the local user has gone through the blocking first-run review screen -- see Core::isLocalProfileConfigured(). */
   [[nodiscard]] bool localProfileConfigured() const;
@@ -353,11 +365,27 @@ public:
   /**
    * @brief The sentence for an option about Bluetooth where this BeeBEEP leaves it alone (Core::turnBluetoothOff()); empty where it is used.
    *
-   * **One sentence for the whole interface**, and the one test for it in QML:
+   * **One sentence for the whole interface** (the administrator's where
+   * their beebeep.rc turned it off, else the system's), and the one test for it in QML:
    * while it is set an option is off, disabled and says this, no bar is
    * shown, and no text advises Bluetooth as a way out.
    */
   [[nodiscard]] QString bluetoothTurnedOffNote() const;
+
+  /** @brief bluetoothTurnedOffNote() for the search's Bluetooth option: where the person turned it off, says too that a search cannot use it. */
+  [[nodiscard]] QString bluetoothSearchTurnedOffNote() const;
+
+  /** @brief The "Use Bluetooth" switch: false while anything turns Bluetooth off (Core::isBluetoothTurnedOff()). */
+  [[nodiscard]] bool usesBluetooth() const;
+
+  /** @brief bluetoothTurnedOffNote() where it is the administrator's or the system's, so the "Use Bluetooth" switch cannot be used; empty otherwise. */
+  [[nodiscard]] QString bluetoothUseHeldNote() const;
+
+  /** @brief Turns all of BeeBEEP's Bluetooth on or off, saved and applied live -- Core::setBluetoothUsed(). */
+  Q_INVOKABLE void updateUsesBluetooth( bool used );
+
+  /** @brief True where the administrator's beebeep.rc turned Bluetooth off: each option about it carries the administrator's mark beside bluetoothTurnedOffNote(). */
+  [[nodiscard]] bool isBluetoothTurnedOffByAdministrator() const;
 
   /** @brief True while bluetoothSearchProblem() is the network password's keys: no Bluetooth at all, so the line warns. */
   [[nodiscard]] bool isBluetoothSearchProblemWarning() const;
@@ -683,6 +711,9 @@ public:
   /** @brief DurationText::clock() for QML: a length that runs, "0:04", "4:12". */
   [[nodiscard]] Q_INVOKABLE QString clockDuration( qint64 msecs ) const;
 
+  /** @brief Milliseconds on a clock no date change moves and that runs while the machine sleeps (BootClock): only a difference of two readings means anything. */
+  [[nodiscard]] Q_INVOKABLE qint64 bootMsecs() const noexcept;
+
   /** @brief The locale of BeeBEEP's language, given at construction (TranslationLoader::locale()). */
   [[nodiscard]] inline QLocale languageLocale() const noexcept { return m_languageLocale; }
 
@@ -1005,13 +1036,11 @@ public:
   Q_INVOKABLE void updateBluetoothAlwaysOn( bool enabled );
 
   /**
-   * @brief The Bluetooth bar's "Don't use Bluetooth": the search's switch off and always-on Bluetooth off, both saved and applied at once.
+   * @brief The Bluetooth bar's "Don't use Bluetooth": updateUsesBluetooth( false ), the one switch for all of it.
    *
-   * **Deliberately both**: with only the search's switch off, always-on
-   * Bluetooth put BeeBEEP back on the air as soon as the permission or the
-   * radio came, and the person who said not to use Bluetooth was still
-   * seen over it. The search's switch is on Add users and always
-   * on in Settings > Network; the caller's line names both.
+   * **Deliberately not the search's switch nor always-on's**: those two are
+   * choices of their own, kept for when Bluetooth is used again. The
+   * caller's line says where that is.
    */
   Q_INVOKABLE void stopUsingBluetooth();
 
@@ -1190,6 +1219,9 @@ public:
    * profile in memory. Empty changes nothing, with a warning.
    */
   Q_INVOKABLE void updateAvatar( const QByteArray& png_bytes );
+
+  /** @brief Takes the local user's own picture away, the initials again -- see Core::removeLocalAvatar(). */
+  Q_INVOKABLE void removeAvatar();
 
   /**
    * @brief Records that the local user has gone through the first-run review screen -- see Core::confirmLocalProfile(). Call unconditionally on that screen's "Get started", even if no field was actually edited.

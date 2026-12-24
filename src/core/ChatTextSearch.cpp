@@ -24,72 +24,10 @@
 
 #include "ChatTextSearch.h"
 
+#include "TextFold.h"
+
 #include <QChar>
 
-namespace
-{
-
-/** The sharp s, which full case folding writes as "ss". */
-constexpr char16_t c_sharpS = 0x00DF;
-
-/**
- * @brief Appends the folded form of text to folded: each code point decomposed, its marks dropped, case-folded.
- *
- * When origins is given, it receives, for each unit appended, the range of
- * text's code point the unit came from (its start and its end), so a match
- * in the folded text can be given back in the original one.
- */
-void fold( QStringView text, QString& folded, QList<std::pair<qsizetype, qsizetype>>* origins )
-{
-  folded.reserve( folded.size() + text.size() );
-  qsizetype index = 0;
-  while( index < text.size() )
-  {
-    const qsizetype start = index;
-    char32_t code_point = text.at( index ).unicode();
-    if( QChar::isHighSurrogate( code_point ) && index + 1 < text.size() && text.at( index + 1 ).isLowSurrogate() )
-    {
-      code_point = QChar::surrogateToUcs4( text.at( index ), text.at( index + 1 ) );
-      ++index;
-    }
-    ++index;
-
-    const qsizetype before = folded.size();
-    if( code_point < 0x80 )
-    {
-      // The common case without a QString of its own: ASCII folds by its case alone.
-      folded += QChar( static_cast<char16_t>( code_point >= 'A' && code_point <= 'Z' ? code_point + ( 'a' - 'A' ) : code_point ) );
-    }
-    else
-    {
-      const QString decomposed = QString::fromUcs4( &code_point, 1 ).normalized( QString::NormalizationForm_KD );
-      QString kept;
-      for( const QChar unit : decomposed )
-      {
-        const QChar::Category category = unit.category();
-        if( category != QChar::Mark_NonSpacing && category != QChar::Mark_SpacingCombining && category != QChar::Mark_Enclosing )
-          kept += unit;
-      }
-      // Qt folds one unit to one unit: the sharp s, the one letter whose full folding is longer that no
-      // decomposition reaches, is written out by hand ("\u1E9E" folds to it first).
-      for( const QChar unit : kept.toCaseFolded() )
-      {
-        if( unit.unicode() == c_sharpS )
-          folded += QLatin1StringView( "ss" );
-        else
-          folded += unit;
-      }
-    }
-
-    if( origins )
-    {
-      for( qsizetype unit = before; unit < folded.size(); ++unit )
-        origins->append( { start, index } );
-    }
-  }
-}
-
-} // namespace
 
 ChatTextSearch::ChatTextSearch( const QString& query )
   : m_query( query.trimmed() )
@@ -102,7 +40,7 @@ ChatTextSearch::ChatTextSearch( const QString& query )
       ++code_points;
   }
   if( code_points >= c_minimumLength )
-    fold( m_query, m_foldedQuery, nullptr );
+    TextFold::append( m_query, m_foldedQuery );
 }
 
 bool ChatTextSearch::matches( QStringView text ) const
@@ -110,8 +48,7 @@ bool ChatTextSearch::matches( QStringView text ) const
   if( !isValid() || text.isEmpty() )
     return false;
 
-  QString folded;
-  fold( text, folded, nullptr );
+  const QString folded = TextFold::folded( text );
   return folded.contains( m_foldedQuery );
 }
 
@@ -127,8 +64,8 @@ QList<ChatTextSearch::Range> ChatTextSearch::ranges( QStringView text ) const
     return found;
 
   QString folded;
-  QList<std::pair<qsizetype, qsizetype>> origins;
-  fold( text, folded, &origins );
+  QList<TextFold::Origin> origins;
+  TextFold::append( text, folded, &origins );
 
   qsizetype from = 0;
   qsizetype covered = 0; // the original text already given to a range: a code point folded to two units is never in two

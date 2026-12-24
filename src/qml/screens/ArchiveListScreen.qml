@@ -125,7 +125,6 @@ Item
             Layout.fillWidth: true
             focusPolicy: Qt.StrongFocus
             Accessible.role: Accessible.Button
-            Accessible.onPressAction: archived_chat_row.clicked()
             Keys.onReturnPressed: archived_chat_row.clicked()
             Keys.onEnterPressed: archived_chat_row.clicked()
             // Over this list, in the same column, like an archive's viewer:
@@ -287,5 +286,6 @@ Item
   ChatRowMenu
   {
     id: chat_row_menu
+    onOwnWindowRequested: function( chatId ) { archive_list_screen.StackView.view.ownWindowRequested( chatId ) }
   }
 }

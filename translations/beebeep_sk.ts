@@ -135,18 +135,18 @@
 <context>
     <name>AlbumScreen</name>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="117"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="111"/>
         <source>You</source>
         <translation>Vy</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="171"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="165"/>
         <source>Video %1</source>
         <extracomment>One video of an album, read by a screen reader; %1 is its file name.</extracomment>
         <translation>Video %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="173"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="167"/>
         <source>Picture: %1</source>
         <extracomment>One photo of an album, read by a screen reader; %1 is its file name.</extracomment>
         <translation>Fotografia: %1</translation>
@@ -342,7 +342,7 @@
 <context>
     <name>AppController</name>
     <message numerus="yes">
-        <location filename="../src/ui/AppController.cpp" line="160"/>
+        <location filename="../src/ui/AppController.cpp" line="162"/>
         <source>%n contact(s) not seen for %1 days were removed</source>
         <extracomment>%1 is the number of days, always a large number.</extracomment>
         <translation>
@@ -352,135 +352,141 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="407"/>
+        <location filename="../src/ui/AppController.cpp" line="414"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, Apps, BeeBEEP, Permissions, Location</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language. Android 9 to 11, where Bluetooth search needs the location permission.</extracomment>
         <translation>BeeBEEP nemôže používať Bluetooth: povoľte ho v časti Nastavenia, Aplikácie, BeeBEEP, Povolenia, Poloha</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="410"/>
+        <location filename="../src/ui/AppController.cpp" line="417"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, Apps, BeeBEEP, Permissions, Nearby devices</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>BeeBEEP nemôže používať Bluetooth: povoľte ho v časti Nastavenia, Aplikácie, BeeBEEP, Povolenia, Zariadenia v okolí</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="413"/>
+        <location filename="../src/ui/AppController.cpp" line="420"/>
         <source>BeeBEEP may not use Bluetooth: allow it in Settings, BeeBEEP, Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>BeeBEEP nemôže používať Bluetooth: povoľte ho v časti Nastavenia, BeeBEEP, Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="416"/>
+        <location filename="../src/ui/AppController.cpp" line="423"/>
         <source>BeeBEEP may not use Bluetooth: allow it in System Settings, Privacy &amp; Security, Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>BeeBEEP nemôže používať Bluetooth: povoľte ho v časti Systémové nastavenia, Súkromie a zabezpečenie, Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="419"/>
+        <location filename="../src/ui/AppController.cpp" line="426"/>
         <source>BeeBEEP may not use Bluetooth: allow it in the system&apos;s settings</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>BeeBEEP nemôže používať Bluetooth: povoľte ho v nastaveniach systému</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="436"/>
+        <location filename="../src/ui/AppController.cpp" line="443"/>
         <source>Bluetooth is off: turn it on and search again</source>
         <translation>Bluetooth je vypnutý: zapnite ho a hľadajte znova</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="438"/>
+        <location filename="../src/ui/AppController.cpp" line="445"/>
         <source>This device has no Bluetooth BeeBEEP can search with</source>
         <translation>Toto zariadenie nemá Bluetooth, ktorým by BeeBEEP mohol hľadať</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="440"/>
+        <location filename="../src/ui/AppController.cpp" line="447"/>
         <source>This device searches with Bluetooth only while Location is on: turn it on and search again</source>
         <translation>Toto zariadenie hľadá cez Bluetooth, len keď je zapnutá poloha: zapnite ju a hľadajte znova</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="444"/>
+        <location filename="../src/ui/AppController.cpp" line="451"/>
         <source>Bluetooth did not start: search again, or turn Bluetooth off and on</source>
         <translation>Bluetooth sa nespustil: hľadajte znova alebo Bluetooth vypnite a znova zapnite</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="491"/>
-        <location filename="../src/ui/AppController.cpp" line="508"/>
+        <location filename="../src/ui/AppController.cpp" line="529"/>
+        <location filename="../src/ui/AppController.cpp" line="546"/>
         <source>Bluetooth not allowed: nearby users cannot be found</source>
         <translation>Bluetooth nie je povolený: používatelia v okolí sa nedajú nájsť</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="428"/>
+        <location filename="../src/ui/AppController.cpp" line="435"/>
         <source>Bluetooth is not used: the encryption library failed while applying the network password. Restart BeeBEEP.</source>
         <translation>Bluetooth sa nepoužíva: šifrovacia knižnica zlyhala pri použití hesla siete BeeBEEP. Reštartujte BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="430"/>
+        <location filename="../src/ui/AppController.cpp" line="437"/>
         <source>Bluetooth is not used yet: there is not enough free memory to apply the network password.</source>
         <translation>Bluetooth sa zatiaľ nepoužíva: nie je dosť voľnej pamäte na použitie hesla siete BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="432"/>
+        <location filename="../src/ui/AppController.cpp" line="439"/>
         <source>Bluetooth is not used: BeeBEEP could not read the network password from the keyring.</source>
         <translation>Bluetooth sa nepoužíva: BeeBEEP nedokázal prečítať heslo siete BeeBEEP z kľúčenky.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="434"/>
+        <location filename="../src/ui/AppController.cpp" line="441"/>
         <source>Bluetooth is not used: the network password is not stored on this device.</source>
         <translation>Bluetooth sa nepoužíva: heslo siete BeeBEEP nie je uložené v tomto zariadení.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="459"/>
+        <location filename="../src/ui/AppController.cpp" line="467"/>
+        <source>Bluetooth is turned off by your administrator.</source>
+        <extracomment>Under each option about Bluetooth on a computer whose administrator turned it off for BeeBEEP; on a page it also stands alone, over the options it is about. As &quot;Turned off by your administrator.&quot;, with Bluetooth named.</extracomment>
+        <translation>Bluetooth je vypnutý vaším správcom.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="474"/>
         <source>For now Bluetooth is turned off in BeeBEEP for Windows.</source>
         <extracomment>Under each option about Bluetooth, which cannot be turned on there: a later version of BeeBEEP for Windows will use Bluetooth again.</extracomment>
         <translation>Bluetooth je zatiaľ v BeeBEEP pre Windows vypnutý.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="495"/>
+        <location filename="../src/ui/AppController.cpp" line="533"/>
         <source>Bluetooth is not used: the encryption library failed while applying the network password</source>
         <translation>Bluetooth sa nepoužíva: šifrovacia knižnica zlyhala pri použití hesla siete BeeBEEP</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="497"/>
+        <location filename="../src/ui/AppController.cpp" line="535"/>
         <source>Bluetooth is not used yet: there is not enough free memory to apply the network password</source>
         <translation>Bluetooth sa zatiaľ nepoužíva: nie je dosť voľnej pamäte na použitie hesla siete BeeBEEP</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="499"/>
+        <location filename="../src/ui/AppController.cpp" line="537"/>
         <source>Bluetooth is not used: BeeBEEP could not read the network password from the keyring</source>
         <translation>Bluetooth sa nepoužíva: BeeBEEP nedokázal prečítať heslo siete BeeBEEP z kľúčenky</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="501"/>
+        <location filename="../src/ui/AppController.cpp" line="539"/>
         <source>Bluetooth is not used: the network password is not stored on this device</source>
         <translation>Bluetooth sa nepoužíva: heslo siete BeeBEEP nie je uložené v tomto zariadení</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="503"/>
+        <location filename="../src/ui/AppController.cpp" line="541"/>
         <source>Bluetooth is off: nearby users cannot be found</source>
         <translation>Bluetooth je vypnutý: používatelia v okolí sa nedajú nájsť</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="506"/>
+        <location filename="../src/ui/AppController.cpp" line="544"/>
         <source>Location is off: nearby users cannot be found over Bluetooth</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Poloha je vypnutá: používatelia v okolí sa cez Bluetooth nedajú nájsť</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="510"/>
+        <location filename="../src/ui/AppController.cpp" line="548"/>
         <source>Bluetooth did not start: nearby users cannot be found</source>
         <translation>Bluetooth sa nespustil: používatelia v okolí sa nedajú nájsť</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="877"/>
+        <location filename="../src/ui/AppController.cpp" line="917"/>
         <source>The name can&apos;t be empty.</source>
         <translation>Meno nemôže byť prázdne.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="879"/>
+        <location filename="../src/ui/AppController.cpp" line="919"/>
         <source>The name must start with a letter or a digit.</source>
         <translation>Meno musí začínať písmenom alebo číslicou.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/AppController.cpp" line="881"/>
+        <location filename="../src/ui/AppController.cpp" line="921"/>
         <source>The name can be at most %n characters long.</source>
         <translation>
             <numerusform>Meno môže mať najviac %n znak.</numerusform>
@@ -489,47 +495,82 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="883"/>
+        <location filename="../src/ui/AppController.cpp" line="923"/>
         <source>The name is too long: use fewer emoji or special characters.</source>
         <translation>Meno je príliš dlhé: použite menej emoji alebo špeciálnych znakov.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="1317"/>
+        <location filename="../src/ui/AppController.cpp" line="1362"/>
         <source>Received files cannot be saved in the computer&apos;s startup folder.</source>
         <translation>Prijaté súbory sa nedajú ukladať do priečinka automatického spúšťania počítača.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppController.cpp" line="1563"/>
+        <location filename="../src/ui/AppController.cpp" line="1612"/>
         <source>%1 is no longer in your list</source>
         <translation>%1 už nie je vo vašom zozname</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="470"/>
+        <source>Bluetooth is turned off in Settings &gt; Network.</source>
+        <extracomment>Under each option about Bluetooth once the person has turned off &quot;Use Bluetooth&quot;; on the Privacy page it also stands alone, over the options it is about. Settings &gt; Network is the page of that switch.</extracomment>
+        <translation>Bluetooth je vypnutý v Nastavenia &gt; Sieť.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AppController.cpp" line="481"/>
+        <source>You cannot search over Bluetooth: it is turned off in Settings &gt; Network.</source>
+        <extracomment>Under the search&apos;s &quot;Bluetooth&quot; switch, which cannot be used then: the person has turned off &quot;Use Bluetooth&quot;, in Settings &gt; Network.</extracomment>
+        <translation>Cez Bluetooth nemôžete hľadať: je vypnutý v Nastavenia &gt; Sieť.</translation>
     </message>
 </context>
 <context>
     <name>AppMenuBar</name>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="110"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="157"/>
         <source>&amp;File</source>
         <translation>&amp;Súbor</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="128"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="175"/>
         <source>&amp;Edit</source>
         <translation>&amp;Upraviť</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="138"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="185"/>
         <source>&amp;Apps</source>
         <translation>&amp;Aplikácie</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="165"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="212"/>
         <source>Help</source>
         <translation>Pomoc</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AppMenuBar.qml" line="165"/>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="212"/>
         <source>?</source>
         <translation>?</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="224"/>
+        <source>&amp;Window</source>
+        <translation>&amp;Okno</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="230"/>
+        <source>Minimize</source>
+        <extracomment>The Mac menu bar&apos;s Window menu: the window in front goes to the Dock.</extracomment>
+        <translation>Minimalizovať</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="236"/>
+        <source>Zoom</source>
+        <extracomment>The Mac menu bar&apos;s Window menu: the window in front as large as the screen, or back.</extracomment>
+        <translation>Zväčšiť/zmenšiť</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/AppMenuBar.qml" line="243"/>
+        <source>Bring All to Front</source>
+        <extracomment>The Mac menu bar&apos;s Window menu: every window of BeeBEEP over the other programs&apos;.</extracomment>
+        <translation>Preniesť všetko dopredu</translation>
     </message>
 </context>
 <context>
@@ -556,7 +597,7 @@
     </message>
     <message>
         <location filename="../src/qml/screens/AppsScreen.qml" line="142"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="381"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="378"/>
         <source>In progress</source>
         <translation>Prebieha</translation>
     </message>
@@ -634,29 +675,13 @@
         <translation>Inštaluje sa Mini App…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="361"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="362"/>
         <source>Catalogue</source>
         <extracomment>The list of Mini Apps and packs that BeeBEEP&apos;s site offers to install.</extracomment>
         <translation>Katalóg</translation>
     </message>
-    <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="363"/>
-        <source>Turned off by your administrator.</source>
-        <extracomment>What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.</extracomment>
-        <translation>Vypnuté vaším správcom.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="365"/>
-        <source>Emoji and sticker packs to install</source>
-        <translation>Balíky emoji a nálepiek na inštaláciu</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="366"/>
-        <source>Mini Apps, emoji and sticker packs to install</source>
-        <translation>Mini Apps, balíky emoji a nálepiek na inštaláciu</translation>
-    </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="368"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="366"/>
         <source>%n update(s)</source>
         <extracomment>A mark beside &quot;Catalogue&quot;: how many of the Mini Apps installed here have a newer version to install.</extracomment>
         <translation>
@@ -666,39 +691,39 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="465"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="462"/>
         <source>Start now</source>
         <translation>Spustiť teraz</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="475"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="472"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Otvoriť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="485"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="482"/>
         <source>Resume</source>
         <translation>Pokračovať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="496"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="493"/>
         <source>End</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Ukončiť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="517"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="521"/>
         <source>Tools</source>
         <translation>Nástroje</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="523"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="527"/>
         <source>File transfers</source>
         <translation>Prenosy súborov</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="524"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="528"/>
         <source>%n in progress</source>
         <translation>
             <numerusform>%n prebieha</numerusform>
@@ -707,12 +732,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="544"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="548"/>
         <source>Preset messages</source>
         <translation>Prednastavené správy</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="545"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="549"/>
         <source>%n preset message(s)</source>
         <translation>
             <numerusform>%n prednastavená správa</numerusform>
@@ -721,76 +746,76 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="558"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="562"/>
         <source>Import from BeeBEEP 5.x</source>
         <translation>Importovať z BeeBEEP 5.x</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="588"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="591"/>
         <source>Mini Apps</source>
         <translation>Mini Apps</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="598"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="601"/>
         <source>Games</source>
         <extracomment>The Apps tab&apos;s switch for all the games at once.</extracomment>
         <translation>Hry</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="599"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="602"/>
         <source>Recharge your mind with a game of chess or cards, with your contacts too.</source>
         <translation>Osviežte si myseľ partiou šachu alebo kariet, pokojne aj so svojimi kontaktmi.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="630"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="633"/>
         <source>No Mini Apps installed.</source>
         <translation>Nie sú nainštalované žiadne Mini Apps.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="660"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="663"/>
         <source>Turned off</source>
         <extracomment>The Apps tab: the section of the Mini Apps the person turned off.</extracomment>
         <translation>Vypnuté</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="721"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="724"/>
         <source>Info</source>
         <translation>Informácie</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="746"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="749"/>
         <source>Turn games off?</source>
         <extracomment>The question before all the games are turned off while some are in progress.</extracomment>
         <translation>Vypnúť hry?</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="749"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="752"/>
         <source>Turn off</source>
         <translation>Vypnúť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="750"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="753"/>
         <source>Turn games off</source>
         <translation>Vypnúť hry</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="760"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="763"/>
         <source>The games in progress end for everybody.</source>
         <translation>Rozohrané hry sa skončia pre všetkých.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="767"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="770"/>
         <source>Choose a Mini App</source>
         <translation>Vyberte Mini App</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="768"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="771"/>
         <source>BeeBEEP Mini Apps (*.beebundle)</source>
         <translation>BeeBEEP Mini Apps (*.beebundle)</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/AppsScreen.qml" line="345"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="792"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="795"/>
         <source>Not installed</source>
         <translation>Nenainštalované</translation>
     </message>
@@ -807,12 +832,18 @@
         <translation>Emoji, nálepky a štýly na inštaláciu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="364"/>
+        <source>Mini Apps to install</source>
+        <extracomment>The Catalogue row&apos;s second line: what the catalogue offers.</extracomment>
+        <translation>Mini Apps na inštaláciu</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="563"/>
         <source>Contacts, groups, profile and saved chats from an old installation.</source>
         <translation>Kontakty, skupiny, profil a uložené chaty zo starej inštalácie.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/AppsScreen.qml" line="691"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="694"/>
         <source>%n plugin(s) could not be loaded</source>
         <translation>
             <numerusform>Nepodarilo sa načítať %n doplnok</numerusform>
@@ -821,24 +852,24 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="724"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="727"/>
         <source>Start</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Spustiť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="803"/>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="806"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="816"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="819"/>
         <source>End session</source>
         <translation>Ukončiť reláciu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="807"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="820"/>
         <source>End the session for everybody</source>
         <translation>Ukončiť reláciu pre všetkých</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AppsScreen.qml" line="817"/>
+        <location filename="../src/qml/screens/AppsScreen.qml" line="830"/>
         <source>End this session for everybody?</source>
         <translation>Ukončiť túto reláciu pre všetkých?</translation>
     </message>
@@ -862,7 +893,7 @@
     </message>
     <message>
         <location filename="../src/qml/screens/ArchiveListScreen.qml" line="70"/>
-        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="145"/>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="144"/>
         <source>From BeeBEEP 5.x, read only</source>
         <translation>Z BeeBEEP 5.x, iba na čítanie</translation>
     </message>
@@ -873,7 +904,7 @@
         <translation>Chaty</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="280"/>
+        <location filename="../src/qml/screens/ArchiveListScreen.qml" line="279"/>
         <source>No archived chats.</source>
         <translation>Žiadne archivované chaty.</translation>
     </message>
@@ -1079,8 +1110,8 @@
     <message>
         <location filename="../src/qml/components/AttachmentGoneDialog.qml" line="54"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="95"/>
-        <location filename="../src/qml/Main.qml" line="323"/>
-        <location filename="../src/qml/Main.qml" line="351"/>
+        <location filename="../src/qml/Main.qml" line="343"/>
+        <location filename="../src/qml/Main.qml" line="371"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
@@ -1164,6 +1195,14 @@
     </message>
 </context>
 <context>
+    <name>AvatarCameraButton</name>
+    <message>
+        <location filename="../src/qml/components/AvatarCameraButton.qml" line="46"/>
+        <source>Choose photo</source>
+        <translation>Vybrať fotku</translation>
+    </message>
+</context>
+<context>
     <name>AvatarCropScreen</name>
     <message>
         <location filename="../src/qml/components/AvatarCropScreen.qml" line="125"/>
@@ -1173,7 +1212,7 @@
     <message>
         <location filename="../src/qml/components/AvatarCropScreen.qml" line="157"/>
         <source>Zoom</source>
-        <translation>Priblíženie</translation>
+        <translation>Zväčšiť/zmenšiť</translation>
     </message>
     <message>
         <location filename="../src/qml/components/AvatarCropScreen.qml" line="158"/>
@@ -1195,12 +1234,12 @@
 <context>
     <name>AvatarPhotoChooser</name>
     <message>
-        <location filename="../src/qml/components/AvatarPhotoChooser.qml" line="117"/>
+        <location filename="../src/qml/components/AvatarPhotoChooser.qml" line="111"/>
         <source>Choose an avatar image</source>
         <translation>Vyberte obrázok profilu</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AvatarPhotoChooser.qml" line="118"/>
+        <location filename="../src/qml/components/AvatarPhotoChooser.qml" line="112"/>
         <source>Images (*.png *.jpg *.jpeg *.bmp *.gif)</source>
         <translation>Obrázky (*.png *.jpg *.jpeg *.bmp *.gif)</translation>
     </message>
@@ -1208,22 +1247,22 @@
 <context>
     <name>AvatarPicker</name>
     <message>
-        <location filename="../src/qml/components/AvatarPicker.qml" line="183"/>
+        <location filename="../src/qml/components/AvatarPicker.qml" line="179"/>
         <source>Color</source>
         <translation>Farba</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AvatarPicker.qml" line="205"/>
+        <location filename="../src/qml/components/AvatarPicker.qml" line="203"/>
         <source>Color %1</source>
         <translation>Farba %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AvatarPicker.qml" line="247"/>
+        <location filename="../src/qml/components/AvatarPicker.qml" line="243"/>
         <source>Tap the picture to change its color</source>
         <translation>Ťuknutím na obrázok zmeníte jeho farbu</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/AvatarPicker.qml" line="247"/>
+        <location filename="../src/qml/components/AvatarPicker.qml" line="243"/>
         <source>Click the picture to change its color</source>
         <translation>Kliknutím na obrázok zmeníte jeho farbu</translation>
     </message>
@@ -1360,7 +1399,7 @@
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="71"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="94"/>
         <location filename="../src/qml/components/RestoreBackupFlow.qml" line="114"/>
-        <location filename="../src/qml/Main.qml" line="349"/>
+        <location filename="../src/qml/Main.qml" line="369"/>
         <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="121"/>
         <location filename="../src/qml/screens/BackupRestoreScreen.qml" line="180"/>
         <source>Restore from a backup file</source>
@@ -1945,180 +1984,179 @@
 <context>
     <name>CatalogueScreen</name>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="40"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="41"/>
         <source>Catalogue</source>
         <translation>Katalóg</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="49"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="50"/>
         <source>Styles</source>
         <extracomment>The third section&apos;s header: colors, corners and chat backgrounds to install.</extracomment>
         <translation>Štýly</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="51"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="52"/>
         <source>Turn on</source>
         <extracomment>An installed style&apos;s button: uses this style now. As in Settings &gt; Appearance &gt; Style.</extracomment>
         <translation>Zapnúť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="53"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="54"/>
         <source>Turn on %1</source>
         <extracomment>The name a screen reader says for Turn on: %1 the style&apos;s name.</extracomment>
         <translation>Zapnúť %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="55"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="56"/>
         <source>On</source>
         <extracomment>The state of the style turned on, with no button.</extracomment>
         <translation>Zapnutý</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="88"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="90"/>
         <source>Reading the catalogue…</source>
         <translation>Číta sa katalóg…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="91"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="93"/>
         <source>The catalogue could not be read: this is the copy of %1.</source>
         <translation>Katalóg sa nepodarilo prečítať: toto je kópia z %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="92"/>
-        <source>The catalogue could not be read. Check the Internet connection, then try again.</source>
-        <translation>Katalóg sa nepodarilo prečítať. Skontrolujte pripojenie na internet a skúste to znova.</translation>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="94"/>
+        <source>The catalogue could not be read. Check the Internet connection, or try again later.</source>
+        <translation>Katalóg sa nepodarilo prečítať. Skontrolujte pripojenie na internet alebo to skúste znova neskôr.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="96"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="98"/>
         <source>The catalogue received could not be trusted and was not used: this is the copy of %1.</source>
         <extracomment>&quot;Could not be trusted&quot;: not signed by BeeBEEP, or older than the one already read.</extracomment>
         <translation>Prijatému katalógu sa nedalo dôverovať, a preto sa nepoužil: toto je kópia z %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="98"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="100"/>
         <source>The catalogue received could not be trusted and was not used.</source>
         <extracomment>&quot;Could not be trusted&quot;: not signed by BeeBEEP, or older than the one already read.</extracomment>
         <translation>Prijatému katalógu sa nedalo dôverovať, a preto sa nepoužil.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="101"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="103"/>
         <source>Turned off by your administrator.</source>
         <extracomment>What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.</extracomment>
         <translation>Vypnuté vaším správcom.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="103"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="105"/>
         <source>Last read: %1</source>
         <translation>Naposledy načítané: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="113"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="115"/>
         <source>Try again</source>
         <translation>Skúsiť znova</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="127"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="129"/>
         <source>Mini Apps</source>
         <translation>Mini Apps</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="155"/>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="195"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="157"/>
         <source>Nothing to install here yet.</source>
         <translation>Zatiaľ tu nie je čo inštalovať.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="168"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="171"/>
         <source>Emoji and stickers</source>
         <translation>Emoji a nálepky</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="216"/>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="365"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="205"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="354"/>
         <source>Installed</source>
         <translation>Nainštalované</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="216"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="205"/>
         <source>Update available</source>
         <translation>Dostupná aktualizácia</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="216"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="205"/>
         <source>Not installed</source>
         <translation>Nenainštalované</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="226"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="215"/>
         <source>%1, %2</source>
         <translation>%1, %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="332"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="321"/>
         <source>Version %1</source>
         <translation>Verzia %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="333"/>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="335"/>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="337"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="322"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="324"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="326"/>
         <source>%1 · %2</source>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="335"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="324"/>
         <source>Licence: %1</source>
         <translation>Licencia: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="337"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="326"/>
         <source>By %1</source>
         <translation>Autor: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="348"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="337"/>
         <source>Update</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Aktualizovať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="350"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="339"/>
         <source>Install</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Nainštalovať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="353"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="342"/>
         <source>Update %1 to version %2</source>
         <translation>Aktualizovať %1 na verziu %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="354"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="343"/>
         <source>Install %1</source>
         <translation>Nainštalovať %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="380"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="369"/>
         <source>Installing…</source>
         <translation>Inštaluje sa…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="380"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="369"/>
         <source>Downloading… %1%</source>
         <translation>Sťahuje sa… %1%</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="382"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="371"/>
         <source>%1: downloading, %2%</source>
         <translation>%1: sťahuje sa, %2%</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="389"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="378"/>
         <source>Cancel</source>
         <translation>Zrušiť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CatalogueScreen.qml" line="390"/>
+        <location filename="../src/qml/screens/CatalogueScreen.qml" line="379"/>
         <source>Cancel the download of %1</source>
         <translation>Zrušiť sťahovanie: %1</translation>
     </message>
@@ -2126,7 +2164,7 @@
 <context>
     <name>ChatArchiveEntryModel</name>
     <message>
-        <location filename="../src/ui/ChatArchiveEntryModel.cpp" line="301"/>
+        <location filename="../src/ui/ChatArchiveEntryModel.cpp" line="299"/>
         <source>Exported from BeeBEEP. This file is not encrypted: anyone who can open it can read it.</source>
         <translation>Exportované z BeeBEEP. Tento súbor nie je šifrovaný: kto ho otvorí, môže ho čítať.</translation>
     </message>
@@ -2134,7 +2172,7 @@
 <context>
     <name>ChatListDelegate</name>
     <message numerus="yes">
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="90"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="100"/>
         <source>%n reachable people</source>
         <translation>
             <numerusform>%n dostupná osoba</numerusform>
@@ -2143,23 +2181,28 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="97"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="107"/>
         <source>Online</source>
         <translation>Online</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="110"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="122"/>
         <source>Group.</source>
         <extracomment>Said first by a screen reader on a group&apos;s row and header, before the rest of what it reads.</extracomment>
         <translation>Skupina.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="112"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="124"/>
+        <source>In its own window.</source>
+        <translation>Vo vlastnom okne.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="125"/>
         <source>You were mentioned.</source>
         <translation>Spomenuli vás.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="113"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="126"/>
         <source>%n message(s) waiting to be sent.</source>
         <translation>
             <numerusform>%n správa čaká na odoslanie.</numerusform>
@@ -2168,52 +2211,58 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="114"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="127"/>
         <source>Not delivered.</source>
         <translation>Nedoručené.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatListDelegate.qml" line="391"/>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="415"/>
         <source>Draft:</source>
         <translation>Koncept:</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ChatListDelegate.qml" line="490"/>
+        <source>Archived</source>
+        <extracomment>On a chat that a search found: it is in the Archive.</extracomment>
+        <translation>Archivovaný</translation>
     </message>
 </context>
 <context>
     <name>ChatListModel</name>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="262"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="278"/>
         <source>You are no longer an admin of this group: ask one of its admins to invite %1.</source>
         <translation>Už nie ste správca tejto skupiny: požiadajte niektorého zo správcov o pozvanie: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="265"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="281"/>
         <source>The message is too long: at most %1 characters.</source>
         <translation>Správa je príliš dlhá: najviac %1 znakov.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="268"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="284"/>
         <source>Could not invite %1.</source>
         <translation>Nepodarilo sa pozvať: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="499"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="515"/>
         <source>%1: %2</source>
         <comment>sender name, then their message preview</comment>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="550"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="566"/>
         <source>You reacted with %1</source>
         <translation>Zareagovali ste: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="556"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="572"/>
         <source>%1 reacted with %2</source>
         <comment>reactor name, then their emoji</comment>
         <translation>%1 – reakcia: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatListModel.cpp" line="558"/>
+        <location filename="../src/ui/ChatListModel.cpp" line="574"/>
         <source>Reacted with %1</source>
         <translation>Reakcia: %1</translation>
     </message>
@@ -2221,29 +2270,29 @@
 <context>
     <name>ChatMessageListModel</name>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="944"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="945"/>
         <source>Deleted message</source>
         <translation>Odstránená správa</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1327"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1328"/>
         <source>all</source>
         <comment>the mention of everyone in a group</comment>
         <extracomment>What an Italian types after &quot;@&quot; to find the mention of the whole group (&quot;tutti&quot;): only matched while typing; the message always says &quot;@all&quot;.</extracomment>
         <translation>všetci</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1617"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1668"/>
         <source>Final results</source>
         <translation>Konečné výsledky</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="1634"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="1685"/>
         <source>Did not vote</source>
         <translation>Bez hlasu</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3074"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3150"/>
         <source>%n photo(s)</source>
         <extracomment>How many photos an album holds: &quot;7 photos&quot;.</extracomment>
         <translation>
@@ -2253,7 +2302,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3076"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3152"/>
         <source>%n video(s)</source>
         <extracomment>How many videos an album holds: &quot;5 videos&quot;.</extracomment>
         <translation>
@@ -2263,116 +2312,116 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3079"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3155"/>
         <source>%1 and %2</source>
         <extracomment>An album with both kinds: &quot;6 photos and 1 video&quot;.</extracomment>
         <translation>%1 a %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3632"/>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3648"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3704"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="3720"/>
         <source>You</source>
         <translation>Vy</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3948"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4020"/>
         <source>Ringing...</source>
         <translation>Vyzváňa...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3950"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4022"/>
         <source>Connecting...</source>
         <translation>Pripája sa...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3952"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4024"/>
         <source>In progress</source>
         <translation>Prebieha</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3955"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4027"/>
         <source>Interrupted</source>
         <extracomment>A call badge: a call cut short when BeeBEEP stopped.</extracomment>
         <translation>Prerušené</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3958"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4030"/>
         <source>Your microphone could not start</source>
         <extracomment>A call badge: the call ended at once, this computer&apos;s microphone did not start (%1 the other person&apos;s, below).</extracomment>
         <translation>Váš mikrofón sa nepodarilo spustiť</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3958"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4030"/>
         <source>%1&apos;s microphone could not start</source>
         <translation>Mikrofón používateľa %1 sa nepodarilo spustiť</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3960"/>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3976"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4032"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4048"/>
         <source>Ended</source>
         <translation>Skončené</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3962"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4034"/>
         <source>Declined</source>
         <translation>Odmietnuté</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3962"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4034"/>
         <source>You declined</source>
         <translation>Odmietli ste</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3964"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4036"/>
         <source>Busy</source>
         <translation>Zaneprázdnený</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3967"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4039"/>
         <source>%1 does not have %2</source>
         <extracomment>A call badge: %1 is who was called, %2 the plugin they lack.</extracomment>
         <translation>%1 nemá doplnok %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3967"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4039"/>
         <source>Could not be answered here</source>
         <translation>Tu sa nedalo prijať</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3970"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4042"/>
         <source>%1 has no microphone</source>
         <extracomment>A call badge: %1&apos;s computer has no microphone, so it answered by itself without ringing.</extracomment>
         <translation>%1 nemá mikrofón</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3970"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4042"/>
         <source>No microphone found</source>
         <translation>Nenašiel sa žiadny mikrofón</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3972"/>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3974"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4044"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4046"/>
         <source>Missed</source>
         <translation>Zmeškané</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="3974"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4046"/>
         <source>No answer</source>
         <translation>Bez odpovede</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="4131"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4203"/>
         <source>Verify %1</source>
         <extracomment>The button of a non-contact&apos;s line when their security key changed: opens their details to verify them.</extracomment>
         <translation>Overiť %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="4136"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4208"/>
         <source>Add to contacts and call back</source>
         <translation>Pridať do kontaktov a zavolať späť</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChatMessageListModel.cpp" line="4141"/>
+        <location filename="../src/ui/ChatMessageListModel.cpp" line="4213"/>
         <source>Add to contacts</source>
         <translation>Pridať do kontaktov</translation>
     </message>
@@ -2724,84 +2773,126 @@
 <context>
     <name>ChatRowMenu</name>
     <message>
-        <location filename="../src/qml/components/ChatRowMenu.qml" line="49"/>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="54"/>
+        <source>Open in its own window</source>
+        <translation>Otvoriť vo vlastnom okne</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="56"/>
         <source>Archive chat</source>
         <translation>Archivovať chat</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatRowMenu.qml" line="51"/>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="58"/>
         <source>Unarchive chat</source>
         <translation>Zrušiť archiváciu chatu</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatRowMenu.qml" line="52"/>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="59"/>
         <source>Unmute notifications</source>
         <translation>Zrušiť stlmenie oznámení</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ChatRowMenu.qml" line="53"/>
+        <location filename="../src/qml/components/ChatRowMenu.qml" line="60"/>
         <source>Mute notifications</source>
         <translation>Stlmiť oznámenia</translation>
     </message>
 </context>
 <context>
+    <name>ChatWindowsScreen</name>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="48"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="139"/>
+        <source>Chats in their own window</source>
+        <translation>Chaty vo vlastnom okne</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="78"/>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="85"/>
+        <source>Allow chats to be detached into their own window</source>
+        <translation>Povoliť oddelenie chatov do vlastného okna</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="79"/>
+        <source>An icon at the top of each chat detaches it from the main window, and brings it back</source>
+        <translation>Ikona hore v každom chate ho oddelí od hlavného okna a znova ho vráti</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="97"/>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="101"/>
+        <source>Open every chat in its own window</source>
+        <translation>Otvárať každý chat vo vlastnom okne</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="112"/>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="118"/>
+        <source>Remember the state of the windows and their position</source>
+        <translation>Pamätať si stav okien a ich umiestnenie</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ChatWindowsScreen.qml" line="113"/>
+        <source>The chats you detached open in their own window, where you left them</source>
+        <translation>Oddelené chaty sa otvoria vo vlastnom okne tam, kde ste ich nechali</translation>
+    </message>
+</context>
+<context>
     <name>ChatsScreen</name>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="145"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="173"/>
         <source>Chats</source>
         <extracomment>A title or section name: the noun.</extracomment>
         <translation>Chaty</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="165"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="193"/>
         <source>File transfers</source>
         <translation>Prenosy súborov</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="173"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="201"/>
         <source>New group</source>
         <translation>Nová skupina</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="158"/>
         <location filename="../src/qml/screens/ChatsScreen.qml" line="186"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="370"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="214"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="403"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>Hľadať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="197"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="198"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="226"/>
         <source>All</source>
         <translation>Všetky</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="197"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="198"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="226"/>
         <source>Unread</source>
         <translation>Neprečítané</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="197"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="198"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="226"/>
         <source>Groups</source>
         <translation>Skupiny</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="197"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="225"/>
         <source>Waiting</source>
         <translation>Čakajúce</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="223"/>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="291"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="252"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="320"/>
         <source>Archive</source>
         <extracomment>A title: the noun, the list of archived chats.</extracomment>
         <translation>Archív</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="225"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="254"/>
         <source>%n unread message(s)</source>
         <translation>
             <numerusform>%n neprečítaná správa</numerusform>
@@ -2810,12 +2901,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="302"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="331"/>
         <source>From BeeBEEP 5.x, read only</source>
         <translation>Z BeeBEEP 5.x, iba na čítanie</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="303"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="332"/>
         <source>%n archived chat(s)</source>
         <translation>
             <numerusform>%n archivovaný chat</numerusform>
@@ -2824,7 +2915,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ChatsScreen.qml" line="305"/>
+        <location filename="../src/qml/screens/ChatsScreen.qml" line="334"/>
         <source>%n archived chat(s) and BeeBEEP 5.x</source>
         <extracomment>A count line: the archived chats plus the imported 5.x history.</extracomment>
         <translation>
@@ -2837,7 +2928,7 @@
 <context>
     <name>ChoiceRow</name>
     <message>
-        <location filename="../src/qml/components/ChoiceRow.qml" line="189"/>
+        <location filename="../src/qml/components/ChoiceRow.qml" line="188"/>
         <source>(default)</source>
         <translation>(predvolené)</translation>
     </message>
@@ -2963,8 +3054,8 @@
     </message>
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="79"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="107"/>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="92"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="109"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="94"/>
         <source>Minimize it</source>
         <translation>Minimalizovať</translation>
     </message>
@@ -2975,8 +3066,8 @@
     </message>
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="89"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="108"/>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="101"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="110"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="104"/>
         <source>Hide it in the tray</source>
         <translation>Skryť do oblasti oznámení</translation>
     </message>
@@ -2987,7 +3078,7 @@
     </message>
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="92"/>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="103"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="107"/>
         <source>This desktop has no system tray: the window is minimized instead.</source>
         <translation>Táto plocha nemá oblasť oznámení: okno sa namiesto toho minimalizuje.</translation>
     </message>
@@ -3096,22 +3187,22 @@
         <translation>Napríklad Python, C++, bash</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="206"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="209"/>
         <source>Paste the code here</source>
         <translation>Sem vložte kód</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="208"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="212"/>
         <source>Code</source>
         <translation>Kód</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="251"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="260"/>
         <source>Too long for a message: %1 of %2 characters. Send it as a file.</source>
         <translation>Príliš dlhé na správu: %1 z %2 znakov. Odošlite ho ako súbor.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="253"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="262"/>
         <source>%n line(s), %1 characters: long code is easier to read as a file.</source>
         <translation>
             <numerusform>%n riadok, %1 znakov: dlhý kód sa ľahšie číta ako súbor.</numerusform>
@@ -3120,7 +3211,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="254"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="263"/>
         <source>%n line(s), %1 characters</source>
         <translation>
             <numerusform>%n riadok, %1 znakov</numerusform>
@@ -3129,17 +3220,17 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="283"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="292"/>
         <source>Send as a file</source>
         <translation>Odoslať ako súbor</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="293"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="302"/>
         <source>Save</source>
         <translation>Uložiť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="293"/>
+        <location filename="../src/qml/screens/CodeComposeScreen.qml" line="302"/>
         <source>Send</source>
         <translation>Odoslať</translation>
     </message>
@@ -3168,24 +3259,24 @@
         <translation>Skopírované</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="128"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="122"/>
         <location filename="../src/qml/screens/CodeViewerScreen.qml" line="113"/>
         <source>Save as...</source>
         <translation>Uložiť ako...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="140"/>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="142"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="141"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="143"/>
         <source>Search in the code</source>
         <translation>Hľadať v kóde</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="157"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="158"/>
         <source>Type at least %1 characters</source>
         <translation>Zadajte aspoň %1 znakov</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="158"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="159"/>
         <source>%n match(es)</source>
         <translation>
             <numerusform>%n zhoda</numerusform>
@@ -3194,39 +3285,39 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="158"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="159"/>
         <source>Not found</source>
         <translation>Nenájdené</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="244"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="245"/>
         <source>Line %1: %2</source>
         <translation>Riadok %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="296"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="297"/>
         <source>Wrap lines</source>
         <translation>Zalamovať riadky</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="303"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="304"/>
         <source>Smaller</source>
         <translation>Menšie</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="311"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="312"/>
         <source>Larger</source>
         <translation>Väčšie</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="103"/>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="325"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="97"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="326"/>
         <source>Saved.</source>
         <translation>Uložené.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/AlbumScreen.qml" line="103"/>
-        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="327"/>
+        <location filename="../src/qml/screens/AlbumScreen.qml" line="97"/>
+        <location filename="../src/qml/screens/CodeViewerScreen.qml" line="328"/>
         <source>The file could not be written.</source>
         <translation>Súbor sa nepodarilo zapísať.</translation>
     </message>
@@ -3242,37 +3333,37 @@
 <context>
     <name>ComposerActionsMenu</name>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="62"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="64"/>
         <source>Photos and videos</source>
         <translation>Fotografie a videá</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="63"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="65"/>
         <source>Send a file</source>
         <translation>Odoslať súbor</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="64"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="66"/>
         <source>Poll</source>
         <translation>Anketa</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="65"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="67"/>
         <source>Send code</source>
         <translation>Odoslať kód</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="66"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="68"/>
         <source>Screenshot</source>
         <translation>Snímka obrazovky</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="68"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="70"/>
         <source>Preset messages</source>
         <translation>Prednastavené správy</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="101"/>
+        <location filename="../src/qml/components/ComposerActionsMenu.qml" line="105"/>
         <source>Add</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Pridať</translation>
@@ -3540,7 +3631,7 @@
         <translation>Nie je kontakt</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/ContactDelegate.qml" line="421"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="432"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n člen</numerusform>
@@ -3549,7 +3640,7 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/ContactDelegate.qml" line="578"/>
+        <location filename="../src/qml/components/ContactDelegate.qml" line="589"/>
         <source>View details</source>
         <translation>Zobraziť podrobnosti</translation>
     </message>
@@ -3938,60 +4029,60 @@
 <context>
     <name>ContactsScreen</name>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="357"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="371"/>
         <source>Users</source>
         <translation>Používatelia</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="284"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="285"/>
         <source>Send message</source>
         <translation>Odoslať správu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="285"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="286"/>
         <source>View details</source>
         <translation>Zobraziť podrobnosti</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="378"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="549"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="702"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="392"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="563"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="716"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>Hľadať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="389"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="403"/>
         <source>A search is running</source>
         <translation>Prebieha hľadanie</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="390"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="404"/>
         <source>Every way to search is off</source>
         <translation>Všetky spôsoby hľadania sú vypnuté</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="444"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="458"/>
         <source>Online first</source>
         <translation>Najprv online</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="451"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="465"/>
         <source>By name</source>
         <translation>Podľa mena</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="493"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="507"/>
         <source>Group users by circle</source>
         <translation>Zoskupiť používateľov podľa kruhov</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="189"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="190"/>
         <source>Without the network password and your circles, anyone on this network can find you and write to you. Turn it off only on a network you trust.</source>
         <translation>Bez hesla siete a vašich kruhov vás môže ktokoľvek v tejto sieti nájsť a napísať vám. Vypnite Kanceláriu len v sieti, ktorej dôverujete.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="205"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="206"/>
         <source>Add %n person(s) to your contacts?</source>
         <translation>
             <numerusform>Pridať %n osobu do kontaktov?</numerusform>
@@ -4000,7 +4091,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="206"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="207"/>
         <source>Remove %n person(s) from your contacts?</source>
         <translation>
             <numerusform>Odstrániť %n osobu z kontaktov?</numerusform>
@@ -4009,7 +4100,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="207"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="208"/>
         <source>Unblock %n person(s)?</source>
         <translation>
             <numerusform>Odblokovať %n osobu?</numerusform>
@@ -4018,61 +4109,61 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="209"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="210"/>
         <source>Add</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Pridať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="209"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="210"/>
         <source>Remove</source>
         <translation>Odstrániť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="209"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="535"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="210"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="549"/>
         <source>Unblock</source>
         <translation>Odblokovať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="213"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="214"/>
         <source>They will no longer be able to call you, share their screen with you or invite you to a Mini App session.</source>
         <extracomment>In the confirmation of removing people from the contacts: what it changes for them.</extracomment>
         <translation>Už vám nebudú môcť volať, zdieľať s vami obrazovku ani vás pozvať do relácie Mini App.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="287"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="288"/>
         <source>Select</source>
         <translation>Vybrať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="288"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="289"/>
         <source>Copy name</source>
         <translation>Kopírovať meno</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="289"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="290"/>
         <source>Copy IP address</source>
         <translation>Kopírovať IP adresu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="291"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="292"/>
         <source>Copy device name</source>
         <extracomment>The name of the computer, phone or tablet the person is on.</extracomment>
         <translation>Kopírovať názov zariadenia</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="293"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="294"/>
         <source>Remove %1 from list</source>
         <translation>Odstrániť %1 zo zoznamu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="294"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="295"/>
         <source>You can remove %1 when they are offline</source>
         <translation>%1 môžete odstrániť, keď bude offline</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="357"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="371"/>
         <source>%n selected</source>
         <translation>
             <numerusform>Vybraté: %n</numerusform>
@@ -4081,99 +4172,99 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="365"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="379"/>
         <source>Cancel selection</source>
         <translation>Zrušiť výber</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="387"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="401"/>
         <source>Refresh users</source>
         <translation>Aktualizovať používateľov</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="397"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="411"/>
         <source>Add users</source>
         <translation>Pridať používateľov</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="408"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="422"/>
         <source>More options</source>
         <translation>Ďalšie možnosti</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="432"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="446"/>
         <source>Select users</source>
         <translation>Vybrať používateľov</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="459"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="473"/>
         <source>Groups first</source>
         <translation>Najprv skupiny</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="468"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="482"/>
         <source>Compact list</source>
         <extracomment>A tick in the Users list&apos;s menu: each person on one line, so that more people fit on the screen.</extracomment>
         <translation>Kompaktný zoznam</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="477"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="491"/>
         <source>Show device names</source>
         <extracomment>A tick in the Users list&apos;s menu: the name of the computer, phone or tablet each person is on, beside their state.</extracomment>
         <translation>Zobraziť názvy zariadení</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="506"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="520"/>
         <source>Select all</source>
         <translation>Vybrať všetko</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="515"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="529"/>
         <source>Add to contacts</source>
         <translation>Pridať do kontaktov</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="525"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="539"/>
         <source>Remove from contacts</source>
         <translation>Odstrániť z kontaktov</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>All</source>
         <translation>Všetky</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>Contacts</source>
         <translation>Kontakty</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>Online</source>
         <translation>Online</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>Favorites</source>
         <translation>Obľúbené</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>Blocked</source>
         <translation>Zablokované</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="559"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="573"/>
         <source>Groups</source>
         <translation>Skupiny</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="595"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="609"/>
         <source>Office is off: you meet everyone, without the network password or circles.</source>
         <translation>Kancelária je vypnutá: vidíte všetkých, bez hesla siete aj kruhov.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="639"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="653"/>
         <source>Nobody online. %n reachable.</source>
         <extracomment>The Users list&apos;s notice when nobody is online but some contacts are heard nearby over Bluetooth: a message to them can still go.</extracomment>
         <translation>
@@ -4183,52 +4274,52 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="640"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="654"/>
         <source>Nobody on your list is online right now.</source>
         <translation>Nikto z vášho zoznamu nie je práve online.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="655"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="669"/>
         <source>Nobody here? Office may be hiding people around you: another network password, or other circles.</source>
         <translation>Nikto tu nie je? Kancelária možno skrýva ľudí okolo vás: iné heslo siete alebo iné kruhy.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="656"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="670"/>
         <source>Nobody here? People around you use Office: your network password or your circles.</source>
         <translation>Nikto tu nie je? Ľudia okolo vás používajú Kanceláriu: vaše heslo siete alebo vaše kruhy.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="175"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="178"/>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="661"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="813"/>
+        <source>No name matches &quot;%1&quot;.</source>
+        <translation>Žiadne meno nezodpovedá &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="176"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="179"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="675"/>
         <source>Turn Office off</source>
         <translation>Vypnúť Kanceláriu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="662"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="676"/>
         <source>Turn Office on</source>
         <translation>Zapnúť Kanceláriu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="663"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="677"/>
         <source>Use circles again</source>
         <translation>Znova používať kruhy</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="784"/>
+        <location filename="../src/qml/screens/ContactsScreen.qml" line="802"/>
         <source>Nobody to show here.</source>
         <translation>Nikto na zobrazenie.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ContactsScreen.qml" line="795"/>
-        <source>No name starts with &quot;%1&quot;.</source>
-        <translation>Žiadne meno nezačína na „%1“.</translation>
     </message>
 </context>
 <context>
     <name>ContextMenu</name>
     <message>
-        <location filename="../src/qml/components/ContextMenu.qml" line="244"/>
+        <location filename="../src/qml/components/ContextMenu.qml" line="301"/>
         <source>Cancel</source>
         <translation>Zrušiť</translation>
     </message>
@@ -4236,7 +4327,7 @@
 <context>
     <name>ConversationScreen</name>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="926"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="955"/>
         <source>%n reachable people</source>
         <translation>
             <numerusform>%n dostupná osoba</numerusform>
@@ -4245,7 +4336,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="933"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="962"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n člen</numerusform>
@@ -4254,23 +4345,23 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="954"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="983"/>
         <source>Online</source>
         <translation>Online</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="952"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="981"/>
         <source>Not responding</source>
         <extracomment>A user&apos;s status when they are online and only Bluetooth connects you, no Wi-Fi or network.</extracomment>
         <translation>Neodpovedá</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="967"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="996"/>
         <source>Last seen: %1</source>
         <translation>Naposledy online: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1448"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1476"/>
         <source>%n message(s) waiting: your network is down.</source>
         <translation>
             <numerusform>%n správa čaká: sieť nie je dostupná.</numerusform>
@@ -4279,7 +4370,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1454"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1482"/>
         <source>%n message(s) waiting: %1 is not visible to you (no circle in common).</source>
         <translation>
             <numerusform>%n správa čaká: %1 nevidíte (žiadny spoločný kruh).</numerusform>
@@ -4288,7 +4379,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1455"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1483"/>
         <source>%n message(s) waiting for %1: not visible to you (no circle in common).</source>
         <translation>
             <numerusform>%n správa čaká na kontakt %1: je pre vás neviditeľný (žiadny spoločný kruh).</numerusform>
@@ -4297,7 +4388,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1459"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1487"/>
         <source>%n message(s) waiting: %1 is offline since %2.</source>
         <translation>
             <numerusform>%n správa čaká: %1 je offline od %2.</numerusform>
@@ -4306,7 +4397,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1460"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1488"/>
         <source>%n message(s) waiting: %1 is offline.</source>
         <translation>
             <numerusform>%n správa čaká: %1 je offline.</numerusform>
@@ -4315,7 +4406,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1462"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1490"/>
         <source>%n message(s) waiting for %1: offline.</source>
         <translation>
             <numerusform>%n správa čaká na kontakt %1: offline.</numerusform>
@@ -4324,17 +4415,17 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1630"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1694"/>
         <source>%1 is recording audio…</source>
         <translation>%1 nahráva zvuk…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1632"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1696"/>
         <source>%1 and %2 are recording audio…</source>
         <translation>%1 a %2 nahrávajú zvuk…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1634"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1698"/>
         <source>%n people are recording audio…</source>
         <translation>
             <numerusform>%n osoba nahráva zvuk…</numerusform>
@@ -4343,17 +4434,17 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1641"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1705"/>
         <source>%1 is typing…</source>
         <translation>%1 píše…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1644"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1708"/>
         <source>%1 and %2 are typing…</source>
         <translation>%1 a %2 píšu…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1646"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1710"/>
         <source>%n people are typing…</source>
         <translation>
             <numerusform>%n osoba píše…</numerusform>
@@ -4362,111 +4453,116 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2198"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2423"/>
         <source>Back</source>
         <translation>Späť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2432"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2657"/>
         <source>Unmute notifications</source>
         <translation>Zrušiť stlmenie oznámení</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2432"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2657"/>
         <source>Mute notifications</source>
         <translation>Stlmiť oznámenia</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="165"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="185"/>
         <source>Unarchive chat</source>
         <translation>Zrušiť archiváciu chatu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="165"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="185"/>
         <source>Archive chat</source>
         <translation>Archivovať chat</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="296"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="315"/>
         <source>Too many files wait to be sent: send or remove one first.</source>
         <extracomment>Said at the composer&apos;s &quot;+&quot; when the strip above it holds the most files that may wait for Send.</extracomment>
         <translation>Na odoslanie čaká priveľa súborov: najprv jeden odošlite alebo odstráňte.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="855"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2565"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="884"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2814"/>
         <source>Notifications off</source>
         <extracomment>The header&apos;s line under the chat&apos;s name while its notifications are muted.</extracomment>
         <translation>Oznámenia vypnuté</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="857"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="886"/>
         <source>%1 · %2</source>
         <extracomment>The header&apos;s line: the status (&quot;Online&quot;, &quot;4 members&quot;), then &quot;Notifications off&quot;.</extracomment>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="954"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="983"/>
         <source>Online via Bluetooth</source>
         <translation>Online cez Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="958"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="987"/>
         <source>Online through %1</source>
         <extracomment>A user&apos;s status when only another BeeBEEP passes our messages on: %1 is the name of whoever runs that BeeBEEP.</extracomment>
         <translation>Online cez %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="964"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="993"/>
         <source>Nearby over Bluetooth</source>
         <extracomment>A contact&apos;s status when their phone or computer is heard one Bluetooth hop away, with no connection: a hint that they are near, not that they are online.</extracomment>
         <translation>V okolí cez Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1378"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1406"/>
         <source>This message is no longer available</source>
         <translation>Táto správa už nie je k dispozícii</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1451"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1479"/>
         <source>Waiting for you to confirm %1&apos;s new security key</source>
         <translation>Čaká sa na vaše potvrdenie nového bezpečnostného kľúča kontaktu %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1865"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="1923"/>
+        <source>Finish the voice message you are recording first.</source>
+        <translation>Najprv dokončite hlasovú správu, ktorú nahrávate.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2020"/>
         <source>Too long for a BEEP: it was not sent.</source>
         <translation>Príliš dlhé pre BEEP: neodoslal sa.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1972"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2136"/>
         <source>Searching...</source>
         <translation>Hľadá sa...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1972"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2136"/>
         <source>No match</source>
         <translation>Žiadna zhoda</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1975"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2139"/>
         <source>%1 of %2...</source>
         <extracomment>The current match&apos;s place among those found so far, while the chat&apos;s history is still being read: &quot;2 of 14...&quot;.</extracomment>
         <translation>%1 z %2...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1977"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2141"/>
         <source>%1 of %2</source>
         <extracomment>The current match&apos;s place among all of them, the chat&apos;s whole history read: &quot;2 of 37&quot;.</extracomment>
         <translation>%1 z %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2041"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2229"/>
         <source>Not changed for %1: a 5.x client cannot edit or delete a message.</source>
         <extracomment>%1 names the 5.x users the edit or the deletion did not reach.</extracomment>
         <translation>Nezmenené pre %1: klient 5.x nemôže upraviť ani odstrániť správu.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2198"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2423"/>
         <source>Back, %n unread</source>
         <extracomment>The chat&apos;s Back with the messages waiting in the other chats beside it; %n is how many.</extracomment>
         <translation>
@@ -4476,202 +4572,214 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2231"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2456"/>
         <source>Group.</source>
         <extracomment>Said first by a screen reader on a group&apos;s row and header, before the rest of what it reads.</extracomment>
         <translation>Skupina.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2417"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2549"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2642"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2798"/>
         <source>Search</source>
         <extracomment>The verb: a button, or the hint of a search field.</extracomment>
         <translation>Hľadať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2476"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2701"/>
         <source>Chat options</source>
         <translation>Možnosti chatu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2565"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2722"/>
+        <source>Attach: bring this chat back to the main window</source>
+        <extracomment>The button that takes a chat&apos;s own window back into the main one: the verb to join again, as the opposite of &quot;Detach&quot;.</extracomment>
+        <translation>Pripojiť: vrátiť tento chat do hlavného okna</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2724"/>
+        <source>Detach: open this chat in its own window</source>
+        <extracomment>The button that takes a chat out of the main window, into a window of its own.</extracomment>
+        <translation>Oddeliť: otvoriť tento chat vo vlastnom okne</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2814"/>
         <source>Notifications on</source>
         <extracomment>The &quot;Chat options&quot; entry while this chat&apos;s notifications are on; a tap turns them off.</extracomment>
         <translation>Oznámenia zapnuté</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2568"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2817"/>
         <source>Notifications</source>
         <extracomment>The spoken name of the &quot;Chat options&quot; entry that turns this chat&apos;s notifications on and off.</extracomment>
         <translation>Oznámenia</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2638"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2888"/>
         <source>Tools</source>
         <translation>Nástroje</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2662"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2912"/>
         <source>Delete conversation</source>
         <translation>Odstrániť chat</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2715"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2716"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2965"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2966"/>
         <source>Search in this chat</source>
         <translation>Hľadať v tomto chate</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2743"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2993"/>
         <source>Previous match</source>
         <translation>Predchádzajúca zhoda</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2753"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3003"/>
         <source>Next match</source>
         <translation>Nasledujúca zhoda</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2762"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3012"/>
         <source>Close search</source>
         <translation>Zavrieť hľadanie</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2860"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3110"/>
         <source>Unpin</source>
         <translation>Odopnúť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2936"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3186"/>
         <source>%1&apos;s security key has changed. Messages to %1 wait until you confirm.</source>
         <translation>Bezpečnostný kľúč kontaktu %1 sa zmenil. Správy pre kontakt %1 čakajú, kým to nepotvrdíte.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2938"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3188"/>
         <source>%1&apos;s security key has changed.</source>
         <translation>Bezpečnostný kľúč kontaktu %1 sa zmenil.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2940"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3190"/>
         <source>Someone presented %1&apos;s identity with another security key. It was ignored: the key verified in person stays in use.</source>
         <translation>Niekto predložil identitu kontaktu %1 s iným bezpečnostným kľúčom. Bola ignorovaná: naďalej sa používa kľúč overený osobne.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2942"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3192"/>
         <source>A different security key for %1 arrived over the network and was ignored: the key verified in person stays in use.</source>
         <translation>Cez sieť prišiel iný bezpečnostný kľúč pre kontakt %1 a bol ignorovaný: naďalej sa používa kľúč overený osobne.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2944"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3194"/>
         <source>The security key exchanged in person with %1 doesn&apos;t match the one used so far. Earlier messages may not have been private.</source>
         <translation>Bezpečnostný kľúč vymenený osobne s kontaktom %1 sa nezhoduje s doteraz používaným. Skoršie správy nemuseli byť súkromné.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2948"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3198"/>
         <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really %1.</source>
         <translation>Bezpečnostný kľúč kontaktu %1 sa zmenil. Kým ho aj tu neaktualizujete, správy s kontaktom %1, ktoré prechádzajú cez iných používateľov (relay), sa nedajú doručiť. Požiadajte kontakt %1 v chate o potvrdenie, že je to naozaj %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2969"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
         <source>Confirm</source>
         <translation>Potvrdiť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3001"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3251"/>
         <source>Close</source>
         <translation>Zavrieť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3069"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3319"/>
         <source>Link</source>
         <extracomment>Says yes: the person met now is the contact already known; their chats become one.</extracomment>
         <translation>Prepojiť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3127"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3377"/>
         <source>From now on BeeBEEP will use the key exchanged in person with %1.</source>
         <translation>Odteraz bude BeeBEEP používať kľúč vymenený osobne s kontaktom %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3179"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3429"/>
         <source>Mark all as read</source>
         <translation>Označiť všetko ako prečítané</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3361"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3614"/>
         <source>Messages are encrypted and never pass through a server.</source>
         <translation>Správy sú šifrované a nikdy neprechádzajú cez server.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3402"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3655"/>
         <source>You joined. Earlier messages are not available.</source>
         <translation>Pripojili ste sa. Skoršie správy nie sú k dispozícii.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3431"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3684"/>
         <source>Set by your administrator.</source>
         <translation>Nastavené vaším správcom.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3446"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3699"/>
         <source>Change when messages are deleted</source>
         <translation>Zmeniť, kedy sa správy odstraňujú</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3506"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3759"/>
         <source>Loading earlier messages...</source>
         <translation>Načítavajú sa skoršie správy...</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3519"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3772"/>
         <source>Start of the conversation</source>
         <translation>Začiatok chatu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3543"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3796"/>
         <source>Earlier messages could not be loaded.</source>
         <translation>Skoršie správy sa nepodarilo načítať.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3557"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3810"/>
         <source>Try again</source>
         <translation>Skúsiť znova</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4002"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4267"/>
         <source>Go to the oldest unread mention of you</source>
         <translation>Prejsť na najstaršiu neprečítanú zmienku o vás</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4105"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4373"/>
         <source>You are no longer a member of this group.</source>
         <translation>Už nie ste členom tejto skupiny.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4118"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4386"/>
         <source>Waiting for someone to accept the invitation.</source>
         <translation>Čaká sa, kým niekto prijme pozvánku.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4133"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4401"/>
         <source>You can only receive messages in %1.</source>
         <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
         <translation>Správy môžete prijímať iba v %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4148"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4416"/>
         <source>Too many people are online for %1 right now: write to the people you need in a group.</source>
         <extracomment>%1 is the room&apos;s name, BEEP.</extracomment>
         <translation>Príliš veľa ľudí je práve online pre %1: napíšte ľuďom, ktorých potrebujete, v skupine.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4182"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4450"/>
         <source>Your clock looks wrong: people nearby may not see your BEEP</source>
         <extracomment>The BEEP composer while this device&apos;s clock looks wrong. BEEP: the message, always upper case.</extracomment>
         <translation>Vaše hodiny vyzerajú nesprávne: ľudia v okolí nemusia vidieť váš BEEP</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4308"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4576"/>
         <source>%n message(s) copied</source>
         <translation>
             <numerusform>%n správa skopírovaná</numerusform>
@@ -4680,12 +4788,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4345"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4613"/>
         <source>Cancel selection</source>
         <translation>Zrušiť výber</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4354"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4622"/>
         <source>%n selected</source>
         <translation>
             <numerusform>Vybraté: %n</numerusform>
@@ -4694,34 +4802,34 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4362"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4630"/>
         <source>Actions</source>
         <translation>Akcie</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4386"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4654"/>
         <source>Copy</source>
         <translation>Kopírovať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4395"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4663"/>
         <source>Forward</source>
         <translation>Preposlať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4406"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4430"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4878"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4674"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4698"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5158"/>
         <source>Delete</source>
         <translation>Odstrániť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4427"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4695"/>
         <source>Delete messages</source>
         <translation>Odstrániť správy</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4431"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4699"/>
         <source>Delete %n message(s) for me only</source>
         <translation>
             <numerusform>Odstrániť %n správu len pre mňa</numerusform>
@@ -4730,7 +4838,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4444"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4712"/>
         <source>Delete %n message(s)? They will only be removed for you.</source>
         <translation>
             <numerusform>Odstrániť %n správu? Odstráni sa iba pre vás.</numerusform>
@@ -4739,140 +4847,140 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4501"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4527"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4769"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4795"/>
         <source>Editing</source>
         <translation>Úprava</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4549"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4817"/>
         <source>Cancel editing</source>
         <translation>Zrušiť úpravu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4639"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4907"/>
         <source>Cancel reply</source>
         <translation>Zrušiť odpoveď</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4671"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4939"/>
         <source>Too long to send as a file.</source>
         <translation>Príliš dlhé na odoslanie ako súbor.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4673"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4941"/>
         <source>Too long for a message: %1 of %2 characters.</source>
         <translation>Príliš dlhé na správu: %1 z %2 znakov.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4674"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4942"/>
         <source>%1 of %2 characters</source>
         <translation>%1 z %2 znakov</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4682"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="4950"/>
         <source>Send as file</source>
         <translation>Odoslať ako súbor</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1861"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2016"/>
         <source>Nobody online can receive this BEEP: it was not sent.</source>
         <translation>Tento BEEP nemôže prijať nikto online: neodoslal sa.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="1863"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5383"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2018"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5668"/>
         <source>Wait a moment before the next BEEP</source>
         <translation>Pred ďalším BEEP chvíľu počkajte</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2460"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2685"/>
         <source>Mini Apps and tools</source>
         <translation>Mini Apps a nástroje</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2616"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="2866"/>
         <source>Mini Apps</source>
         <comment>the menu of the Mini Apps this chat can start, beside Tools</comment>
         <translation>Mini Apps</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2934"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3184"/>
         <source>%1 moved to the new BeeBEEP. Messages to %1 wait until you confirm it is really %1; if it is not, they keep going to %1&apos;s BeeBEEP 5.x.</source>
         <extracomment>A colleague known as a BeeBEEP 5.x user now presents a new-generation identity; %1 is their name. Anyone who knows their account could present it.</extracomment>
         <translation>Kontakt %1 používa nové BeeBEEP. Správy pre %1 čakajú, kým nepotvrdíte, že ide naozaj o %1; ak nie, idú naďalej na BeeBEEP 5.x kontaktu %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2946"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
         <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if you&apos;re sure %1 reinstalled BeeBEEP, for example because %1 told you in person.</source>
         <translation>Niekto predložil identitu kontaktu %1 s iným bezpečnostným kľúčom. Správy v tomto chate môžu pochádzať od tejto osoby. Kľúč aktualizujte, len ak je isté, že sa BeeBEEP u kontaktu %1 preinštaloval, napríklad ak ste sa o tom dozvedeli osobne od kontaktu %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2969"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
         <source>It&apos;s %1</source>
         <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
         <translation>Je to %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2981"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3231"/>
         <source>Not %1</source>
         <extracomment>The person says it is not the colleague: messages keep going to the colleague&apos;s BeeBEEP 5.x; %1 is the colleague&apos;s name.</extracomment>
         <translation>Nie je to %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="2992"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3242"/>
         <source>Update key…</source>
         <translation>Aktualizovať kľúč…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3054"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3304"/>
         <source>You already have %1 as a contact: is this the same person?</source>
         <extracomment>Above a chat with someone met now: %1 the name of a contact you already have, which they bear too -- the same person on a new device or after a reinstall?</extracomment>
         <translation>Kontakt %1 už máte: je to tá istá osoba?</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3084"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3334"/>
         <source>Keep both</source>
         <extracomment>Says no to that question: two separate contacts, never asked again for these two.</extracomment>
         <translation>Ponechať oba kontakty</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3112"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3362"/>
         <source>Update the security key?</source>
         <translation>Aktualizovať bezpečnostný kľúč?</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3115"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3365"/>
         <source>Update key</source>
         <translation>Aktualizovať kľúč</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3116"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3366"/>
         <source>Update the security key of %1</source>
         <translation>Aktualizovať bezpečnostný kľúč kontaktu %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3129"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3379"/>
         <source>Update it only if you&apos;re sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too.</source>
         <translation>Aktualizujte ho, len ak je isté, že ide naozaj o kontakt %1: potvrdenie napísané v tomto chate nestačí, pretože tu môže písať aj ten, kto predložil iný kľúč.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3130"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
         <source>Update it only if you&apos;re sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled.</source>
         <translation>Aktualizujte ho, len ak je isté, že ide naozaj o kontakt %1, napríklad ak v chate prišlo potvrdenie o preinštalovaní BeeBEEP od kontaktu %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4891"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5171"/>
         <source>Choose a file to send</source>
         <translation>Vyberte súbor na odoslanie</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4918"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5198"/>
         <source>Emoji</source>
         <translation>Emoji</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="4985"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5265"/>
         <source>%n seconds left</source>
         <translation>
             <numerusform>Zostáva %n sekunda</numerusform>
@@ -4881,37 +4989,37 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5024"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5304"/>
         <source>Pause</source>
         <translation>Pozastaviť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5024"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5304"/>
         <source>Play</source>
         <translation>Prehrať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5082"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5362"/>
         <source>Message</source>
         <translation>Správa</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5082"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5362"/>
         <source>Send a BEEP…</source>
         <translation>Odoslať BEEP…</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5244"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5525"/>
         <source>Paste</source>
         <translation>Prilepiť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5244"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5525"/>
         <source>Paste image</source>
         <translation>Prilepiť obrázok</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5284"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5565"/>
         <source>%n left</source>
         <translation>
             <numerusform>Zostáva %n</numerusform>
@@ -4920,29 +5028,34 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5331"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5612"/>
         <source>No microphone found: connect one to record</source>
         <extracomment>The voice message button&apos;s reason, said by a screen reader and a tap: no microphone is connected.</extracomment>
         <translation>Nenašiel sa žiadny mikrofón: pripojte nejaký, aby ste mohli nahrávať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5368"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5615"/>
+        <source>Another chat is recording a voice message</source>
+        <translation>Iný chat nahráva hlasovú správu</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5652"/>
         <source>Save edit</source>
         <translation>Uložiť úpravu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5369"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5653"/>
         <source>Stop recording</source>
         <translation>Zastaviť nahrávanie</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5370"/>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5371"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5654"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5655"/>
         <source>Send</source>
         <translation>Odoslať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="5372"/>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="5656"/>
         <source>Record a voice message</source>
         <translation>Nahrať hlasovú správu</translation>
     </message>
@@ -4970,69 +5083,69 @@
         <translation>Už nie ste členom tejto skupiny; vaša správa nebola doručená.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreConnection.cpp" line="3632"/>
+        <location filename="../src/core/CoreConnection.cpp" line="3654"/>
         <source>%1 uses an older BeeBEEP (%2): a message of a kind it cannot read was not delivered.</source>
         <translation>%1 používa starší BeeBEEP (%2): správa druhu, ktorý nevie čítať, nebola doručená.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="667"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="668"/>
         <source>%1 does not accept voice messages.</source>
         <translation>%1 neprijíma hlasové správy.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="668"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="669"/>
         <source>%1 does not accept files.</source>
         <translation>%1 neprijíma súbory.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1033"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1034"/>
         <source>Do not move or delete &apos;%1&apos; until the transfer completes.</source>
         <translation>Nepresúvajte ani neodstraňujte &apos;%1&apos;, kým sa prenos nedokončí.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1066"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1067"/>
         <source>I have disabled voice messages, so I can&apos;t download this one.</source>
         <translation>Hlasové správy mám vypnuté, preto túto nemôžem stiahnuť.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1068"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1069"/>
         <source>I have disabled file transfers, so I can&apos;t download &quot;%1&quot;.</source>
         <extracomment>Sent as the person, in the first person: keep it gender-neutral.</extracomment>
         <translation>Prenosy súborov mám vypnuté, preto nemôžem stiahnuť &quot;%1&quot;.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="1298"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="1299"/>
         <source>An error occurred during the transfer.</source>
         <translation>Počas prenosu došlo k chybe.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="3317"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="3475"/>
         <source>It was not possible to deliver the file &quot;%1&quot; -- the offer has expired.</source>
         <translation>Súbor &quot;%1&quot; sa nepodarilo doručiť -- ponuka vypršala.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4241"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4400"/>
         <source>You can forward it once it has been downloaded.</source>
         <translation>Preposlať ho môžete po stiahnutí.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4243"/>
-        <location filename="../src/core/CoreFileTransfer.cpp" line="4252"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4402"/>
+        <location filename="../src/core/CoreFileTransfer.cpp" line="4411"/>
         <source>&quot;%1&quot; is no longer on this device: it was not forwarded.</source>
         <translation>&quot;%1&quot; už nie je v tomto zariadení: nebol preposlaný.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreUser.cpp" line="2850"/>
+        <location filename="../src/core/CoreUser.cpp" line="2866"/>
         <source>You said this was not %1. Messages keep going to %1&apos;s BeeBEEP 5.x. If %1 did move to the new BeeBEEP, talk in person.</source>
         <translation>Podľa vášho označenia to nie je %1. Správy naďalej idú na BeeBEEP 5.x kontaktu %1. Ak %1 používa nové BeeBEEP, porozprávajte sa osobne.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreUser.cpp" line="3896"/>
+        <location filename="../src/core/CoreUser.cpp" line="3925"/>
         <source>%1 has updated BeeBEEP: messages, files and voice messages travel with the newer encryption.</source>
         <translation>BeeBEEP bol u kontaktu %1 aktualizovaný: správy, súbory a hlasové správy sa prenášajú s novším šifrovaním.</translation>
     </message>
     <message>
-        <location filename="../src/core/CoreUser.cpp" line="3928"/>
+        <location filename="../src/core/CoreUser.cpp" line="3957"/>
         <source>%1 is using a newer BeeBEEP (%2). Download it from %3</source>
         <extracomment>%3 is a web address.</extracomment>
         <translation>%1 používa novší BeeBEEP (%2). Stiahnuť ho môžete z %3</translation>
@@ -5436,7 +5549,7 @@
     </message>
     <message>
         <location filename="../src/qml/components/DatePicker.qml" line="648"/>
-        <location filename="../src/qml/components/SearchField.qml" line="77"/>
+        <location filename="../src/qml/components/SearchField.qml" line="80"/>
         <source>Clear</source>
         <translation>Vyčistiť</translation>
     </message>
@@ -5801,7 +5914,7 @@
         <translation>Vlajky</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/EmojiPicker.qml" line="288"/>
+        <location filename="../src/qml/components/EmojiPicker.qml" line="291"/>
         <source>The emoji you pick will show up here.</source>
         <translation>Emoji, ktoré vyberiete, sa zobrazia tu.</translation>
     </message>
@@ -5838,34 +5951,28 @@
         <translation>Odstrániť %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="56"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="57"/>
         <source>Emoji and stickers</source>
         <translation>Emoji a nálepky</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="69"/>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="69"/>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="75"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="70"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="70"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="76"/>
         <source>Large emoji</source>
         <extracomment>A message made only of emoji is shown larger, as on Telegram.</extracomment>
         <translation>Veľké emoji</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="70"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="71"/>
         <source>A message of emoji only is shown larger. When off, every message is shown at the text&apos;s size.</source>
         <translation>Správa len z emoji sa zobrazí väčšia. Keď je vypnuté, každá správa sa zobrazí vo veľkosti textu.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="93"/>
+        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="94"/>
         <source>Catalogue</source>
         <extracomment>The list of Mini Apps and packs that BeeBEEP&apos;s site offers to install.</extracomment>
         <translation>Katalóg</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="95"/>
-        <source>Turned off by your administrator.</source>
-        <extracomment>What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.</extracomment>
-        <translation>Vypnuté vaším správcom.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/EmojiStickersScreen.qml" line="95"/>
@@ -5941,13 +6048,13 @@
 <context>
     <name>FileTransferController</name>
     <message>
-        <location filename="../src/ui/FileTransferController.cpp" line="440"/>
+        <location filename="../src/ui/FileTransferController.cpp" line="451"/>
         <source>files without an extension</source>
         <extracomment>Settings &gt; Preferences, &quot;Allowed file types&quot;: after the list, as one more of its items (&quot;PDF, DOCX, files without an extension&quot;).</extracomment>
         <translation>súbory bez prípony</translation>
     </message>
     <message>
-        <location filename="../src/ui/FileTransferController.cpp" line="459"/>
+        <location filename="../src/ui/FileTransferController.cpp" line="470"/>
         <source>Allowed file types</source>
         <extracomment>The file picker&apos;s filter, followed by the patterns it shows: &quot;Allowed file types (*.pdf *.docx)&quot;.</extracomment>
         <translation>Povolené typy súborov</translation>
@@ -6450,7 +6557,7 @@
     </message>
     <message>
         <location filename="../src/qml/screens/FirstRunScreen.qml" line="601"/>
-        <location filename="../src/qml/Shell.qml" line="2158"/>
+        <location filename="../src/qml/Shell.qml" line="2559"/>
         <source>BeeBEEP %1 is on this computer. Bring its contacts and groups here?</source>
         <extracomment>%1 is the old version, e.g. 5.8.6.</extracomment>
         <translation>Na tomto počítači je BeeBEEP %1. Preniesť sem jeho kontakty a skupiny?</translation>
@@ -6553,7 +6660,7 @@
 <context>
     <name>FreedesktopNotifier</name>
     <message>
-        <location filename="../src/ui/FreedesktopNotifier.cpp" line="130"/>
+        <location filename="../src/ui/FreedesktopNotifier.cpp" line="138"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Otvoriť</translation>
@@ -6594,126 +6701,126 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="264"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="244"/>
         <source>Group settings</source>
         <translation>Nastavenia skupiny</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="271"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="251"/>
         <source>Name</source>
         <translation>Meno</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="277"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="257"/>
         <source>Color</source>
         <translation>Farba</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="278"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="258"/>
         <source>Tap to change</source>
         <translation>Ťuknutím zmeníte</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="311"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="291"/>
         <source>Save</source>
         <translation>Uložiť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="322"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="302"/>
         <source>Administrators (%1)</source>
         <translation>Správcovia (%1)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="340"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="423"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="320"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="403"/>
         <source>You</source>
         <translation>Vy</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="344"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="429"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="324"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="409"/>
         <source>Not visible to you</source>
         <translation>Nie je pre vás viditeľný(á)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="365"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="451"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="345"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="431"/>
         <source>Remove from group</source>
         <translation>Odstrániť zo skupiny</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="382"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="362"/>
         <source>This group currently has no admin. Anyone can claim it.</source>
         <translation>Táto skupina nemá správcu. Ktokoľvek sa ním môže stať.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="384"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="364"/>
         <source>Tap to claim it</source>
         <extracomment>&apos;It&apos; is the administrator role of the group.</extracomment>
         <translation>Ťuknutím sa ním stanete</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="397"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="377"/>
         <source>Edit administrators</source>
         <translation>Upraviť správcov</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="409"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="389"/>
         <source>Members (%1)</source>
         <translation>Členovia (%1)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="465"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="445"/>
         <source>Invite</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Pozvať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="497"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="477"/>
         <source>Warning</source>
         <extracomment>Read by a screen reader for the warning sign before a note.</extracomment>
         <translation>Upozornenie</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="550"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="530"/>
         <source>Pending invitations (%1)</source>
         <translation>Čakajúce pozvánky (%1)</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="564"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="544"/>
         <source>Waiting for an answer</source>
         <translation>Čaká sa na odpoveď</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="570"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="550"/>
         <source>Withdraw</source>
         <extracomment>A button that takes back an invitation.</extracomment>
         <translation>Odvolať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="589"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="569"/>
         <source>Auto-delete messages</source>
         <translation>Automatické odstraňovanie</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="610"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="590"/>
         <source>Delete conversation</source>
         <translation>Odstrániť chat</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="658"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="638"/>
         <source>Leave the group %1</source>
         <translation>Opustiť skupinu %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="675"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="655"/>
         <source>Leave &quot;%1&quot;? You&apos;ll need a new invitation from an admin to rejoin.</source>
         <translation>Opustiť &quot;%1&quot;? Na opätovné pripojenie budete potrebovať novú pozvánku od správcu.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="619"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="654"/>
-        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="657"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="599"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="634"/>
+        <location filename="../src/qml/screens/GroupDetailScreen.qml" line="637"/>
         <source>Leave group</source>
         <translation>Opustiť skupinu</translation>
     </message>
@@ -6938,19 +7045,19 @@
 <context>
     <name>InCallBar</name>
     <message>
-        <location filename="../src/qml/components/InCallBar.qml" line="131"/>
+        <location filename="../src/qml/components/InCallBar.qml" line="134"/>
         <source>Unmute</source>
         <translation>Zrušiť stlmenie</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/InCallBar.qml" line="133"/>
-        <location filename="../src/qml/components/InCallBar.qml" line="135"/>
+        <location filename="../src/qml/components/InCallBar.qml" line="136"/>
+        <location filename="../src/qml/components/InCallBar.qml" line="138"/>
         <source>Mute</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Stlmiť</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/InCallBar.qml" line="248"/>
+        <location filename="../src/qml/components/InCallBar.qml" line="252"/>
         <source>Hang up</source>
         <translation>Zavesiť</translation>
     </message>
@@ -7231,35 +7338,40 @@
 <context>
     <name>LeaveGameDialog</name>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="44"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="47"/>
         <source>Stay in the game</source>
         <translation>Zostať v hre</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="50"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="53"/>
         <source>Leave %1, ending it for everyone</source>
         <extracomment>What a screen reader says for the Leave button: %1 is the game.</extracomment>
         <translation>Opustiť %1 a ukončiť ju pre všetkých</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="56"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="59"/>
         <source>Leave %1?</source>
         <extracomment>The title of the question closing a live game&apos;s window: %1 is the game (&quot;Card games&quot;).</extracomment>
         <translation>Opustiť %1?</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="68"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="71"/>
         <source>The game ends for everyone.</source>
         <translation>Hra sa skončí pre všetkých.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="48"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="71"/>
+        <source>The game in progress will be lost.</source>
+        <translation>Rozohraná hra sa stratí.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="51"/>
         <source>Leave</source>
         <extracomment>The button that leaves a live game, ending it for everyone.</extracomment>
         <translation>Opustiť</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/LeaveGameDialog.qml" line="43"/>
+        <location filename="../src/qml/components/LeaveGameDialog.qml" line="46"/>
         <source>Stay</source>
         <extracomment>The button that keeps playing: the window stays.</extracomment>
         <translation>Zostať</translation>
@@ -7547,7 +7659,7 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../src/qml/Main.qml" line="81"/>
+        <location filename="../src/qml/Main.qml" line="82"/>
         <source>%1 - P2P Messenger</source>
         <translation>%1 - P2P Messenger</translation>
     </message>
@@ -7575,7 +7687,7 @@
 <context>
     <name>MemberRow</name>
     <message>
-        <location filename="../src/qml/components/MemberRow.qml" line="232"/>
+        <location filename="../src/qml/components/MemberRow.qml" line="233"/>
         <source>Admin</source>
         <extracomment>A tag under a member&apos;s name in a group&apos;s details: they administer the group.</extracomment>
         <translation>Správca</translation>
@@ -7612,7 +7724,7 @@
     <name>MessageActionsPopup</name>
     <message>
         <location filename="../src/qml/components/MessageActionsPopup.qml" line="101"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="3043"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="3039"/>
         <source>Reply</source>
         <translation>Odpovedať</translation>
     </message>
@@ -7727,12 +7839,12 @@
         <translation>Odstrániť</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageActionsPopup.qml" line="263"/>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="277"/>
         <source>Remove reaction %1</source>
         <translation>Odstrániť reakciu %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageActionsPopup.qml" line="263"/>
+        <location filename="../src/qml/components/MessageActionsPopup.qml" line="277"/>
         <source>React with %1</source>
         <translation>Reagovať: %1</translation>
     </message>
@@ -7753,7 +7865,7 @@
     <message>
         <location filename="../src/qml/components/MessageBubble.qml" line="163"/>
         <location filename="../src/qml/components/MessageBubble.qml" line="218"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="465"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="462"/>
         <source>Declined</source>
         <translation>Odmietnuté</translation>
     </message>
@@ -7837,19 +7949,19 @@
         <translation>%1 GB</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="483"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="480"/>
         <source>Not enough free disk space</source>
         <translation>Nedostatok voľného miesta na disku</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="500"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="497"/>
         <source>Completed</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Hotovo</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="472"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="487"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="469"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="484"/>
         <source>Rejected</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Odmietnuté</translation>
@@ -7936,30 +8048,30 @@
         <translation>Tu sa nedalo prijať</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="467"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="464"/>
         <source>Not accepting files</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Neprijíma súbory</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="468"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="465"/>
         <source>Could not be received</source>
         <translation>Nedalo sa prijať</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="509"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="506"/>
         <source>The file could not be saved in %1: choose another download folder.</source>
         <extracomment>A received file&apos;s row: the download folder (%1, as the system writes it) refused it -- at the end or before it began.</extracomment>
         <translation>Súbor sa nepodarilo uložiť do %1: vyberte iný priečinok na sťahovanie.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="511"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="508"/>
         <source>Failed</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Zlyhalo</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="506"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="503"/>
         <source>File no longer available</source>
         <translation>Súbor už nie je k dispozícii</translation>
     </message>
@@ -7980,126 +8092,126 @@
         <translation>Nenašiel sa žiadny mikrofón</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="470"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="467"/>
         <source>Refused by the recipient&apos;s settings</source>
         <extracomment>Our file, refused by a recipient&apos;s settings that do not say which (file transfers off, or a type it refuses).</extracomment>
         <translation>Zamietnuté nastaveniami príjemcu</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="496"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="493"/>
         <source>The file was changed after it was sent</source>
         <extracomment>Under a sent file whose original was edited on this device after it was sent: what was sent is not that file any more.</extracomment>
         <translation>Súbor bol po odoslaní zmenený</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="513"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="510"/>
         <source>Canceled</source>
         <extracomment>A status line of an invitation, a session or a file transfer.</extracomment>
         <translation>Zrušené</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="723"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="720"/>
         <source>Delete message</source>
         <translation>Odstrániť správu</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="726"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="723"/>
         <source>Delete</source>
         <translation>Odstrániť</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="727"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="724"/>
         <source>Delete the message for me only</source>
         <translation>Odstrániť správu iba pre mňa</translation>
     </message>
     <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="758"/>
         <location filename="../src/qml/components/MessageBubble.qml" line="761"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="764"/>
         <source>Close poll</source>
         <translation>Ukončiť anketu</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="765"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="762"/>
         <source>Close the poll for everyone</source>
         <translation>Ukončiť anketu pre všetkých</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="775"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="772"/>
         <source>Close the poll? Nobody can vote any more, and everyone sees the final results.</source>
         <translation>Ukončiť anketu? Nikto už nemôže hlasovať a všetci uvidia konečné výsledky.</translation>
     </message>
     <message>
+        <location filename="../src/qml/components/MessageBubble.qml" line="819"/>
         <location filename="../src/qml/components/MessageBubble.qml" line="822"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="825"/>
         <source>Block</source>
         <translation>Zablokovať</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="826"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="823"/>
         <source>Block %1</source>
         <translation>Zablokovať: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="836"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="833"/>
         <source>Its announcements won&apos;t be shown here any more. You can unblock it in Settings &gt; Privacy &gt; Blocked businesses.</source>
         <translation>Jej novinky sa tu už nebudú zobrazovať. Môžete ju odblokovať v Nastavenia &gt; Súkromie &gt; Zablokované firmy.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1086"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1083"/>
         <source>%1 - sent to %2</source>
         <extracomment>A message its sender wrote to BEEP, kept in the private chat: %1 the sender, %2 BEEP&apos;s name.</extracomment>
         <translation>%1 - odoslané do %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1100"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1097"/>
         <source>↪ Forwarded from %1</source>
         <extracomment>The arrow points along the reading direction: a right-to-left language uses ↩ instead.</extracomment>
         <translation>↪ Preposlané od: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1116"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1113"/>
         <source>Call for help</source>
         <translation>Žiadosť o pomoc</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1138"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1135"/>
         <source>%1 (automatic reply)</source>
         <translation>%1 (automatická odpoveď)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1161"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1158"/>
         <source>Business</source>
         <comment>a tag beside a venue&apos;s name in BEEP: an announcement over Bluetooth from a shop, a bar, an office</comment>
         <translation>Firma</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1167"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1164"/>
         <source>Not a contact</source>
         <translation>Nie je kontakt</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1184"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1181"/>
         <source>Date not checked</source>
         <comment>a venue&apos;s announcement whose validity this device could not check: its clock looks wrong</comment>
         <translation>Dátum neoverený</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1256"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1253"/>
         <source>Message not available</source>
         <translation>Správa nie je k dispozícii</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1335"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1332"/>
         <source>You invited %1 to %2</source>
         <translation>Pozvali ste kontakt %1 do skupiny %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1336"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1333"/>
         <source>%1 invites you to %2</source>
         <translation>%1 vás pozýva do skupiny %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="1344"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1341"/>
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n člen</numerusform>
@@ -8108,90 +8220,90 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1359"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1356"/>
         <source>%1 is not one of your contacts: if you accept, the group&apos;s members will learn who you are.</source>
         <translation>%1 nie je medzi vašimi kontaktmi: ak prijmete, členovia skupiny zistia, kto ste.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1374"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1795"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2157"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1371"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1791"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2153"/>
         <source>Accept</source>
         <translation>Prijať</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1382"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1807"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1379"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1803"/>
         <source>Decline</source>
         <translation>Odmietnuť</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1457"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1454"/>
         <source>Tap to call back</source>
         <translation>Ťuknutím zavoláte späť</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1457"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1454"/>
         <source>Click to call back</source>
         <translation>Kliknutím zavoláte späť</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1458"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1455"/>
         <source>Tap to return</source>
         <translation>Ťuknutím sa vrátite</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1458"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1455"/>
         <source>Click to return</source>
         <translation>Kliknutím sa vrátite</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1459"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1456"/>
         <source>%1 · %2</source>
         <comment>where a call stands, then what a tap does</comment>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1480"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1477"/>
         <source>%1, %2, %3</source>
         <comment>a call badge read aloud: what it was, incoming or outgoing, where it stands</comment>
         <translation>%1, %2, %3</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1481"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1478"/>
         <source>outgoing</source>
         <translation>odchádzajúci</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1481"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1478"/>
         <source>incoming</source>
         <translation>prichádzajúci</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1655"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1651"/>
         <source>%1 to %2</source>
         <comment>a ring this side sent: the mode, then whom</comment>
         <translation>%1 pre %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1656"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1652"/>
         <source>%1 from %2</source>
         <comment>a ring this side received: the mode, then who</comment>
         <translation>%1 od %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1659"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1655"/>
         <source>You offered to share your screen with %1</source>
         <translation>Ponúkli ste zdieľanie obrazovky s kontaktom %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1660"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1656"/>
         <source>%1 wants to share the screen with you</source>
         <translation>%1 chce s vami zdieľať obrazovku</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="822"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1664"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="819"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1660"/>
         <source>%1 - %2</source>
         <extracomment>A dialog&apos;s title: a business&apos;s name - what is about to be done (&quot;Libreria Rossi - Block&quot;).
 ----------
@@ -8199,128 +8311,128 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1666"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1662"/>
         <source>%1 - Session</source>
         <extracomment>The title of a host&apos;s offer to continue a session this side lost, its app not here: %1 is the host, name first.</extracomment>
         <translation>%1 - Relácia</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1668"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1664"/>
         <source>You invited %1 to %2 (%3)</source>
         <translation>Pozvali ste kontakt %1 do aplikácie %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1669"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1665"/>
         <source>%1 invites you to %2 (%3)</source>
         <translation>%1 vás pozýva do aplikácie %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1682"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1678"/>
         <source>Do you want to continue the session in progress?</source>
         <translation>Chcete pokračovať v prebiehajúcej relácii?</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1759"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1755"/>
         <source>You do not have %1.</source>
         <translation>Nemáte doplnok %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1769"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1765"/>
         <source>Get it</source>
         <extracomment>The button that installs the missing plugin.</extracomment>
         <translation>Získať</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1792"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1788"/>
         <source>View</source>
         <extracomment>Accepting an invitation to watch someone&apos;s shared screen.</extracomment>
         <translation>Zobraziť</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1704"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1700"/>
         <source>Start now</source>
         <translation>Spustiť teraz</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1725"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1721"/>
         <source>Resume %1</source>
         <extracomment>The invitation card&apos;s button, named after what it resumes: %1 is the game or tool (&quot;Resume BeeChess&quot;).</extracomment>
         <translation>Pokračovať: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1727"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1723"/>
         <source>Open %1</source>
         <extracomment>The invitation card&apos;s button, named after what it opens: %1 is the game or tool (&quot;Open BeeChess&quot;).</extracomment>
         <translation>Otvoriť %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1931"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1927"/>
         <source>More...</source>
         <translation>Viac...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1932"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1928"/>
         <source>Opens the whole message in the private chat with its sender</source>
         <translation>Otvorí celú správu v súkromnom chate s odosielateľom</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2045"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2041"/>
         <source>You deleted this message</source>
         <translation>Túto správu ste odstránili</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2045"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2041"/>
         <source>This message was deleted</source>
         <translation>Táto správa bola odstránená</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2164"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2160"/>
         <source>Reject</source>
         <translation>Odmietnuť</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2185"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2736"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2181"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2732"/>
         <source>Waiting for recipient...</source>
         <translation>Čaká sa na príjemcu...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2206"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2202"/>
         <source>Preparing...</source>
         <translation>Pripravuje sa...</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2238"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2680"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2234"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2676"/>
         <source>Pause</source>
         <translation>Pozastaviť</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2313"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2309"/>
         <source>Picture: %1</source>
         <translation>Fotografia: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1722"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2451"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1718"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2447"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Otvoriť</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2462"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2458"/>
         <source>Not available</source>
         <translation>Nie je k dispozícii</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2474"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2470"/>
         <source>Show folder</source>
         <translation>Zobraziť priečinok</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2196"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2245"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2286"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2192"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2241"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2282"/>
         <source>Cancel</source>
         <translation>Zrušiť</translation>
     </message>
@@ -8332,18 +8444,18 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
     <message>
         <location filename="../src/qml/components/MessageBubble.qml" line="232"/>
         <location filename="../src/qml/components/MessageBubble.qml" line="249"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2264"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2738"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2260"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2734"/>
         <source>Paused</source>
         <translation>Pozastavený</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="745"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="742"/>
         <source>Delete this message? It will only be removed for you; the other person&apos;s own copy is not affected.</source>
         <translation>Odstrániť túto správu? Odstráni sa iba pre vás; kópia druhej osoby zostane nedotknutá.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="1684"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1680"/>
         <source>%n participant(s)</source>
         <extracomment>A participant fills a seat: a player&apos;s place in a game or session.</extracomment>
         <translation>
@@ -8353,85 +8465,85 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1720"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2279"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2678"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1716"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2275"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2674"/>
         <source>Resume</source>
         <translation>Pokračovať</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1756"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1752"/>
         <source>Games are turned off. You can turn them on in Apps.</source>
         <extracomment>On an invitation to a game received with the games off. &apos;Apps&apos; is the tab of that name.</extracomment>
         <translation>Hry sú vypnuté. Zapnúť ich môžete v časti Aplikácie.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1758"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1754"/>
         <source>Games are turned off. Only your administrator can turn them on.</source>
         <extracomment>The same where the person cannot turn them on.</extracomment>
         <translation>Hry sú vypnuté. Zapnúť ich môže iba váš správca.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1794"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1790"/>
         <source>Continue</source>
         <extracomment>Accepting a host&apos;s offer to continue the session this side lost.</extracomment>
         <translation>Pokračovať</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="1807"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="1803"/>
         <source>End</source>
         <extracomment>Declining a host&apos;s offer to continue the session this side lost: it ends for everybody. A button: the verb.</extracomment>
         <translation>Ukončiť</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2094"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2346"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2090"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2342"/>
         <source>Reduced for Bluetooth</source>
         <extracomment>Refers to a photo or image.</extracomment>
         <translation>Zmenšené pre Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2264"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2738"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2260"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2734"/>
         <source>Paused by %1</source>
         <extracomment>%1 is the person at the other end who paused this transfer.</extracomment>
         <translation>Pozastavené: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2485"/>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2679"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2481"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2675"/>
         <source>Try again</source>
         <translation>Skúsiť znova</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2499"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2495"/>
         <source>Send the changed file</source>
         <extracomment>Under a sent file whose original was edited after it was sent: sends the file as it is now, as a new message.</extracomment>
         <translation>Odoslať zmenený súbor</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2662"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2658"/>
         <source>%1%</source>
         <extracomment>a percentage; put the sign where your language writes it</extracomment>
         <translation>%1%</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2679"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2675"/>
         <source>Download now</source>
         <translation>Stiahnuť teraz</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2680"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2676"/>
         <source>Play</source>
         <translation>Prehrať</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2737"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2733"/>
         <source>Waiting for %1</source>
         <translation>Čaká sa na: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/MessageBubble.qml" line="2857"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2853"/>
         <source>Delivered to %n</source>
         <extracomment>The footer of your own BEEP, at the bubble&apos;s leading edge: %n people have it.</extracomment>
         <translation>
@@ -8441,13 +8553,13 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2901"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2897"/>
         <source>edited</source>
         <extracomment>Beside a message&apos;s time when its sender changed its text.</extracomment>
         <translation>upravené</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/MessageBubble.qml" line="2928"/>
+        <location filename="../src/qml/components/MessageBubble.qml" line="2924"/>
         <source>not saved</source>
         <translation>neuložené</translation>
     </message>
@@ -8568,6 +8680,15 @@ The title of a host&apos;s offer to continue a session this side lost (its app c
         <source>BeeBEEP may not use the microphone: allow it in the system&apos;s settings</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>BeeBEEP nemôže používať mikrofón: povoľte ho v nastaveniach systému</translation>
+    </message>
+</context>
+<context>
+    <name>MiniAppImageChatScreen</name>
+    <message>
+        <location filename="../src/qml/screens/MiniAppImageChatScreen.qml" line="76"/>
+        <source>Choose a chat</source>
+        <extracomment>The title of a page: which chat a picture made in a Mini App goes in.</extracomment>
+        <translation>Vyberte chat</translation>
     </message>
 </context>
 <context>
@@ -9004,22 +9125,22 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>MiniAppSession</name>
     <message>
-        <location filename="../src/core/MiniAppSession.cpp" line="197"/>
+        <location filename="../src/core/MiniAppSession.cpp" line="260"/>
         <source>%1 could not be opened. The session is paused: resume it to try again.</source>
         <translation>%1 sa nepodarilo otvoriť. Relácia je pozastavená: pokračujte v nej a skúste to znova.</translation>
     </message>
     <message>
-        <location filename="../src/core/MiniAppSession.cpp" line="198"/>
+        <location filename="../src/core/MiniAppSession.cpp" line="261"/>
         <source>%1 could not be opened. The session ends for everyone.</source>
         <translation>%1 sa nepodarilo otvoriť. Relácia sa ukončí pre všetkých.</translation>
     </message>
     <message>
-        <location filename="../src/core/MiniAppSession.cpp" line="200"/>
+        <location filename="../src/core/MiniAppSession.cpp" line="263"/>
         <source>%1&apos;s page was closed: the session ends for everyone.</source>
         <translation>Stránka %1 sa zatvorila: relácia sa ukončí pre všetkých.</translation>
     </message>
     <message>
-        <location filename="../src/core/MiniAppSession.cpp" line="199"/>
+        <location filename="../src/core/MiniAppSession.cpp" line="262"/>
         <source>%1 closed: its page was closed. The session is paused: resume it to go on.</source>
         <translation>Stránka %1 sa zatvorila. Relácia je pozastavená: pokračujte v nej.</translation>
     </message>
@@ -9155,86 +9276,86 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>MyProfileScreen</name>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="76"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="77"/>
         <source>You</source>
         <translation>Vy</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="82"/>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="99"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="83"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="100"/>
         <source>Edit</source>
         <translation>Upraviť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="92"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="93"/>
         <source>Your profile</source>
         <translation>Váš profil</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="184"/>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="197"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="180"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="193"/>
         <source>Info</source>
         <translation>Informácie</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="190"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="186"/>
         <source>First name</source>
         <translation>Meno</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="191"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="187"/>
         <source>Last name</source>
         <translation>Priezvisko</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="192"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="188"/>
         <source>Birth date</source>
         <translation>Dátum narodenia</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="193"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="189"/>
         <source>Email</source>
         <translation>Email</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="194"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="190"/>
         <source>Phone number</source>
         <translation>Telefónne číslo</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="196"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="192"/>
         <source>Location</source>
         <extracomment>A profile field: the place where the person is, not the phone&apos;s Location setting.</extracomment>
         <translation>Miesto</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="206"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="202"/>
         <source>Circles</source>
         <translation>Kruhy</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="212"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="208"/>
         <source>You are not in any circle</source>
         <translation>Nie ste v žiadnom kruhu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="230"/>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="259"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="226"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="255"/>
         <source>Your address</source>
         <translation>Vaša adresa</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="249"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="245"/>
         <source>not started yet</source>
         <translation>ešte nespustené</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="250"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="246"/>
         <source>No reachable network address found yet.</source>
         <translation>Zatiaľ sa nenašla žiadna dostupná sieťová adresa.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/MyProfileScreen.qml" line="251"/>
+        <location filename="../src/qml/screens/MyProfileScreen.qml" line="247"/>
         <source>Tell it to someone who can&apos;t find you automatically.</source>
         <translation>Povedzte ju niekomu, kto vás nenájde automaticky.</translation>
     </message>
@@ -9270,7 +9391,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>NavTab</name>
     <message>
-        <location filename="../src/qml/components/NavTab.qml" line="71"/>
+        <location filename="../src/qml/components/NavTab.qml" line="87"/>
         <source>%1, %2</source>
         <extracomment>A navigation tab&apos;s accessible name: %1 is the tab&apos;s name, %2 what its badge counts.</extracomment>
         <translation>%1, %2</translation>
@@ -9337,47 +9458,47 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>NotificationController</name>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="101"/>
+        <location filename="../src/ui/NotificationController.cpp" line="116"/>
         <source>%1 made a move: resume the game to see it.</source>
         <translation>Ťah – %1: pokračujte v hre a uvidíte ho.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="480"/>
+        <location filename="../src/ui/NotificationController.cpp" line="565"/>
         <source>You were mentioned in %1</source>
         <comment>the chat&apos;s name</comment>
         <translation>Spomenuli vás: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="617"/>
+        <location filename="../src/ui/NotificationController.cpp" line="706"/>
         <source>Reacted %1 to your message</source>
         <translation>Reakcia na vašu správu: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="618"/>
+        <location filename="../src/ui/NotificationController.cpp" line="707"/>
         <source>%1 reacted %2 to your message</source>
         <comment>reactor name, then their emoji</comment>
         <translation>%1 – reakcia na vašu správu: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="634"/>
+        <location filename="../src/ui/NotificationController.cpp" line="723"/>
         <source>%1 mentioned you in %2</source>
         <comment>sender name, then the group&apos;s name</comment>
         <translation>%1 – zmienka o vás v skupine %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="635"/>
+        <location filename="../src/ui/NotificationController.cpp" line="724"/>
         <source>%1 replied to you in %2</source>
         <comment>sender name, then the group&apos;s name</comment>
         <translation>%1 – odpoveď pre vás v skupine %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="651"/>
+        <location filename="../src/ui/NotificationController.cpp" line="740"/>
         <source>%1 - %2</source>
         <extracomment>A notification&apos;s title for a host&apos;s offer to continue a session this side lost: %1 is the host, %2 the app (&quot;Giulia - Briscola&quot;).</extracomment>
         <translation>%1 - %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NotificationController.cpp" line="653"/>
+        <location filename="../src/ui/NotificationController.cpp" line="742"/>
         <source>%1 - Session</source>
         <extracomment>A notification&apos;s title for a host&apos;s offer to continue a session this side lost, its app not here: %1 is the host.</extracomment>
         <translation>%1 - Relácia</translation>
@@ -9479,106 +9600,106 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>PluginController</name>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="353"/>
+        <location filename="../src/ui/PluginController.cpp" line="380"/>
         <source>%1: %2</source>
         <comment>who could not be invited: why</comment>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="355"/>
+        <location filename="../src/ui/PluginController.cpp" line="382"/>
         <source>Could not invite %1</source>
         <translation>Nepodarilo sa pozvať: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="408"/>
+        <location filename="../src/ui/PluginController.cpp" line="440"/>
         <source>Could not open %1</source>
         <extracomment>%1 is the game that could not be opened.</extracomment>
         <translation>Nepodarilo sa otvoriť: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="574"/>
+        <location filename="../src/ui/PluginController.cpp" line="609"/>
         <source>%1 is now one of your contacts</source>
         <extracomment>The toast after a call, a screen share or an invitation made someone a contact first (&quot;add and go on&quot;).</extracomment>
         <translation>%1 je teraz medzi vašimi kontaktmi</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="576"/>
+        <location filename="../src/ui/PluginController.cpp" line="611"/>
         <source>%1 are now your contacts</source>
         <extracomment>The same toast when an invitation added several people: %1 their names, comma-separated.</extracomment>
         <translation>%1 sú teraz medzi vašimi kontaktmi</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="584"/>
+        <location filename="../src/ui/PluginController.cpp" line="619"/>
         <source>May not have %1</source>
         <translation>Možno nemá %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="587"/>
+        <location filename="../src/ui/PluginController.cpp" line="622"/>
         <source>Does not have %1</source>
         <translation>Nemá %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="587"/>
+        <location filename="../src/ui/PluginController.cpp" line="622"/>
         <source>Does not have %1, or has games turned off</source>
         <extracomment>A greyed line under a contact who cannot be invited to a game: %1 the game (&quot;BeeChess&quot;).</extracomment>
         <translation>Nemá %1 alebo má hry vypnuté</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="590"/>
+        <location filename="../src/ui/PluginController.cpp" line="625"/>
         <source>Blocked</source>
         <translation>Zablokované</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="599"/>
+        <location filename="../src/ui/PluginController.cpp" line="634"/>
         <source>Not available on this device</source>
         <translation>Nie je k dispozícii v tomto zariadení</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="621"/>
+        <location filename="../src/ui/PluginController.cpp" line="656"/>
         <source>You are already in a session</source>
         <translation>Už ste v relácii</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="766"/>
-        <location filename="../src/ui/PluginController.cpp" line="780"/>
-        <location filename="../src/ui/PluginController.cpp" line="803"/>
+        <location filename="../src/ui/PluginController.cpp" line="806"/>
+        <location filename="../src/ui/PluginController.cpp" line="820"/>
+        <location filename="../src/ui/PluginController.cpp" line="843"/>
         <source>This version of BeeBEEP cannot install Mini Apps.</source>
         <translation>Táto verzia BeeBEEP nemôže inštalovať Mini Apps.</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="595"/>
+        <location filename="../src/ui/PluginController.cpp" line="630"/>
         <source>Offline</source>
         <translation>Offline</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="589"/>
+        <location filename="../src/ui/PluginController.cpp" line="624"/>
         <source>Once a connection proves it&apos;s really them</source>
         <extracomment>An invitation picker&apos;s row, greyed: no connection has proved who this person is yet.</extracomment>
         <translation>Keď pripojenie preukáže totožnosť</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="596"/>
+        <location filename="../src/ui/PluginController.cpp" line="631"/>
         <source>The connection is too weak for this</source>
         <translation>Pripojenie je na to príliš slabé</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="597"/>
+        <location filename="../src/ui/PluginController.cpp" line="632"/>
         <source>Too many invitations pending</source>
         <translation>Príliš veľa čakajúcich pozvánok</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="598"/>
+        <location filename="../src/ui/PluginController.cpp" line="633"/>
         <source>Uses BeeBEEP 5.x</source>
         <translation>Používa BeeBEEP 5.x</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="619"/>
+        <location filename="../src/ui/PluginController.cpp" line="654"/>
         <source>You are already in a call</source>
         <translation>Už ste v hovore</translation>
     </message>
     <message>
-        <location filename="../src/ui/PluginController.cpp" line="592"/>
-        <location filename="../src/ui/PluginController.cpp" line="623"/>
+        <location filename="../src/ui/PluginController.cpp" line="627"/>
+        <location filename="../src/ui/PluginController.cpp" line="658"/>
         <source>You are using %1: finish it first</source>
         <extracomment>%1 is the plugin that already runs a live session here.</extracomment>
         <translation>Používate %1: najprv to ukončite</translation>
@@ -9864,50 +9985,50 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="219"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="236"/>
         <source>Waiting for %1</source>
         <extracomment>A running session&apos;s header while a participant that left is offered to continue it: %1 is who (or several, comma separated).</extracomment>
         <translation>Čaká sa na: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="231"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="248"/>
         <source>End</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Ukončiť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="301"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="316"/>
         <source>Paused.</source>
         <translation>Pozastavené.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="302"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="317"/>
         <source>Waiting for the invitations to be answered.</source>
         <translation>Čaká sa na odpovede na pozvánky.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="303"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="318"/>
         <source>This session is over.</source>
         <translation>Táto relácia skončila.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="313"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="328"/>
         <source>Resume</source>
         <translation>Pokračovať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="332"/>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="335"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="357"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="360"/>
         <source>End session</source>
         <translation>Ukončiť reláciu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="336"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="361"/>
         <source>End the session for everybody</source>
         <translation>Ukončiť reláciu pre všetkých</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="350"/>
+        <location filename="../src/qml/screens/PluginSessionScreen.qml" line="375"/>
         <source>End this session for everybody?</source>
         <translation>Ukončiť túto reláciu pre všetkých?</translation>
     </message>
@@ -9915,7 +10036,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>PluginSessionWindow</name>
     <message>
-        <location filename="../src/qml/screens/PluginSessionWindow.qml" line="82"/>
+        <location filename="../src/qml/screens/PluginSessionWindow.qml" line="83"/>
         <source>%1 - %2</source>
         <extracomment>A window&apos;s title: a person&apos;s name (or a group&apos;s) - the service (&quot;Alessandra - BeeChess&quot;).</extracomment>
         <translation>%1 - %2</translation>
@@ -9940,15 +10061,6 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message numerus="yes">
         <location filename="../src/qml/components/PollCard.qml" line="122"/>
-        <source>%1, %n vote(s), %2 percent, chosen</source>
-        <translation>
-            <numerusform>%1, %n hlas, %2 percent, vybraté</numerusform>
-            <numerusform>%1, %n hlasy, %2 percent, vybraté</numerusform>
-            <numerusform>%1, %n hlasov, %2 percent, vybraté</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../src/qml/components/PollCard.qml" line="123"/>
         <source>%1, %n vote(s), %2 percent</source>
         <translation>
             <numerusform>%1, %n hlas, %2 percent</numerusform>
@@ -9957,12 +10069,12 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/PollCard.qml" line="237"/>
+        <location filename="../src/qml/components/PollCard.qml" line="236"/>
         <source>No votes yet</source>
         <translation>Zatiaľ žiadne hlasy</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/components/PollCard.qml" line="237"/>
+        <location filename="../src/qml/components/PollCard.qml" line="236"/>
         <source>%n vote(s)</source>
         <translation>
             <numerusform>%n hlas</numerusform>
@@ -9971,12 +10083,12 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/PollCard.qml" line="246"/>
+        <location filename="../src/qml/components/PollCard.qml" line="245"/>
         <source>View votes</source>
         <translation>Zobraziť hlasy</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/PollCard.qml" line="262"/>
+        <location filename="../src/qml/components/PollCard.qml" line="261"/>
         <source>You have not voted yet</source>
         <translation>Zatiaľ ste nehlasovali</translation>
     </message>
@@ -10034,34 +10146,34 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Odpovede</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="250"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="251"/>
         <source>Add an answer</source>
         <translation>Pridať odpoveď</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="250"/>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="252"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="251"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="253"/>
         <source>Answer %1</source>
         <translation>Odpoveď %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="272"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="273"/>
         <source>Remove answer %1</source>
         <translation>Odstrániť odpoveď %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="294"/>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="299"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="295"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="300"/>
         <source>Allow multiple answers</source>
         <translation>Povoliť viac odpovedí</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="315"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="316"/>
         <source>Everyone in the chat sees who voted for what.</source>
         <translation>Všetci v chate vidia, kto za čo hlasoval.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PollCreateScreen.qml" line="348"/>
+        <location filename="../src/qml/screens/PollCreateScreen.qml" line="349"/>
         <source>Send</source>
         <translation>Odoslať</translation>
     </message>
@@ -10268,43 +10380,43 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="156"/>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="170"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="171"/>
         <source>Text</source>
         <translation>Text</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="184"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="185"/>
         <source>Too long for a message: %1 of %2 characters.</source>
         <translation>Príliš dlhé na správu: %1 z %2 znakov.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="185"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="186"/>
         <source>%1 of %2 characters</source>
         <translation>%1 z %2 znakov</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="220"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="221"/>
         <source>Save</source>
         <translation>Uložiť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="209"/>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="237"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="210"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="238"/>
         <source>Delete</source>
         <translation>Odstrániť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="234"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="235"/>
         <source>Delete preset message</source>
         <translation>Odstrániť prednastavenú správu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="238"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="239"/>
         <source>Delete the preset message</source>
         <translation>Odstrániť prednastavenú správu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="252"/>
+        <location filename="../src/qml/screens/PresetMessageEditScreen.qml" line="253"/>
         <source>&quot;%1&quot; will be deleted.</source>
         <extracomment>%1 is the preset message&apos;s name, or its text&apos;s first line.</extracomment>
         <translation>&quot;%1&quot; sa odstráni.</translation>
@@ -10313,7 +10425,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>PresetMessageListModel</name>
     <message>
-        <location filename="../src/ui/PresetMessageListModel.cpp" line="164"/>
+        <location filename="../src/ui/PresetMessageListModel.cpp" line="151"/>
         <source>The name is too long: at most %1 characters.</source>
         <translation>Názov je príliš dlhý: najviac %1 znakov.</translation>
     </message>
@@ -10519,28 +10631,28 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Ľudia</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="142"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="143"/>
         <source>%1, selected</source>
         <translation>%1, vybrané</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="144"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="145"/>
         <source>%1, online</source>
         <translation>%1, online</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="144"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="145"/>
         <source>%1, offline</source>
         <translation>%1, offline</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="146"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="147"/>
         <source>Group.</source>
         <extracomment>Said first by a screen reader on a group&apos;s row and header, before the rest of what it reads.</extracomment>
         <translation>Skupina.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/RecipientPicker.qml" line="225"/>
+        <location filename="../src/qml/components/RecipientPicker.qml" line="226"/>
         <source>Nobody found.</source>
         <translation>Nikto sa nenašiel.</translation>
     </message>
@@ -10610,6 +10722,14 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <location filename="../src/qml/components/RemoveFromListDialog.qml" line="58"/>
         <source>%1 leaves your list. Your conversation stays under Archive. If %1 connects again, they come back by themselves, not as a contact.</source>
         <translation>%1 zmizne z vášho zoznamu. Konverzácia zostane v Archíve. Ak sa %1 znova pripojí, vráti sa do zoznamu, ale nie ako kontakt.</translation>
+    </message>
+</context>
+<context>
+    <name>RemovePhotoButton</name>
+    <message>
+        <location filename="../src/qml/components/RemovePhotoButton.qml" line="41"/>
+        <source>Remove photo</source>
+        <translation>Odstrániť fotku</translation>
     </message>
 </context>
 <context>
@@ -10980,42 +11100,48 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>ScreenshotTaker</name>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="156"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="161"/>
         <source>The screen could not be captured.</source>
         <translation>Obrazovku sa nepodarilo zachytiť.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="167"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="173"/>
         <source>The window could not be captured.</source>
         <translation>Okno sa nepodarilo zachytiť.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="181"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="187"/>
         <source>Screenshot %1</source>
         <extracomment>The file name of a screenshot sent in a chat, what the receiver sees; %1 the date and time.</extracomment>
         <translation>Snímka obrazovky %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="215"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="221"/>
         <source>The picture could not be pasted.</source>
         <extracomment>What the composer says when a picture pasted from the clipboard cannot be held for sending.</extracomment>
         <translation>Obrázok sa nepodarilo prilepiť.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="232"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="238"/>
+        <source>The picture could not be added.</source>
+        <extracomment>What the composer says when a picture made in a Mini App cannot be held for sending.</extracomment>
+        <translation>Obrázok sa nepodarilo pridať.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="258"/>
         <source>Too many pictures wait to be sent: send or remove one first.</source>
         <extracomment>What the composer says when a picture is pasted while the most pictures it holds already wait for Send.</extracomment>
         <translation>Na odoslanie čaká priveľa obrázkov: najprv jeden odošlite alebo odstráňte.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="236"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="229"/>
         <source>Pasted image %1</source>
         <extracomment>The file name of a picture pasted into a chat, what the receiver sees; %1 the date and time.</extracomment>
         <translation>Prilepený obrázok %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="280"/>
-        <location filename="../src/ui/ScreenshotTaker.cpp" line="286"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="303"/>
+        <location filename="../src/ui/ScreenshotTaker.cpp" line="309"/>
         <source>Blocked by the administrator</source>
         <extracomment>Under a menu entry an administrator turned off (the composer&apos;s Screenshot, Paste image).</extracomment>
         <translation>Zablokované správcom</translation>
@@ -11896,7 +12022,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/SearchWaysScreen.qml" line="110"/>
-        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="121"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="122"/>
         <source>Bluetooth</source>
         <translation>Bluetooth</translation>
     </message>
@@ -11907,18 +12033,18 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Experimentálne</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="117"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="118"/>
         <source>Find nearby devices directly, without a shared Wi-Fi network.</source>
         <translation>Nájsť zariadenia v okolí priamo, bez spoločnej siete Wi-Fi.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="153"/>
-        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="158"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="154"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="159"/>
         <source>Multicast</source>
         <translation>Multicast</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="154"/>
+        <location filename="../src/qml/screens/SearchWaysScreen.qml" line="155"/>
         <source>Also look across the office&apos;s other networks. Some networks block it.</source>
         <translation>Hľadať aj v ďalších sieťach kancelárie. Niektoré siete to blokujú.</translation>
     </message>
@@ -11926,7 +12052,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>ServiceHost</name>
     <message>
-        <location filename="../src/core/ServiceHost.cpp" line="3339"/>
+        <location filename="../src/core/ServiceHost.cpp" line="3348"/>
         <source>Disk space recovered: everything held in memory has been saved.</source>
         <translation>Miesto na disku sa uvoľnilo: všetko, čo bolo v pamäti, sa uložilo.</translation>
     </message>
@@ -12027,6 +12153,30 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <extracomment>Its second line.</extracomment>
         <translation>Na opätovné prečítanie, kedykoľvek budete chcieť</translation>
     </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="225"/>
+        <source>Side bar</source>
+        <extracomment>The group of settings about the column of icons at the window&apos;s side.</extracomment>
+        <translation>Bočný panel</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="233"/>
+        <source>Archive in the side bar</source>
+        <extracomment>A switch: the Archive (the list of archived chats) has an icon in the column at the window&apos;s side, in place of its row in the list of chats.</extracomment>
+        <translation>Archív na bočnom paneli</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="234"/>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="251"/>
+        <source>When the window has room for it; otherwise in the list of chats</source>
+        <translation>Keď je v okne miesto; inak v zozname chatov</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsAppearanceScreen.qml" line="250"/>
+        <source>BEEP in the side bar</source>
+        <extracomment>A switch: BEEP, the chat with everyone online, has an icon in the column at the window&apos;s side, in place of its row in the list of chats.</extracomment>
+        <translation>BEEP na bočnom paneli</translation>
+    </message>
 </context>
 <context>
     <name>SettingsAudioScreen</name>
@@ -12116,133 +12266,151 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Všeobecné</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="90"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="92"/>
         <source>Turned off in System Settings. BeeBEEP cannot turn it back on from here.</source>
         <translation>Vypnuté v Systémových nastaveniach. BeeBEEP to odtiaľto nemôže znova zapnúť.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="94"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="221"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="96"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="252"/>
         <source>Open settings</source>
         <translation>Otvoriť nastavenia</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="121"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="123"/>
         <source>When the window is closed</source>
         <translation>Pri zatvorení okna</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="122"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="124"/>
         <source>Minimize it</source>
         <translation>Minimalizovať</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="123"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="125"/>
         <source>Quit BeeBEEP</source>
         <translation>Ukončiť BeeBEEP</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="124"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="126"/>
         <source>Hide it in the tray</source>
         <translation>Skryť do oblasti oznámení</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="133"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="151"/>
+        <source>Reset BeeBEEP&apos;s window</source>
+        <extracomment>A fresh start for the window&apos;s layout, as Visual Studio&apos;s &quot;Reset Window Layout&quot;: never &quot;restore&quot; in the sense of bringing back an earlier arrangement.</extracomment>
+        <translation>Resetovať okno BeeBEEP</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="154"/>
+        <source>Back to its original size and position</source>
+        <translation>Späť na pôvodnú veľkosť a umiestnenie</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="164"/>
         <source>Keyboard shortcuts</source>
         <translation>Klávesové skratky</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="135"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="140"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="166"/>
         <source>On</source>
         <translation>Zapnuté</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="137"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="140"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="168"/>
         <source>Off</source>
         <extracomment>The state of the keyboard shortcuts: the subject is plural.</extracomment>
         <translation>Vypnuté</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="172"/>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="179"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="153"/>
+        <source>Back to its original size and position, and attaches the chats again</source>
+        <translation>Späť na pôvodnú veľkosť a umiestnenie a chaty sa znova pripoja</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="203"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="210"/>
         <source>Run in the background</source>
         <translation>Spúšťať na pozadí</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="174"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="205"/>
         <source>Get messages even with the screen locked and other apps open. BeeBEEP shows it in a notification, and uses a little more battery.</source>
         <translation>Dostávajte správy aj pri zamknutej obrazovke a otvorených iných aplikáciách. BeeBEEP to zobrazuje v oznámení a spotrebuje trochu viac batérie.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="175"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="206"/>
         <source>Turn it on to get messages even with the screen locked: otherwise the phone may pause BeeBEEP, and messages wait until you open it.</source>
         <translation>Zapnite to, aby ste dostávali správy aj pri zamknutej obrazovke: inak môže telefón BeeBEEP pozastaviť a správy čakajú, kým ho neotvoríte.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="196"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="227"/>
         <source>Battery use</source>
         <translation>Využitie batérie</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="199"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="230"/>
         <source>Restricted: messages wait until you open BeeBEEP. To get them with the screen locked, set its battery use to Unrestricted in Android&apos;s settings for BeeBEEP.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Obmedzené: správy čakajú, kým neotvoríte BeeBEEP. Ak ich chcete dostávať pri zamknutej obrazovke, nastavte v nastaveniach systému Android pre BeeBEEP využitie batérie na Neobmedzené.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="202"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="233"/>
         <source>Unrestricted: messages arrive even with the screen locked.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Neobmedzené: správy prichádzajú aj pri zamknutej obrazovke.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="205"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="236"/>
         <source>Optimized: while the phone sleeps, messages may arrive late. Allow gets them at once.</source>
         <extracomment>Names the button &apos;Allow&apos;: use exactly that button&apos;s translation. The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>Optimalizované: kým telefón spí, správy môžu prísť neskoro. Povoliť ich doručí hneď.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="221"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="252"/>
         <source>Allow</source>
         <translation>Povoliť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="230"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="261"/>
         <source>Apps put to sleep</source>
         <translation>Uspané aplikácie</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="231"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="262"/>
         <source>Some phones put apps to sleep when you do not open them for a few days. In your phone&apos;s battery settings, let BeeBEEP stay active.</source>
         <translation>Niektoré telefóny uspávajú aplikácie, ktoré niekoľko dní neotvoríte. V nastaveniach batérie telefónu nechajte BeeBEEP aktívny.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="245"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="276"/>
         <source>Open app info</source>
         <translation>Otvoriť informácie o aplikácii</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="255"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="286"/>
         <source>Good to know</source>
         <translation>Dobré vedieť</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="261"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="292"/>
         <source>After a restart of the phone</source>
         <translation>Po reštarte telefónu</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="262"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="293"/>
         <source>BeeBEEP runs again once you open it.</source>
         <translation>BeeBEEP sa znova spustí, keď ho otvoríte.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="269"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="300"/>
         <source>Closing BeeBEEP</source>
         <translation>Zatvorenie BeeBEEP</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="271"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="302"/>
         <source>Swiping BeeBEEP away from the recent apps quits it, as Quit in its notification does.</source>
         <extracomment>Names the button &apos;Quit&apos;: use exactly that button&apos;s translation.</extracomment>
         <translation>Odsunutím BeeBEEP zo zoznamu nedávnych aplikácií sa ukončí, rovnako ako Ukončiť v jeho oznámení.</translation>
@@ -12470,43 +12638,55 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Hľadať iné zariadenia aj cez Bonjour (mDNS), v sieťach, kam sa vysielanie nedostane.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="286"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="297"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="308"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="317"/>
         <source>Bluetooth always on</source>
         <translation>Bluetooth vždy zapnutý</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="288"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="310"/>
         <source>Experimental</source>
         <extracomment>Beside the &quot;Bluetooth always on&quot; option on a computer, where Bluetooth is off until turned on and not final yet.</extracomment>
         <translation>Experimentálne</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="292"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="312"/>
         <source>While BeeBEEP is open, your contacts nearby see you and can write to you without Wi-Fi. Turn it off if Wi-Fi gets slow.</source>
         <translation>Kým je BeeBEEP otvorený, vaše kontakty v okolí vás vidia a môžu vám písať aj bez Wi-Fi. Vypnite to, ak Wi-Fi spomalí.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="294"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="314"/>
         <source>Starts once BeeBEEP may use Bluetooth.</source>
         <translation>Spustí sa, keď BeeBEEP smie používať Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="317"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="337"/>
         <source>Allow Bluetooth</source>
         <translation>Povoliť Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="327"/>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="332"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="347"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="352"/>
         <source>Prefer IPv6 over IPv4</source>
         <translation>Uprednostňovať IPv6 pred IPv4</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="329"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="349"/>
         <source>Applies to the next connection. The IPv6 announcement at startup follows only at the next start.</source>
         <extracomment>Technical wording: IPv6 is the name of a protocol.</extracomment>
         <translation>Platí pre ďalšie pripojenie. Oznámenie IPv6 pri spustení nasleduje až pri ďalšom spustení.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="284"/>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="292"/>
+        <source>Use Bluetooth</source>
+        <translation>Používať Bluetooth</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNetworkScreen.qml" line="288"/>
+        <source>To find and reach people nearby without Wi-Fi. Turned off, BeeBEEP does not use Bluetooth.</source>
+        <extracomment>Under the &quot;Use Bluetooth&quot; switch, which turns on and off all that BeeBEEP does with Bluetooth, never the device&apos;s own Bluetooth.</extracomment>
+        <translation>Na nájdenie a kontaktovanie ľudí v okolí bez Wi-Fi. Keď ho vypnete, BeeBEEP Bluetooth nepoužíva.</translation>
     </message>
 </context>
 <context>
@@ -12517,129 +12697,138 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Oznámenia</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="59"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="60"/>
         <source>macOS does not let BeeBEEP show notifications</source>
         <translation>macOS nedovoľuje BeeBEEP zobrazovať oznámenia</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="60"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="61"/>
         <source>Android does not let BeeBEEP show notifications</source>
         <translation>Android nepovoľuje BeeBEEP zobrazovať oznámenia</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="61"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="62"/>
         <source>New messages show only in the chat list, and the Dock shows no unread count.</source>
         <translation>Nové správy sa zobrazia iba v zozname chatov a Dock nezobrazuje počet neprečítaných.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="62"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="63"/>
         <source>New messages show only in the chat list, and BeeBEEP running in the background only in Android&apos;s list of active apps.</source>
         <translation>Nové správy sa zobrazia iba v zozname chatov a BeeBEEP bežiaci na pozadí iba v zozname aktívnych aplikácií systému Android.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="77"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="78"/>
         <source>Open settings</source>
         <translation>Otvoriť nastavenia</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="93"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="94"/>
         <source>Notifications and badges in macOS settings</source>
         <translation>Oznámenia a odznaky v nastaveniach macOS</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="94"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="95"/>
         <source>Banners, sounds and the unread count on the Dock are chosen there.</source>
         <translation>Bannery, zvuky a počet neprečítaných v Docku sa vyberajú tam.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="109"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="110"/>
         <source>Open macOS settings</source>
         <translation>Otvoriť nastavenia macOS</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="122"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="126"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="123"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="127"/>
         <source>Show notifications</source>
         <translation>Zobrazovať oznámenia</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="123"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="124"/>
         <source>When off, new messages only show up in the chat list with their unread count. A single chat can be muted from the bell at its top.</source>
         <translation>Keď je vypnuté, nové správy sa zobrazia iba v zozname chatov s počtom neprečítaných. Jeden chat možno stlmiť zvončekom navrchu.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="137"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="147"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="138"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="148"/>
         <source>Play a sound</source>
         <translation>Prehrať zvuk</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="141"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="142"/>
         <source>Each notification sounds as Android&apos;s settings set it for its kind, unless do not disturb is on.</source>
         <extracomment>&apos;Do not disturb&apos; is the system&apos;s own mode (Android Do Not Disturb, iOS Focus): use the system&apos;s word.</extracomment>
         <translation>Každé oznámenie znie tak, ako to pre jeho druh určujú nastavenia systému Android, okrem prípadu, keď je zapnutý režim bez vyrušení.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="143"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="144"/>
         <source>A sound with each notification, unless your system&apos;s do not disturb is on.</source>
         <extracomment>&apos;Do not disturb&apos; is the system&apos;s own mode (Android Do Not Disturb, iOS Focus): use the system&apos;s word.</extracomment>
         <translation>Zvuk pri každom oznámení, ak nie je zapnutý režim „Nerušiť“ vášho systému.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="160"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="161"/>
         <source>Sound of new messages</source>
         <translation>Zvuk nových správ</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="161"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="162"/>
         <source>BeeBEEP 5.x</source>
         <translation>BeeBEEP 5.x</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="162"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="163"/>
         <source>Your own</source>
         <translation>Vlastný zvuk</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="163"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="164"/>
         <source>The system&apos;s</source>
         <translation>Systémový zvuk</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="164"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="165"/>
         <source>BeeBEEP</source>
         <translation>BeeBEEP</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="175"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="180"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="178"/>
         <source>Flash the window</source>
         <translation>Blikať oknom</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="176"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="178"/>
+        <source>Bounce the Dock icon</source>
+        <translation>Poskakovanie ikony v Docku</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="179"/>
+        <source>With each notification, BeeBEEP&apos;s icon in the Dock bounces while BeeBEEP is not in front, until you open it.</source>
+        <translation>Pri každom oznámení ikona BeeBEEP v Docku poskakuje, kým BeeBEEP nie je v popredí, až do jeho otvorenia.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="180"/>
         <source>With each notification, the taskbar button flashes while BeeBEEP is not in front, until you open it.</source>
         <translation>Pri každom oznámení bliká tlačidlo na paneli úloh, kým BeeBEEP nie je v popredí, až do jeho otvorenia.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="192"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="197"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="196"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="201"/>
         <source>Bring BeeBEEP to the front</source>
         <translation>Preniesť BeeBEEP do popredia</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="211"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="215"/>
         <source>A small bar near the clock says how many new messages wait, over the other windows, until you read them. With &quot;Bring BeeBEEP to the front&quot; on, the window comes instead.</source>
         <translation>Malá lišta pri hodinách ukazuje cez ostatné okná, koľko nových správ čaká, kým si ich neprečítate. Ak je zapnuté „Preniesť BeeBEEP do popredia“, objaví sa namiesto nej okno.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="193"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="197"/>
         <source>A new message brings BeeBEEP in sight, over the other windows. You keep typing where you are.</source>
         <translation>Nová správa zobrazí BeeBEEP nad ostatnými oknami. Píšete ďalej tam, kde ste.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="210"/>
-        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="215"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="214"/>
+        <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="219"/>
         <source>Show a bar for new messages</source>
         <extracomment>A switch: a small bar, always in sight by the taskbar&apos;s clock, that says how many new messages wait.</extracomment>
         <translation>Zobraziť lištu pre nové správy</translation>
@@ -12901,24 +13090,24 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     <message>
         <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="57"/>
         <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="63"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="102"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="103"/>
         <source>Contacts</source>
         <translation>Kontakty</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="63"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="101"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="102"/>
         <source>Everyone</source>
         <translation>Všetci</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="96"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="97"/>
         <source>Who can recognize me over Bluetooth</source>
         <translation>Kto ma môže rozpoznať cez Bluetooth</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="74"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="99"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="100"/>
         <source>Nobody</source>
         <translation>Nikto</translation>
     </message>
@@ -12938,34 +13127,34 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         <translation>Preč pri nečinnosti</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="100"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="101"/>
         <source>Contacts and group members</source>
         <translation>Kontakty a členovia skupín</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="112"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="116"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="113"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="117"/>
         <source>Group invitations only from contacts</source>
         <translation>Pozvánky do skupín iba od kontaktov</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="113"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="114"/>
         <source>Invitations from people who are not your contacts are discarded without being shown.</source>
         <translation>Pozvánky od ľudí, ktorí nie sú vašimi kontaktmi, sa zahodia bez zobrazenia.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="127"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="131"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="128"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="132"/>
         <source>Accept group invitations from contacts</source>
         <translation>Prijímať pozvánky do skupín od kontaktov</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="128"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="129"/>
         <source>You join without being asked; you can leave any group at any time.</source>
         <translation>Pripojíte sa bez opýtania; skupinu môžete kedykoľvek opustiť.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="146"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="147"/>
         <source>Remove contacts not seen for %n day(s)</source>
         <translation>
             <numerusform>Odstraňovať kontakty, ktoré neboli dostupné %n deň</numerusform>
@@ -12974,23 +13163,23 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="147"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="148"/>
         <source>Counted in the days BeeBEEP was used on this device. Their messages stay.</source>
         <translation>Počíta sa v dňoch, keď sa BeeBEEP na tomto zariadení používal. Ich správy zostanú.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="188"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="273"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="189"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="274"/>
         <source>Days of use:</source>
         <translation>Dni používania:</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="202"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="203"/>
         <source>Days of use before removal</source>
         <translation>Dni používania pred odstránením</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="236"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="237"/>
         <source>Remove members of new groups not seen for %n day(s)</source>
         <translation>
             <numerusform>Odstraňovať členov nových skupín, ktorých nebolo vidieť %n deň</numerusform>
@@ -12999,90 +13188,90 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="237"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="238"/>
         <source>Each group keeps its own number; its admins change it in the group&apos;s details.</source>
         <translation>Každá skupina má svoje vlastné číslo; jej správcovia ho menia v údajoch skupiny.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="287"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="288"/>
         <source>Days of use before a member of a new group is removed</source>
         <translation>Dni používania pred odstránením člena novej skupiny</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="327"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="328"/>
         <source>Nearby over Bluetooth</source>
         <extracomment>A Privacy card: BEEP over Bluetooth from people and businesses that are not contacts.</extracomment>
         <translation>V okolí cez Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="343"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="344"/>
         <source>Hear people nearby over Bluetooth</source>
         <translation>Počúvať ľudí v okolí cez Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="345"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="346"/>
         <source>BEEPs from people who are not your contacts. Your device passes them on too. A contact&apos;s BEEP and a call for help always reach you.</source>
         <translation>Správy BEEP od ľudí, ktorí nie sú vašimi kontaktmi. Vaše zariadenie ich tiež prenáša ďalej. BEEP od kontaktu a žiadosť o pomoc k vám dorazia vždy.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="361"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="362"/>
         <source>Show announcements from businesses</source>
         <translation>Zobrazovať novinky od firiem</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="363"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="364"/>
         <source>Offers and news from businesses nearby, shown in BEEP. Your device passes them on too.</source>
         <translation>Ponuky a novinky od firiem v okolí, zobrazené v BEEP. Vaše zariadenie ich tiež prenáša ďalej.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="379"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="380"/>
         <source>How far your BEEPs travel over Bluetooth</source>
         <translation>Ako ďaleko sa šíria vaše správy BEEP cez Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="381"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="382"/>
         <source>A call for help always travels as far as it can.</source>
         <translation>Žiadosť o pomoc sa vždy šíri čo najďalej.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="382"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="383"/>
         <source>Near</source>
         <translation>Blízko</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="383"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="384"/>
         <source>Far</source>
         <translation>Ďaleko</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="384"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="385"/>
         <source>Normal</source>
         <translation>Normálne</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="385"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="401"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="386"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="402"/>
         <source>Custom</source>
         <translation>Vlastné</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="396"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="397"/>
         <source>Earlier BEEPs over Bluetooth</source>
         <translation>Skoršie správy BEEP cez Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="398"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="399"/>
         <source>BEEPs you missed in the last quarter of an hour, handed over when you meet someone.</source>
         <translation>Správy BEEP, ktoré ste zmeškali za poslednú štvrťhodinu, odovzdané pri stretnutí s niekým.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="399"/>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="412"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="400"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="414"/>
         <source>None</source>
         <translation>Žiadne</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="410"/>
+        <location filename="../src/qml/screens/SettingsPrivacyScreen.qml" line="412"/>
         <source>Blocked businesses</source>
         <translation>Zablokované firmy</translation>
     </message>
@@ -13098,82 +13287,82 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>SettingsSectionList</name>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="62"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="63"/>
         <source>Preferences</source>
         <translation>Predvoľby</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="63"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="64"/>
         <source>Privacy</source>
         <translation>Súkromie</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="64"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="65"/>
         <source>Notifications</source>
         <translation>Oznámenia</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="66"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="67"/>
         <source>Appearance</source>
         <translation>Vzhľad</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="67"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="68"/>
         <source>Emoji and stickers</source>
         <translation>Emoji a nálepky</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="69"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="70"/>
         <source>Large emoji, animations and sticker packs</source>
         <translation>Veľké emoji, animácie a balíky nálepiek</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="60"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="61"/>
         <source>General</source>
         <translation>Všeobecné</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="65"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="66"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="71"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="72"/>
         <source>Office</source>
         <translation>Kancelária</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="71"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="72"/>
         <source>Network password and circles</source>
         <translation>Heslo siete a kruhy</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="72"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="73"/>
         <source>Network</source>
         <translation>Sieť</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="73"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="74"/>
         <source>Security</source>
         <translation>Zabezpečenie</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="74"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="75"/>
         <source>Data</source>
         <translation>Dáta</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="75"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="76"/>
         <source>Automation</source>
         <translation>Automatizácia</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="76"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="77"/>
         <source>Help</source>
         <translation>Pomoc</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SettingsSectionList.qml" line="77"/>
+        <location filename="../src/qml/components/SettingsSectionList.qml" line="78"/>
         <source>About %1</source>
         <translation>O %1</translation>
     </message>
@@ -13290,20 +13479,20 @@ Under the question before a Mini App is turned off: its sessions not over end (&
 <context>
     <name>Shell</name>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1102"/>
+        <location filename="../src/qml/Shell.qml" line="1439"/>
         <source>Chats</source>
         <extracomment>A title or section name: the noun.</extracomment>
         <translation>Chaty</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1104"/>
+        <location filename="../src/qml/Shell.qml" line="1441"/>
         <source>Users</source>
         <translation>Používatelia</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1094"/>
-        <location filename="../src/qml/Shell.qml" line="1747"/>
-        <location filename="../src/qml/Shell.qml" line="1864"/>
+        <location filename="../src/qml/Shell.qml" line="1431"/>
+        <location filename="../src/qml/Shell.qml" line="2148"/>
+        <location filename="../src/qml/Shell.qml" line="2265"/>
         <source>Settings</source>
         <translation>Nastavenia</translation>
     </message>
@@ -13327,6 +13516,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message numerus="yes">
         <location filename="../src/qml/Shell.qml" line="136"/>
+        <location filename="../src/qml/Shell.qml" line="1499"/>
         <source>%n unread</source>
         <extracomment>The Chats tab&apos;s badge, for a screen reader: how many messages wait unread.</extracomment>
         <translation>
@@ -13346,7 +13536,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="945"/>
+        <location filename="../src/qml/Shell.qml" line="1318"/>
         <source>%n plugin(s) could not be loaded</source>
         <translation>
             <numerusform>Nepodarilo sa načítať %n doplnok</numerusform>
@@ -13355,13 +13545,13 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1950"/>
+        <location filename="../src/qml/Shell.qml" line="2351"/>
         <source>%1 moved to the new BeeBEEP: confirm it is really %1</source>
         <extracomment>%1 is a colleague&apos;s name: they moved from BeeBEEP 5.x to the new BeeBEEP.</extracomment>
         <translation>Kontakt %1 používa nové BeeBEEP: potvrďte, že je to naozaj %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/qml/Shell.qml" line="1952"/>
+        <location filename="../src/qml/Shell.qml" line="2353"/>
         <source>%n colleague(s) moved to the new BeeBEEP: confirm each one</source>
         <extracomment>%n is how many colleagues moved from BeeBEEP 5.x to the new BeeBEEP.</extracomment>
         <translation>
@@ -13371,130 +13561,130 @@ Under the question before a Mini App is turned off: its sessions not over end (&
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2520"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="237"/>
         <source>%1 - File already sent</source>
         <extracomment>The question&apos;s title: %1 the person or the group, the name first.</extracomment>
         <translation>%1 - Súbor už bol odoslaný</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2538"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="255"/>
         <source>You have already sent &quot;%2&quot; to %1 and it has not arrived yet. Send it again?</source>
         <extracomment>%1 the person or the group, %2 the file&apos;s name (several, separated by commas, when the same action holds several).</extracomment>
         <translation>Už ste odoslali &quot;%2&quot; pre %1 a ešte nedorazil. Odoslať znova?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2526"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="243"/>
         <source>Yes, cancel the previous one</source>
         <extracomment>Sends this one and cancels the earlier send.</extracomment>
         <translation>Áno, zrušiť predchádzajúci</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2521"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="238"/>
         <source>No, cancel this one</source>
         <translation>Nie, zrušiť tento</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1092"/>
-        <location filename="../src/qml/Shell.qml" line="1096"/>
+        <location filename="../src/qml/Shell.qml" line="1429"/>
+        <location filename="../src/qml/Shell.qml" line="1433"/>
         <source>You</source>
         <translation>Vy</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1106"/>
+        <location filename="../src/qml/Shell.qml" line="1443"/>
         <source>Apps</source>
         <translation>Aplikácie</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1107"/>
+        <location filename="../src/qml/Shell.qml" line="1444"/>
         <source>Choose a tool or a Mini App</source>
         <translation>Vyberte nástroj alebo Mini App</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1557"/>
+        <location filename="../src/qml/Shell.qml" line="1958"/>
         <source>Offline: no usable network connection</source>
         <translation>Offline: žiadne použiteľné pripojenie k sieti</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1527"/>
+        <location filename="../src/qml/Shell.qml" line="1928"/>
         <source>Not connected: %1 could not read the network password from the keyring. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <translation>Nepripojené: %1 nedokázal prečítať heslo siete BeeBEEP zo systémovej kľúčenky. Odomknite kľúčenku (alebo povoľte, aby ju %1 používal), potom reštartujte %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1530"/>
+        <location filename="../src/qml/Shell.qml" line="1931"/>
         <source>Not connected: BeeBEEP could not open a network port, so nobody can find you. Restart BeeBEEP.</source>
         <translation>Nepripojené: BeeBEEP nedokázal otvoriť sieťový port, preto vás nikto nemôže nájsť. Reštartujte BeeBEEP.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1580"/>
+        <location filename="../src/qml/Shell.qml" line="1981"/>
         <source>Cannot write to the data folder: your data may not be saved</source>
         <translation>Do priečinka s dátami sa nedá zapisovať: vaše dáta sa možno neuložia</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1629"/>
+        <location filename="../src/qml/Shell.qml" line="2030"/>
         <source>%1 could not save the database password in the keyring and does not open your data. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <extracomment>The &apos;database password&apos; is the key BeeBEEP keeps in the keyring, not a password the person typed.</extracomment>
         <translation>%1 nedokázal uložiť heslo databázy do kľúčenky, a preto neotvorí vaše dáta. Odomknite kľúčenku (alebo povoľte, aby ju %1 používal), potom reštartujte %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1654"/>
+        <location filename="../src/qml/Shell.qml" line="2055"/>
         <source>%1 could not read the database password from the keyring and does not open your data. Unlock the keyring (or allow %1 to use it), then restart %1.</source>
         <extracomment>The &apos;database password&apos; is the key BeeBEEP keeps in the keyring, not a password the person typed.</extracomment>
         <translation>%1 nedokázal prečítať heslo databázy z kľúčenky, a preto neotvorí vaše dáta. Odomknite kľúčenku (alebo povoľte, aby ju %1 používal), potom reštartujte %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1678"/>
+        <location filename="../src/qml/Shell.qml" line="2079"/>
         <source>Low disk space: new messages are kept in memory until space is freed</source>
         <translation>Málo miesta na disku: nové správy sa držia v pamäti, kým sa miesto neuvoľní</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1979"/>
+        <location filename="../src/qml/Shell.qml" line="2380"/>
         <source>It says %1</source>
         <translation>Ukazujú %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1874"/>
+        <location filename="../src/qml/Shell.qml" line="2275"/>
         <source>Turn on</source>
         <translation>Zapnúť</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1875"/>
+        <location filename="../src/qml/Shell.qml" line="2276"/>
         <source>Turn on Bluetooth</source>
         <translation>Zapnúť Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1884"/>
+        <location filename="../src/qml/Shell.qml" line="2285"/>
         <source>Try again</source>
         <translation>Skúsiť znova</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1891"/>
+        <location filename="../src/qml/Shell.qml" line="2292"/>
         <source>Don&apos;t use Bluetooth</source>
         <translation>Nepoužívať Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1466"/>
+        <location filename="../src/qml/Shell.qml" line="1867"/>
         <source>Your profile is open on another device</source>
         <extracomment>Here the profile is the same thing as the identity.</extracomment>
         <translation>Váš profil je otvorený na inom zariadení</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1471"/>
+        <location filename="../src/qml/Shell.qml" line="1872"/>
         <source>BeeBEEP on another device (%1) is using your profile with a different security key. If it is you, keep BeeBEEP open on one device at a time; if it is not, tell whoever manages your network.</source>
         <translation>BeeBEEP na inom zariadení (%1) používa váš profil s iným bezpečnostným kľúčom. Ak ste to vy, nechajte BeeBEEP otvorený vždy len na jednom zariadení; ak nie, oznámte to tomu, kto spravuje vašu sieť.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1488"/>
+        <location filename="../src/qml/Shell.qml" line="1889"/>
         <source>Use a separate identity on this device</source>
         <extracomment>Here the identity is the same thing as the profile.</extracomment>
         <translation>Použiť samostatnú identitu na tomto zariadení</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1488"/>
+        <location filename="../src/qml/Shell.qml" line="1889"/>
         <source>Use a separate identity on this computer</source>
         <translation>Použiť samostatnú identitu na tomto počítači</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NoticeBar.qml" line="256"/>
+        <location filename="../src/qml/components/NoticeBar.qml" line="257"/>
         <location filename="../src/qml/components/TopBanner.qml" line="208"/>
         <location filename="../src/qml/Shell.qml" line="114"/>
         <source>Close</source>
@@ -13504,120 +13694,120 @@ The notice&apos;s other button.</extracomment>
         <translation>Zavrieť</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2204"/>
+        <location filename="../src/qml/Shell.qml" line="2605"/>
         <source>BeeBEEP 5.x - Users on this network</source>
         <translation>BeeBEEP 5.x - Používatelia v tejto sieti</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2076"/>
-        <location filename="../src/qml/Shell.qml" line="2212"/>
-        <location filename="../src/qml/Shell.qml" line="2328"/>
+        <location filename="../src/qml/Shell.qml" line="2477"/>
+        <location filename="../src/qml/Shell.qml" line="2613"/>
+        <location filename="../src/qml/Shell.qml" line="2729"/>
         <source>Don&apos;t show this again</source>
         <translation>Už nezobrazovať</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1772"/>
+        <location filename="../src/qml/Shell.qml" line="2173"/>
         <source>Connection problems: nobody on this network is answering; messages wait to be sent</source>
         <translation>Problémy s pripojením: nikto v tejto sieti neodpovedá; správy čakajú na odoslanie</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2110"/>
+        <location filename="../src/qml/Shell.qml" line="2511"/>
         <source>%1 closed unexpectedly last time. Do you want to tell us what happened?</source>
         <extracomment>The bar on top after a run that did not end; %1 is the application&apos;s name.</extracomment>
         <translation>Posledné spustenie %1 skončilo neočakávane. Chcete nám povedať, čo sa stalo?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2117"/>
+        <location filename="../src/qml/Shell.qml" line="2518"/>
         <source>Send</source>
         <translation>Odoslať</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2277"/>
+        <location filename="../src/qml/Shell.qml" line="2678"/>
         <source>BeeBEEP %1 is available</source>
         <extracomment>The bar on top when a newer version is out; %1 is the version, e.g. &quot;6.0.1&quot;.</extracomment>
         <translation>Je dostupný BeeBEEP %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2284"/>
+        <location filename="../src/qml/Shell.qml" line="2685"/>
         <source>Download</source>
         <extracomment>Opens the download page of the newer version in the browser.</extracomment>
         <translation>Stiahnuť</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2131"/>
-        <location filename="../src/qml/Shell.qml" line="2292"/>
+        <location filename="../src/qml/Shell.qml" line="2532"/>
+        <location filename="../src/qml/Shell.qml" line="2693"/>
         <source>Not now</source>
         <extracomment>Hides the bar of a newer version until a later one is out.</extracomment>
         <translation>Teraz nie</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1605"/>
+        <location filename="../src/qml/Shell.qml" line="2006"/>
         <source>Your settings cannot be saved: %1 is read-only.</source>
         <extracomment>A banner on top: the settings file (%1, as the system writes it) cannot be written, so changed settings are lost at the next start.</extracomment>
         <translation>Nastavenia sa nedajú uložiť: %1 je len na čítanie.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1708"/>
+        <location filename="../src/qml/Shell.qml" line="2109"/>
         <source>Voice messages and picture previews cannot be saved right now. Messages still work. Check the free space and the data folder, then restart %1.</source>
         <translation>Hlasové správy a ukážky obrázkov sa momentálne nedajú uložiť. Správy fungujú. Skontrolujte voľné miesto a priečinok s dátami, potom reštartujte %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1740"/>
+        <location filename="../src/qml/Shell.qml" line="2141"/>
         <source>%1 cannot reach this network. If macOS asked and was refused, allow %1 in System Settings &gt; Privacy &amp; Security &gt; Local Network.</source>
         <extracomment>The operating system&apos;s own words: use what that system shows in this language.</extracomment>
         <translation>%1 nemá prístup k tejto sieti. Ak sa macOS opýtal a bolo to odmietnuté, povoľte %1 v Systémových nastaveniach &gt; Súkromie a zabezpečenie &gt; Lokálna sieť.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1470"/>
+        <location filename="../src/qml/Shell.qml" line="1871"/>
         <source>BeeBEEP is open with your profile on another device too. Quit BeeBEEP on the one you no longer use.</source>
         <extracomment>A copy of this installation, with the same profile and key, is running on another device at the same time.</extracomment>
         <translation>BeeBEEP je s vaším profilom otvorený aj na inom zariadení. Ukončite BeeBEEP na tom, ktoré už nepoužívate.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1523"/>
+        <location filename="../src/qml/Shell.qml" line="1924"/>
         <source>Not connected: the encryption library failed while applying the network password. Restart BeeBEEP; if it happens again, report the problem.</source>
         <translation>Nepripojené: šifrovacia knižnica zlyhala pri použití hesla siete BeeBEEP. Reštartujte BeeBEEP; ak sa to zopakuje, nahláste problém.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1525"/>
+        <location filename="../src/qml/Shell.qml" line="1926"/>
         <source>Not connected yet: there is not enough free memory to apply the network password. BeeBEEP tries again by itself.</source>
         <translation>Zatiaľ nepripojené: nie je dosť voľnej pamäte na použitie hesla siete BeeBEEP. BeeBEEP to skúsi znova sám.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1529"/>
+        <location filename="../src/qml/Shell.qml" line="1930"/>
         <source>Not connected: the network password is not stored on this device. Type it again in Settings &gt; Office.</source>
         <translation>Nepripojené: heslo siete BeeBEEP nie je uložené v tomto zariadení. Zadajte ho znova v časti Nastavenia &gt; Kancelária.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1677"/>
+        <location filename="../src/qml/Shell.qml" line="2078"/>
         <source>Low disk space: some of your messages could not be kept. Free some space now.</source>
         <translation>Málo miesta na disku: niektoré správy sa nepodarilo uložiť. Uvoľnite miesto hneď.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1813"/>
+        <location filename="../src/qml/Shell.qml" line="2214"/>
         <source>Windows Firewall blocks incoming connections</source>
         <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains. Windows Firewall is the operating system&apos;s own name: use what that system shows in this language.</extracomment>
         <translation>Brána Windows Firewall blokuje prichádzajúce pripojenia</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1816"/>
+        <location filename="../src/qml/Shell.qml" line="2217"/>
         <source>Another security program may be keeping other devices from connecting</source>
         <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains.</extracomment>
         <translation>Iný bezpečnostný program možno bráni ostatným zariadeniam v pripojení</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1819"/>
+        <location filename="../src/qml/Shell.qml" line="2220"/>
         <source>The administrator&apos;s firewall may be keeping other devices from connecting</source>
         <extracomment>One line on top of the window; a tap opens Settings &gt; Network, which explains.</extracomment>
         <translation>Brána firewall správcu možno bráni ostatným zariadeniam v pripojení</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1978"/>
+        <location filename="../src/qml/Shell.qml" line="2379"/>
         <source>Your device&apos;s clock looks wrong</source>
         <translation>Hodiny vášho zariadenia vyzerajú nesprávne</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1923"/>
+        <location filename="../src/qml/Shell.qml" line="2324"/>
         <source>BeeBEEP 5.x - Open with your profile</source>
         <extracomment>Banner title: the old BeeBEEP 5.x is running with the same profile (account) as this BeeBEEP.</extracomment>
         <translation>BeeBEEP 5.x - Otvorený s vaším profilom</translation>
@@ -13633,143 +13823,154 @@ The notice&apos;s other button.</extracomment>
         </translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1521"/>
+        <location filename="../src/qml/Shell.qml" line="384"/>
+        <source>Too many chats are in their own window: close one first.</source>
+        <translation>Vo vlastnom okne je príliš veľa chatov: najprv jeden zatvorte.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1607"/>
+        <source>Archive</source>
+        <extracomment>A title: the noun, the list of archived chats.</extracomment>
+        <translation>Archív</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="1922"/>
         <source>Another program is using UDP port %1, so %2 cannot find people on this network by itself, nor be found. Add them with &quot;Add by address&quot;.</source>
         <translation>Iný program používa port UDP %1, takže %2 nemôže sám nájsť ľudí v tejto sieti ani byť nájdený. Pridajte ich cez &quot;Pridať podľa adresy&quot;.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1896"/>
-        <source>Bluetooth is off for BeeBEEP. Turn it on in Add users &gt; How BeeBEEP searches and in Settings &gt; Network.</source>
-        <extracomment>After the Bluetooth bar&apos;s &quot;Don&apos;t use Bluetooth&quot;, which turned off two switches: the search&apos;s Bluetooth switch, on the &quot;Add users&quot; screen&apos;s last row, and &quot;Bluetooth always on&quot;, in Settings &gt; Network. Three lines at most on a phone.</extracomment>
-        <translation>Bluetooth je pre BeeBEEP vypnutý. Zapnite ho v časti Pridať používateľov &gt; Ako hľadá BeeBEEP a v Nastavenia &gt; Sieť.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/Shell.qml" line="1926"/>
+        <location filename="../src/qml/Shell.qml" line="2327"/>
         <source>BeeBEEP 5.x is open with your profile, on this computer or on the network: some things may not work. Close BeeBEEP 5.x, or use it with a different profile.</source>
         <extracomment>Banner detail under &quot;BeeBEEP 5.x - Open with your profile&quot;.</extracomment>
         <translation>BeeBEEP 5.x je otvorený s vaším profilom, v tomto počítači alebo v sieti: niektoré veci nemusia fungovať. Zatvorte BeeBEEP 5.x alebo ho používajte s iným profilom.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2038"/>
+        <location filename="../src/qml/Shell.qml" line="2439"/>
         <source>This portable copy keeps its key with its data: whoever copies this folder can read your messages.</source>
         <translation>Táto prenosná kópia uchováva kľúč spolu s dátami: kto skopíruje tento priečinok, môže čítať vaše správy.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2039"/>
+        <location filename="../src/qml/Shell.qml" line="2440"/>
         <source>This folder cannot be made private: other users of this computer may be able to read it.</source>
         <translation>Tento priečinok sa nedá urobiť súkromným: ostatní používatelia tohto počítača ho môžu vedieť čítať.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2165"/>
+        <location filename="../src/qml/Shell.qml" line="2566"/>
         <source>Import</source>
         <extracomment>Brings the contacts and groups of the old BeeBEEP 5.x here.</extracomment>
         <translation>Importovať</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2173"/>
+        <location filename="../src/qml/Shell.qml" line="2574"/>
         <source>Don&apos;t import</source>
         <extracomment>Beside &quot;Import&quot;: the contacts and groups of the old BeeBEEP 5.x stay there, and it is not asked again.</extracomment>
         <translation>Neimportovať</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2206"/>
+        <location filename="../src/qml/Shell.qml" line="2607"/>
         <source>Some people on this network still use BeeBEEP 5.x, which is less secure. Update every BeeBEEP on this network as soon as you can.</source>
         <translation>Niektorí ľudia v tejto sieti stále používajú BeeBEEP 5.x, ktorý je menej bezpečný. Odporúča sa čo najskôr aktualizovať všetky BeeBEEP v tejto sieti.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2248"/>
+        <location filename="../src/qml/Shell.qml" line="2649"/>
         <source>Some options in this computer&apos;s beebeep.rc are not used by this version of BeeBEEP. Your administrator can update it.</source>
         <translation>Niektoré voľby v súbore beebeep.rc tohto počítača táto verzia BeeBEEP nepoužíva. Váš správca ho môže aktualizovať.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2549"/>
+        <location filename="../src/qml/Shell.qml" line="2921"/>
         <source>Use a separate identity?</source>
         <translation>Použiť samostatnú identitu?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2552"/>
+        <location filename="../src/qml/Shell.qml" line="2924"/>
         <source>Use a separate identity</source>
         <translation>Použiť samostatnú identitu</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2561"/>
+        <location filename="../src/qml/Shell.qml" line="2933"/>
         <source>BeeBEEP will start again as a new person on this device. Your contacts will see a new contact and must add you again or link you to the contact they had. Your chats here stay, but they no longer reach the identity you had.</source>
         <translation>BeeBEEP sa v tomto zariadení znova spustí ako nová osoba. Vaše kontakty uvidia nový kontakt a budú vás musieť pridať znova alebo prepojiť s kontaktom, ktorý mali. Vaše chaty tu zostanú, ale už nedosiahnu identitu, ktorú ste mali.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2562"/>
+        <location filename="../src/qml/Shell.qml" line="2934"/>
         <source>BeeBEEP will start again as a new person on this computer. Your contacts will see a new contact and must add you again or link you to the contact they had. Your chats here stay, but they no longer reach the identity you had.</source>
         <translation>BeeBEEP sa v tomto počítači znova spustí ako nová osoba. Vaše kontakty uvidia nový kontakt a budú vás musieť pridať znova alebo prepojiť s kontaktom, ktorý mali. Vaše chaty tu zostanú, ale už nedosiahnu identitu, ktorú ste mali.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2585"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="270"/>
         <source>%1 - Open file?</source>
         <extracomment>%1 is the file&apos;s name, or the other computer&apos;s, or the web site&apos;s.</extracomment>
         <translation>%1 - Otvoriť súbor?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2586"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="271"/>
         <source>%1 - Open link?</source>
         <translation>%1 - Otvoriť odkaz?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2587"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="272"/>
         <source>%1 - Open in browser?</source>
         <translation>%1 - Otvoriť v prehliadači?</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2591"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="276"/>
         <source>Open</source>
         <extracomment>A button: the verb.</extracomment>
         <translation>Otvoriť</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2602"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="287"/>
         <source>This file can run programs on your computer. Open it only if you trust %1.</source>
         <extracomment>%1 is who sent the file.</extracomment>
         <translation>Tento súbor môže spúšťať programy vo vašom počítači. Otvorte ho, len ak dôverujete odosielateľovi: %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2605"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="290"/>
         <source>This link points to another computer (%1). Opening it may send your sign-in to that computer.</source>
         <extracomment>%1 is the other computer&apos;s name.</extracomment>
         <translation>Tento odkaz smeruje na iný počítač (%1). Jeho otvorením sa tomuto počítaču môže odoslať vaše prihlásenie.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2607"/>
+        <location filename="../src/qml/components/WindowNotices.qml" line="292"/>
         <source>%1 sent this link to get %2.</source>
         <extracomment>%1 is who sent the invitation, %2 the app it is for.</extracomment>
         <translation>Odkaz na získanie %2. Odosielateľ: %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2644"/>
+        <location filename="../src/qml/Shell.qml" line="2979"/>
         <source>The network password could not be saved in the data folder. Check the free space and that the folder can be written to, then try again.</source>
         <extracomment>A snackbar: the network password just typed in Settings &gt; Office was refused by the data folder&apos;s store; nothing changed.</extracomment>
         <translation>Heslo siete BeeBEEP sa nepodarilo uložiť do priečinka s dátami. Skontrolujte voľné miesto a či sa dá do priečinka zapisovať, potom to skúste znova.</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="2721"/>
-        <location filename="../src/qml/Shell.qml" line="2731"/>
+        <location filename="../src/qml/Shell.qml" line="3056"/>
+        <location filename="../src/qml/Shell.qml" line="3066"/>
         <source>Saved: %1</source>
         <extracomment>%1 is the file&apos;s name.</extracomment>
         <translation>Uložené: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/Shell.qml" line="1103"/>
+        <location filename="../src/qml/Shell.qml" line="1440"/>
         <source>Select a chat to start messaging</source>
         <translation>Vyberte chat a začnite písať správy</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NoticeBar.qml" line="303"/>
+        <location filename="../src/qml/components/NoticeBar.qml" line="300"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsHelpScreen.qml" line="57"/>
-        <location filename="../src/qml/Shell.qml" line="2247"/>
+        <location filename="../src/qml/Shell.qml" line="2648"/>
         <source>The configuration in beebeep.rc is not up to date</source>
         <extracomment>The notice on top when the administrator&apos;s beebeep.rc, written for BeeBEEP 5.x, sets options this version does not use. Also Settings &gt; Help&apos;s row.</extracomment>
         <translation>Konfigurácia v beebeep.rc nie je aktuálna</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/Shell.qml" line="2297"/>
+        <source>BeeBEEP no longer uses Bluetooth. You can turn it on again in Settings &gt; Network.</source>
+        <extracomment>After the Bluetooth bar&apos;s &quot;Don&apos;t use Bluetooth&quot;, which turned off the &quot;Use Bluetooth&quot; switch, in Settings &gt; Network. Three lines at most on a phone.</extracomment>
+        <translation>BeeBEEP už nepoužíva Bluetooth. Znova ho môžete zapnúť v Nastavenia &gt; Sieť.</translation>
     </message>
 </context>
 <context>
@@ -13897,17 +14098,17 @@ The notice&apos;s other button.</extracomment>
 <context>
     <name>StagedAttachmentStrip</name>
     <message>
-        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="49"/>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="54"/>
         <source>Attachments to send</source>
         <translation>Prílohy na odoslanie</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="86"/>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="106"/>
         <source>Video %1</source>
         <translation>Video %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="187"/>
+        <location filename="../src/qml/components/StagedAttachmentStrip.qml" line="210"/>
         <source>Remove %1</source>
         <translation>Odstrániť %1</translation>
     </message>
@@ -13915,17 +14116,23 @@ The notice&apos;s other button.</extracomment>
 <context>
     <name>StartAtLoginRow</name>
     <message>
-        <location filename="../src/qml/components/StartAtLoginRow.qml" line="39"/>
+        <location filename="../src/qml/components/StartAtLoginRow.qml" line="41"/>
         <source>Start BeeBEEP when you log in</source>
         <translation>Spustiť BeeBEEP pri prihlásení</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/StartAtLoginRow.qml" line="41"/>
+        <location filename="../src/qml/components/StartAtLoginRow.qml" line="42"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="105"/>
+        <source>BeeBEEP stays in the Dock and receives your messages.</source>
+        <translation>BeeBEEP zostane v Docku a prijíma vaše správy.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/StartAtLoginRow.qml" line="44"/>
         <source>It stays in the system tray and receives your messages.</source>
         <translation>Zostane v oblasti oznámení a prijíma vaše správy.</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/StartAtLoginRow.qml" line="42"/>
+        <location filename="../src/qml/components/StartAtLoginRow.qml" line="45"/>
         <source>It starts minimized and receives your messages.</source>
         <translation>Spustí sa minimalizovaný a prijíma vaše správy.</translation>
     </message>
@@ -13933,19 +14140,25 @@ The notice&apos;s other button.</extracomment>
 <context>
     <name>StartWindowScreen</name>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="106"/>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="54"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="108"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="56"/>
         <source>At start</source>
         <translation>Pri spustení</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="109"/>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="82"/>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="110"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="104"/>
+        <source>Keep it closed</source>
+        <translation>Nechať zatvorené</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="111"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="84"/>
         <source>Open the window</source>
         <translation>Otvoriť okno</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/StartWindowScreen.qml" line="104"/>
+        <location filename="../src/qml/screens/StartWindowScreen.qml" line="108"/>
         <source>Windows may keep the icon under the ^ arrow, out of sight.</source>
         <translation>Windows môže ikonu ponechať pod šípkou ^, mimo dohľadu.</translation>
     </message>
@@ -14115,12 +14328,12 @@ The notice&apos;s other button.</extracomment>
 <context>
     <name>SuggestFieldRow</name>
     <message>
-        <location filename="../src/qml/components/SuggestFieldRow.qml" line="204"/>
+        <location filename="../src/qml/components/SuggestFieldRow.qml" line="205"/>
         <source>Hide the list</source>
         <translation>Skryť zoznam</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SuggestFieldRow.qml" line="204"/>
+        <location filename="../src/qml/components/SuggestFieldRow.qml" line="205"/>
         <source>Show the list</source>
         <translation>Zobraziť zoznam</translation>
     </message>
@@ -14813,7 +15026,7 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
 <context>
     <name>UserListModel</name>
     <message>
-        <location filename="../src/ui/UserListModel.cpp" line="57"/>
+        <location filename="../src/ui/UserListModel.cpp" line="58"/>
         <source>Connecting…</source>
         <translation>Pripája sa…</translation>
     </message>
@@ -14911,7 +15124,7 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/VoiceRecorder.cpp" line="177"/>
+        <location filename="../src/ui/VoiceRecorder.cpp" line="208"/>
         <source>No microphone is available for recording.</source>
         <translation>Na nahrávanie nie je k dispozícii žiadny mikrofón.</translation>
     </message>
@@ -14919,18 +15132,18 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
 <context>
     <name>YouScreen</name>
     <message>
-        <location filename="../src/qml/screens/YouScreen.qml" line="56"/>
+        <location filename="../src/qml/screens/YouScreen.qml" line="55"/>
         <source>You</source>
         <translation>Vy</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/YouScreen.qml" line="91"/>
+        <location filename="../src/qml/screens/YouScreen.qml" line="90"/>
         <source>Your profile, %1</source>
         <extracomment>The You tab&apos;s first row, read by a screen reader; %1 is the local user&apos;s display name.</extracomment>
         <translation>Váš profil, %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/YouScreen.qml" line="143"/>
+        <location filename="../src/qml/screens/YouScreen.qml" line="142"/>
         <source>No reachable network address found yet.</source>
         <translation>Zatiaľ sa nenašla žiadna dostupná sieťová adresa.</translation>
     </message>

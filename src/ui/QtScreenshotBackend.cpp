@@ -25,6 +25,7 @@
 
 #include "QtScreenshotBackend.h"
 #include "QtWindowFrameGrabber.h"
+#include "QuietShow.h"
 #if defined( Q_OS_WIN )
 #include "WindowsWindowGrabber.h"
 #endif
@@ -35,6 +36,7 @@
 #include <QScreen>
 
 #include <algorithm>
+#include <utility>
 
 namespace
 {
@@ -68,6 +70,8 @@ QStringList QtScreenshotBackend::screenNames() const
 int QtScreenshotBackend::currentScreen() const
 {
   const QList<QScreen*> screens = QGuiApplication::screens();
+  if( const QWindow* used = QGuiApplication::focusWindow(); used && used->isVisible() )
+    return std::max( 0, static_cast<int>( screens.indexOf( used->screen() ) ) );
   for( QWindow* window : QGuiApplication::topLevelWindows() )
   {
     if( window->isVisible() && window->type() == Qt::Window )
@@ -76,9 +80,10 @@ int QtScreenshotBackend::currentScreen() const
   return std::max( 0, static_cast<int>( screens.indexOf( QGuiApplication::primaryScreen() ) ) );
 }
 
-void QtScreenshotBackend::hideWindows()
+void QtScreenshotBackend::hideWindows( QWindow* asking_window )
 {
   m_hidden.clear();
+  mp_askingWindow = asking_window;
   for( QWindow* window : QGuiApplication::topLevelWindows() )
   {
     if( !window->isVisible() || window->type() == Qt::ToolTip || window->type() == Qt::Popup )
@@ -100,16 +105,22 @@ bool QtScreenshotBackend::windowsHidden() const
 
 void QtScreenshotBackend::showWindows()
 {
-  for( const Hidden& hidden : std::as_const( m_hidden ) )
+  const QList<Hidden> hidden = std::exchange( m_hidden, {} );
+  auto front = std::ranges::find_if( hidden, [ this ]( const Hidden& one ) { return !one.window.isNull() && one.window == mp_askingWindow; } );
+  if( front == hidden.cend() ) // gone meanwhile, or nobody said: the first made, the main one
+    front = std::ranges::find_if( hidden, []( const Hidden& one ) { return !one.window.isNull() && !one.states.testFlag( Qt::WindowMinimized ); } );
+  for( auto it = hidden.cbegin(); it != hidden.cend(); ++it )
   {
-    if( hidden.window.isNull() )
-      continue;
-    hidden.window->setWindowStates( hidden.states );
-    hidden.window->setVisible( true );
+    if( it != front )
+      QuietShow::show( it->window, it->states );
   }
-  if( !m_hidden.isEmpty() && !m_hidden.first().window.isNull() )
-    m_hidden.first().window->requestActivate();
-  m_hidden.clear();
+  mp_askingWindow.clear();
+  if( front == hidden.cend() )
+    return;
+  front->window->setWindowStates( front->states );
+  front->window->setVisible( true );
+  front->window->raise();
+  front->window->requestActivate();
 }
 
 void QtScreenshotBackend::grab( int screen_index, std::function<void( const QImage& picture, const QString& error )> done )

@@ -51,6 +51,8 @@ Rectangle
   readonly property bool hasStrip: content_column.visibleChildren.length > 0
   /** The title part's own height, without alignedTitleHeight: what a list publishes for the page beside it (ScreenStack.listHeaderHeight). */
   readonly property real naturalTitleHeight: layout.anchors.topMargin + title_row.implicitHeight + layout.spacing
+  /** What the strip adds under the title, its padding included. */
+  readonly property real contentHeightBelow: hasStrip ? content_column.implicitHeight + 2 * stripPadding + 1 : 0
   /** Where the strip's band begins, its top line the last pixel row above it. */
   readonly property real titleHeight: Math.max( naturalTitleHeight, alignedTitleHeight )
   /**

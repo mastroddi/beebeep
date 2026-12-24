@@ -30,6 +30,7 @@
 #include "BluetoothBeaconId.h"
 #include "BluetoothMeshFraming.h"
 #include "BluetoothRecognisedByWords.h"
+#include "BluetoothTurnedOff.h"
 #include "CompactTimeSlot.h"
 #include "Log.h"
 #include "PluginHost.h"
@@ -283,17 +284,60 @@ void Core::forgetNearby( const User& user )
   m_meshGivenUpIds.remove( uuid );
   m_compactInboxContactsDirty = true;
   m_bluetoothAnswerableKeysDirty = true;
+  emit bluetoothBeaconOwnerForgotten( uuid );
+  endBluetoothClaims( uuid );
+}
+
+void Core::endBluetoothClaims( const QUuid& uuid )
+{
   bool nearby_gone = false;
   const bool was_nearby = m_leases.endNearby( uuid, &nearby_gone );
   bool mesh_gone = false;
   const bool was_over_mesh = m_leases.endMesh( uuid, &mesh_gone );
-  emit bluetoothBeaconOwnerForgotten( uuid );
   if( was_nearby )
     noteNearbyLost( { uuid } );
   if( was_over_mesh )
     noteMeshLost( { uuid } );
   if( nearby_gone || mesh_gone )
     noteLeasesGone( { uuid } );
+}
+
+bool Core::setBluetoothUsed( bool used )
+{
+  if( isBluetoothUseLocked() )
+    return false;
+  if( used != isBluetoothTurnedOff() )
+    return true; // as it is already
+  if( mp_settings )
+    mp_settings->setValue( QLatin1String( BluetoothTurnedOff::c_settingsKey ), used );
+  if( used )
+  {
+    m_bluetoothSearchProblem = BluetoothSearchProblem::None;
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "Bluetooth is used again in this BeeBEEP: the person turned it on";
+    emit bluetoothSearchProblemChanged();
+    emit searchMechanismsChanged();
+    emit bluetoothAlwaysOnSettingsChanged();
+  }
+  else
+  {
+    applySearchDue( m_searchProgress.endBluetooth() ); // nobody would ever say it is over
+    turnBluetoothOff( BluetoothSearchProblem::TurnedOffByPerson );
+  }
+  emit bluetoothUseChanged( used );
+  reconsiderBluetoothAlwaysOn();
+  return true;
+}
+
+void Core::forgetBluetoothPeople()
+{
+  const QSet<VNumber> linked = m_bluetoothReachableUsers; // a copy: each one leaves it
+  for( const VNumber user_id : linked )
+    onBluetoothPeerDisconnected( user_id );
+  const QList<QUuid> heard = m_leases.heardOverBluetooth();
+  for( const QUuid& uuid : heard )
+    endBluetoothClaims( uuid );
+  if( !linked.isEmpty() || !heard.isEmpty() )
+    qCDebug( lcCore ) << qPrintable( objectName() ) << "Bluetooth is gone:" << linked.size() << "still linked," << heard.size() << "only heard, all forgotten";
 }
 
 void Core::onBluetoothContactDialFailed( const QUuid& owner )
@@ -638,9 +682,13 @@ void Core::rotateOwnBluetoothPresenceWhenDue( qint64 now_msecs )
 
 void Core::dialNearbyForQueuedMessages( const User& user )
 {
-  if( m_systemSuspended || !user.isValid() || user.status() == User::Online || !m_leases.hasNearbyClaim( user.privateUuid() ) || !hasDeliveriesAwaitingFor( user.id() ) )
+  if( m_systemSuspended || !user.isValid() || user.status() == User::Online || !m_leases.hasNearbyClaim( user.privateUuid() ) )
     return;
-  qCDebug( lcCore ) << qPrintable( objectName() ) << "dialing user id" << user.id() << "over Bluetooth for" << deliveriesAwaitingCount( user.id() ) << "item(s) awaiting delivery";
+  const bool for_transfer = hasTransferAwaitingBluetooth( user );
+  if( !for_transfer && !hasDeliveriesAwaitingFor( user.id() ) )
+    return;
+  qCDebug( lcCore ) << qPrintable( objectName() ) << "dialing user id" << user.id() << "over Bluetooth for" << deliveriesAwaitingCount( user.id() ) << "item(s) awaiting delivery"
+                     << ( for_transfer ? "and a file transfer its lost link paused" : "" );
   emit bluetoothContactDialRequested( user.privateUuid(), user.e2ePublicKey() );
 }
 

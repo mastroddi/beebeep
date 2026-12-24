@@ -723,7 +723,7 @@ std::optional<int> CoreBootstrap::start()
   // As early as possible: before the log file, network or database do work
   // a duplicate launch would just have to tear down again.
   const SingleInstanceGuard::Acquisition acquisition = m_singleInstanceGuard.tryAcquire( resolved_data_folder, m_arguments.takeOverDataFolder,
-                                                                                         asksTheRunningInstanceToRaise( m_arguments ) );
+                                                                                         asksTheRunningInstanceToRaise( m_arguments ), m_arguments.resetWindows );
   if( acquisition == SingleInstanceGuard::Acquisition::OwnedElsewhere )
   {
     // **Closed, never open**: another computer's lock is taken only on the person's word; nothing of the folder is
@@ -1093,7 +1093,13 @@ std::optional<int> CoreBootstrap::start()
       qCWarning( lcApp ) << "BeeBEEP: --firewall-facts -- every reading of the firewall answers with the facts of" << m_arguments.firewallFacts << "instead of this machine's";
       mp_coreServices->setFirewallFactsPreset( m_arguments.firewallFacts );
     }
-    mp_coreServices->setBluetoothTurnedOff( BluetoothTurnedOff::forThisStart( m_arguments.bluetooth ) );
+    {
+      QStringList bluetooth_warnings;
+      const bool by_administrator = RcPolicy::turnsBluetoothOff( m_rcFilePath, &bluetooth_warnings );
+      for( const QString& warning : std::as_const( bluetooth_warnings ) )
+        qCWarning( lcApp ) << qPrintable( QStringLiteral( "%1: %2: %3" ).arg( m_executableName, LogText::ownPath( m_rcFilePath ), warning ) );
+      mp_coreServices->setBluetoothTurnedOff( BluetoothTurnedOff::forThisStart( by_administrator, m_arguments.bluetooth, BluetoothTurnedOff::byPerson( *mp_settings ) ) );
+    }
     if( m_identityDerivation )
       mp_coreServices->setIdentityDerivation( m_identityDerivation );
 

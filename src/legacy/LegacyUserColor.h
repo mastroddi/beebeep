@@ -27,6 +27,7 @@
 #define MM_LEGACYUSERCOLOR_H
 
 #include <QString>
+#include <QUuid>
 
 /**
  * @namespace LegacyUserColor
@@ -37,9 +38,11 @@
  * gives a user who never chose one (the old `User`'s own default), and
  * black or white is unreadable on one of our two themes.
  *
- * **Deliberately one grey for both**: black and white become c_shownGrey,
- * at least 3:1 against the received bubble of either theme (3.95 on the
- * light one, 3.59 on the dark one) -- enough for a name in bold; any other
+ * **Deliberately never a grey for either**: an offline person's picture is
+ * grey, so a grey circle says "offline" of somebody who is online. Black and
+ * white become a colour of our palette, the same for the same person on
+ * every start and on every device that knows them by this uuid; so does
+ * ColorPalette::c_middleGrey, which an earlier version showed them in and saved. Any other
  * colour passes unchanged. Applied where a 5.x colour comes in: the HELLO,
  * the VCard and the contacts imported from a 5.x installation; the local
  * user's own black or white is not imported at all, so their BeeBEEP 6
@@ -47,9 +50,6 @@
  */
 namespace LegacyUserColor
 {
-
-/** The grey shown for a 5.x user whose colour is black or white. */
-inline constexpr char c_shownGrey[] = "#808080";
 
 /**
  * @brief Whether a 5.x colour is black or white: never chosen (black is the old default), unreadable on one theme.
@@ -60,9 +60,10 @@ inline constexpr char c_shownGrey[] = "#808080";
 /**
  * @brief The colour to show for a 5.x user's own.
  * @param legacy_color What the old client sent or saved ("#000000", "black", ...).
- * @return c_shownGrey for black or white, legacy_color unchanged otherwise (an empty or unreadable one too).
+ * @param user_uuid Whose it is: what their palette colour is folded from.
+ * @return ColorPalette::neverGreyForUuid() for black, white and the middle grey, legacy_color unchanged otherwise (an empty or unreadable one too).
  */
-[[nodiscard]] QString shown( const QString& legacy_color );
+[[nodiscard]] QString shown( const QString& legacy_color, const QUuid& user_uuid );
 
 }
 

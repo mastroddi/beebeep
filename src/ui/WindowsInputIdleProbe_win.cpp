@@ -39,9 +39,6 @@
 namespace
 {
 const wchar_t* const c_windowClassName = L"BeeBEEPInputIdleProbe";
-/** HID usage page and usage of a mouse. */
-constexpr USHORT c_genericDesktopPage = 0x01;
-constexpr USHORT c_mouseUsage = 0x02;
 }
 
 WindowsInputIdleProbe::WindowsInputIdleProbe( QObject* parent )
@@ -52,6 +49,8 @@ WindowsInputIdleProbe::WindowsInputIdleProbe( QObject* parent )
               "must be created on the main thread, whose event dispatcher pumps its messages" );
   m_deadline.setSingleShot( true );
   connect( &m_deadline, &QTimer::timeout, this, &WindowsInputIdleProbe::arm );
+  m_returnPoll.setInterval( c_returnPollMsecs );
+  connect( &m_returnPoll, &QTimer::timeout, this, &WindowsInputIdleProbe::lookForTheReturn );
 
   const HINSTANCE module_instance = ::GetModuleHandleW( nullptr );
   WNDCLASSEXW window_class = {};
@@ -78,7 +77,7 @@ WindowsInputIdleProbe::WindowsInputIdleProbe( QObject* parent )
     qCWarning( lcUi ) << qPrintable( objectName() ) << "failed to register its window class, error" << ::GetLastError() << "-- no Away by itself";
     return;
   }
-  // Message-only: never shown, receives what is sent to it -- the session's changes and raw input both are.
+  // Message-only: never shown, receives what is sent to it -- the session's changes are.
   HWND window_handle = ::CreateWindowExW( 0, c_windowClassName, L"", 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, module_instance, this );
   if( !window_handle )
   {
@@ -94,7 +93,6 @@ WindowsInputIdleProbe::~WindowsInputIdleProbe()
 {
   if( !mp_windowHandle )
     return;
-  watchTheMouse( false );
   HWND window_handle = static_cast<HWND>( mp_windowHandle );
   ::WTSUnRegisterSessionNotification( window_handle );
   // Detached first: DestroyWindow() still sends messages, which must not reach a half-destroyed QObject.
@@ -112,9 +110,21 @@ quintptr WindowsInputIdleProbe::nativeHandle() const noexcept
   return reinterpret_cast<quintptr>( mp_windowHandle );
 }
 
-bool WindowsInputIdleProbe::isWatchingTheMouse() const noexcept
+bool WindowsInputIdleProbe::isWaitingForTheReturn() const noexcept
 {
-  return m_watchingTheMouse;
+  return m_returnPoll.isActive();
+}
+
+quint32 WindowsInputIdleProbe::lastInputTick() const
+{
+  LASTINPUTINFO last_input = {};
+  last_input.cbSize = sizeof( last_input );
+  return ::GetLastInputInfo( &last_input ) ? last_input.dwTime : 0;
+}
+
+quint32 WindowsInputIdleProbe::currentTick() const
+{
+  return ::GetTickCount();
 }
 
 void WindowsInputIdleProbe::watch( qint64 idle_after_msecs )
@@ -140,11 +150,8 @@ void WindowsInputIdleProbe::noteInput()
 
 qint64 WindowsInputIdleProbe::msecsSinceInput() const
 {
-  LASTINPUTINFO last_input = {};
-  last_input.cbSize = sizeof( last_input );
-  qint64 since = 0;
-  if( ::GetLastInputInfo( &last_input ) )
-    since = static_cast<DWORD>( ::GetTickCount() - last_input.dwTime ); // 32-bit ticks: the difference wraps right
+  const quint32 last_input = lastInputTick();
+  qint64 since = last_input != 0 ? msecsBetween( last_input, currentTick() ) : 0;
   if( m_notedInputTick != 0 )
     since = std::min<qint64>( since, static_cast<qint64>( ::GetTickCount64() - m_notedInputTick ) );
   return since;
@@ -164,7 +171,13 @@ void WindowsInputIdleProbe::arm()
 void WindowsInputIdleProbe::becomeIdle( const char* why )
 {
   m_deadline.stop();
-  watchTheMouse( true );
+  if( m_locked )
+    m_returnPoll.stop(); // the unlock alone ends it
+  else
+  {
+    m_idleInputTick = lastInputTick();
+    m_returnPoll.start();
+  }
   if( m_idle )
     return;
   m_idle = true;
@@ -174,7 +187,7 @@ void WindowsInputIdleProbe::becomeIdle( const char* why )
 
 void WindowsInputIdleProbe::becomeInUse( const char* why )
 {
-  watchTheMouse( false );
+  m_returnPoll.stop();
   if( m_idle )
   {
     m_idle = false;
@@ -184,32 +197,16 @@ void WindowsInputIdleProbe::becomeInUse( const char* why )
   arm();
 }
 
-void WindowsInputIdleProbe::watchTheMouse( bool on )
+void WindowsInputIdleProbe::lookForTheReturn()
 {
-  if( on == m_watchingTheMouse || !mp_windowHandle )
-    return;
-  RAWINPUTDEVICE device = {};
-  device.usUsagePage = c_genericDesktopPage;
-  device.usUsage = c_mouseUsage;
-  device.dwFlags = on ? RIDEV_INPUTSINK : RIDEV_REMOVE;
-  device.hwndTarget = on ? static_cast<HWND>( mp_windowHandle ) : nullptr;
-  if( !::RegisterRawInputDevices( &device, 1, sizeof( device ) ) )
-  {
-    qCWarning( lcUi ) << qPrintable( objectName() ) << ( on ? "cannot watch the mouse" : "cannot stop watching the mouse" ) << "error" << ::GetLastError();
-    return;
-  }
-  m_watchingTheMouse = on;
+  if( m_idle && !m_locked && lastInputTick() != m_idleInputTick )
+    becomeInUse( "an input" );
 }
 
 bool WindowsInputIdleProbe::handleMessage( unsigned int message, quintptr w_param )
 {
   switch( message )
   {
-  case WM_INPUT:
-    // Only the mouse is registered, and only while idle: its first move or click is the return.
-    if( m_idle && !m_locked )
-      becomeInUse( "the mouse" );
-    return false; // the default procedure frees the input's data
   case WM_WTSSESSION_CHANGE:
     if( w_param == WTS_SESSION_LOCK )
     {

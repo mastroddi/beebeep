@@ -42,12 +42,16 @@
 class WindowsWindowAlert : public WindowAlertInterface
 {
 public:
-  /** @brief The window whose taskbar button flashes: the main window, once loaded. */
+  /** @brief The window whose taskbar button flashes when no chat's own is named: the main window, once loaded. */
   void setWindow( QWindow* p_window ) noexcept { mp_window = p_window; }
 
-  void flashUntilForeground() override;
+  void flashUntilForeground( QWindow* chat_window ) override;
+  void stopFlashing( QWindow* chat_window ) override;
 
 private:
+  /** @brief FlashWindowEx with flags on chat_window, the main one when null. */
+  void flash( QWindow* chat_window, unsigned long flags ) const;
+
   QPointer<QWindow> mp_window;
 };
 

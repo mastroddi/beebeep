@@ -116,6 +116,13 @@ QJsonObject BridgeSessionEndpoint::authenticated()
   return sessionFacts();
 }
 
+SharedImageRefusal BridgeSessionEndpoint::takeImagePiece( const QByteArray& bytes, bool more )
+{
+  Q_UNUSED( bytes )
+  Q_UNUSED( more )
+  return SharedImageRefusal::NotOffered;
+}
+
 QJsonObject BridgeSessionEndpoint::sessionFacts() const
 {
   return QJsonObject{ { "sessionId", m_sessionId.toString( QUuid::WithoutBraces ) },

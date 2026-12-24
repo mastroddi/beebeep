@@ -39,6 +39,10 @@ class PluginHost;
  * One per session, owned by the host's PluginSessionRuntime; it holds
  * nothing but the session uuid and the host, so a session can never
  * name another session or a user outside its own.
+ *
+ * **Every call hands over a copy of the uuid** (sessionId()), never the
+ * member: the host may destroy this endpoint inside the call and go on
+ * with the uuid.
  */
 class PluginHostSessionEndpoint : public PluginHostInterface
 {

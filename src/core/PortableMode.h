@@ -26,6 +26,7 @@
 #define MM_PORTABLEMODE_H
 
 #include <QString>
+#include <QStringList>
 
 /**
  * @namespace PortableMode
@@ -49,20 +50,39 @@ namespace PortableMode
 {
 
 /**
+ * @brief Whether a folder is one of parent_folders or below one.
+ *
+ * Compared by whole folder names and whatever the case, with either slash:
+ * Windows' environment writes "C:\\Program Files", Qt's own paths
+ * "C:/Program Files/BeeBEEP", and "C:/Program FilesX" is under neither.
+ * An empty parent holds nothing.
+ */
+[[nodiscard]] bool isUnderAnyOf( const QString& folder, const QStringList& parent_folders );
+
+/**
+ * @brief detect()'s decision for a program in executable_folder: its data folder there, made if missing, or empty.
+ *
+ * Probes executable_folder itself (never the data subfolder directly --
+ * only once the parent is confirmed writable is "<application name>-data"
+ * created inside it).
+ *
+ * **Deliberately never made anew under installation_folders**, even where
+ * the probe writes: whoever runs an installed BeeBEEP as administrator can
+ * write there, and would have one profile started so and another one
+ * started as everyone does.
+ *
+ * **One already there with a database in it goes on being used** while its
+ * folder is writable: chats kept there must not seem lost. With no database
+ * there is nothing to lose, and it is left alone.
+ */
+[[nodiscard]] QString dataFolderFor( const QString& executable_folder, const QString& application_name, const QStringList& installation_folders );
+
+/**
  * @brief Returns a usable portable-mode data folder, or empty if none applies.
  *
- * Probes QCoreApplication::applicationDirPath() itself (never the data
- * subfolder directly -- only once the parent is confirmed writable is
- * "<application name>-data" created inside it). On Windows, excluded
- * outright, by path name, whenever applicationDirPath() falls under
- * Program Files/Program Files
- * (x86)/the 64-bit ProgramW6432 location -- regardless of what the probe
- * itself reports: UAC file virtualization transparently redirects both a
- * process's writes *and its own later reads* of such a path to
- * %LOCALAPPDATA%\\VirtualStore, so a self-probe can never actually detect
- * that redirection from inside the same process, and silently "succeeding"
- * there would defeat the entire point of portability (VirtualStore is
- * per-user, per-machine).
+ * dataFolderFor() on QCoreApplication::applicationDirPath(); on Windows the
+ * installation folders are Program Files, Program Files (x86) and the
+ * 64-bit ProgramW6432 location.
  *
  * Requires a live QCoreApplication (or subclass) instance to already
  * exist -- meant to be called from SettingsFilePath::resolve(), never

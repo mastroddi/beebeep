@@ -30,7 +30,10 @@
 #include "MiniAppServer.h"
 #include "PluginBridgeServer.h"
 #include "PluginBridgeToken.h"
+#include "PluginBridgeWords.h"
 #include "PluginHostInterface.h"
+
+#include <utility>
 
 MiniAppSession::MiniAppSession( const QUuid& session_id, const QString& plugin_id, const QString& plugin_name, const PluginMode& mode, PluginHostInterface* host,
                                 PluginBridgeServer& server, MiniAppServer& mini_app_server, BundleSource bundle_source, QObject* parent )
@@ -77,6 +80,7 @@ QUrl MiniAppSession::relaunch()
 {
   if( !m_served || appState() == AppState::Gone || appState() == AppState::Over )
     return QUrl();
+  dropImage();
   if( appState() == AppState::Attached )
     detach( c_closeReplacedReason );
   m_awaitingResume = false;
@@ -114,8 +118,64 @@ void MiniAppSession::onBrowserOpenRefused( const QUuid& session_id )
   emit browserOpenRefused();
 }
 
+SharedImageRefusal MiniAppSession::takeImagePiece( const QByteArray& bytes, bool more )
+{
+  if( m_imageOffer != 0 )
+    return SharedImageRefusal::Busy;
+  if( m_imageBytes.size() + bytes.size() > c_maxImageBytes )
+  {
+    qCDebug( lcPlugins ) << qPrintable( objectName() ) << "refuses an image of" << pluginId() << "over" << c_maxImageBytes << "bytes";
+    m_imageBytes.clear();
+    return SharedImageRefusal::TooLarge;
+  }
+  m_imageBytes.append( bytes );
+  if( more )
+    return SharedImageRefusal::None;
+  if( m_imageBytes.isEmpty() )
+    return SharedImageRefusal::NotSupported;
+  m_imageOffer = ++m_imageOffersMade;
+  qCDebug( lcPlugins ) << qPrintable( objectName() ) << "offers image" << m_imageOffer << "of" << pluginId() << "to the person," << m_imageBytes.size() << "bytes";
+  emit imageOfferChanged();
+  // Nobody to show it to: said at once, never left waiting -- after this call, whose reply goes first.
+  if( !host()->makesGuiParts() )
+    QMetaObject::invokeMethod( this, [ this, offer = m_imageOffer ]() { answerOfferedImage( offer, false, QString() ); }, Qt::QueuedConnection );
+  return SharedImageRefusal::None;
+}
+
+QByteArray MiniAppSession::takeOfferedImage( int offer )
+{
+  if( offer == 0 || offer != m_imageOffer )
+    return QByteArray();
+  return std::exchange( m_imageBytes, QByteArray() );
+}
+
+void MiniAppSession::answerOfferedImage( int offer, bool taken, const QString& refusal )
+{
+  if( offer == 0 || offer != m_imageOffer )
+    return; // its page is gone, or it was answered already
+  dropImage();
+  const SharedImageRefusal why = PluginBridgeWords::imageRefusalFromWord( refusal );
+  QJsonObject answer{ { "taken", taken && why == SharedImageRefusal::None } };
+  if( why != SharedImageRefusal::None )
+  {
+    answer.insert( "code", PluginBridgeWords::imageRefusalWord( why ) );
+    answer.insert( "error", PluginBridgeWords::imageRefusalText( why ) );
+  }
+  sendEvent( QStringLiteral( "imageAnswered" ), answer );
+}
+
+void MiniAppSession::dropImage()
+{
+  m_imageBytes.clear();
+  if( m_imageOffer == 0 )
+    return;
+  m_imageOffer = 0;
+  emit imageOfferChanged();
+}
+
 QJsonObject MiniAppSession::authenticated()
 {
+  dropImage(); // a page starts with no image of the one before it
   QJsonObject facts = sessionFacts();
   // BeeBEEP's own language and colour scheme: the page follows them, not the browser's.
   const QJsonObject appearance = m_miniAppServer.appearance().toJson();
@@ -144,6 +204,7 @@ QJsonObject MiniAppSession::authenticated()
 
 void MiniAppSession::onAppGone()
 {
+  dropImage();
   const int reconnect_secs = server().config().miniAppReconnectSecs;
   if( reconnect_secs <= 0 || m_resumeDigest.isEmpty() )
   {
@@ -161,6 +222,7 @@ void MiniAppSession::onAppGone()
 
 void MiniAppSession::onSuspended()
 {
+  dropImage();
   BridgeSessionEndpoint::onSuspended();
   if( MiniAppBrowserRoute* route = m_miniAppServer.browserRoute() )
     route->done( sessionId() );
@@ -174,6 +236,7 @@ void MiniAppSession::onSuspended()
 
 void MiniAppSession::onEnded( PluginSessionControlPayload::Reason reason )
 {
+  dropImage();
   BridgeSessionEndpoint::onEnded( reason );
   if( MiniAppBrowserRoute* route = m_miniAppServer.browserRoute() )
     route->done( sessionId() );

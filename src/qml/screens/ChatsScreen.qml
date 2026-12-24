@@ -80,6 +80,11 @@ Item
   // The unread chats the Chats tab led to last: the one only shown, the one opened.
   property var shownUnreadId: 0
   property var openedUnreadId: 0
+  /** The list's current row is the unread chat just shown: the list stays where that row was brought into sight. */
+  function unreadJustShown()
+  {
+    return chats_screen.shownUnreadId !== 0 && chats_list_view.currentIndex === chatListFilterModel.rowOf( "chatId", chats_screen.shownUnreadId )
+  }
 
   // The badged Chats tab pressed (Shell.chooseTab()): the next unread chat
   // (chatListModel.nextUnreadChatId()) brought into view, and opened when
@@ -114,6 +119,16 @@ Item
     return true
   }
 
+  /** The keyboard in the list, when what had it is gone. */
+  function takeFocus() { chats_list_view.forceActiveFocus() }
+
+  /** The Archive's row is about to go to the side bar: the keyboard, if there, goes to the list. */
+  function leaveArchiveRow()
+  {
+    if( archive_row.activeFocus )
+      chats_screen.takeFocus()
+  }
+
   // On the desktop the list holds the keyboard focus while its screen is
   // current, so typing reaches it and opens the search.
   StackView.onActivated:
@@ -131,14 +146,27 @@ Item
     value: chats_header.naturalTitleHeight
   }
 
+  // A phone's keyboard open over a low list, its search open: the title and the pills go, the field and what it finds stay.
+  LowRoom
+  {
+    id: low_room
+    objectName: "lowRoom"
+    height: chats_screen.height - page_edges.SafeArea.margins.top
+    needed: chats_header.naturalTitleHeight - chats_header.SafeArea.margins.top + chats_header.contentHeightBelow + 56 + theme.avatarListSize + 20 // the field and one row
+  }
+  Item { id: page_edges; anchors.fill: parent } // its safe area is the page's, which the header's own margin is not once moved
+  readonly property bool searchAlone: low_room.stage > 0 && !!chats_list_view.headerItem && chats_list_view.headerItem.shown
+
   ColumnLayout
   {
     anchors.fill: parent
+    anchors.topMargin: chats_screen.searchAlone ? page_edges.SafeArea.margins.top : 0
     spacing: 0
 
     ScreenHeader
     {
       id: chats_header
+      visible: !chats_screen.searchAlone
       objectName: "chatsHeader"
       Layout.fillWidth: true
       //: A title or section name: the noun.
@@ -202,7 +230,8 @@ Item
       }
     }
 
-    // "Archive", a row at the top while there is something in it: the chats
+    // "Archive", a row at the top while there is something in it and the side
+    // bar has no icon for it (Shell.placeAsides()): the chats
     // the user archived (or whose peer was hidden), and the chats of
     // BeeBEEP 5.x imported read only -- whoever comes from the 5.x sees it
     // first. An archived chat's unread messages count here, not on the tab.
@@ -211,7 +240,7 @@ Item
       id: archive_row
       objectName: "archiveRow"
       Layout.fillWidth: true
-      visible: chatListModel.archivedChatCount > 0 || chatArchiveListModel.count > 0
+      visible: !chats_screen.searchAlone && !sideBar.archiveShown && ( chatListModel.archivedChatCount > 0 || chatArchiveListModel.count > 0 )
       padding: 0
       topPadding: 10
       bottomPadding: 10
@@ -343,11 +372,14 @@ Item
       ScrollBar.vertical: PageScrollBar { objectName: "chatsScrollBar"; flickable: chats_list_view }
 
       // The current row, in sight at the bottom, stays in sight when the list gets shorter: the header grows by a
-      // few pixels when its magnifier comes back, right after the row was brought there.
+      // few pixels when its magnifier comes back, right after the row was brought there. **A list at its top stays
+      // at its top**, unless that row is the unread chat just shown (showNextUnread()): a window made lower, where the
+      // Archive and BEEP come back from the side bar, would scroll BEEP and the tip of the day out of sight.
       property real heightBefore: 0
       onHeightChanged:
       {
-        if( currentItem && height < heightBefore && currentItem.y >= contentY
+        const at_top = contentY <= originY + 1
+        if( ( !at_top || chats_screen.unreadJustShown() ) && currentItem && height < heightBefore && currentItem.y >= contentY
             && currentItem.y + currentItem.height <= contentY + heightBefore )
           positionViewAtIndex( currentIndex, ListView.Contain )
         heightBefore = height
@@ -366,6 +398,7 @@ Item
         id: chats_search_header
         list: chats_list_view
         replaced: chats_pinned_search.pinned
+        staysPut: () => chats_screen.unreadJustShown()
         //: The verb: a button, or the hint of a search field.
         placeholderText: qsTr( "Search" )
         onTextChanged: chatListFilterModel.filterPrefix = text
@@ -389,6 +422,7 @@ Item
       delegate: ChatListDelegate
       {
         id: chat_row
+        tellsArchived: true
         // Shell.qml decides whether this is a push over the list or a set
         // into the wide window's detail pane.
         onClicked: chats_screen.StackView.view.openConversation(
@@ -408,5 +442,6 @@ Item
   ChatRowMenu
   {
     id: chat_row_menu
+    onOwnWindowRequested: function( chatId ) { chats_screen.StackView.view.ownWindowRequested( chatId ) }
   }
 }

@@ -31,6 +31,7 @@
 #include "PluginParticipantPath.h"
 #include "PluginSessionControlPayload.h"
 #include "SendPriority.h"
+#include "SharedImageRefusal.h"
 
 #include <QJsonArray>
 #include <QJsonObject>
@@ -63,6 +64,13 @@ namespace PluginBridgeWords
 [[nodiscard]] QString reasonWord( PluginSessionControlPayload::Reason reason );
 /** @brief The reason a word names, case-insensitively; false when it names none. */
 [[nodiscard]] bool reasonFromWord( const QString& word, PluginSessionControlPayload::Reason* reason );
+
+/** @brief A refused shared image's `code`: "none", "imageNotOffered", "imageTooLarge", "imageNotSupported", "imageBusy". */
+[[nodiscard]] QString imageRefusalWord( SharedImageRefusal refusal );
+/** @brief The refusal a word names, case-insensitively; None when it names none. */
+[[nodiscard]] SharedImageRefusal imageRefusalFromWord( const QString& word );
+/** @brief A refused shared image's `error`, in English as every error of the bridge. */
+[[nodiscard]] QString imageRefusalText( SharedImageRefusal refusal );
 
 /** @brief {kind: "none"|"direct"|"relay"|"bluetooth", hopCount, rttMsecs (null when unknown), channel: "none"|"probing"|"udp"|"tcp"}. */
 [[nodiscard]] QJsonObject pathToJson( const PluginParticipantPath& path );

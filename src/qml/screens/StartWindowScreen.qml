@@ -42,6 +42,8 @@ Item
   readonly property bool trayAvailable: windowHider.isTrayAvailable()
   // Windows 11 keeps a new tray icon under the "^" arrow: said under the choice, on Windows only.
   readonly property bool windowsTray: Qt.platform.os === "windows"
+  /** Set by a test only: a Mac's own words. */
+  property bool onMac: Qt.platform.os === "osx" || Qt.platform.os === "macos"
 
   ColumnLayout
   {
@@ -98,8 +100,10 @@ Item
           ChoiceRow
           {
             objectName: "startWindowTray"
-            title: qsTranslate( "CloseActionScreen", "Hide it in the tray" )
-            description: !start_window_screen.trayAvailable
+            // A Mac's window is closed and BeeBEEP stays in the Dock, whatever its menu bar shows.
+            title: start_window_screen.onMac ? qsTr( "Keep it closed" ) : qsTranslate( "CloseActionScreen", "Hide it in the tray" )
+            description: start_window_screen.onMac ? qsTranslate( "StartAtLoginRow", "BeeBEEP stays in the Dock and receives your messages." )
+                         : !start_window_screen.trayAvailable
                          ? qsTranslate( "CloseActionScreen", "This desktop has no system tray: the window is minimized instead." )
                          : start_window_screen.windowsTray ? qsTr( "Windows may keep the icon under the ^ arrow, out of sight." ) : ""
             enabled: !startWindowSetting.locked

@@ -45,9 +45,9 @@ it.
   [issues](https://github.com/mastroddi/beebeep/issues/new/choose): the form
   asks which version you run, on which system, what you did, what you
   expected and what happened instead. An issue is public: a log or anything
-  personal goes by mail to bugs@beebeep.net instead.
+  personal goes by mail to support@beebeep.net instead.
 - **Suggest a feature** in the same place, with the form for an idea.
-- **No GitHub account?** Write to bugs@beebeep.net, or open a ticket on
+- **No GitHub account?** Write to support@beebeep.net, or open a ticket on
   SourceForge: https://sourceforge.net/p/beebeep/tickets/.
 - **Report a security problem privately**, never in a public ticket: see
   [SECURITY.md](SECURITY.md).

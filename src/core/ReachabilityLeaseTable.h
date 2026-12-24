@@ -203,6 +203,9 @@ public:
    */
   bool endMesh( const QUuid& uuid, bool* gone = nullptr );
 
+  /** @brief Every uuid with a Nearby or a Mesh claim now. */
+  [[nodiscard]] QList<QUuid> heardOverBluetooth() const;
+
   /** @brief Forgets uuid entirely -- its user row was removed. */
   void forget( const QUuid& uuid );
 

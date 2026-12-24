@@ -568,6 +568,9 @@ private:
   void handleMessageSubscribed( BluetoothLinkInterface& link );
   /** @brief The link's MTU exchange ended after the link was made: its Message connection, if any, writes as much as the new MTU allows from the next frame. */
   void handleLinkMtuChanged( BluetoothLinkInterface& link );
+  /** @brief link, which lets its writes out by the clock, takes frames again: its connection's waiting ones go. */
+  void handleLinkTakesFrames( BluetoothLinkInterface& link );
+
   /**
    * @brief The one decision on a write the stack lost on link: a Message connection on it goes with the whole link; a mesh write's loss, or one on a mesh-only link, keeps it.
    *

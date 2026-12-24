@@ -29,7 +29,7 @@
 #include "ColorContrast.h"
 #include "CoreClient.h"
 #include "Log.h"
-#include "LogText.h"
+#include "PickedFile.h"
 #include "SafePictureReader.h"
 #include "VoicePlaybackController.h"
 
@@ -38,7 +38,6 @@
 #include <QFileInfo>
 #include <QImage>
 #include <QRegularExpression>
-#include <QSaveFile>
 #include <QStandardPaths>
 
 #include <algorithm>
@@ -285,8 +284,7 @@ QByteArray ChatArchiveEntryModel::exportedPng( const QString& hash_hex, QHash<QS
 
 bool ChatArchiveEntryModel::exportTo( const QUrl& file_url )
 {
-  const QString path = file_url.isLocalFile() ? file_url.toLocalFile() : file_url.toString();
-  if( path.isEmpty() || m_entries.isEmpty() )
+  if( m_entries.isEmpty() )
     return false;
 
   static const QRegularExpression icon_image( QStringLiteral( "<img src=\"image://icon/[^\"]*\"[^>]*>" ) );
@@ -320,10 +318,10 @@ bool ChatArchiveEntryModel::exportTo( const QUrl& file_url )
   }
   html += QStringLiteral( "</body>\n</html>\n" );
 
-  QSaveFile file( path );
-  if( !file.open( QIODevice::WriteOnly ) || file.write( html.toUtf8() ) < 0 || !file.commit() )
+  QString reason;
+  if( !PickedFile::write( file_url, html.toUtf8(), &reason ) )
   {
-    qCWarning( lcApp ) << qPrintable( objectName() ) << "could not export the archive to" << qPrintable( LogText::path( path ) );
+    qCWarning( lcApp ) << qPrintable( objectName() ) << "could not export the archive to" << qPrintable( PickedFile::shownInLog( file_url ) ) << ":" << reason;
     return false;
   }
   return true;

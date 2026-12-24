@@ -49,7 +49,7 @@
  * opens, so one signature covers every file of the bundle.
  *
  * **The modes are data, and only the fields a page can use are accepted**:
- * pace, players, required path, `persistent`, `headerAction`, `iconName`.
+ * pace, players, required path, `persistent`, `headerAction`, `inChatMenu`, `iconName`.
  * `needsLiveChannel`, `rings`, `needsMicrophone` and `capturesScreen` are
  * refused when present -- a page has no live channel, no ring and no
  * microphone, and capturing the screen is a native act. **What a person

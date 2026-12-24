@@ -28,6 +28,7 @@
 #include "BluetoothDefaults.h"
 #include "BluetoothPeripheralBackendInterface.h"
 #include "BluetoothSearchProblem.h"
+#include "MeshConfig.h"
 
 #include <QLowEnergyAdvertisingData>
 #include <QLowEnergyCharacteristic>
@@ -37,6 +38,7 @@
 
 #include <functional>
 
+class BluetoothNotifyPacer;
 class QLowEnergyService;
 
 /**
@@ -87,6 +89,7 @@ public:
   void stopAdvertising() override;
   void setPresence( const QByteArray& value ) override;
   void setBeaconId( const QByteArray& beacon_id ) override;
+  void setMeshConfig( const MeshConfig& config ) override;
 
   /** @brief Whether the advertisement is on the air now: the controller in its advertising state, no central connected. */
   [[nodiscard]] bool isOnAir() const;
@@ -138,12 +141,19 @@ private:
   [[nodiscard]] QBluetoothAddress centralAddress() const;
   /** @brief Starts advertising on the controller there is: the service, and the beacon id in the scan response. */
   void advertise();
+  /** @brief controller's advertisement ended, also one BlueZ has not answered yet, which Qt's own stop leaves on the air (BlueZAdvertisements). */
+  static void takeOffTheAir( QLowEnergyController& controller );
   void teardownController();
+  /** @brief Sends value to the central as a notification, **the one way out**: in its turn where the platform needs a pace (BluetoothDefaults::c_platformPacesNotifications), at once elsewhere. */
+  bool notify( QLowEnergyService& service, const QLowEnergyCharacteristic& characteristic, const QByteArray& value );
+  /** @brief The central is gone: its link object, and the notifications still waiting for it. */
+  void forgetLink();
 
   /** @brief Link::close(): after BluetoothDefaults::c_linkCloseDelayMs, drops the central connected as link_generation, if it still is, and advertises again when advertising was on. */
   void scheduleDropCentral( quint64 link_generation );
 
   bool m_sendsScanResponse;
+  BluetoothNotifyPacer* mp_notifyPacer; /**< Kept across centrals: what it learnt of the pace stays. */
   BluetoothLinkObserverInterface* m_observer = nullptr;
   QLowEnergyController* mp_controller = nullptr;
   QLowEnergyService* mp_service = nullptr;

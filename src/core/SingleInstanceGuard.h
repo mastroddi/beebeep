@@ -109,8 +109,9 @@ public:
    * @param take_over The person's answer that the computer the lock names no longer has the folder open: its lock is removed and taken.
    * @param ask_to_raise Whether an owner on this computer is asked to raise its window; without, OwnedHere still comes back and the
    * owner is left as it is.
+   * @param ask_to_reset With ask_to_raise, whether it is also asked to put its windows back first (windowResetRequested()).
    */
-  [[nodiscard]] Acquisition tryAcquire( const QString& data_folder_path, bool take_over = false, bool ask_to_raise = true );
+  [[nodiscard]] Acquisition tryAcquire( const QString& data_folder_path, bool take_over = false, bool ask_to_raise = true, bool ask_to_reset = false );
 
   /** @brief The computer whose lock refused the folder (OwnedElsewhere), as the lock file names it. */
   [[nodiscard]] QString holderHost() const { return m_holderHost; }
@@ -156,9 +157,12 @@ signals:
    */
   void anotherInstanceLaunched();
 
+  /** @brief Emitted before anotherInstanceLaunched() when the later launch carried `--reset-windows`: a window off the screen, BeeBEEP still running. */
+  void windowResetRequested();
+
 private:
-  /** @brief Connects to data_folder_path's owner, if any; with ask_to_raise, hands it the foreground (Windows) and writes the raise byte. */
-  [[nodiscard]] static bool probe( const QString& data_folder_path, bool ask_to_raise );
+  /** @brief Connects to data_folder_path's owner, if any; with ask_to_raise, hands it the foreground (Windows) and writes the raise byte, the reset's before it with ask_to_reset. */
+  [[nodiscard]] static bool probe( const QString& data_folder_path, bool ask_to_raise, bool ask_to_reset = false );
 
   /** @brief Listens on the folder's instance name for a later launch's raise; a bind failure is logged, the lock still holds. */
   void listenForRaise( const QString& data_folder_path );

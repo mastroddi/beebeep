@@ -117,7 +117,7 @@ AbstractButton
         source: mini_app_session_bar.iconSource
         fillMode: Image.PreserveAspectFit
         smooth: true
-        mipmap: true
+        sourceSize: Qt.size( 24 * Screen.devicePixelRatio, 24 * Screen.devicePixelRatio )
         Accessible.ignored: true
       }
 

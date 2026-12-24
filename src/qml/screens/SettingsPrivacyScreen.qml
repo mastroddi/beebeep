@@ -93,6 +93,7 @@ SettingsPage
     {
       objectName: "bluetoothRecognitionRow"
       iconName: "bluetooth"
+      lockedByAdministrator: appController.bluetoothTurnedOffByAdministrator
       title: qsTr( "Who can recognize me over Bluetooth" )
       unavailableBecause: appController.bluetoothTurnedOffNote
       subtitle: unavailableBecause
@@ -197,7 +198,7 @@ SettingsPage
           objectName: "inactiveDaysField"
           Layout.preferredWidth: 110
           text: appController.inactiveUserDays
-          inputMethodHints: Qt.ImhDigitsOnly
+          inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhNoFullscreen
           validator: IntValidator { bottom: 1; top: appController.maxInactiveUserDays }
           Accessible.name: qsTr( "Days of use before removal" )
           Accessible.description: inactive_row.subtitle
@@ -282,7 +283,7 @@ SettingsPage
           objectName: "groupMemberDaysField"
           Layout.preferredWidth: 110
           text: appController.groupMemberDays
-          inputMethodHints: Qt.ImhDigitsOnly
+          inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhNoFullscreen
           validator: IntValidator { bottom: 1; top: appController.maxInactiveUserDays }
           Accessible.name: qsTr( "Days of use before a member of a new group is removed" )
           Accessible.description: group_days_row.subtitle
@@ -339,7 +340,7 @@ SettingsPage
       id: hear_people_row
       objectName: "hearPeopleNearbyRow"
       iconName: "bluetooth"
-      lockedByAdministrator: appController.hearPeopleNearbyLocked
+      lockedByAdministrator: appController.hearPeopleNearbyLocked || appController.bluetoothTurnedOffByAdministrator
       title: qsTr( "Hear people nearby over Bluetooth" )
       unavailableBecause: appController.bluetoothTurnedOffNote
       subtitle: qsTr( "BEEPs from people who are not your contacts. Your device passes them on too. A contact's BEEP and a call for help always reach you." )
@@ -357,7 +358,7 @@ SettingsPage
       id: show_businesses_row
       objectName: "showBusinessesRow"
       iconName: "flag"
-      lockedByAdministrator: appController.showBusinessesLocked
+      lockedByAdministrator: appController.showBusinessesLocked || appController.bluetoothTurnedOffByAdministrator
       title: qsTr( "Show announcements from businesses" )
       unavailableBecause: appController.bluetoothTurnedOffNote
       subtitle: qsTr( "Offers and news from businesses nearby, shown in BEEP. Your device passes them on too." )
@@ -375,7 +376,7 @@ SettingsPage
     {
       objectName: "beepDistanceRow"
       iconName: "walkie-talkie"
-      lockedByAdministrator: appController.beepDistanceLocked
+      lockedByAdministrator: appController.beepDistanceLocked || appController.bluetoothTurnedOffByAdministrator
       title: qsTr( "How far your BEEPs travel over Bluetooth" )
       unavailableBecause: appController.bluetoothTurnedOffNote
       subtitle: qsTr( "A call for help always travels as far as it can." )
@@ -392,7 +393,7 @@ SettingsPage
     {
       objectName: "earlierBeepsRow"
       iconName: "clock"
-      lockedByAdministrator: appController.earlierBeepsLocked
+      lockedByAdministrator: appController.earlierBeepsLocked || appController.bluetoothTurnedOffByAdministrator
       title: qsTr( "Earlier BEEPs over Bluetooth" )
       unavailableBecause: appController.bluetoothTurnedOffNote
       subtitle: qsTr( "BEEPs you missed in the last quarter of an hour, handed over when you meet someone." )
@@ -407,6 +408,7 @@ SettingsPage
     {
       objectName: "blockedBusinessesRow"
       iconName: "block"
+      lockedByAdministrator: appController.bluetoothTurnedOffByAdministrator
       title: qsTr( "Blocked businesses" )
       unavailableBecause: appController.bluetoothTurnedOffNote
       value: appController.blockedBusinesses.length > 0 ? String( appController.blockedBusinesses.length ) : qsTr( "None" )

@@ -91,6 +91,12 @@ QImage UserAvatarImageProvider::decodedAvatar( const UserMedia& avatar_media )
   return decoded;
 }
 
+QString UserAvatarImageProvider::idOf( VNumber numeric_id, const QString& fallback_name, const QString& fallback_color_hex )
+{
+  return QString::number( numeric_id ) + QLatin1String( "/0/" ) + QString::fromLatin1( QUrl::toPercentEncoding( fallback_name ) ) + QLatin1Char( '/' )
+    + QString::fromLatin1( QUrl::toPercentEncoding( fallback_color_hex ) );
+}
+
 QImage UserAvatarImageProvider::requestImage( const QString& id, QSize* size, const QSize& requestedSize )
 {
   const QStringList parts = id.split( QLatin1Char( '/' ) );

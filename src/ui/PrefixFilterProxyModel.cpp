@@ -295,3 +295,8 @@ bool PrefixFilterProxyModel::filterAcceptsRow( int source_row, const QModelIndex
     return true;
   return m_rowFilter.accepts( *sourceModel(), source_row );
 }
+
+bool PrefixFilterProxyModel::matches( const QString& text ) const
+{
+  return m_rowFilter.matches( text );
+}

@@ -44,6 +44,11 @@ Version=1
 ; The circles of every user, locked; empty: no circles. Not set: the user's own.
 ;Names=Doctors, Nurses
 
+[Bluetooth]
+; false: BeeBEEP does not use Bluetooth on this computer, and nobody can turn it on there. Not set, or true: nothing changes
+; (true does not turn it on in BeeBEEP for Windows, which does not use Bluetooth for now).
+;Enabled=false
+
 [PublicAnnouncements]
 ; Over Bluetooth. false: the BEEPs of people nearby who are not contacts are not received; locked.
 ; Not set: the user's own choice (on unless chosen).
@@ -98,6 +103,9 @@ Version=1
 ;TextSize=Default
 ; false: on a computer the Chats and Users lists show their search field only when they are long. A user who chooses otherwise keeps it.
 ;AlwaysShowSearch=true
+; On a computer, at each start: true, an icon in the side bar; false, a row on top of the Chats list. For the Archive, and for BEEP. The person may still change it.
+;ArchiveInSideBar=true
+;BeepInSideBar=false
 
 [Users]
 ; The pill the Users list starts on at each start: all, contacts, online or favorites. The person may still change it.
@@ -194,6 +202,14 @@ Version=1
 ;StartAtLogin=true
 ; How the window comes up at every start: normal (open), minimized or tray; locks "At start" in Settings.
 ;Start=normal
+
+[ChatWindows]
+; A computer's chats in windows of their own. Either word locks the switch in Settings;
+; not set, each person decides. false: no chat leaves the main window.
+;Enabled=true
+; true: every chat opens in its own window, and Enabled is locked on with it; false locks
+; only this switch.
+;EveryChat=false
 
 [Presence]
 ; The minutes without input before a computer shows its person as Away, 0 never,
@@ -306,6 +322,7 @@ Version=1
 ;fileTransferStallMsecs=30000
 ;fileTransferStallMaxMsecs=240000
 ;fileTransferStallAsksMax=24
+;fileTransferFruitlessTriesMax=3
 ;effortLevel=Normal
 ;dialBurst=100
 ;newcomerDialBurst=50
@@ -413,6 +430,8 @@ Version=1
 ;bluetoothAcceptedMeshIdleSecs=180
 ;bluetoothWriteWithResponse=0
 ;bluetoothWriteTimeoutMsecs=3500
+;bluetoothNotifyBurst=12
+;bluetoothNotifyPerSecond=45
 ;bluetoothAdapterPollMsecs=3000
 ;bluetoothAdapterAbsentPollSecs=60
 ;bluetoothStalledFrameSecs=10

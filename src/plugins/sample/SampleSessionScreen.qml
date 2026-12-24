@@ -81,6 +81,7 @@ Item
       {
         id: line_field
         objectName: "sampleLine"
+        inputMethodHints: Qt.ImhNoFullscreen
         Layout.fillWidth: true
         placeholderText: qsTr( "Type something to echo" )
         onAccepted: send_button.clicked()

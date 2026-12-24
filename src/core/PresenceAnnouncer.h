@@ -196,6 +196,16 @@ public slots:
   /** @brief Replaces the numbers; the schedules read them from their next decision. */
   void setConfig( const AnnounceConfig& config );
 
+  /**
+   * @brief The TCP port the Announce tells from now on, when the listener came back on another one.
+   *
+   * **Deliberately announces nothing**: the sockets are being opened again
+   * around it, and an Announce lost on a dead one would still start the
+   * cooldown, making the search that follows wait it out. Whoever opens
+   * them announces right after: restart() at a resume, requestAnnounce() by the search.
+   */
+  void setListenPort( quint16 listen_port );
+
   /** @brief Replaces our circles and node class; a change is announced at once (through the cooldown). */
   void setLocalAnnounce( const LocalAnnounce& local_announce );
 

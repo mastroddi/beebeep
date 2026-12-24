@@ -283,6 +283,14 @@ void RcFile::translate5x( const QHash<QString, QVariant>& written, QHash<QString
   const QString online_only_path = lowered( QStringLiteral( "Gui/ShowOnlyOnlineUsers" ) );
   if( has( online_only_path ) )
     give( RcKeys::c_usersFilter, bool5x( written.value( online_only_path ) ) ? QStringLiteral( "online" ) : QStringLiteral( "all" ), { online_only_path } );
+  // Every new chat in a floating window: every chat in its own, which needs the windows allowed. Only true says something;
+  // 5.x read it as the default of ShowChatsInOneWindow and never wrote it.
+  const QString floating_path = lowered( QStringLiteral( "Gui/AlwaysOpenNewFloatingChat" ) );
+  if( has( floating_path ) && bool5x( written.value( floating_path ) ) )
+  {
+    give( RcKeys::c_chatWindowsEnabled, QStringLiteral( "true" ), { floating_path } );
+    give( RcKeys::c_chatWindowsEveryChat, QStringLiteral( "true" ), { floating_path } );
+  }
   const QString photos_path = lowered( QStringLiteral( "Gui/ShowUserPhoto" ) );
   if( has( photos_path ) )
     give( RcKeys::c_usersShowPhotos, bool5x( written.value( photos_path ) ) ? QStringLiteral( "true" ) : QStringLiteral( "false" ), { photos_path } );

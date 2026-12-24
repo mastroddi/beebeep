@@ -47,9 +47,15 @@
  * **The rule**: the later of `now` and *the value this installation
  * currently holds for that same field, plus one millisecond*. A local
  * change is therefore always strictly newer than what it replaces,
- * whatever the clock says, and nothing else moves: no wire format
- * changes, and no ceiling is put on an incoming date -- a 2099 stamp is
+ * whatever the clock says, and no wire format changes: a later stamp is
  * simply a high version number the next writer goes one millisecond past.
+ *
+ * **Unless the reader has a ceiling**. Whoever reads a profile, an avatar
+ * or a reaction takes any date, so going past it is always enough. Whoever
+ * reads a group aspect refuses a stamp years past its own clock: going one
+ * millisecond past a held 2099 would make a change nobody takes, for ever.
+ * There the caller passes the same ceiling, and a known value past it
+ * counts as none: the change is stamped now.
  *
  * **"Known" is the value this installation currently holds for that one
  * field, whoever wrote it** -- not the last value *we* wrote. That is
@@ -73,9 +79,10 @@ public:
    * @brief The stamp a local change to that field must carry.
    * @param now What the clock says right now -- trusted only as a lower bound.
    * @param known What this installation currently holds for that same field; invalid (never set) simply yields now.
+   * @param ceiling The latest stamp the field's readers take; a known past it counts as never set. Invalid (the default) for a field with none.
    * @return now when it is already strictly later than known, otherwise known + 1 ms.
    */
-  [[nodiscard]] static QDateTime next( const QDateTime& now, const QDateTime& known ) noexcept;
+  [[nodiscard]] static QDateTime next( const QDateTime& now, const QDateTime& known, const QDateTime& ceiling = QDateTime() ) noexcept;
 };
 
 #endif // MM_LASTWRITERSTAMP_H

@@ -30,8 +30,8 @@ import QtQuick.Layouts
 // it: the same field under each, read another way ("User / Network" on the
 // "Add users" page).
 //
-// Each tab is a tab to the assistive tools too, named by its word and said
-// selected; Tab reaches each in the visual order, Space or Enter picks it,
+// Each tab is a button to the assistive tools, named by its word and said on
+// or off, as NavTab and for its reason; Tab reaches each in the visual order, Space or Enter picks it,
 // the focus drawn only for the keyboard. The chosen one differs by its
 // ground, its outline and its weight, never by the colour alone. At a size
 // of text where the words do not fit, they wrap and the track grows.
@@ -82,11 +82,13 @@ Rectangle
         padding: 0
         text: tabData.text
         focusPolicy: Qt.StrongFocus
-        Accessible.role: Accessible.PageTab
+        // The button's own state, not Accessible.checked: Qt tells Windows this one alone.
+        checkable: true
+        autoExclusive: true
+        checked: tab.chosen
+        Accessible.role: Accessible.Button
         Accessible.name: text
         Accessible.focusable: true
-        Accessible.selectable: true
-        Accessible.selected: tab.chosen
         Accessible.onPressAction: tab.clicked()
         Keys.onReturnPressed: tab.clicked()
         Keys.onEnterPressed: tab.clicked()

@@ -281,3 +281,78 @@ test( 'a refused auth is no dropped session: no closed event, no reconnect', asy
   assert.deepEqual( closes, [] );
   assert.equal( FakeSocket.opened.length, 1 );
 } );
+
+/** Lets the promises between two pieces run: a piece leaves only once the one before it was answered. */
+const turn = () => new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+
+test( 'shareImage cuts the picture in pieces a message can carry, one after the other, and tells only whether it was taken', async () =>
+{
+  const { beebeep, socket } = await connected( makeEnvironment( `#session=${ c_session }&token=${ c_token }` ), { maxDataBytes: 5 } );
+  const events = [];
+  beebeep.on( 'data', ( data ) => events.push( data ) );
+  const shared = beebeep.shareImage( new Uint8Array( [ 1, 2, 3, 4, 5, 6, 7 ] ) );
+  assert.deepEqual( socket.sent.slice( 1 ), [ { cmd: 'shareImage', sessionId: c_session, bytes: 'AQIDBAU=', more: true } ] ); // the next waits for its reply
+  socket.receive( { ok: true, data: {} } );
+  await turn();
+  assert.deepEqual( socket.sent.slice( 2 ), [ { cmd: 'shareImage', sessionId: c_session, bytes: 'Bgc=', more: false } ] );
+  socket.receive( { ok: true, data: {} } );
+  // The person has not chosen yet: every other command goes on, its reply its own.
+  const people = beebeep.participants();
+  socket.receive( { ok: true, data: { participants: [] } } );
+  assert.deepEqual( await people, [] );
+  socket.receive( { event: 'imageAnswered', data: { taken: true } } );
+  assert.deepEqual( await shared, { taken: true } );
+
+  // A no is an answer, not an error; and the next picture may go.
+  const refused = beebeep.shareImage( new Uint8Array( [ 9 ] ) );
+  socket.receive( { ok: true, data: {} } );
+  await turn();
+  socket.receive( { event: 'imageAnswered', data: { taken: false } } );
+  assert.deepEqual( await refused, { taken: false } );
+} );
+
+test( 'shareImage rejects the page\'s own mistakes with a fixed code, and is free again after each', async () =>
+{
+  const { beebeep, socket } = await connected( makeEnvironment( `#session=${ c_session }&token=${ c_token }` ), { maxDataBytes: 4 } );
+  // Too large: told at the piece that passes the limit, and no other piece leaves.
+  const large = beebeep.shareImage( new Uint8Array( 40 ) );
+  socket.receive( { ok: false, error: 'the image is too large', code: 'imageTooLarge' } );
+  await assert.rejects( large, { message: 'the image is too large', code: 'imageTooLarge' } );
+  await turn();
+  assert.equal( socket.sent.length, 2 );
+
+  // Not a picture: known only once it was read, so it comes with the answer.
+  const text = beebeep.shareImage( new Uint8Array( [ 1 ] ) );
+  socket.receive( { ok: true, data: {} } );
+  await turn();
+  // One at a time: a second one is refused here, never mixed with the first one's pieces.
+  await assert.rejects( beebeep.shareImage( new Uint8Array( [ 2 ] ) ), { code: 'imageBusy' } );
+  assert.equal( socket.sent.length, 3 );
+  socket.receive( { event: 'imageAnswered', data: { taken: false, code: 'imageNotSupported', error: 'not a PNG or JPEG image' } } );
+  await assert.rejects( text, { message: 'not a PNG or JPEG image', code: 'imageNotSupported' } );
+
+  await assert.rejects( beebeep.shareImage( 'a string' ), TypeError );
+  const after = beebeep.shareImage( new Uint8Array( [ 3 ] ) );
+  assert.equal( socket.sent.length, 4 );
+  socket.receive( { ok: true, data: {} } );
+  await turn();
+  socket.receive( { event: 'imageAnswered', data: { taken: true } } );
+  assert.deepEqual( await after, { taken: true } );
+} );
+
+test( 'a connection closed between the pieces, or before the answer, ends shareImage and leaves nothing waiting', async () =>
+{
+  for( const closed_after of [ 'a piece', 'the last piece' ] )
+  {
+    const { beebeep, socket } = await connected( makeEnvironment( `#session=${ c_session }&token=${ c_token }` ), { maxDataBytes: 2, resumeToken: null } );
+    const shared = beebeep.shareImage( new Uint8Array( closed_after === 'a piece' ? 4 : 2 ) );
+    if( closed_after === 'the last piece' )
+    {
+      socket.receive( { ok: true, data: {} } );
+      await turn();
+    }
+    socket.closeFromServer( 1000, '' );
+    await assert.rejects( shared, /closed/ );
+    await assert.rejects( beebeep.shareImage( new Uint8Array( [ 1 ] ) ), /not connected/ ); // not "busy"
+  }
+} );

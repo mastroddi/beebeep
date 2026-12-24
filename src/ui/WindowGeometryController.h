@@ -73,6 +73,9 @@ public:
   /** @brief How long a window must stay still before its geometry is saved. */
   static constexpr int c_saveDebounceMsecs = 1000;
 
+  /** @brief How long a window that was maximized or full screen has to be back among the others before it is placed again (resetWindow()). */
+  static constexpr int c_leaveLargeMsecs = 300;
+
   /** @brief The share of its screen's short side a window sized to its content may take at most (fitWindowToContent()). */
   static constexpr double c_contentShortSideShare = 0.8;
 
@@ -116,6 +119,23 @@ public:
    */
   Q_INVOKABLE bool restoreWindowGeometry( QWindow* p_window, const QString& group_name );
 
+  /** @brief Forgets group_name and the groups inside it; nothing on a run that writes nothing. */
+  void forgetGroup( const QString& group_name );
+
+  /** @brief Whether saveWindowGeometry() ever wrote under group_name, and nobody forgot it since. */
+  [[nodiscard]] bool hasSavedGeometry( const QString& group_name ) const;
+
+  /**
+   * @brief Makes a window not shown yet maximized if it was when saved under group_name; nothing otherwise.
+   *
+   * Called after restoreWindowGeometry(), whose place and size stay the ones it goes back to. The window must then be shown
+   * as it is (WindowShower::showAsItWas()): QWindow::show() is showNormal(). **A full-screen window comes back at its normal
+   * size**: the full screen is asked for each time, not a way to keep a messenger.
+   * @param p_window The window; ignored if null.
+   * @param group_name Settings group the values were stored under.
+   */
+  Q_INVOKABLE void restoreMaximized( QWindow* p_window, const QString& group_name );
+
   /**
    * @brief Centers a window, frame included, on its screen's available area -- the first run's placement.
    * @param p_window Window to place; ignored if null.
@@ -129,6 +149,33 @@ public:
    * @param chrome What the window shows besides the content, added to it: a header and a status line's height.
    */
   Q_INVOKABLE void fitWindowToContent( QWindow* p_window, const QSize& content, const QSize& chrome );
+
+  /**
+   * @brief Every window back to a clean start: forgetSavedPlaces(), then windowsReset() for those open now.
+   */
+  Q_INVOKABLE void resetWindows();
+
+  /**
+   * @brief Forgets every place, size and visibility saved, whatever window they are of, and the change still waiting to be saved.
+   *
+   * **Found by what saveWindowGeometry() writes, never from a list of
+   * windows**: a window that starts keeping its place tomorrow is
+   * forgotten too. The other values of such a group stay.
+   */
+  void forgetSavedPlaces();
+
+  /**
+   * @brief Puts an open window back as on its first day: out of maximized or full screen, at its first size, centred on its screen.
+   *
+   * **Placed twice when it was large**: a window system takes it out of
+   * that state in its own time, and gives it back its old place and its
+   * title bar meanwhile.
+   * @param p_window The window; ignored if null.
+   * @param first_size The client size it opens with the first time.
+   * @param content The size of what it shows at its own proportions, as fitWindowToContent(): first_size does not count then. Empty for none.
+   * @param chrome What it shows besides content.
+   */
+  Q_INVOKABLE void resetWindow( QWindow* p_window, const QSize& first_size, const QSize& content = QSize(), const QSize& chrome = QSize() );
 
   /**
    * @brief Saves the window's geometry under group_name whenever it moves, resizes or changes visibility, once it has been still for c_saveDebounceMsecs.
@@ -201,6 +248,10 @@ public:
    * @return The client size to apply.
    */
   [[nodiscard]] static QSize fittedClientSize( const QSize& content, const QSize& chrome, const QMargins& frame_margins, const QRect& available_area );
+
+signals:
+  /** @brief Emitted by resetWindows(), the places forgotten: each window open now answers with resetWindow(), its own first size in hand. */
+  void windowsReset();
 
 private:
   /** @brief The window's decoration, its platform window created first if it has none yet. */

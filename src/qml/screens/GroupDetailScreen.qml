@@ -206,34 +206,14 @@ Item
 
           // Admin-only: the picture changes right away (Core::updateGroupAvatar()),
           // unlike name/color which are staged into the Save button below.
-          Rectangle
+          AvatarCameraButton
           {
             visible: group_detail_screen.isLocalUserAdmin
-            width: 36
-            height: 36
-            radius: 18
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.rightMargin: -2
-            anchors.bottomMargin: -2
-            color: theme.accentColor
-            border.width: 3
-            border.color: theme.backgroundColor
-
-            Icon
-            {
-              anchors.centerIn: parent
-              name: "camera"
-              size: 18
-              color: theme.textOnAccentColor
-            }
-
-            MouseArea
-            {
-              anchors.fill: parent
-              cursorShape: Qt.PointingHandCursor
-              onClicked: group_avatar_photo_chooser.open()
-            }
+            anchors.rightMargin: -overhang
+            anchors.bottomMargin: -overhang
+            onClicked: group_avatar_photo_chooser.open()
           }
         }
 

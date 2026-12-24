@@ -174,6 +174,8 @@ QJsonObject Group::toJsonObject() const
   json["members"] = toJsonArray( m_usersId );
   json["membersLastModified"] = toWireTimestamp( m_membersLastModified );
   json["admins"] = toJsonArray( m_adminsId );
+  if( m_adminsBeforeJump )
+    json["adminsBeforeJump"] = toJsonArray( *m_adminsBeforeJump );
   json["adminsLastModified"] = toWireTimestamp( m_adminsLastModified );
 
   // What a forwarder must send unchanged. The avatar's is left out with the
@@ -245,6 +247,9 @@ void Group::fromJsonObject( const QJsonObject& json )
   m_usersId = fromJsonArray( json["members"].toArray() );
   m_membersLastModified = fromWireTimestamp( json["membersLastModified"].toVariant().toLongLong() );
   m_adminsId = fromJsonArray( json["admins"].toArray() );
+  m_adminsBeforeJump.reset(); // absent: the admins' stamp never jumped, or the row is older than this; an empty list is a group that had no admin
+  if( json.contains( QLatin1StringView( "adminsBeforeJump" ) ) )
+    m_adminsBeforeJump = fromJsonArray( json["adminsBeforeJump"].toArray() );
   m_adminsLastModified = fromWireTimestamp( json["adminsLastModified"].toVariant().toLongLong() );
 
   // Absent in a row saved before it existed: every aspect unsigned.

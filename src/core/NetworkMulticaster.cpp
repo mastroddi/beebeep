@@ -104,6 +104,11 @@ bool NetworkMulticaster::startMulticasting( quint16 announce_port, quint16 multi
   return true;
 }
 
+void NetworkMulticaster::setAnnouncePort( quint16 announce_port ) noexcept
+{
+  m_announcePort = announce_port;
+}
+
 bool NetworkMulticaster::startMulticastingIPv6( quint16 announce_port, quint16 multicast_port )
 {
   m_announcePort = announce_port;

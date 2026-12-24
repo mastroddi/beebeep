@@ -35,6 +35,8 @@
 
 #include <functional>
 
+class QWindow;
+
 /**
  * @class ScreenshotBackendInterface
  * @brief What ScreenshotTaker needs from the platform: hide BeeBEEP's windows, know they are gone, grab one screen, show them again; list the other programs' windows and grab one.
@@ -51,13 +53,16 @@ public:
 
   /** @brief The screens a picture can be taken of, by name, in the platform's order. */
   [[nodiscard]] virtual QStringList screenNames() const = 0;
-  /** @brief The screen BeeBEEP's main window is on: the one a screenshot is taken of unless the user chose. */
+  /** @brief The screen of the BeeBEEP window in use, the one with the keyboard: the one a screenshot is taken of unless the user chose. */
   [[nodiscard]] virtual int currentScreen() const = 0;
-  /** @brief Hides every visible BeeBEEP window, remembering each one's state. */
-  virtual void hideWindows() = 0;
+  /**
+   * @brief Hides every visible BeeBEEP window, remembering each one's state.
+   * @param asking_window The window the picture is asked from, the one to come back in front; null when nobody said.
+   */
+  virtual void hideWindows( QWindow* asking_window ) = 0;
   /** @brief True once every window hideWindows() hid is off the screen. */
   [[nodiscard]] virtual bool windowsHidden() const = 0;
-  /** @brief Shows again what hideWindows() hid, as each one was. */
+  /** @brief Shows again what hideWindows() hid, as each one was; the window that asked in front, with the keyboard, and no other takes it meanwhile. */
   virtual void showWindows() = 0;
   /**
    * @brief Grabs screen_index at its native resolution, the windows hidden.

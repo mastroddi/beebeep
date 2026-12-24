@@ -30,9 +30,6 @@
 namespace
 {
 
-// A prefix shorter than this matches the start of the text, one at least this long anywhere in it.
-constexpr int c_containsMinLength = 4;
-
 /** @brief The role of @p role_names named @p role_name, or -1. */
 [[nodiscard]] int roleNamed( const QHash<int, QByteArray>& role_names, const QString& role_name )
 {
@@ -88,7 +85,13 @@ bool RowFilter::setFilterPrefix( const QString& prefix )
   if( m_filterPrefix == trimmed_prefix )
     return false;
   m_filterPrefix = trimmed_prefix;
+  m_search = NameSearch( trimmed_prefix );
   return true;
+}
+
+bool RowFilter::matches( QStringView text ) const
+{
+  return m_search.matches( text );
 }
 
 QString RowFilter::requiredRoleName() const noexcept
@@ -119,6 +122,20 @@ bool RowFilter::setExcludedRoleName( const QString& role_name )
   return true;
 }
 
+QString RowFilter::asideRoleName() const noexcept
+{
+  return m_asideRoleName;
+}
+
+bool RowFilter::setAsideRoleName( const QString& role_name )
+{
+  if( m_asideRoleName == role_name )
+    return false;
+  m_asideRoleName = role_name;
+  forgetRoles();
+  return true;
+}
+
 void RowFilter::forgetRoles() noexcept
 {
   mp_resolvedFor = nullptr;
@@ -133,16 +150,12 @@ bool RowFilter::accepts( const QAbstractItemModel& source, int source_row ) cons
     return false;
   if( m_excludedRole != -1 && source.data( index, m_excludedRole ).toBool() )
     return false;
+  if( m_asideRole != -1 && m_filterPrefix.isEmpty() && source.data( index, m_asideRole ).toBool() )
+    return false;
   if( m_filterPrefix.isEmpty() || m_filterRole == -1 )
     return true;
 
-  const auto found_in = [ this, &source, &index ]( int role )
-  {
-    const QString value = source.data( index, role ).toString();
-    return m_filterPrefix.length() >= c_containsMinLength
-      ? value.contains( m_filterPrefix, Qt::CaseInsensitive )
-      : value.startsWith( m_filterPrefix, Qt::CaseInsensitive );
-  };
+  const auto found_in = [ this, &source, &index ]( int role ) { return m_search.matches( source.data( index, role ).toString() ); };
   return found_in( m_filterRole ) || ( m_alsoFilterRole != -1 && found_in( m_alsoFilterRole ) );
 }
 
@@ -152,6 +165,7 @@ bool RowFilter::readsAnyOf( const QAbstractItemModel& source, const QList<int>& 
     return true;
   resolveRoles( source );
   return ( m_requiredRole != -1 && roles.contains( m_requiredRole ) ) || ( m_excludedRole != -1 && roles.contains( m_excludedRole ) )
+         || ( m_asideRole != -1 && roles.contains( m_asideRole ) )
          || ( m_filterRole != -1 && !m_filterPrefix.isEmpty() && roles.contains( m_filterRole ) );
 }
 
@@ -164,5 +178,6 @@ void RowFilter::resolveRoles( const QAbstractItemModel& source ) const
   m_alsoFilterRole = roleNamed( role_names, m_alsoFilterRoleName );
   m_requiredRole = roleNamed( role_names, m_requiredRoleName );
   m_excludedRole = roleNamed( role_names, m_excludedRoleName );
+  m_asideRole = roleNamed( role_names, m_asideRoleName );
   mp_resolvedFor = &source;
 }

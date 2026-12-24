@@ -203,7 +203,7 @@ LegacyProtocolTranslator::Output LegacyProtocolTranslator::onHandshakeCompleted(
 {
   m_peerHello = peer_hello;
   m_displayName = peer_hello.nickname;
-  m_color = LegacyUserColor::shown( peer_hello.color );
+  m_color = LegacyUserColor::shown( peer_hello.color, m_peerUuid );
   m_identityLastModified = QDateTime::currentDateTimeUtc();
 
   UserPreferences preferences;
@@ -364,7 +364,7 @@ LegacyProtocolTranslator::Output LegacyProtocolTranslator::userFromPeer( const L
 
     const QString nickname = sub_fields.at( c_vCardNicknameField ).trimmed();
     const QString display_name = nickname.isEmpty() ? m_peerHello.nickname : nickname;
-    const QString color = sub_fields.size() > c_vCardColorField && !sub_fields.at( c_vCardColorField ).isEmpty() ? LegacyUserColor::shown( sub_fields.at( c_vCardColorField ) ) : m_color;
+    const QString color = sub_fields.size() > c_vCardColorField && !sub_fields.at( c_vCardColorField ).isEmpty() ? LegacyUserColor::shown( sub_fields.at( c_vCardColorField ), m_peerUuid ) : m_color;
     if( display_name != m_displayName || color != m_color )
     {
       m_displayName = display_name;

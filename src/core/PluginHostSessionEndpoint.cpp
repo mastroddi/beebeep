@@ -45,82 +45,82 @@ QUuid PluginHostSessionEndpoint::localUserId() const
 
 QList<PluginParticipant> PluginHostSessionEndpoint::participants() const
 {
-  return m_host.sessionParticipants( m_sessionId );
+  return m_host.sessionParticipants( sessionId() );
 }
 
 quint32 PluginHostSessionEndpoint::send( const QByteArray& bytes, DeliveryClass delivery_class, quint32 deadline_msecs, SendPriority priority )
 {
-  return m_host.sendFromSession( m_sessionId, QUuid(), bytes, delivery_class, deadline_msecs, priority );
+  return m_host.sendFromSession( sessionId(), QUuid(), bytes, delivery_class, deadline_msecs, priority );
 }
 
 quint32 PluginHostSessionEndpoint::sendTo( const QUuid& participant, const QByteArray& bytes, DeliveryClass delivery_class, quint32 deadline_msecs, SendPriority priority )
 {
-  return m_host.sendFromSession( m_sessionId, participant, bytes, delivery_class, deadline_msecs, priority );
+  return m_host.sendFromSession( sessionId(), participant, bytes, delivery_class, deadline_msecs, priority );
 }
 
 PluginParticipantPath PluginHostSessionEndpoint::pathTo( const QUuid& participant ) const
 {
-  return m_host.pathInSession( m_sessionId, participant );
+  return m_host.pathInSession( sessionId(), participant );
 }
 
 LiveChannel* PluginHostSessionEndpoint::liveChannel() const
 {
-  return m_host.liveChannelForSession( m_sessionId );
+  return m_host.liveChannelForSession( sessionId() );
 }
 
 void PluginHostSessionEndpoint::notify( const QString& title, const QString& text )
 {
-  m_host.notifyFromSession( m_sessionId, title, text );
+  m_host.notifyFromSession( sessionId(), title, text );
 }
 
 void PluginHostSessionEndpoint::end( PluginSessionControlPayload::Reason reason )
 {
-  m_host.endSession( m_sessionId, reason );
+  m_host.endSession( sessionId(), reason );
 }
 
 void PluginHostSessionEndpoint::suspend()
 {
-  m_host.suspendSession( m_sessionId );
+  m_host.suspendSession( sessionId() );
 }
 
 void PluginHostSessionEndpoint::setDataHeld( bool held )
 {
-  m_host.setSessionDataHeld( m_sessionId, held );
+  m_host.setSessionDataHeld( sessionId(), held );
 }
 
 void PluginHostSessionEndpoint::notifyMutedChanged()
 {
-  m_host.notifySessionMutedChanged( m_sessionId );
+  m_host.notifySessionMutedChanged( sessionId() );
 }
 
 QString PluginHostSessionEndpoint::settingsGroup() const
 {
-  return m_host.settingsGroupForSession( m_sessionId );
+  return m_host.settingsGroupForSession( sessionId() );
 }
 
 const QLoggingCategory& PluginHostSessionEndpoint::logCategory() const
 {
-  return m_host.logCategoryForSession( m_sessionId );
+  return m_host.logCategoryForSession( sessionId() );
 }
 
 QVariant PluginHostSessionEndpoint::setting( const QString& key, const QVariant& default_value ) const
 {
-  return m_host.settingForSession( m_sessionId, key, default_value );
+  return m_host.settingForSession( sessionId(), key, default_value );
 }
 
 void PluginHostSessionEndpoint::setSetting( const QString& key, const QVariant& value )
 {
-  m_host.setSettingForSession( m_sessionId, key, value );
+  m_host.setSettingForSession( sessionId(), key, value );
 }
 
 QUuid PluginHostSessionEndpoint::inviterId() const
 {
-  return m_host.sessionInviter( m_sessionId );
+  return m_host.sessionInviter( sessionId() );
 }
 
 void PluginHostSessionEndpoint::sendToGuiPart( const QVariant& value )
 {
-  m_host.sendToGuiPart( m_sessionId, value );
+  m_host.sendToGuiPart( sessionId(), value );
 }
 
 bool PluginHostSessionEndpoint::makesGuiParts() const

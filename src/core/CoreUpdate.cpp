@@ -93,10 +93,11 @@ void Core::startCatalogue( const CataloguePolicy& policy, const QString& folder,
 CatalogueCheckFacts Core::catalogueCheckFacts()
 {
   CatalogueCheckFacts facts;
-  facts.catalogueOffered = m_catalogueReader.hasCatalogue() && m_catalogueReader.fetches() && CataloguePolicy::offersMiniApps();
+  facts.catalogueOffered = m_catalogueReader.hasCatalogue() && m_catalogueReader.fetches() && CataloguePolicy::offersMiniApps( CataloguePolicy::platform() );
   facts.updateChecksOn = m_updateChecker.checksAllowed();
   facts.gamesOn = pluginHost().policy().allows( PluginManifest::Category::Game ) && !pluginHost().areGamesTurnedOff();
   const QList<CatalogueEntry>& entries = m_catalogueReader.entries();
+  facts.everRead = m_catalogueReader.lastRead().isValid();
   facts.listKnown = !entries.isEmpty();
   facts.listedInstalled = std::any_of( entries.cbegin(), entries.cend(), [ this ]( const CatalogueEntry& entry ) { return pluginHost().miniAppVersion( entry.id ) > 0; } );
   const QList<PluginInterface*> registered = pluginHost().registeredPlugins();

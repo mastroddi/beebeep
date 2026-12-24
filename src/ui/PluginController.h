@@ -74,6 +74,7 @@ class PluginController : public QObject
   Q_OBJECT
   Q_PROPERTY( QVariantList plugins READ plugins NOTIFY pluginsChanged )
   Q_PROPERTY( QVariantList turnedOffPlugins READ turnedOffPlugins NOTIFY pluginsChanged )
+  Q_PROPERTY( QVariantList chatMenuApps READ chatMenuApps NOTIFY pluginsChanged )
   Q_PROPERTY( bool isEmpty READ isEmpty NOTIFY pluginsChanged )
   Q_PROPERTY( QVariantList sessions READ sessions NOTIFY sessionsChanged )
   Q_PROPERTY( QStringList loadNotices READ loadNotices NOTIFY loadNoticesChanged )
@@ -101,6 +102,11 @@ public:
    * and groupModes (the modes this build offers to play with others: Play with...).
    */
   [[nodiscard]] QVariantList plugins() const;
+  /**
+   * @brief The Mini Apps the composer's "+" lists (PluginMode::inChatMenu), as the Apps tab orders them: {id, modeId, name, icon, iconUrl};
+   * `icon` is the category's, for one without its own.
+   */
+  [[nodiscard]] QVariantList chatMenuApps() const;
   /** @brief True while no plugin is registered: nothing plugin-related is shown anywhere. */
   [[nodiscard]] bool isEmpty() const;
   /**
@@ -108,9 +114,9 @@ public:
    * rc, PluginPolicy): the Apps tab has no Mini Apps section then, its tools stay. Games off alone leaves the section for the rest.
    */
   [[nodiscard]] bool miniAppsAllowed() const;
-  /** @brief True where the Apps tab shows the Games row: plugins are on, and nobody but the person or the administrator's file decides (in a domain no row at all). */
+  /** @brief True where the Apps tab shows the Games row: plugins are on, and the games are the person's choice or on for good. No row at all where the administrator or a domain turned them off. */
   [[nodiscard]] bool hasGamesSwitch() const;
-  /** @brief True when the administrator's file says whether the games are on: the row is shown as it says, locked. */
+  /** @brief True when it is not the person who decides the games: where the row is shown, they are on, locked. */
   [[nodiscard]] bool gamesSwitchLocked() const;
   /** @brief True while the games are on here, whoever decided. */
   [[nodiscard]] bool gamesOn() const;
@@ -160,8 +166,12 @@ public:
    * is resumed; else a new one opens. A new or resumed session's screen
    * opens on sessionStarted(), as any session's; one that could not open is
    * said as noticeRequested().
+   * @param plugin_id The plugin to play.
+   * @param mode_id Its mode for one.
+   * @param chat_id The chat whose "+" opened it, ID_INVALID from Apps: the session's `openedFromChat` while it runs, the latest
+   * opening's -- where a picture made there goes. **Known here alone**: never in the session's record, never told to the Mini App.
    */
-  Q_INVOKABLE void playAlone( const QString& plugin_id, const QString& mode_id );
+  Q_INVOKABLE void playAlone( const QString& plugin_id, const QString& mode_id, VNumber chat_id = ID_INVALID );
 
   // The sessions
 
@@ -178,8 +188,14 @@ public:
   Q_INVOKABLE void endSession( const QString& session_id );
   /** @brief Puts a persistent active session aside on this side. */
   Q_INVOKABLE void suspendSession( const QString& session_id );
-  /** @brief Runs a suspended session again; sessionStarted() follows when it does. */
-  Q_INVOKABLE void resumeSession( const QString& session_id );
+  /**
+   * @brief Runs a suspended session again; sessionStarted() follows when it does.
+   *
+   * @param session_id The suspended session.
+   * @param over_its_chat True from the session's own screen, which stays where it is: `openedFromChat` is kept. Else (the Apps tab) the
+   * session is taken up from no chat, and it is cleared.
+   */
+  Q_INVOKABLE void resumeSession( const QString& session_id, bool over_its_chat = false );
   /** @brief A screen asks for the session's screen to be shown again (the sessions list's Open): openSessionRequested() for Shell.qml, which owns the navigation. */
   Q_INVOKABLE void requestOpenSession( const QString& session_id );
 
@@ -306,6 +322,7 @@ private:
   CoreClient& m_client;
   QHash<QUuid, PluginSessionMirror*> m_mirrors; /**< Owned, children: one per session running here with a state. */
   QHash<QUuid, GuiPart> m_guiParts;
+  QHash<QString, VNumber> m_openedFromChat; ///< By plugin id, one session for one each: the chat playAlone() was last asked from.
 };
 
 #endif // MM_PLUGINCONTROLLER_H

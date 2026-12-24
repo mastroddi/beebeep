@@ -65,6 +65,22 @@ TabButton
   /** What the paddings below add to reach minimumHeight: the look stays, the hit area grows around it (the rail's icon-only tab is 40 tall without it). */
   readonly property real hitGrowth: Math.max( 0, minimumHeight - ( implicitContentHeight + 8 + ( showLabel ? 6 : 8 ) ) )
 
+  /**
+   * A press begins, the tab not chosen yet: by pointer or key, or by a
+   * screen reader, whose press has no beginning of its own.
+   */
+  signal pressStarted()
+  onPressed: nav_tab.pressStarted()
+  // **Deliberately a button, never a tab, to a screen reader**: on Windows Qt
+  // calls "selected" the tab with the focus, not the open one, so Narrator
+  // finds nothing to press. The open one is told by the button's "on".
+  Accessible.role: Accessible.Button
+  Accessible.onPressAction:
+  {
+    nav_tab.pressStarted()
+    nav_tab.click()
+  }
+
   display: showLabel ? AbstractButton.TextUnderIcon : AbstractButton.IconOnly
   // Named by its word even when only the icon shows (the rail, a narrow bar).
   //: A navigation tab's accessible name: %1 is the tab's name, %2 what its badge counts.
@@ -136,6 +152,7 @@ TabButton
     {
       id: badge_label
       objectName: "navTabBadgeLabel"
+      Accessible.ignored: true // the tab's own name says the number and what it counts
       anchors.centerIn: parent
       text: nav_tab.badgeCount > 99 ? "99+" : nav_tab.badgeCount
       color: nav_tab.badgeTextColor

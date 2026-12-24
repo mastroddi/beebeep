@@ -25,6 +25,8 @@
 #ifndef MM_USERAVATARIMAGEPROVIDER_H
 #define MM_USERAVATARIMAGEPROVIDER_H
 
+#include "CoreTypes.h"
+
 #include <QByteArray>
 #include <QCache>
 #include <QImage>
@@ -96,6 +98,9 @@ public:
    * @param requestedSize The size QML asked for; an invalid/empty size falls back to a small square default.
    */
   QImage requestImage( const QString& id, QSize* size, const QSize& requestedSize ) override;
+
+  /** @brief The id of numeric_id's avatar for a caller in C++, which keeps no cached image: what AvatarImage.qml builds, without a version. */
+  [[nodiscard]] static QString idOf( VNumber numeric_id, const QString& fallback_name, const QString& fallback_color_hex );
 
 private:
   /** @brief The decoded picture of a Photo avatar, from m_decodedAvatars or freshly decoded into it; null if the bytes do not decode. */

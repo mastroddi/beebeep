@@ -28,6 +28,7 @@
 #include "LocalPictureImageProvider.h"
 #include "Log.h"
 #include "LogText.h"
+#include "PickedFile.h"
 #include "SafePictureReader.h"
 
 #include <QImageIOHandler>
@@ -43,7 +44,7 @@ AvatarCropper::AvatarCropper( QObject* parent )
 
 bool AvatarCropper::begin( const QUrl& file_url )
 {
-  const QString path = file_url.isLocalFile() ? file_url.toLocalFile() : file_url.toString();
+  const QString path = PickedFile::pathOf( file_url );
   QImageReader reader( path );
   SafePictureReader::prepare( reader );
   reader.setAutoTransform( true );

@@ -87,8 +87,29 @@ int VoiceRecorder::configuredBitrateBps() const
   return m_settings.value( QLatin1String( c_bitrateSettingsKey ), c_defaultBitrateBps ).toInt();
 }
 
-void VoiceRecorder::start( VNumber chat_id )
+void VoiceRecorder::setUser( QObject* user )
 {
+  const bool said = user != nullptr;
+  if( m_user == user && m_userSaid == said )
+    return; // one gone while it recorded is still news: the others' button waits for it
+  m_user = user;
+  m_userSaid = said;
+  emit userChanged();
+}
+
+void VoiceRecorder::releaseUserWhenIdle()
+{
+  if( !m_isRecording && !m_askingPermission && !m_askingBitrate )
+    setUser( nullptr );
+}
+
+void VoiceRecorder::start( VNumber chat_id, QObject* user )
+{
+  if( m_user && user != m_user )
+  {
+    qCDebug( lcUi ) << qPrintable( objectName() ) << "refuses a recording: another conversation's is not over";
+    return;
+  }
   if( m_askingBitrate && m_cancelWhenStarted )
   {
     // Cancelled while the rate was asked, and wanted again: the one on its way starts after all.
@@ -105,6 +126,7 @@ void VoiceRecorder::start( VNumber chat_id )
     {
       m_startQueued = true;
       m_chatId = chat_id;
+      setUser( user );
     }
     return;
   }
@@ -113,6 +135,7 @@ void VoiceRecorder::start( VNumber chat_id )
   if( mp_microphoneAccess && mp_microphoneAccess->consent() != WindowsMicrophoneConsent::Verdict::Allowed )
   {
     emit microphonePermissionDenied();
+    releaseUserWhenIdle(); // a queued start came here with its user set
     return;
   }
 
@@ -121,9 +144,11 @@ void VoiceRecorder::start( VNumber chat_id )
   if( status == Qt::PermissionStatus::Denied )
   {
     emit microphonePermissionDenied();
+    releaseUserWhenIdle(); // a queued start came here with its user set
     return;
   }
 
+  setUser( user );
   if( status == Qt::PermissionStatus::Undetermined )
   {
     m_askingPermission = true;
@@ -133,7 +158,10 @@ void VoiceRecorder::start( VNumber chat_id )
       if( granted )
         beginRecording();
       else
+      {
         emit microphonePermissionDenied();
+        releaseUserWhenIdle();
+      }
     } );
     return;
   }
@@ -169,12 +197,16 @@ void VoiceRecorder::startBackend( int bitrate_bps, bool lowered )
   m_stopWhenStarted = false;
   m_cancelWhenStarted = false;
   if( cancel_now )
+  {
+    releaseUserWhenIdle();
     return; // discarded before a sound was taken: nothing to start, nothing to say
+  }
   m_isRecording = m_backend.startRecording( bitrate_bps, lowered );
 
   if( !m_isRecording )
   {
     emit recordingFailed( tr( "No microphone is available for recording." ) );
+    releaseUserWhenIdle();
     return;
   }
   if( stop_now )
@@ -278,7 +310,9 @@ void VoiceRecorder::onRecordingFinished( const QByteArray& bytes, qint64 duratio
   }
 
   if( start_queued )
-    start( m_chatId );
+    start( m_chatId, m_user );
+  else
+    releaseUserWhenIdle();
 }
 
 void VoiceRecorder::onRecordingFailed( const QString& reason )
@@ -291,7 +325,9 @@ void VoiceRecorder::onRecordingFailed( const QString& reason )
     emit recordingFailed( reason ); // a discarded recording failing on its way out is no news to anyone
 
   if( start_queued )
-    start( m_chatId );
+    start( m_chatId, m_user );
+  else
+    releaseUserWhenIdle();
 }
 
 void VoiceRecorder::endRecording()

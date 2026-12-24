@@ -115,6 +115,9 @@ public:
    */
   virtual void onWriteLost( BluetoothLinkInterface& link, const QBluetoothUuid& characteristic ) { Q_UNUSED( link ); Q_UNUSED( characteristic ); }
 
+  /** @brief BluetoothLinkInterface::takesFrames() is true again on link: what waited for it may go. */
+  virtual void onLinkTakesFrames( BluetoothLinkInterface& link ) { Q_UNUSED( link ); }
+
   /**
    * @brief The ATT MTU of link was negotiated after the link was reported: BluetoothLinkInterface::mtu() reads the new value from now on.
    *

@@ -53,17 +53,29 @@ const c_reconnectDelayMsecs = 1000;
 const c_resumeKeyPrefix = 'beebeep.resume.';
 const c_eventNames = [ 'started', 'path', 'presence', 'data', 'deliveryFailed', 'suspended', 'ended', 'closed', 'connected' ];
 
+function toView( bytes )
+{
+  if( bytes instanceof Uint8Array )
+    return bytes;
+  if( bytes instanceof ArrayBuffer )
+    return new Uint8Array( bytes );
+  if( ArrayBuffer.isView( bytes ) )
+    return new Uint8Array( bytes.buffer, bytes.byteOffset, bytes.byteLength );
+  throw new TypeError( 'bytes must be a Uint8Array, an ArrayBuffer or a typed array view' );
+}
+
+/** BeeBEEP's refusal as an Error; its `code`, where it has one, is the word a page compares. */
+function refusal( answer, otherwise )
+{
+  const error = new Error( answer.error || otherwise );
+  if( answer.code )
+    error.code = answer.code;
+  return error;
+}
+
 function toBase64( bytes )
 {
-  let view;
-  if( bytes instanceof Uint8Array )
-    view = bytes;
-  else if( bytes instanceof ArrayBuffer )
-    view = new Uint8Array( bytes );
-  else if( ArrayBuffer.isView( bytes ) )
-    view = new Uint8Array( bytes.buffer, bytes.byteOffset, bytes.byteLength );
-  else
-    throw new TypeError( 'bytes must be a Uint8Array, an ArrayBuffer or a typed array view' );
+  const view = toView( bytes );
   let binary = '';
   const c_chunk = 0x8000;
   for( let index = 0; index < view.length; index += c_chunk )
@@ -110,6 +122,7 @@ export function createBeebeep( environment = null )
   let over = false;         // ended, suspended or replaced: never reconnect
   let goneSince = 0;
   let connectPromise = null;
+  let imageWaiting = null;  // the shareImage() under way: { resolve, reject } of its answer
 
   const api = { session: null };
 
@@ -147,8 +160,22 @@ export function createBeebeep( environment = null )
       pending.shift().reject( new Error( reason ) );
   }
 
+  /** Settles the shareImage() under way, if any: what BeeBEEP answered, or the connection gone. */
+  function settleImage( settle )
+  {
+    const waiter = imageWaiting;
+    imageWaiting = null;
+    if( waiter )
+      settle( waiter );
+  }
+
   function onEvent( name, data )
   {
+    if( name === 'imageAnswered' ) // shareImage()'s answer, not an event a page listens to
+    {
+      settleImage( ( waiter ) => ( data.code ? waiter.reject( refusal( data, 'refused' ) ) : waiter.resolve( { taken: data.taken === true } ) ) );
+      return;
+    }
     if( name === 'data' && data && typeof data.bytes === 'string' )
       data = { ...data, bytes: fromBase64( data.bytes ) };
     if( name === 'ended' || name === 'suspended' )
@@ -236,7 +263,7 @@ export function createBeebeep( environment = null )
           if( object.ok )
             waiter.resolve( object.data || {} );
           else
-            waiter.reject( new Error( object.error || 'refused' ) );
+            waiter.reject( refusal( object, 'refused' ) );
         }
       };
       ws.onclose = ( event ) =>
@@ -250,6 +277,7 @@ export function createBeebeep( environment = null )
         }
         // Only a connection that was open is a session's carrier gone: pending requests fail, the listeners hear it.
         rejectPending( 'closed' );
+        settleImage( ( waiter ) => waiter.reject( new Error( 'closed' ) ) );
         const replaced = event.reason === c_closeReplacedReason;
         if( replaced )
           over = true;
@@ -336,6 +364,44 @@ export function createBeebeep( environment = null )
   api.pathTo = ( participant ) => request( 'pathTo', { participant } ).then( ( data ) => data.path );
   /** `notify`: BeeBEEP's own notification -- the one way a page may notify. */
   api.notify = ( title, text ) => request( 'notify', { title, text } ).then( () => undefined );
+  /**
+   * `shareImage`: a picture handed to the person, who may send it into a chat; resolves with `{ taken }`.
+   *
+   * bytes: a PNG or a JPEG, at most 4 MiB and 16 megapixels. BeeBEEP puts it among the files waiting in a chat, and only
+   * the person's Send sends it. `taken` false is the person's or the office's no; true says it is in a chat's composer,
+   * never which chat nor whether it was sent. **Only the page's own mistakes reject**, with a fixed `code`:
+   * `imageTooLarge`, `imageNotSupported` (not a PNG or a JPEG), `imageBusy` (one is already waiting: one at a time).
+   * The answer waits for the person; every other command goes on meanwhile. An older BeeBEEP has no such function:
+   * `typeof beebeep.shareImage === 'function'` before showing a button.
+   */
+  api.shareImage = async function( bytes )
+  {
+    const view = toView( bytes );
+    if( imageWaiting )
+      throw refusal( { error: 'an image is already waiting', code: 'imageBusy' } );
+    const answer = new Promise( ( resolve, reject ) => { imageWaiting = { resolve, reject }; } );
+    const mine = imageWaiting;
+    answer.catch( () => {} ); // a piece refused is thrown below: the answer is then nobody's
+    try
+    {
+      const piece_bytes = ( api.session && api.session.maxDataBytes ) || view.length || 1;
+      let index = 0;
+      do
+      {
+        const next = index + piece_bytes;
+        await request( 'shareImage', { bytes: toBase64( view.subarray( index, next ) ), more: next < view.length } );
+        index = next;
+      } while( index < view.length );
+    }
+    catch( error )
+    {
+      if( imageWaiting === mine ) // a listener of `closed` may have shared another already
+        imageWaiting = null;
+      throw error;
+    }
+    return answer;
+  };
+
   /** `suspend`: a persistent session put aside; `suspended` and the close follow. */
   api.suspend = () => request( 'suspend' ).then( () => undefined );
   /** `end`: the session over for everybody, `ended` (default) or `error`; `ended` and the close follow. */

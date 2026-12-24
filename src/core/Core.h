@@ -521,6 +521,16 @@ public:
    * cursors, read acks), which no dial is worth making for.
    */
   [[nodiscard]] bool hasDeliveriesAwaitingFor( VNumber user_id ) const;
+
+  /**
+   * @brief Whether a transfer with user, paused by its lost link and small enough for Bluetooth, waits for a connection there.
+   *
+   * **Once per pause**: the first connection that comes up, on any link,
+   * ends the asking (onFileTransferActiveRowsForPeerLoaded()). The
+   * receiver asks for its file on it; a send whose receiver asks nothing
+   * would otherwise open a connection after each idle close, for good.
+   */
+  [[nodiscard]] bool hasTransferAwaitingBluetooth( const User& user );
   /** @brief How many items hasDeliveriesAwaitingFor() would find for user_id, each source counted whole: for the log only. */
   [[nodiscard]] int deliveriesAwaitingCount( VNumber user_id ) const;
 
@@ -578,6 +588,15 @@ public:
    * @return True if png_bytes is an acceptable avatar PNG that differs from the current avatar (by content hash); false otherwise, with nothing changed or sent.
    */
   bool updateLocalAvatar( const QByteArray& png_bytes );
+
+  /**
+   * @brief Takes the local user's own avatar away, persists it, and tells every currently connected peer: they draw the initials again.
+   *
+   * A change as any other, with its own lastModified(): a peer away now asks at
+   * its next connection, and is answered with no picture.
+   * @return True if there was an avatar; false otherwise, with nothing changed or sent.
+   */
+  bool removeLocalAvatar();
 
   /**
    * @brief True once the local user has gone through the UI's blocking first-run review screen -- see LocalUserStore::hasBeenConfigured().
@@ -996,19 +1015,49 @@ public:
   void reportBluetoothSearchProblem( BluetoothSearchProblem problem );
 
   /**
-   * @brief This BeeBEEP leaves Bluetooth alone for the whole run (BluetoothTurnedOff): nothing of it is started, and bluetoothSearchProblem() says TurnedOff from now on.
+   * @brief This BeeBEEP leaves Bluetooth alone for the whole run (BluetoothTurnedOff): nothing of it is started, and bluetoothSearchProblem() says why from now on.
    *
    * ServiceHost then makes no Bluetooth thread, at the start nor at a
    * restart, so nothing here may wait for one: a search goes by its other
    * ways, and always-on Bluetooth never starts. **What the person chose
    * before stays in the settings, neither read as on nor written**: it
    * counts again in a BeeBEEP that uses Bluetooth. Nothing said to peers changes.
-   * Call before the services start.
+   * Call before the services start: while they run, setBluetoothUsed() alone.
+   *
+   * @param why TurnedOff, TurnedOffByAdministrator or TurnedOffByPerson: whom the interface names. Anything else turns nothing off.
    */
-  void turnBluetoothOff();
+  void turnBluetoothOff( BluetoothSearchProblem why = BluetoothSearchProblem::TurnedOff );
 
-  /** @brief True after turnBluetoothOff(). */
+  /** @brief True after turnBluetoothOff(), until the person turns their own switch on again. */
   [[nodiscard]] bool isBluetoothTurnedOff() const noexcept;
+
+  /** @brief Whether "Use Bluetooth" is not the person's to change: the administrator or the system turned Bluetooth off. */
+  [[nodiscard]] bool isBluetoothUseLocked() const noexcept;
+
+  /**
+   * @brief The person's "Use Bluetooth" switch: kept (`[Bluetooth] Enabled`) and applied at once.
+   *
+   * Off, all of Bluetooth goes as at a start with it off: its thread ends
+   * (ServiceHost, bluetoothUseChanged()), a search under way goes on by its
+   * other ways, and whoever was reached only over Bluetooth is offline
+   * (forgetBluetoothPeople()). What was on its way over a link ends as when
+   * a link is lost. On, everything is made again, and the search's and
+   * "Bluetooth always on"'s own choices, never written by this one, count
+   * as before.
+   *
+   * @return False, and nothing changes, while isBluetoothUseLocked(); true otherwise, also when used was the choice already.
+   */
+  bool setBluetoothUsed( bool used );
+
+  /**
+   * @brief Whoever is still reached over Bluetooth is offline from now, and nobody is near or heard over the mesh any more.
+   *
+   * ServiceHost calls it once the Bluetooth thread is gone, after what its
+   * manager said at the last moment: nobody is left to say a link is down
+   * or to hear a contact again, and a lease would show them near until it
+   * ran out.
+   */
+  void forgetBluetoothPeople();
 
   /** @brief Why the last Bluetooth search is off the air, BluetoothSearchProblem::None while it is on or before any -- see reportBluetoothSearchProblem(). */
   [[nodiscard]] BluetoothSearchProblem bluetoothSearchProblem() const noexcept;
@@ -3617,6 +3666,12 @@ public:
 
   /** @brief Tests only: how many contents' bytes Core holds for open sends (m_vaultBytes). */
   [[nodiscard]] int vaultBytesHeldForTest() const { return static_cast<int>( m_vaultBytes.size() ); }
+
+  /** @brief Tests only: how many requests wait for their serve with the link count they came at (m_requestsNotedAtLinkLoss). */
+  [[nodiscard]] int fileTransferRequestsNotedForTest() const { return static_cast<int>( m_requestsNotedAtLinkLoss.size() ); }
+
+  /** @brief Tests only: how many sends wait for a lost link to count a request (m_sendsAskedSinceLostLink), and how many transfers hold a count (m_fruitlessTries). */
+  [[nodiscard]] QPair<int, int> fileTransferTriesHeldForTest() const { return { static_cast<int>( m_sendsAskedSinceLostLink.size() ), static_cast<int>( m_fruitlessTries.size() ) }; }
 
   /**
    * @brief Asks beecache.db for a previously vaulted voice note's decrypted bytes, answered asynchronously via voiceMessagePlaybackBytesReady().
@@ -7001,6 +7056,9 @@ signals:
   /** @brief An envelope of this device's own for the Bluetooth mesh, with the hops it may make. Meant for BluetoothManager::sendMeshEnvelope(). */
   void meshEnvelopeSendRequested( const QByteArray& envelope, int hop_limit );
 
+  /** @brief setBluetoothUsed() changed the person's choice while BeeBEEP runs. Meant for ServiceHost, which ends the Bluetooth thread or makes it. */
+  void bluetoothUseChanged( bool used );
+
   /** @brief isBluetoothAlwaysOnEnabled() or bluetoothRecognisedBy() changed, whoever changed it. */
   void bluetoothAlwaysOnSettingsChanged();
 
@@ -9534,11 +9592,14 @@ private:
   /** @brief rotateOwnBluetoothPresence() once bluetoothBeaconRotateSecs have passed since the last one, or early for whoever was just met (noteMetOverBluetooth()), while on the air -- on the tick. */
   void rotateOwnBluetoothPresenceWhenDue( qint64 now_msecs );
 
-  /** @brief bluetoothContactDialRequested() for user when they are heard near, not online and something awaits delivery to them (hasDeliveriesAwaitingFor()). */
+  /** @brief bluetoothContactDialRequested() for user when they are heard near, not online and something awaits delivery to them (hasDeliveriesAwaitingFor()) or a transfer waits for its lost link (hasTransferAwaitingBluetooth()). */
   void dialNearbyForQueuedMessages( const User& user );
 
   /** @brief user was removed, blocked or re-keyed: their pair keys, beacon ids and waiting mesh acks forgotten, the mesh inbox resynced, their Nearby claim ended (nearbyLost(), leaseExpired() when it was the last). */
   void forgetNearby( const User& user );
+
+  /** @brief Ends uuid's Nearby and Mesh claims now: nearbyLost(), meshLost(), and leaseExpired() when one was the last. */
+  void endBluetoothClaims( const QUuid& uuid );
 
   /**
    * @brief BlockOption::EmptyKeptData: the private chat emptied as clearChat() does, the photo and the profile's details gone.
@@ -11116,6 +11177,39 @@ private:
   void broadcastGroupUpdateToMembers( const Group& group );
 
   /**
+   * @brief The latest stamp a group aspect may arrive with: our clock plus `GroupsConfig::aspectStampFutureYears`; invalid -- none -- while that clock looks wrong.
+   */
+  [[nodiscard]] QDateTime groupStampCeiling() const;
+
+  /**
+   * @brief The latest stamp that counts in our own copy of a group: groupStampCeiling(), and none without a certain floor under our clock.
+   *
+   * **Stricter than the incoming one**: refusing an incoming stamp costs a
+   * change until the clock is right, while discounting one we hold lets an
+   * older value in. The build's date proves the clock is not years behind.
+   */
+  [[nodiscard]] QDateTime heldGroupStampCeiling() const;
+
+  /** @brief Hands both ceilings, read from the clock now, to GroupManager. */
+  void refreshGroupStampCeilings();
+
+  /** @brief The stamp a local change to a group aspect carries: LastWriterStamp's, a known value past heldGroupStampCeiling() counting as none. */
+  [[nodiscard]] QDateTime nextGroupStamp( const QDateTime& known ) const;
+
+  /**
+   * @brief Asks members online for every group whose copy here holds a stamp past heldGroupStampCeiling(): the others refused that value and hold another.
+   *
+   * Called when the clock is put right -- a jump, the person's answer --
+   * since the digests that would find the difference travel only at a
+   * link-up. Asked once more after a minute, as a peer that has just
+   * answered for the group ignores the first request.
+   */
+  void askForGroupsStampedPastTheCeiling();
+
+  /** @brief The second request of askForGroupsStampedPastTheCeiling(), when due. Called at every tick. */
+  void askAgainForGroupsStampedPastTheCeiling();
+
+  /**
    * @brief Returns the membersLastModified() timestamp for a membership edit on group: now, or one millisecond past the stored value if now isn't strictly later.
    * @param group The group about to be edited, still carrying its previous membersLastModified().
    */
@@ -11124,6 +11218,8 @@ private:
 
   /** @brief preferences with what the administrator's rc sets in place of the user's own: m_circlesPolicy's list, m_voiceMessagesPolicy. */
   [[nodiscard]] UserPreferences withAdministratorsRules( UserPreferences preferences ) const;
+  /** @brief What updateLocalAvatar() and removeLocalAvatar() share: avatar stamped, kept, persisted and sent to every peer. */
+  void applyLocalAvatar( UserAvatar avatar );
 
   /**
    * @brief Puts the display name m_localDisplayName shows over local_user's, its lastModified bumped when the shown name changes.
@@ -11715,19 +11811,18 @@ private:
   /**
    * @brief Auto-pauses every resident file transfer with a disconnecting peer.
    *
-   * Called from onPeerDisconnected() specifically (network transport only
-   * -- file transfer is network-only, see streamActiveSendTransfers()'s
-   * own Bluetooth-skip comment), not from the shared handleTransportDown()
-   * helper: a peer reachable over both transports whose network leg alone
-   * drops must still have its file transfers paused, even though
-   * handleTransportDown() itself would treat that peer as still online
-   * overall. Scans both m_activeSendTransfers and m_activeReceiveTransfers
+   * Called from onPeerDisconnected(), and from onBluetoothPeerDisconnected()
+   * when no network link is left either -- not from the shared
+   * handleTransportDown() helper: a peer reachable over both transports
+   * whose network leg alone drops must still have its large transfers
+   * paused, even though handleTransportDown() itself would treat that peer
+   * as still online overall; the small ones go on over Bluetooth. Scans both m_activeSendTransfers and m_activeReceiveTransfers
    * for entries matching user_id, tears each down the same way
    * pauseFileTransfer() does (close file, record in
    * m_pausedFileTransferKeys, advance to Paused), but sends no
    * FileTransferControl{Pause} -- there is no live connection left to send
    * it over.
-   * @param user_id The peer that just disconnected over the network.
+   * @param user_id The peer that just disconnected.
    */
   void pauseFileTransfersForDisconnectedPeer( VNumber user_id );
 
@@ -11992,6 +12087,17 @@ private:
 
   /** @brief A link to peer_id came up: its downloads may ask again, and those set aside by their stall resume. */
   void restartStallAsksOf( VNumber peer_id );
+
+  /**
+   * @brief Closes an active download that is about to be Paused, whatever pauses it, and saves how far it got.
+   *
+   * **Saved here, not only every fileTransferCheckpointInterval chunks**:
+   * that is 2 MiB by default and a file over Bluetooth is at most 1 MiB, so
+   * each resume of one asked for it all again from its first byte. Only
+   * the contiguous bytes the worker reported written. An in-memory voice
+   * note has none: nothing of it outlives the pause.
+   */
+  void closePausedReceive( const QUuid& message_id );
 
   /**
    * @brief A download whose stall asks are spent: Paused, held by nobody, its file closed, its slot given back.
@@ -13251,6 +13357,38 @@ private:
    */
   using PeerTransferKey = QPair<QUuid, QUuid>;
 
+  /** @brief Counts a link lost by @p user_id, or its key changed: every request it made before is served no more (serveFileTransferRequest()). */
+  void countLinkLossOf( VNumber user_id );
+
+  /** @brief A transfer a lost link paused, not a person: it asks for a link to its peer, over Bluetooth too when Bluetooth can carry file_size. */
+  void notePausedByLostLink( const PeerTransferKey& key, FileSizeType file_size );
+  /**
+   * @brief A link was lost under this transfer, a download or a send: counts the try when it kept nothing new, starts the count over when it did.
+   *
+   * To be called while the transfer is still active. After
+   * OutboxConfig::fileTransferFruitlessTriesMax in a row a download no
+   * longer resumes by itself over Bluetooth, and neither side asks for a
+   * Bluetooth link for it (hasSpentItsTries()). **Deliberately each side by
+   * its own count**: a sender learns nothing of the receiver's, and a request
+   * that reaches it a link late must not make it ask once more after the
+   * receiver has stopped; a request on a link that exists is still served.
+   */
+  void noteTryOverLostLink( const PeerTransferKey& key, bool kept_something );
+  /**
+   * @brief Drops the counts and the requests waiting to be counted of every transfer neither active nor paused: completed, cancelled, failed.
+   *
+   * Run at each request and at each lost link, so neither grows on a
+   * computer that never loses a link; a send that ends drops its own at once
+   * (rememberEndedSend()). **A send whose original is hashed again keeps its
+   * request** (m_sendRecoveries), as a paused one does. Only a first serve,
+   * neither paused nor active while its row is read, can lose a request to
+   * another arriving in that moment: one try uncounted, one ask more at
+   * worst.
+   */
+  void dropTriesOfEndedTransfers();
+  /** @brief Whether this transfer lost OutboxConfig::fileTransferFruitlessTriesMax links in a row with nothing gained (noteTryOverLostLink()). */
+  [[nodiscard]] bool hasSpentItsTries( const PeerTransferKey& key ) const;
+
   /**
    * @brief Remembers key as a send this run knows ended, completed or canceled (m_endedSendKeys), the oldest forgotten past FileTransfer/EndedSendsRemembered.
    */
@@ -13519,6 +13657,7 @@ private:
     FileSizeType fileSize{ 0 };
     FileSizeType nextOffsetToSend{ 0 }; /**< Where the next chunk read begins; monotonically increasing. */
     FileSizeType lastAckedOffset{ 0 };  /**< The sliding window's own low-water mark -- see streamActiveSendTransfers(). */
+    FileSizeType ackedAtStart{ 0 };     /**< lastAckedOffset when this request's part began: what a try gained is above it (noteTryOverLostLink()). */
     QByteArray contentHash;        /**< The content offered: what a vault send's bytes are held by. */
     QString localPath;             /**< Where the bytes are read from: the person's original; empty for a file BeeBEEP made, read from memory. */
     QString fileName;              /**< ChatMessageAttachment::fileName, duplicated here rather than looked up again, for the rows rebuilt from a live send. */
@@ -13579,6 +13718,7 @@ private:
     FileSizeType bytesReceived{ 0 };     /**< End of the contiguous bytes written from offset 0 -- all the cumulative FileChunkAck may claim, see onChunkWriteCompleted(). */
     QMap<FileSizeType, FileSizeType> writtenBeyondGap; /**< Written ranges (offset -> end) starting past bytesReceived, folded into it once the gap before them fills. */
     FileSizeType lastChunkEnd{ -1 };     /**< End of the chunk flagged last, once written; -1 before. The file is complete when bytesReceived reaches it. */
+    FileSizeType bytesAtStart{ 0 };      /**< bytesReceived when this link's part began: what a try gained is above it. */
     FileSizeType bytesCheckpointed{ 0 }; /**< Last value actually persisted -- see fileTransferCheckpointChanged()'s own doc comment on why this lags. */
     int chunksSinceLastCheckpoint{ 0 };
     QByteArray expectedContentHash;
@@ -13756,6 +13896,21 @@ private:
    * link a person's row asks for at worst is one its scan resumes anyway.
    */
   QSet<PeerTransferKey> m_transfersPausedByLostLink;
+
+  /** The rows of m_transfersPausedByLostLink Bluetooth can carry that had no connection since: what hasTransferAwaitingBluetooth() reads, dropping one gone from there. */
+  QSet<PeerTransferKey> m_transfersAwaitingBluetooth;
+
+  /** Transfers, downloads and sends, whose last links were lost with nothing gained, and how many in a row (noteTryOverLostLink()); in memory only. */
+  QHash<PeerTransferKey, int> m_fruitlessTries;
+
+  /** Sends a request reached since their peer's last lost link: each one try of the receiver's, counted at the next loss (noteTryOverLostLink()). */
+  QSet<PeerTransferKey> m_sendsAskedSinceLostLink;
+
+  /** How many times each peer was left with no link, or changed its key (pauseFileTransfersOf()): what a request's note is checked against. */
+  QHash<VNumber, quint64> m_linkLossesOf;
+
+  /** Sends a request reached, with the count of m_linkLossesOf at its arrival: served only if it is still the count (serveFileTransferRequest()). */
+  QHash<PeerTransferKey, quint64> m_requestsNotedAtLinkLoss;
 
   /** The rows of m_pausedFileTransferKeys setStalledDownloadAside() paused: resumed by restartStallAsksOf(); a key gone from there is dropped there. */
   QSet<PeerTransferKey> m_downloadsSetAsideByStall;
@@ -14447,6 +14602,8 @@ private:
   GroupsConfig m_groupsConfig;
   /** The groups whose far-future aspect stamps were logged in this run (GroupManager::setStampCeiling()): said once each. */
   QSet<QUuid> m_farFutureStampGroups;
+  /** When askAgainForGroupsStampedPastTheCeiling() asks, on m_monotonicClock; nothing when no request waits for it. */
+  std::optional<qint64> m_farStampGroupsAskAgainAt;
   MessageChangeConfig m_messageChangeConfig;
   /** The connection test, both halves -- see startConnectionTest() and ConnectionTestRunner. */
   ConnectionTestRunner m_connectionTestRunner;

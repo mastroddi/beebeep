@@ -45,6 +45,9 @@ namespace
  */
 const QUuid c_defaultGroupUuid( QStringLiteral( "{2f6a9a0e-2d0a-4b57-8b8e-6a6f0e6d6a2f}" ) );
 
+/** How far an admins stamp must move for the set before it to be kept: the least GroupsConfig::aspectStampFutureYears can be, so no stamp past a ceiling escapes it. */
+constexpr int c_adminsJumpYears = 1;
+
 /**
  * A non-admin is trusted for exactly one thing about the members:
  * leaving the group itself -- "I am no longer a member" is
@@ -98,6 +101,21 @@ void clearAspect( Group& group, GroupAspectSigning::Aspect aspect )
   group.setAspectSignature( aspect, GroupAspectSigning::Signature() );
 }
 
+/**
+ * Keeps the admins of before in group when their stamp jumps years ahead (Group::adminsBeforeJump()), and forgets them
+ * when it comes back. Told without a clock, as ours may be the wrong one; a year's jump of an honest group keeps a set
+ * nobody reads, since it is read only under a stamp past the ceiling, and the jump into that one renews it.
+ */
+void noteAdminsJump( Group& group, const VNumberSet& admins_before, const QDateTime& stamp_before, const QDateTime& new_stamp )
+{
+  if( !stamp_before.isValid() || !new_stamp.isValid() )
+    return;
+  if( new_stamp > stamp_before.addYears( c_adminsJumpYears ) )
+    group.setAdminsBeforeJump( admins_before );
+  else if( new_stamp < stamp_before )
+    group.setAdminsBeforeJump( std::nullopt );
+}
+
 /** Takes one aspect of incoming whole -- value, timestamp, signature, and for the members the keys it signs. */
 void copyAspect( Group& local, const Group& incoming, GroupAspectSigning::Aspect aspect )
 {
@@ -120,6 +138,7 @@ void copyAspect( Group& local, const Group& incoming, GroupAspectSigning::Aspect
     local.setSignedMemberKeys( incoming.signedMemberKeys() );
     break;
   case GroupAspectSigning::Aspect::Admins:
+    noteAdminsJump( local, local.adminsId(), local.adminsLastModified(), incoming.adminsLastModified() );
     local.adminsId() = incoming.adminsId();
     local.setAdminsLastModified( incoming.adminsLastModified() );
     break;
@@ -146,9 +165,8 @@ void copyAspect( Group& local, const Group& incoming, GroupAspectSigning::Aspect
  */
 bool applyReAddOfLocalUser( Group& local, const Group& incoming )
 {
-  if( !incoming.hasUser( ID_LOCAL_USER )
-      || !incoming.membersLastModified().isValid()
-      || ( local.membersLastModified().isValid() && incoming.membersLastModified() <= local.membersLastModified() ) )
+  // That it is newer than our leave, the caller has already asked.
+  if( !incoming.hasUser( ID_LOCAL_USER ) )
     return false;
 
   local = incoming;
@@ -217,7 +235,10 @@ void GroupManager::setGroup( const Group& group )
   if( !group.isValid() || group.id() == ID_DEFAULT_CHAT )
     return;
 
-  m_groups.insert( group.id(), group );
+  Group kept = group;
+  if( const auto it = m_groups.constFind( group.id() ); it != m_groups.constEnd() )
+    noteAdminsJump( kept, it.value().adminsId(), it.value().adminsLastModified(), group.adminsLastModified() );
+  m_groups.insert( group.id(), kept );
 }
 
 Group GroupManager::findGroup( VNumber group_id ) const
@@ -291,31 +312,54 @@ bool GroupManager::isFromTheInviter( const JoinFacts& join_facts ) noexcept
   return join_facts.byOldPath || ( join_facts.senderId != ID_INVALID && join_facts.senderId == join_facts.inviterId );
 }
 
-int GroupManager::withoutStampsPastTheCeiling( Group& incoming ) const
+int GroupManager::withoutStampsPast( const QDateTime& ceiling, Group& group )
 {
-  if( !m_stampCeiling.isValid() )
+  if( !ceiling.isValid() )
     return 0;
   int past = 0;
-  const auto past_ceiling = [ this, &past ]( const QDateTime& stamp )
+  const auto past_ceiling = [ &ceiling, &past ]( const QDateTime& stamp )
   {
-    const bool is_past = stamp.isValid() && stamp > m_stampCeiling;
+    const bool is_past = stamp.isValid() && stamp > ceiling;
     past += is_past ? 1 : 0;
     return is_past;
   };
-  if( past_ceiling( incoming.nameLastModified() ) )
-    incoming.setNameLastModified( QDateTime() );
-  if( past_ceiling( incoming.membersLastModified() ) )
-    incoming.setMembersLastModified( QDateTime() );
-  if( past_ceiling( incoming.adminsLastModified() ) )
-    incoming.setAdminsLastModified( QDateTime() );
-  if( past_ceiling( incoming.avatarLastModified() ) )
-    incoming.setAvatarLastModified( QDateTime() );
-  QMap<quint8, GroupTrailingAspect> trailing_aspects = incoming.trailingAspects();
+  if( past_ceiling( group.nameLastModified() ) )
+    group.setNameLastModified( QDateTime() );
+  if( past_ceiling( group.membersLastModified() ) )
+    group.setMembersLastModified( QDateTime() );
+  if( past_ceiling( group.adminsLastModified() ) )
+    group.setAdminsLastModified( QDateTime() );
+  if( past_ceiling( group.avatarLastModified() ) )
+    group.setAvatarLastModified( QDateTime() );
+  QMap<quint8, GroupTrailingAspect> trailing_aspects = group.trailingAspects();
   const qsizetype before = trailing_aspects.size();
   trailing_aspects.removeIf( [ &past_ceiling ]( const QMap<quint8, GroupTrailingAspect>::iterator it ) { return past_ceiling( it.value().lastModified ); } );
   if( trailing_aspects.size() != before )
-    incoming.setTrailingAspects( trailing_aspects );
+    group.setTrailingAspects( trailing_aspects );
   return past;
+}
+
+Group GroupManager::asItCounts( const Group& local ) const
+{
+  Group counted = local;
+  const bool admins_past = m_heldStampCeiling.isValid() && local.adminsLastModified().isValid() && local.adminsLastModified() > m_heldStampCeiling;
+  static_cast<void>( withoutStampsPast( m_heldStampCeiling, counted ) );
+  if( admins_past && local.adminsBeforeJump() )
+    counted.adminsId() = *local.adminsBeforeJump();
+  if( m_heldStampCeiling.isValid() && local.notMemberNoticeAt().isValid() && local.notMemberNoticeAt() > m_heldStampCeiling )
+    counted.setNotMemberNoticeAt( QDateTime() );
+  return counted;
+}
+
+Group GroupManager::asItCounts( const Group& local, const JoinFacts& join_facts ) const
+{
+  return join_facts.byOldPath && !local.hasUser( ID_LOCAL_USER ) ? local : asItCounts( local );
+}
+
+bool GroupManager::holdsAStampPastTheCeiling( const Group& local ) const
+{
+  Group counted = local;
+  return withoutStampsPast( m_heldStampCeiling, counted ) > 0;
 }
 
 bool GroupManager::isNewer( const Group& local, const Group& incoming, GroupAspectSigning::Aspect aspect )
@@ -370,7 +414,7 @@ GroupManager::UpdateOutcome GroupManager::applyIncomingGroupUpdate( const Group&
     return outcome;
   // A stamp past the ceiling is taken as no stamp: never newer, never applied.
   Group incoming = received;
-  outcome.farFutureStamps = withoutStampsPastTheCeiling( incoming );
+  outcome.farFutureStamps = withoutStampsPast( m_stampCeiling, incoming );
   // **Refused whole, as a reader would**: a members list past the bound is
   // one no node can send on. Unreachable from the wire (the decode refuses
   // it first); kept as the model's own guard.
@@ -449,18 +493,22 @@ GroupManager::UpdateOutcome GroupManager::applyIncomingGroupUpdate( const Group&
   }
 
   Group& local = it.value();
+  // What our copy is worth against this snapshot: a stamp of ours past the
+  // ceiling is no stamp either, or the two copies would refuse each other
+  // for ever.
+  const Group held = asItCounts( local, join_facts );
   // Out by a notice is out as by a leave -- unless this snapshot shows the
   // notice bogus, and then it is judged as a member's copy would be.
   if( !local.hasUser( ID_LOCAL_USER ) && !isNoticeShownBogus( local, incoming, authorities ) )
   {
-    if( !isNewer( local, incoming, Aspect::Members ) )
+    if( !isNewer( held, incoming, Aspect::Members ) )
       return outcome;
     if( !incoming.hasUser( ID_LOCAL_USER ) )
     {
       // Not a re-add: nothing for a group we left. Out by a notice, an
       // admin's newer members without us make it out for good.
       const AspectAuthority members = authority_of( Aspect::Members );
-      if( local.isRemovedByNotice() && members.userId != ID_INVALID && local.adminsId().contains( members.userId ) )
+      if( local.isRemovedByNotice() && members.userId != ID_INVALID && held.adminsId().contains( members.userId ) )
       {
         local.setRemovedByNotice( false );
         outcome.changed = true;
@@ -472,7 +520,7 @@ GroupManager::UpdateOutcome GroupManager::applyIncomingGroupUpdate( const Group&
     // of us, left on our copy. A dishonest admin replaying an old
     // acceptance gains nothing here: our leave is newer.
     const bool by_invitation = !join_facts.byOldPath && join_facts.acceptedAt.isValid()
-                               && ( !local.membersLastModified().isValid() || join_facts.acceptedAt > local.membersLastModified() );
+                               && ( !held.membersLastModified().isValid() || join_facts.acceptedAt > held.membersLastModified() );
     if( !by_invitation && !join_facts.byOldPath )
     {
       outcome.adoptionRefused = true;
@@ -504,12 +552,12 @@ GroupManager::UpdateOutcome GroupManager::applyIncomingGroupUpdate( const Group&
 
   // Judged against the admin set as it stood before this snapshot: an
   // admins aspect in the same snapshot must not vouch for its siblings.
-  const VNumberSet admins_before = local.adminsId();
+  const VNumberSet admins_before = held.adminsId();
 
   for( int index = 0; index < static_cast<int>( Aspect::NumAspects ); ++index )
   {
     const Aspect aspect = static_cast<Aspect>( index );
-    if( !isNewer( local, incoming, aspect ) )
+    if( !isNewer( held, incoming, aspect ) )
       continue; // last-writer-wins first: a stale copy is never judged, never refused
 
     const AspectAuthority authority = authority_of( aspect );
@@ -536,7 +584,7 @@ GroupManager::UpdateOutcome GroupManager::applyIncomingGroupUpdate( const Group&
   // with its own signature. One never applied here is still kept.
   for( const GroupTrailingAspect& trailing_aspect : incoming.trailingAspects() )
   {
-    if( !isNewer( local, trailing_aspect ) )
+    if( !isNewer( held, trailing_aspect ) )
       continue; // last-writer-wins first, as for the four
 
     const AspectAuthority authority = authorities.trailing( trailing_aspect.aspect );

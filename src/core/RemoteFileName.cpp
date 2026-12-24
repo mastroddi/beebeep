@@ -26,6 +26,8 @@
 #include "FileTransferDestination.h"
 #include "WindowsDeviceName.h"
 
+#include <QRegularExpression>
+
 #include <algorithm>
 
 namespace
@@ -103,6 +105,19 @@ constexpr char32_t c_zeroWidthJoiner = 0x200D;
   return clean;
 }
 
+/**
+ * @brief Whether text, which holds no '/', is a path Windows writes: a drive ("C:\a"), a root or a share ("\a", "\\host\a"), or one that goes through "." or "..".
+ *
+ * **Deliberately not any text with a '\'**: on Linux and macOS it is a letter of the name like another, and "back\slash.txt"
+ * would arrive as "slash.txt". A relative Windows path without dots ("a\b.txt") is not told from such a name: its '\'
+ * becomes '_', as safe, and nothing of it is lost.
+ */
+[[nodiscard]] bool isWindowsPath( const QString& text )
+{
+  static const QRegularExpression c_path( QStringLiteral( R"(^([A-Za-z]:)?\\|(^|\\)\.\.?\\)" ) );
+  return c_path.match( text ).hasMatch();
+}
+
 /** @brief text's length in UTF-8, without making the bytes. */
 [[nodiscard]] qsizetype utf8Size( QStringView text ) noexcept
 {
@@ -147,9 +162,11 @@ namespace RemoteFileName
 
 QString sanitized( const QString& remote_file_name )
 {
-  // The last component, on either separator: "a/b\c" is "c" on every platform.
-  const qsizetype last_separator = std::max( remote_file_name.lastIndexOf( QLatin1Char( '/' ) ), remote_file_name.lastIndexOf( QLatin1Char( '\\' ) ) );
-  QString name = replaceEach( remote_file_name.mid( last_separator + 1 ), &isForbidden );
+  // The last component: after every '/', and after a '\' where what is left is a path of Windows, never where it is a name.
+  QString last = remote_file_name.mid( remote_file_name.lastIndexOf( QLatin1Char( '/' ) ) + 1 );
+  if( isWindowsPath( last ) )
+    last = last.mid( last.lastIndexOf( QLatin1Char( '\\' ) ) + 1 );
+  QString name = replaceEach( last, &isForbidden );
   while( name.endsWith( QLatin1Char( '.' ) ) || name.endsWith( QLatin1Char( ' ' ) ) )
     name.chop( 1 );
   // Only dots are gone by now ("." and ".." with them): nothing is left.

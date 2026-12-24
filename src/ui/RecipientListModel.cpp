@@ -25,6 +25,7 @@
 #include "RecipientListModel.h"
 
 #include "ChatListModel.h"
+#include "NameSearch.h"
 #include "UserListModel.h"
 
 #include <QHash>
@@ -143,10 +144,10 @@ void RecipientListModel::rebuild()
 
 QList<RecipientRow> RecipientListModel::computeRows() const
 {
-  const QString searched = m_searchText.trimmed();
+  const NameSearch searched( m_searchText );
   const auto is_shown = [ this, &searched ]( const RecipientRow& row )
   {
-    return m_allowedKinds.contains( row.kind ) && ( searched.isEmpty() || row.title.contains( searched, Qt::CaseInsensitive ) );
+    return m_allowedKinds.contains( row.kind ) && searched.matches( row.title );
   };
 
   QHash<VNumber, bool> online_of;

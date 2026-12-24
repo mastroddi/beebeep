@@ -61,6 +61,9 @@ constexpr int c_maxFramesPerFeed = 64;
  */
 constexpr int c_chunkSequenceBytes = 1;
 
+/** Control and Media bytes waiting for a link, at most: one more and its peer does not read. Far over what a Bluetooth link carries in a minute. */
+constexpr qint64 c_maxQueuedBytes = 8 * 1024 * 1024;
+
 /** The prologue's label, with its NUL: the whole Bluetooth handshake's version. */
 constexpr char c_prologueLabel[] = "beebeep-bt-hello-v1";
 
@@ -216,6 +219,7 @@ void BluetoothConnectionSocket::abortConnection()
   SecretBytes::wipe( m_linkConfirmationKey );
   m_linkConfirmationKey.clear();
   m_frameSeal.stop();
+  m_sendQueue.clear();
   m_isHandshakeCompleted = false;
 }
 
@@ -306,7 +310,7 @@ bool BluetoothConnectionSocket::handleSequenceGap( quint8 sequence, quint8 expec
   if( !m_isHandshakeCompleted || m_isEncrypted )
   {
     qCWarning( lcNetwork ) << qPrintable( objectName() ) << "chunk" << sequence << "arrived where" << expected << "was due on this Bluetooth link --"
-                            << lost << "chunk(s) lost on the air: closing the connection";
+                            << lost << "chunk(s) missing, lost or never sent by a side that closed during a file: closing the connection";
     m_hasLostFraming = true;
     sendBye( m_isHandshakeCompleted ? LinkByeReason::AuthenticationFailed : LinkByeReason::HelloMalformed );
     emit abortRequest();
@@ -736,8 +740,6 @@ bool BluetoothConnectionSocket::sendData( const QByteArray& data )
 
 bool BluetoothConnectionSocket::sendPacked( const QByteArray& packed, Message::Type frame_type )
 {
-  // No queue here: a frame is written as soon as it is sealed, so the seal's
-  // order is the write order and its counter counts frames, never chunks.
   // The size is checked before encryption, so a refused frame takes no number.
   if( packed.size() + m_frameSeal.encryptionOverhead() > FrameLimits::c_maxFrameBytes )
   {
@@ -745,6 +747,43 @@ bool BluetoothConnectionSocket::sendPacked( const QByteArray& packed, Message::T
                             << "bytes over this Bluetooth link -- over FrameLimits";
     return false;
   }
+  // **Waiting only on a link that lets its writes out by the clock** (an
+  // Android peripheral): all of a file's frames would otherwise be in the
+  // way of a text written after them.
+  if( m_sendQueue.isEmpty() && m_link.takesFrames() )
+    return writePacked( packed, frame_type );
+
+  const SmartSendClass::Class send_class = SmartSendClass::classFor( frame_type, std::nullopt );
+  const LinkSendQueue::Entry entry{ packed, FrameLimits::c_lengthPrefixBytes + packed.size() + m_frameSeal.encryptionOverhead(), frame_type, send_class };
+  // One Pong owed at a time, the newest, and a bound on what a peer can make us queue: as on the network (ConnectionSocket::sendFrame()).
+  if( frame_type == Message::Type::Pong && m_sendQueue.replaceWaitingControl( entry ).has_value() )
+    return true;
+  if( send_class != SmartSendClass::Class::Bulk
+      && m_sendQueue.queuedBytes( SmartSendClass::Class::Control ) + m_sendQueue.queuedBytes( SmartSendClass::Class::Media ) + entry.wireBytes > c_maxQueuedBytes )
+  {
+    qCWarning( lcNetwork ) << qPrintable( objectName() ) << "more than" << c_maxQueuedBytes << "bytes would wait for this Bluetooth link -- closing the connection";
+    sendBye( LinkByeReason::KeepaliveTimeout );
+    emit abortRequest();
+    return false;
+  }
+  m_sendQueue.enqueue( entry );
+  return true;
+}
+
+void BluetoothConnectionSocket::pumpSendQueue()
+{
+  while( !m_isAborted && m_link.takesFrames() )
+  {
+    const std::optional<LinkSendQueue::Entry> entry = m_sendQueue.takeNext();
+    if( !entry.has_value() || !writePacked( entry->payload, entry->type ) )
+      return;
+  }
+}
+
+bool BluetoothConnectionSocket::writePacked( const QByteArray& packed, Message::Type frame_type )
+{
+  // Sealed at the write, so the seal's order is the write order and its
+  // counter counts frames, never chunks.
   const QByteArray payload = m_frameSeal.encrypt( packed );
   if( payload.isNull() )
   {
@@ -791,7 +830,7 @@ void BluetoothConnectionSocket::sendPing()
 
 bool BluetoothConnectionSocket::checkPongTimeout()
 {
-  if( activityIdleMsecs() < m_config.pongTimeoutMsecs )
+  if( activityIdleMsecs() < m_config.pongTimeoutMsecs || ( m_heldTimer.isValid() && m_heldTimer.elapsed() < m_config.pongTimeoutMsecs ) )
     return false;
 
   qCWarning( lcNetwork ) << qPrintable( objectName() ) << "no activity over this Bluetooth link for" << m_config.pongTimeoutMsecs << "ms -- treating the connection as dead";
@@ -828,6 +867,19 @@ void BluetoothConnectionSocket::onTickEvent()
 
   if( !m_isHandshakeCompleted )
     return;
+
+  // **What we wrote is still here**, let out by the clock: the peer has
+  // not had our question, so its silence says nothing. A long frame at a
+  // slowed pace takes longer than the pong timeout. The clock empties it
+  // whatever the peer does, so the judgement is only put off.
+  if( !m_link.takesFrames() )
+  {
+    m_heldTimer.start();
+    if( !m_keepaliveClock.isNotResponding() )
+      m_keepaliveClock.restartProbe();
+    static_cast<void>( checkStalledFrame() );
+    return;
+  }
 
   if( checkPongTimeout() )
     return;

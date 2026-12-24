@@ -146,7 +146,7 @@ class User;
  * the newest message and none above the oldest one. Comparing each row to
  * its own next-older neighbor (`m_messages.at( row + 1 )`) sidesteps that
  * direction-dependent positioning entirely, and keeps every index-based
- * feature this class already has (`markMessagesReadUpToIndex()`,
+ * feature this class already has (`markMessagesReadBetween()`,
  * `indexOfMessage()`, multi-select) untouched -- no synthetic row is ever
  * inserted into `m_messages`, this is still purely a per-row display flag.
  * `IsFirstMessageOfDayRole` is true for the oldest currently-loaded row
@@ -461,11 +461,11 @@ public:
    *
    * Backs the "N messages to read" banner's own tap-to-jump
    * action -- QML calls this, then `ListView::positionViewAtIndex()`
-   * on the result, mirroring markMessagesReadUpToIndex()'s own split
+   * on the result, mirroring markMessagesReadBetween()'s own split
    * (QML owns the `ListView` call, this model owns deciding which
    * row). "Oldest" means the highest row index -- this model's own
    * newest-first convention (index 0 = newest). Own messages are
-   * skipped (never unread, see markMessagesReadUpToIndex()'s own
+   * skipped (never unread, see markMessagesReadBetween()'s own
    * reasoning). **A -1 result does not mean unreadCount() is 0** --
    * it can also mean the oldest unread message hasn't been paged
    * into m_messages yet; loadUntilOldestUnread() is the jump that
@@ -668,30 +668,42 @@ public:
   Q_INVOKABLE void flushDraft( VNumber chat_id );
 
   /**
-   * @brief Marks every received, not-yet-Read message from row 0 up through oldest_visible_index as Read, via Core::markMessageRead() per message.
+   * @brief Marks Read, through Core::markMessageRead(), the received messages of the rows in view not read yet.
    *
-   * QML's own contract: ConversationScreen.qml computes
-   * oldest_visible_index itself (the highest row index -- oldest
-   * message, this model's own newest-first convention -- currently at
-   * or above the top edge of its `ListView`, via `indexAt()`), since
-   * that is inherently a QML/View geometry concern; everything else
-   * (which of those rows actually need marking -- filtering out the
-   * local user's own messages and anything already Read -- and calling
-   * Core once per remaining message) stays here rather than in QML,
-   * matching the UI layer's own "presentation only, no logic" boundary.
-   * A negative index or an empty model is a silent no-op; an
-   * oldest_visible_index at or past the last row is clamped down to
-   * it -- both defensive against a stale, geometry-computed index
-   * racing a model reset, never expected in ordinary use.
-   * @param oldest_visible_index Highest row index currently visible in the conversation's `ListView`; every row from 0 up to and including this one is considered "seen".
+   * QML says which rows are in view (`ListView` geometry); which of them need marking, and asking Core for each, is here.
+   * **Deliberately both ends**: a row below the view -- arrived while the person reads higher up, or passed over by a jump --
+   * was not seen, and marking it would tell its sender "Read". What stays unread so is anywhere in the chat, not only its
+   * oldest part: whoever counts goes row by row. A negative oldest or an empty model does nothing; an index past the rows is
+   * brought back to them.
+   * @param newest_visible_index Lowest row index in view (0 is the newest message).
+   * @param oldest_visible_index Highest row index in view.
    */
-  Q_INVOKABLE void markMessagesReadUpToIndex( int oldest_visible_index );
+  Q_INVOKABLE void markMessagesReadBetween( int newest_visible_index, int oldest_visible_index );
+
+  /**
+   * @brief The view moves under the person's hand and shows these rows now: they, and the ones between them and the rows it showed at the call before, were passed.
+   *
+   * What one scrolls past counts as read, as in WhatsApp and Telegram; marked when the view rests, markPassedMessagesRead().
+   * **Held by uuid**: a message that arrives meanwhile, or an older page, moves every row. An index out of the rows changes nothing.
+   * @param newest_visible_index Lowest row index in view (0 is the newest message).
+   * @param oldest_visible_index Highest row index in view.
+   */
+  Q_INVOKABLE void noteRowsPassed( int newest_visible_index, int oldest_visible_index );
+
+  /** @brief A movement begins or has ended: the rows in view next are not joined to the last ones, a jump may be between them. */
+  Q_INVOKABLE void endPassing();
+
+  /** @brief Marks Read, one by one as markMessagesReadBetween(), what was passed since the last call, and forgets it. */
+  Q_INVOKABLE void markPassedMessagesRead();
+
+  /** @brief Forgets what was passed, marking nothing: the chat is not looked at any more. */
+  Q_INVOKABLE void forgetPassedMessages();
 
   /**
    * @brief Marks every currently-unread message in the open chat as Read, via Core::markChatRead().
    *
    * The explicit "mark all as read" action -- the user-triggered
-   * counterpart to markMessagesReadUpToIndex()'s own scroll-driven
+   * counterpart to markMessagesReadBetween()'s own scroll-driven
    * marking, for whatever a visibility pass hasn't reached yet (or
    * never will, e.g. a chat left scrolled up). A thin passthrough, same
    * shape as sendMessage(): the model already owns "which chat is
@@ -824,6 +836,17 @@ public:
 
   /** @brief Cancels an in-progress reply without sending anything -- ConversationScreen.qml's own reply banner close button. A silent no-op if replyActive() is already false. */
   Q_INVOKABLE void cancelReply();
+
+  /**
+   * @brief The reply and the edit under way, for the composer of the same chat in another window; opaque to QML, taken by takeComposerState().
+   *
+   * The whole of each, never their uuids alone: the other window's history
+   * loads after its composer is there, and may stop short of the message.
+   */
+  [[nodiscard]] Q_INVOKABLE QVariant composerState() const;
+
+  /** @brief Goes on with another model's composerState() in place of the draft's own reply; anything else changes nothing. */
+  Q_INVOKABLE void takeComposerState( const QVariant& composer_state );
 
   /** @brief Whether the local user may edit message_uuid now -- Core::editRefusalFor() on the loaded row; false for a row not loaded. MessageActionsPopup.qml offers Edit by it. */
   [[nodiscard]] Q_INVOKABLE bool canEditMessage( const QUuid& message_uuid ) const;
@@ -1191,6 +1214,12 @@ signals:
   void editChanged();
   void sendPendingChanged();
   /**
+   * @brief A message the person sent -- a text, a file, a voice note, a poll -- is among the open chat's rows, for the first time: the view goes to it.
+   *
+   * **Deliberately not for what they did not send to be read there**: an automatic reply, or the answer to an invitation, whose card they are looking at.
+   */
+  void ownMessageAdded();
+  /**
    * @brief A send of the open chat answered: what was sent ("message", "preset", "code", "poll", "edit") and why it was refused, empty when it went.
    *
    * Emitted for the chat that sent it alone: an answer that comes after
@@ -1506,7 +1535,7 @@ private:
    * Everything is read from the published plugins domain (CoreStatePlugins), never from Core. The state is derived
    * from the session's record when this side still holds one (the inviter's invite of that
    * user, our own answer on the invited side, the session started, suspended or over), else from the answer rows in
-   * the chat -- of two answer rows of one session, the oldest -- else from the expiry by Core's clock: "pending" (the buttons), "accepted", "declined", "busy",
+   * the chat -- of two answer rows of one session, the oldest; an accepted one is over, for no start comes without a record -- else from the expiry by Core's clock: "pending" (the buttons), "accepted", "declined", "busy",
    * "unavailable", "expired", "replaced", "started", "suspended", "over". A received one the rc policy suppresses
    * (PluginHost::isInvitationSuppressed(), an older bubble) is `hidden`. `canOpen` is the card's way back to a session
    * this side takes part in: "started" with a screen of its own (Open), or "suspended" (Resume); never for a mode that
@@ -1664,6 +1693,13 @@ private:
   /** See unreadMentionCount(). */
   int m_unreadMentionCount{ 0 };
 
+  /** The unread messages passed since the view's last rest -- see noteRowsPassed(). */
+  QSet<QUuid> m_passedUuids;
+
+  /** The two ends of the view at the last noteRowsPassed() of this movement; null before the first. */
+  QUuid m_passedNewestUuid;
+  QUuid m_passedOldestUuid;
+
   /** See mentionColor() and mentionMeBackgroundColor(); the light theme's accent until the screen sets them. */
   QColor m_mentionColor{ 0x02, 0x77, 0xBD };
   QColor m_mentionMeBackgroundColor{ 0xE3, 0xF2, 0xFB };
@@ -1815,6 +1851,17 @@ private:
 
   /** Multi-select mode's own selected-message set -- see isSelectionActive()/selectedCount()'s own doc comments. Local UI state only, never persisted, never touches Core. */
   QSet<QUuid> m_selectedMessageUuids;
+
+  /** composerState()'s own shape: a reply's fields and an edit's, each null when there is none. */
+  struct ComposerState
+  {
+    QUuid replyToMessageUuid;
+    VNumber replyToSenderId{ ID_INVALID };
+    QString replyToTextExcerpt;
+    ChatMessageAttachment replyToAttachment;
+    QUuid editingMessageUuid;
+    QString editingOriginalText;
+  };
 
   /** Reply mode's own in-progress state -- see isReplyActive()/startReply()'s own doc comments. Null/ID_INVALID/empty together when no reply is in progress, the same "all three together" convention ChatMessage's own reply-to fields already use. */
   QUuid m_replyToMessageUuid;

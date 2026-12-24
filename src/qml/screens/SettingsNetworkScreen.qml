@@ -274,6 +274,27 @@ SettingsPage
       }
     }
 
+    // All of BeeBEEP's Bluetooth, applied live. The one row that says why
+    // when it is not the person's to change; off, "Bluetooth always on"
+    // below has nothing to say and is not there.
+    SettingsRow
+    {
+      objectName: "useBluetoothRow"
+      iconName: "bluetooth"
+      title: qsTr( "Use Bluetooth" )
+      lockedByAdministrator: appController.bluetoothTurnedOffByAdministrator
+      unavailableBecause: appController.bluetoothUseHeldNote
+      //: Under the "Use Bluetooth" switch, which turns on and off all that BeeBEEP does with Bluetooth, never the device's own Bluetooth.
+      subtitle: unavailable ? unavailableBecause : qsTr( "To find and reach people nearby without Wi-Fi. Turned off, BeeBEEP does not use Bluetooth." )
+      trailing: ToggleSwitch
+      {
+        objectName: "useBluetoothSwitch"
+        Accessible.name: qsTr( "Use Bluetooth" ) // the row's title: the switch has no text of its own
+        checked: appController.usesBluetooth
+        onToggled: appController.updateUsesBluetooth( checked )
+      }
+    }
+
     // On the air over Bluetooth between searches, while the app is in
     // front: applied live. Until the system allows Bluetooth it waits,
     // said under the switch, with the one way to ask here -- only a tap
@@ -282,13 +303,12 @@ SettingsPage
     {
       id: bluetooth_always_on_row
       objectName: "bluetoothAlwaysOnRow"
+      visible: appController.usesBluetooth
       iconName: "bluetooth"
       title: qsTr( "Bluetooth always on" )
       //: Beside the "Bluetooth always on" option on a computer, where Bluetooth is off until turned on and not final yet.
-      tag: appController.bluetoothExperimental && !unavailable ? qsTr( "Experimental" ) : ""
-      unavailableBecause: appController.bluetoothTurnedOffNote
-      subtitle: unavailable ? unavailableBecause
-        : appController.bluetoothAllowed
+      tag: appController.bluetoothExperimental ? qsTr( "Experimental" ) : ""
+      subtitle: appController.bluetoothAllowed
         ? qsTr( "While BeeBEEP is open, your contacts nearby see you and can write to you without Wi-Fi. Turn it off if Wi-Fi gets slow." )
         : appController.bluetoothRefusal.length > 0 ? appController.bluetoothRefusal
         : qsTr( "Starts once BeeBEEP may use Bluetooth." )

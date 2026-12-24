@@ -4,40 +4,42 @@ BeeBEEP is a secure messenger that needs no server and no internet. The
 people on the same local network -- an office, a school, a ship, a home --
 find each other by themselves, chat one to one or in groups, and send each
 other files. Every message and every file is encrypted from end to end.
-When the Wi-Fi is gone, phones and computers nearby keep talking over
-Bluetooth.
+When the Wi-Fi is gone, devices nearby keep talking over Bluetooth (not yet
+on Windows).
 
-BeeBEEP has been around for twenty years. This is BeeBEEP 6, rewritten
+BeeBEEP has been around for twenty years. Today's BeeBEEP is rewritten
 from scratch on Qt 6 by its author.
 
 ## What it does
 
 - **No server, no account, no cloud.** Each BeeBEEP finds the others on the
   local network, and your messages, your name and your contacts never leave
-  it. The one thing BeeBEEP asks the Internet is whether a new version
-  exists, and you can read what it sends on
-  https://www.beebeep.net/docs/what-is-beebeep. No tracking.
+  it. BeeBEEP asks its website whether a new version exists and, on
+  Android once you have opened it, for the catalogue of Mini Apps; what it
+  sends is on https://www.beebeep.net/docs/what-is-beebeep. No tracking.
 - **Encrypted end to end.** Messages, group chats and file transfers are
   protected with AES-256-GCM over an X25519 key exchange, through OpenSSL 3.
 - **Wi-Fi, LAN and Bluetooth.** It talks over the local network and falls
-  back to Bluetooth Low Energy between devices close to each other. A peer
-  that reaches two others that cannot see each other may pass messages on
-  for them.
-- **Chats and files.** One-to-one chats, groups with administrators, a chat
-  with everyone on the network, voice messages, file transfers checked with
-  SHA-256.
-- **Plugins.** Signed plugins and HTML5 mini-apps (card games are the first)
-  add sessions shared between peers.
+  back to Bluetooth Low Energy between devices close to each other: on
+  Android, and as an experiment on macOS and Linux; not yet on Windows. A
+  peer that reaches two others that cannot see each other may pass messages
+  on for them.
+- **Chats and files.** One-to-one chats, groups with administrators, BEEP (the
+  room of whoever is online now), voice messages, file transfers checked
+  with SHA-256.
+- **Plugins.** Signed plugins add voice calls and screen sharing; HTML5 Mini
+  Apps, card games among them, are used alone or with others.
 - **A console** for programs: a local socket through which a script or a bot
   drives a running BeeBEEP.
 - **A node without a window**, `beebeep-relay`, for a computer that should
-  keep a network's messages moving with nobody in front of it.
+  keep a network's messages moving with nobody in front of it. It is in the
+  source; its packages are not published yet.
 - **It talks to BeeBEEP 5.x** during the move from the previous generation.
 
 ## Platforms
 
-Windows, macOS and Linux on computers; Android and iOS on phones and
-tablets.
+Windows, macOS and Linux on computers; Android on phones and tablets. For
+iPhone and iPad, not yet: BeeBEEP for them comes later.
 
 ## Download
 
@@ -55,11 +57,11 @@ To build BeeBEEP yourself, read [BUILDING.md](BUILDING.md).
 
 Open an [issue](https://github.com/mastroddi/beebeep/issues/new/choose) in
 this repository: the form asks what is needed. Without a GitHub account,
-write to bugs@beebeep.net, or open a ticket on SourceForge:
+write to support@beebeep.net, or open a ticket on SourceForge:
 https://sourceforge.net/p/beebeep/tickets/.
 
 An issue and a ticket are public: send a log, or anything personal, by mail
-to bugs@beebeep.net. A security problem is never reported in public: read
+to support@beebeep.net. A security problem is never reported in public: read
 [SECURITY.md](SECURITY.md).
 
 ## Contributing

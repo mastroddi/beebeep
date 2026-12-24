@@ -27,6 +27,7 @@
 #include "BirthDateRules.h"
 #include "CoreClient.h"
 #include "ShownPresence.h"
+#include "ShownRowValues.h"
 #include "TextRules.h"
 #include "NetworkAddress.h"
 
@@ -64,6 +65,12 @@ UserListModel::UserListModel( CoreClient& client, QObject* parent )
   setObjectName( QStringLiteral( "UserListModel" ) );
 
   reload();
+  mp_shownRows = new ShownRowValues( *this, UserIdRole, { DisplayNameRole, ColorHexRole, IsOnlineRole, AvatarVersionRole, LastConnectionRole,
+                                                          IsContactRole, IsEffectiveContactRole, ContactSuspendedRole, IsLegacyRole,
+                                                          IsAddableToGroupRole, IsFavoriteRole, IsBlockedRole, IsNotRespondingRole,
+                                                          LegacyVersionRole, RelayNameRole, InDefaultChatReachRole, IsReachedThroughRelayRole,
+                                                          IsReachableRole, IsInvitableAsNewContactRole, IsGroupCandidateRole, IsNearbyRole,
+                                                          PresenceRole, DeviceNameRole } );
 
   connect( &m_client, &CoreClient::userConnected, this, &UserListModel::refreshUser );
   connect( &m_client, &CoreClient::userDisconnected, this, &UserListModel::refreshUser );
@@ -79,11 +86,13 @@ UserListModel::UserListModel( CoreClient& client, QObject* parent )
   {
     bool rows_changed = false;
     for( const User& user : users().remoteUsers() )
-      rows_changed = patchUser( user.id() ) || rows_changed;
+      rows_changed = patchUser( user.id(), Repaint::ChangedRoles ) || rows_changed;
     emit onlineCountChanged();
     if( rows_changed )
       emit countChanged();
     refreshDefaultChatReach(); // what it compares with follows the state
+    if( rowCount() > 0 )
+      emit dataChanged( index( 0 ), index( rowCount() - 1 ), { StateCaughtUpRole } );
   } );
   connect( &m_client, &CoreClient::savedDataLoaded, this, &UserListModel::reload );
   connect( &m_client, &CoreClient::joinedNetworksChanged, this, &UserListModel::refreshRelationships );
@@ -442,13 +451,13 @@ void UserListModel::refreshDefaultChatReach()
 
 void UserListModel::refreshUser( VNumber user_id )
 {
-  const bool rows_changed = patchUser( user_id );
+  const bool rows_changed = patchUser( user_id, Repaint::EveryRole );
   emit onlineCountChanged();
   if( rows_changed )
     emit countChanged();
 }
 
-bool UserListModel::patchUser( VNumber user_id )
+bool UserListModel::patchUser( VNumber user_id, Repaint repaint )
 {
   const CoreStateUsers& users = this->users();
   const User user = users.findUser( user_id );
@@ -463,11 +472,9 @@ bool UserListModel::patchUser( VNumber user_id )
   if( row >= 0 )
   {
     const QModelIndex model_index = index( row );
-    emit dataChanged( model_index, model_index, { DisplayNameRole, ColorHexRole, IsOnlineRole, AvatarVersionRole, LastConnectionRole,
-                                                  IsContactRole, IsEffectiveContactRole, ContactSuspendedRole, IsLegacyRole, IsAddableToGroupRole,
-                                                  IsFavoriteRole, IsBlockedRole, IsNotRespondingRole, LegacyVersionRole, RelayNameRole,
-                                                  InDefaultChatReachRole, IsReachedThroughRelayRole, IsReachableRole, IsInvitableAsNewContactRole,
-                                                  IsGroupCandidateRole, IsNearbyRole, PresenceRole, DeviceNameRole } );
+    const QList<int> roles = repaint == Repaint::EveryRole ? mp_shownRows->roles() : mp_shownRows->changedRoles( row );
+    if( !roles.isEmpty() )
+      emit dataChanged( model_index, model_index, roles );
     return false;
   }
 

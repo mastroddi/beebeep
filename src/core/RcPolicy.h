@@ -212,6 +212,19 @@ namespace RcPolicy
 [[nodiscard]] PublicAnnouncementsPolicy publicAnnouncementsPolicy( const QString& rc_file_path, QStringList* warnings = nullptr );
 
 /**
+ * @brief Reads `[Bluetooth] Enabled` of rc_file_path: true when the administrator keeps Bluetooth off on this computer.
+ *
+ * Only false turns it off. Empty, absent or true says nothing: true does
+ * not turn Bluetooth on where the system itself is left alone
+ * (BluetoothTurnedOff). Another word is a warning and off, the safe side,
+ * as `[PublicAnnouncements]`' switches do.
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word that is no boolean; may be null.
+ */
+[[nodiscard]] bool turnsBluetoothOff( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
  * @brief Reads `[Security] AlwaysDeleteSecurely` of rc_file_path: the administrator's "Always delete data securely", locked by a boolean word.
  *
  * Empty or absent leaves it to the person (nullopt); another word is a
@@ -470,6 +483,20 @@ namespace RcPolicy
 [[nodiscard]] std::optional<bool> alwaysShowSearchDefault( const QString& rc_file_path, QStringList* warnings = nullptr );
 
 /**
+ * @brief `[Appearance] ArchiveInSideBar` of rc_file_path: whether a computer's side bar starts with the Archive's icon, in place of its row in the Chats list; nothing when the rc does not say.
+ *
+ * A start, never a lock, as usersCompactListStart(): **not** a default for
+ * who has not chosen, as the section's other keys.
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word that is no boolean; may be null.
+ */
+[[nodiscard]] std::optional<bool> archiveInSideBarStart( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/** @brief `[Appearance] BeepInSideBar` of rc_file_path: the same for BEEP, the chat with everyone online. */
+[[nodiscard]] std::optional<bool> beepInSideBarStart( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
  * @brief `[Users] ShowPhotos` of rc_file_path: whether the Users and Chats lists show profile photos, locked by a boolean word.
  *
  * Empty or absent leaves it to the person (nullopt); another word is a
@@ -537,6 +564,30 @@ namespace RcPolicy
  * @param warnings Appended with one line for a word it does not know; may be null.
  */
 [[nodiscard]] std::optional<QString> windowStart( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief `[ChatWindows] Enabled` of rc_file_path: whether a chat may leave the main window for one of its own, locked by a boolean word.
+ *
+ * Empty or absent leaves it to the person (nullopt); another word is a
+ * warning and leaves it to the person too. What `[ChatWindows] EveryChat`
+ * adds to it is ChatWindowsSetting's.
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word that is no boolean; may be null.
+ */
+[[nodiscard]] std::optional<bool> chatWindowsEnabled( const QString& rc_file_path, QStringList* warnings = nullptr );
+
+/**
+ * @brief `[ChatWindows] EveryChat` of rc_file_path: whether every chat opens in a window of its own, locked by a boolean word.
+ *
+ * Empty or absent leaves it to the person (nullopt); another word is a
+ * warning and leaves it to the person too. A 5.x
+ * `[Gui] AlwaysOpenNewFloatingChat=true` comes here, with `Enabled` (RcFile).
+ *
+ * @param rc_file_path The rc file, either form (RcFile).
+ * @param warnings Appended with one line for a word that is no boolean; may be null.
+ */
+[[nodiscard]] std::optional<bool> chatWindowsEveryChat( const QString& rc_file_path, QStringList* warnings = nullptr );
 
 } // namespace RcPolicy
 

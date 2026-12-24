@@ -282,8 +282,12 @@ Item
   /** Starts a reply to this message where one is offered: the menu's Reply, the swipe to the right and the hover icon. */
   function startReplyHere()
   {
-    if( message_bubble.replyOffered )
-      chatMessageListModel.startReply( model.messageUuid )
+    if( !message_bubble.replyOffered )
+      return
+    chatMessageListModel.startReply( model.messageUuid )
+    // Reply goes on to typing: the field is asked for, whether it was pressed before or not.
+    if( message_bubble.ListView.view && message_bubble.ListView.view.focusComposer )
+      message_bubble.ListView.view.focusComposer()
   }
 
   function openActions( page )
@@ -318,6 +322,7 @@ Item
     // The system's sheet, on a file whole here (attachmentOpenPath: a sent original or its copy, a finished download).
     actions_popup.canShare = is_file && systemShare.available && !!model.attachmentOpenPath
     actions_popup.forwardWaitsForDownload = model.hasAttachment && !model.isDeleted && !message_bubble.isOwn && model.transferState !== message_bubble.transferStateCompleted
+    actions_popup.leaveFieldWithoutKeyboard()
     actions_popup.open()
     if( page )
       actions_popup.page = page
@@ -1608,10 +1613,9 @@ Item
                   anchors.fill: parent
                   visible: plugin_invitation_badge.appIconUrl.length > 0
                   source: plugin_invitation_badge.appIconUrl
-                  sourceSize: Qt.size( 72, 72 )
+                  sourceSize: Qt.size( 36 * Screen.devicePixelRatio, 36 * Screen.devicePixelRatio )
                   fillMode: Image.PreserveAspectFit
                   smooth: true
-                  mipmap: true
                   Accessible.ignored: true
                 }
 

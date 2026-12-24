@@ -24,12 +24,18 @@
 
 import QtQuick
 
-// What the catalogue shows here, one place for its screen, the Apps tab's row
-// and the tab's badge, so that none promises what another does not list.
+// What the catalogue shows here, one place for its screen, the rows that open
+// it and the tab's badge, so that none promises what another does not list.
 QtObject
 {
+  /** There is a catalogue and it may be fetched: where the administrator turned it off nothing shows it, as where there is none. */
+  readonly property bool isOpen: catalogueController.available && catalogueController.fetchAllowed
   /** **None with the games off**: the catalogue does not say an entry's kind, and every one it lists is a game. None on iOS, until Apple's rule is read (offersMiniApps). */
   readonly property bool showsMiniApps: catalogueController.offersMiniApps && pluginController.miniAppsAllowed && pluginController.gamesOn
+  /** The way in for the Mini Apps: the Apps tab's row. */
+  readonly property bool offersMiniApps: isOpen && showsMiniApps
+  /** The way in for the packs, only once there is one: nothing speaks of packs before. */
+  readonly property bool offersPacks: isOpen && catalogueController.packs.length > 0
   /** The Mini Apps to update; 0 where the screen would not list them. */
-  readonly property int updateCount: catalogueController.available && catalogueController.fetchAllowed && showsMiniApps ? catalogueController.updateCount : 0
+  readonly property int updateCount: offersMiniApps ? catalogueController.updateCount : 0
 }

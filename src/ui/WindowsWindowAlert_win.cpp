@@ -29,14 +29,25 @@
 #endif
 #include <windows.h>
 
-void WindowsWindowAlert::flashUntilForeground()
+void WindowsWindowAlert::flashUntilForeground( QWindow* chat_window )
 {
-  if( mp_window.isNull() )
-    return;
+  flash( chat_window, FLASHW_TRAY | FLASHW_TIMERNOFG );
+}
+
+void WindowsWindowAlert::stopFlashing( QWindow* chat_window )
+{
+  flash( chat_window, FLASHW_STOP );
+}
+
+void WindowsWindowAlert::flash( QWindow* chat_window, unsigned long flags ) const
+{
+  QWindow* window = chat_window ? chat_window : mp_window.data();
+  if( !window || !window->handle() )
+    return; // winId() would make a window that is not there yet
   FLASHWINFO info{};
   info.cbSize = sizeof( info );
-  info.hwnd = reinterpret_cast<HWND>( mp_window->winId() );
-  info.dwFlags = FLASHW_TRAY | FLASHW_TIMERNOFG;
+  info.hwnd = reinterpret_cast<HWND>( window->winId() );
+  info.dwFlags = flags;
   info.uCount = 0;    // FLASHW_TIMERNOFG: until the window is in front
   info.dwTimeout = 0; // the cursor's blink rate
   FlashWindowEx( &info );

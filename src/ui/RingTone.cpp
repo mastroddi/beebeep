@@ -24,11 +24,17 @@
 
 
 #include "RingTone.h"
+#include "AudioOutputFormat.h"
 #include "Log.h"
+#ifdef Q_OS_WIN
+  #include "WindowsSpeakerVolume.h"
+#endif
 
 #include <QAudioFormat>
 #include <QAudioSink>
 #include <QBuffer>
+#include <QCoreApplication>
+#include <QDebug>
 #include <QMediaDevices>
 
 #include <cmath>
@@ -123,8 +129,7 @@ QAudioFormat RingTone::wantedFormat()
 
 QAudioFormat RingTone::formatFor( const QAudioDevice& device )
 {
-  const QAudioFormat wanted = wantedFormat();
-  return device.isNull() || device.isFormatSupported( wanted ) ? wanted : device.preferredFormat();
+  return AudioOutputFormat::forDevice( device, c_sampleRate, QAudioFormat::Int16 );
 }
 
 QByteArray RingTone::cycle( const QAudioFormat& format )
@@ -167,41 +172,70 @@ void RingTone::stop()
 void RingTone::startSound()
 {
   const QAudioDevice device = m_deviceProvider ? m_deviceProvider() : QMediaDevices::defaultAudioOutput();
-  if( mp_sink != nullptr && device.id() != m_sinkDeviceId )
+  // **A new sink at each start**: one kept from an earlier start may hold a speaker that went and came back since, and says nothing of it.
+  letSinkGo();
+  if( device.isNull() )
   {
-    // Another speaker since the last ring: a new sink on it, the old one let go.
-    mp_sink->stop();
-    delete mp_sink;
-    mp_sink = nullptr;
+    if( !m_unavailableReported )
+      qCWarning( lcUi ) << qPrintable( objectName() ) << "has no audio output: the ring is silent, the banner shows";
+    m_unavailableReported = true;
+    m_playingOnce = false;
+    return;
   }
-  if( mp_sink == nullptr )
+  // The device's own format when it refuses ours: a sink on a format it cannot take plays nothing.
+  const QAudioFormat format = formatFor( device );
+  m_cycle = cycle( format );
+  mp_sink = new QAudioSink( device, format, this );
+  qCDebug( lcUi ) << qPrintable( objectName() ) << "plays on" << qPrintable( device.description() ) << "at" << format.sampleRate()
+                  << "Hz," << format.channelCount() << "channel(s), format" << format.sampleFormat();
+  m_sinkDeviceId = device.id();
+  if( mp_buffer == nullptr )
+    mp_buffer = new QBuffer( &m_cycle, this );
+  connect( mp_sink, &QAudioSink::stateChanged, this, &RingTone::onSinkStateChanged );
+  if( m_playingOnce )
   {
-    if( device.isNull() )
-    {
-      if( !m_unavailableReported )
-        qCWarning( lcUi ) << qPrintable( objectName() ) << "has no audio output: the ring is silent, the banner shows";
-      m_unavailableReported = true;
-      return;
-    }
-    // The device's own format when it refuses ours: a sink on a format it cannot take plays nothing.
-    const QAudioFormat format = formatFor( device );
-    m_cycle = cycle( format );
-    mp_sink = new QAudioSink( device, format, this );
-    qCDebug( lcUi ) << qPrintable( objectName() ) << "plays on" << qPrintable( device.description() ) << "at" << format.sampleRate()
-                    << "Hz," << format.channelCount() << "channel(s), format" << format.sampleFormat();
-    m_sinkDeviceId = device.id();
-    if( mp_buffer == nullptr )
-      mp_buffer = new QBuffer( &m_cycle, this );
-    // The cycle played: again, while it rings -- queued, out of the sink's own signal, since playCycle() stops it.
-    connect( mp_sink, &QAudioSink::stateChanged, this, [ this ]( QAudio::State state )
-    {
-      if( state == QAudio::IdleState && m_ringing )
-        QMetaObject::invokeMethod( this, [ this ]() { if( m_ringing ) playCycle(); }, Qt::QueuedConnection );
-      else if( state == QAudio::IdleState )
-        m_playingOnce = false; // a test's one cycle played
-    } );
+    qCInfo( lcUi ) << qPrintable( objectName() ) << "tests the speaker, before:" << qPrintable( testFacts() );
+    // Windows keeps a program's volume, mute and chosen output by its file: another copy elsewhere has its own.
+    qCInfo( lcUi ) << qPrintable( objectName() ) << "belongs to the program" << QCoreApplication::applicationFilePath();
   }
   playCycle();
+}
+
+void RingTone::onSinkStateChanged()
+{
+  if( m_playingOnce )
+    qCInfo( lcUi ) << qPrintable( objectName() ) << "tests the speaker:" << qPrintable( testFacts() );
+  if( mp_sink->error() != QAudio::NoError && mp_sink->state() != QAudio::IdleState ) // Idle's "underrun" is the cycle's end
+    qCWarning( lcUi ) << qPrintable( objectName() ) << "the sound stopped, error" << mp_sink->error();
+  if( mp_sink->state() != QAudio::IdleState )
+    return;
+
+  m_playingOnce = false; // a test's one cycle played
+  // The cycle played: again, while it rings -- queued, out of the sink's own signal, since playCycle() stops it.
+  if( m_ringing )
+    QMetaObject::invokeMethod( this, [ this ]() { if( m_ringing && mp_sink != nullptr ) playCycle(); }, Qt::QueuedConnection );
+}
+
+void RingTone::letSinkGo()
+{
+  if( mp_sink == nullptr )
+    return;
+  mp_sink->disconnect( this );
+  mp_sink->stop();
+  delete mp_sink;
+  mp_sink = nullptr;
+  mp_buffer->close(); // its place is the old sink's: a test would tell it as its own
+}
+
+QString RingTone::testFacts() const
+{
+  QString facts;
+  QDebug( &facts ).nospace() << mp_sink->state() << ", " << mp_sink->error() << ", " << mp_buffer->pos() << " of " << m_cycle.size() << " bytes read, "
+                             << mp_sink->processedUSecs() / 1000 << " ms played";
+#ifdef Q_OS_WIN
+  facts += QStringLiteral( "; volume: " ) + WindowsSpeakerVolume::describe( m_sinkDeviceId );
+#endif
+  return facts;
 }
 
 void RingTone::playCycle()

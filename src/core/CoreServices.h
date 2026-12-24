@@ -200,8 +200,8 @@ public:
    */
   void setCirclesPolicy( const CirclesPolicy& policy );
 
-  /** @brief This BeeBEEP leaves Bluetooth alone for the whole run -- see Core::turnBluetoothOff(). Call before startServices(). */
-  void setBluetoothTurnedOff( bool turned_off ) noexcept;
+  /** @brief Why this BeeBEEP leaves Bluetooth alone for the whole run (BluetoothTurnedOff::forThisStart()), None where it does not -- see Core::turnBluetoothOff(). Call before startServices(). */
+  void setBluetoothTurnedOff( BluetoothSearchProblem why ) noexcept;
 
   /** @brief What kind of node this process is -- see Core::setLocalNodeClass(). Call before startServices(). */
   void setNodeClass( NodeClass node_class );
@@ -525,7 +525,7 @@ private:
   QString m_rcFilePath;                  /**< See setPolicyFilePaths(). */
   QStringList m_hostsFilePaths;          /**< See setPolicyFilePaths(). */
   CirclesPolicy m_circlesPolicy;         /**< See setCirclesPolicy(). */
-  bool m_bluetoothTurnedOff = false;     /**< See setBluetoothTurnedOff(). */
+  BluetoothSearchProblem m_bluetoothTurnedOff = BluetoothSearchProblem::None; /**< See setBluetoothTurnedOff(). */
   NodeClass m_nodeClass{ NodeClass::Standard }; /**< See setNodeClass(). */
   QStringList m_readableImageTypes; /**< See setReadableImageTypes(). */
   QString m_interfaceLanguage; /**< See setInterfaceLanguage(). */

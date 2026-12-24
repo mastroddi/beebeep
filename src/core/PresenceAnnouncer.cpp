@@ -264,6 +264,14 @@ void PresenceAnnouncer::setLocalAnnounce( const LocalAnnounce& local_announce )
   }
 }
 
+void PresenceAnnouncer::setListenPort( quint16 listen_port )
+{
+  if( listen_port == m_listenPort )
+    return;
+  m_listenPort = listen_port;
+  m_roundAnnounce.clear(); // it says the old one
+}
+
 bool PresenceAnnouncer::circlesCount() const noexcept
 {
   return m_key.isValid();

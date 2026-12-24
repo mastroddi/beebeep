@@ -40,9 +40,14 @@ Rectangle
   /** What waits: {path, name, url, thumbnailPath, thumbnailUrl, video, picture, held} each -- url the file's, made from the path for every platform; thumbnailPath a video's picture, empty otherwise; picture false for a file the strip cannot draw; held a screenshot in memory, drawn from its url. */
   property var files: []
 
+  /** One line, in a page too low for the pictures (LowRoom.qml): each a small picture, its name and its remove button, and how many when more than one. */
+  property bool compact: false
+  readonly property int fullHeight: files.length > 0 ? 96 + 16 : 0
+  readonly property int compactHeight: files.length > 0 ? 36 + 6 : 0
+
   signal removeRequested( int index )
 
-  implicitHeight: files.length > 0 ? strip_view.height + 16 : 0
+  implicitHeight: compact ? compactHeight : fullHeight
   visible: files.length > 0
   color: theme.surfaceColor
   Accessible.role: Accessible.List
@@ -56,16 +61,31 @@ Rectangle
     color: theme.dividerColor
   }
 
+  // How many wait: in one line the others are easily out of sight.
+  PlainLabel
+  {
+    id: count_label
+    objectName: "stagedAttachmentCount"
+    visible: staged_strip.compact && staged_strip.files.length > 1
+    anchors.left: parent.left
+    anchors.leftMargin: 12
+    anchors.verticalCenter: parent.verticalCenter
+    text: staged_strip.files.length
+    font.bold: true
+    color: theme.textPrimaryColor
+    Accessible.ignored: true // the list says it
+  }
+
   ListView
   {
     id: strip_view
     objectName: "stagedAttachmentList"
-    anchors.left: parent.left
+    anchors.left: count_label.visible ? count_label.right : parent.left
     anchors.right: parent.right
     anchors.verticalCenter: parent.verticalCenter
     anchors.leftMargin: 8
     anchors.rightMargin: 8
-    height: 96
+    height: staged_strip.compact ? 36 : 96
     orientation: ListView.Horizontal
     spacing: 8
     clip: true
@@ -76,7 +96,7 @@ Rectangle
       id: staged_item
       required property var modelData
       required property int index
-      width: 150
+      width: staged_strip.compact ? 190 : 150
       height: strip_view.height
       radius: theme.cardRadius
       color: theme.dialogColor
@@ -92,10 +112,10 @@ Rectangle
         id: thumbnail
         objectName: "stagedAttachmentPicture"
         anchors.left: parent.left
-        anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: 4
-        height: parent.height - name_label.height - 12
+        width: staged_strip.compact ? height : parent.width - 8
+        height: staged_strip.compact ? parent.height - 8 : parent.height - name_label.height - 12
         visible: staged_item.isPicture
         // A file that is no picture is never read as one; a file of this device only through the picture reader.
         source: !staged_item.isPicture ? ""
@@ -119,7 +139,7 @@ Rectangle
         {
           anchors.horizontalCenter: parent.horizontalCenter
           name: "file"
-          size: 32
+          size: staged_strip.compact ? 20 : 32
           color: theme.textSecondaryColor
           Accessible.ignored: true
         }
@@ -130,7 +150,7 @@ Rectangle
           readonly property int dot: staged_item.modelData.name.lastIndexOf( "." )
           // fits: an extension of a few letters, cut at eight
           text: dot > 0 ? staged_item.modelData.name.substring( dot + 1, dot + 9 ).toUpperCase() : ""
-          visible: text.length > 0
+          visible: text.length > 0 && !staged_strip.compact // the name says it
           font.pointSize: theme.fontSizeCaption
           font.bold: true
           color: theme.textSecondaryColor
@@ -145,8 +165,8 @@ Rectangle
         objectName: "stagedAttachmentVideoMark"
         visible: staged_item.modelData.video === true
         anchors.centerIn: thumbnail
-        width: 32
-        height: 32
+        width: staged_strip.compact ? 18 : 32
+        height: width
         radius: width / 2
         color: Qt.alpha( "#000000", 0.55 )
 
@@ -154,7 +174,7 @@ Rectangle
         {
           anchors.centerIn: parent
           name: "play"
-          size: 18
+          size: staged_strip.compact ? 12 : 18
           color: "#FFFFFF"
           Accessible.ignored: true
         }
@@ -166,10 +186,12 @@ Rectangle
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: 4
+        anchors.leftMargin: staged_strip.compact ? thumbnail.width + 10 : 4
+        anchors.rightMargin: staged_strip.compact ? 34 : 4 // the remove button
+        anchors.bottomMargin: staged_strip.compact ? Math.round( ( parent.height - height ) / 2 ) : 4
         text: staged_item.modelData.name
         elide: Text.ElideMiddle
-        horizontalAlignment: Text.AlignHCenter
+        horizontalAlignment: staged_strip.compact ? Text.AlignLeft : Text.AlignHCenter
         font.pointSize: theme.fontSizeCaption
         color: theme.textSecondaryColor
         Accessible.ignored: true
@@ -180,6 +202,7 @@ Rectangle
         objectName: "stagedAttachmentRemove"
         anchors.top: parent.top
         anchors.right: parent.right
+        anchors.topMargin: staged_strip.compact ? 2 : 0
         width: 32
         height: 32
         name: "close"

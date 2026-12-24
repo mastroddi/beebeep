@@ -98,6 +98,9 @@ public:
   [[nodiscard]] QString excludedRoleName() const noexcept;
   void setExcludedRoleName( const QString& role_name );
 
+  /** @brief The role of the rows that only a search shows (RowFilter); set once, by Main.cpp. */
+  void setAsideRoleName( const QString& role_name );
+
   /**
    * @brief How many rows shown have role_name equal to value -- a section header's count.
    * @param role_name A role name of the source model; an unknown one counts nothing.

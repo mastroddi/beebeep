@@ -48,6 +48,15 @@ Item
   readonly property bool ownsBottomEdge: true
   objectName: "conversationScreen"
 
+  // Esc that nothing inside took (the composer's lists and edit, the search): the arrow's Back, while it shows -- as
+  // Telegram's desktop leaves a chat. With no arrow, nothing, as before.
+  Keys.onEscapePressed: function( event )
+  {
+    event.accepted = back_button.visible && conversation_screen.StackView.view !== null
+    if( event.accepted )
+      conversation_screen.StackView.view.back()
+  }
+
   property var chatId: 0
   property string chatTitle: ""
   // Populated by whoever pushes this screen (ChatsScreen.qml/ContactsScreen.qml),
@@ -61,6 +70,16 @@ Item
   property string chatColorHex: ""
   property var chatAvatarVersion: 0
 
+  /** What the composer of this same chat held in the other window, as it changes place (handOver()); null for a chat just opened. */
+  property var composer: null
+  /** The chat went to another window, all its composer held with it: nothing left here is the chat's. */
+  property bool moved: false
+  /** This is the chat's own window, not the main one. */
+  readonly property bool inOwnWindow: StackView.view !== null && StackView.view.ownWindow === true
+  /** Something waits here that leaving the chat would throw away: files, an edit, a voice message. */
+  readonly property bool holdsMoreThanADraft: conversation_screen.stagedFiles.length > 0 || conversation_screen.editing
+                                              || conversation_screen.recordingVoiceMessage || conversation_screen.voicePreviewReady
+
   // **Read means seen**: this chat is the one the person is looking at only
   // while it is the top screen of its column and the column is on screen
   // (ScreenStack.shown) -- not under Message info or Invite, not in a tab
@@ -73,7 +92,7 @@ Item
   // is read once the chat is seen again. clearCurrentChatId() only clears
   // if chatId is still the current value -- see its own doc comment on the
   // fast chat-to-chat navigation race this guards against.
-  readonly property bool seen: StackView.status === StackView.Active && StackView.view !== null && StackView.view.shown
+  readonly property bool seen: !conversation_screen.moved && StackView.status === StackView.Active && StackView.view !== null && StackView.view.shown
                                && Window.active && notificationController.applicationInFront
                                && Window.visibility !== Window.Minimized && Window.visibility !== Window.Hidden
 
@@ -207,6 +226,7 @@ Item
     }
     else
     {
+      chatMessageListModel.forgetPassedMessages()
       conversation_screen.stopBeingSeen()
     }
   }
@@ -247,8 +267,6 @@ Item
   property var stagedFiles: []
   /** The strip holds FileTransferController::c_maxStagedFiles: nothing more waits until one is sent or removed. */
   readonly property bool stripFull: conversation_screen.stagedFiles.length >= fileTransferController.maxStagedFiles
-  /** How many screenshots this screen asked for and has not had yet: the pictures that come are its own, in the order asked (the next may be taken while one is encoded). */
-  property int screenshotsRequested: 0
   /** This screen opened the gallery: what is picked is its own. */
   property bool mediaRequested: false
   // Everything a picture's scene opened over the chat closed again, the strip emptied: on a computer the
@@ -320,7 +338,7 @@ Item
         break
       }
     }
-    conversation_screen.focusComposer()
+    conversation_screen.focusComposerAfterStaging()
   }
 
   // A screenshot or a pasted picture held in memory (ScreenshotTaker::held()): no file, its token stands for its path,
@@ -339,6 +357,23 @@ Item
       held: true
     } ] )
     message_text_area.Accessible.announce( name, Accessible.Polite )
+  }
+
+  // A picture made in a Mini App (MiniAppImageController), for this chat: refused as a paste is, and then the page is told
+  // no; else held() stages it as a pasted one, and failed() says why not.
+  function takeMiniAppImage( session_id )
+  {
+    const refusal = fileTransferController.pastedImageRefusal( conversation_screen.chatId )
+    if( refusal.length === 0 && !conversation_screen.stripFull )
+    {
+      miniAppImages.putInChat( session_id, conversation_screen )
+      return
+    }
+    miniAppImages.decline( session_id )
+    if( refusal.length > 0 )
+      conversation_screen.pasteRefused( refusal, "" )
+    else
+      conversation_screen.stripFullRefused()
   }
 
   // The composer's paste -- Ctrl+V (Cmd+V), and the field's "Paste" or "Paste image" -- for what the field cannot paste
@@ -378,8 +413,7 @@ Item
       conversation_screen.stripFullRefused()
       return
     }
-    ++conversation_screen.screenshotsRequested
-    screenshotTaker.holdPasted( clipboardController.image() )
+    screenshotTaker.holdPasted( clipboardController.image(), conversation_screen )
   }
 
   // A file the strip no longer needs: its owner lets go of what it made, and a file of the person's own is never touched.
@@ -469,7 +503,7 @@ Item
       }
       if( full )
         conversation_screen.stripFullRefused()
-      conversation_screen.focusComposer()
+      conversation_screen.focusComposerAfterStaging()
     }
     function onFailed( reason )
     {
@@ -486,26 +520,21 @@ Item
   Connections
   {
     target: screenshotTaker
-    function onTaken( path, size )
+    function onTaken( path, size, asker )
     {
-      if( conversation_screen.screenshotsRequested === 0 )
-        return
-      --conversation_screen.screenshotsRequested
+      if( asker !== conversation_screen )
+        return // another conversation's
       if( !conversation_screen.stageFile( path, "", false, "taker", true ) )
       {
         screenshotTaker.discard( path )
         conversation_screen.stripFullRefused()
       }
-      conversation_screen.focusComposer()
+      conversation_screen.focusComposerAfterStaging()
     }
-    function onHeld( token, name, size )
+    function onHeld( token, name, size, asker )
     {
-      if( conversation_screen.screenshotsRequested === 0 )
-      {
-        screenshotTaker.discard( token ) // nobody asked for it here: never held for nothing
+      if( asker !== conversation_screen )
         return
-      }
-      --conversation_screen.screenshotsRequested
       if( conversation_screen.stripFull )
       {
         screenshotTaker.discard( token )
@@ -513,13 +542,12 @@ Item
       }
       else
         conversation_screen.stageHeldScreenshot( token, name )
-      conversation_screen.focusComposer()
+      conversation_screen.focusComposerAfterStaging()
     }
-    function onFailed( reason )
+    function onFailed( reason, asker )
     {
-      if( conversation_screen.screenshotsRequested === 0 )
+      if( asker !== conversation_screen )
         return
-      --conversation_screen.screenshotsRequested
       composer_actions_menu.notify( reason )
     }
   }
@@ -635,13 +663,11 @@ Item
       objectName: "screenshotSourceDialog"
       onScreenChosen: ( screen_index ) =>
       {
-        ++conversation_screen.screenshotsRequested
-        screenshotTaker.take( screen_index )
+        screenshotTaker.take( screen_index, conversation_screen )
       }
       onWindowChosen: ( window_id ) =>
       {
-        ++conversation_screen.screenshotsRequested
-        screenshotTaker.takeWindow( window_id )
+        screenshotTaker.takeWindow( window_id, conversation_screen )
       }
     }
   }
@@ -715,6 +741,8 @@ Item
   // Only the desktop composer gets the emoji button: a phone's own keyboard
   // already has an emoji pane.
   readonly property bool isDesktop: Qt.platform.os !== "android" && Qt.platform.os !== "ios"
+  /** The composer's focus opens a keyboard on the screen: a phone's or a tablet's. A test sets it. */
+  property bool softKeyboard: !conversation_screen.isDesktop
 
   // The composer's "@" list, a group's only: the people picked in it go
   // with the message as hints, which only tell apart two members with one
@@ -1187,8 +1215,7 @@ Item
     }
     else
     {
-      ++conversation_screen.screenshotsRequested
-      screenshotTaker.take()
+      screenshotTaker.take( -1, conversation_screen )
     }
   }
   // The composer's "+" menu open, once the screen has slid in: a menu
@@ -1486,8 +1513,8 @@ Item
   }
 
   // Finds the oldest currently visible row via ListView.indexAt() --
-  // inherently a QML/View geometry concern -- and hands it to
-  // ChatMessageListModel::markMessagesReadUpToIndex(), which does
+  // inherently a QML/View geometry concern. With newestVisibleIndex() it goes
+  // to ChatMessageListModel::markMessagesReadBetween(), which does
   // everything else (filtering, calling Core). indexAt() takes *content*
   // coordinates, not viewport-local ones, hence contentX/contentY added
   // back in; probing 1px in from the view's own top-left edge (rather than
@@ -1502,12 +1529,48 @@ Item
     return index === -1 ? message_list_view.count - 1 : index
   }
 
+  // The same at the view's other end. Nothing found there is the space under the newest message, or who is typing.
+  function newestVisibleIndex()
+  {
+    const index = message_list_view.indexAt( message_list_view.contentX + 1, message_list_view.contentY + message_list_view.height - 1 )
+    return index === -1 ? 0 : index
+  }
+
+  // The rows with no height beside index, step after step: an album's photos drawn by its first one, an invitation not
+  // shown. **Never in view by themselves**, they go with the row beside them, or they would stay unread for good.
+  function pastRowsWithoutHeight( index, step )
+  {
+    for( let next = message_list_view.itemAtIndex( index + step ); next !== null && next.height === 0; next = message_list_view.itemAtIndex( index + step ) )
+      index += step
+    return index
+  }
+
+  // The view moves: a finger, a touchpad or the wheel. **Never a jump**: it ends the movement before it moves the view. An
+  // end where no row is found is not guessed: what is there is noted at the next step, or marked at the rest.
+  function noteRowsPassed()
+  {
+    if( !conversation_screen.seen )
+      return
+    const newest = message_list_view.indexAt( message_list_view.contentX + 1, message_list_view.contentY + message_list_view.height - 1 )
+    const oldest = message_list_view.indexAt( message_list_view.contentX + 1, message_list_view.contentY + 1 )
+    if( newest >= 0 && oldest >= 0 )
+      chatMessageListModel.noteRowsPassed( conversation_screen.pastRowsWithoutHeight( newest, -1 ), conversation_screen.pastRowsWithoutHeight( oldest, 1 ) )
+  }
+
+  // At the view's rest: what is in view, and what went through it on the way there.
   function markVisibleMessagesRead()
   {
-    if( message_list_view.count === 0 || !conversation_screen.seen )
+    if( !conversation_screen.seen )
+    {
+      chatMessageListModel.forgetPassedMessages()
+      return
+    }
+    if( message_list_view.count === 0 )
       return
 
-    chatMessageListModel.markMessagesReadUpToIndex( conversation_screen.oldestVisibleIndex() )
+    chatMessageListModel.markPassedMessagesRead()
+    chatMessageListModel.markMessagesReadBetween( conversation_screen.pastRowsWithoutHeight( conversation_screen.newestVisibleIndex(), -1 ),
+                                                  conversation_screen.pastRowsWithoutHeight( conversation_screen.oldestVisibleIndex(), 1 ) )
   }
 
   // The compose-side half of the typing indicator. wasComposeEmpty
@@ -1716,7 +1779,7 @@ Item
     conversation_screen.voiceRecorderErrorText = ""
     conversation_screen.voiceRecordingElapsedMs = 0
     conversation_screen.recordingVoiceMessage = true
-    voiceRecorder.start( conversation_screen.chatId )
+    voiceRecorder.start( conversation_screen.chatId, conversation_screen )
   }
 
   // The trash-icon button next to the recording indicator -- discards
@@ -1774,6 +1837,7 @@ Item
   Connections
   {
     target: voiceRecorder
+    enabled: conversation_screen.recordingVoiceMessage // its own recording: another conversation's, in another window, is not this one's
 
     function onDurationChanged( duration_ms )
     {
@@ -1815,6 +1879,8 @@ Item
 
   Component.onDestruction:
   {
+    if( conversation_screen.moved )
+      return // all of it is the other window's
     // A recording still going is cancelled, a recorded note never sent let go, with the screen.
     if( conversation_screen.recordingVoiceMessage )
       voiceRecorder.cancel()
@@ -1841,6 +1907,104 @@ Item
     // The search is this screen's: it does not outlive it (another chat's screen has already cleared it).
     if( chatMessageListModel.chatId === conversation_screen.chatId )
       chatMessageListModel.searchText = ""
+  }
+
+  // The chat changes place: out of the main window, or back to it. The text,
+  // its reply, the files waiting, an edit and a voice message recorded go
+  // with it (handOver()), and the other window's conversation takes them.
+  //
+  // **Not in the half second after it got here**: the window opens over the
+  // column with its icon where the pointer is, and a double press would open
+  // it and close it at once, as if nothing had happened.
+  //
+  // A message leaving is waited for: refused, its text is still here to carry.
+  property bool placeChangeWaiting: false
+  readonly property string placeChangeBlockedText: conversation_screen.recordingVoiceMessage
+                                                   ? qsTr( "Finish the voice message you are recording first." ) : ""
+  Timer
+  {
+    id: place_settle_timer
+    interval: 500
+  }
+
+  function changePlace()
+  {
+    if( conversation_screen.moved || place_settle_timer.running )
+      return
+    if( conversation_screen.placeChangeBlockedText.length > 0 )
+    {
+      chat_place_button.confirm( conversation_screen.placeChangeBlockedText )
+      return
+    }
+    if( chatMessageListModel.sendPending )
+    {
+      conversation_screen.placeChangeWaiting = true
+      return
+    }
+    conversation_screen.StackView.view.placeChangeRequested( conversation_screen )
+  }
+
+  Connections
+  {
+    target: chatMessageListModel
+    enabled: conversation_screen.placeChangeWaiting
+    function onSendPendingChanged()
+    {
+      if( chatMessageListModel.sendPending )
+        return
+      conversation_screen.placeChangeWaiting = false
+      Qt.callLater( conversation_screen.changePlace ) // after the answer itself, which empties the composer
+    }
+  }
+
+  /** All this conversation is and its composer holds, for the same chat's in another window; from here on nothing here is the chat's. */
+  function handOver()
+  {
+    conversation_screen.stopTyping()
+    conversation_screen.resetVoicePreviewPlayer()
+    const held = {
+      text: message_text_area.text,
+      cursorPosition: message_text_area.cursorPosition,
+      mentionHints: conversation_screen.mentionHints,
+      state: chatMessageListModel.composerState(), // the reply, the message being edited
+      editing: conversation_screen.editing,
+      textBeforeEdit: conversation_screen.textBeforeEdit,
+      stagedFiles: conversation_screen.stagedFiles,
+      voicePreviewReady: conversation_screen.voicePreviewReady,
+      voicePreviewToken: conversation_screen.voicePreviewToken,
+      voicePreviewDurationMs: conversation_screen.voicePreviewDurationMs,
+      voicePreviewWaveform: conversation_screen.voicePreviewWaveform
+    }
+    conversation_screen.moved = true
+    conversation_screen.stopBeingSeen()
+    conversation_screen.editing = false
+    conversation_screen.stagedFiles = []
+    conversation_screen.clearVoicePreview()
+    chatMessageListModel.chatId = 0 // its draft written; its rows are the other window's now
+    return { chatId: conversation_screen.chatId, chatTitle: conversation_screen.chatTitle, chatColorHex: conversation_screen.chatColorHex,
+             chatAvatarVersion: conversation_screen.chatAvatarVersion, composer: held }
+  }
+
+  // The other side of handOver(). Array.from(): what came through C++ only looks like an array.
+  function takeOver( held )
+  {
+    conversation_screen.textBeforeEdit = held.textBeforeEdit
+    conversation_screen.editing = held.editing
+    chatMessageListModel.takeComposerState( held.state )
+    message_text_area.text = held.text
+    message_text_area.cursorPosition = held.cursorPosition
+    conversation_screen.mentionHints = Array.from( held.mentionHints )
+    conversation_screen.stagedFiles = Array.from( held.stagedFiles )
+    if( held.voicePreviewReady )
+    {
+      conversation_screen.voicePreviewToken = held.voicePreviewToken
+      conversation_screen.voicePreviewDurationMs = held.voicePreviewDurationMs
+      conversation_screen.voicePreviewWaveform = held.voicePreviewWaveform
+      conversation_screen.voicePreviewWaveformBars = held.voicePreviewWaveform ? Array.from( new Uint8Array( held.voicePreviewWaveform ) ) : []
+      conversation_screen.voicePreviewReady = true
+    }
+    conversation_screen.composer = null
+    place_settle_timer.start()
   }
 
   // Why a send was refused, said under the composer: the room's own
@@ -1910,6 +2074,15 @@ Item
   Connections
   {
     target: chatMessageListModel
+    // What one sends is seen, as in WhatsApp and Telegram, also from higher up in the history.
+    function onOwnMessageAdded()
+    {
+      if( chatMessageListModel.chatId !== conversation_screen.chatId )
+        return
+      message_list_view.readsNewest = true
+      message_list_view.positionViewAtBeginning()
+    }
+
     function onSendFinished( what, refusal )
     {
       if( chatMessageListModel.chatId === conversation_screen.chatId )
@@ -2000,6 +2173,30 @@ Item
       message_text_area.forceActiveFocus()
   }
 
+  /**
+   * Something landed in the strip: on a computer the next letters are its message. **Deliberately not on a phone**, where
+   * the focus opens the keyboard over the picture just put there: it opens when the field is tapped. A keyboard already
+   * open stays.
+   */
+  function focusComposerAfterStaging()
+  {
+    if( !conversation_screen.softKeyboard )
+      conversation_screen.focusComposer()
+  }
+
+  // On top of its stack again -- Back from the chat's information, or
+  // Delete conversation there -- the composer takes the keyboard back, as
+  // at the open: the next letters are a message. Desktop only, for the
+  // open's reason (a phone's soft keyboard). **Deliberately deferred**: the
+  // screen that leaves, and its dialog closing, give their own focus back
+  // first. The search banner open keeps what it has: the person was
+  // searching, not writing.
+  StackView.onActivated:
+  {
+    if( conversation_screen.isDesktop && !conversation_screen.chatSearchOpen )
+      Qt.callLater( conversation_screen.focusComposer )
+  }
+
   // MessageActionsPopup.qml's Edit, through MessageBubble.qml: the
   // composer takes the message's text, the edit banner shows, Enter saves.
   function startEditing( message_uuid )
@@ -2040,8 +2237,17 @@ Item
     // A draft per chat: the text left unsent comes back, the caret at its
     // end; its reply comes back with the history (ChatMessageListModel).
     conversation_screen.restoringDraft = true
-    message_text_area.text = chatMessageListModel.draftText()
-    message_text_area.cursorPosition = message_text_area.length
+    if( conversation_screen.composer )
+    {
+      conversation_screen.takeOver( conversation_screen.composer )
+    }
+    else
+    {
+      message_text_area.text = chatMessageListModel.draftText()
+      message_text_area.cursorPosition = message_text_area.length
+      if( conversation_screen.inOwnWindow )
+        place_settle_timer.start() // opened from the list's menu: over the column all the same
+    }
     conversation_screen.restoringDraft = false
     conversation_screen.refreshGroupFields()
     // Desktop only: on a phone, focusing the composer opens the soft
@@ -2104,9 +2310,10 @@ Item
 
   Rectangle
   {
+    objectName: "composerGround"
     x: 0
     width: parent.width
-    y: message_list_view.y + message_list_view.height
+    y: chat_column.y + message_list_view.y + message_list_view.height // the column starts lower in a low page (low_room)
     height: parent.height - y
     color: theme.headerColor
 
@@ -2120,6 +2327,23 @@ Item
     }
   }
 
+  // A phone on its side, its keyboard open: what waits in the strip goes on
+  // one line, then the header goes, and the field stays. Counted on what does
+  // not follow the stage: the header's own margin over it would.
+  LowRoom
+  {
+    id: low_room
+    readonly property real chatLine: 40 // of the list, or the header goes
+    readonly property real header: Math.max( header_identity_row.implicitHeight, theme.touchTargetSize ) + 16
+    // All the rest of the column: the banners, the lines over the field, none of them hidden.
+    readonly property real others: chat_column.implicitHeight - ( header_bar.visible ? header_bar.implicitHeight : 0 )
+                                   - ( staged_strip.visible ? staged_strip.implicitHeight : 0 ) - ( send_row.visible ? send_row.implicitHeight + 16 : 0 )
+    readonly property real fieldAtOneLine: send_row.visible ? Math.max( theme.touchTargetSize, send_row.singleLineHeight + message_text_area.topPadding + message_text_area.bottomPadding + 16 ) + 16 : 0
+    height: conversation_screen.height - chat_background.SafeArea.margins.top - chat_background.SafeArea.margins.bottom
+    needed: header + others + staged_strip.fullHeight + fieldAtOneLine + chatLine
+    neededShorter: needed - staged_strip.fullHeight + staged_strip.compactHeight
+  }
+
   // The bottom margin keeps the composer (send_row, the recording bar that
   // replaces it, the strips above it) clear of the home indicator / gesture
   // handle when this screen reaches the bottom edge -- zero while Shell's
@@ -2130,7 +2354,14 @@ Item
   // it stuck at zero on a pushed screen (Shell.qml's shell_safe_area).
   ColumnLayout
   {
-    anchors.fill: parent
+    id: chat_column
+    objectName: "chatColumn"
+    // **The field last to go**: with the header away and still no room, banners included, the column passes the top edge and not the bottom one.
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: low_room.stage < 2 ? parent.height - anchors.bottomMargin
+                               : Math.max( low_room.height, chat_column.implicitHeight )
     anchors.bottomMargin: chat_background.SafeArea.margins.bottom
     spacing: 0
 
@@ -2142,6 +2373,7 @@ Item
       id: header_bar
       objectName: "conversationHeader"
       Layout.fillWidth: true
+      visible: low_room.stage < 2
       // Grows by the top safe-area inset when topmost, as PageHeader.qml.
       readonly property real naturalHeight: Math.max( header_identity_row.implicitHeight, theme.touchTargetSize ) + 16 + header_bar.SafeArea.margins.top
       // Beside the list, at least the list's title part: its strip's top line is this header's bottom line (ScreenHeader.qml).
@@ -2181,7 +2413,9 @@ Item
           id: back_button
           objectName: "conversationBackButton"
           readonly property int otherUnreadCount: chatListModel.totalUnreadCount > 0 ? chatListModel.unreadCountOutside( conversation_screen.chatId ) : 0
-          visible: conversation_screen.StackView.view ? conversation_screen.StackView.index > 0 || conversation_screen.StackView.view.rootHasBack : true
+          visible: conversation_screen.StackView.view ? conversation_screen.StackView.index > 0 || conversation_screen.StackView.view.rootHasBack
+                                                        || conversation_screen.StackView.view.rootBackChatId === conversation_screen.chatId
+                                                      : true
           name: "back"
           mirrorInRtl: true
           count: otherUnreadCount
@@ -2468,6 +2702,30 @@ Item
           onClicked: conversation_screen.popup( "chatOptions" ).openUnder( chat_options_button )
         }
 
+        // The chat out of the main window, or back to it: always the last of
+        // the header, in both windows, so that the one who pressed it by
+        // mistake finds the way back under the pointer. **It stays on a
+        // narrow window too**, where search, mute and archive go into "Chat
+        // options": in a chat's own window it is the way back. Drawn
+        // disabled yet pressable while a voice message is recorded, as a
+        // blocked call: a press says why.
+        IconButton
+        {
+          id: chat_place_button
+          objectName: "chatPlaceButton"
+          visible: conversation_screen.inOwnWindow || ( chatWindows !== null && chatWindows.enabled )
+          name: conversation_screen.inOwnWindow ? "window-attach" : "window-detach"
+          mirrorInRtl: true
+          color: conversation_screen.placeChangeBlockedText.length === 0 ? theme.textPrimaryColor : theme.textDisabledColor
+          text: conversation_screen.inOwnWindow
+            //: The button that takes a chat's own window back into the main one: the verb to join again, as the opposite of "Detach".
+            ? qsTr( "Attach: bring this chat back to the main window" )
+            //: The button that takes a chat out of the main window, into a window of its own.
+            : qsTr( "Detach: open this chat in its own window" )
+          Accessible.description: conversation_screen.placeChangeBlockedText
+          onClicked: conversation_screen.changePlace()
+        }
+
         // One menu for both buttons: on a wide window the ball's (Play,
         // Tools), on a narrow one "Chat options" (archive too).
         Component
@@ -2557,8 +2815,9 @@ Item
               iconName: chat_state.muted ? "bell-off" : "bell"
               //: The spoken name of the "Chat options" entry that turns this chat's notifications on and off.
               Accessible.name: qsTr( "Notifications" )
-              Accessible.checkable: true
-              Accessible.checked: !chat_state.muted
+              checkable: true // its own state, the one Windows hears; the owner decides the choice, so a tap's own turn is undone
+              checked: !chat_state.muted
+              onToggled: toggle()
               onTriggered: chat_state.toggleMuted()
             }
 
@@ -3190,6 +3449,9 @@ Item
       Layout.fillHeight: true
       clip: true
       verticalLayoutDirection: ListView.BottomToTop
+      // **Deliberately no current row**: the list makes the first message that arrives its current one and follows it,
+      // so that message, lower again as a reaction is taken off it, was left cut at the bottom.
+      currentIndex: -1
       model: chatMessageListModel
       delegate: MessageBubble {}
 
@@ -3583,6 +3845,12 @@ Item
         conversation_screen.startEditing( message_uuid )
       }
 
+      /** For a bubble's Reply: the next letters are its text. */
+      function focusComposer()
+      {
+        conversation_screen.focusComposer()
+      }
+
       // A code message's Edit: the code screen, filled, Save in place of Send.
       function editCode( message_uuid, code, language )
       {
@@ -3803,6 +4071,9 @@ Item
       onMovingChanged:
       {
         if( moving )
+          chatMessageListModel.endPassing() // a jump may have come after the last movement
+        conversation_screen.noteRowsPassed()
+        if( moving )
         {
           hasEngagedWithHistory = true
           message_list_view.updateStickyDayPill()
@@ -3828,7 +4099,10 @@ Item
         Qt.callLater( message_list_view.lookForUnreadOutOfView )
 
         if( message_list_view.moving )
+        {
+          conversation_screen.noteRowsPassed()
           message_list_view.updateStickyDayPill()
+        }
       }
       onCountChanged:
       {
@@ -4031,9 +4305,9 @@ Item
 
       // Jump-to-latest, shown once the user has scrolled far enough back
       // into history that the newest message is no longer just a flick
-      // away -- verticalLayoutDirection is BottomToTop, so contentY == 0
-      // means already at the newest message; scrolled further back means
-      // it's grown past that. Stacks directly above unread_banner (own
+      // away: more than a view's height from the end. **Never contentY by
+      // itself**: the list is BottomToTop, where it is negative and falls as
+      // one goes back. Stacks directly above unread_banner (own
       // bottom margin grows by that chip's own height + gap) rather than
       // risking an overlap when both are visible at once -- a chat can
       // easily have unread history far enough back that both conditions
@@ -4042,7 +4316,7 @@ Item
       {
         id: scroll_to_bottom_chip
         objectName: "scrollToBottomChip"
-        visible: message_list_view.contentY > message_list_view.height
+        visible: message_list_view.originY + message_list_view.contentHeight - message_list_view.contentY - message_list_view.height > message_list_view.height
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.rightMargin: 12
@@ -4759,6 +5033,7 @@ Item
       objectName: "stagedAttachmentStrip"
       Layout.fillWidth: true
       Layout.preferredHeight: implicitHeight
+      compact: low_room.stage > 0
       files: conversation_screen.stagedFiles
       onRemoveRequested: ( index ) => conversation_screen.unstageFile( index )
     }
@@ -4780,7 +5055,10 @@ Item
       // TextEdit underneath), the standard "grows with content, inside a
       // ScrollView once it outgrows its cap" idiom.
       readonly property real singleLineHeight: Math.ceil( message_text_area.font.pixelSize * 1.3 )
-      readonly property real maxInputHeight: singleLineHeight * 5 + message_text_area.topPadding + message_text_area.bottomPadding
+      // Fewer in a low page: the field scrolls its text sooner, never past the page's edge.
+      readonly property real maxInputHeight: Math.min( singleLineHeight * 5 + message_text_area.topPadding + message_text_area.bottomPadding,
+        low_room.stage < 2 ? Infinity : Math.max( singleLineHeight + message_text_area.topPadding + message_text_area.bottomPadding,
+                                                  low_room.height - staged_strip.compactHeight - 32 ) )
 
       function sendCurrentText()
       {
@@ -4838,6 +5116,8 @@ Item
         canPickMedia: mediaPicker.available && !mediaPicker.busy && !conversation_screen.isDefaultChat
         // A desktop, where code is pasted; never BEEP, the room of one short line.
         canSendCode: conversation_screen.isDesktop && !conversation_screen.isDefaultChat
+        // What they make is sent as a file: where a file goes.
+        miniApps: conversation_screen.isDefaultChat ? [] : pluginController.chatMenuApps
         onTriggered: ( action ) =>
         {
           if( action === "pickMedia" )
@@ -4860,6 +5140,12 @@ Item
           {
             conversation_screen.closeMentionList()
             preset_message_picker.open( "" )
+          }
+          else if( action.startsWith( "miniApp/" ) )
+          {
+            const app = pluginController.chatMenuApps.find( candidate => "miniApp/" + candidate.id === action )
+            if( app )
+              pluginController.playAlone( app.id, app.modeId, conversation_screen.chatId )
           }
         }
       }
@@ -5061,7 +5347,7 @@ Item
           anchors.rightMargin: default_chat_counter.visible ? default_chat_counter.width + 12 : 8
           clip: true
 
-          TextArea
+          ManyLineField
           {
             id: message_text_area
             objectName: "messageTextArea"
@@ -5121,12 +5407,8 @@ Item
               if( mention_picker.opened )
                 mention_picker.moveDown()
             }
-            Keys.onTabPressed: ( event ) =>
-            {
-              event.accepted = mention_picker.opened
-              if( mention_picker.opened )
-                mention_picker.pickCurrent()
-            }
+            tabPicks: mention_picker.opened
+            onTabPicked: mention_picker.pickCurrent()
 
             // Return sends (matching the single-line TextField's own
             // onAccepted behavior this replaces); Shift+Return inserts an
@@ -5328,13 +5610,16 @@ Item
         readonly property bool microphoneMissing: send_button.name === "mic" && audioDevices.microphoneMissing
         //: The voice message button's reason, said by a screen reader and a tap: no microphone is connected.
         readonly property string microphoneMissingText: qsTr( "No microphone found: connect one to record" )
+        /** Another conversation, in a window of its own, is recording: one microphone for all. Still pressable, as without one. */
+        readonly property bool microphoneTaken: send_button.name === "mic" && !!voiceRecorder.user && voiceRecorder.user !== conversation_screen
+        readonly property string microphoneTakenText: qsTr( "Another chat is recording a voice message" )
         /**
          * It cannot be used now -- disabled, or the microphone missing (still pressable: a tap says why): the disc grey.
          *
          * **Deliberately a grey disc, not a faded accent one**: half the accent still read as a live
          * button, in the dark theme above all; the glyph keeps its colour on it, as on the accent.
          */
-        readonly property bool unusable: !send_button.enabled || send_button.microphoneMissing
+        readonly property bool unusable: !send_button.enabled || send_button.microphoneMissing || send_button.microphoneTaken
         /** Nothing to send would make it the mic; never while the administrator turns voice messages off: then a Send with nothing to send. */
         readonly property bool sendsWhenIdle: conversation_screen.hasTextToSend || conversation_screen.isDefaultChat
           || conversation_screen.stagedFiles.length > 0 || !appController.mayRecordVoiceMessages
@@ -5379,6 +5664,7 @@ Item
                && ( appController.mayRecordVoiceMessages || conversation_screen.stagedFiles.length > 0 ) )
         // The room's pause after a BEEP, said in words: the dimmed button alone would be a state told by its look.
         Accessible.description: send_button.microphoneMissing ? send_button.microphoneMissingText
+          : send_button.microphoneTaken ? send_button.microphoneTakenText
           : conversation_screen.isDefaultChat && conversation_screen.defaultChatPausing ? qsTr( "Wait a moment before the next BEEP" ) : ""
         onClicked:
         {
@@ -5390,6 +5676,8 @@ Item
             send_row.sendCurrentText()
           else if( send_button.microphoneMissing )
             send_button.confirm( send_button.microphoneMissingText )
+          else if( send_button.microphoneTaken )
+            send_button.confirm( send_button.microphoneTakenText )
           else
             conversation_screen.toggleVoiceRecording()
         }
@@ -5424,7 +5712,7 @@ Item
     anchors.right: parent.right
     anchors.margins: 8
     y: message_list_view.y + 8
-    shown: conversation_screen.onScreen && !conversation_screen.besideList && notificationController.inChatNotice.shown
+    shown: conversation_screen.onScreen && !conversation_screen.besideList && !conversation_screen.inOwnWindow && notificationController.inChatNotice.shown
   }
 
   // Files dragged from the desktop onto the open chat wait in its strip until Send

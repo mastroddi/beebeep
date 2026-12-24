@@ -43,7 +43,9 @@ QImage rendered( const QImage& image, int size )
   const qreal radius = size * c_cornerShare;
   shape.addRoundedRect( QRectF( 0, 0, size, size ), radius, radius );
   painter.setClipPath( shape );
-  painter.drawImage( QRectF( 0, 0, size, size ), image );
+  // Averaged first where it gets smaller: the painter alone skips pixels past half the size, and a row's icon loses its lines.
+  const bool smaller = image.width() > size && image.height() > size;
+  painter.drawImage( QRectF( 0, 0, size, size ), smaller ? image.scaled( size, size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation ) : image );
   painter.end();
   return out;
 }

@@ -94,6 +94,15 @@ struct OutboxConfig
    */
   int fileTransferStallAsksMax{ 24 };
 
+  /**
+   * After this many links in a row lost before a download kept one more
+   * byte, it resumes by itself over Bluetooth no more: it stays Paused for
+   * a person's Resume or for a network link. A link that dies at the same
+   * point each time would otherwise be dialed and lost for good, at the
+   * cost of both batteries. Never a failure.
+   */
+  int fileTransferFruitlessTriesMax{ 3 };
+
   /** At most this many held for one origin (its oldest goes); zero holds none. */
   int relayHeldEnvelopesPerOrigin{ 4 };
 

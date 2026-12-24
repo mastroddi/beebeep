@@ -34,7 +34,7 @@ body:
     attributes:
       value: |
         Thank you for taking the time. This issue is **public**: everyone can read it.
-        - **A security problem** never goes here: report it [privately](https://github.com/mastroddi/beebeep/security/advisories/new) or by mail to bugs@beebeep.net.
+        - **A security problem** never goes here: report it [privately](https://github.com/mastroddi/beebeep/security/advisories/new) or by mail to support@beebeep.net with "Security" in the subject.
         - **Do not attach a log, a crash report or the file of Ask for help.** They name the people BeeBEEP met and the addresses of their computers. If they are needed, you will be asked to send them by mail.
         - Please check the [known issues](https://www.beebeep.net/docs/known-issues/) first.
 

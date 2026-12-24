@@ -348,6 +348,10 @@ set(CORE_SOURCES
   src/core/ChatMentionScanner.cpp
   src/core/ChatTextSearch.h
   src/core/ChatTextSearch.cpp
+  src/core/TextFold.h
+  src/core/TextFold.cpp
+  src/core/NameSearch.h
+  src/core/NameSearch.cpp
   src/core/ChatWebAddress.h
   src/core/ChatWebAddress.cpp
   src/core/ChatHistorySearch.h
@@ -528,6 +532,8 @@ set(CORE_SOURCES
   src/core/BluetoothGattService.cpp
   src/core/BluetoothGattWriteQueue.h
   src/core/BluetoothGattWriteQueue.cpp
+  src/core/BluetoothNotifyPacer.h
+  src/core/BluetoothNotifyPacer.cpp
   src/core/BluetoothLocalDeviceInterface.h
   src/core/BluetoothLocalDevice.h
   src/core/BluetoothLocalDevice.cpp
@@ -540,6 +546,8 @@ set(CORE_SOURCES
   src/core/BluetoothMtuSourceInterface.h
   src/core/BlueZMtuSource.h
   src/core/BlueZMtuSource.cpp
+  src/core/BlueZAdvertisements.h
+  src/core/BlueZAdvertisements.cpp
   src/core/BluetoothManager.h
   src/core/BluetoothManager.cpp
   src/core/Core.h
@@ -1297,6 +1305,7 @@ set(CORE_SOURCES
   src/core/PluginParticipantPath.h
   src/core/PluginSessionOption.h
   src/core/SendPriority.h
+  src/core/SharedImageRefusal.h
   src/core/PluginSessionState.h
   src/core/PluginInterface.h
   src/core/PluginSessionInterface.h
@@ -1973,6 +1982,18 @@ if(BEEBEEP_USE_MINI_APPS)
     BASE src/core/resources/miniapp
     FILES src/core/resources/miniapp/beebeep.js
   )
+  # --test-plugin's echo page on a phone, which has no source tree to read it
+  # from: inside a Debug build, never in a Release. EchoTestMiniApp reads the
+  # same files at the resource's path.
+  if((ANDROID OR IOS) AND CMAKE_BUILD_TYPE STREQUAL "Debug")
+    file(GLOB BEEBEEP_ECHO_BUNDLE_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/sdk/bundles/echo/*")
+    qt_add_resources(core "echo_test_bundle"
+      PREFIX "/test-bundles"
+      BASE "${CMAKE_CURRENT_SOURCE_DIR}/sdk/bundles"
+      FILES ${BEEBEEP_ECHO_BUNDLE_FILES}
+    )
+    target_compile_definitions(core PRIVATE BEEBEEP_TEST_BUNDLES_DIR=":/test-bundles")
+  endif()
 endif()
 
 if(APPLE)
@@ -2088,6 +2109,8 @@ qt_add_library(beebeep-audio-device STATIC
   src/audio/AudioDeviceChoice.cpp
   src/audio/AudioLog.h
   src/audio/AudioLog.cpp
+  src/audio/AudioOutputFormat.h
+  src/audio/AudioOutputFormat.cpp
 )
 beebeep_target_warnings(beebeep-audio-device)
 target_include_directories(beebeep-audio-device PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/audio")
@@ -2204,6 +2227,9 @@ set(UI_SOURCES
   src/ui/ShortcutSettings.cpp
   src/ui/UserListSorting.h
   src/ui/UserListSorting.cpp
+  src/ui/SideBarRoom.h
+  src/ui/SideBar.h
+  src/ui/SideBar.cpp
   src/ui/UserListLayout.h
   src/ui/UserListLayout.cpp
   src/ui/UserListFilter.h
@@ -2278,6 +2304,8 @@ set(UI_SOURCES
   src/ui/AttachmentThumbnailMaker.cpp
   src/ui/SafePictureReader.h
   src/ui/SafePictureReader.cpp
+  src/ui/SharedImage.h
+  src/ui/SharedImage.cpp
   src/ui/LocalPictureImageProvider.h
   src/ui/LocalPictureImageProvider.cpp
   src/ui/BluetoothPhotoReducer.h
@@ -2295,6 +2323,8 @@ set(UI_SOURCES
   src/ui/InChatNotice.cpp
   src/ui/NoticedMessages.h
   src/ui/NoticedMessages.cpp
+  src/ui/WindowAlerts.h
+  src/ui/WindowAlerts.cpp
   src/ui/NewMessagesBarController.h
   src/ui/NewMessagesBarController.cpp
   src/ui/TrayCornerPlace.h
@@ -2315,6 +2345,8 @@ set(UI_SOURCES
   src/ui/UserCircleSectionModel.cpp
   src/ui/ChatListModel.h
   src/ui/ChatListModel.cpp
+  src/ui/ShownRowValues.h
+  src/ui/ShownRowValues.cpp
   src/ui/RecipientRow.h
   src/ui/RecipientListModel.h
   src/ui/RecipientListModel.cpp
@@ -2354,6 +2386,8 @@ set(UI_SOURCES
   src/ui/PluginGuiPartLink.cpp
   src/ui/MiniAppViewBackend.h
   src/ui/MiniAppViewBackend.cpp
+  src/ui/MiniAppImageController.h
+  src/ui/MiniAppImageController.cpp
   src/ui/MiniAppViewController.h
   src/ui/MiniAppViewController.cpp
   src/ui/SessionScreenPlacement.h
@@ -2380,6 +2414,8 @@ set(UI_SOURCES
   src/ui/SmartForegroundService.cpp
   src/ui/SmartBackgroundHeartbeat.h
   src/ui/SmartBackgroundHeartbeat.cpp
+  src/ui/ApplicationStateWatcher.h
+  src/ui/ApplicationStateWatcher.cpp
   src/ui/SmartInFrontJudge.h
   src/ui/SmartInFrontJudge.cpp
   src/ui/DockReopenWatcher.h
@@ -2396,6 +2432,8 @@ set(UI_SOURCES
   src/ui/LanguageListModel.cpp
   src/ui/ThemeController.h
   src/ui/ThemeController.cpp
+  src/ui/TextMenuPalette.h
+  src/ui/TextMenuPalette.cpp
   src/ui/SystemColorSchemeInterface.h
   src/ui/StyleHintsColorScheme.h
   src/ui/StyleHintsColorScheme.cpp
@@ -2435,6 +2473,10 @@ set(UI_SOURCES
   src/ui/ScreenshotBackendInterface.h
   src/ui/QtScreenshotBackend.h
   src/ui/QtScreenshotBackend.cpp
+  src/ui/QuietShow.h
+  src/ui/QuietShow.cpp
+  src/ui/ChatWindowModels.h
+  src/ui/ChatWindowModels.cpp
   src/ui/ScreenshotTaker.h
   src/ui/ScreenshotTaker.cpp
   src/ui/ScreenshotHeldImageProvider.h
@@ -2524,6 +2566,15 @@ if(NOT ANDROID AND NOT IOS)
     src/ui/WindowShower.cpp
     src/ui/WheelScroller.h
     src/ui/WheelScroller.cpp
+    src/ui/ChatWindowServices.h
+    src/ui/ChatWindows.h
+    src/ui/ChatWindows.cpp
+    src/ui/ChatWindowIcon.h
+    src/ui/ChatWindowIcon.cpp
+    src/ui/ChatWindowLayout.h
+    src/ui/ChatWindowLayout.cpp
+    src/ui/ChatWindowsSetting.h
+    src/ui/ChatWindowsSetting.cpp
     src/ui/CloseAction.h
     src/ui/CloseActionSetting.h
     src/ui/CloseActionSetting.cpp
@@ -2595,6 +2646,8 @@ if(WIN32)
     src/ui/WindowsSystemShare_win.cpp
     src/ui/WindowsMicrophoneConsentReader.h
     src/ui/WindowsMicrophoneConsentReader_win.cpp
+    src/ui/WindowsSpeakerVolume.h
+    src/ui/WindowsSpeakerVolume_win.cpp
   )
 endif()
 # Linux and macOS desktop: a refused start of the window shown in a box when
@@ -2660,9 +2713,11 @@ if(IOS)
   )
   set_source_files_properties(src/ui/IosKeyboardFrame_ios.mm src/ui/IosMediaPickerBackend_ios.mm src/ui/IosSystemBanner_ios.mm src/ui/IosSystemShare_ios.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
 endif()
-# macOS: the system's sharing picker (NSSharingServicePicker).
+# macOS: the system's sharing picker (NSSharingServicePicker), Away by itself (MacInputIdleProbe).
 if(APPLE AND NOT IOS)
   list(APPEND UI_SOURCES
+    src/ui/MacInputIdleProbe.h
+    src/ui/MacInputIdleProbe_mac.cpp
     src/ui/MacSystemShare.h
     src/ui/MacSystemShare_mac.mm
     src/ui/UserNotificationCenterInterface.h
@@ -2670,10 +2725,12 @@ if(APPLE AND NOT IOS)
     src/ui/AppleUserNotificationCenter_apple.mm
     src/ui/MacUserNotifier.h
     src/ui/MacUserNotifier.cpp
+    src/ui/MacSpaceWatcher.h
+    src/ui/MacSpaceWatcher_mac.mm
     src/ui/MacWindowOrder.h
     src/ui/MacWindowOrder_mac.mm
   )
-  set_source_files_properties(src/ui/MacSystemShare_mac.mm src/ui/AppleUserNotificationCenter_apple.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+  set_source_files_properties(src/ui/MacSpaceWatcher_mac.mm src/ui/MacSystemShare_mac.mm src/ui/AppleUserNotificationCenter_apple.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
 endif()
 
 # Android: the foreground service a session that needs the microphone keeps,
@@ -2841,6 +2898,7 @@ qt_add_qml_module(beebeep
     src/qml/screens/ShareModeScreen.qml
     src/qml/screens/CloseActionScreen.qml
     src/qml/screens/StartWindowScreen.qml
+    src/qml/screens/ChatWindowsScreen.qml
     src/qml/screens/StatusShareScreen.qml
     src/qml/screens/AwayAfterScreen.qml
     src/qml/screens/KeepMessagesScreen.qml
@@ -2863,6 +2921,7 @@ qt_add_qml_module(beebeep
     src/qml/screens/ArchiveViewerScreen.qml
     src/qml/screens/PluginInviteScreen.qml
     src/qml/screens/PluginSessionScreen.qml
+    src/qml/screens/MiniAppImageChatScreen.qml
     src/qml/screens/MiniAppSessionScreen.qml
     src/qml/screens/PluginSessionWindow.qml
     src/qml/screens/MiniAppLaunch.qml
@@ -2892,6 +2951,7 @@ qt_add_qml_module(beebeep
     src/qml/components/AlbumGrid.qml
     src/qml/components/FileDropArea.qml
     src/qml/components/ListSearchHeader.qml
+    src/qml/components/LowRoom.qml
     src/qml/components/InfoChip.qml
     src/qml/components/Hexagon.qml
     src/qml/components/Honeycomb.qml
@@ -2926,6 +2986,8 @@ qt_add_qml_module(beebeep
     src/qml/components/CallButton.qml
     src/qml/components/RingScreen.qml
     src/qml/components/RingWindow.qml
+    src/qml/components/ChatWindow.qml
+    src/qml/components/WindowNotices.qml
     src/qml/components/ThemedWindow.qml
     src/qml/components/ThemedMenu.qml
     src/qml/components/PageHeader.qml
@@ -2944,6 +3006,7 @@ qt_add_qml_module(beebeep
     src/qml/components/InfoRow.qml
     src/qml/components/FieldRow.qml
     src/qml/components/FieldHint.qml
+    src/qml/components/ManyLineField.qml
     src/qml/components/PasswordMeter.qml
     src/qml/components/SuggestFieldRow.qml
     src/qml/components/TextSizeText.js
@@ -2955,6 +3018,7 @@ qt_add_qml_module(beebeep
     src/qml/components/PresenceAvatar.qml
     src/qml/components/PresenceLine.qml
     src/qml/components/AvatarImage.qml
+    src/qml/components/AvatarCameraButton.qml
     src/qml/components/AvatarCropScreen.qml
     src/qml/components/AvatarPhotoChooser.qml
     src/qml/components/AvatarPicker.qml
@@ -2985,12 +3049,13 @@ qt_add_qml_module(beebeep
     src/qml/components/SegmentedTabs.qml
     src/qml/components/UsersPlaceholder.qml
     src/qml/components/ChatListDelegate.qml
-    src/qml/components/ChatPresenceMark.qml
+    src/qml/components/PresenceMark.qml
     src/qml/components/RecipientPicker.qml
     src/qml/components/MessageActionsPopup.qml
     src/qml/components/MessageBubble.qml
     src/qml/components/MessageTimeTicks.qml
     src/qml/components/VoiceWaveform.qml
+    src/qml/components/RemovePhotoButton.qml
     src/qml/components/RoundIconButton.qml
     src/qml/components/ToggleSwitch.qml
     src/qml/components/WrappingSwitch.qml
@@ -3362,6 +3427,7 @@ endif()
 # nothing to fetch or generate.
 # WindowsWindowGrabber_win.cpp: the frame Windows draws and a cloaked window
 # (DwmGetWindowAttribute, dwmapi).
+# WindowsSpeakerVolume_win.cpp: the audio devices through COM (ole32, a default library).
 # MailProgram.cpp: who takes a mailto link (AssocQueryStringW, shlwapi).
 if(WIN32)
   target_link_libraries(beebeep PRIVATE wtsapi32 windowsapp dwmapi shlwapi)
@@ -3372,7 +3438,7 @@ endif()
 # MacSystemShare_mac.mm: the sharing picker (AppKit).
 # AppleSymbolRenderer_apple.mm: SF Symbols through NSImage (AppKit).
 if(APPLE AND NOT IOS)
-  target_link_libraries(beebeep PRIVATE "-framework CoreGraphics" "-framework AppKit" "-framework ServiceManagement")
+  target_link_libraries(beebeep PRIVATE "-framework ApplicationServices" "-framework CoreGraphics" "-framework AppKit" "-framework ServiceManagement")
   # AppleUserNotificationCenter_apple.mm: the system's notifications, its question, the Dock badge's permission.
   target_link_libraries(beebeep PRIVATE "-framework UserNotifications")
   # StartAtLoginMainApp: BeeBEEP as the login item; LoginLaunchDetector: the login's open event.

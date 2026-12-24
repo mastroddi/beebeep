@@ -36,7 +36,8 @@ struct CatalogueCheckFacts
   bool catalogueOffered{ false };  /**< There is a catalogue, it may be fetched, and it lists Mini Apps on this platform (CataloguePolicy). */
   bool updateChecksOn{ false };    /**< The administrator lets BeeBEEP look for newer versions (UpdatePolicy::checks). */
   bool gamesOn{ false };           /**< Mini Apps allowed and the games turned on: with them off the catalogue lists none. */
-  bool listKnown{ false };         /**< A catalogue was read before: its entries say what it lists. */
+  bool everRead{ false };          /**< A read succeeded here before, an empty list's too: the person has opened the catalogue. */
+  bool listKnown{ false };         /**< The last list read has entries, which say what it lists. */
   bool listedInstalled{ false };   /**< At least one Mini App of that list is installed here. */
   bool miniAppInstalled{ false };  /**< At least one Mini App is installed here, listed or not. */
   QDate today;                     /**< Invalid when the clock cannot be believed. */

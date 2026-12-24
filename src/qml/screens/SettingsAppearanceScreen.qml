@@ -214,4 +214,48 @@ SettingsPage
       onClicked: appearance_page.StackView.view.push( Qt.resolvedUrl( "AllTipsScreen.qml" ) )
     }
   }
+
+  // A computer's only: a phone and a tablet have no such icons.
+  SettingsSection
+  {
+    objectName: "sideBarSection"
+    Layout.fillWidth: true
+    visible: !formFactor.isTouch
+    //: The group of settings about the column of icons at the window's side.
+    title: qsTr( "Side bar" )
+
+    SettingsRow
+    {
+      id: archive_in_side_bar_row
+      objectName: "archiveInSideBarRow"
+      iconName: "archive"
+      //: A switch: the Archive (the list of archived chats) has an icon in the column at the window's side, in place of its row in the list of chats.
+      title: qsTr( "Archive in the side bar" )
+      subtitle: qsTr( "When the window has room for it; otherwise in the list of chats" )
+      trailing: ToggleSwitch
+      {
+        objectName: "archiveInSideBarSwitch"
+        Accessible.name: archive_in_side_bar_row.title // the row's title: the switch has no text of its own
+        checked: sideBar.archiveWanted
+        onToggled: sideBar.archiveWanted = checked
+      }
+    }
+
+    SettingsRow
+    {
+      id: beep_in_side_bar_row
+      objectName: "beepInSideBarRow"
+      iconName: "beep"
+      //: A switch: BEEP, the chat with everyone online, has an icon in the column at the window's side, in place of its row in the list of chats.
+      title: qsTr( "BEEP in the side bar" )
+      subtitle: qsTr( "When the window has room for it; otherwise in the list of chats" )
+      trailing: ToggleSwitch
+      {
+        objectName: "beepInSideBarSwitch"
+        Accessible.name: beep_in_side_bar_row.title // the row's title: the switch has no text of its own
+        checked: sideBar.beepWanted
+        onToggled: sideBar.beepWanted = checked
+      }
+    }
+  }
 }

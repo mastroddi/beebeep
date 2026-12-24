@@ -104,8 +104,8 @@ Item
    * **Deliberately shown at least a while**: a Mini App of a few kilobytes
    * installs faster than the eye reads, and the row would only flash.
    */
-  // The Catalogue row's second line once styles ship, replacing the two said
-  // today: worded and translated before then. **Deliberately never called
+  // The Catalogue row's second line once packs and styles ship, replacing the
+  // one said today: worded and translated before then. **Deliberately never called
   // until then**: a function, not a property, so no instance holds the list.
   function catalogueRowWordsWithStyles()
   {
@@ -351,7 +351,8 @@ Item
         {
           objectName: "appsCatalogueSection"
           Layout.fillWidth: true
-          visible: catalogueController.available
+          // Absent, never greyed, where it lists no Mini Apps: no catalogue here, or the games off, whoever turned them off.
+          visible: apps_screen.catalogueScope.offersMiniApps
 
           SettingsRow
           {
@@ -359,15 +360,11 @@ Item
             iconName: "apps"
             //: The list of Mini Apps and packs that BeeBEEP's site offers to install.
             title: qsTr( "Catalogue" )
-            //: What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.
-            subtitle: !catalogueController.fetchAllowed ? qsTr( "Turned off by your administrator." )
-                      // The same condition as the catalogue's own Mini Apps section: the row promises only what the list shows.
-                      : !apps_screen.catalogueScope.showsMiniApps ? qsTr( "Emoji and sticker packs to install" )
-                      : qsTr( "Mini Apps, emoji and sticker packs to install" )
+            //: The Catalogue row's second line: what the catalogue offers.
+            subtitle: qsTr( "Mini Apps to install" )
             //: A mark beside "Catalogue": how many of the Mini Apps installed here have a newer version to install.
             tag: apps_screen.catalogueScope.updateCount > 0 ? qsTr( "%n update(s)", "", apps_screen.catalogueScope.updateCount ) : ""
-            navigates: catalogueController.fetchAllowed
-            enabled: catalogueController.fetchAllowed
+            navigates: true
             showDivider: false
             onClicked: apps_screen.openTool( "CatalogueScreen.qml" )
           }
@@ -486,7 +483,7 @@ Item
                   onClicked: pluginController.resumeSession( session_row.modelData.sessionId )
                 }
 
-                // A game for one ends with no question: nobody else is at the table.
+                // A game for one ends with no question, nobody else at the table, but where it would be lost.
                 ActionButton
                 {
                   objectName: "sessionEndButton"
@@ -496,6 +493,13 @@ Item
                   text: qsTr( "End" )
                   onClicked:
                   {
+                    if( session_row.modelData.endLosesGame === true )
+                    {
+                      leave_alone_dialog.sessionId = session_row.modelData.sessionId
+                      leave_alone_dialog.gameName = session_row.modelData.pluginName
+                      leave_alone_dialog.open()
+                      return
+                    }
                     if( session_row.modelData.solo === true )
                     {
                       pluginController.endSession( session_row.modelData.sessionId )
@@ -582,9 +586,8 @@ Item
         {
           objectName: "appsMiniAppsSection"
           Layout.fillWidth: true
-          // With no Games row, every one turned off: "Turned off" alone says it, never "No Mini Apps installed".
-          visible: pluginController.hasGamesSwitch
-                   || ( pluginController.miniAppsAllowed && ( apps_screen.miniApps.length > 0 || pluginController.turnedOffPlugins.length === 0 ) )
+          // With no Games row (the games turned off by somebody above the person) and nothing to list, no title over nothing.
+          visible: pluginController.hasGamesSwitch || ( pluginController.miniAppsAllowed && apps_screen.miniApps.length > 0 )
           title: qsTr( "Mini Apps" )
 
           // All the games at once, always first: where somebody with none looks for them.
@@ -624,7 +627,7 @@ Item
             Layout.fillWidth: true
             Layout.margins: 14
             visible: apps_screen.miniApps.length === 0 && pluginController.miniAppsAllowed && pluginController.turnedOffPlugins.length === 0
-                     && ( pluginController.gamesOn || !pluginController.hasGamesSwitch ) // off, the Games row says it
+                     && pluginController.gamesOn // off, the Games row says it
             wrapMode: Text.WordWrap
             color: theme.textSecondaryColor
             text: qsTr( "No Mini Apps installed." )
@@ -792,6 +795,16 @@ Item
                                                 : qsTr( "Not installed" ) + ". " + apps_screen.installResult.message
       apps_screen.Accessible.announce( said, Accessible.Polite )
     }
+  }
+
+  LeaveGameDialog
+  {
+    id: leave_alone_dialog
+    property string sessionId: ""
+    anchors.centerIn: parent
+    width: Math.min( apps_screen.width * 0.9, 340 )
+    alone: true
+    onLeft: pluginController.endSession( leave_alone_dialog.sessionId )
   }
 
   ConfirmDialog

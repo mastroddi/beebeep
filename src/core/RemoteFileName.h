@@ -35,8 +35,11 @@
  * writes `../../.bashrc`, `C:\Users\x\Startup\a.lnk`, `\\host\share\a` or
  * `CON`. sanitized() keeps the name a person reads, as far as it is a
  * file's name on any system:
- * * **the last component only**, split on both `/` and the backslash, whatever the
- *   platform: a name never selects a folder;
+ * * **the last component only**, whatever the platform: a name never selects
+ *   a folder. Split on `/`, and on the backslash where it is a Windows path
+ *   (a drive, a root, a share, one going through `..`); a backslash inside a
+ *   name, which Linux and macOS allow, becomes '_' as the other signs do, so
+ *   `back\slash.txt` is never cut to `slash.txt`;
  * * **every control, line or paragraph separator and format character**
  *   (Unicode's Cc, Zl, Zp, Cf: C0 and C1, U+2028, U+2029, U+FEFF, the
  *   zero-width spaces, the bidirectional controls), a surrogate pair whole,

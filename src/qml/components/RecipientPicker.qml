@@ -136,11 +136,12 @@ ColumnLayout
       rightPadding: theme.pageMargin
       focusPolicy: Qt.StrongFocus
       text: title
+      checkable: recipient_picker.multiSelect // its own state, the one Windows hears; the owner decides the choice, so a tap's own turn is undone
+      checked: recipient_row.selected
+      onToggled: toggle()
       Accessible.role: recipient_picker.multiSelect ? Accessible.CheckBox : Accessible.Button
-      Accessible.checkable: recipient_picker.multiSelect
-      Accessible.checked: recipient_row.selected
-      Accessible.name: recipient_row.selected ? qsTr( "%1, selected" ).arg( title )
-        : kind !== "contact" ? title
+      Accessible.name: recipient_row.selected && !recipient_picker.multiSelect ? qsTr( "%1, selected" ).arg( title )
+        : !recipient_row.isPerson ? title // a person says what their dot shows, with a chat or without one
         : online ? qsTr( "%1, online" ).arg( title ) : qsTr( "%1, offline" ).arg( title )
       //: Said first by a screen reader on a group's row and header, before the rest of what it reads.
       Accessible.description: kind === "group" ? qsTr( "Group." ) : ""

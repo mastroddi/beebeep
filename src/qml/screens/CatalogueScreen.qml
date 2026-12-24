@@ -29,7 +29,8 @@ import "../components"
 import "../components/DateTimeFormat.js" as DateTimeFormat
 import "../components/FileSizeText.js" as FileSizeText
 
-// The catalogue: what BeeBEEP's site offers to install, in two sections.
+// The catalogue: what BeeBEEP's site offers to install, in two sections, each
+// there only with something to say.
 // Read when this screen opens, never in the background; what was read last
 // shows at once. Pushed from the Apps tab's row and from Settings > Emoji and
 // stickers.
@@ -57,7 +58,8 @@ SettingsPage
   }
 
   readonly property CatalogueScope scope: CatalogueScope {}
-  readonly property bool showsMiniApps: catalogue_page.scope.showsMiniApps
+  /** The Mini Apps listed, or, once a list was really read, the words that there are none: offline the first time, neither. */
+  readonly property bool showsMiniApps: catalogue_page.scope.showsMiniApps && ( catalogue_page.hasCopy || catalogueController.readState === "ok" )
   readonly property bool hasCopy: catalogueController.miniApps.length > 0
   readonly property string copyDate: DateTimeFormat.dateAndTime( catalogueController.lastRead )
 
@@ -89,7 +91,7 @@ SettingsPage
       case "unreachable":
         return catalogue_page.hasCopy
           ? qsTr( "The catalogue could not be read: this is the copy of %1." ).arg( catalogue_page.copyDate )
-          : qsTr( "The catalogue could not be read. Check the Internet connection, then try again." )
+          : qsTr( "The catalogue could not be read. Check the Internet connection, or try again later." )
       case "untrusted":
         return catalogue_page.hasCopy
           //: "Could not be trusted": not signed by BeeBEEP, or older than the one already read.
@@ -159,6 +161,7 @@ SettingsPage
   Label
   {
     objectName: "cataloguePacksHeader"
+    visible: catalogueController.packs.length > 0
     Layout.fillWidth: true
     Layout.leftMargin: 14
     wrapMode: Text.WordWrap
@@ -173,26 +176,12 @@ SettingsPage
   SettingsSection
   {
     Layout.fillWidth: true
+    visible: catalogueController.packs.length > 0
 
     Repeater
     {
       model: catalogueController.packs
       delegate: entry_component
-    }
-
-    Label
-    {
-      property bool showDivider: false
-      property bool firstInCard: false
-      property bool dividerHooked: false
-      objectName: "catalogueNoPacks"
-      visible: catalogueController.packs.length === 0
-      Layout.fillWidth: true
-      Layout.margins: 14
-      textFormat: Text.PlainText
-      wrapMode: Text.WordWrap
-      color: theme.textSecondaryColor
-      text: qsTr( "Nothing to install here yet." )
     }
   }
 

@@ -77,13 +77,13 @@ function markGlyphColor( key, theme )
   return key === "away" ? theme.textOnWarningColor : theme.textOnAccentColor
 }
 
-/** The mark's glyph on a contact's avatar: the phone while in a call, the clock while away, the people glyph otherwise. */
+/** The mark's glyph on a contact's avatar: the phone while in a call, the moon while away, the people glyph otherwise. */
 function markIcon( key )
 {
   if( key === "inCall" )
     return "phone"
   if( key === "away" )
-    return "clock"
+    return "moon"
   return "users"
 }
 

@@ -57,7 +57,14 @@ MenuItem
     text: menu_item.appAction.text
     shortcut: menu_item.appAction.shortcut
     enabled: menu_item.appAction.enabled
-    onTriggered: menu_item.appAction.trigger()
+    checkable: menu_item.appAction.checked !== undefined
+    checked: menu_item.appAction.checked === true
+    onTriggered:
+    {
+      menu_item.appAction.trigger()
+      if( checkable )
+        checked = Qt.binding( () => menu_item.appAction.checked === true ) // a press ticks nothing by itself
+    }
   }
 
   background: Rectangle
@@ -98,7 +105,7 @@ MenuItem
         source: menu_item.iconSource
         fillMode: Image.PreserveAspectFit
         smooth: true
-        mipmap: true
+        sourceSize: Qt.size( 16 * Screen.devicePixelRatio, 16 * Screen.devicePixelRatio )
         Accessible.ignored: true
       }
 

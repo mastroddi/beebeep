@@ -343,6 +343,14 @@ ServiceHost::ServiceHost( Core& core, SecurityManager& security_manager, SecretS
   // NetworkManager's own tick connection has to be.
   connect( &m_tickManager, &TickManager::tickEvent, &m_core, &Core::onTickEvent );
 
+  connect( &m_core, &Core::bluetoothUseChanged, this, [ this ]( bool used )
+  {
+    if( !used )
+      endBluetoothWhileRunning();
+    else if( m_bluetoothMayRun )
+      startBluetoothThread();
+  } );
+
   // Wired once here, like the tick connection above -- never in start(),
   // since unlike mp_networkManager (a fresh object recreated by every
   // startNetworkThread()), this connects to `this`, which outlives any
@@ -1309,7 +1317,8 @@ void ServiceHost::setLegacyVoiceConverter( std::shared_ptr<const LegacyVoiceConv
 
 void ServiceHost::startBluetoothThread()
 {
-  if( m_core.isBluetoothTurnedOff() )
+  m_bluetoothMayRun = true;
+  if( m_core.isBluetoothTurnedOff() || mp_bluetoothThread )
     return; // none is made, here nor at a restart: every stop below finds nothing to stop
   mp_bluetoothThread = new QThread( this );
   mp_bluetoothThread->setObjectName( "BluetoothThread" );
@@ -3415,6 +3424,7 @@ void ServiceHost::stop( StopReason reason )
   // Before the links close: who is online now was last seen now, written with the rest.
   m_core.stampLastSeenAtStop();
   stopNetworkThread();
+  m_bluetoothMayRun = false;
   stopBluetoothThread();
 
   // A draft typed in the last second has not asked for its row yet: asked
@@ -3571,6 +3581,19 @@ void ServiceHost::stopBluetoothThread()
   mp_bluetoothThread = Q_NULLPTR;
 }
 
+void ServiceHost::endBluetoothWhileRunning()
+{
+  if( !mp_bluetoothManager )
+    return;
+  BluetoothManager* bluetooth_manager = mp_bluetoothManager;
+  m_bluetoothThreadStarted.acquire();
+  // Posted before the thread's end is, so it runs in its loop, where a goodbye can still be written.
+  QMetaObject::invokeMethod( bluetooth_manager, ThreadHandOff::wrap( [ bluetooth_manager ]() { bluetooth_manager->closeAllLinks(); } ), Qt::QueuedConnection );
+  stopBluetoothThread();
+  // **Posted too, never called now**: what the manager said while it ended, a peer's link up among it, waits in this thread's queue.
+  QMetaObject::invokeMethod( &m_core, &Core::forgetBluetoothPeople, Qt::QueuedConnection );
+}
+
 void ServiceHost::restartNetworkAndBluetooth()
 {
   if( !m_active )
@@ -3604,6 +3627,6 @@ void ServiceHost::restartNetworkAndBluetooth()
   stopNetworkThread();
   startNetworkThread();
 
-  stopBluetoothThread();
+  endBluetoothWhileRunning();
   startBluetoothThread();
 }

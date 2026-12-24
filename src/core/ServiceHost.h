@@ -541,6 +541,14 @@ private:
   void stopBluetoothThread();
 
   /**
+   * @brief stopBluetoothThread() while everything else goes on: the links say goodbye first, and whoever was reached only over them is offline after (Core::forgetBluetoothPeople()).
+   *
+   * stop() needs none of it, since Core goes with it; here Core stays, with
+   * people online over a thread that is no more.
+   */
+  void endBluetoothWhileRunning();
+
+  /**
    * @brief Relocates Core's own FileTransferIOWorker onto a dedicated thread -- no wiring performed here, unlike every other worker this class starts.
    *
    * Unlike `NetworkManager`/`DatabaseTaskRunner`, `Core` owns this
@@ -674,6 +682,7 @@ private:
   quint64 m_networkStartGeneration = 0; /**< Bumped by stopNetworkThread(): onNetworkStarted() drops an answer of an earlier one. */
   QList<NetworkAddress> m_initialBlockedAddresses; /**< See start()'s own doc comment -- applied in startNetworkThread(), before NetworkManager ever moves to its own thread. */
   bool m_active = false;
+  bool m_bluetoothMayRun = false; /**< From the start's own startBluetoothThread() to stop(): before it the person's switch has nothing to make yet. */
   quint64 m_startGeneration = 0; /**< Counts the start() calls; each database answer carries the one that asked it. */
   bool m_savedDataLoaded = false; /**< See isSavedDataLoaded(). */
   bool m_discoveryEnabled = true; /**< See setDiscoveryEnabled() -- outside the legacy-bridge guard on purpose. */

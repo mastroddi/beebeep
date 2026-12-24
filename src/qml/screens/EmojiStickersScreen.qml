@@ -53,6 +53,7 @@ SettingsPage
     ]
   }
   objectName: "emojiStickersScreen"
+  readonly property CatalogueScope catalogueScope: CatalogueScope {}
   title: qsTr( "Emoji and stickers" )
 
   SettingsSection
@@ -79,11 +80,11 @@ SettingsPage
     }
   }
 
-  // The packs are installed from the catalogue; each pack's own row joins this section once a pack can be installed.
+  // The packs are installed from the catalogue; the row is there once it holds one, and each pack's own row joins this section then.
   SettingsSection
   {
     Layout.fillWidth: true
-    visible: catalogueController.available
+    visible: emoji_stickers_page.catalogueScope.offersPacks
 
     SettingsRow
     {
@@ -91,10 +92,8 @@ SettingsPage
       iconName: "apps"
       //: The list of Mini Apps and packs that BeeBEEP's site offers to install.
       title: qsTr( "Catalogue" )
-      //: What is turned off is the catalogue of Mini Apps (or of emoji and sticker packs), not a person.
-      subtitle: !catalogueController.fetchAllowed ? qsTr( "Turned off by your administrator." ) : qsTr( "Emoji and sticker packs to install" )
-      navigates: catalogueController.fetchAllowed
-      enabled: catalogueController.fetchAllowed
+      subtitle: qsTr( "Emoji and sticker packs to install" )
+      navigates: true
       showDivider: false
       onClicked: emoji_stickers_page.StackView.view.push( Qt.resolvedUrl( "CatalogueScreen.qml" ) )
     }

@@ -422,6 +422,21 @@ QJsonObject PluginBridgeServer::handleSend( const QJsonObject& request, PluginBr
   return makeOk( QJsonObject{ { "sequence", static_cast<qint64>( sequence ) } } );
 }
 
+QJsonObject PluginBridgeServer::handleShareImage( const QJsonObject& request, PluginBridgeConnection* connection ) const
+{
+  const auto decoded = QByteArray::fromBase64Encoding( request.value( "bytes" ).toString().toLatin1(), QByteArray::AbortOnBase64DecodingErrors );
+  if( !request.value( "bytes" ).isString() || !decoded )
+    return makeError( QStringLiteral( "bytes must be base64" ) );
+  if( !request.value( "more" ).isBool() )
+    return makeError( QStringLiteral( "more must be true or false" ) );
+  const SharedImageRefusal refusal = connection->endpoint()->takeImagePiece( decoded.decoded, request.value( "more" ).toBool() );
+  if( refusal == SharedImageRefusal::None )
+    return makeOk();
+  QJsonObject reply = makeError( PluginBridgeWords::imageRefusalText( refusal ) );
+  reply.insert( "code", PluginBridgeWords::imageRefusalWord( refusal ) );
+  return reply;
+}
+
 void PluginBridgeServer::registerCommands()
 {
   m_commands.setGuard( [ this ]( const QString& name, const QJsonObject& request, PluginBridgeConnection* connection ) { return guard( name, request, connection ); } );
@@ -468,6 +483,10 @@ void PluginBridgeServer::registerCommands()
       connection->endpoint()->host()->notify( request.value( "title" ).toString(), request.value( "text" ).toString() );
       return makeOk();
     } );
+  // Its outcome is an event, `imageAnswered`: the person may take minutes, and replies come in request order.
+  m_commands.registerCommand( QStringLiteral( "shareImage" ), QStringLiteral( "Hands the person a PNG or JPEG image, in pieces, to send into a chat; `imageAnswered` follows the last piece." ),
+    { session_argument, { "bytes", "The next piece of the image, base64.", true }, { "more", "Another piece follows.", true } },
+    [ this ]( const QJsonObject& request, PluginBridgeConnection* connection ) { return handleShareImage( request, connection ); } );
   // suspend and end are answered first, then acted on: the reply precedes the `suspended`/`ended` event and the end of file.
   m_commands.registerCommand( QStringLiteral( "suspend" ), QStringLiteral( "Puts a persistent session aside on this side; `suspended` and the end of file follow." ), { session_argument },
     []( const QJsonObject&, PluginBridgeConnection* connection )
