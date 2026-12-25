@@ -40,6 +40,7 @@ struct LegacyImportReport
   QString programVersion;
   int usersAdded = 0;
   int usersAlreadyKnown = 0;
+  QStringList contactsMerged; ///< LegacyImport::contactsMerged: contacts of the file that are one person with another of it.
   int groupsAdded = 0;
   int groupsAlreadyKnown = 0;
   int refusedGroups = 0;

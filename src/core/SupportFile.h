@@ -44,16 +44,16 @@
  * reach the zip. Every settings file and JSON object goes through SupportRedaction, the one rule for secrets. **Nothing is
  * ever sent**: the person attaches the file to a mail or a ticket themselves.
  *
- * **The logs have two caps**, so the zip still fits in a mail: a day's file keeps its newest c_maxLogFileBytes, and all the days
- * together at most c_maxLogBytes, newest first; an older day past the total is left out whole, and about.json names the days cut
- * or left out. Reading the files is slow next to the rest: entries() and write() run off Core's thread, on facts gathered on it.
+ * **The logs have two caps**, so the zip still fits in a mail: a day's file keeps c_maxLogFileBytes -- its start and
+ * BeeBEEP's own lines before Qt's, as LogDayExcerpt cuts it -- and all the days together at most c_maxLogBytes, newest first;
+ * an older day past the total is left out whole, and about.json names the days cut or left out. Reading the files is slow next to the rest: entries() and write() run off Core's thread, on facts gathered on it.
  */
 class SupportFile
 {
 public:
   SupportFile() = delete;
 
-  static constexpr qint64 c_maxLogFileBytes = 20 * 1024 * 1024; ///< one day's log, its newest bytes
+  static constexpr qint64 c_maxLogFileBytes = 20 * 1024 * 1024; ///< one day's log, cut by LogDayExcerpt
   static constexpr qint64 c_maxLogBytes = 50 * 1024 * 1024;     ///< every day's together
   /**
    * The largest crash file. **16 MiB, not more**: a mail carries an attachment in base64, a third larger, and Gmail refuses 25 MB
@@ -83,7 +83,7 @@ public:
    * @brief What one crash report's file holds: the report, and the logs of that run and the day before, newest first.
    *
    * **Cut to c_maxCrashFileBytes compressed and c_maxLogBytes of logs as they are, the report never**: the oldest day goes first, whole, then the one day left keeps fewer
-   * and fewer of its newest bytes. The report names the days left out or cut.
+   * and fewer bytes, cut by LogDayExcerpt. The report names the days left out or cut.
    * @param facts Where the logs and the report are; only the data and log folders are read.
    * @param report_file_name A report of the data folder (CrashReportStore).
    * @param include_snapshot True to add the report's memory snapshot, when it has one and the file still fits c_maxCrashFileBytes with it; the logs are never cut to make room.

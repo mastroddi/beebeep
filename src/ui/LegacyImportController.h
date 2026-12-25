@@ -35,6 +35,7 @@
 class CoreClient;
 class QSettings;
 struct ChatArchiveImportResult;
+struct LegacyImport;
 struct LegacyImportReport;
 struct LegacyInstallation;
 struct LegacyInstallationLocations;
@@ -111,8 +112,12 @@ public:
   [[nodiscard]] inline bool installationFound() const noexcept { return m_installationFound; }
   /** @return True when the installation found at first start holds something to import: the first-run screen's row, the import after it. */
   [[nodiscard]] inline bool importOffered() const noexcept { return m_importOffered; }
-  /** @return True when installation holds a contact, a group, saved chats, a preset message or a workgroup. */
-  [[nodiscard]] static bool holdsSomethingToImport( const LegacyInstallation& installation );
+  /**
+   * @param installation What the old installation holds.
+   * @param import What LegacyInstallationImporter::toImport() takes of its contacts and groups.
+   * @return True when there is a contact or a group the import takes, saved chats, a preset message or a workgroup.
+   */
+  [[nodiscard]] static bool holdsSomethingToImport( const LegacyInstallation& installation, const LegacyImport& import );
   /** @return The version of the installation found at first start as a person knows it, "5.8.6": the old `[Version] Program` ("5.8.6-1555-p95") without its build and protocol. */
   [[nodiscard]] inline const QString& programVersion() const noexcept { return m_programVersion; }
   /** @return The old data folder the installation found at first start lives in. */

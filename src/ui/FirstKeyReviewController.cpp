@@ -53,7 +53,7 @@ QVariantList FirstKeyReviewController::keys() const
   for( const FirstKeyToConfirm& key : m_keys )
   {
     rows.append( QVariantMap{ { QStringLiteral( "userId" ), QVariant::fromValue( key.userId ) },
-                              { QStringLiteral( "name" ), nameOf( key.userId ) },
+                              { QStringLiteral( "name" ), m_names.at( rows.size() ) },
                               { QStringLiteral( "since" ), key.since.toLocalTime() },
                               { QStringLiteral( "fromHost" ), key.fromHost },
                               { QStringLiteral( "overBluetooth" ), key.overBluetooth },
@@ -71,7 +71,7 @@ int FirstKeyReviewController::count() const noexcept
 
 QString FirstKeyReviewController::firstName() const
 {
-  return m_keys.size() == 1 ? nameOf( m_keys.first().userId ) : QString();
+  return m_names.size() == 1 ? m_names.first() : QString();
 }
 
 bool FirstKeyReviewController::allFlagged() const noexcept
@@ -101,13 +101,18 @@ void FirstKeyReviewController::refresh()
 {
   m_client.askFirstKeysToConfirm( this, [ this ]( const QList<FirstKeyToConfirm>& keys )
   {
-    const bool same = keys.size() == m_keys.size()
+    QStringList names;
+    names.reserve( keys.size() );
+    for( const FirstKeyToConfirm& key : keys )
+      names.append( nameOf( key.userId ) );
+    const bool same = keys.size() == m_keys.size() && names == m_names
                       && std::ranges::equal( keys, m_keys, []( const FirstKeyToConfirm& a, const FirstKeyToConfirm& b )
                       {
                         return a.userId == b.userId && a.since == b.since && a.fromHost == b.fromHost && a.overBluetooth == b.overBluetooth
                                && a.legacyOnline == b.legacyOnline && a.legacyOnlineFrom == b.legacyOnlineFrom;
                       } );
     m_keys = keys;
+    m_names = names;
     if( !same )
       emit keysChanged();
   } );

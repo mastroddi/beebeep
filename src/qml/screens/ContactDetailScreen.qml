@@ -28,6 +28,7 @@ import QtQuick.Layouts
 import "../components"
 import "../components/DateTimeFormat.js" as DateTimeFormat
 import "../components/KeepMessagesText.js" as KeepMessagesText
+import "../components/PresenceText.js" as PresenceText
 
 // Pushed by ConversationScreen.qml's header with a userId property. Every
 // field comes from userListModel.userAsMap(userId) (see UserListModel.h's
@@ -248,7 +249,7 @@ Item
           avatarVersion: contact_detail_screen.fields.avatarVersion || 0
           displayName: contact_detail_screen.fields.displayName || ""
           colorHex: contact_detail_screen.fields.colorHex || ""
-          desaturated: !contact_detail_screen.fields.isOnline && !contact_detail_screen.fields.relayName
+          desaturated: PresenceText.isGrey( contact_detail_screen.fields.isOnline, contact_detail_screen.fields.relayName )
         }
 
         ColumnLayout
@@ -343,7 +344,7 @@ Item
           card: true
           warning: true
           visible: !!contact_detail_screen.fields.isContact && !!contact_detail_screen.fields.contactSuspended
-          text: qsTr( "%1's security key changed, so %1 becomes a contact to verify. If %1 reinstalled BeeBEEP, confirm it with Mark as verified contact." ).arg( contact_detail_screen.name )
+          text: qsTr( "%1's security key changed, so %1 becomes a contact to verify. If %1 tells you, in person or another way you trust, not in the chat, that they started again on a new device or lost their data, confirm it with Mark as verified contact." ).arg( contact_detail_screen.name )
         }
 
         // Blocked: said at the top, undone at the bottom of this same screen.

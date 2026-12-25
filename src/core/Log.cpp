@@ -27,6 +27,7 @@
 #include "BackupExclusion.h"
 #include "DiskSpace.h"
 #include "MainThreadBacktrace.h"
+#include "PanicLogCategories.h"
 
 #include <QDate>
 #include <QDateTime>
@@ -161,10 +162,11 @@ QString formatMessage( QtMsgType type, const QMessageLogContext& context, const 
 {
   const QString timestamp = QDateTime::currentDateTime().toString( QStringLiteral( "HH:mm:ss.zzz" ) );
 
-  // Qt routes every uncategorized qDebug()/qWarning() through a shared
-  // "default" category -- not worth showing that literal word on every
-  // line that hasn't been migrated to one of our own categories yet.
-  const bool has_real_category = context.category && qstrcmp( context.category, "default" ) != 0;
+  // **Every line names its category, Qt's "default" too**: a message without
+  // one would begin where the category stands, and a text that opens like a
+  // category would be taken for a line of it by whoever sorts the log
+  // (LogDayExcerpt).
+  const QString category = context.category ? QString::fromUtf8( context.category ) : QStringLiteral( "default" );
 
   // **One message, one line, whatever it holds**: a peer's name printed
   // raw (qPrintable()) with a line break in it would otherwise write a
@@ -173,10 +175,10 @@ QString formatMessage( QtMsgType type, const QMessageLogContext& context, const 
   // line breaks show as "\n" -- Qt's multi-line warnings too.
   // The home folder is written <home> in every message (LogText::homeHidden()):
   // the account's name is a person's name, whatever line forgot ownPath().
-  const QString one_line = LogText::homeHidden( LogText::escaped( message ) );
-  return has_real_category
-    ? QStringLiteral( "%1 [%2] %3: %4" ).arg( timestamp, QLatin1String( levelLabel( type ) ), QString::fromUtf8( context.category ), one_line )
-    : QStringLiteral( "%1 [%2] %3" ).arg( timestamp, QLatin1String( levelLabel( type ) ), one_line );
+  // An address that carries a person's data is cut (LogText::addressesHidden()):
+  // Qt itself writes the one of a picture it cannot draw.
+  const QString one_line = LogText::addressesHidden( LogText::homeHidden( LogText::escaped( message ) ) );
+  return QStringLiteral( "%1 [%2] %3: %4" ).arg( timestamp, QLatin1String( levelLabel( type ) ), category, one_line );
 }
 
 /**
@@ -374,8 +376,8 @@ void holdUntilInstalled()
 
 void enablePanicMode()
 {
-  qCWarning( lcApp ) << "Panic mode enabled: every logging category, including Qt's own, is now verbose";
-  QLoggingCategory::setFilterRules( QStringLiteral( "*.debug=true\n*.info=true" ) );
+  qCWarning( lcApp ) << "Panic mode enabled: BeeBEEP's logging categories, and those of Qt that never hold what a person writes, are now verbose";
+  QLoggingCategory::setFilterRules( PanicLogCategories::filterRules() );
 }
 
 bool isPanicModeEnabled( QSettings& settings )

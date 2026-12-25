@@ -125,6 +125,7 @@ LegacyInstallation readSettings( const QSettings& settings, const LegacySettings
   const int settings_version = settings.value( QStringLiteral( "Version/Settings" ), 0 ).toInt();
   installation.settingsVersion = settings_version;
 
+  installation.userHash = settings.value( QStringLiteral( "User/LocalHash" ) ).toString().trimmed();
   installation.nickname = settings.value( QStringLiteral( "VCard/NickName" ) ).toString();
   installation.firstName = settings.value( QStringLiteral( "VCard/FirstName" ) ).toString();
   installation.lastName = settings.value( QStringLiteral( "VCard/LastName" ) ).toString();
@@ -651,6 +652,23 @@ LegacyInstallation LegacyInstallationImporter::read( const LegacySettingsSource&
   return is_legacy ? readSettings( *store, source, locations.rcPathsTrusted ) : LegacyInstallation();
 }
 
+void LegacyInstallationImporter::readIdentityFacts( const LegacyInstallation& installation, const LocalIdentity::OsAccountInfo& account, LegacyIdentityFacts& facts )
+{
+  facts.userHash = LegacyDirectory::uuidFromHash( installation.userHash ).isNull() ? installation.userHash : QString();
+
+  const QUuid own_account_uuid = LocalIdentity::deriveFromAccountAndDomain( account.accountName, account.domainName );
+  QList<LegacyUserRecord> records;
+  for( const LegacyInstallationUser& user : installation.users )
+  {
+    records.append( user.record );
+    const QString hash = user.record.userHash.trimmed();
+    if( !hash.isEmpty() && hash != facts.userHash && !own_account_uuid.isNull()
+        && LocalIdentity::deriveFromAccountAndDomain( user.record.accountName, user.record.domainName ) == own_account_uuid )
+      facts.isOwnAccountShared = true;
+  }
+  facts.hasSharedAccounts = facts.isOwnAccountShared || !LegacyDirectory::accountsOfSeveralInstallations( records ).isEmpty();
+}
+
 QString LegacyInstallationImporter::downloadFolderToImport( const QString& old_download_folder, const QString& system_downloads_folder )
 {
   if( old_download_folder.trimmed().isEmpty() )
@@ -665,12 +683,43 @@ QString LegacyInstallationImporter::downloadFolderToImport( const QString& old_d
 
 LegacyImport LegacyInstallationImporter::toImport( const LegacyInstallation& installation, const QUuid& local_uuid, bool own_installation )
 {
+  LegacyDirectory nothing_known;
+  nothing_known.setLocalUser( local_uuid, installation.nickname, own_installation ? installation.userHash : QString() );
+  return toImport( installation, local_uuid, own_installation, nothing_known );
+}
+
+LegacyImport LegacyInstallationImporter::toImport( const LegacyInstallation& installation, const QUuid& local_uuid, bool own_installation, LegacyDirectory& directory )
+{
   LegacyImport import;
   QSet<QUuid> imported_users;
 
+  QSet<QString> refused_ids;
+  for( const LegacyGroupRecord& refused : installation.refusedGroups )
+    refused_ids.insert( refused.privateId );
+  // The groups created here, whose members come as contacts: neither one left there, nor one of the new client.
+  const auto is_brought = [ &refused_ids ]( const LegacyInstallationGroup& group )
+  {
+    return !LegacyDirectory::groupUuidCandidate( group.privateId ).isNull() && !refused_ids.contains( group.privateId )
+           && LegacyDirectory::uuidFromHash( group.privateId ).isNull();
+  };
+
+  // Everybody the file names, asked at once: two hashes under one account anywhere in it are two people.
+  QList<LegacyUserRecord> records;
+  for( const LegacyInstallationUser& user : installation.users )
+    records.append( user.record );
+  for( const LegacyInstallationGroup& group : installation.groups )
+  {
+    if( is_brought( group ) )
+      records.append( group.members );
+  }
+  const QList<QUuid> record_uuids = directory.importUsers( records );
+  qsizetype next_record = 0;
+
   auto add_user = [ & ]( const LegacyUserRecord& record, const LegacyInstallationUser* details ) -> QUuid
   {
-    const QUuid user_uuid = LegacyDirectory::userUuid( record.accountName, record.domainName, record.userHash );
+    const QUuid user_uuid = record_uuids.at( next_record++ );
+    if( details && !user_uuid.isNull() && user_uuid != local_uuid && imported_users.contains( user_uuid ) )
+      import.contactsMerged.append( TextRules::cleanName( record.nickname ) );
     if( user_uuid.isNull() || user_uuid == local_uuid || imported_users.contains( user_uuid ) )
       return user_uuid;
     imported_users.insert( user_uuid );
@@ -737,7 +786,6 @@ LegacyImport LegacyInstallationImporter::toImport( const LegacyInstallation& ins
   for( const LegacyInstallationUser& user : installation.users )
     add_user( user.record, &user );
 
-  QSet<QString> refused_ids;
   for( const LegacyGroupRecord& refused : installation.refusedGroups )
   {
     LegacyGroupRecord record = refused;
@@ -745,7 +793,6 @@ LegacyImport LegacyInstallationImporter::toImport( const LegacyInstallation& ins
     record.hasLeft = true;
     if( record.uuid.isNull() )
       continue;
-    refused_ids.insert( refused.privateId );
     import.directoryGroups.append( record );
   }
 
@@ -759,7 +806,7 @@ LegacyImport LegacyInstallationImporter::toImport( const LegacyInstallation& ins
     // shown to 5.x peers. Adopted here, its members all admins, it would hold
     // that group's uuid against its real admins' invitation for ever: the
     // bridge's record only, its archive unlinked.
-    if( !LegacyDirectory::uuidFromHash( group.privateId ).isNull() )
+    if( !is_brought( group ) )
     {
       LegacyGroupRecord record;
       record.uuid = group_uuid;

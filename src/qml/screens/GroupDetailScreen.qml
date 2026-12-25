@@ -78,6 +78,7 @@ Item
   readonly property var memberIds: group_detail_screen.fields.memberIds || []
   readonly property var adminIds: group_detail_screen.fields.adminIds || []
   readonly property bool isLocalUserAdmin: group_detail_screen.fields.isLocalUserAdmin === true
+  readonly property bool isLocalUserMember: group_detail_screen.fields.isLocalUserMember === true
   readonly property var pendingInvitations: group_detail_screen.fields.pendingInvitations || []
   // Asked of Core at each refresh(): groupMembersOutOfSightAnswered() brings them.
   property var membersOutOfSight: []
@@ -357,7 +358,7 @@ Item
           // own doc comment.
           SettingsRow
           {
-            visible: group_detail_screen.adminIds.length === 0
+            visible: group_detail_screen.isLocalUserMember && group_detail_screen.adminIds.length === 0
             iconName: "alert"
             title: qsTr( "This group currently has no admin. Anyone can claim it." )
             //: 'It' is the administrator role of the group.
@@ -372,7 +373,7 @@ Item
           // offers the real multi-select flow instead).
           SettingsRow
           {
-            visible: group_detail_screen.isLocalUserAdmin || group_detail_screen.adminIds.length === 0
+            visible: group_detail_screen.isLocalUserAdmin || ( group_detail_screen.isLocalUserMember && group_detail_screen.adminIds.length === 0 )
             iconName: "shield"
             title: qsTr( "Edit administrators" )
             navigates: true

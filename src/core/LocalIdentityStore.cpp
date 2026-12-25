@@ -35,6 +35,8 @@ constexpr auto c_uuidKey = "Identity/LocalUuid";
 /** The account and domain c_uuidKey was derived from; absent for a random uuid. */
 constexpr auto c_seedAccountKey = "Identity/LocalUuidAccount";
 constexpr auto c_seedDomainKey = "Identity/LocalUuidDomain";
+/** The hash of this person's own 5.x installation; present and empty when a start found none. */
+constexpr auto c_legacyUserHashKey = "Identity/LegacyUserHash";
 
 QUuid readUuid( const QSettings& settings, const char* key )
 {
@@ -164,6 +166,18 @@ bool confirm( QSettings& settings, const LocalIdentityResolution& resolution )
 void replace( QSettings& settings, const QUuid& uuid )
 {
   store( settings, uuid, LocalIdentity::OsAccountInfo() );
+}
+
+std::optional<QString> legacyUserHash( const QSettings& settings )
+{
+  if( !settings.contains( QLatin1String( c_legacyUserHashKey ) ) )
+    return std::nullopt;
+  return settings.value( QLatin1String( c_legacyUserHashKey ) ).toString();
+}
+
+void setLegacyUserHash( QSettings& settings, const QString& user_hash )
+{
+  settings.setValue( QLatin1String( c_legacyUserHashKey ), user_hash.isNull() ? QStringLiteral( "" ) : user_hash );
 }
 
 QUuid loadOrCreate( QSettings& settings, const std::function<QUuid()>& try_os_account )

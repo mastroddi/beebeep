@@ -338,7 +338,10 @@ bool Core::resolveChatParticipants( VNumber chat_id, QUuid* out_group_uuid, VNum
       group_uuid = group.privateUuid();
       for( VNumber member_id : group.usersId() )
       {
-        if( !isUserKnownOutOfSight( member_id ) )
+        if( isLegacyMemberInDoubt( group, member_id ) )
+          qCDebug( lcCore ) << qPrintable( objectName() ) << "nothing of group id" << chat_id << "to user id" << member_id
+                             << "-- several 5.x people have that account, and the group is not ours alone: nobody can say which one is its member";
+        else if( !isUserKnownOutOfSight( member_id ) )
           recipients.add( member_id );
       }
     }
@@ -1652,7 +1655,8 @@ void Core::withdrawGroupCopiesOutOfSight()
     if( chat_message.senderId() != ID_LOCAL_USER )
       continue;
     const VNumber chat_id = chat_message.groupId();
-    if( chat_id != ID_DEFAULT_CHAT && m_groupManager.findGroup( chat_id ).groupType() != Group::CustomGroup )
+    const Group group = chat_id == ID_DEFAULT_CHAT ? Group() : m_groupManager.findGroup( chat_id );
+    if( chat_id != ID_DEFAULT_CHAT && group.groupType() != Group::CustomGroup )
       continue; // a private chat's message waits for the two to see each other again
 
     VNumberSet withdrawn_recipients;
@@ -1661,7 +1665,7 @@ void Core::withdrawGroupCopiesOutOfSight()
       auto judged = out_of_sight.find( recipient_id );
       if( judged == out_of_sight.end() )
         judged = out_of_sight.insert( recipient_id, isOutOfSightByOwnWord( recipient_id ) );
-      if( judged.value() && dropUndeliveredCopy( chat_message, recipient_id ) )
+      if( ( judged.value() || isLegacyMemberInDoubt( group, recipient_id ) ) && dropUndeliveredCopy( chat_message, recipient_id ) )
       {
         ++withdrawn;
         withdrawn_recipients.add( recipient_id );
@@ -1687,7 +1691,7 @@ void Core::withdrawGroupCopiesOutOfSight()
     return;
 
   m_networkStats.noteGroupCopiesWithdrawnOutOfSight( withdrawn );
-  qCDebug( lcCore ) << qPrintable( objectName() ) << "withdrew" << withdrawn << "undelivered group message copy(ies) -- their members are out of sight";
+  qCDebug( lcCore ) << qPrintable( objectName() ) << "withdrew" << withdrawn << "undelivered group message copy(ies) -- their members are out of sight, or a 5.x person nobody can name";
 
   for( const auto& [ chat_message, withdrawn_recipients ] : std::as_const( to_announce ) )
   {

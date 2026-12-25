@@ -70,8 +70,9 @@ void MiniAppSession::open()
   // Awaited from now on, with no token out yet: whoever opens the page (the browser, a web view, the console) asks relaunch()
   // for a URL and a token; nobody within bridgeTokenSecs, and the page never came.
   awaitApp( server().config().bridgeTokenSecs * 1000 );
+  // The port and never the URL: its path holds the secret that opens the page.
   qCDebug( lcPlugins ) << qPrintable( objectName() ) << "serving" << pluginId() << "for session" << qPrintable( sessionId().toString( QUuid::WithoutBraces ) )
-                        << "at" << m_miniAppServer.pageUrl( sessionId() ).toString();
+                        << "on port" << m_miniAppServer.pageUrl( sessionId() ).port();
   // Last: a screen asks for its launch the moment it hears this, and awaitApp() above withdraws any launch made before it.
   emit readyChanged();
 }

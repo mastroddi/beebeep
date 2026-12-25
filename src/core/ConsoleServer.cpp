@@ -5163,6 +5163,7 @@ QJsonObject ConsoleServer::handleImportLegacyInstallation( const QJsonObject& re
       { "programVersion", report.programVersion },
       { "usersAdded", report.usersAdded },
       { "usersAlreadyKnown", report.usersAlreadyKnown },
+      { "contactsMerged", QJsonArray::fromStringList( report.contactsMerged ) },
       { "groupsAdded", report.groupsAdded },
       { "groupsAlreadyKnown", report.groupsAlreadyKnown },
       { "refusedGroups", report.refusedGroups },

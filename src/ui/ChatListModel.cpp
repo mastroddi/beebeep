@@ -407,7 +407,12 @@ QVariantMap ChatListModel::groupAsMap( VNumber group_id ) const
     return values;
   };
   const QVariantList member_ids = in_order( group.usersId() );
-  const QVariantList admin_ids = in_order( group.adminsId() );
+  // Out of the group, the local user is not shown among its administrators,
+  // whatever our copy's set still says (Group::isAdministeredHere()).
+  VNumberSet shown_admins = group.adminsId();
+  if( !group.hasUser( ID_LOCAL_USER ) )
+    shown_admins.remove( ID_LOCAL_USER );
+  const QVariantList admin_ids = in_order( shown_admins );
 
   const QDateTime& avatar_last_modified = group.avatarLastModified();
 
@@ -460,7 +465,7 @@ QVariantMap ChatListModel::groupAsMap( VNumber group_id ) const
     { QStringLiteral( "memberIds" ), member_ids },
     { QStringLiteral( "adminIds" ), admin_ids },
     { QStringLiteral( "isDefault" ), group.groupType() == Group::DefaultGroup },
-    { QStringLiteral( "isLocalUserAdmin" ), group.isAdmin( ID_LOCAL_USER ) },
+    { QStringLiteral( "isLocalUserAdmin" ), group.isAdministeredHere() },
     { QStringLiteral( "isLocalUserMember" ), group.hasUser( ID_LOCAL_USER ) },
     { QStringLiteral( "rulesAddMode" ), GroupRules::addModeName( group.rules().addMode ) },
     { QStringLiteral( "rulesRemoveAfterDays" ), group.rules().removeAfterDays },

@@ -3702,11 +3702,6 @@
         <translation>아직 %1님 본인임을 증명한 연결이 없어, 여기서 %1님은 연락처로 간주되지 않습니다: 프로필 정보는 표시되지 않고, 파일은 수락을 기다립니다. 연결로 증명되면 모두 돌아옵니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
-        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 reinstalled BeeBEEP, confirm it with Mark as verified contact.</source>
-        <translation>%1님의 보안 키가 변경되어 %1님은 확인이 필요한 연락처가 됩니다. %1님이 BeeBEEP를 다시 설치했다면 “확인된 연락처로 표시”로 확인하세요.</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="427"/>
         <source>Mark as verified contact</source>
         <extracomment>The button in a contact&apos;s details after their security key changed: you confirm it is really them, and they count as your contact again.</extracomment>
@@ -3943,6 +3938,11 @@
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="618"/>
         <source>Delete conversation</source>
         <translation>대화 삭제</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
+        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 tells you, in person or another way you trust, not in the chat, that they started again on a new device or lost their data, confirm it with Mark as verified contact.</source>
+        <translation>%1님의 보안 키가 변경되어 %1님은 확인이 필요한 연락처가 됩니다. %1님이 새 기기에서 처음부터 다시 시작했거나 데이터를 잃었다고, 채팅이 아니라 직접 만나거나 신뢰하는 다른 방법으로 알려 주면 “확인된 연락처로 표시”로 확인하세요.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="646"/>
@@ -4585,9 +4585,14 @@
         <translation>%1님과 직접 교환한 보안 키가 지금까지 사용한 키와 일치하지 않습니다. 이전 메시지는 비공개가 아니었을 수 있습니다.</translation>
     </message>
     <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
+        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if %1 tells you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>누군가 %1님의 신원을 다른 보안 키로 제시했습니다. 이 채팅의 메시지가 그 사람에게서 온 것일 수 있습니다. %1님이 새 기기에서 처음부터 다시 시작했거나 데이터를 잃었다고, 이 채팅이 아니라 직접 만나거나 신뢰하는 다른 방법으로 알려 준 경우에만 키를 업데이트하세요.</translation>
+    </message>
+    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3198"/>
-        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really %1.</source>
-        <translation>%1님의 보안 키가 변경되었습니다. 여기에서도 업데이트할 때까지 다른 사용자를 거쳐 전달되는(릴레이) %1님과의 메시지는 전달되지 않습니다. 채팅에서 %1님에게 정말 %1님이 맞는지 확인해 달라고 요청하세요.</translation>
+        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1, in person or another way you trust, not in this chat, whether they started again on a new device or lost their data.</source>
+        <translation>%1님의 보안 키가 변경되었습니다. 여기에서도 업데이트할 때까지 다른 사용자를 거쳐 전달되는(릴레이) %1님과의 메시지는 전달되지 않습니다. 새 기기에서 처음부터 다시 시작했거나 데이터를 잃었는지, 이 채팅이 아니라 직접 만나거나 신뢰하는 다른 방법으로 %1님에게 물어보세요.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
@@ -4609,6 +4614,11 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3377"/>
         <source>From now on BeeBEEP will use the key exchanged in person with %1.</source>
         <translation>이제부터 BeeBEEP는 %1님과 직접 교환한 키를 사용합니다.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
+        <source>Update it only if %1 told you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>%1님이 새 기기에서 처음부터 다시 시작했거나 데이터를 잃었다고, 이 채팅이 아니라 직접 만나거나 신뢰하는 다른 방법으로 알려 준 경우에만 업데이트하세요.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3429"/>
@@ -4813,11 +4823,6 @@
         <translation>%1님이 새 BeeBEEP로 전환했습니다. %1님이 맞는지 확인할 때까지 %1님에게 보내는 메시지는 대기하며, 맞지 않으면 계속 %1님의 BeeBEEP 5.x로 전달됩니다.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
-        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if you&apos;re sure %1 reinstalled BeeBEEP, for example because %1 told you in person.</source>
-        <translation>누군가 %1님의 신원을 다른 보안 키로 제시했습니다. 이 채팅의 메시지가 그 사람에게서 온 것일 수 있습니다. %1님이 BeeBEEP를 다시 설치했다고 확신할 때만, 예를 들어 %1님이 직접 말해 준 경우에만 키를 업데이트하세요.</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
         <source>It&apos;s %1</source>
         <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
@@ -4865,11 +4870,6 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3379"/>
         <source>Update it only if you&apos;re sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too.</source>
         <translation>정말 %1님이 맞다고 확신할 때만 업데이트하세요: 이 채팅에 쓴 확인 메시지만으로는 충분하지 않습니다. 다른 키를 제시한 사람도 여기에 글을 쓸 수 있기 때문입니다.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
-        <source>Update it only if you&apos;re sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled.</source>
-        <translation>정말 %1님이 맞다고 확신할 때만 업데이트하세요. 예를 들어 %1님이 채팅에서 BeeBEEP를 다시 설치했다고 알려 준 경우입니다.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="5171"/>
@@ -13159,8 +13159,8 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="56"/>
-        <source>A contact&apos;s security key changes when BeeBEEP is reinstalled. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
-        <translation>연락처의 보안 키는 BeeBEEP를 다시 설치하면 바뀝니다. 새 키를 직접 확인하려면 끄세요. 확인하기 전에는 다른 사용자를 거치는 해당 연락처와의 메시지를 전달할 수 없습니다. 직접 확인한 연락처의 키는 자동으로 바뀌지 않습니다.</translation>
+        <source>A contact&apos;s security key changes when they start again on a new device or lose their data. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
+        <translation>연락처의 보안 키는 상대가 새 기기에서 처음부터 다시 시작하거나 데이터를 잃으면 바뀝니다. 새 키를 직접 확인하려면 끄세요. 확인하기 전에는 다른 사용자를 거치는 해당 연락처와의 메시지를 전달할 수 없습니다. 직접 확인한 연락처의 키는 자동으로 바뀌지 않습니다.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="75"/>

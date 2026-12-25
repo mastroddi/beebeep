@@ -899,6 +899,11 @@ Item
   // Heard nearby over Bluetooth, not online: the badge outlined, the
   // subtitle after a Bluetooth glyph in the accent. Refreshed with the subtitle.
   property bool headerNearby: false
+  // The person is grey in the lists too (PresenceText.isGrey()): the header's
+  // picture and the icon of the chat's own window. Never a group. Refreshed
+  // with the subtitle, **deliberately once and never cleared first**: the
+  // icon is drawn again at each change.
+  property bool headerGrey: false
   // A private chat's contact Busy, in a call or in a status this BeeBEEP cannot
   // name (ShownPresence's key, "" otherwise): its word in place of "Online",
   // red for the first two, and the line above the composer. Refreshed with the subtitle.
@@ -946,6 +951,8 @@ Item
     conversation_screen.headerPresenceName = ""
     conversation_screen.linkSuggestionId = 0
     conversation_screen.linkSuggestionName = ""
+    if( conversation_screen.isDefaultChat || conversation_screen.isCustomGroup )
+      conversation_screen.headerGrey = false
     if( conversation_screen.isDefaultChat )
     {
       // How many a BEEP would reach now (Core's recipients' rule), never
@@ -964,6 +971,7 @@ Item
     }
     const user = userListModel.userAsMap( conversation_screen.chatId )
     conversation_screen.showHeaderIdentity( user.displayName, user.colorHex, user.avatarVersion )
+    conversation_screen.headerGrey = PresenceText.isGrey( user.isOnline, user.relayName )
     conversation_screen.isLegacyPeer = user.isLegacy === true
     conversation_screen.legacyVersion = user.legacyVersion || ""
     conversation_screen.legacyPreNative = user.legacyPreNative === true
@@ -2489,6 +2497,7 @@ Item
               avatarVersion: conversation_screen.chatAvatarVersion
               displayName: conversation_screen.chatTitle
               colorHex: conversation_screen.chatColorHex
+              desaturated: conversation_screen.headerGrey
               Accessible.ignored: true
 
               BluetoothBadge
@@ -3141,6 +3150,11 @@ Item
       readonly property var warning: e2eIdentityController.warningsByUserId[ String( conversation_screen.chatId ) ]
       readonly property string kind: warning !== undefined ? warning.kind : ""
       readonly property bool isNeutral: kind === "changed"
+      // **Never more than half of the page**: at the largest text sizes the words alone are higher than a phone, and
+      // would push away the header with its Back, or the field. The buttons are always whole; the words get the
+      // rest, two lines at least.
+      readonly property real wordsHeight: Math.max( e2e_warning_text.font.pixelSize * 3,
+                                                    conversation_screen.height / 2 - e2e_warning_buttons.implicitHeight - e2e_warning_column.spacing - 16 )
 
       Layout.fillWidth: true
       // Layout.preferredHeight, not height: a Layout reads a plain height
@@ -3175,28 +3189,102 @@ Item
             color: e2e_warning_bar.isNeutral ? theme.accentColor : theme.warningColor
           }
 
-          PlainLabel
+          // The words scroll in what the bar's half of the page leaves them, a scroll bar always beside them: on a
+          // phone too, whose own shows only while it moves, a line cut at the edge would be all that says there is
+          // more. Scrolled by the keyboard as well: then a stop of Tab, told whole to a screen reader.
+          NoticeBar.HeldPart
           {
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            text: e2e_warning_bar.kind === "unconfirmed" && e2e_warning_bar.warning.movedToNew
-              //: A colleague known as a BeeBEEP 5.x user now presents a new-generation identity; %1 is their name. Anyone who knows their account could present it.
-              ? qsTr( "%1 moved to the new BeeBEEP. Messages to %1 wait until you confirm it is really %1; if it is not, they keep going to %1's BeeBEEP 5.x." ).arg( conversation_screen.chatTitle )
-              : e2e_warning_bar.kind === "unconfirmed"
-              ? qsTr( "%1's security key has changed. Messages to %1 wait until you confirm." ).arg( conversation_screen.chatTitle )
-              : e2e_warning_bar.kind === "changed"
-              ? qsTr( "%1's security key has changed." ).arg( conversation_screen.chatTitle )
-              : e2e_warning_bar.kind === "rejected" && e2e_warning_bar.warning.presented
-                ? qsTr( "Someone presented %1's identity with another security key. It was ignored: the key verified in person stays in use." ).arg( conversation_screen.chatTitle )
-                : e2e_warning_bar.kind === "rejected"
-                  ? qsTr( "A different security key for %1 arrived over the network and was ignored: the key verified in person stays in use." ).arg( conversation_screen.chatTitle )
-                  : e2e_warning_bar.kind === "mismatch" && e2e_warning_bar.warning.inPerson
-                    ? qsTr( "The security key exchanged in person with %1 doesn't match the one used so far. Earlier messages may not have been private." ).arg( conversation_screen.chatTitle )
-                    : e2e_warning_bar.kind === "mismatch" && e2e_warning_bar.warning.presented
-                      ? qsTr( "Someone presented %1's identity with another security key. Messages in this chat may come from them. Update the key only if you're sure %1 reinstalled BeeBEEP, for example because %1 told you in person." ).arg( conversation_screen.chatTitle )
-                      : e2e_warning_bar.kind === "mismatch"
-                        ? qsTr( "%1's security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can't be delivered. Ask %1 in the chat to confirm it's really %1." ).arg( conversation_screen.chatTitle )
-                        : ""
+            id: e2e_warning_words
+            objectName: "keyWarningWords"
+            content: e2e_warning_lines
+            heightLimit: e2e_warning_bar.wordsHeight
+            Layout.preferredHeight: Math.min( e2e_warning_lines.implicitHeight, heightLimit )
+            onHeightLimitChanged: measureAgain()
+
+            activeFocusOnTab: overflows
+            Accessible.role: Accessible.StaticText
+            Accessible.name: e2e_warning_text.text
+            Accessible.focusable: overflows
+            Accessible.ignored: !overflows
+
+            function scrollTo( y ) { contentY = Math.max( 0, Math.min( y, contentHeight - height ) ) }
+
+            Keys.enabled: overflows
+            Keys.onPressed: ( event ) =>
+            {
+              const line = e2e_warning_text.font.pixelSize * 1.5
+              const page = Math.max( line, height - line )
+              switch( event.key )
+              {
+              case Qt.Key_Up: scrollTo( contentY - line ); break
+              case Qt.Key_Down: scrollTo( contentY + line ); break
+              case Qt.Key_PageUp: scrollTo( contentY - page ); break
+              case Qt.Key_PageDown:
+              case Qt.Key_Space: scrollTo( contentY + page ); break
+              case Qt.Key_Home: scrollTo( 0 ); break
+              case Qt.Key_End: scrollTo( contentHeight ); break
+              default: return
+              }
+              event.accepted = true
+            }
+
+            Binding
+            {
+              target: e2e_warning_words.ScrollBar.vertical
+              property: "policy"
+              value: e2e_warning_words.overflows ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded
+            }
+
+            ColumnLayout
+            {
+              id: e2e_warning_lines
+              x: LayoutMirroring.enabled ? e2e_warning_words.barRoom : 0 // mirrored, the scroll bar is on the left
+              width: e2e_warning_words.width - e2e_warning_words.barRoom
+
+              PlainLabel
+              {
+                id: e2e_warning_text
+                objectName: "keyWarningText"
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                Accessible.ignored: e2e_warning_words.overflows // said by what holds it
+                onTextChanged:
+                {
+                  e2e_warning_words.contentY = 0
+                  e2e_warning_words.measureAgain()
+                }
+                text: e2e_warning_bar.kind === "unconfirmed" && e2e_warning_bar.warning.movedToNew
+                  //: A colleague known as a BeeBEEP 5.x user now presents a new-generation identity; %1 is their name. Anyone who knows their account could present it.
+                  ? qsTr( "%1 moved to the new BeeBEEP. Messages to %1 wait until you confirm it is really %1; if it is not, they keep going to %1's BeeBEEP 5.x." ).arg( conversation_screen.chatTitle )
+                  : e2e_warning_bar.kind === "unconfirmed"
+                  ? qsTr( "%1's security key has changed. Messages to %1 wait until you confirm." ).arg( conversation_screen.chatTitle )
+                  : e2e_warning_bar.kind === "changed"
+                  ? qsTr( "%1's security key has changed." ).arg( conversation_screen.chatTitle )
+                  : e2e_warning_bar.kind === "rejected" && e2e_warning_bar.warning.presented
+                    ? qsTr( "Someone presented %1's identity with another security key. It was ignored: the key verified in person stays in use." ).arg( conversation_screen.chatTitle )
+                    : e2e_warning_bar.kind === "rejected"
+                      ? qsTr( "A different security key for %1 arrived over the network and was ignored: the key verified in person stays in use." ).arg( conversation_screen.chatTitle )
+                      : e2e_warning_bar.kind === "mismatch" && e2e_warning_bar.warning.inPerson
+                        ? qsTr( "The security key exchanged in person with %1 doesn't match the one used so far. Earlier messages may not have been private." ).arg( conversation_screen.chatTitle )
+                        : e2e_warning_bar.kind === "mismatch" && e2e_warning_bar.warning.presented
+                          ? qsTr( "Someone presented %1's identity with another security key. Messages in this chat may come from them. Update the key only if %1 tells you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data." ).arg( conversation_screen.chatTitle )
+                          : e2e_warning_bar.kind === "mismatch"
+                            ? qsTr( "%1's security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can't be delivered. Ask %1, in person or another way you trust, not in this chat, whether they started again on a new device or lost their data." ).arg( conversation_screen.chatTitle )
+                            : ""
+              }
+            }
+
+            // The keyboard's focus, inside the words' own edge.
+            Rectangle
+            {
+              parent: e2e_warning_words // over the words, not scrolled with them
+              anchors.fill: parent
+              visible: e2e_warning_words.activeFocus
+              color: "transparent"
+              border.color: theme.accentColor
+              border.width: 2
+              radius: 4
+            }
           }
         }
 
@@ -3377,7 +3465,7 @@ Item
             ? qsTr( "From now on BeeBEEP will use the key exchanged in person with %1." ).arg( conversation_screen.chatTitle )
             : e2e_warning_bar.kind === "mismatch" && e2e_warning_bar.warning.presented
               ? qsTr( "Update it only if you're sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too." ).arg( conversation_screen.chatTitle )
-              : qsTr( "Update it only if you're sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled." ).arg( conversation_screen.chatTitle )
+              : qsTr( "Update it only if %1 told you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data." ).arg( conversation_screen.chatTitle )
         }
       }
     }

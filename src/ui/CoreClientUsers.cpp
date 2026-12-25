@@ -195,7 +195,7 @@ void CoreClient::inviteOrAddToGroup( VNumber group_id, VNumber user_id, const QS
       const Group group = core.groupManager().findGroup( group_id );
       if( !group.isValid() || group.groupType() != Group::CustomGroup )
         return GroupRefusal::GroupNotFound;
-      if( !group.isAdmin( ID_LOCAL_USER ) )
+      if( !group.isAdministeredHere() )
         return GroupRefusal::NotAnAdmin;
       if( group.hasUser( user_id ) )
         return GroupRefusal::AlreadyAMember;

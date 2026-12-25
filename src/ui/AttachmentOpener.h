@@ -94,6 +94,9 @@ signals:
   void confirmationNeeded( const QString& kind, const QString& target, const QVariantMap& details );
 
 private:
+  /** @brief Hands url to the system, the one place that does; a refusal is logged by its scheme alone. */
+  bool openWithSystem( const QUrl& url );
+
   SystemOpener m_systemOpener;
 };
 

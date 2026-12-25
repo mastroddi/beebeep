@@ -154,7 +154,7 @@ const QList<Option>& all()
     { QStringLiteral( "--param=<name>=<value>" ),
       QStringLiteral( "Sets one runtime scaling parameter for this run, before anything connects -- repeatable, and the same names the console's own set_parameter takes. Overrides beebeep6.ini; never a number the administrator's beebeep.rc sets, except in a development build." ) },
     { QStringLiteral( "--panic-mode" ),
-      QStringLiteral( "Enables verbose debug/info logging for every category, including Qt's own internal ones; the choice also persists across restarts." ) },
+      QStringLiteral( "Enables verbose debug/info logging for BeeBEEP and for the parts of Qt that never hold what a person writes; the choice also persists across restarts." ) },
     { QStringLiteral( "--no-gui" ),
       QStringLiteral( "Desktop-only headless launch: no window, no QML -- drive the instance via --console-name instead." ) },
     { QStringLiteral( "--accept-new-keys" ),

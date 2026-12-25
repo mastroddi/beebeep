@@ -283,6 +283,17 @@ public:
    */
   [[nodiscard]] inline bool isAdmin( VNumber user_id ) const;
 
+  /**
+   * @brief Whether the local user administers this group: an administrator of it **and** a member.
+   *
+   * **The one question every change asks**, here and on the group's page:
+   * out of the members, the local user may still be in our copy's
+   * administrator set. **Deliberately not taken out of the set**: the
+   * notice that took us out may be shown false later
+   * (GroupManager::isNoticeShownBogus()), and the role is then still ours.
+   */
+  [[nodiscard]] inline bool isAdministeredHere() const;
+
   /** @brief Whether the local user may take user_id out of this group: a custom one, administered here, with them among its members. */
   [[nodiscard]] inline bool isAdministeredHereWith( VNumber user_id ) const;
 
@@ -541,9 +552,10 @@ inline void Group::setAdminsBeforeJump( const std::optional<VNumberSet>& admins_
 inline bool Group::addAdmin( VNumber user_id ) { return m_adminsId.add( user_id ); }
 inline int Group::addAdmins( const VNumberSet& user_ids ) { return m_adminsId.add( user_ids ); }
 inline bool Group::isAdmin( VNumber user_id ) const { return m_adminsId.contains( user_id ); }
+inline bool Group::isAdministeredHere() const { return isAdmin( ID_LOCAL_USER ) && hasUser( ID_LOCAL_USER ); }
 inline bool Group::isAdministeredHereWith( VNumber user_id ) const
 {
-  return m_groupType == CustomGroup && user_id != ID_LOCAL_USER && isAdmin( ID_LOCAL_USER ) && hasUser( user_id );
+  return m_groupType == CustomGroup && user_id != ID_LOCAL_USER && isAdministeredHere() && hasUser( user_id );
 }
 inline bool Group::removeAdmin( VNumber user_id ) { return m_adminsId.remove( user_id ); }
 inline int Group::removeAdmins( const VNumberSet& user_ids ) { return m_adminsId.remove( user_ids ); }

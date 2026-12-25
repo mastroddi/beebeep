@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "ConsoleFileRoot.h"
+#include "WindowsLongPath.h"
 
 #include <QDir>
 #include <QFile>
@@ -34,9 +35,6 @@
 
 namespace
 {
-
-constexpr QLatin1StringView c_uncPrefix( "\\\\?\\UNC\\" ); /**< A final path on a network share: \\?\UNC\host\share\... */
-constexpr QLatin1StringView c_longPathPrefix( "\\\\?\\" ); /**< A final path on a drive: \\?\C:\... */
 
 /** @brief The final path of the object behind handle (GetFinalPathNameByHandleW), `\\?\` (or `\\?\UNC\` for `\\`) dropped and `/` separators; empty on any failure. */
 QString finalPathOf( HANDLE handle )
@@ -53,10 +51,10 @@ QString finalPathOf( HANDLE handle )
     return QString();
 
   QString path = QString::fromWCharArray( buffer.data(), static_cast<qsizetype>( length ) );
-  if( path.startsWith( c_uncPrefix ) )
-    path = QLatin1String( "\\\\" ) + path.mid( c_uncPrefix.size() );
-  else if( path.startsWith( c_longPathPrefix ) )
-    path = path.mid( c_longPathPrefix.size() );
+  if( path.startsWith( WindowsLongPath::c_uncPrefix ) )
+    path = QLatin1String( "\\\\" ) + path.mid( WindowsLongPath::c_uncPrefix.size() );
+  else if( path.startsWith( WindowsLongPath::c_prefix ) )
+    path = path.mid( WindowsLongPath::c_prefix.size() );
   // **Deliberately not QDir::fromNativeSeparators()**: it drops these prefixes too, but without saying so in its
   // contract -- the plain path is this function's own work, and a test of it sees this code alone.
   return path.replace( QLatin1Char( '\\' ), QLatin1Char( '/' ) );
@@ -74,7 +72,7 @@ bool namesOf( const QString& final_path, QStringList* names )
   if( final_path.size() < 3 || final_path.at( 1 ) != QLatin1Char( ':' ) || final_path.at( 2 ) != QLatin1Char( '/' ) )
     return false;
   const QString volume = final_path.left( 2 );
-  const QString long_path = c_longPathPrefix + QDir::toNativeSeparators( final_path );
+  const QString long_path = WindowsLongPath::c_prefix + QDir::toNativeSeparators( final_path );
 
   std::vector<wchar_t> buffer( MAX_PATH + 1 );
   DWORD length = static_cast<DWORD>( buffer.size() );

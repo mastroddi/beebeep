@@ -95,6 +95,15 @@ AttachmentOpener::AttachmentOpener( SystemOpener system_opener, QObject* parent 
   setObjectName( QStringLiteral( "AttachmentOpener" ) );
 }
 
+bool AttachmentOpener::openWithSystem( const QUrl& url )
+{
+  if( m_systemOpener( url ) )
+    return true;
+  // Never the address: it is a link or a file of the person's, and a support file carries this line.
+  qCWarning( lcUi ) << qPrintable( objectName() ) << "the system opened nothing for an address of scheme" << url.scheme();
+  return false;
+}
+
 QString AttachmentOpener::openFile( const QString& path, const QString& sender )
 {
   if( path.isEmpty() )
@@ -113,7 +122,7 @@ QString AttachmentOpener::openFile( const QString& path, const QString& sender )
                                                                 { QStringLiteral( "sender" ), sender } } );
     return QStringLiteral( "asked" );
   }
-  return m_systemOpener( PickedFile::urlOf( path ) ) ? QStringLiteral( "opened" ) : QStringLiteral( "refused" );
+  return openWithSystem( PickedFile::urlOf( path ) ) ? QStringLiteral( "opened" ) : QStringLiteral( "refused" );
 }
 
 QString AttachmentOpener::openLink( const QString& link, const QString& sender )
@@ -130,7 +139,7 @@ QString AttachmentOpener::openLink( const QString& link, const QString& sender )
     qCWarning( lcUi ) << qPrintable( objectName() ) << "refuses to open a link of scheme" << ( scheme.isEmpty() ? QStringLiteral( "(none)" ) : scheme );
     return QStringLiteral( "refused" );
   }
-  return m_systemOpener( url ) ? QStringLiteral( "opened" ) : QStringLiteral( "refused" );
+  return openWithSystem( url ) ? QStringLiteral( "opened" ) : QStringLiteral( "refused" );
 }
 
 QString AttachmentOpener::openStoreLink( const QString& link, const QString& sender, const QString& plugin_name )
@@ -154,7 +163,7 @@ bool AttachmentOpener::openConfirmed( const QString& kind, const QString& target
     if( url.scheme().toLower() != QLatin1String( "https" ) )
       return false;
     qCDebug( lcUi ) << qPrintable( objectName() ) << "opens a store address the person agreed to";
-    return m_systemOpener( url );
+    return openWithSystem( url );
   }
   if( kind == c_kindNetwork )
   {
@@ -165,10 +174,10 @@ bool AttachmentOpener::openConfirmed( const QString& kind, const QString& target
       return false;
     }
     qCDebug( lcUi ) << qPrintable( objectName() ) << "opens a network file the person agreed to:" << qPrintable( url.scheme() );
-    return m_systemOpener( url );
+    return openWithSystem( url );
   }
   if( kind != c_kindRunnable )
     return false;
   qCDebug( lcUi ) << qPrintable( objectName() ) << "opens a" << kind << "file the person agreed to";
-  return m_systemOpener( PickedFile::urlOf( QDir::fromNativeSeparators( target ) ) );
+  return openWithSystem( PickedFile::urlOf( QDir::fromNativeSeparators( target ) ) );
 }

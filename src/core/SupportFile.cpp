@@ -28,6 +28,7 @@
 #include "CrashReportStore.h"
 #include "CrashSnapshot.h"
 #include "Log.h"
+#include "LogDayExcerpt.h"
 #include "SettingsFilePath.h"
 #include "SupportRedaction.h"
 #include "ZipWriter.h"
@@ -41,6 +42,7 @@
 #include <QSaveFile>
 
 #include <algorithm>
+#include <vector>
 
 namespace
 {
@@ -78,20 +80,6 @@ QList<LogDay> logDays( const QString& folder, const QDate& oldest, const QDate& 
   return days;
 }
 
-// A day's log, its newest max_bytes when larger, with a first line saying what was cut.
-QByteArray readLogDay( const QString& path, qint64 max_bytes, bool* cut )
-{
-  QFile file( path );
-  if( !file.open( QIODevice::ReadOnly ) )
-    return QByteArray();
-  const qint64 size = file.size();
-  *cut = size > max_bytes;
-  if( !*cut )
-    return file.readAll();
-  file.seek( size - max_bytes );
-  return QStringLiteral( "[support file: the first %1 bytes of this day are left out]\n" ).arg( size - max_bytes ).toUtf8() + file.read( max_bytes );
-}
-
 // The size entries take in a zip, or -1 when no zip could be made of them.
 qint64 zippedBytes( const QList<QPair<QString, QByteArray>>& entries, const QDateTime& time )
 {
@@ -122,21 +110,22 @@ QList<QPair<QString, QByteArray>> SupportFile::entries( const SupportFacts& fact
       days_left_out.append( day_text ); // past the total once: every older day too, never a hole in the middle
       continue;
     }
-    bool cut = false;
-    const QByteArray bytes = readLogDay( day.path, c_maxLogFileBytes, &cut );
-    if( log_bytes + bytes.size() > c_maxLogBytes )
+    // Told by its size alone: a day left out may be a gigabyte, never read for nothing.
+    if( log_bytes + qMin( QFileInfo( day.path ).size(), c_maxLogFileBytes ) > c_maxLogBytes )
     {
       days_left_out.append( day_text );
       continue;
     }
-    if( cut )
+    const LogDayExcerpt excerpt( day.path, c_maxLogFileBytes );
+    const QByteArray bytes = excerpt.text( c_maxLogFileBytes );
+    if( excerpt.isCutAt( c_maxLogFileBytes ) )
       days_cut.append( day_text );
     log_bytes += bytes.size();
     logs.append( { QStringLiteral( "logs/" ) + QFileInfo( day.path ).fileName(), bytes } );
   }
 
   QJsonObject about = facts.about;
-  about.insert( "logDaysCut", days_cut );         // kept, but only their newest bytes
+  about.insert( "logDaysCut", days_cut );         // kept, but not whole
   about.insert( "logDaysLeftOut", days_left_out ); // past the total: not in the file at all
   about.insert( "logBytes", log_bytes );
 
@@ -204,8 +193,19 @@ QList<QPair<QString, QByteArray>> crashReportAndLogs( const SupportFacts& facts,
   const QDate first_day = ( started_at.isValid() ? started_at.date() : last_day ).addDays( -1 ); // that run and the day before
   const QList<LogDay> days = logDays( facts.logFolder, first_day, last_day );
 
+  // The days that fit in c_maxLogBytes, told by their sizes, the newest at least; read once, each pass below only cuts them again.
+  std::vector<LogDayExcerpt> excerpts;
+  qint64 days_bytes = 0;
+  for( const LogDay& day : days )
+  {
+    days_bytes += qMin( QFileInfo( day.path ).size(), SupportFile::c_maxLogFileBytes );
+    if( !excerpts.empty() && days_bytes > SupportFile::c_maxLogBytes )
+      break;
+    excerpts.emplace_back( day.path, SupportFile::c_maxLogFileBytes );
+  }
+
   // Each pass takes one day less, then fewer bytes of the one day left, so it ends.
-  qsizetype days_kept = days.size();
+  auto days_kept = static_cast<qsizetype>( excerpts.size() );
   qint64 bytes_per_day = SupportFile::c_maxLogFileBytes;
   for( ;; )
   {
@@ -221,10 +221,10 @@ QList<QPair<QString, QByteArray>> crashReportAndLogs( const SupportFacts& facts,
         days_left_out.append( day_text );
         continue;
       }
-      bool cut = false;
-      logs.append( { QStringLiteral( "logs/" ) + QFileInfo( days.at( i ).path ).fileName(), readLogDay( days.at( i ).path, bytes_per_day, &cut ) } );
+      const LogDayExcerpt& excerpt = excerpts.at( static_cast<size_t>( i ) );
+      logs.append( { QStringLiteral( "logs/" ) + QFileInfo( days.at( i ).path ).fileName(), excerpt.text( bytes_per_day ) } );
       log_bytes += logs.constLast().second.size();
-      if( cut )
+      if( excerpt.isCutAt( bytes_per_day ) )
         days_cut.append( day_text );
     }
 

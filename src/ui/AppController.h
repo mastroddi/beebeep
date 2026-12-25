@@ -586,7 +586,7 @@ public:
    */
   Q_INVOKABLE void requestNetworkPassword();
 
-  /** @brief Whether panic mode (every logging category, including Qt's own, verbose) is currently persisted as enabled -- see Core::panicModeEnabled(). Only actually applied at this process's own next start, same restart caveat as localUseNetworkPassword(). */
+  /** @brief Whether panic mode (BeeBEEP's logging categories and a named few of Qt's, verbose) is currently persisted as enabled -- see Core::panicModeEnabled(). Only actually applied at this process's own next start, same restart caveat as localUseNetworkPassword(). */
   [[nodiscard]] bool localPanicModeEnabled() const;
 
   /** @brief Whether a changed E2E key of a contact not verified in person is accepted automatically -- see Core::autoAcceptsE2EKeyChanges(). */

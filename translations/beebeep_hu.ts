@@ -3702,11 +3702,6 @@
         <translation>Még egyetlen kapcsolat sem igazolta, hogy ez tényleg %1, ezért itt %1 nem számít névjegynek: nincsenek profiladatok, és a fájlok megvárják Önt. Minden visszaáll, amint egy kapcsolat igazolja.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
-        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 reinstalled BeeBEEP, confirm it with Mark as verified contact.</source>
-        <translation>%1 biztonsági kulcsa megváltozott, ezért %1 ellenőrizendő névjegy lett. Ha %1 újratelepítette a BeeBEEP-et, erősítse meg ezzel: Megjelölés ellenőrzött névjegyként.</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="427"/>
         <source>Mark as verified contact</source>
         <extracomment>The button in a contact&apos;s details after their security key changed: you confirm it is really them, and they count as your contact again.</extracomment>
@@ -3943,6 +3938,11 @@
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="618"/>
         <source>Delete conversation</source>
         <translation>Beszélgetés törlése</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
+        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 tells you, in person or another way you trust, not in the chat, that they started again on a new device or lost their data, confirm it with Mark as verified contact.</source>
+        <translation>%1 biztonsági kulcsa megváltozott, ezért %1 ellenőrizendő névjegy lett. Ha %1 személyesen vagy más megbízható módon, nem a csevegésben, azt mondja, hogy új eszközön kezdte újra, vagy elvesztette az adatait, erősítse meg ezzel: Megjelölés ellenőrzött névjegyként.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="646"/>
@@ -4585,9 +4585,14 @@
         <translation>A %1 személlyel személyesen cserélt biztonsági kulcs nem egyezik az eddig használttal. A korábbi üzenetek talán nem voltak privátak.</translation>
     </message>
     <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
+        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if %1 tells you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>Valaki más biztonsági kulccsal mutatta be %1 azonosítóját. Az ebben a csevegésben lévő üzenetek tőle származhatnak. Csak akkor frissítse a kulcsot, ha %1 személyesen vagy más megbízható módon, nem ebben a csevegésben, azt mondja, hogy új eszközön kezdte újra, vagy elvesztette az adatait.</translation>
+    </message>
+    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3198"/>
-        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really %1.</source>
-        <translation>%1 biztonsági kulcsa megváltozott. Amíg itt is nem frissíti, a(z) %1 felhasználóval váltott, más felhasználókon keresztül (relay) haladó üzenetek nem kézbesíthetők. Kérdezze meg %1-t a csevegésben, hogy valóban %1-e.</translation>
+        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1, in person or another way you trust, not in this chat, whether they started again on a new device or lost their data.</source>
+        <translation>%1 biztonsági kulcsa megváltozott. Amíg itt is nem frissíti, a(z) %1 felhasználóval váltott, más felhasználókon keresztül (relay) haladó üzenetek nem kézbesíthetők. Kérdezze meg személyesen vagy más megbízható módon, nem ebben a csevegésben, hogy %1 új eszközön kezdte-e újra, vagy elvesztette-e az adatait.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
@@ -4609,6 +4614,11 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3377"/>
         <source>From now on BeeBEEP will use the key exchanged in person with %1.</source>
         <translation>Mostantól a BeeBEEP a %1 személlyel személyesen cserélt kulcsot használja.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
+        <source>Update it only if %1 told you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>Csak akkor frissítse, ha %1 személyesen vagy más megbízható módon, nem ebben a csevegésben, azt mondta, hogy új eszközön kezdte újra, vagy elvesztette az adatait.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3429"/>
@@ -4813,11 +4823,6 @@
         <translation>%1 átállt az új BeeBEEP-re. A(z) %1 részére küldött üzenetek addig várnak, amíg meg nem erősíti, hogy valóban %1; ha nem ő az, továbbra is %1 BeeBEEP 5.x-ére mennek.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
-        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if you&apos;re sure %1 reinstalled BeeBEEP, for example because %1 told you in person.</source>
-        <translation>Valaki más biztonsági kulccsal mutatta be %1 azonosítóját. Az ebben a csevegésben lévő üzenetek tőle származhatnak. Csak akkor frissítse a kulcsot, ha biztos benne, hogy %1 újratelepítette a BeeBEEP-et, például mert %1 személyesen megmondta.</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
         <source>It&apos;s %1</source>
         <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
@@ -4865,11 +4870,6 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3379"/>
         <source>Update it only if you&apos;re sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too.</source>
         <translation>Csak akkor frissítse, ha biztos benne, hogy ez tényleg %1: a csevegésben írt megerősítés nem elég, mert aki a másik kulcsot bemutatta, az is írhat ide.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
-        <source>Update it only if you&apos;re sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled.</source>
-        <translation>Csak akkor frissítse, ha biztos benne, hogy ez tényleg %1, például mert %1 a csevegésben megerősítette, hogy a BeeBEEP újra lett telepítve.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="5171"/>
@@ -13159,8 +13159,8 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="56"/>
-        <source>A contact&apos;s security key changes when BeeBEEP is reinstalled. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
-        <translation>A névjegyek biztonsági kulcsa megváltozik, ha a BeeBEEP újra lesz telepítve. Kapcsolja ki, hogy minden új kulcsot Ön erősítsen meg: addig a más felhasználókon keresztül haladó üzenetek az adott névjegynek nem kézbesíthetők. A személyesen ellenőrzött névjegyek kulcsait soha nem cseréli le automatikusan.</translation>
+        <source>A contact&apos;s security key changes when they start again on a new device or lose their data. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
+        <translation>Egy névjegy biztonsági kulcsa megváltozik, ha az illető új eszközön kezdi újra, vagy elveszti az adatait. Kapcsolja ki, hogy minden új kulcsot Ön erősítsen meg: addig a más felhasználókon keresztül haladó üzenetek az adott névjegynek nem kézbesíthetők. A személyesen ellenőrzött névjegyek kulcsait soha nem cseréli le automatikusan.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="75"/>

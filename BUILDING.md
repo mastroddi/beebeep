@@ -117,15 +117,10 @@ files of the keychain library into the folder.
 (`unknown` without git). Install after building everything as above: the
 install takes the plugins too, and stops on one that was not built.
 
-The plugins of a build of your own are not signed, and BeeBEEP refuses an
-unsigned plugin: no calls and no screen sharing. To try them on your own
-computer, allow them in `%ProgramData%\BeeBEEP\beebeep.rc` (a file of the
-administrator's: write it from a shell run as administrator):
-
-```ini
-[Plugins]
-AllowUnsigned=true
-```
+A build of your own has no calls and no screen sharing: BeeBEEP refuses a
+plugin that is not signed with BeeBEEP's key. Where an administrator allows
+unsigned plugins (`AllowUnsigned`), BeeBEEP's own ones, the call and the
+screen share, are still refused without that signature.
 
 The audio libraries, if you want them, are built once before the
 configure, from PowerShell:
@@ -235,19 +230,10 @@ installed BeeBEEP's, and the start waits for the answer. Allow it, or start
 the build with data of its own: `--data-folder=<folder>` and
 `--secret-file=<file>`.
 
-A bundle loads its plugins from inside itself and from BeeBEEP's data
-folder, never from `build/plugins`. To try the plugins of a build of your
-own, copy each folder of `build/plugins` (`call`, `screenshare`) into the
-`plugins` folder of the data folder,
-`~/Library/Application Support/net.beebeep.beebeep/plugins`. They are not
-signed with BeeBEEP's key, and BeeBEEP refuses an unsigned plugin: allow
-them on your own computer in `/Library/Application Support/BeeBEEP/beebeep.rc`
-(a file of the administrator's: write it with `sudo`):
-
-```ini
-[Plugins]
-AllowUnsigned=true
-```
+A build of your own has no calls and no screen sharing: BeeBEEP refuses a
+plugin that is not signed with BeeBEEP's key. Where an administrator allows
+unsigned plugins (`AllowUnsigned`), BeeBEEP's own ones, the call and the
+screen share, are still refused without that signature.
 
 The audio libraries, if you want them, are built once before the
 configure, with the tools Homebrew (https://brew.sh) provides, in the shell

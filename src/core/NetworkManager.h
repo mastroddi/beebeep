@@ -594,6 +594,9 @@ public slots:
   /** @brief Core::legacyAccountAnnounced(), handed to the bridge's directory (LegacyManager::noteNativeAccount()); dropped while the bridge is not enabled. */
   void noteNativeAccount( const QUuid& peer_uuid, const QString& account_name, const QString& domain_name );
 
+  /** @brief Core::legacyUserNamed(), handed to the bridge's directory (LegacyManager::noteUserName()); dropped while the bridge is not enabled. */
+  void noteLegacyUserName( const QUuid& user_uuid, const QString& name );
+
   /** @brief Core::legacyPeerProvenNative(), handed to the bridge's directory (LegacyManager::noteNativePeer()); dropped while the bridge is not enabled. A direct handshake is noted here on its own (onConnectionIdentityAnnounced()). */
   void noteNativePeer( const QUuid& peer_uuid );
 
@@ -1323,6 +1326,15 @@ signals:
 
   /** @brief LegacyManager::savedOldGenerationPeersLoaded(), forwarded from start(); meant for Core::onLegacyKnownPeersLoaded(). */
   void legacyKnownPeersLoaded( const QList<QUuid>& user_uuids );
+
+  /** @brief LegacyManager::sharedAccountsKnown(), forwarded; meant for Core::onLegacySharedAccountsKnown(). */
+  void legacySharedAccountsKnown( const QList<QUuid>& account_uuids );
+
+  /** @brief LegacyManager::savedUsersLeftToNobody(), forwarded from start(); meant for Core::onLegacyUsersLeftToNobody(). */
+  void legacyUsersLeftToNobody( const QList<QUuid>& user_uuids );
+
+  /** @brief LegacyManager::upgradedInstallationMet(), forwarded; meant for Core::onLegacyUpgradedInstallationMet(). */
+  void legacyUpgradedInstallationMet( const QUuid& native_uuid, const QUuid& legacy_uuid );
 
   /** @brief LegacyManager::savedAddressesLoaded(), forwarded from start(); meant for Core::onLegacyKnownAddressesLoaded(). */
   void legacyKnownAddressesLoaded( const QList<KnownAddress>& addresses );

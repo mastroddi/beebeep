@@ -25,10 +25,11 @@
 
 #include "DownloadOriginMark.h"
 #include "Log.h"
+#include "WindowsLongPath.h"
 
-#include <QDir>
-
-#include <atomic>
+#include <QMutex>
+#include <QMutexLocker>
+#include <QSet>
 
 #include <windows.h>
 
@@ -37,12 +38,23 @@ namespace
 
 constexpr char c_zoneStream[] = "[ZoneTransfer]\r\nZoneId=3\r\n";
 
+/** @brief True the first time this run meets error: a stick without streams fails the same way at every file. */
+bool isFirstFailureOf( DWORD error )
+{
+  static QMutex s_mutex;
+  static QSet<DWORD> s_errorsLogged;
+  const QMutexLocker locker( &s_mutex );
+  if( s_errorsLogged.contains( error ) )
+    return false;
+  s_errorsLogged.insert( error );
+  return true;
+}
+
 } // anonymous namespace
 
 bool DownloadOriginMark::markFromOutside( const QString& path )
 {
-  static std::atomic_bool s_failureLogged{ false };
-  const QString stream_path = QDir::toNativeSeparators( path ) + QStringLiteral( ":Zone.Identifier" );
+  const QString stream_path = WindowsLongPath::of( path ) + QStringLiteral( ":Zone.Identifier" );
   const HANDLE file = CreateFileW( reinterpret_cast<LPCWSTR>( stream_path.utf16() ), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr );
   bool written = false;
   DWORD failure = ERROR_SUCCESS;
@@ -57,8 +69,8 @@ bool DownloadOriginMark::markFromOutside( const QString& path )
   }
   else
     failure = GetLastError();
-  if( !written && !s_failureLogged.exchange( true ) )
-    qCWarning( lcCore ) << "DownloadOriginMark cannot mark received files as come from outside on this volume (Windows error" << failure
-                        << ") -- kept unmarked; logged once per run";
+  if( !written && isFirstFailureOf( failure ) )
+    qCWarning( lcCore ) << "DownloadOriginMark cannot mark received files as come from outside: Windows error" << failure
+                        << qPrintable( qt_error_string( static_cast<int>( failure ) ) ) << "-- kept unmarked; each error logged once per run";
   return written;
 }

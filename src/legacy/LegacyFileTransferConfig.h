@@ -29,6 +29,9 @@
 
 #include <QHostAddress>
 #include <QString>
+#include <QUuid>
+
+#include <functional>
 
 /**
  * @struct LegacyFileTransferConfig
@@ -47,6 +50,9 @@ struct LegacyFileTransferConfig
 {
   /** The HELLO, network password and timeouts every file-port socket is built with; the same values the chat connections use. */
   LegacyConnectionSocketConfig socketConfig;
+
+  /** Who a HELLO on the file port is: the directory's answer (LegacyDirectory::userUuid()). Unset, as in the tests: what an empty directory says. */
+  std::function<QUuid( const LegacyHello& )> peerUuidOf;
 
   /** The port the file listener tries first (the old `DEFAULT_FILE_TRANSFER_PORT`); any free port when it is taken. */
   quint16 listenPort{ 6476 };

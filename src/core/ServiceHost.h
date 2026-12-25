@@ -379,6 +379,9 @@ public:
    * @param locations The places, as LegacyInstallationImporter::candidateDataFolders() reads them.
    */
   void setLegacyOwnLocations( const LegacyInstallationLocations& locations );
+
+  /** @brief The hash of this person's own 5.x installation, which tells it from a colleague's of the same account (LegacyDirectory::setLocalUser()); empty when not known. **Before start().** */
+  void setLegacyOwnUserHash( const QString& user_hash );
 #endif
 
 signals:
@@ -400,6 +403,11 @@ private slots:
 
 private:
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  /** @brief The first part of importLegacyInstallation(): the people of the file, each with the uuid the bridge's directory gives, which learns them, with the groups and addresses, in the same call. */
+  [[nodiscard]] LegacyImport learnLegacyImport( const LegacyInstallation& installation, bool own_installation );
+  /** @return The name shown for every user saved here, by uuid: what the bridge's directory compares its rows with. */
+  [[nodiscard]] QHash<QUuid, QString> savedUserNames() const;
+
   /** @brief The second half of importLegacyInstallation(): the saved chats, built on a worker thread, then stored. */
   void importLegacyChatArchives( const LegacyInstallation& installation, const LegacyImport& import, const QString& saved_chats_file_path );
 #endif
@@ -700,6 +708,7 @@ private:
   std::shared_ptr<QThreadPool> mp_legacyVoicePool;
   QString m_legacyDatabasePath;       /**< beelegacy.db, set by start(), opened by LegacyManager on the network thread. */
   QByteArray m_legacyDatabasePassword; /**< beebeep.db's password, resolved by start() before any thread starts. */
+  QString m_legacyOwnUserHash; /**< See setLegacyOwnUserHash(). */
   std::optional<LegacyInstallationLocations> m_legacyOwnLocations; /**< See setLegacyOwnLocations(); unset: the defaults. */
 #endif
 

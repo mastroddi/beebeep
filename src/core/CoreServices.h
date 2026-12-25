@@ -25,6 +25,7 @@
 #ifndef MM_CORESERVICES_H
 #define MM_CORESERVICES_H
 
+#include "LegacyIdentityFacts.h"
 #include "SmartPasswordProtection.h"
 #include "ConsoleFolderSetting.h"
 #include "ConsoleServer.h"
@@ -278,10 +279,10 @@ public:
   void setDefaultFolderIdentityKeeper( DefaultFolderIdentityKeeper* keeper ) noexcept;
 
   /**
-   * @brief Whether a BeeBEEP 5 installation of an account is on this machine; default: the welcome import's own search.
+   * @brief What the BeeBEEP 5 installation of an account on this machine says of it; default: the welcome import's own search.
    * A test passes its answer, so the machine's own old installations decide nothing. Call before startServices().
    */
-  void setLegacyInstallationProbe( const std::function<bool( const QString& )>& probe );
+  void setLegacyInstallationProbe( const std::function<LegacyIdentityFacts( const LocalIdentity::OsAccountInfo& )>& probe );
 
   /** @brief The display name of a first run, for a front end that has one of its own (Core::setDefaultDisplayName()). Call before startServices(). */
   void setDefaultDisplayName( const QString& name );
@@ -500,6 +501,9 @@ private:
   /** @brief The secret store every consumer uses: the injected one, or the keyring/ini resolution. */
   [[nodiscard]] SecretStoreInterface& secretStore();
 
+  /** @brief Keeps the own 5.x installation's hash, and offers its import once more where an earlier version took people of one account for one. */
+  void noteLegacyInstallation( const LegacyIdentityFacts& facts );
+
   /** @brief Resolves the local identity on the first call (see localPrivateUuid()) and logs how; the same resolution afterwards. */
   const LocalIdentityResolution& localIdentity();
 
@@ -547,7 +551,8 @@ private:
   QString m_defaultDisplayName;          /**< See setDefaultDisplayName(). */
   std::function<LocalIdentity::OsAccountInfo()> m_systemAccount{ &LocalIdentity::detectOsAccount }; /**< See setSystemNames(). */
   std::function<DirectoryNames()> m_directoryNames{ &LocalIdentity::directoryNames }; /**< See setSystemNames(). */
-  std::function<bool( const QString& )> m_legacyInstallationProbe; /**< See setLegacyInstallationProbe(); empty: the default search. */
+  QString m_legacyOwnUserHash; /**< The hash of this person's own 5.x installation, read or kept; empty when not known. */
+  std::function<LegacyIdentityFacts( const LocalIdentity::OsAccountInfo& )> m_legacyInstallationProbe; /**< See setLegacyInstallationProbe(); empty: the default search. */
   std::optional<LocalIdentityResolution> m_localIdentity; /**< See localIdentity(); stored by the first database open under it. */
   bool m_databaseRetryPending = false; /**< A retry with a re-entered password is under way: its open may store a new identity, which is warned about. */
   bool m_quitAskedBySystem = false; /**< See noteQuitAskedBySystem(): decides ServiceHost::StopReason at the teardown. */

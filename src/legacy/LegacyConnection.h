@@ -44,7 +44,7 @@ class LegacyFileTransferServer;
  *
  * The legacy counterpart of Connection: LegacyConnectionSocket underneath,
  * one LegacyProtocolTranslator on top. Once the old HELLO is accepted, the
- * peer's QUuid is derived (peerUuidFromHello()) and identityAnnounced() asks
+ * peer's QUuid is found (LegacyDirectory::claimUserUuid()) and identityAnnounced() asks
  * for its VNumber, exactly as Connection does after a native Identity
  * message; until setReadyForUse() answers, native messages meant for Core are
  * buffered.
@@ -66,16 +66,6 @@ public:
    * @param parent The QObject owner; the connection is deleted with it.
    */
   LegacyConnection( const Config& config, const QUuid& default_group_uuid, LegacyDirectory& directory, LegacyFileTransferServer* file_transfer_server = nullptr, QObject* parent = nullptr );
-
-  /**
-   * @brief Derives the peer's QUuid from its HELLO.
-   *
-   * LegacyDirectory::userUuid() on the HELLO's account, domain and user
-   * hash: the same function a group member record goes through, so a user
-   * met directly and a user listed by another old peer get the same uuid.
-   * @return A null QUuid when the HELLO carries neither an account nor a hash.
-   */
-  [[nodiscard]] static QUuid peerUuidFromHello( const LegacyHello& hello );
 
   using LegacyConnectionSocket::sendMessage;
 

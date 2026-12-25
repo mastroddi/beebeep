@@ -677,6 +677,8 @@ set(CORE_SOURCES
   src/core/FileMimeType.cpp
   src/core/SendSourceCheck.h
   src/core/SendSourceCheck.cpp
+  src/core/WindowsDroppedEnding.h
+  src/core/WindowsDroppedEnding.cpp
   src/core/FileTransferDestination.h
   src/core/FileTransferDestination.cpp
   src/core/FileTransferIOWorker.h
@@ -752,6 +754,7 @@ set(CORE_SOURCES
   src/core/DisplayNameRule.cpp
   src/core/LocalDisplayName.h
   src/core/LocalDisplayName.cpp
+  src/core/LegacyIdentityFacts.h
   src/core/LocalIdentityResolution.h
   src/core/LocalIdentityStore.h
   src/core/LocalIdentityStore.cpp
@@ -788,6 +791,8 @@ set(CORE_SOURCES
   src/core/BoundedThreadStop.h
   src/core/ThreadsLeftRunning.h
   src/core/ThreadsLeftRunning.cpp
+  src/core/ProcessEnd.h
+  src/core/ProcessEnd.cpp
   src/core/MainThreadStage.h
   src/core/MainThreadStage.cpp
   src/core/MainThreadBacktrace.h
@@ -835,8 +840,12 @@ set(CORE_SOURCES
   src/core/LocalUserStore.cpp
   src/core/Log.h
   src/core/Log.cpp
+  src/core/LogDayExcerpt.h
+  src/core/LogDayExcerpt.cpp
   src/core/LogText.h
   src/core/LogText.cpp
+  src/core/PanicLogCategories.h
+  src/core/PanicLogCategories.cpp
   src/core/SetAside.h
   src/core/SetAside.cpp
   src/core/SetAsideEntry.h
@@ -1729,7 +1738,8 @@ endif()
 
 # DownloadOriginMark: the Zone.Identifier stream on Windows, nothing elsewhere.
 if(WIN32)
-  list(APPEND CORE_SOURCES src/core/DownloadOriginMark.h src/core/DownloadOriginMark_win.cpp)
+  list(APPEND CORE_SOURCES src/core/DownloadOriginMark.h src/core/DownloadOriginMark_win.cpp
+    src/core/WindowsLongPath.h src/core/WindowsLongPath_win.cpp)
 else()
   list(APPEND CORE_SOURCES src/core/DownloadOriginMark.h src/core/DownloadOriginMark_other.cpp)
 endif()

@@ -172,7 +172,7 @@ bool Core::addUserToGroup( VNumber group_id, VNumber user_id, GroupRefusal* refu
     return false;
   }
 
-  if( !group.isAdmin( ID_LOCAL_USER ) )
+  if( !group.isAdministeredHere() )
   {
     qCWarning( lcCore ) << qPrintable( objectName() ) << "refusing to add user id" << user_id << "to group id" << group_id << "-- local user is not an admin";
     setRefusal( refusal, GroupRefusal::NotAnAdmin );
@@ -257,7 +257,7 @@ ChatMessage Core::inviteToGroup( VNumber group_id, VNumber user_id, const QStrin
   GroupRefusal reason = GroupRefusal::None;
   if( !group.isValid() || group.groupType() != Group::CustomGroup )
     reason = GroupRefusal::GroupNotFound;
-  else if( !group.isAdmin( ID_LOCAL_USER ) )
+  else if( !group.isAdministeredHere() )
     reason = GroupRefusal::NotAnAdmin;
   else if( user_id == ID_LOCAL_USER )
     reason = GroupRefusal::LocalUser;
@@ -531,7 +531,7 @@ Core::InvitationAnswerOutcome Core::completeGroupInvitation( VNumber invitee_id,
   }
   if( !record->isPending() )
     return answer_no_longer_valid( "withdrawn, expired or answered already" );
-  if( !group.isAdmin( ID_LOCAL_USER ) || !group.hasUser( ID_LOCAL_USER ) )
+  if( !group.isAdministeredHere() )
     return answer_no_longer_valid( "we are no admin of the group any more" );
   // Still one of our Contacts, not suspended by a key change: the rule an
   // addition answers to holds at the addition, not only at the
@@ -868,7 +868,7 @@ bool Core::updateGroupIdentity( VNumber group_id, const QString& new_name, const
   if( !group.isValid() || group.groupType() != Group::CustomGroup )
     return false;
 
-  if( !group.isAdmin( ID_LOCAL_USER ) )
+  if( !group.isAdministeredHere() )
   {
     qCWarning( lcCore ) << qPrintable( objectName() ) << "refusing to rename/recolor group id" << group_id << "-- local user is not an admin";
     return false;
@@ -911,7 +911,7 @@ bool Core::updateGroupAvatar( VNumber group_id, const QByteArray& png_bytes )
   if( !group.isValid() || group.groupType() != Group::CustomGroup )
     return false;
 
-  if( !group.isAdmin( ID_LOCAL_USER ) )
+  if( !group.isAdministeredHere() )
   {
     qCWarning( lcCore ) << qPrintable( objectName() ) << "refusing to change the avatar of group id" << group_id << "-- local user is not an admin";
     return false;
@@ -1002,6 +1002,26 @@ void Core::leaveGroup( VNumber group_id )
 
 bool Core::removeUserFromGroup( VNumber group_id, VNumber user_id, GroupRefusal* refusal )
 {
+  if( !takeOutOfGroup( group_id, user_id, refusal ) )
+    return false;
+
+  tellRemoved( group_id, user_id, SmartOutbox::Kind::Fresh );
+  return true;
+}
+
+void Core::tellRemoved( VNumber group_id, VNumber user_id, SmartOutbox::Kind kind )
+{
+  // Now, not when it next connects or writes: until then its copy has it a
+  // member and, if it was one, an administrator, whose changes would be newer
+  // than this removal. **Deliberately not noted in m_groupRemovalsTold**: this
+  // notice may be lost, and the answer to its digest must still tell it; a
+  // second one is refused by its stamp.
+  if( !isUserKnownOutOfSight( user_id ) )
+    static_cast<void>( tellNotMember( user_id, m_groupManager.findGroup( group_id ), kind ) );
+}
+
+bool Core::takeOutOfGroup( VNumber group_id, VNumber user_id, GroupRefusal* refusal )
+{
   setRefusal( refusal, GroupRefusal::None );
   Group group = m_groupManager.findGroup( group_id );
   if( !group.isValid() || group.groupType() != Group::CustomGroup )
@@ -1010,7 +1030,7 @@ bool Core::removeUserFromGroup( VNumber group_id, VNumber user_id, GroupRefusal*
     return false;
   }
 
-  if( !group.isAdmin( ID_LOCAL_USER ) )
+  if( !group.isAdministeredHere() )
   {
     qCWarning( lcCore ) << qPrintable( objectName() ) << "refusing to remove user id" << user_id << "from group id" << group_id << "-- local user is not an admin";
     setRefusal( refusal, GroupRefusal::NotAnAdmin );
@@ -1056,7 +1076,7 @@ bool Core::setGroupRules( VNumber group_id, const GroupRules& rules, GroupRefusa
     return false;
   }
 
-  if( !group.isAdmin( ID_LOCAL_USER ) )
+  if( !group.isAdministeredHere() )
   {
     qCWarning( lcCore ) << qPrintable( objectName() ) << "refusing to set the rules of group id" << group_id << "-- local user is not an admin";
     setRefusal( refusal, GroupRefusal::NotAnAdmin );
@@ -1089,7 +1109,7 @@ void Core::applyGroupRules()
   QList<VNumber> group_ids;
   for( const Group& group : m_groupManager.customGroups() )
   {
-    if( group.rules().isActive() && group.isAdmin( ID_LOCAL_USER ) )
+    if( group.rules().isActive() && group.isAdministeredHere() )
       group_ids.append( group.id() );
   }
   for( VNumber group_id : group_ids )
@@ -1128,7 +1148,7 @@ void Core::noteAddedToGroup( VNumber user_id )
 void Core::applyGroupRulesTo( VNumber group_id, VNumber only_user_id, bool with_removal )
 {
   const Group group = m_groupManager.findGroup( group_id );
-  if( !group.isValid() || group.groupType() != Group::CustomGroup || !group.isAdmin( ID_LOCAL_USER ) || !group.rules().isActive() )
+  if( !group.isValid() || group.groupType() != Group::CustomGroup || !group.isAdministeredHere() || !group.rules().isActive() )
     return;
 
   // The remove rule first: a member it takes out is never invited back
@@ -1138,8 +1158,12 @@ void Core::applyGroupRulesTo( VNumber group_id, VNumber only_user_id, bool with_
   {
     for( VNumber member_id : group.usersId() )
     {
-      if( isRemovableByRule( group, m_userManager.findUser( member_id ) ) && removeUserFromGroup( group_id, member_id ) )
+      if( isRemovableByRule( group, m_userManager.findUser( member_id ) ) && takeOutOfGroup( group_id, member_id ) )
+      {
+        // They are away, that is why: it waits for them, and dials nobody.
+        tellRemoved( group_id, member_id, SmartOutbox::Kind::Backlog );
         removed_ids.append( member_id );
+      }
     }
   }
 
@@ -1203,7 +1227,7 @@ void Core::onUserConnectedForGroupRules( VNumber user_id )
 {
   for( const Group& group : m_groupManager.customGroups() )
   {
-    if( group.rules().addMode != GroupRules::AddMode::Off && group.isAdmin( ID_LOCAL_USER ) && rulesSignedHere( group ) && !group.hasUser( user_id ) )
+    if( group.rules().addMode != GroupRules::AddMode::Off && group.isAdministeredHere() && rulesSignedHere( group ) && !group.hasUser( user_id ) )
       applyGroupRulesTo( group.id(), user_id, false );
   }
 }
@@ -1218,7 +1242,7 @@ bool Core::setGroupAdmin( VNumber group_id, VNumber user_id, bool is_admin, Grou
     return false;
   }
 
-  if( !group.isAdmin( ID_LOCAL_USER ) )
+  if( !group.isAdministeredHere() )
   {
     qCWarning( lcCore ) << qPrintable( objectName() ) << "refusing to change admin status of user id" << user_id << "in group id" << group_id << "-- local user is not an admin";
     setRefusal( refusal, GroupRefusal::NotAnAdmin );
@@ -1537,7 +1561,7 @@ void Core::adoptMembersSignature( VNumber group_id )
   // same timestamp: from then on the resync it sends is an admin's word,
   // which any holder takes.
   Group group = m_groupManager.findGroup( group_id );
-  if( !group.isValid() || !mp_signingIdentity || !group.isAdmin( ID_LOCAL_USER ) )
+  if( !group.isValid() || !mp_signingIdentity || !group.isAdministeredHere() )
     return;
 
   const GroupAspectSigning::Signature& members_signature = group.aspectSignature( GroupAspectSigning::Aspect::Members );
@@ -1719,7 +1743,7 @@ void Core::signTrailingAspect( Group& group, quint8 aspect ) const
 
 bool Core::refreshGroupMemberNames( Group& group, VNumber renamed_user_id ) const
 {
-  if( !group.isAdmin( ID_LOCAL_USER ) )
+  if( !group.isAdministeredHere() )
     return false; // only an admin's word is taken: a member who leaves signs the members, never this
 
   GroupTrailingAspect names_aspect = group.trailingAspect( c_memberNamesAspect );
@@ -1883,6 +1907,30 @@ Group Core::translateIncomingGroupPayload( const GroupPayload& payload, bool min
   return group;
 }
 
+bool Core::isLegacyMemberInDoubt( const Group& group, VNumber user_id ) const
+{
+  if( m_sharedLegacyAccounts.isEmpty() || group.groupType() != Group::CustomGroup || !isLegacyPeer( user_id ) )
+    return false;
+  const QUuid user_uuid = m_userManager.findUser( user_id ).privateUuid();
+  if( !isLegacyAccountShared( user_uuid ) )
+    return false;
+  return !group.isAdministeredHere() || group.adminsId().size() > 1;
+}
+
+bool Core::isGroupListWithheldFrom( const Group& group, VNumber peer_id ) const
+{
+  if( isLegacyMemberInDoubt( group, peer_id ) )
+    return true;
+  if( m_sharedLegacyAccounts.isEmpty() || !isLegacyPeer( peer_id ) )
+    return false;
+  for( VNumber member_id : group.usersId() )
+  {
+    if( isLegacyMemberInDoubt( group, member_id ) )
+      return true;
+  }
+  return false;
+}
+
 void Core::broadcastGroupUpdateToMembers( const Group& group )
 {
   // A change: the cards travel to every member that has not had these very
@@ -1904,7 +1952,7 @@ void Core::broadcastGroupUpdateToMembers( const Group& group )
   members.remove( ID_LOCAL_USER );
   for( VNumber member_id : members )
   {
-    if( isUserKnownOutOfSight( member_id ) )
+    if( isUserKnownOutOfSight( member_id ) || isGroupListWithheldFrom( group, member_id ) )
       continue;
     post( member_id, noteGroupCardsSent( member_id, group.id(), cards_digest ) ? with_cards : without_cards, SmartOutbox::Kind::FanOut );
   }
@@ -1944,7 +1992,7 @@ void Core::postGroupResync( VNumber peer_id )
   QMap<QUuid, QByteArray> digests;
   for( const Group& group : m_groupManager.customGroups() )
   {
-    if( group.hasUser( peer_id ) )
+    if( group.hasUser( peer_id ) && !isGroupListWithheldFrom( group, peer_id ) )
       digests.insert( group.privateUuid(), groupDigestOf( group ) );
   }
   if( digests.isEmpty() )
@@ -1958,7 +2006,7 @@ void Core::postGroupSnapshotsForResync( VNumber peer_id )
 {
   for( const Group& group : m_groupManager.customGroups() )
   {
-    if( group.hasUser( peer_id ) )
+    if( group.hasUser( peer_id ) && !isGroupListWithheldFrom( group, peer_id ) )
       post( peer_id, Message( Message::Type::Group, groupPayloadForResync( peer_id, group ).toByteArray() ), SmartOutbox::Kind::Backlog );
   }
 }
@@ -1992,10 +2040,10 @@ bool Core::takeGroupAnswerTurn( VNumber peer_id, VNumber group_id )
   return true;
 }
 
-bool Core::tellNotMember( VNumber peer_id, const Group& group )
+bool Core::tellNotMember( VNumber peer_id, const Group& group, SmartOutbox::Kind kind )
 {
   const User peer = m_userManager.findUser( peer_id );
-  if( !peer.isValid() || !mp_signingIdentity || !group.isAdmin( ID_LOCAL_USER ) )
+  if( !peer.isValid() || !mp_signingIdentity || !group.isAdministeredHere() )
     return false; // only an admin's word can be checked: anyone else tells nothing
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   if( isLegacyPeer( peer_id ) )
@@ -2004,7 +2052,7 @@ bool Core::tellNotMember( VNumber peer_id, const Group& group )
   const GroupNotMemberPayload notice( group.privateUuid(), peer.privateUuid(), group.membersLastModified(), m_userManager.localUser().privateUuid(), *mp_signingIdentity );
   if( notice.signature().isEmpty() )
     return false;
-  post( peer_id, Message( Message::Type::GroupNotMember, notice.toByteArray() ), SmartOutbox::Kind::Backlog );
+  post( peer_id, Message( Message::Type::GroupNotMember, notice.toByteArray() ), kind );
   return true;
 }
 
@@ -2168,7 +2216,7 @@ void Core::onGroupRequestReceived( VNumber sender_user_id, const Message& messag
       continue;
     }
 
-    if( !takeGroupAnswerTurn( sender_user_id, group.id() ) )
+    if( isGroupListWithheldFrom( group, sender_user_id ) || !takeGroupAnswerTurn( sender_user_id, group.id() ) )
       continue;
 
     post( sender_user_id, Message( Message::Type::Group, groupPayloadForResync( sender_user_id, group ).toByteArray() ), SmartOutbox::Kind::Backlog );

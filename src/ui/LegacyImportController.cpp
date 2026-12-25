@@ -118,9 +118,12 @@ std::shared_ptr<LegacyInstallation> LegacyImportController::detect( const QStrin
   m_searchFolder = search_folder;
   m_programVersion = shownVersion( installation.programVersion );
   m_dataFolderPath = installation.dataFolderPath;
-  m_userCount = installation.users.size();
-  m_groupCount = installation.groups.size();
-  m_importOffered = holdsSomethingToImport( installation );
+  // Counted by the import's own rule, not by what the file holds: a 6.x this 5.x met through the bridge is no contact to bring.
+  // No local uuid yet: it only leaves this very user out, whom 5.x never lists.
+  const LegacyImport import = LegacyInstallationImporter::toImport( installation, QUuid(), true );
+  m_userCount = static_cast<int>( import.users.size() );
+  m_groupCount = static_cast<int>( import.groups.size() );
+  m_importOffered = holdsSomethingToImport( installation, import );
   qCDebug( lcApp ) << qPrintable( objectName() ) << "found BeeBEEP" << qPrintable( installation.programVersion ) << "in" << qPrintable( LogText::ownPath( m_dataFolderPath ) )
                    << "with" << m_userCount << "user(s) and" << m_groupCount << "group(s);"
                    << ( m_importOffered ? "it can be imported" : "nothing to import" );
@@ -141,9 +144,9 @@ void LegacyImportController::detectForFirstStart( const QString& search_folder, 
   emit importAtFirstStartChanged();
 }
 
-bool LegacyImportController::holdsSomethingToImport( const LegacyInstallation& installation )
+bool LegacyImportController::holdsSomethingToImport( const LegacyInstallation& installation, const LegacyImport& import )
 {
-  return !installation.users.isEmpty() || !installation.groups.isEmpty() || !installation.savedChatsFilePath.isEmpty()
+  return !import.users.isEmpty() || !import.groups.isEmpty() || !installation.savedChatsFilePath.isEmpty()
       || !installation.presetMessages.isEmpty() || !installation.workgroups.isEmpty();
 }
 
@@ -237,6 +240,7 @@ QVariantMap LegacyImportController::reportToMap( const LegacyImportReport& repor
     { QStringLiteral( "programVersion" ), report.programVersion },
     { QStringLiteral( "usersAdded" ), report.usersAdded },
     { QStringLiteral( "usersAlreadyKnown" ), report.usersAlreadyKnown },
+    { QStringLiteral( "contactsMerged" ), report.contactsMerged },
     { QStringLiteral( "groupsAdded" ), report.groupsAdded },
     { QStringLiteral( "groupsAlreadyKnown" ), report.groupsAlreadyKnown },
     { QStringLiteral( "refusedGroups" ), report.refusedGroups },

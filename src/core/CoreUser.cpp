@@ -2045,6 +2045,16 @@ void Core::onUserIdentityMessageReceived( VNumber user_id, const Message& messag
   // exactly as last fetched via requestUserProfileDetails(), see this
   // method's own doc comment.
   UserProfile profile = user.profile();
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  // The native identity with a first key on a 5.x user's row, under another name than that user's: maybe another person of the same account.
+  const QString native_name = identity_data.displayName();
+  if( isFirstKeyToConfirm( user_id ) && !native_name.isEmpty() && native_name != profile.displayName() && identity_data.e2ePublicKey() == user.e2ePublicKey()
+      && TextRules::isOwnName( profile.displayName(), user.privateUuid() ) )
+  {
+    partFromLegacyInstallation( user_id, "it goes by another name than the 5.x user" );
+    user = m_userManager.findUser( user_id );
+  }
+#endif
   // A peer is free to announce an empty name (UserIdentityPayload cleans
   // peer data but never refuses it, and cleaning can empty it). Keeping
   // the name we already have is strictly better than blanking the row;
@@ -2072,6 +2082,11 @@ void Core::onUserIdentityMessageReceived( VNumber user_id, const Message& messag
   keepOwnIdentityCard( user_id, identity_data.identityCard() );
   considerLinkSuggestion( user_id ); // once its card is proven: a new identity bearing an offline Contact's name
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  if( legacyBridgeEnabled() )
+  {
+    const User named = m_userManager.findUser( user_id );
+    emit legacyUserNamed( named.privateUuid(), named.profile().displayName() );
+  }
   tellLegacyNameToGroups( user_id );
 #endif
 
@@ -2313,6 +2328,10 @@ void Core::judgeProvenKey( VNumber user_id, const QByteArray& proven_key, bool o
                          << ( over_bluetooth ? "Bluetooth" : "the network" ) << proven_key.toHex().left( 16 ).constData()
                          << "-- pinned unconfirmed: the person confirms it is them";
     pinE2EIdentity( user_id, proven_key, trust_level, true );
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+    if( isLegacyAccountShared( user.privateUuid() ) )
+      partFromLegacyInstallation( user_id, "several 5.x people have its account" );
+#endif
     break;
   case SmartIdentityJudge::Verdict::Proven:
     m_networkStats.noteLinkProven();
@@ -2846,6 +2865,9 @@ bool Core::refuseE2EKeyChange( VNumber user_id )
 
   User user = m_userManager.findUser( user_id );
   const QByteArray refused_key = user.e2ePublicKey();
+#ifdef BEEBEEP_USE_LEGACY_BRIDGE
+  m_partedFromLegacy.remove( user_id ); // another key for this row is another first key
+#endif
   user.addRefusedE2eKey( refused_key );
   user.setE2ePublicKey( QByteArray() );
   user.setSigningPublicKey( QByteArray() );
@@ -3233,11 +3255,11 @@ bool Core::linkContact( VNumber new_id, VNumber old_id )
   int replaced = 0;
   for( const Group& group : m_groupManager.customGroups() )
   {
-    if( !group.isAdmin( ID_LOCAL_USER ) || !group.hasUser( old_id ) )
+    if( !group.isAdministeredHere() || !group.hasUser( old_id ) )
       continue;
     if( !group.hasUser( new_id ) )
       (void)inviteOrAddToGroup( group.id(), new_id, QString() );
-    if( removeUserFromGroup( group.id(), old_id ) )
+    if( takeOutOfGroup( group.id(), old_id ) )
       ++replaced;
   }
   if( replaced > 0 )
@@ -3289,13 +3311,19 @@ void Core::considerLinkSuggestion( VNumber new_id )
     return; // a Contact already, or not proven yet: nothing to suggest
 
   const QString name = new_user.profile().displayName();
+  const QUuid upgraded_from = m_upgradedInstallations.value( new_user.privateUuid() );
   User candidate;
   for( const User& user : m_userManager.remoteUsers() )
   {
     if( user.id() == new_id || user.relationship() != User::Contact || user.isHidden() || isUserBlocked( user.privateUuid() )
-        || user.profile().displayName() != name || new_user.keptApartFrom().contains( user.privateUuid() )
+        || ( user.profile().displayName() != name && user.privateUuid() != upgraded_from ) || new_user.keptApartFrom().contains( user.privateUuid() )
         || m_linkSuggestedPairs.contains( { new_id, user.id() } ) )
       continue;
+    if( user.privateUuid() == upgraded_from )
+    {
+      candidate = user;
+      break; // the installation says who it was: no other of the same name
+    }
     if( !candidate.isValid() || candidate.lastConnection() < user.lastConnection() )
       candidate = user;
   }
@@ -3305,7 +3333,7 @@ void Core::considerLinkSuggestion( VNumber new_id )
   m_linkSuggestions.insert( new_id, candidate.id() );
   m_linkSuggestedPairs.insert( { new_id, candidate.id() } );
   qCDebug( lcCore ) << qPrintable( objectName() ) << "suggesting" << qPrintable( userLogLabel( new_user ) ) << "may be" << qPrintable( userLogLabel( candidate ) )
-                     << "-- a Contact of the same name";
+                     << ( candidate.privateUuid() == upgraded_from ? "-- a Contact met on 5.x, by its installation" : "-- a Contact of the same name" );
   emit linkSuggestionChanged( new_id );
 }
 

@@ -107,6 +107,7 @@ constexpr Row c_rows[] = {
   { "Identity/E2EPrivateKey", Kind::Never },
   { "Identity/E2EPublicKey", Kind::Never },
   { "Identity/LegacyImportToOffer", Kind::Stays },                 // a question about the 5.x on this computer
+  { "Identity/LegacyUserHash", Kind::Travels },                    // who this person was on 5.x, as the identity itself
   { "Identity/LocalAcceptsFileTransfers", Kind::Travels },
   { "Identity/LocalAcceptsVoiceMessages", Kind::Travels },
   { "Identity/LocalAvatarLastModified", Kind::Travels },

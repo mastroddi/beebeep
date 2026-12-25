@@ -519,7 +519,7 @@ void ChatWindows::raiseAll() const
     front->raise();
 }
 
-void ChatWindows::dress( QQuickWindow* window, VNumber chat_id, const QString& name, const QString& color_hex, bool unread ) const
+void ChatWindows::dress( QQuickWindow* window, VNumber chat_id, const QString& name, const QString& color_hex, bool grey, bool unread ) const
 {
   auto* avatars = static_cast<QQuickImageProvider*>( m_services.context.engine()->imageProvider( QStringLiteral( "useravatar" ) ) );
   if( !window || !avatars )
@@ -529,7 +529,7 @@ void ChatWindows::dress( QQuickWindow* window, VNumber chat_id, const QString& n
   {
     QSize size;
     return avatars->requestImage( id, &size, QSize( side, side ) );
-  }, unread ) );
+  }, grey, unread ) );
 }
 
 void ChatWindows::close( VNumber chat_id )

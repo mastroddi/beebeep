@@ -3731,11 +3731,6 @@
         <translation>Ingen anslutning har ännu bevisat att det verkligen är %1, så här räknas %1 inte som kontakt: inga profiluppgifter, och filer väntar på dig. Allt kommer tillbaka när en anslutning har bevisat det.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
-        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 reinstalled BeeBEEP, confirm it with Mark as verified contact.</source>
-        <translation>Säkerhetsnyckeln för %1 har ändrats, så %1 blir en kontakt att verifiera. Om %1 installerade om BeeBEEP, bekräfta det med ”Markera som verifierad kontakt”.</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="427"/>
         <source>Mark as verified contact</source>
         <extracomment>The button in a contact&apos;s details after their security key changed: you confirm it is really them, and they count as your contact again.</extracomment>
@@ -3972,6 +3967,11 @@
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="618"/>
         <source>Delete conversation</source>
         <translation>Ta bort konversationen</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
+        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 tells you, in person or another way you trust, not in the chat, that they started again on a new device or lost their data, confirm it with Mark as verified contact.</source>
+        <translation>Säkerhetsnyckeln för %1 har ändrats, så %1 blir en kontakt att verifiera. Om %1 berättar för dig, personligen eller på ett annat sätt du litar på och inte i chatten, om en nystart på en ny enhet eller förlorade data, bekräfta det med ”Markera som verifierad kontakt”.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="646"/>
@@ -4630,9 +4630,14 @@
         <translation>Säkerhetsnyckeln som utbyttes personligen med %1 stämmer inte med den som använts hittills. Tidigare meddelanden kanske inte var privata.</translation>
     </message>
     <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
+        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if %1 tells you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>Någon visade upp identiteten för %1 med en annan säkerhetsnyckel. Meddelanden i den här chatten kan komma från den personen. Uppdatera nyckeln bara om %1 berättar för dig, personligen eller på ett annat sätt du litar på och inte i den här chatten, om en nystart på en ny enhet eller förlorade data.</translation>
+    </message>
+    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3198"/>
-        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really %1.</source>
-        <translation>Säkerhetsnyckeln för %1 har ändrats. Tills du uppdaterar den även här kan meddelanden med %1 som går via andra användare (relä) inte levereras. Be %1 i chatten att bekräfta att det verkligen är %1.</translation>
+        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1, in person or another way you trust, not in this chat, whether they started again on a new device or lost their data.</source>
+        <translation>Säkerhetsnyckeln för %1 har ändrats. Tills du uppdaterar den även här kan meddelanden med %1 som går via andra användare (relä) inte levereras. Fråga %1, personligen eller på ett annat sätt du litar på och inte i den här chatten, om en nystart på en ny enhet eller förlorade data.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
@@ -4654,6 +4659,11 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3377"/>
         <source>From now on BeeBEEP will use the key exchanged in person with %1.</source>
         <translation>Från och med nu använder BeeBEEP nyckeln som utbyttes personligen med %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
+        <source>Update it only if %1 told you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>Uppdatera den bara om %1 har berättat för dig, personligen eller på ett annat sätt du litar på och inte i den här chatten, om en nystart på en ny enhet eller förlorade data.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3429"/>
@@ -4862,11 +4872,6 @@
         <translation>%1 har flyttat till nya BeeBEEP. Meddelanden till %1 väntar tills du bekräftar att det verkligen är %1; om det inte är det fortsätter de att gå till %1:s BeeBEEP 5.x.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
-        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if you&apos;re sure %1 reinstalled BeeBEEP, for example because %1 told you in person.</source>
-        <translation>Någon visade upp identiteten för %1 med en annan säkerhetsnyckel. Meddelanden i den här chatten kan komma från den personen. Uppdatera nyckeln bara om du är säker på att %1 installerade om BeeBEEP, till exempel för att %1 sa det till dig personligen.</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
         <source>It&apos;s %1</source>
         <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
@@ -4914,11 +4919,6 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3379"/>
         <source>Update it only if you&apos;re sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too.</source>
         <translation>Uppdatera den bara om du är säker på att det verkligen är %1: en bekräftelse skriven i den här chatten räcker inte, eftersom den som visade upp den andra nyckeln också kan skriva här.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
-        <source>Update it only if you&apos;re sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled.</source>
-        <translation>Uppdatera den bara om du är säker på att det verkligen är %1, till exempel för att %1 bekräftade i chatten att BeeBEEP installerades om.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="5171"/>
@@ -13270,8 +13270,8 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="56"/>
-        <source>A contact&apos;s security key changes when BeeBEEP is reinstalled. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
-        <translation>En kontakts säkerhetsnyckel ändras när BeeBEEP installeras om. Stäng av det här för att bekräfta varje ny nyckel själv: tills du gör det kan meddelanden med den kontakten som går via andra användare inte levereras. Nycklar för kontakter som verifierats personligen ersätts aldrig automatiskt.</translation>
+        <source>A contact&apos;s security key changes when they start again on a new device or lose their data. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
+        <translation>En kontakts säkerhetsnyckel ändras när kontakten börjar om på en ny enhet eller förlorar sina data. Stäng av det här för att bekräfta varje ny nyckel själv: tills du gör det kan meddelanden med den kontakten som går via andra användare inte levereras. Nycklar för kontakter som verifierats personligen ersätts aldrig automatiskt.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="75"/>
@@ -14621,7 +14621,7 @@ Tip tip-search-1, its title on a computer.</extracomment>
         <location filename="../src/ui/TipCatalogue.cpp" line="215"/>
         <source>In a group, type @ and pick a name from the list: that person is notified even if they muted the group. @all mentions everyone in the group at once, and a reply to someone&apos;s message notifies them too.</source>
         <extracomment>Tip tip-chat-mention-1, its text everywhere. Words between ** are shown in bold: keep the ** around their translation.</extracomment>
-        <translation>I en grupp skriver du @ och väljer ett namn i listan: den personen får en avisering även om gruppen är tystad. @alla nämner alla i gruppen på en gång, och ett svar på någons meddelande aviserar också den personen.</translation>
+        <translation>I en grupp skriver du @ och väljer ett namn i listan: den personen får en avisering även om gruppen är tystad. @all nämner alla i gruppen på en gång, och ett svar på någons meddelande aviserar också den personen.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="258"/>

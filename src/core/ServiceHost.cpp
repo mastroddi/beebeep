@@ -812,9 +812,10 @@ LegacyImportReport ServiceHost::importLegacyInstallation( const QString& folder 
   // whatever folder led to them.
   const QString found_folder = QDir::cleanPath( source.dataFolderPath );
   const bool own_installation = source.inSystemStore || LegacyInstallationImporter::candidateDataFolders( own_locations ).contains( found_folder );
-  const LegacyImport import = LegacyInstallationImporter::toImport( installation, m_localPrivateUuid, own_installation );
+  const LegacyImport import = learnLegacyImport( installation, own_installation );
   report.usersAdded = m_core.importLegacyUsers( import.users );
   report.usersAlreadyKnown = import.users.size() - report.usersAdded;
+  report.contactsMerged = import.contactsMerged;
   report.groupsAdded = m_core.importLegacyGroups( import.groups );
   report.groupsAlreadyKnown = import.groups.size() - report.groupsAdded;
   report.refusedGroups = import.directoryGroups.size() - import.groups.size();
@@ -864,27 +865,6 @@ LegacyImportReport ServiceHost::importLegacyInstallation( const QString& folder 
   report.presetMessagesAdded = m_core.presetMessages().appendImported( installation.presetMessages, &report.presetMessagesAlreadyKnown,
                                                                       &report.presetMessagesLeftOut );
 
-  LegacyManager* legacy_manager = mp_networkManager ? mp_networkManager->legacyManager() : Q_NULLPTR;
-  if( legacy_manager )
-  {
-    const QList<LegacyUserRecord> users = import.directoryUsers;
-    const QList<LegacyGroupRecord> groups = import.directoryGroups;
-    const QList<KnownAddress> addresses = import.directoryAddresses;
-    QMetaObject::invokeMethod( legacy_manager, [ legacy_manager, users, groups, addresses ]()
-    {
-      legacy_manager->noteInstallationHere(); // from another folder too: a 5.x office is where it came from
-      legacy_manager->directory().importRecords( users, groups, addresses );
-    }, Qt::QueuedConnection );
-  }
-  else if( !m_legacyDatabasePath.isEmpty() )
-  {
-    // No LegacyManager holds the directory right now: nobody else writes beelegacy.db.
-    LegacyDirectory directory;
-    if( directory.open( m_legacyDatabasePath, m_legacyDatabasePassword ) )
-      directory.importRecords( import.directoryUsers, import.directoryGroups, import.directoryAddresses );
-    directory.close();
-  }
-
   // beehosts.ini lives next to beebeep.db; an existing one is the user's own.
   if( !import.beehostsFilePath.isEmpty() && m_legacyDatabasePath != QStringLiteral( ":memory:" ) && !m_legacyDatabasePath.isEmpty() )
   {
@@ -901,11 +881,64 @@ LegacyImportReport ServiceHost::importLegacyInstallation( const QString& folder 
     importLegacyChatArchives( installation, import, report.chatHistoryFilePath );
 
   qCDebug( lcServiceHost ) << qPrintable( objectName() ) << "imported the old installation" << LogText::ownPath( source.settingsFilePath ) << "-- users added" << report.usersAdded
+                           << "already known" << report.usersAlreadyKnown << "the same installation twice" << report.contactsMerged.size()
                            << "groups added" << report.groupsAdded << "refused groups" << report.refusedGroups
                            << "profile updated" << report.profileUpdated << "beehosts copied" << report.beehostsCopied
                            << "circles" << report.circlesImported << "workgroups left out" << report.workgroupsLeftOut
                            << "preset messages added" << report.presetMessagesAdded;
   return report;
+}
+
+LegacyImport ServiceHost::learnLegacyImport( const LegacyInstallation& installation, bool own_installation )
+{
+  LegacyImport import;
+  const auto learn = [ this, &installation, own_installation, &import ]( LegacyDirectory& directory )
+  {
+    import = LegacyInstallationImporter::toImport( installation, m_localPrivateUuid, own_installation, directory );
+    directory.importRecords( import.directoryGroups, import.directoryAddresses );
+  };
+
+  if( LegacyManager* legacy_manager = mp_networkManager ? mp_networkManager->legacyManager() : Q_NULLPTR )
+  {
+    // **Asked and learned in one call on the network thread, which is waited
+    // for**: the directory is that thread's alone, and between a question
+    // and its answer a HELLO could give the same uuid to somebody else.
+    // That thread never waits for this one. The way there is the post's
+    // mark, the way back this one's.
+    const ThreadHandOff::Mark returned;
+    QMetaObject::invokeMethod( legacy_manager, ThreadHandOff::wrap( [ legacy_manager, &learn, returned ]()
+    {
+      legacy_manager->noteInstallationHere(); // from another folder too: a 5.x office is where it came from
+      learn( legacy_manager->directory() );
+      returned.release();
+    } ), QThread::currentThread() == legacy_manager->thread() ? Qt::DirectConnection : Qt::BlockingQueuedConnection );
+    returned.acquire();
+    return import;
+  }
+
+  // No LegacyManager holds the directory right now: nobody else writes beelegacy.db.
+  LegacyDirectory directory;
+  directory.setLocalUser( m_localPrivateUuid, m_core.userManager().localUser().profile().displayName(), m_legacyOwnUserHash );
+  directory.setSavedUserNames( savedUserNames() );
+  if( !m_legacyDatabasePath.isEmpty() )
+    static_cast<void>( directory.open( m_legacyDatabasePath, m_legacyDatabasePassword ) ); // it says so itself when it does not open
+  m_core.onLegacyUsersLeftToNobody( directory.leftToNobody() );
+  learn( directory );
+  directory.close();
+  return import;
+}
+
+QHash<QUuid, QString> ServiceHost::savedUserNames() const
+{
+  QHash<QUuid, QString> names;
+  for( const User& user : m_core.userManager().remoteUsers() )
+    names.insert( user.privateUuid(), user.profile().displayName() );
+  return names;
+}
+
+void ServiceHost::setLegacyOwnUserHash( const QString& user_hash )
+{
+  m_legacyOwnUserHash = user_hash;
 }
 
 void ServiceHost::importLegacyChatArchives( const LegacyInstallation& installation, const LegacyImport& import, const QString& saved_chats_file_path )
@@ -1058,6 +1091,8 @@ void ServiceHost::startNetworkThread()
     mp_networkManager->enableLegacyBridge( legacyConnectionConfig( m_core, m_localPrivateUuid ), m_core.groupManager().defaultGroup().privateUuid(),
                                            m_legacyDatabasePath, m_legacyDatabasePassword, m_core.downloadFolder(),
                                            knownAddressRetentionOf( m_core.dialConfig() ), m_core.clockGuard().nowUtc() );
+    mp_networkManager->legacyManager()->setOwnInstallation( m_legacyOwnUserHash );
+    mp_networkManager->legacyManager()->setSavedUserNames( savedUserNames() );
     // An old installation on this machine makes 5.x a fact here: a search's unicasts carry its datagram too.
     if( LegacyInstallationImporter::findSettings( LegacyInstallationImporter::defaultLocations() ).isFound() )
       mp_networkManager->legacyManager()->noteInstallationHere();
@@ -1254,10 +1289,14 @@ void ServiceHost::wireCoreAndNetworkManager()
   connect( mp_networkManager, &NetworkManager::legacyPeerDisconnected, &m_core, &Core::onLegacyPeerDisconnected );
   connect( mp_networkManager, &NetworkManager::legacyKnownPeersLoaded, &m_core, &Core::onLegacyKnownPeersLoaded );
   connect( mp_networkManager, &NetworkManager::legacyKnownAddressesLoaded, &m_core, &Core::onLegacyKnownAddressesLoaded );
+  connect( mp_networkManager, &NetworkManager::legacySharedAccountsKnown, &m_core, &Core::onLegacySharedAccountsKnown );
+  connect( mp_networkManager, &NetworkManager::legacyUsersLeftToNobody, &m_core, &Core::onLegacyUsersLeftToNobody );
+  connect( mp_networkManager, &NetworkManager::legacyUpgradedInstallationMet, &m_core, &Core::onLegacyUpgradedInstallationMet );
   connect( &m_core, &Core::legacyConnectRequested, mp_networkManager, &NetworkManager::connectToLegacyAddress );
   connect( &m_core, &Core::legacyFileOffered, mp_networkManager, &NetworkManager::registerLegacyFileOffer );
   connect( &m_core, &Core::legacyVoiceOffered, mp_networkManager, &NetworkManager::registerLegacyVoiceOffer );
   connect( &m_core, &Core::legacyAccountAnnounced, mp_networkManager, &NetworkManager::noteNativeAccount );
+  connect( &m_core, &Core::legacyUserNamed, mp_networkManager, &NetworkManager::noteLegacyUserName );
   connect( &m_core, &Core::legacyPeerProvenNative, mp_networkManager, &NetworkManager::noteNativePeer );
   connect( &m_core, &Core::legacyLinkCloseRequested, mp_networkManager, &NetworkManager::closeLegacyLinksOf );
   connect( mp_networkManager, &NetworkManager::legacyFileTransferStateChanged, &m_core, &Core::onLegacyFileTransferStateChanged );

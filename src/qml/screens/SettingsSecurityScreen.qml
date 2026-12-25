@@ -40,7 +40,7 @@ SettingsPage
   {
     Layout.fillWidth: true
 
-    // On by default, so a contact who reinstalls BeeBEEP never frightens
+    // On by default, so a contact who starts again from scratch never frightens
     // anyone -- a neutral note in that chat is all that shows. Turning
     // it off is for users who want to confirm every new key themselves
     // (ConversationScreen.qml's warning bar). Contacts verified in
@@ -53,7 +53,7 @@ SettingsPage
       iconName: "shield"
       lockedByAdministrator: appController.autoAcceptKeyChangesLocked
       title: qsTr( "Accept new security keys automatically" )
-      subtitle: qsTr( "A contact's security key changes when BeeBEEP is reinstalled. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can't be delivered. Keys of contacts verified in person are never replaced automatically." )
+      subtitle: qsTr( "A contact's security key changes when they start again on a new device or lose their data. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can't be delivered. Keys of contacts verified in person are never replaced automatically." )
       trailing: ToggleSwitch
       {
         objectName: "autoAcceptKeysSwitch"

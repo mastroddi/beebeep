@@ -41,6 +41,21 @@ constexpr qreal c_gapShare = 0.07;
 namespace ChatWindowIcon
 {
 
+QImage inGrey( QImage picture )
+{
+  picture = picture.convertToFormat( QImage::Format_ARGB32 );
+  for( int y = 0; y < picture.height(); ++y )
+  {
+    auto* line = reinterpret_cast<QRgb*>( picture.scanLine( y ) );
+    for( int x = 0; x < picture.width(); ++x )
+    {
+      const int grey = qGray( line[ x ] );
+      line[ x ] = qRgba( grey, grey, grey, qAlpha( line[ x ] ) );
+    }
+  }
+  return picture;
+}
+
 QImage withDot( QImage avatar )
 {
   avatar = avatar.convertToFormat( QImage::Format_ARGB32_Premultiplied );
@@ -60,12 +75,14 @@ QImage withDot( QImage avatar )
   return avatar;
 }
 
-QIcon make( const std::function<QImage( int side )>& avatar_at, bool unread )
+QIcon make( const std::function<QImage( int side )>& avatar_at, bool grey, bool unread )
 {
   QIcon icon;
   for( const int side : c_sides )
   {
-    const QImage avatar = avatar_at( side );
+    QImage avatar = avatar_at( side );
+    if( grey && !avatar.isNull() )
+      avatar = inGrey( avatar );
     if( !avatar.isNull() )
       icon.addPixmap( QPixmap::fromImage( unread ? withDot( avatar ) : avatar ) );
   }

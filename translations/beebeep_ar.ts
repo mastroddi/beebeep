@@ -3847,11 +3847,6 @@
         <translation>لم يُثبت أي اتصال بعد هوية %1، لذا لا يُعدّ %1 هنا جهة اتصال: لا تفاصيل للملف الشخصي، والملفات تنتظرك. يعود كل شيء بمجرد أن يُثبتها اتصالٌ ما.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
-        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 reinstalled BeeBEEP, confirm it with Mark as verified contact.</source>
-        <translation>تغيّر مفتاح الأمان الخاص بـ %1، لذا أصبح %1 جهة اتصال يجب التحقق منها. إذا أُعيد تثبيت BeeBEEP لدى %1، فأكّد ذلك بـ &quot;تعليم كجهة اتصال متحقق منها&quot;.</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="427"/>
         <source>Mark as verified contact</source>
         <extracomment>The button in a contact&apos;s details after their security key changed: you confirm it is really them, and they count as your contact again.</extracomment>
@@ -4088,6 +4083,11 @@
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="618"/>
         <source>Delete conversation</source>
         <translation>حذف المحادثة</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
+        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 tells you, in person or another way you trust, not in the chat, that they started again on a new device or lost their data, confirm it with Mark as verified contact.</source>
+        <translation>تغيّر مفتاح الأمان الخاص بـ %1، لذا أصبح %1 جهة اتصال يجب التحقق منها. إذا أخبرك %1، شخصيًا أو بطريقة أخرى تثق بها وليس في المحادثة، ببداية جديدة على جهاز جديد أو بفقدان البيانات، فأكّد ذلك بـ &quot;تعليم كجهة اتصال متحقق منها&quot;.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="646"/>
@@ -4810,9 +4810,14 @@
         <translation>مفتاح الأمان الذي تبادلته شخصيًا مع %1 لا يطابق المفتاح المستخدم حتى الآن. قد لا تكون الرسائل السابقة خاصة.</translation>
     </message>
     <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
+        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if %1 tells you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>قدّم شخص ما هوية %1 بمفتاح أمان آخر. قد تكون الرسائل في هذه المحادثة منه. حدّث المفتاح فقط إذا أخبرك %1، شخصيًا أو بطريقة أخرى تثق بها وليس في هذه المحادثة، ببداية جديدة على جهاز جديد أو بفقدان البيانات.</translation>
+    </message>
+    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3198"/>
-        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really %1.</source>
-        <translation>تغيّر مفتاح الأمان الخاص بـ %1. إلى أن تحدّثه هنا أيضًا، لا يمكن تسليم الرسائل مع %1 التي تمر عبر مستخدمين آخرين (relay). اطلب في المحادثة من %1 تأكيد أن الاسم %1 صحيح.</translation>
+        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1, in person or another way you trust, not in this chat, whether they started again on a new device or lost their data.</source>
+        <translation>تغيّر مفتاح الأمان الخاص بـ %1. إلى أن تحدّثه هنا أيضًا، لا يمكن تسليم الرسائل مع %1 التي تمر عبر مستخدمين آخرين (relay). اسأل %1، شخصيًا أو بطريقة أخرى تثق بها وليس في هذه المحادثة، عن بداية جديدة على جهاز جديد أو فقدان البيانات.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
@@ -4834,6 +4839,11 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3377"/>
         <source>From now on BeeBEEP will use the key exchanged in person with %1.</source>
         <translation>من الآن فصاعدًا سيستخدم BeeBEEP المفتاح الذي تم تبادله شخصيًا مع %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
+        <source>Update it only if %1 told you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>حدّثه فقط إذا أخبرك %1، شخصيًا أو بطريقة أخرى تثق بها وليس في هذه المحادثة، ببداية جديدة على جهاز جديد أو بفقدان البيانات.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3429"/>
@@ -5058,11 +5068,6 @@
         <translation>لدى %1 الآن BeeBEEP الجديد. تنتظر الرسائل الموجهة إلى %1 حتى تؤكد أن الاسم %1 صحيح؛ وإن لم يكن صحيحًا، تستمر في الذهاب إلى BeeBEEP 5.x الخاص بـ %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
-        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if you&apos;re sure %1 reinstalled BeeBEEP, for example because %1 told you in person.</source>
-        <translation>قدّم شخص ما هوية %1 بمفتاح أمان آخر. قد تكون الرسائل في هذه المحادثة منه. حدّث المفتاح فقط إذا كنت متأكدًا أن %1 أعاد تثبيت BeeBEEP، مثلًا لأن %1 أخبرك بذلك شخصيًا.</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
         <source>It&apos;s %1</source>
         <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
@@ -5110,11 +5115,6 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3379"/>
         <source>Update it only if you&apos;re sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too.</source>
         <translation>حدّثه فقط إذا كنت متأكدًا أنه فعلًا %1: التأكيد المكتوب في هذه المحادثة لا يكفي، لأن من قدّم المفتاح الآخر يستطيع الكتابة هنا أيضًا.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
-        <source>Update it only if you&apos;re sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled.</source>
-        <translation>حدّثه فقط إذا كنت متأكدًا أنه فعلًا %1، مثلًا لأن %1 أكّد في المحادثة أنه أعاد تثبيت BeeBEEP.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="5171"/>
@@ -13714,8 +13714,8 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="56"/>
-        <source>A contact&apos;s security key changes when BeeBEEP is reinstalled. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
-        <translation>يتغيّر مفتاح الأمان لجهة الاتصال عند إعادة تثبيت BeeBEEP. أوقف هذا لتؤكّد كل مفتاح جديد بنفسك: وإلى أن تفعل، لا يمكن تسليم الرسائل مع جهة الاتصال تلك التي تمر عبر مستخدمين آخرين. لا تُستبدل أبدًا تلقائيًا مفاتيح جهات الاتصال التي تم التحقق منها شخصيًا.</translation>
+        <source>A contact&apos;s security key changes when they start again on a new device or lose their data. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
+        <translation>يتغيّر مفتاح الأمان لجهة الاتصال عند البدء من جديد على جهاز جديد أو عند فقدان بياناتها. أوقف هذا لتؤكّد كل مفتاح جديد بنفسك: وإلى أن تفعل، لا يمكن تسليم الرسائل مع جهة الاتصال تلك التي تمر عبر مستخدمين آخرين. لا تُستبدل أبدًا تلقائيًا مفاتيح جهات الاتصال التي تم التحقق منها شخصيًا.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="75"/>
@@ -15093,7 +15093,7 @@ Tip tip-search-1, its title on a computer.</extracomment>
         <location filename="../src/ui/TipCatalogue.cpp" line="215"/>
         <source>In a group, type @ and pick a name from the list: that person is notified even if they muted the group. @all mentions everyone in the group at once, and a reply to someone&apos;s message notifies them too.</source>
         <extracomment>Tip tip-chat-mention-1, its text everywhere. Words between ** are shown in bold: keep the ** around their translation.</extracomment>
-        <translation>في مجموعة، اكتب @ واختر اسمًا من القائمة: يصله إشعار حتى لو كتم المجموعة. و@الجميع تشير إلى كل من في المجموعة دفعة واحدة، والرد على رسالة شخص ما ينبّهه أيضًا.</translation>
+        <translation>في مجموعة، اكتب @ واختر اسمًا من القائمة: يصله إشعار حتى لو كتم المجموعة. أما @all فتشير إلى كل من في المجموعة دفعة واحدة، والرد على رسالة شخص ما ينبّهه أيضًا.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="258"/>

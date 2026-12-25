@@ -3702,11 +3702,6 @@
         <translation>Belum ada koneksi yang membuktikan bahwa ini benar-benar %1, jadi di sini %1 tidak dihitung sebagai kontak: tidak ada detail profil, dan file menunggu Anda. Semuanya kembali setelah ada koneksi yang membuktikannya.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
-        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 reinstalled BeeBEEP, confirm it with Mark as verified contact.</source>
-        <translation>Kunci keamanan %1 berubah, jadi %1 menjadi kontak yang perlu diverifikasi. Jika %1 menginstal ulang BeeBEEP, konfirmasikan dengan “Tandai sebagai kontak terverifikasi”.</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="427"/>
         <source>Mark as verified contact</source>
         <extracomment>The button in a contact&apos;s details after their security key changed: you confirm it is really them, and they count as your contact again.</extracomment>
@@ -3943,6 +3938,11 @@
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="618"/>
         <source>Delete conversation</source>
         <translation>Hapus percakapan</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
+        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 tells you, in person or another way you trust, not in the chat, that they started again on a new device or lost their data, confirm it with Mark as verified contact.</source>
+        <translation>Kunci keamanan %1 berubah, jadi %1 menjadi kontak yang perlu diverifikasi. Jika %1 memberi tahu Anda, secara langsung atau lewat cara lain yang Anda percaya, bukan di chat, bahwa ia memulai dari awal di perangkat baru atau kehilangan datanya, konfirmasikan dengan “Tandai sebagai kontak terverifikasi”.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="646"/>
@@ -4585,9 +4585,14 @@
         <translation>Kunci keamanan yang ditukar langsung dengan %1 tidak cocok dengan yang dipakai sejauh ini. Pesan sebelumnya mungkin tidak bersifat pribadi.</translation>
     </message>
     <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
+        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if %1 tells you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>Seseorang menunjukkan identitas %1 dengan kunci keamanan lain. Pesan di chat ini mungkin berasal dari mereka. Perbarui kunci hanya jika %1 memberi tahu Anda, secara langsung atau lewat cara lain yang Anda percaya, bukan di chat ini, bahwa ia memulai dari awal di perangkat baru atau kehilangan datanya.</translation>
+    </message>
+    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3198"/>
-        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really %1.</source>
-        <translation>Kunci keamanan %1 telah berubah. Sampai Anda memperbaruinya di sini juga, pesan dengan %1 yang melewati pengguna lain (relay) tidak bisa dikirim. Minta %1 di chat untuk memastikan bahwa itu benar-benar %1.</translation>
+        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1, in person or another way you trust, not in this chat, whether they started again on a new device or lost their data.</source>
+        <translation>Kunci keamanan %1 telah berubah. Sampai Anda memperbaruinya di sini juga, pesan dengan %1 yang melewati pengguna lain (relay) tidak bisa dikirim. Tanyakan kepada %1, secara langsung atau lewat cara lain yang Anda percaya, bukan di chat ini, apakah ia memulai dari awal di perangkat baru atau kehilangan datanya.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
@@ -4609,6 +4614,11 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3377"/>
         <source>From now on BeeBEEP will use the key exchanged in person with %1.</source>
         <translation>Mulai sekarang BeeBEEP akan memakai kunci yang ditukar langsung dengan %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
+        <source>Update it only if %1 told you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>Perbarui hanya jika %1 sudah memberi tahu Anda, secara langsung atau lewat cara lain yang Anda percaya, bukan di chat ini, bahwa ia memulai dari awal di perangkat baru atau kehilangan datanya.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3429"/>
@@ -4813,11 +4823,6 @@
         <translation>%1 pindah ke BeeBEEP yang baru. Pesan untuk %1 menunggu sampai Anda memastikan bahwa itu benar-benar %1; jika bukan, pesan tetap dikirim ke BeeBEEP 5.x milik %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
-        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if you&apos;re sure %1 reinstalled BeeBEEP, for example because %1 told you in person.</source>
-        <translation>Seseorang menunjukkan identitas %1 dengan kunci keamanan lain. Pesan di chat ini mungkin berasal dari mereka. Perbarui kunci hanya jika Anda yakin %1 memasang ulang BeeBEEP, misalnya karena %1 memberitahu Anda langsung.</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
         <source>It&apos;s %1</source>
         <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
@@ -4865,11 +4870,6 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3379"/>
         <source>Update it only if you&apos;re sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too.</source>
         <translation>Perbarui hanya jika Anda yakin ini benar-benar %1: konfirmasi yang ditulis di chat ini tidak cukup, karena siapa pun yang menunjukkan kunci lain juga bisa menulis di sini.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
-        <source>Update it only if you&apos;re sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled.</source>
-        <translation>Perbarui hanya jika Anda yakin ini benar-benar %1, misalnya karena %1 mengonfirmasi di chat bahwa BeeBEEP dipasang ulang.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="5171"/>
@@ -13159,8 +13159,8 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="56"/>
-        <source>A contact&apos;s security key changes when BeeBEEP is reinstalled. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
-        <translation>Kunci keamanan kontak berubah saat BeeBEEP dipasang ulang. Nonaktifkan ini untuk mengonfirmasi sendiri setiap kunci baru: sampai Anda melakukannya, pesan dengan kontak itu yang melewati pengguna lain tidak bisa terkirim. Kunci kontak yang diverifikasi langsung tidak pernah diganti otomatis.</translation>
+        <source>A contact&apos;s security key changes when they start again on a new device or lose their data. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
+        <translation>Kunci keamanan kontak berubah saat kontak itu memulai dari awal di perangkat baru atau kehilangan datanya. Nonaktifkan ini untuk mengonfirmasi sendiri setiap kunci baru: sampai Anda melakukannya, pesan dengan kontak itu yang melewati pengguna lain tidak bisa terkirim. Kunci kontak yang diverifikasi langsung tidak pernah diganti otomatis.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="75"/>

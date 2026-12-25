@@ -26,6 +26,7 @@
 #include "DiskSpace.h"
 #include "Log.h"
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSqlDatabase>
@@ -55,6 +56,11 @@ DatabaseSealContext fileTransferSealContext( const QUuid& message_uuid, const QU
   return context;
 }
 const QString c_metaTableName = QStringLiteral( "legacy_meta" );
+/** The uuids of the accounts more than one installation uses: a format byte, then 16 bytes each. */
+const QString c_sharedAccountsMetaKey = QStringLiteral( "sharedAccounts" );
+const QString c_leftToNobodyMetaKey = QStringLiteral( "leftToNobody" );
+constexpr char c_uuidListFormat = 1; ///< The first byte of each list of uuids in the meta table.
+constexpr qsizetype c_uuidBytes = 16;
 
 /** Same key beebeep.db and beecache.db use in their own meta tables. */
 const QString c_encryptionSaltMetaKey = QStringLiteral( "encryption_salt" );
@@ -68,6 +74,9 @@ const QString c_payloadDomainNameKey = QStringLiteral( "domainName" );
 const QString c_payloadNewGenerationKey = QStringLiteral( "newGeneration" );
 const QString c_payloadLastSeenAtKey = QStringLiteral( "lastSeenAt" );
 const QString c_payloadListedOnlyKey = QStringLiteral( "listedOnly" );
+const QString c_payloadBoundHashKey = QStringLiteral( "boundHash" );
+const QString c_payloadEarlierHashesKey = QStringLiteral( "earlierHashes" );
+const QString c_payloadHostNameKey = QStringLiteral( "hostName" );
 
 // legacy_file_transfers payload keys
 const QString c_transferFileNameKey = QStringLiteral( "fileName" );
@@ -255,7 +264,7 @@ bool LegacyDatabase::initializeSchema()
   return true;
 }
 
-QList<LegacyUserRecord> LegacyDatabase::loadUsers()
+QList<LegacyUserRecord> LegacyDatabase::loadUsers( QSet<QUuid>* earlier_rows )
 {
   QList<LegacyUserRecord> records;
 
@@ -297,6 +306,12 @@ QList<LegacyUserRecord> LegacyDatabase::loadUsers()
     if( last_seen_msecs > 0 )
       record.lastSeenAt = QDateTime::fromMSecsSinceEpoch( last_seen_msecs, QTimeZone::UTC );
     record.isListedOnly = object.value( c_payloadListedOnlyKey ).toBool();
+    record.boundHash = object.value( c_payloadBoundHashKey ).toString();
+    for( const QJsonValue& hash : object.value( c_payloadEarlierHashesKey ).toArray() )
+      record.earlierHashes.append( hash.toString() );
+    record.hostName = object.value( c_payloadHostNameKey ).toString();
+    if( earlier_rows && !object.contains( c_payloadBoundHashKey ) )
+      earlier_rows->insert( record.uuid );
     records.append( record );
   }
   query.finish();
@@ -317,7 +332,7 @@ QList<LegacyUserRecord> LegacyDatabase::loadUsers()
   return records;
 }
 
-bool LegacyDatabase::saveUsers( const QList<LegacyUserRecord>& records, const QList<QUuid>& removed )
+bool LegacyDatabase::saveUsers( const QList<LegacyUserRecord>& records, const QList<QUuid>& removed, const LegacyDatabase::UuidLists& lists )
 {
   QSqlDatabase db = m_connection.database();
   if( !db.isOpen() )
@@ -325,7 +340,7 @@ bool LegacyDatabase::saveUsers( const QList<LegacyUserRecord>& records, const QL
     qCWarning( lcDatabase ) << "LegacyDatabase cannot save users: database closed";
     return false;
   }
-  if( records.isEmpty() && removed.isEmpty() )
+  if( records.isEmpty() && removed.isEmpty() && !lists.sharedAccounts && !lists.leftToNobody )
     return true;
   if( !db.transaction() )
   {
@@ -354,6 +369,10 @@ bool LegacyDatabase::saveUsers( const QList<LegacyUserRecord>& records, const QL
       ok = false;
     }
   }
+  if( ok && lists.sharedAccounts )
+    ok = saveUuidList( c_sharedAccountsMetaKey, *lists.sharedAccounts );
+  if( ok && lists.leftToNobody )
+    ok = saveUuidList( c_leftToNobodyMetaKey, *lists.leftToNobody );
   if( ok && db.commit() )
     return true;
   qCWarning( lcDatabase ) << "LegacyDatabase rolls back" << records.size() << "user(s) and" << removed.size() << "removal(s)";
@@ -380,6 +399,10 @@ bool LegacyDatabase::saveUser( const LegacyUserRecord& record )
   object.insert( c_payloadNewGenerationKey, record.isNewGeneration );
   object.insert( c_payloadLastSeenAtKey, record.lastSeenAt.isValid() ? record.lastSeenAt.toMSecsSinceEpoch() : 0 );
   object.insert( c_payloadListedOnlyKey, record.isListedOnly );
+  object.insert( c_payloadBoundHashKey, record.boundHash );
+  if( !record.earlierHashes.isEmpty() )
+    object.insert( c_payloadEarlierHashesKey, QJsonArray::fromStringList( record.earlierHashes ) );
+  object.insert( c_payloadHostNameKey, record.hostName );
 
   const QByteArray payload = m_cipher.encrypt( QJsonDocument( object ).toJson( QJsonDocument::Compact ), userSealContext( record.uuid ) );
   if( payload.isEmpty() )
@@ -405,6 +428,52 @@ bool LegacyDatabase::saveUser( const LegacyUserRecord& record )
   }
 
   return true;
+}
+
+std::optional<QSet<QUuid>> LegacyDatabase::loadSharedAccounts()
+{
+  return loadUuidList( c_sharedAccountsMetaKey );
+}
+
+std::optional<QSet<QUuid>> LegacyDatabase::loadLeftToNobody()
+{
+  return loadUuidList( c_leftToNobodyMetaKey );
+}
+
+std::optional<QSet<QUuid>> LegacyDatabase::loadUuidList( const QString& key )
+{
+  QByteArray value;
+  switch( m_connection.readMetaValue( c_metaTableName, key, value ) )
+  {
+  case DatabaseConnection::MetaRead::Found:
+    break;
+  case DatabaseConnection::MetaRead::NotFound:
+    return QSet<QUuid>();
+  case DatabaseConnection::MetaRead::Error:
+    qCWarning( lcDatabase ) << "LegacyDatabase could not read" << qPrintable( key );
+    return std::nullopt;
+  }
+  if( value.isEmpty() || value.at( 0 ) != c_uuidListFormat || ( value.size() - 1 ) % c_uuidBytes != 0 )
+  {
+    qCWarning( lcDatabase ) << "LegacyDatabase cannot read" << qPrintable( key ) << "in the form it is written in:" << value.size() << "byte(s)";
+    return std::nullopt;
+  }
+
+  QSet<QUuid> uuids;
+  for( qsizetype i = 1; i < value.size(); i += c_uuidBytes ) // past the format's byte
+    uuids.insert( QUuid::fromRfc4122( QByteArrayView( value ).sliced( i, c_uuidBytes ) ) );
+  return uuids;
+}
+
+bool LegacyDatabase::saveUuidList( const QString& key, const QSet<QUuid>& uuids )
+{
+  if( !isOpen() || !hasRoomToWrite() )
+    return false;
+
+  QByteArray value( 1, c_uuidListFormat );
+  for( const QUuid& uuid : uuids )
+    value.append( uuid.toRfc4122() );
+  return m_connection.writeMetaValue( c_metaTableName, key, value );
 }
 
 QList<LegacyGroupRecord> LegacyDatabase::loadGroups()

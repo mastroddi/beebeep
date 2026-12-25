@@ -97,7 +97,7 @@ void QtWindowFrameGrabber::grab( const QCapturableWindow& window, std::function<
   }
   if( window == QCapturableWindow() || !QWindowCapture::capturableWindows().contains( window ) )
   {
-    qCDebug( lcUi ) << qPrintable( objectName() ) << "refuses a window that is not listed any more:" << window.description();
+    qCDebug( lcUi ) << qPrintable( objectName() ) << "refuses a window that is not listed any more"; // never its title: another program's, a person's own
     done( QImage(), QStringLiteral( "the window is gone" ) );
     return;
   }

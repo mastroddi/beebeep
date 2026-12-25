@@ -38,6 +38,7 @@
 
 #include <QByteArray>
 #include <QDateTime>
+#include <QHash>
 #include <QList>
 #include <QObject>
 #include <QString>
@@ -155,8 +156,20 @@ public:
   /** @brief Tells the directory that peer_uuid proved a native identity now, so it is a new-generation user (LegacyDirectory::noteNativePeer()). */
   void noteNativePeer( const QUuid& peer_uuid );
 
+  /** @brief LegacyDirectory::partInstallation(): peer_uuid is a native peer's alone. */
+  void partInstallation( const QUuid& peer_uuid );
+
   /** @brief Tells the directory the OS account a native peer announced as the source of its uuid (LegacyDirectory::noteNativeAccount()). */
   void noteNativeAccount( const QUuid& peer_uuid, const QString& account_name, const QString& domain_name );
+
+  /** @brief Tells the directory the hash of this person's own 5.x installation, which alone is ourselves (LegacyDirectory::setLocalUser()); empty when not known. **Before the thread starts.** */
+  void setOwnInstallation( const QString& user_hash );
+
+  /** @brief LegacyDirectory::setSavedUserNames(), read by openDirectory(). **Before the thread starts.** */
+  void setSavedUserNames( const QHash<QUuid, QString>& names );
+
+  /** @brief LegacyDirectory::noteUserName(): the name a user goes by now. */
+  void noteUserName( const QUuid& user_uuid, const QString& name );
 
   /** @brief Forgets network_address as a legacy address, once it answered natively. */
   void forgetAddress( const NetworkAddress& network_address );
@@ -253,6 +266,19 @@ signals:
    * a fact of the user, unlike an address, which only says where to dial.
    */
   void savedOldGenerationPeersLoaded( const QList<QUuid>& user_uuids );
+
+  /** @brief LegacyDirectory::setSharedAccountsListener(): the account uuids that name more than one 5.x person. */
+  void sharedAccountsKnown( const QList<QUuid>& account_uuids );
+
+  /**
+   * @brief The users no 5.x installation can be named for (LegacyDirectory::leftToNobody()), emitted by openDirectory() the one time an earlier version's file is read, when there are any.
+   *
+   * Meant for Core: what still waits for them is not sent to anybody.
+   */
+  void savedUsersLeftToNobody( const QList<QUuid>& user_uuids );
+
+  /** @brief native_uuid, met natively for the first time, is derived from the 5.x installation legacy_uuid's row is bound to: the same person, upgraded. */
+  void upgradedInstallationMet( const QUuid& native_uuid, const QUuid& legacy_uuid );
 
   /**
    * @brief The addresses saved in earlier runs, emitted once by openDirectory() when there are any.

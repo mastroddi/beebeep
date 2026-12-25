@@ -3731,11 +3731,6 @@
         <translation>Καμία σύνδεση δεν έχει αποδείξει ακόμα ότι πρόκειται πράγματι για τον/την %1, οπότε εδώ ο/η %1 δεν θεωρείται επαφή: χωρίς στοιχεία προφίλ, και τα αρχεία περιμένουν εσένα. Όλα επανέρχονται μόλις κάποια σύνδεση το αποδείξει.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
-        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 reinstalled BeeBEEP, confirm it with Mark as verified contact.</source>
-        <translation>Το κλειδί ασφαλείας του/της %1 άλλαξε, οπότε ο/η %1 γίνεται επαφή προς επαλήθευση. Αν ο/η %1 επανεγκατέστησε το BeeBEEP, επιβεβαίωσέ το με «Σήμανση ως επαληθευμένη επαφή».</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="427"/>
         <source>Mark as verified contact</source>
         <extracomment>The button in a contact&apos;s details after their security key changed: you confirm it is really them, and they count as your contact again.</extracomment>
@@ -3972,6 +3967,11 @@
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="618"/>
         <source>Delete conversation</source>
         <translation>Διαγραφή συνομιλίας</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
+        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 tells you, in person or another way you trust, not in the chat, that they started again on a new device or lost their data, confirm it with Mark as verified contact.</source>
+        <translation>Το κλειδί ασφαλείας του/της %1 άλλαξε, οπότε ο/η %1 γίνεται επαφή προς επαλήθευση. Αν ο/η %1 σου πει, αυτοπροσώπως ή με άλλον τρόπο που εμπιστεύεσαι και όχι στη συνομιλία, ότι ξεκίνησε από την αρχή σε νέα συσκευή ή έχασε τα δεδομένα του/της, επιβεβαίωσέ το με «Σήμανση ως επαληθευμένη επαφή».</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="646"/>
@@ -4630,9 +4630,14 @@
         <translation>Το κλειδί ασφαλείας που ανταλλάχθηκε αυτοπροσώπως με τον/την %1 δεν ταιριάζει με αυτό που χρησιμοποιούνταν μέχρι τώρα. Τα προηγούμενα μηνύματα μπορεί να μην ήταν ιδιωτικά.</translation>
     </message>
     <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
+        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if %1 tells you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>Κάποιος παρουσίασε την ταυτότητα του/της %1 με άλλο κλειδί ασφαλείας. Τα μηνύματα σε αυτή τη συνομιλία μπορεί να προέρχονται από αυτόν/ή. Ενημέρωσε το κλειδί μόνο αν ο/η %1 σου πει, αυτοπροσώπως ή με άλλον τρόπο που εμπιστεύεσαι και όχι σε αυτή τη συνομιλία, ότι ξεκίνησε από την αρχή σε νέα συσκευή ή έχασε τα δεδομένα του/της.</translation>
+    </message>
+    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3198"/>
-        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really %1.</source>
-        <translation>Το κλειδί ασφαλείας του/της %1 άλλαξε. Μέχρι να το ενημερώσεις και εδώ, τα μηνύματα με τον/την %1 που περνούν από άλλους χρήστες (relay) δεν μπορούν να παραδοθούν. Ζήτα στη συνομιλία από τον/την %1 να επιβεβαιώσει ότι είναι πράγματι %1.</translation>
+        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1, in person or another way you trust, not in this chat, whether they started again on a new device or lost their data.</source>
+        <translation>Το κλειδί ασφαλείας του/της %1 άλλαξε. Μέχρι να το ενημερώσεις και εδώ, τα μηνύματα με τον/την %1 που περνούν από άλλους χρήστες (relay) δεν μπορούν να παραδοθούν. Ρώτησε τον/την %1, αυτοπροσώπως ή με άλλον τρόπο που εμπιστεύεσαι και όχι σε αυτή τη συνομιλία, αν ξεκίνησε από την αρχή σε νέα συσκευή ή έχασε τα δεδομένα του/της.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
@@ -4654,6 +4659,11 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3377"/>
         <source>From now on BeeBEEP will use the key exchanged in person with %1.</source>
         <translation>Από εδώ και πέρα το BeeBEEP θα χρησιμοποιεί το κλειδί που ανταλλάχθηκε αυτοπροσώπως με τον/την %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
+        <source>Update it only if %1 told you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>Ενημέρωσέ το μόνο αν ο/η %1 σου είπε, αυτοπροσώπως ή με άλλον τρόπο που εμπιστεύεσαι και όχι σε αυτή τη συνομιλία, ότι ξεκίνησε από την αρχή σε νέα συσκευή ή έχασε τα δεδομένα του/της.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3429"/>
@@ -4862,11 +4872,6 @@
         <translation>%1: χρησιμοποιεί πλέον το νέο BeeBEEP. Τα μηνύματα προς τον/την %1 περιμένουν μέχρι να επιβεβαιώσεις ότι πρόκειται πράγματι για %1· αν όχι, συνεχίζουν να πηγαίνουν στο BeeBEEP 5.x του/της %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
-        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if you&apos;re sure %1 reinstalled BeeBEEP, for example because %1 told you in person.</source>
-        <translation>Κάποιος παρουσίασε την ταυτότητα του/της %1 με άλλο κλειδί ασφαλείας. Τα μηνύματα σε αυτή τη συνομιλία μπορεί να προέρχονται από αυτόν/ή. Ενημέρωσε το κλειδί μόνο αν είσαι σίγουρος/η ότι ο/η %1 επανεγκατέστησε το BeeBEEP, για παράδειγμα επειδή ο/η %1 σου το είπε αυτοπροσώπως.</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
         <source>It&apos;s %1</source>
         <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
@@ -4914,11 +4919,6 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3379"/>
         <source>Update it only if you&apos;re sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too.</source>
         <translation>Ενημέρωσέ το μόνο αν είσαι σίγουρος/η ότι πρόκειται πράγματι για τον/την %1: μια επιβεβαίωση γραμμένη σε αυτή τη συνομιλία δεν αρκεί, αφού όποιος παρουσίασε το άλλο κλειδί μπορεί να γράψει κι εδώ.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
-        <source>Update it only if you&apos;re sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled.</source>
-        <translation>Ενημέρωσέ το μόνο αν είσαι σίγουρος/η ότι πρόκειται πράγματι για τον/την %1, για παράδειγμα επειδή ο/η %1 επιβεβαίωσε στη συνομιλία ότι το BeeBEEP επανεγκαταστάθηκε.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="5171"/>
@@ -13270,8 +13270,8 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="56"/>
-        <source>A contact&apos;s security key changes when BeeBEEP is reinstalled. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
-        <translation>Το κλειδί ασφαλείας μιας επαφής αλλάζει όταν το BeeBEEP επανεγκαθίσταται. Απενεργοποίησέ το για να επιβεβαιώνεις μόνος/η σου κάθε νέο κλειδί: μέχρι να το κάνεις, τα μηνύματα με αυτή την επαφή που περνούν από άλλους χρήστες δεν μπορούν να παραδοθούν. Τα κλειδιά των επαφών που έχουν επαληθευτεί αυτοπροσώπως δεν αντικαθίστανται ποτέ αυτόματα.</translation>
+        <source>A contact&apos;s security key changes when they start again on a new device or lose their data. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
+        <translation>Το κλειδί ασφαλείας μιας επαφής αλλάζει όταν η επαφή ξεκινά από την αρχή σε νέα συσκευή ή χάνει τα δεδομένα της. Απενεργοποίησέ το για να επιβεβαιώνεις μόνος/η σου κάθε νέο κλειδί: μέχρι να το κάνεις, τα μηνύματα με αυτή την επαφή που περνούν από άλλους χρήστες δεν μπορούν να παραδοθούν. Τα κλειδιά των επαφών που έχουν επαληθευτεί αυτοπροσώπως δεν αντικαθίστανται ποτέ αυτόματα.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="75"/>

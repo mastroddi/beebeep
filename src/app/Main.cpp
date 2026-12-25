@@ -194,7 +194,7 @@
 #include "NewMessagesBarController.h"
 #include "NoInputIdleProbe.h"
 #include "MainThreadStage.h"
-#include "ThreadsLeftRunning.h"
+#include "ProcessEnd.h"
 #if defined( Q_OS_IOS )
 #include "EmptyTextFormatFilter.h"
 #endif
@@ -1848,22 +1848,14 @@ int main( int argc, char* argv[] )
   BrokenPipeSignal::ignore(); // before any log line: a standard error nobody reads any more must not end BeeBEEP
   const int exit_code = runBeeBEEP( argc, argv );
 
-  // **The one place a thread left running decides the end**: everything of ours is torn down and the run marker removed
-  // (the quit was clean), but a thread still inside a device (BoundedThreadStop) must not meet the statics' destruction --
-  // Qt Multimedia's and ours -- which can crash under it. The log flushes line by line, so nothing is lost.
-  if( const int left_running = ThreadsLeftRunning::count(); left_running > 0 )
-  {
-    qCWarning( lcApp ) << "BeeBEEP:" << left_running << "thread(s) left running -- ending without the global teardown";
-    std::_Exit( exit_code );
-  }
-
 #if !defined( Q_OS_ANDROID ) && !defined( Q_OS_IOS )
-  if( const std::optional<QStringList>& relaunch = relaunchAfterExit(); relaunch && !relaunch->isEmpty() )
-  {
-    if( !QProcess::startDetached( relaunch->first(), relaunch->mid( 1 ) ) )
-      qCWarning( lcApp ) << "BeeBEEP could not start again as its separate identity -- open it again by hand";
-  }
+  const std::optional<QStringList>& relaunch = relaunchAfterExit();
+  const auto start_detached = []( const QString& program, const QStringList& arguments ) { return QProcess::startDetached( program, arguments ); };
+#else
+  const std::optional<QStringList> relaunch;
+  const auto start_detached = []( const QString&, const QStringList& ) { return false; };
 #endif
+  ProcessEnd::finish( exit_code, relaunch, start_detached, []( int code ) { std::_Exit( code ); } );
 
 #if defined( Q_OS_ANDROID )
   // **Deliberately _exit(), never a plain return, on Android**: returning

@@ -186,6 +186,16 @@ struct OsAccountInfo
 [[nodiscard]] QUuid deriveFromAccountAndDomain( const QString& account_name, const QString& domain_name );
 
 /**
+ * @brief The uuid of a person known by their BeeBEEP 5.x installation, where the account is not theirs alone.
+ *
+ * The seed is prefixed, so it never is an account's. **Never changed**:
+ * every installation that knows the same 5.x derives the same uuid.
+ * @param user_hash The hash 5.x made for the installation.
+ * @return A null QUuid for an empty hash.
+ */
+[[nodiscard]] QUuid deriveFromLegacyHash( const QString& user_hash );
+
+/**
  * @brief What of an OS account this installation may tell its peers: the account and domain only when they are its identity.
  *
  * The one rule both wires follow: the legacy HELLO

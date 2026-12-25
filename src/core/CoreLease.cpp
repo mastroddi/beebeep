@@ -776,21 +776,24 @@ void Core::warnGroupPairsApartIn( VNumber group_id )
   if( !m_savedDataLoaded )
     return; // the start's own judgement is taken at savedDataLoaded(), silently
   const Group group = m_groupManager.findGroup( group_id );
-  if( !group.isValid() || group.groupType() != Group::CustomGroup || !group.isAdmin( ID_LOCAL_USER ) )
+  if( !group.isValid() || group.groupType() != Group::CustomGroup || !group.isAdministeredHere() )
   {
     m_groupPairsApart.remove( group_id );
     return;
   }
   const QList<std::pair<VNumber, VNumber>> apart = groupMembersOutOfSightOfEachOther( group_id );
-  const QSet<std::pair<VNumber, VNumber>> pairs( apart.cbegin(), apart.cend() );
+  const GroupSightJudgement judgement{ .members = group.usersId(),
+                                       .pairsApart = QSet<std::pair<VNumber, VNumber>>( apart.cbegin(), apart.cend() ) };
   const auto known = m_groupPairsApart.constFind( group_id );
   if( known != m_groupPairsApart.constEnd() )
   {
     // **A line in our own copy, never sent**: addSystemLine() keeps it for this run only.
     for( const std::pair<VNumber, VNumber>& pair : apart )
     {
-      if( known->contains( pair ) )
+      if( known->pairsApart.contains( pair ) )
         continue;
+      if( !known->members.contains( pair.first ) || !known->members.contains( pair.second ) )
+        continue; // one has just joined: they never shared a circle of ours, as far as we saw
       const User first = m_userManager.findUser( pair.first );
       const User second = m_userManager.findUser( pair.second );
       qCDebug( lcCore ) << qPrintable( objectName() ) << "group id" << group_id << ": user ids" << pair.first << "and" << pair.second
@@ -800,7 +803,7 @@ void Core::warnGroupPairsApartIn( VNumber group_id )
                                        TextRules::nameOrFallback( second.profile().displayName(), second.privateUuid() ) ) );
     }
   }
-  m_groupPairsApart.insert( group_id, pairs );
+  m_groupPairsApart.insert( group_id, judgement );
 }
 
 void Core::setHoldsPeersUntilJudged( bool holds ) noexcept

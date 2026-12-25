@@ -3702,11 +3702,6 @@
         <translation>Chưa có kết nối nào chứng minh đây đúng là %1, nên ở đây %1 không được tính là liên hệ: không có chi tiết hồ sơ, và các tệp chờ bạn. Mọi thứ sẽ trở lại khi có một kết nối chứng minh điều đó.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
-        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 reinstalled BeeBEEP, confirm it with Mark as verified contact.</source>
-        <translation>Khóa bảo mật của %1 đã đổi, nên %1 trở thành liên hệ cần xác minh. Nếu %1 đã cài đặt lại BeeBEEP, hãy xác nhận bằng “Đánh dấu là liên hệ đã xác minh”.</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="427"/>
         <source>Mark as verified contact</source>
         <extracomment>The button in a contact&apos;s details after their security key changed: you confirm it is really them, and they count as your contact again.</extracomment>
@@ -3943,6 +3938,11 @@
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="618"/>
         <source>Delete conversation</source>
         <translation>Xóa cuộc trò chuyện</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
+        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 tells you, in person or another way you trust, not in the chat, that they started again on a new device or lost their data, confirm it with Mark as verified contact.</source>
+        <translation>Khóa bảo mật của %1 đã đổi, nên %1 trở thành liên hệ cần xác minh. Nếu %1 cho bạn biết, trực tiếp hoặc bằng một cách khác mà bạn tin tưởng, không phải trong chat, rằng họ đã bắt đầu lại trên thiết bị mới hoặc đã mất dữ liệu, hãy xác nhận bằng “Đánh dấu là liên hệ đã xác minh”.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="646"/>
@@ -4585,9 +4585,14 @@
         <translation>Khóa bảo mật đã trao đổi trực tiếp với %1 không khớp với khóa đã dùng từ trước đến nay. Các tin nhắn trước đó có thể không riêng tư.</translation>
     </message>
     <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
+        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if %1 tells you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>Có người đã trình diện danh tính của %1 bằng một khóa bảo mật khác. Tin nhắn trong chat này có thể đến từ họ. Chỉ cập nhật khóa nếu %1 cho bạn biết, trực tiếp hoặc bằng một cách khác mà bạn tin tưởng, không phải trong chat này, rằng họ đã bắt đầu lại trên thiết bị mới hoặc đã mất dữ liệu.</translation>
+    </message>
+    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3198"/>
-        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really %1.</source>
-        <translation>Khóa bảo mật của %1 đã thay đổi. Cho đến khi bạn cập nhật khóa ở đây, tin nhắn với %1 đi qua những người dùng khác (relay) sẽ không thể được gửi. Hãy nhắn cho %1 để xác nhận đúng là %1.</translation>
+        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1, in person or another way you trust, not in this chat, whether they started again on a new device or lost their data.</source>
+        <translation>Khóa bảo mật của %1 đã thay đổi. Cho đến khi bạn cập nhật khóa ở đây, tin nhắn với %1 đi qua những người dùng khác (relay) sẽ không thể được gửi. Hãy hỏi %1, trực tiếp hoặc bằng một cách khác mà bạn tin tưởng, không phải trong chat này, xem họ có bắt đầu lại trên thiết bị mới hoặc bị mất dữ liệu không.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
@@ -4609,6 +4614,11 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3377"/>
         <source>From now on BeeBEEP will use the key exchanged in person with %1.</source>
         <translation>Từ giờ BeeBEEP sẽ dùng khóa đã trao đổi trực tiếp với %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
+        <source>Update it only if %1 told you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>Chỉ cập nhật nếu %1 đã cho bạn biết, trực tiếp hoặc bằng một cách khác mà bạn tin tưởng, không phải trong chat này, rằng họ đã bắt đầu lại trên thiết bị mới hoặc đã mất dữ liệu.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3429"/>
@@ -4813,11 +4823,6 @@
         <translation>%1 đã chuyển sang BeeBEEP mới. Tin nhắn gửi cho %1 sẽ chờ cho đến khi bạn xác nhận đúng là %1; nếu không phải, tin nhắn tiếp tục đến BeeBEEP 5.x của %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
-        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if you&apos;re sure %1 reinstalled BeeBEEP, for example because %1 told you in person.</source>
-        <translation>Có người đã trình diện danh tính của %1 bằng một khóa bảo mật khác. Tin nhắn trong chat này có thể đến từ họ. Chỉ cập nhật khóa nếu bạn chắc chắn %1 đã cài đặt lại BeeBEEP, ví dụ vì %1 đã nói trực tiếp với bạn.</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
         <source>It&apos;s %1</source>
         <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
@@ -4865,11 +4870,6 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3379"/>
         <source>Update it only if you&apos;re sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too.</source>
         <translation>Chỉ cập nhật nếu bạn chắc chắn đúng là %1: lời xác nhận viết trong chat này là chưa đủ, vì người đã trình diện khóa kia cũng có thể viết ở đây.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
-        <source>Update it only if you&apos;re sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled.</source>
-        <translation>Chỉ cập nhật nếu bạn chắc chắn đúng là %1, ví dụ vì %1 đã xác nhận trong chat rằng BeeBEEP đã được cài đặt lại.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="5171"/>
@@ -13159,8 +13159,8 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="56"/>
-        <source>A contact&apos;s security key changes when BeeBEEP is reinstalled. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
-        <translation>Khóa bảo mật của một liên hệ thay đổi khi BeeBEEP được cài đặt lại. Hãy tắt mục này để tự xác nhận từng khóa mới: cho đến khi bạn làm vậy, tin nhắn với liên hệ đó đi qua người dùng khác sẽ không gửi được. Khóa của những liên hệ đã xác minh trực tiếp không bao giờ bị thay thế tự động.</translation>
+        <source>A contact&apos;s security key changes when they start again on a new device or lose their data. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
+        <translation>Khóa bảo mật của một liên hệ thay đổi khi họ bắt đầu lại trên thiết bị mới hoặc bị mất dữ liệu. Hãy tắt mục này để tự xác nhận từng khóa mới: cho đến khi bạn làm vậy, tin nhắn với liên hệ đó đi qua người dùng khác sẽ không gửi được. Khóa của những liên hệ đã xác minh trực tiếp không bao giờ bị thay thế tự động.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="75"/>

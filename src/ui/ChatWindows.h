@@ -162,14 +162,15 @@ public:
   Q_INVOKABLE QObject* noticesOf( VNumber chat_id ) const;
 
   /**
-   * @brief Gives window its chat's picture as its icon (ChatWindowIcon), with a dot when unread: ChatWindow.qml asks at each change of any of them.
+   * @brief Gives window its chat's picture as its icon (ChatWindowIcon), grey while the person is, with a dot when unread: ChatWindow.qml asks at each change of any of them.
    * @param window The chat's own window.
    * @param chat_id The chat whose picture it is.
    * @param name The chat's name: drawn when it has no picture.
    * @param color_hex The chat's colour: drawn when it has no picture.
+   * @param grey True for the picture without its colours.
    * @param unread True for the dot.
    */
-  Q_INVOKABLE void dress( QQuickWindow* window, VNumber chat_id, const QString& name, const QString& color_hex, bool unread ) const;
+  Q_INVOKABLE void dress( QQuickWindow* window, VNumber chat_id, const QString& name, const QString& color_hex, bool grey, bool unread ) const;
 
   /**
    * @brief Hides every chat's window with hide (WindowHider's own), as the person hides BeeBEEP: remembered for bringBack().

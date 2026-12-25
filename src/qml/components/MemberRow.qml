@@ -25,6 +25,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "PresenceText.js" as PresenceText
 
 // One person in a list that isn't the Users tab itself: a group's
 // members/admins (GroupDetailScreen.qml), the pick-a-member pages
@@ -164,7 +165,7 @@ FocusScope
       overBluetooth: member_row.overBluetooth
       presence: member_row.showsPresence ? member_row.presence : ""
       showsMark: member_row.showsMark
-      desaturated: member_row.desaturated || ( member_row.showsPresence && !online && !relayed )
+      desaturated: member_row.desaturated || ( member_row.showsPresence && PresenceText.isGrey( online, relayed ) )
       accessibleSilent: member_row.labelsSilent
     }
 

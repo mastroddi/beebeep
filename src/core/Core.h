@@ -2503,6 +2503,10 @@ public:
    * job, kept as a separate, never-admin-gated action so a departing
    * member's own removal is never subject to (and never confused with)
    * this admin-only authorization gate.
+   *
+   * **The removed person is told at once**, with a signed GroupNotMember
+   * (tellNotMember()), unless known out of sight: what it does before it
+   * knows is newer than the removal, and wins with whoever was away.
    * @param group_id The CustomGroup to edit.
    * @param user_id The member to remove.
    * @param refusal Set to why, when refused (GroupRefusal); to GroupRefusal::None otherwise.
@@ -5277,7 +5281,7 @@ public:
   [[nodiscard]] bool panicModeEnabled() const;
 
   /**
-   * @brief Persists whether panic mode (every logging category, including Qt's own, verbose) should be on, via Log::setPanicModeEnabled().
+   * @brief Persists whether panic mode (BeeBEEP's logging categories and a named few of Qt's, verbose) should be on, via Log::setPanicModeEnabled().
    *
    * @warning Only ever fully applied at this process's own next start
    * (`CoreBootstrap::start()`) -- unlike
@@ -5604,6 +5608,21 @@ public slots:
    * @param user_uuids LegacyDirectory::oldGenerationPeerUuids(), forwarded by NetworkManager::legacyKnownPeersLoaded().
    */
   void onLegacyKnownPeersLoaded( const QList<QUuid>& user_uuids );
+
+  /**
+   * @brief Marks not sent whatever still waits for users no 5.x installation can be named for (LegacyDirectory::leftToNobody()).
+   *
+   * An earlier version knew a 5.x user by the account, so several people of
+   * one account name were one user here: what was written to the name shown
+   * could reach another of them. Said once, at the first start after it.
+   */
+  void onLegacyUsersLeftToNobody( const QList<QUuid>& user_uuids );
+
+  /** @brief The account uuids that name more than one 5.x person, all of them (a null one among them: any account may): from now on see isLegacyMemberInDoubt(), and the group copies that waited for such a member are withdrawn. */
+  void onLegacySharedAccountsKnown( const QList<QUuid>& account_uuids );
+
+  /** @brief native_uuid is the 5.x person of legacy_uuid, upgraded: the Contact considerLinkSuggestion() names, whatever either is called. */
+  void onLegacyUpgradedInstallationMet( const QUuid& native_uuid, const QUuid& legacy_uuid );
 
   /**
    * @brief Dials, with the old protocol, the addresses the bridge saved in earlier runs, under loadSavedKnownAddresses()'s filters.
@@ -7112,11 +7131,16 @@ signals:
    */
   void legacyAccountAnnounced( const QUuid& peer_uuid, const QString& account_name, const QString& domain_name );
 
+  /** @brief A user told us the name it goes by, for the bridge's directory: by it another 5.x's group list, or a 5.x that says hello, is matched to the user's row. Meant for NetworkManager::noteLegacyUserName(). */
+  void legacyUserNamed( const QUuid& user_uuid, const QString& name );
+
   /**
-   * @brief A peer known as a 5.x peer proved a native identity (noteNativeProofOfLegacyPeer()), for the bridge's directory.
+   * @brief A peer proved a native identity (noteNativeProofOfLegacyPeer()), for the bridge's directory: its row is that peer's alone from now on.
    *
-   * The directory then keeps it new-generation until a newer HELLO of the
-   * old protocol. A direct handshake is not announced here: NetworkManager
+   * **Also for one not known here as a 5.x peer**: a row brought by an old
+   * installation's import may be a 5.x installation's, and that 5.x, left on
+   * a proven identity's row, would be refused for good. For anybody else the
+   * directory only notes a native peer, as at any direct link. A direct handshake is not announced here: NetworkManager
    * tells the directory itself. Meant for NetworkManager::noteNativePeer().
    */
   void legacyPeerProvenNative( const QUuid& peer_uuid );
@@ -10297,6 +10321,48 @@ private:
   void withdrawGroupCopiesOutOfSight();
 
   /**
+   * @brief A native peer with a first key still to confirm on a 5.x user's row is another person, or may be: the row, its chat and the uuid are the native one's.
+   *
+   * The 5.x link closes, that installation gets a user of its own when it
+   * is back, and what waited, written to the 5.x user, is marked not sent:
+   * confirming the key never sends it to somebody else. The key still
+   * waits for the person.
+   * @param why For the log.
+   */
+  void partFromLegacyInstallation( VNumber user_id, const char* why );
+
+  /**
+   * @brief Whether nobody here can say which 5.x person a group's member is, so that nothing of the group goes to them from this machine.
+   *
+   * A list names a member by uuid alone. A 5.x person's can be the uuid of
+   * an account several have, and each 6.x gave it to the first of them it
+   * met: the member another administrator chose may be a different person
+   * than the one we know by that uuid. **Deliberately closed**: a group
+   * administered by us alone names the person we chose; in any other the
+   * member stays in the list and is sent nothing, rather than somebody
+   * never invited reading it. **Nor does a 5.x's list clear anybody**: it
+   * names an installation, but an earlier version told 5.x peers lists with
+   * the wrong one in, and they say them again as their own.
+   * @param group The group.
+   * @param user_id The member.
+   */
+  [[nodiscard]] bool isLegacyMemberInDoubt( const Group& group, VNumber user_id ) const;
+
+  /** @brief Whether account_uuid may name several 5.x people (onLegacySharedAccountsKnown()). */
+  [[nodiscard]] bool isLegacyAccountShared( const QUuid& account_uuid ) const;
+
+  /**
+   * @brief Whether group, its list of members, is not told to peer_id by this machine: they are a member in doubt, or a 5.x while another member is.
+   *
+   * A 5.x is told each member by account and hash, ours here: it would take
+   * the wrong person into the group for the one meant, write to them, and
+   * tell us so as if it knew. **Nor is it told the list without them**: a
+   * 5.x puts out of the group whoever a newer list leaves out, and hands
+   * that on.
+   */
+  [[nodiscard]] bool isGroupListWithheldFrom( const Group& group, VNumber peer_id ) const;
+
+  /**
    * @brief Continues an accepted sendFile() request once its off-thread hashing/caching pass finishes: records it as a PreparedFileOffer and asks for the duplicate check (fileTransferSendDuplicateCheckRequested()).
    *
    * Emits fileTransferError() instead, and sends/persists nothing, if
@@ -10946,9 +11012,26 @@ private:
 
   /**
    * @brief Tells peer_id, not a member of group, so with a signed GroupNotMember: only when we are an admin, never a snapshot.
+   * @param peer_id Who is told.
+   * @param group The group, as we hold it without them.
+   * @param kind Fresh at a removal by hand, so it does not wait behind the lists for every member; Backlog for an answer.
    * @return True when the notice was posted.
    */
-  bool tellNotMember( VNumber peer_id, const Group& group );
+  bool tellNotMember( VNumber peer_id, const Group& group, SmartOutbox::Kind kind = SmartOutbox::Kind::Backlog );
+
+  /** @brief Tells user_id, just taken out of group_id, that it was: a GroupNotMember, unless it is known out of sight. Never counts as the once-per-run answer to its digest. */
+  void tellRemoved( VNumber group_id, VNumber user_id, SmartOutbox::Kind kind );
+
+  /**
+   * @brief removeUserFromGroup() without telling the removed person.
+   *
+   * **On its own for a removal that must not be announced**: one being blocked, whose
+   * block is recorded only after (blockUser()), and an old identity whose
+   * new one takes its place -- the same person, the old one most often a
+   * device no longer in use.
+   * @return As removeUserFromGroup().
+   */
+  bool takeOutOfGroup( VNumber group_id, VNumber user_id, GroupRefusal* refusal = nullptr );
 
   /** @brief Reads a GroupNotMember: taken only from an admin of our copy whose key verifies it, newer than our members and any notice taken. */
   void onGroupNotMemberReceived( VNumber sender_user_id, const Message& message );
@@ -12584,8 +12667,8 @@ private:
    * by onBluetoothIdentityResolutionRequested() for an identity that has
    * one. A relay envelope reaches it through the first proof
    * (deliverRelayEnvelopeHere(), only for a key the person confirmed). Removes
-   * the mark, tells the bridge's directory (legacyPeerProvenNative()),
-   * emits legacyPeersChanged() and says the upgrade in the private chat
+   * the mark, tells the bridge's directory (legacyPeerProvenNative(), this
+   * for any peer), emits legacyPeersChanged() and says the upgrade in the private chat
    * (noteLegacyPeerUpgraded()). No live bridge connection is left to
    * contradict it: the identity's first native proof closed it
    * (closeLegacyLinkOf()). A direct native connection clears the mark in
@@ -14374,8 +14457,15 @@ private:
   /** The plugin host, built in the constructor -- see pluginHost(). A pointer so that Core.h needs only a forward declaration. */
   std::unique_ptr<PluginHost> mp_pluginHost;
 
-  /** Per admin group, the member pairs apart last judged (warnGroupPairsApart()): only the groups we manage, their pairs. */
-  QHash<VNumber, QSet<std::pair<VNumber, VNumber>>> m_groupPairsApart;
+  /** What warnGroupPairsApartIn() last found in a group: its members, and the pairs of them apart. */
+  struct GroupSightJudgement
+  {
+    VNumberSet members;
+    QSet<std::pair<VNumber, VNumber>> pairsApart;
+  };
+
+  /** Per admin group, its last judgement (warnGroupPairsApart()): only the groups we manage. */
+  QHash<VNumber, GroupSightJudgement> m_groupPairsApart;
 
   /** Per chat, the system lines written this run (addSystemLine()) -- runtime only, never saved: a handful per run at most (the nudge once, a "not delivered" once per peer and type). */
   QHash<VNumber, QList<ChatMessage>> m_systemLines;
@@ -14406,7 +14496,10 @@ private:
    * two people, and nobody else's to read. One line per pair at the change
    * that parts it, again only after it came together again. A group not
    * judged yet is noted silently, so a start or a group just joined warns of
-   * nothing it did not see change.
+   * nothing it did not see change. **Nothing either about somebody who has
+   * just joined**: another administrator judges by its own circles and may
+   * add a person who never shared one of ours with a member, and "no longer"
+   * would be false; what the members do not share is said under Members.
    */
   void warnGroupPairsApart( VNumber only_user_id );
 
@@ -14471,6 +14564,9 @@ private:
   /** The suggestions shown, new identity -> the Contact it may be (linkSuggestionFor()). */
   QHash<VNumber, VNumber> m_linkSuggestions;
   /** Every pair suggested this run, new identity and Contact: once per pair. */
+  QSet<QUuid> m_sharedLegacyAccounts; ///< See onLegacySharedAccountsKnown().
+  VNumberSet m_partedFromLegacy;        ///< Who partFromLegacyInstallation() was done for in this run: never twice, what is written since is the native person's.
+  QHash<QUuid, QUuid> m_upgradedInstallations; ///< See onLegacyUpgradedInstallationMet(): native uuid to the 5.x row's.
   QSet<QPair<VNumber, VNumber>> m_linkSuggestedPairs;
   /**
    * The last UserPreferences each peer sent, as its bytes: what a PreferencesExchange compares (preferencesDigestOf())

@@ -964,7 +964,7 @@ LegacyProtocolTranslator::Output LegacyProtocolTranslator::groupRequestFromPeer(
   }
   if( count_ok && member_count > 0 && static_cast<qint64>( fields.size() ) >= 1 + member_count * c_memberRecordFields )
   {
-    QList<LegacyUserRecord> records;
+    QList<LegacyUserRecord> listed;
     for( qsizetype i = 0; i < member_count; ++i )
     {
       const qsizetype first = 1 + i * c_memberRecordFields;
@@ -973,13 +973,21 @@ LegacyProtocolTranslator::Output LegacyProtocolTranslator::groupRequestFromPeer(
       record.accountName = fields.at( first + 1 );
       record.userHash = fields.at( first + 2 );
       record.domainName = fields.at( first + 3 );
+      listed.append( record );
+    }
 
-      const QUuid member_uuid = LegacyDirectory::userUuid( record.accountName, record.domainName, record.userHash );
+    // The whole list first: two hashes under one account are two people.
+    const QList<QUuid> listed_uuids = m_directory.listedUserUuids( listed );
+    QList<LegacyUserRecord> records;
+    for( qsizetype i = 0; i < listed.size(); ++i )
+    {
+      const QUuid& member_uuid = listed_uuids.at( i );
       if( member_uuid.isNull() || member_set.contains( member_uuid ) )
         continue;
       member_set.insert( member_uuid );
       members.append( member_uuid );
-      records.append( record );
+      records.append( listed.at( i ) );
+      records.last().uuid = member_uuid;
     }
     // One write for the whole list.
     m_directory.noteUsers( records );

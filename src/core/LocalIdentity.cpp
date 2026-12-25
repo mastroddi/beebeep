@@ -70,6 +70,12 @@ QUuid deriveFromAccountAndDomain( const QString& account_name, const QString& do
   return deriveFromString( seed );
 }
 
+QUuid deriveFromLegacyHash( const QString& user_hash )
+{
+  const QString trimmed_hash = user_hash.trimmed();
+  return trimmed_hash.isEmpty() ? QUuid() : deriveFromString( QLatin1StringView( "legacy-hash:" ) + trimmed_hash );
+}
+
 OsAccountInfo accountFromWindowsFacts( const WindowsAccountFacts& facts )
 {
   OsAccountInfo account;

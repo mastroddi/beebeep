@@ -62,14 +62,15 @@ ThemedWindow
   LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
   LayoutMirroring.childrenInherit: true
 
-  // Its picture in the taskbar, with a dot for what waits unread; none on the window in use, where a message is read as it comes.
+  // Its picture in the taskbar, grey while the person cannot be written to, with a dot for what waits unread; none on the window in use, where a message is read as it comes.
   readonly property bool unreadAway: !( chat_window.active && notificationController.applicationInFront ) && chatMessageListModel.unreadCount > 0
   readonly property string iconKey: chat_window.conversation
-    ? [ chat_window.conversation.chatAvatarVersion, chat_window.conversation.chatColorHex, chat_window.unreadAway, chat_window.conversation.chatTitle ].join( "/" ) : ""
+    ? [ chat_window.conversation.chatAvatarVersion, chat_window.conversation.chatColorHex, chat_window.unreadAway, chat_window.conversation.headerGrey, chat_window.conversation.chatTitle ].join( "/" ) : ""
   onIconKeyChanged:
   {
     if( chat_window.conversation )
-      chatWindows.dress( chat_window, chat_window.conversation.chatId, chat_window.conversation.chatTitle, chat_window.conversation.chatColorHex, chat_window.unreadAway )
+      chatWindows.dress( chat_window, chat_window.conversation.chatId, chat_window.conversation.chatTitle, chat_window.conversation.chatColorHex,
+                         chat_window.conversation.headerGrey, chat_window.unreadAway )
   }
 
   Connections

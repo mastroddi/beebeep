@@ -26,6 +26,7 @@
 #ifndef MM_LOGTEXT_H
 #define MM_LOGTEXT_H
 
+#include <QByteArray>
 #include <QString>
 #include <QUuid>
 
@@ -136,6 +137,24 @@ void setFolder( Folder folder, const QString& folder_path );
  * alone.
  */
 [[nodiscard]] QString homeHidden( const QString& text );
+
+/**
+ * @brief text with every address that carries a person's data cut after its beginning, to the end of its line: `image://localpicture/<hidden>`.
+ *
+ * What the log's handler applies to every message, and what a support or a
+ * crash file applies again to each line of a log, which an earlier version
+ * may have written. Qt writes on its own the address of a picture it
+ * cannot draw, and some addresses hold a file's path or a person's name:
+ * the list is in the .cpp, one for all, and an image provider that gets
+ * such an address enters it.
+ *
+ * **Deliberately to the end of the line**: an address is written with its
+ * blanks decoded, so where it ends cannot be told from the text after it.
+ */
+[[nodiscard]] QString addressesHidden( const QString& text );
+
+/** @brief The same for a line of a log file, as its bytes. */
+[[nodiscard]] QByteArray addressesHidden( const QByteArray& line );
 
 } // namespace LogText
 

@@ -139,7 +139,10 @@ void setRunHeader( const QString& line );
 int pruneOldLogFiles( const QString& log_dir, const QDateTime& now = QDateTime::currentDateTime() );
 
 /**
- * @brief Enables debug/info output for every logging category, including Qt's own internal ones -- not just BeeBEEP's.
+ * @brief Enables debug/info output for BeeBEEP's logging categories and for the few of Qt's a report needs (PanicLogCategories).
+ *
+ * **Deliberately not every category of Qt's**: some write the text of what is drawn, messages and passwords shown included.
+ * QT_LOGGING_RULES, which Qt reads after these rules, turns one of them on for a developer.
  *
  * Meant for troubleshooting one specific report: triggered by the
  * `--panic-mode` command-line argument, or by a persisted "Log/PanicMode"

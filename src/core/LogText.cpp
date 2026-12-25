@@ -31,6 +31,7 @@
 #include <QWriteLocker>
 
 #include <algorithm>
+#include <array>
 
 namespace
 {
@@ -106,6 +107,50 @@ struct RegisteredFolders
 {
   return !extension.isEmpty() && extension.size() <= c_maxExtensionCharacters
     && std::all_of( extension.cbegin(), extension.cend(), []( QChar ch ) { return ch.unicode() < 0x80 && ch.isLetterOrNumber(); } );
+}
+
+/**
+ * @brief The addresses that carry a person's data, each by its beginning: the one list of them.
+ *
+ * **Deliberately not the other image providers**: an attachment's and an
+ * archive's address is a hash, a screenshot's is a token or a message's id,
+ * a Mini App's is its id and version. Nor `file://`: QML is handed none,
+ * and in the log it names a program's file, its home folder hidden already.
+ */
+constexpr std::array c_personalAddresses{
+  QLatin1StringView( "image://localpicture/" ), // the path of a picture on this device
+  QLatin1StringView( "image://useravatar/" ),   // a person's name
+  QLatin1StringView( "content://" )             // Android's address of a chosen document, often with its name
+};
+
+/** The text of LogText::addressesHidden(): a QString, or a log's line as its UTF-8 bytes. */
+template<typename Text>
+[[nodiscard]] Text withoutPersonalAddresses( const Text& text )
+{
+  if( text.indexOf( QLatin1StringView( "://" ) ) < 0 )
+    return text; // nearly every line
+  Text out = text;
+  qsizetype from = 0;
+  for( ;; )
+  {
+    qsizetype cut_at = -1;
+    for( const QLatin1StringView address : c_personalAddresses )
+    {
+      const qsizetype at = out.indexOf( address, from );
+      if( at >= 0 && ( cut_at < 0 || at + address.size() < cut_at ) )
+        cut_at = at + address.size();
+    }
+    if( cut_at < 0 )
+      return out;
+    qsizetype line_end = out.indexOf( '\n', cut_at );
+    if( line_end < 0 )
+      line_end = out.size();
+    else if( line_end > cut_at && out.at( line_end - 1 ) == '\r' )
+      --line_end;
+    if( line_end > cut_at )
+      out.replace( cut_at, line_end - cut_at, "<hidden>" );
+    from = cut_at;
+  }
 }
 
 } // anonymous namespace
@@ -252,4 +297,14 @@ QString LogText::homeHidden( const QString& text )
     }
   }
   return out;
+}
+
+QString LogText::addressesHidden( const QString& text )
+{
+  return withoutPersonalAddresses( text );
+}
+
+QByteArray LogText::addressesHidden( const QByteArray& line )
+{
+  return withoutPersonalAddresses( line );
 }

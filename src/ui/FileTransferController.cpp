@@ -36,6 +36,7 @@
 #include "SafePictureReader.h"
 #include "ScreenshotTaker.h"
 #include "VoiceRecorder.h"
+#include "WindowsDroppedEnding.h"
 
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -144,6 +145,12 @@ void FileTransferController::answerSameFileQuestion( const QString& action_id, V
 
 void FileTransferController::offerWithQuality( VNumber chat_id, const QString& local_path, const std::optional<ForwardedAttachmentOrigin>& forwarded_from, const QUuid& action_id, const OfferDone& done )
 {
+  // No picture made of it: the copy would be another file's. Core refuses it, and says so.
+  if( WindowsDroppedEnding::misleadsHere( local_path ) )
+  {
+    m_coreClient.sendFile( chat_id, local_path, false, this, done, forwarded_from, action_id );
+    return;
+  }
   m_coreClient.askAttachmentQuality( chat_id, local_path, readableImageMimeTypes(), isAnimatedPicture( local_path ), convertsUnreadablePictures(), this,
                                      [ this, chat_id, local_path, forwarded_from, action_id, done ]( const SmartAttachmentQuality::Verdict& verdict )
   {

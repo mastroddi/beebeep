@@ -29,6 +29,7 @@
 
 #include <QList>
 #include <QObject>
+#include <QStringList>
 #include <QVariantList>
 
 class CoreClient;
@@ -94,6 +95,7 @@ private:
 
   CoreClient& m_client;
   QList<FirstKeyToConfirm> m_keys;
+  QStringList m_names; ///< The name shown for each of m_keys: the person answers about a name, so another one is a change of the row.
 };
 
 #endif // MM_FIRSTKEYREVIEWCONTROLLER_H

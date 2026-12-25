@@ -3702,11 +3702,6 @@
         <translation>还没有连接证明这确实是 %1，因此在这里 %1 不算联系人：不显示个人资料详情，文件等待你接收。一旦有连接证明，一切都会恢复。</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
-        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 reinstalled BeeBEEP, confirm it with Mark as verified contact.</source>
-        <translation>%1 的安全密钥已更改，因此 %1 变为待验证的联系人。如果 %1 重新安装了 BeeBEEP，请用“标记为已验证的联系人”确认。</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="427"/>
         <source>Mark as verified contact</source>
         <extracomment>The button in a contact&apos;s details after their security key changed: you confirm it is really them, and they count as your contact again.</extracomment>
@@ -3943,6 +3938,11 @@
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="618"/>
         <source>Delete conversation</source>
         <translation>删除聊天</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
+        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 tells you, in person or another way you trust, not in the chat, that they started again on a new device or lost their data, confirm it with Mark as verified contact.</source>
+        <translation>%1 的安全密钥已更改，因此 %1 变为待验证的联系人。如果 %1 当面或通过你信任的其他方式（而不是在聊天中）告诉你，自己在新设备上重新开始使用或丢失了数据，请用“标记为已验证的联系人”确认。</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="646"/>
@@ -4585,9 +4585,14 @@
         <translation>与 %1 当面交换的安全密钥与此前使用的不一致。之前的消息可能不是私密的。</translation>
     </message>
     <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
+        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if %1 tells you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>有人用另一个安全密钥冒用了 %1 的身份。此聊天中的消息可能来自对方。只有当 %1 当面或通过你信任的其他方式（而不是在此聊天中）告诉你，自己在新设备上重新开始使用或丢失了数据时，才更新密钥。</translation>
+    </message>
+    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3198"/>
-        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really %1.</source>
-        <translation>%1 的安全密钥已更改。在你也在此处更新它之前，与 %1 之间经由其他用户（中继）转发的消息无法送达。请在聊天中请 %1 确认确实是 %1 本人。</translation>
+        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1, in person or another way you trust, not in this chat, whether they started again on a new device or lost their data.</source>
+        <translation>%1 的安全密钥已更改。在你也在此处更新它之前，与 %1 之间经由其他用户（中继）转发的消息无法送达。请当面或通过你信任的其他方式（而不是在此聊天中）询问 %1，是否在新设备上重新开始使用或丢失了数据。</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
@@ -4609,6 +4614,11 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3377"/>
         <source>From now on BeeBEEP will use the key exchanged in person with %1.</source>
         <translation>从现在起，BeeBEEP 将使用与 %1 当面交换的密钥。</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
+        <source>Update it only if %1 told you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>只有当 %1 已当面或通过你信任的其他方式（而不是在此聊天中）告诉你，自己在新设备上重新开始使用或丢失了数据时，才更新。</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3429"/>
@@ -4813,11 +4823,6 @@
         <translation>%1 已改用新的 BeeBEEP。在你确认确实是 %1 本人之前，发给 %1 的消息会一直等待；如果不是，消息会继续发往 %1 的 BeeBEEP 5.x。</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
-        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if you&apos;re sure %1 reinstalled BeeBEEP, for example because %1 told you in person.</source>
-        <translation>有人用另一个安全密钥冒用了 %1 的身份。此聊天中的消息可能来自对方。只有在你确定 %1 重新安装了 BeeBEEP 时才更新密钥，例如 %1 当面告诉了你。</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
         <source>It&apos;s %1</source>
         <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
@@ -4865,11 +4870,6 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3379"/>
         <source>Update it only if you&apos;re sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too.</source>
         <translation>只有在你确定对方真的是 %1 时才更新：在此聊天中写下的确认并不足够，因为出示另一个密钥的人也可以在这里写消息。</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
-        <source>Update it only if you&apos;re sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled.</source>
-        <translation>只有在你确定对方真的是 %1 时才更新，例如 %1 在聊天中确认已重新安装 BeeBEEP。</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="5171"/>
@@ -13159,8 +13159,8 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="56"/>
-        <source>A contact&apos;s security key changes when BeeBEEP is reinstalled. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
-        <translation>联系人重新安装 BeeBEEP 时，其安全密钥会改变。关闭此项可自己确认每个新密钥：在你确认之前，与该联系人之间经其他用户转发的消息无法送达。当面验证过的联系人的密钥绝不会被自动替换。</translation>
+        <source>A contact&apos;s security key changes when they start again on a new device or lose their data. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
+        <translation>联系人在新设备上重新开始使用或丢失数据时，其安全密钥会改变。关闭此项可自己确认每个新密钥：在你确认之前，与该联系人之间经其他用户转发的消息无法送达。当面验证过的联系人的密钥绝不会被自动替换。</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="75"/>

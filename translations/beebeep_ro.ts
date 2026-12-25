@@ -3760,11 +3760,6 @@
         <translation>Nicio conexiune nu a dovedit încă că este chiar %1, așa că aici %1 nu contează drept contact: fără detalii de profil, iar fișierele așteaptă confirmarea ta. Totul revine imediat ce una o dovedește.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
-        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 reinstalled BeeBEEP, confirm it with Mark as verified contact.</source>
-        <translation>%1 are altă cheie de securitate, așa că %1 devine un contact de verificat. Dacă %1 a reinstalat BeeBEEP, confirmă cu Marchează ca contact verificat.</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="427"/>
         <source>Mark as verified contact</source>
         <extracomment>The button in a contact&apos;s details after their security key changed: you confirm it is really them, and they count as your contact again.</extracomment>
@@ -4001,6 +3996,11 @@
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="618"/>
         <source>Delete conversation</source>
         <translation>Șterge conversația</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
+        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 tells you, in person or another way you trust, not in the chat, that they started again on a new device or lost their data, confirm it with Mark as verified contact.</source>
+        <translation>%1 are altă cheie de securitate, așa că %1 devine un contact de verificat. Dacă %1 îți spune, personal sau pe altă cale în care ai încredere și nu în chat, că a luat-o de la capăt pe un dispozitiv nou sau și-a pierdut datele, confirmă cu Marchează ca contact verificat.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="646"/>
@@ -4675,9 +4675,14 @@
         <translation>Cheia de securitate schimbată personal cu %1 nu se potrivește cu cea folosită până acum. Mesajele anterioare ar putea să nu fi fost private.</translation>
     </message>
     <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
+        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if %1 tells you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>Cineva a prezentat identitatea contactului %1 cu altă cheie de securitate. Mesajele din acest chat ar putea veni de la acea persoană. Actualizează cheia doar dacă %1 îți spune, personal sau pe altă cale în care ai încredere și nu în acest chat, că a luat-o de la capăt pe un dispozitiv nou sau și-a pierdut datele.</translation>
+    </message>
+    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3198"/>
-        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really %1.</source>
-        <translation>Cheia de securitate a lui %1 s-a schimbat. Până o actualizezi și aici, mesajele cu %1 care trec prin alți utilizatori (relay) nu pot fi livrate. Cere-i lui %1 în chat să confirme că este chiar %1.</translation>
+        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1, in person or another way you trust, not in this chat, whether they started again on a new device or lost their data.</source>
+        <translation>Cheia de securitate a lui %1 s-a schimbat. Până o actualizezi și aici, mesajele cu %1 care trec prin alți utilizatori (relay) nu pot fi livrate. Întreabă-l pe %1, personal sau pe altă cale în care ai încredere și nu în acest chat, dacă a luat-o de la capăt pe un dispozitiv nou sau și-a pierdut datele.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
@@ -4699,6 +4704,11 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3377"/>
         <source>From now on BeeBEEP will use the key exchanged in person with %1.</source>
         <translation>De acum, BeeBEEP va folosi cheia schimbată personal cu %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
+        <source>Update it only if %1 told you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>Actualizeaz-o doar dacă %1 ți-a spus, personal sau pe altă cale în care ai încredere și nu în acest chat, că a luat-o de la capăt pe un dispozitiv nou sau și-a pierdut datele.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3429"/>
@@ -4911,11 +4921,6 @@
         <translation>%1 folosește acum noul BeeBEEP. Mesajele pentru %1 așteaptă până confirmi că este chiar %1; dacă nu este, ele continuă să ajungă la BeeBEEP 5.x al lui %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
-        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if you&apos;re sure %1 reinstalled BeeBEEP, for example because %1 told you in person.</source>
-        <translation>Cineva a prezentat identitatea contactului %1 cu altă cheie de securitate. Mesajele din acest chat ar putea veni de la acea persoană. Actualizează cheia doar dacă ai certitudinea că %1 a reinstalat BeeBEEP, de exemplu pentru că %1 ți-a spus personal.</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
         <source>It&apos;s %1</source>
         <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
@@ -4963,11 +4968,6 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3379"/>
         <source>Update it only if you&apos;re sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too.</source>
         <translation>Actualizeaz-o doar dacă ai certitudinea că este chiar %1: o confirmare scrisă în acest chat nu este suficientă, deoarece cine a prezentat cealaltă cheie poate scrie și aici.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
-        <source>Update it only if you&apos;re sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled.</source>
-        <translation>Actualizeaz-o doar dacă ai certitudinea că este chiar %1, de exemplu pentru că %1 a confirmat în chat că BeeBEEP a fost reinstalat.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="5171"/>
@@ -13381,8 +13381,8 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="56"/>
-        <source>A contact&apos;s security key changes when BeeBEEP is reinstalled. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
-        <translation>Cheia de securitate a unui contact se schimbă când BeeBEEP este reinstalat. Dezactivează aceasta pentru a confirma tu fiecare cheie nouă: până atunci, mesajele cu acel contact care trec prin alți utilizatori nu pot fi livrate. Cheile contactelor verificate personal nu sunt niciodată înlocuite automat.</translation>
+        <source>A contact&apos;s security key changes when they start again on a new device or lose their data. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
+        <translation>Cheia de securitate a unui contact se schimbă când acesta o ia de la capăt pe un dispozitiv nou sau își pierde datele. Dezactivează aceasta pentru a confirma tu fiecare cheie nouă: până atunci, mesajele cu acel contact care trec prin alți utilizatori nu pot fi livrate. Cheile contactelor verificate personal nu sunt niciodată înlocuite automat.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="75"/>

@@ -31,6 +31,7 @@
 #include <memory>
 
 class QLocalServer;
+class QLocalSocket;
 class QLockFile;
 
 /**
@@ -65,6 +66,18 @@ public:
   explicit SingleInstanceGuard( QObject* parent = nullptr );
   ~SingleInstanceGuard() override;
 
+  /**
+   * @brief The longest a later launch waits for an owner that does not answer to let the folder go, in milliseconds.
+   *
+   * **Deliberately shorter than the longest teardown**: an ordinary close
+   * ends well within it, and a person who sees no window for longer has
+   * already concluded that BeeBEEP did not start.
+   */
+  static constexpr int c_ownerEndWaitMsecs = 5000;
+
+  /** @brief Changes c_ownerEndWaitMsecs for this guard. */
+  void setOwnerEndWaitMsecs( int msecs ) noexcept { m_ownerEndWaitMsecs = msecs; }
+
   /** @brief What tryAcquire() found. */
   enum class Acquisition
   {
@@ -97,8 +110,16 @@ public:
    * refused) falls back to the socket's question alone, with a warning: the
    * database cannot be written there either.
    *
-   * On OwnedHere the probe writes one byte, the request the owner's
-   * anotherInstanceLaunched() answers; **on Windows it first hands the
+   * **A closing owner is outlived, never taken for a running one**: BeeBEEP
+   * opened again right after its close finds the lock still held by a
+   * process that will raise no window. An owner that runs answers the
+   * request with a byte, and only that means OwnedHere at once; without it
+   * the lock is tried again for up to c_ownerEndWaitMsecs and taken as soon
+   * as it is free, so this blocks for that long at most. **Not for a launch
+   * that does not ask to raise**: it is refused at once.
+   *
+   * The request to a running owner is one byte, which its
+   * anotherInstanceLaunched() follows; **on Windows it first hands the
    * owner the right to take the foreground** (`AllowSetForegroundWindow()`
    * on the pipe server's process id), without which Windows only flashes
    * its taskbar button.
@@ -164,11 +185,21 @@ private:
   /** @brief Connects to data_folder_path's owner, if any; with ask_to_raise, hands it the foreground (Windows) and writes the raise byte, the reset's before it with ask_to_reset. */
   [[nodiscard]] static bool probe( const QString& data_folder_path, bool ask_to_raise, bool ask_to_reset = false );
 
+  /**
+   * @brief Asks the owner on this computer to raise its window, and tries lock again while it does not answer.
+   * @return True once lock is held: the owner has ended. False when it answered, or did neither within the wait.
+   */
+  [[nodiscard]] bool askOrOutliveOwner( const QString& data_folder_path, QLockFile& lock, bool ask_to_reset ) const;
+
+  /** @brief Hands the owner behind socket the foreground (Windows) and writes the raise byte, the reset's before it with ask_to_reset. */
+  static void writeRaiseRequest( QLocalSocket& socket, bool ask_to_reset );
+
   /** @brief Listens on the folder's instance name for a later launch's raise; a bind failure is logged, the lock still holds. */
   void listenForRaise( const QString& data_folder_path );
 
   std::unique_ptr<QLockFile> mp_lock;  /**< The folder's ownership, held for the process's life. */
   QLocalServer* mp_localServer = nullptr;
+  int m_ownerEndWaitMsecs = c_ownerEndWaitMsecs;
   QString m_holderHost;                /**< Set when another computer's lock refused the folder. */
 
 };

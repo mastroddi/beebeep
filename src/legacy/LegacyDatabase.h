@@ -34,7 +34,11 @@
 
 #include <QByteArray>
 #include <QList>
+#include <QSet>
 #include <QString>
+#include <QUuid>
+
+#include <optional>
 
 /**
  * @class LegacyDatabase
@@ -94,9 +98,10 @@ public:
 
   /**
    * @brief Loads every stored user, deleting the rows whose payload no longer decrypts (see the class comment).
+   * @param earlier_rows When set, gets the uuids of the rows last written by a version that bound none to an installation: 6.0.0, a downgrade included.
    * @return The readable rows; empty on a closed database or a failed query.
    */
-  [[nodiscard]] QList<LegacyUserRecord> loadUsers();
+  [[nodiscard]] QList<LegacyUserRecord> loadUsers( QSet<QUuid>* earlier_rows = nullptr );
 
   /**
    * @brief Inserts or replaces the row for record.uuid.
@@ -104,11 +109,28 @@ public:
    */
   [[nodiscard]] bool saveUser( const LegacyUserRecord& record );
 
+  /** @brief The lists of uuids saveUsers() replaces in the same transaction as the rows; one not set stays as it is. */
+  struct UuidLists
+  {
+    std::optional<QSet<QUuid>> sharedAccounts; ///< See loadSharedAccounts().
+    std::optional<QSet<QUuid>> leftToNobody;   ///< See loadLeftToNobody().
+  };
+
   /**
    * @brief Writes records and deletes the rows of removed in one transaction: a peer's whole member list is one write.
-   * @return True if every row was written and deleted; false, and nothing changed, otherwise.
+   * @return True if every row and list was written and deleted; false, and nothing changed, otherwise.
    */
-  [[nodiscard]] bool saveUsers( const QList<LegacyUserRecord>& records, const QList<QUuid>& removed );
+  [[nodiscard]] bool saveUsers( const QList<LegacyUserRecord>& records, const QList<QUuid>& removed, const UuidLists& lists );
+  [[nodiscard]] bool saveUsers( const QList<LegacyUserRecord>& records, const QList<QUuid>& removed ) { return saveUsers( records, removed, UuidLists() ); }
+
+  /**
+   * @brief The accounts more than one installation uses, by the uuid each account derives; empty when never written.
+   * @return std::nullopt when it could not be read, or is in a form this build does not know: **nothing is known then, and nothing is written over it**.
+   */
+  [[nodiscard]] std::optional<QSet<QUuid>> loadSharedAccounts();
+
+  /** @brief The rows found belonging to nobody (LegacyDirectory::leftToNobody()) that the application may not have dealt with: kept until an orderly close. As loadSharedAccounts() otherwise. */
+  [[nodiscard]] std::optional<QSet<QUuid>> loadLeftToNobody();
 
   // Groups
 
@@ -163,6 +185,9 @@ protected:
   [[nodiscard]] virtual qint64 availableBytesForOwnPath() const;
 
 private:
+  [[nodiscard]] std::optional<QSet<QUuid>> loadUuidList( const QString& key );
+  [[nodiscard]] bool saveUuidList( const QString& key, const QSet<QUuid>& uuids );
+
   bool initializeSchema();
   bool loadOrCreateEncryptionSalt( QByteArray& out_salt );
   bool hasRoomToWrite() const;

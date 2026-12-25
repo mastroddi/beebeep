@@ -25,10 +25,12 @@
 #ifndef MM_LEGACYINSTALLATIONIMPORTER_H
 #define MM_LEGACYINSTALLATIONIMPORTER_H
 
+#include "LegacyIdentityFacts.h"
 #include "LegacyImport.h"
 #include "LegacyInstallation.h"
 #include "LegacyInstallationLocations.h"
 #include "LegacySettingsSource.h"
+#include "LocalIdentity.h"
 
 #include <QByteArray>
 #include <QString>
@@ -37,6 +39,8 @@
 #include <QVariantMap>
 
 #include <optional>
+
+class LegacyDirectory;
 
 /**
  * @brief Finds and reads an old BeeBEEP 5.x installation: pure functions, reading only, nothing applied.
@@ -171,9 +175,10 @@ namespace LegacyInstallationImporter
 /**
  * @brief Turns what read() found into what the new client stores (LegacyImport).
  *
- * Every contact and group member gets the uuid LegacyDirectory::userUuid()
+ * Every contact and group member gets the uuid LegacyDirectory::importUsers()
  * gives, the one the bridge gives the same user when it connects, so an
- * imported contact and a later connection are one user. A group gets the
+ * imported contact and a later connection are one user: one per 5.x
+ * installation, however many share an account name. A group gets the
  * uuid every new client derives from its old id, with the local user and
  * every member as admins. **A refused group is not created**, only
  * recorded as left, so a later old request for it is refused.
@@ -192,8 +197,20 @@ namespace LegacyInstallationImporter
  * @param installation What read() returned.
  * @param local_uuid This installation's uuid: never imported as a contact, always a member of the imported groups.
  * @param own_installation True when the installation was found in this machine's own usual places.
+ * @param directory The bridge's directory, which **learns the users here**: what it already knows is asked, so the same file twice names the same people. **Called on the thread that owns it.**
  */
+[[nodiscard]] LegacyImport toImport( const LegacyInstallation& installation, const QUuid& local_uuid, bool own_installation, LegacyDirectory& directory );
+
+/** @brief toImport() as if nobody were known yet, and nothing learned: what a first import would bring. */
 [[nodiscard]] LegacyImport toImport( const LegacyInstallation& installation, const QUuid& local_uuid, bool own_installation );
+
+/**
+ * @brief Fills what installation, this person's own, says of who they are: its hash, and whether its contacts share account names.
+ * @param installation What read() gave.
+ * @param facts Gets the answers; the rest of it stays as it is.
+ * @param account The system account this person's identity would be derived from.
+ */
+void readIdentityFacts( const LegacyInstallation& installation, const LocalIdentity::OsAccountInfo& account, LegacyIdentityFacts& facts );
 
 /**
  * @brief The old download folder worth keeping, or an empty string.

@@ -37,15 +37,15 @@
  * Office opens it in Protected View. Elsewhere it does nothing.
  *
  * **Deliberately never a reason to fail a download**: a volume without
- * streams (FAT, exFAT, most sticks) cannot hold the mark; that is logged
- * once per run and the file is kept.
+ * streams (FAT, exFAT, most sticks) cannot hold the mark; the file is kept
+ * and the failure logged, each Windows error once per run.
  */
 class DownloadOriginMark
 {
 public:
   DownloadOriginMark() = delete;
 
-  /** @brief Marks the file at path; false when the mark could not be written (logged once per run), true elsewhere than Windows. */
+  /** @brief Marks the file at path; false when the mark could not be written (each error logged once per run), true elsewhere than Windows. */
   static bool markFromOutside( const QString& path );
 };
 

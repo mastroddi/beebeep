@@ -40,6 +40,12 @@ LegacyManager::LegacyManager( const LegacyConnectionSocketConfig& config, const 
    m_defaultGroupUuid( default_group_uuid )
 {
   setObjectName( "LegacyManager" );
+  setOwnInstallation( QString() );
+  m_directory.setSharedAccountsListener( [ this ]( const QList<QUuid>& account_uuids ) { emit sharedAccountsKnown( account_uuids ); } );
+  m_directory.setOnlineProbe( [ this ]( const QUuid& user_uuid )
+  {
+    return std::ranges::any_of( m_connections, [ &user_uuid ]( const LegacyConnection* connection ) { return connection->peerUuid() == user_uuid; } );
+  } );
 }
 
 LegacyManager::~LegacyManager()
@@ -63,6 +69,16 @@ void LegacyManager::setAddressRetention( const KnownAddressRetention& retention,
   m_directory.setAddressRetention( retention, now );
 }
 
+void LegacyManager::setOwnInstallation( const QString& user_hash )
+{
+  m_directory.setLocalUser( m_config.localUuid, m_config.localHello.nickname, user_hash );
+}
+
+void LegacyManager::setSavedUserNames( const QHash<QUuid, QString>& names )
+{
+  m_directory.setSavedUserNames( names );
+}
+
 void LegacyManager::openDirectory()
 {
   if( m_directoryDatabasePath.isEmpty() )
@@ -75,6 +91,8 @@ void LegacyManager::openDirectory()
   const QList<QUuid> old_generation_peer_uuids = m_directory.oldGenerationPeerUuids();
   if( !old_generation_peer_uuids.isEmpty() )
     emit savedOldGenerationPeersLoaded( old_generation_peer_uuids );
+  if( !m_directory.leftToNobody().isEmpty() )
+    emit savedUsersLeftToNobody( m_directory.leftToNobody() );
   if( !m_directory.addresses().isEmpty() )
     emit savedAddressesLoaded( m_directory.addresses() );
 }
@@ -128,6 +146,7 @@ void LegacyManager::startFileTransfer()
   {
     LegacyFileTransferConfig config;
     config.socketConfig = m_config;
+    config.peerUuidOf = [ this ]( const LegacyHello& hello ) { return m_directory.userUuid( LegacyDirectory::recordOf( hello ) ); };
     config.downloadFolderPath = m_fileTransferDownloadFolderPath;
     mp_fileTransferServer = new LegacyFileTransferServer( config, this );
     mp_fileTransferServer->setAdmission( m_fileTransferAdmission );
@@ -187,12 +206,27 @@ QList<VNumber> LegacyManager::closeEverythingWith( const QUuid& peer_uuid )
 
 void LegacyManager::noteNativePeer( const QUuid& peer_uuid )
 {
+  // Not met natively before: maybe the 5.x of a row we have, upgraded.
+  const std::optional<LegacyUserRecord> known = m_directory.user( peer_uuid );
+  const QUuid old_row_uuid = !known || !known->isNewGeneration ? m_directory.otherRowOfInstallation( peer_uuid ) : QUuid();
   m_directory.noteNativePeer( peer_uuid );
+  if( !old_row_uuid.isNull() )
+    emit upgradedInstallationMet( peer_uuid, old_row_uuid );
+}
+
+void LegacyManager::partInstallation( const QUuid& peer_uuid )
+{
+  m_directory.partInstallation( peer_uuid );
 }
 
 void LegacyManager::noteNativeAccount( const QUuid& peer_uuid, const QString& account_name, const QString& domain_name )
 {
   m_directory.noteNativeAccount( peer_uuid, account_name, domain_name );
+}
+
+void LegacyManager::noteUserName( const QUuid& user_uuid, const QString& name )
+{
+  m_directory.noteUserName( user_uuid, name );
 }
 
 void LegacyManager::forgetAddress( const NetworkAddress& network_address )
@@ -279,6 +313,9 @@ void LegacyManager::closeAndForget( LegacyConnection* connection, bool announce_
 
   const bool was_ready = connection->isReadyForUse();
   const VNumber user_id = connection->userId();
+  const QUuid peer_uuid = connection->peerUuid();
+  if( !peer_uuid.isNull() && std::ranges::none_of( m_connections, [ &peer_uuid ]( const LegacyConnection* other ) { return other->peerUuid() == peer_uuid; } ) )
+    m_directory.releaseClaim( peer_uuid );
 
   // Unsubscribed first: abortConnection() may emit disconnected() synchronously.
   connection->disconnect( this );
@@ -360,7 +397,9 @@ void LegacyManager::resolveIdentity( LegacyConnection* connection, VNumber user_
     return;
   }
 
-  for( const LegacyConnection* other : std::as_const( m_connections ) )
+  LegacyUserRecord seen_user = LegacyDirectory::recordOf( connection->peerHello() );
+  seen_user.lastSeenAt = QDateTime::currentDateTimeUtc();
+  for( LegacyConnection* other : std::as_const( m_connections ) )
   {
     if( other != connection && other->isReadyForUse() && other->userId() == user_id )
     {
@@ -370,12 +409,12 @@ void LegacyManager::resolveIdentity( LegacyConnection* connection, VNumber user_
     }
   }
 
-  LegacyUserRecord seen_user;
-  seen_user.nickname = connection->peerHello().nickname;
-  seen_user.accountName = connection->peerHello().accountName;
-  seen_user.domainName = connection->peerHello().domainName;
-  seen_user.userHash = connection->peerHello().userHash;
-  seen_user.lastSeenAt = QDateTime::currentDateTimeUtc();
+  if( m_directory.isAnotherInstallation( seen_user, connection->peerUuid() ) )
+  {
+    qCInfo( lcNetwork ) << qPrintable( objectName() ) << "legacy user id" << user_id
+                        << "comes with another installation than the one known, or one not known any more: a 5.x reinstalled looks the same as a second computer -- what waits for the user is not sent";
+    emit savedUsersLeftToNobody( { connection->peerUuid() } ); // before peerConnected(): what waits was written to somebody else
+  }
   m_directory.noteHello( seen_user );
 
   // Kept to be dialed at the next start: a 5.x is never dialed from what is only heard.

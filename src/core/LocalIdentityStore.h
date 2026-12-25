@@ -29,6 +29,7 @@
 #include "LocalIdentityResolution.h"
 
 #include <functional>
+#include <optional>
 
 class QSettings;
 
@@ -136,6 +137,15 @@ QUuid loadOrCreate( QSettings& settings,
  * (SeparateIdentity::apply()), which carries the database password over first. Takes effect at the next start.
  */
 void replace( QSettings& settings, const QUuid& uuid );
+
+/**
+ * @brief The hash of this person's own 5.x installation, as last read here: kept, since the old file can go while that 5.x still runs somewhere.
+ * @return std::nullopt when no start ever looked for it: a first start, or the first after a version that did not.
+ */
+[[nodiscard]] std::optional<QString> legacyUserHash( const QSettings& settings );
+
+/** @brief Keeps legacyUserHash(); empty when there is no old installation. */
+void setLegacyUserHash( QSettings& settings, const QString& user_hash );
 
 } // namespace LocalIdentityStore
 

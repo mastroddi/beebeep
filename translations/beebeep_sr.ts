@@ -3760,11 +3760,6 @@
         <translation>Nijedna veza još nije dokazala da je to zaista %1, pa se ovde %1 ne računa kao kontakt: nema detalja profila, a fajlovi čekaju tebe. Sve se vraća čim jedna to dokaže.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
-        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 reinstalled BeeBEEP, confirm it with Mark as verified contact.</source>
-        <translation>Bezbednosni ključ korisnika %1 je promenjen, pa %1 postaje kontakt za potvrdu. Ako je BeeBEEP kod korisnika %1 ponovo instaliran, potvrdi to sa „Označi kao potvrđen kontakt“.</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="427"/>
         <source>Mark as verified contact</source>
         <extracomment>The button in a contact&apos;s details after their security key changed: you confirm it is really them, and they count as your contact again.</extracomment>
@@ -4001,6 +3996,11 @@
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="618"/>
         <source>Delete conversation</source>
         <translation>Obriši ćaskanje</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ContactDetailScreen.qml" line="346"/>
+        <source>%1&apos;s security key changed, so %1 becomes a contact to verify. If %1 tells you, in person or another way you trust, not in the chat, that they started again on a new device or lost their data, confirm it with Mark as verified contact.</source>
+        <translation>Bezbednosni ključ korisnika %1 je promenjen, pa %1 postaje kontakt za potvrdu. Ako ti korisnik %1 lično ili na drugi način u koji imaš poverenja, a ne u ćaskanju, kaže da počinje iznova na novom uređaju ili da su podaci izgubljeni, potvrdi to sa „Označi kao potvrđen kontakt“.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ContactDetailScreen.qml" line="646"/>
@@ -4675,9 +4675,14 @@
         <translation>Bezbednosni ključ razmenjen lično sa korisnikom %1 ne poklapa se sa onim koji se do sada koristio. Ranije poruke možda nisu bile privatne.</translation>
     </message>
     <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
+        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if %1 tells you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>Neko je predstavio identitet korisnika %1 sa drugim bezbednosnim ključem. Poruke u ovom ćaskanju mogu poticati od te osobe. Ažuriraj ključ samo ako ti korisnik %1 lično ili na drugi način u koji imaš poverenja, a ne u ovom ćaskanju, kaže da počinje iznova na novom uređaju ili da su podaci izgubljeni.</translation>
+    </message>
+    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3198"/>
-        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1 in the chat to confirm it&apos;s really %1.</source>
-        <translation>Bezbednosni ključ korisnika %1 je promenjen. Dok ga ne ažuriraš i ovde, poruke sa %1 koje prolaze preko drugih korisnika (relej) ne mogu da se dostave. Pitaj %1 u ćaskanju da potvrdi da je to zaista %1.</translation>
+        <source>%1&apos;s security key has changed. Until you update it here too, messages with %1 that pass through other users (relay) can&apos;t be delivered. Ask %1, in person or another way you trust, not in this chat, whether they started again on a new device or lost their data.</source>
+        <translation>Bezbednosni ključ korisnika %1 je promenjen. Dok ga ne ažuriraš i ovde, poruke sa %1 koje prolaze preko drugih korisnika (relej) ne mogu da se dostave. Pitaj korisnika %1 lično ili na drugi način u koji imaš poverenja, a ne u ovom ćaskanju, da li počinje iznova na novom uređaju ili su podaci izgubljeni.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
@@ -4699,6 +4704,11 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3377"/>
         <source>From now on BeeBEEP will use the key exchanged in person with %1.</source>
         <translation>Od sada će BeeBEEP koristiti ključ razmenjen lično sa korisnikom %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
+        <source>Update it only if %1 told you, in person or another way you trust, not in this chat, that they started again on a new device or lost their data.</source>
+        <translation>Ažuriraj ga samo ako ti je korisnik %1 lično ili na drugi način u koji imaš poverenja, a ne u ovom ćaskanju, potvrdio da počinje iznova na novom uređaju ili da su podaci izgubljeni.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3429"/>
@@ -4911,11 +4921,6 @@
         <translation>%1 sada koristi novi BeeBEEP. Poruke za %1 čekaju dok ne potvrdiš da je to zaista %1; ako nije, i dalje idu na BeeBEEP 5.x korisnika %1.</translation>
     </message>
     <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3196"/>
-        <source>Someone presented %1&apos;s identity with another security key. Messages in this chat may come from them. Update the key only if you&apos;re sure %1 reinstalled BeeBEEP, for example because %1 told you in person.</source>
-        <translation>Neko je predstavio identitet korisnika %1 sa drugim bezbednosnim ključem. Poruke u ovom ćaskanju mogu poticati od korisnika %1. Ažuriraj ključ samo ako je sigurno da je korisnik %1 ponovo instalirao BeeBEEP, na primer jer ti je to lično potvrđeno.</translation>
-    </message>
-    <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
         <source>It&apos;s %1</source>
         <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
@@ -4963,11 +4968,6 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3379"/>
         <source>Update it only if you&apos;re sure this really is %1: a confirmation written in this chat is not enough, since whoever presented the other key can write here too.</source>
         <translation>Ažuriraj ga samo ako je sigurno da je ovo zaista korisnik %1: potvrda napisana u ovom ćaskanju nije dovoljna, jer i onaj ko je predstavio drugi ključ može da piše ovde.</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/screens/ConversationScreen.qml" line="3380"/>
-        <source>Update it only if you&apos;re sure this really is %1, for example because %1 confirmed in the chat that BeeBEEP was reinstalled.</source>
-        <translation>Ažuriraj ga samo ako je sigurno da je ovo zaista korisnik %1, na primer jer je korisnik %1 u ćaskanju potvrdio da je BeeBEEP ponovo instaliran.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="5171"/>
@@ -13381,8 +13381,8 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="56"/>
-        <source>A contact&apos;s security key changes when BeeBEEP is reinstalled. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
-        <translation>Bezbednosni ključ kontakta se menja kada se BeeBEEP ponovo instalira. Isključi ovo da bi svaki novi ključ morao da se potvrdi ručno: dok to ne uradiš, poruke sa tim kontaktom koje prolaze preko drugih korisnika ne mogu da se isporuče. Ključevi kontakata potvrđeni lično nikada se ne menjaju automatski.</translation>
+        <source>A contact&apos;s security key changes when they start again on a new device or lose their data. Turn this off to confirm each new key yourself: until you do, messages with that contact that pass through other users can&apos;t be delivered. Keys of contacts verified in person are never replaced automatically.</source>
+        <translation>Bezbednosni ključ kontakta se menja kada kontakt počne iznova na novom uređaju ili izgubi podatke. Isključi ovo da bi svaki novi ključ morao da se potvrdi ručno: dok to ne uradiš, poruke sa tim kontaktom koje prolaze preko drugih korisnika ne mogu da se isporuče. Ključevi kontakata potvrđeni lično nikada se ne menjaju automatski.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsSecurityScreen.qml" line="75"/>

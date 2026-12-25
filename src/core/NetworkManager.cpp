@@ -4127,6 +4127,9 @@ void NetworkManager::enableLegacyBridge( const LegacyConnectionSocketConfig& con
       mp_networkStats->noteLegacyPeerRefusedOutOfSight();
   } );
   connect( mp_legacyManager, &LegacyManager::savedOldGenerationPeersLoaded, this, &NetworkManager::legacyKnownPeersLoaded );
+  connect( mp_legacyManager, &LegacyManager::sharedAccountsKnown, this, &NetworkManager::legacySharedAccountsKnown );
+  connect( mp_legacyManager, &LegacyManager::savedUsersLeftToNobody, this, &NetworkManager::legacyUsersLeftToNobody );
+  connect( mp_legacyManager, &LegacyManager::upgradedInstallationMet, this, &NetworkManager::legacyUpgradedInstallationMet );
   connect( mp_legacyManager, &LegacyManager::savedAddressesLoaded, this, &NetworkManager::legacyKnownAddressesLoaded );
   connect( mp_legacyManager, &LegacyManager::fileTransferStateChanged, this, &NetworkManager::legacyFileTransferStateChanged );
   connect( mp_legacyManager, &LegacyManager::fileTransferProgress, this, &NetworkManager::legacyFileTransferProgress );
@@ -4198,10 +4201,19 @@ void NetworkManager::noteNativeAccount( const QUuid& peer_uuid, const QString& a
     mp_legacyManager->noteNativeAccount( peer_uuid, account_name, domain_name );
 }
 
+void NetworkManager::noteLegacyUserName( const QUuid& user_uuid, const QString& name )
+{
+  if( mp_legacyManager )
+    mp_legacyManager->noteUserName( user_uuid, name );
+}
+
 void NetworkManager::noteNativePeer( const QUuid& peer_uuid )
 {
   if( mp_legacyManager )
+  {
     mp_legacyManager->noteNativePeer( peer_uuid );
+    mp_legacyManager->partInstallation( peer_uuid ); // the one place a 5.x installation's row becomes a native peer's
+  }
 }
 
 void NetworkManager::closeLegacyLinksOf( const QUuid& peer_uuid )

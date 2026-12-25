@@ -27,6 +27,7 @@
 
 #include <QDateTime>
 #include <QString>
+#include <QStringList>
 #include <QUuid>
 
 /**
@@ -50,6 +51,10 @@ struct LegacyUserRecord
   bool isNewGeneration = false; ///< A user of the new client: its hash on the old wire is its uuid.
   QDateTime lastSeenAt;         ///< Last accepted HELLO from this user; invalid when only ever listed by another peer.
   bool isListedOnly = false;    ///< Known only from another peer's member list: never heard from itself, nor seen as a native peer. LegacyDirectory keeps a bounded number of these.
+
+  QString boundHash;            ///< The hash of the one 5.x installation this row stands for; empty while none is bound (a user only listed by others, a native one never met on 5.x). What waits for the row leaves only to a peer presenting it.
+  QStringList earlierHashes;    ///< The hashes the row was bound to before a 5.x that looked reinstalled took it, the oldest first: one that says hello again was no reinstall, and is a user of its own.
+  QString hostName;             ///< The computer the last accepted HELLO came from; empty before 5.7.7 and for a row never heard.
 
   [[nodiscard]] bool operator==( const LegacyUserRecord& ) const = default;
 };

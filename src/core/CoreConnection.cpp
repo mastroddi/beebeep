@@ -532,6 +532,66 @@ void Core::onLegacyKnownPeersLoaded( const QList<QUuid>& user_uuids )
     emit legacyPeersChanged();
 }
 
+void Core::onLegacyUsersLeftToNobody( const QList<QUuid>& user_uuids )
+{
+  int failed = 0;
+  for( const QUuid& user_uuid : user_uuids )
+  {
+    const User user = m_userManager.findUserByUuid( user_uuid );
+    if( user.isValid() )
+      failed += failWaitingCopiesTo( user.id() );
+  }
+  if( failed == 0 )
+    return;
+
+  qCInfo( lcCore ) << qPrintable( objectName() ) << "marked not sent" << failed << "copy(ies) waiting for" << user_uuids.size()
+                   << "user(s): the 5.x installation there now may not be the one they were written to";
+  refreshWaitingMessages();
+}
+
+void Core::partFromLegacyInstallation( VNumber user_id, const char* why )
+{
+  User user = m_userManager.findUser( user_id );
+  if( !user.isValid() || !m_partedFromLegacy.add( user_id ) )
+    return;
+
+  qCInfo( lcCore ) << qPrintable( objectName() ) << "user id" << user_id << "parted from the 5.x installation it was known by --" << why;
+  if( user.isLegacy() )
+  {
+    user.setLegacy( false );
+    m_userManager.setUser( user );
+  }
+  m_legacyLinkHosts.remove( user_id );
+  // In this order: the link closed, then the row nobody's on 5.x, so that when that 5.x is back it has one of its own.
+  emit legacyLinkCloseRequested( user.privateUuid() );
+  emit legacyPeerProvenNative( user.privateUuid() );
+  onLegacyUsersLeftToNobody( { user.privateUuid() } );
+}
+
+void Core::onLegacySharedAccountsKnown( const QList<QUuid>& account_uuids )
+{
+  m_sharedLegacyAccounts = QSet<QUuid>( account_uuids.cbegin(), account_uuids.cend() );
+  withdrawGroupCopiesOutOfSight(); // it judges both reasons
+  for( const FirstKeyToConfirm& entry : firstKeysToConfirm() )
+  {
+    if( isLegacyAccountShared( m_userManager.findUser( entry.userId ).privateUuid() ) )
+      partFromLegacyInstallation( entry.userId, "several 5.x people have its account" );
+  }
+}
+
+bool Core::isLegacyAccountShared( const QUuid& account_uuid ) const
+{
+  return m_sharedLegacyAccounts.contains( account_uuid ) || m_sharedLegacyAccounts.contains( QUuid() );
+}
+
+void Core::onLegacyUpgradedInstallationMet( const QUuid& native_uuid, const QUuid& legacy_uuid )
+{
+  m_upgradedInstallations.insert( native_uuid, legacy_uuid );
+  const User user = m_userManager.findUserByUuid( native_uuid );
+  if( user.isValid() )
+    considerLinkSuggestion( user.id() ); // its card may be here already
+}
+
 void Core::onLegacyKnownAddressesLoaded( const QList<KnownAddress>& addresses )
 {
   for( const KnownAddress& address : addresses )
@@ -548,7 +608,12 @@ void Core::onLegacyKnownAddressesLoaded( const QList<KnownAddress>& addresses )
 void Core::noteNativeProofOfLegacyPeer( VNumber user_id )
 {
   if( !isLegacyPeer( user_id ) )
+  {
+    // Never met on 5.x, but maybe imported from it: the directory's row is a native peer's now.
+    if( const User native = m_userManager.findUser( user_id ); native.isValid() )
+      emit legacyPeerProvenNative( native.privateUuid() );
     return;
+  }
 
   // No live bridge connection can be left to say otherwise: the first native proof closed it (closeLegacyLinkOf()).
   const User user = m_userManager.findUser( user_id );
@@ -559,7 +624,8 @@ void Core::noteNativeProofOfLegacyPeer( VNumber user_id )
   qCDebug( lcCore ) << qPrintable( objectName() ) << "user id" << user_id << "proved a native identity while known as a 5.x peer -- no longer one";
   emit legacyPeerProvenNative( user.privateUuid() );
   emit legacyPeersChanged();
-  noteLegacyPeerUpgraded( user_id );
+  if( !isLegacyAccountShared( user.privateUuid() ) ) // else nobody can say it is the same person
+    noteLegacyPeerUpgraded( user_id );
 }
 
 bool Core::dropRefusedBirthDate( UserProfile& profile ) const
@@ -738,7 +804,12 @@ void Core::runPeerConnected( VNumber user_id, const PendingSightTable::NetworkAr
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   // Last: the line is read with this connection already in place.
   if( upgraded_from_legacy )
-    noteLegacyPeerUpgraded( user_id );
+  {
+    const QUuid peer_uuid = m_userManager.findUser( user_id ).privateUuid();
+    emit legacyPeerProvenNative( peer_uuid );
+    if( !isLegacyAccountShared( peer_uuid ) ) // else nobody can say it is the same person
+      noteLegacyPeerUpgraded( user_id );
+  }
 #endif
 }
 
@@ -4333,7 +4404,7 @@ void Core::blockUser( VNumber user_id, BlockOptions options )
     for( const Group& group : groups )
     {
       if( group.isAdministeredHereWith( user_id ) )
-        (void)removeUserFromGroup( group.id(), user_id );
+        (void)takeOutOfGroup( group.id(), user_id ); // never announced to who is being blocked
     }
   }
 

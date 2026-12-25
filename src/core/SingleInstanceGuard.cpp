@@ -28,12 +28,15 @@
 #include "LogText.h"
 
 #include <QCryptographicHash>
+#include <QCoreApplication>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFileInfo>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QLockFile>
 #include <QSysInfo>
+#include <QThread>
 
 #if defined( Q_OS_WIN )
 #include <qt_windows.h>
@@ -46,6 +49,8 @@ constexpr auto c_serverNamePrefix = "beebeep-instance-";
 constexpr int c_connectTimeoutMs = 2000; // generous on purpose -- only ever paid on the genuine-collision path, see tryAcquire()'s own doc comment
 constexpr char c_raiseByte = 'r'; // a later launch's message: raise your window
 constexpr char c_resetByte = 'w'; // before it, with --reset-windows: put your windows back first. An owner that does not know it raises its window
+constexpr char c_answerByte = 'a'; // the owner's: read, my window comes. An owner that is ending never writes it
+constexpr int c_endingLookMs = 25; // between two looks at the answer and at the lock, twice over
 constexpr auto c_lockFileName = "beebeep.instance.lock";
 
 /**
@@ -116,23 +121,29 @@ SingleInstanceGuard::Acquisition SingleInstanceGuard::tryAcquire( const QString&
       host = lockHost( *lock );
     if( isThisComputer( host, lockHostName() ) )
     {
-      ( void )probe( data_folder_path, ask_to_raise, ask_to_reset ); // the owner raises its window when asked; refused either way
-      qCDebug( lcApp ) << qPrintable( objectName() ) << "another instance already owns data folder" << LogText::ownPath( data_folder_path );
-      return Acquisition::OwnedHere;
+      locked = ask_to_raise && askOrOutliveOwner( data_folder_path, *lock, ask_to_reset );
+      if( !locked )
+      {
+        qCDebug( lcApp ) << qPrintable( objectName() ) << "another instance already owns data folder" << LogText::ownPath( data_folder_path );
+        return Acquisition::OwnedHere;
+      }
     }
-    if( !take_over )
+    else if( !take_over )
     {
       m_holderHost = host;
       qCWarning( lcApp ) << qPrintable( objectName() ) << "data folder" << LogText::ownPath( data_folder_path ) << "is held by another computer," << host;
       return Acquisition::OwnedElsewhere;
     }
-    qCWarning( lcApp ) << qPrintable( objectName() ) << "taking over data folder" << LogText::ownPath( data_folder_path ) << "from" << host
-                       << "-- the person said it is not open there";
-    if( !lock->removeStaleLockFile() || !( locked = lock->tryLock( 0 ) ) )
+    else
     {
-      m_holderHost = host;
-      qCWarning( lcApp ) << qPrintable( objectName() ) << "the lock of" << host << "could not be taken over";
-      return Acquisition::OwnedElsewhere;
+      qCWarning( lcApp ) << qPrintable( objectName() ) << "taking over data folder" << LogText::ownPath( data_folder_path ) << "from" << host
+                         << "-- the person said it is not open there";
+      if( !lock->removeStaleLockFile() || !( locked = lock->tryLock( 0 ) ) )
+      {
+        m_holderHost = host;
+        qCWarning( lcApp ) << qPrintable( objectName() ) << "the lock of" << host << "could not be taken over";
+        return Acquisition::OwnedElsewhere;
+      }
     }
   }
 
@@ -180,7 +191,9 @@ void SingleInstanceGuard::listenForRaise( const QString& data_folder_path )
         if( request.contains( c_raiseByte ) )
         {
           socket->setProperty( "raised", true );
-          socket->disconnectFromServer(); // the later launch waits for this before it exits
+          if( socket->state() == QLocalSocket::ConnectedState )
+            socket->write( QByteArray( 1, c_answerByte ) );
+          socket->disconnectFromServer(); // once the answer is written: the later launch waits for it before it exits
           // The later launch writes nothing of the folder, its log included: the owner's log says it came.
           qCDebug( lcApp ) << qPrintable( objectName() ) << "a later launch on this computer asked this instance to raise its window";
           emit anotherInstanceLaunched();
@@ -195,6 +208,11 @@ void SingleInstanceGuard::listenForRaise( const QString& data_folder_path )
       read_request();
     }
   } );
+
+  // Past its event loop this process raises nothing: from here on it answers no later launch, which takes the folder
+  // once it is let go. Some waits of the teardown still deliver events.
+  if( QCoreApplication* application = QCoreApplication::instance() )
+    connect( application, &QCoreApplication::aboutToQuit, mp_localServer, &QLocalServer::close );
 
   // Safe unconditionally here (unlike ConsoleServer::listen()'s own doc
   // comment on why it never does this): the lock is held, so anything
@@ -240,6 +258,69 @@ bool SingleInstanceGuard::isThisComputer( const QString& lock_host, const QStrin
   return lock_host.isEmpty() || lock_host.compare( this_computer, c_case ) == 0;
 }
 
+bool SingleInstanceGuard::askOrOutliveOwner( const QString& data_folder_path, QLockFile& lock, bool ask_to_reset ) const
+{
+  QElapsedTimer waited;
+  waited.start();
+  QLocalSocket socket;
+  bool asked = false; // once: an owner that does not write the answer byte would raise its window at each
+  while( true )
+  {
+    if( !asked )
+    {
+      socket.connectToServer( serverNameForFolder( data_folder_path ) );
+      if( socket.waitForConnected( c_endingLookMs ) )
+      {
+        asked = true;
+        // **Not waited for here**: a pipe's write ends only once the owner reads it, and one that is ending never does.
+        writeRaiseRequest( socket, ask_to_reset );
+      }
+      else
+      {
+        socket.abort();
+      }
+    }
+    if( socket.state() == QLocalSocket::ConnectedState )
+      ( void )socket.waitForReadyRead( c_endingLookMs );
+    if( socket.bytesAvailable() > 0 )
+      return false; // it runs, and its window comes
+    if( lock.tryLock( 0 ) )
+    {
+      qCDebug( lcApp ) << qPrintable( objectName() ) << "the instance that was closing let data folder" << LogText::ownPath( data_folder_path )
+                       << "go after" << waited.elapsed() << "ms";
+      return true;
+    }
+    if( waited.hasExpired( m_ownerEndWaitMsecs ) )
+    {
+      qCWarning( lcApp ) << qPrintable( objectName() ) << "the instance that owns data folder" << LogText::ownPath( data_folder_path )
+                         << "neither answered nor ended within" << m_ownerEndWaitMsecs << "ms";
+      return false;
+    }
+    QThread::msleep( c_endingLookMs ); // a connection just closed makes the wait above return at once
+  }
+}
+
+void SingleInstanceGuard::writeRaiseRequest( QLocalSocket& socket, bool ask_to_reset )
+{
+#if defined( Q_OS_WIN )
+  // The person launched this process, so it may take the foreground; the
+  // owner may not, and Windows would only flash its taskbar button. Handed
+  // on to the owner alone, before the byte that makes it raise its window.
+  ULONG owner_pid = 0;
+  if( ::GetNamedPipeServerProcessId( reinterpret_cast<HANDLE>( socket.socketDescriptor() ), &owner_pid ) && owner_pid != 0 )
+  {
+    if( !::AllowSetForegroundWindow( owner_pid ) )
+      qCDebug( lcApp ) << "SingleInstanceGuard could not hand the foreground to process" << owner_pid << "-- error" << ::GetLastError();
+  }
+  else
+  {
+    qCDebug( lcApp ) << "SingleInstanceGuard could not read the owner's process id -- error" << ::GetLastError();
+  }
+#endif
+  socket.write( ask_to_reset ? QByteArray( 1, c_resetByte ) + c_raiseByte : QByteArray( 1, c_raiseByte ) ); // one write: they arrive together
+  socket.flush();
+}
+
 bool SingleInstanceGuard::probe( const QString& data_folder_path, bool ask_to_raise, bool ask_to_reset )
 {
   QLocalSocket probe_socket;
@@ -247,24 +328,9 @@ bool SingleInstanceGuard::probe( const QString& data_folder_path, bool ask_to_ra
   const bool owned = probe_socket.waitForConnected( c_connectTimeoutMs );
   if( owned && ask_to_raise )
   {
-#if defined( Q_OS_WIN )
-    // The person launched this process, so it may take the foreground; the
-    // owner may not, and Windows would only flash its taskbar button. Handed
-    // on to the owner alone, before the byte that makes it raise its window.
-    ULONG owner_pid = 0;
-    if( ::GetNamedPipeServerProcessId( reinterpret_cast<HANDLE>( probe_socket.socketDescriptor() ), &owner_pid ) && owner_pid != 0 )
-    {
-      if( !::AllowSetForegroundWindow( owner_pid ) )
-        qCDebug( lcApp ) << "SingleInstanceGuard could not hand the foreground to process" << owner_pid << "-- error" << ::GetLastError();
-    }
-    else
-    {
-      qCDebug( lcApp ) << "SingleInstanceGuard could not read the owner's process id -- error" << ::GetLastError();
-    }
-#endif
     // Closed by the owner once it has read the byte: closing first could
     // drop the byte before the owner's side reads it.
-    probe_socket.write( ask_to_reset ? QByteArray( 1, c_resetByte ) + c_raiseByte : QByteArray( 1, c_raiseByte ) ); // one write: they arrive together
+    writeRaiseRequest( probe_socket, ask_to_reset );
     if( !probe_socket.waitForBytesWritten( c_connectTimeoutMs ) || !probe_socket.waitForDisconnected( c_connectTimeoutMs ) )
       qCWarning( lcApp ) << "SingleInstanceGuard could not ask the owner to raise its window --" << probe_socket.errorString();
   }

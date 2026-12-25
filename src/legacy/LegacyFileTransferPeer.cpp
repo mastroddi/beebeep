@@ -314,7 +314,7 @@ void LegacyFileTransferPeer::onTickEvent()
 
 void LegacyFileTransferPeer::onHandshakeCompleted( const LegacyHello& peer_hello )
 {
-  const QUuid hello_uuid = LegacyDirectory::userUuid( peer_hello.accountName, peer_hello.domainName, peer_hello.userHash );
+  const QUuid hello_uuid = m_config.peerUuidOf ? m_config.peerUuidOf( peer_hello ) : LegacyDirectory().userUuid( LegacyDirectory::recordOf( peer_hello ) );
   if( m_direction == Direction::Download )
   {
     if( hello_uuid != m_peerUuid )

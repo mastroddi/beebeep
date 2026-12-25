@@ -53,11 +53,6 @@ LegacyConnection::LegacyConnection( const Config& config, const QUuid& default_g
   connect( this, &QAbstractSocket::connected, this, [ this ]() { m_reachedPeer = true; } );
 }
 
-QUuid LegacyConnection::peerUuidFromHello( const LegacyHello& hello )
-{
-  return LegacyDirectory::userUuid( hello.accountName, hello.domainName, hello.userHash );
-}
-
 bool LegacyConnection::sendMessage( const Message& message )
 {
   if( !mp_translator || !isHandshakeCompleted() )
@@ -141,11 +136,11 @@ void LegacyConnection::onPeerHelloAccepted( const LegacyHello& peer_hello )
     return;
   }
 
-  m_peerUuid = peerUuidFromHello( peer_hello );
+  m_peerUuid = m_directory.claimUserUuid( LegacyDirectory::recordOf( peer_hello ) );
   if( m_peerUuid.isNull() )
   {
     qCWarning( lcNetwork ) << qPrintable( objectName() ) << "legacy peer" << qPrintable( networkAddress().toString() )
-                           << "sent neither an account nor a user hash; no identity to give it";
+                           << "sent no user hash, and no account of its own; no identity to give it";
     emit abortRequest();
     return;
   }

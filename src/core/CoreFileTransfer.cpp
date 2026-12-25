@@ -54,6 +54,7 @@
 #include "LogText.h"
 #include "SignInFolders.h"
 #include "SmartVoiceNoteRate.h"
+#include "WindowsDroppedEnding.h"
 
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -688,7 +689,8 @@ QUuid Core::offerFileAttachment( VNumber chat_id, const QString& local_path, boo
     emit fileTransferError( QUuid(), chat_id, FileTransferPolicyWords::refusedHere( offered_name ) );
     return QUuid();
   }
-  if( !file_info.isFile() || !file_info.isReadable() )
+  // First, before anything is opened: Windows would read another file for it, and its bytes would go under this name.
+  if( WindowsDroppedEnding::misleadsHere( local_path ) || !file_info.isFile() || !file_info.isReadable() )
   {
     qCWarning( lcCore ) << qPrintable( objectName() ) << "refusing to offer unreadable" << attachment_kind << ":" << qPrintable( LogText::path( local_path ) );
     // A file the person chose is told, never dropped in silence; a voice note's file is our own recording, its failure said where it is made.

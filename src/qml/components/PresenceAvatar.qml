@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 import QtQuick
+import "PresenceText.js" as PresenceText
 
 // A person's avatar as a list of people shows it: in colour while it can be
 // written to, grey otherwise; the Bluetooth badge on the lower left while
@@ -55,7 +56,7 @@ Item
   property bool blocked: false
   /** False where the status does not count (not a contact): online only. */
   property bool showsMark: true
-  property bool desaturated: !online && !relayed
+  property bool desaturated: PresenceText.isGrey( online, relayed )
   /** The surrounding text names the person: the avatar says nothing. */
   property bool accessibleSilent: false
 

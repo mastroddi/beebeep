@@ -50,6 +50,8 @@ struct LegacyInstallation
   QString programVersion;   ///< `[Version] Program`, e.g. "5.8.6".
   int settingsVersion = 0;  ///< `[Version] Settings`: below 5 the old client wrote its saved strings in a XOR form, base64 from 5 on.
 
+  QString userHash;         ///< `[User] LocalHash`: what tells this installation from any other, its colleagues' included; empty when it never saved one.
+
   // Local profile ([VCard] and [User])
   QString nickname;
   QString firstName;

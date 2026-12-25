@@ -49,6 +49,12 @@ function word( key )
   return ""
 }
 
+/** A person's picture is grey: neither online nor reached through somebody (relay_name, "" for nobody). The one rule for the lists, a chat's header and its window's icon. */
+function isGrey( online, relay_name )
+{
+  return !online && !relay_name
+}
+
 /** The word's colour: red for Busy and In a call, amber for Away, the secondary colour for Other. Each 4.5:1 or more on the page and a card. */
 function wordColor( key, theme )
 {

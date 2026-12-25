@@ -128,7 +128,7 @@ void CoreServices::setDefaultFolderIdentityKeeper( DefaultFolderIdentityKeeper* 
   mp_identityKeeper = keeper;
 }
 
-void CoreServices::setLegacyInstallationProbe( const std::function<bool( const QString& )>& probe )
+void CoreServices::setLegacyInstallationProbe( const std::function<LegacyIdentityFacts( const LocalIdentity::OsAccountInfo& )>& probe )
 {
   m_legacyInstallationProbe = probe;
 }
@@ -166,19 +166,27 @@ void CoreServices::setIdentityDerivation( const std::function<QUuid( const QStri
 namespace
 {
 
-/** @brief Whether a BeeBEEP 5 installation of account_name is on this machine: its peers know this person by the account. */
-bool hasLegacyInstallationOf( const QString& account_name )
+/** @brief What the BeeBEEP 5 installation of account on this machine says: its peers know this person by the account, or, where others have it too, by the installation. */
+LegacyIdentityFacts legacyIdentityFactsOf( const LocalIdentity::OsAccountInfo& account )
 {
+  LegacyIdentityFacts facts;
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
-  if( account_name.trimmed().isEmpty() )
-    return false;
+  if( account.accountName.trimmed().isEmpty() )
+    return facts;
   LegacyInstallationLocations locations = LegacyInstallationImporter::defaultLocations();
-  locations.accountName = account_name;
-  return LegacyInstallationImporter::findSettings( locations ).isFound();
+  locations.accountName = account.accountName;
+  const LegacySettingsSource source = LegacyInstallationImporter::findSettings( locations );
+  if( !source.isFound() )
+    return facts;
+  facts.isInstalled = true;
+  bool read_ok = false;
+  const LegacyInstallation installation = LegacyInstallationImporter::read( source, locations, &read_ok );
+  if( read_ok )
+    LegacyInstallationImporter::readIdentityFacts( installation, account, facts );
 #else
-  Q_UNUSED( account_name )
-  return false;
+  Q_UNUSED( account )
 #endif
+  return facts;
 }
 
 } // anonymous namespace
@@ -188,13 +196,21 @@ const LocalIdentityResolution& CoreServices::localIdentity()
   if( m_localIdentity )
     return *m_localIdentity;
 
-  const std::function<QUuid( const QString&, const QString& )> derive = m_identityDerivation
+  std::function<QUuid( const QString&, const QString& )> derive = m_identityDerivation
     ? m_identityDerivation : std::function<QUuid( const QString&, const QString& )>( &LocalIdentity::deriveFromAccountAndDomain );
   const LocalIdentity::OsAccountInfo detected = LocalIdentity::detectOsAccount();
   // The account names a person only in a verified domain, or for BeeBEEP 5's peers (an installation of this account);
   // a front end with a derivation of its own (the relay) keeps it.
-  const bool derive_from_account = m_identityDerivation || detected.domainVerified
-                                   || ( m_legacyInstallationProbe ? m_legacyInstallationProbe : &hasLegacyInstallationOf )( detected.accountName );
+  const LegacyIdentityFacts legacy_facts = m_identityDerivation ? LegacyIdentityFacts()
+                                                                 : m_legacyInstallationProbe ? m_legacyInstallationProbe( detected ) : legacyIdentityFactsOf( detected );
+  const bool derive_from_account = m_identityDerivation || detected.domainVerified || legacy_facts.isInstalled;
+  // **A colleague has this very account**: the account's uuid could be theirs, so this person's is their own 5.x installation's --
+  // unless a database already waits under the account's.
+  if( legacy_facts.isOwnAccountShared && !legacy_facts.userHash.isEmpty() && !detected.domainVerified
+      && !DatabasePasswordStore::holdsPassword( secretStore(), derive( detected.accountName, detected.domainName ) ) )
+  {
+    derive = [ user_hash = legacy_facts.userHash ]( const QString&, const QString& ) { return LocalIdentity::deriveFromLegacyHash( user_hash ); };
+  }
   const MasterSecretPayload* kept = mp_identityKeeper && mp_identityKeeper->entry().hasIdentity() ? &mp_identityKeeper->entry() : nullptr;
   m_localIdentity = LocalIdentityStore::resolve( m_settings, detected, derive, [ this ]( const QUuid& uuid )
   {
@@ -207,13 +223,16 @@ const LocalIdentityResolution& CoreServices::localIdentity()
       qCWarning( lcApp ) << qPrintable( objectName() ) << "local identity: the keyring's keys could not be put back -- new keys this start";
   }
 
+  if( !m_identityDerivation )
+    noteLegacyInstallation( legacy_facts );
+
   switch( m_localIdentity->source )
   {
   case LocalIdentityResolution::Source::Stored:
     qCDebug( lcApp ) << qPrintable( objectName() ) << "local identity: the stored uuid";
     break;
   case LocalIdentityResolution::Source::Derived:
-    qCDebug( lcApp ) << qPrintable( objectName() ) << "local identity: derived from the OS account"
+    qCDebug( lcApp ) << qPrintable( objectName() ) << ( legacy_facts.isOwnAccountShared ? "local identity: derived from the OS account, which others have too (their 5.x tells)" : "local identity: derived from the OS account" )
                      << ( m_localIdentity->holdsDatabasePassword ? "-- the database's owner," : "-- no database password under it yet," )
                      << "stored once a database opens under it";
     break;
@@ -227,6 +246,23 @@ const LocalIdentityResolution& CoreServices::localIdentity()
     break;
   }
   return *m_localIdentity;
+}
+
+void CoreServices::noteLegacyInstallation( const LegacyIdentityFacts& facts )
+{
+  const std::optional<QString> kept_hash = LocalIdentityStore::legacyUserHash( m_settings );
+  m_legacyOwnUserHash = facts.userHash.isEmpty() ? kept_hash.value_or( QString() ) : facts.userHash;
+  if( dataFolderReadOnly() )
+    return;
+
+  // The first start after a version that knew 5.x people by the account: the import it made left out whoever shared one.
+  if( !kept_hash && m_localIdentity->source == LocalIdentityResolution::Source::Stored && !m_localIdentity->seed.accountName.isEmpty() && facts.hasSharedAccounts )
+  {
+    qCInfo( lcApp ) << qPrintable( objectName() ) << "the 5.x installation here has people who share an account name: its import is offered once more";
+    LocalUserStore::setLegacyImportToOffer( m_settings, true );
+  }
+  if( !kept_hash || *kept_hash != m_legacyOwnUserHash )
+    LocalIdentityStore::setLegacyUserHash( m_settings, m_legacyOwnUserHash );
 }
 
 void CoreServices::setBuildEpochSecs( qint64 build_epoch_secs )
@@ -455,6 +491,7 @@ void CoreServices::startServices( quint16 listen_port, const QUuid& identity_ove
   mp_serviceHost->setListedHostsPolicy( m_listedHostsPolicy );
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   mp_serviceHost->setLegacyBridgeEnabled( LegacyBridgeSettings::isEnabled( m_settings ) );
+  mp_serviceHost->setLegacyOwnUserHash( m_legacyOwnUserHash );
   // A toggle from the settings screen: Core emits this right before the
   // networkRestartRequested() that rebuilds NetworkManager with or without the bridge.
   connect( mp_core.get(), &Core::legacyBridgeEnabledChanged, mp_serviceHost.get(), &ServiceHost::setLegacyBridgeEnabled );

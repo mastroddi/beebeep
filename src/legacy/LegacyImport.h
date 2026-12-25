@@ -48,11 +48,12 @@
 struct LegacyImport
 {
   QList<User> users;          ///< Every contact and every group member, once each, never the local user.
+  QStringList contactsMerged; ///< The names of the contacts left out because another of the file is the same installation (the same hash twice), or an older record with no hash.
   QList<GroupPayload> groups; ///< Groups the user is still in; every member an admin, as for any old group.
   UserProfile localProfile;   ///< Only the fields the old profile had.
   QByteArray localAvatarPng; ///< Empty when the old profile had no usable picture.
 
-  QList<LegacyUserRecord> directoryUsers;
+  QList<LegacyUserRecord> directoryUsers; ///< users and the 6.x identities the file names, as the directory already learned them.
   QList<LegacyGroupRecord> directoryGroups; ///< Every group id, the refused ones with hasLeft.
   QList<KnownAddress> directoryAddresses;
 
