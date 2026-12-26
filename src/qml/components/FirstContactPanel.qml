@@ -190,7 +190,7 @@ Flickable
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
         color: theme.textPrimaryColor
-        textFormat: Text.StyledText
+        textFormat: Text.StyledText // styled: our own words, this computer's own addresses in bold
         text: ( index === 0 ? qsTr( "This device: %1" )
                               //: The last item of a list like 'A, B and C'.
                               : qsTr( "and %1" ) ).arg( "<b>" + modelData + "</b>" )
@@ -362,7 +362,7 @@ Flickable
       horizontalAlignment: Text.AlignHCenter
       wrapMode: Text.WordWrap
       color: theme.textSecondaryColor
-      textFormat: Text.StyledText
+      textFormat: Text.StyledText // styled: our own words, this computer's own addresses in bold
       text: first_contact_panel.ownAddresses.length > 1
         //: Names the button 'Add a user': use exactly that button's translation.
         ? qsTr( "With Add a user you find each other anyway: ask the other person for the number shown in their %1 (yours: %2)." )

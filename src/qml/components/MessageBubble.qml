@@ -921,23 +921,27 @@ Item
     anchors.right: parent.right
     height: visible ? answer_line_label.implicitHeight + 12 : 0
 
-    Label
+    RichWordsText
     {
       id: answer_line_label
+      objectName: "answerLineLabel"
+      /** The line with no markup: what a screen reader says and the font is asked about. */
+      readonly property string spokenWords: message_bubble.isSystemLine ? model.text : answer_line_label.plainWords
       anchors.horizontalCenter: parent.horizontalCenter
       anchors.top: parent.top
       anchors.topMargin: 6
       width: Math.min( implicitWidth, parent.width * 0.86 )
       horizontalAlignment: Text.AlignHCenter
       wrapMode: Text.Wrap
-      text: message_bubble.isSystemLine ? model.systemLine
-          : ( model.invitationAnswerLine || model.pluginInvitationAnswerLine )
-      textFormat: message_bubble.isSystemLine ? Text.StyledText : Text.PlainText
-      linkColor: theme.accentColor
+      plainWords: message_bubble.isSystemLine ? "" : ( model.invitationAnswerLine || model.pluginInvitationAnswerLine || "" )
+      // The links' colour in the markup: a rich text does not read linkColor.
+      richWords: message_bubble.isSystemLine ? "<style>a { color: " + theme.accentColor + " }</style>" + model.systemLine : ""
       onLinkActivated: function( link ) { attachmentOpener.openLink( link ) }
       font.pointSize: theme.fontSizeCaption
-      font.italic: themeController.drawsItalic( text, themeController.fontRevision )
+      font.italic: themeController.drawsItalic( answer_line_label.spokenWords, themeController.fontRevision )
       color: theme.textSecondaryColor // not on the bubble
+      Accessible.role: Accessible.StaticText
+      Accessible.name: answer_line_label.spokenWords
 
       HoverHandler
       {
@@ -1941,25 +1945,18 @@ Item
       // menu's Copy. Read-only, never reached by Tab (the bubble is). A
       // finger keeps the swipe and the long press: a touch selects nothing.
       // In multi-select mode a click on the text picks the message.
-      TextEdit
+      // A plain message stays plain text, never HTML to escape: rich only
+      // while the model has something to draw in it.
+      RichWordsEdit
       {
         id: text_label
         objectName: "messageTextLabel"
-        readonly property bool isStyled: model.richText.length > 0
-        readonly property string shownText: text_label.isStyled ? model.richText : model.text
         visible: !model.isDeleted && !model.hasAttachment && !message_bubble.isMissedAttempt && !message_bubble.isPoll && !message_bubble.isDefaultChatPreview && !message_bubble.isCode && !( ( message_bubble.isInvitation || message_bubble.isPluginInvitation ) && model.text.length === 0 )
         width: parent.width
-        text: text_label.shownText
-        textFormat: text_label.isStyled ? TextEdit.RichText : TextEdit.PlainText
-        // **Deliberately the text set again at each change of format**: a
-        // text edit turned from rich to plain keeps its document's HTML as
-        // the new plain text (the qrichtext header first), and the text's
-        // own binding, evaluated before, does not run again. A plain
-        // message stays plain text: never HTML to escape.
-        onTextFormatChanged: if( text_label.text !== text_label.shownText ) text_label.text = Qt.binding( function() { return text_label.shownText } )
+        plainWords: model.text
+        richWords: model.richText
         wrapMode: TextEdit.Wrap
         color: theme.textPrimaryColor
-        readOnly: true
         selectByMouse: true
         enabled: !chatMessageListModel.selectionActive
         activeFocusOnTab: false

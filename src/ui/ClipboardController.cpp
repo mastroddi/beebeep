@@ -23,12 +23,12 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "ClipboardController.h"
+#include "InertTextDocument.h"
 
 #include <QClipboard>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QMimeData>
-#include <QTextDocumentFragment>
 
 #include <algorithm>
 
@@ -105,7 +105,8 @@ bool ClipboardController::hasPlainText( const QMimeData& mime_data )
 bool ClipboardController::htmlShowsOnlyPictures( const QString& html )
 {
   // Each <img> is one object replacement character in the plain text; nothing else but spaces means no words.
-  QString words = QTextDocumentFragment::fromHtml( html ).toPlainText();
+  // The HTML is a web page's: read so that no file it names is opened.
+  QString words = InertTextDocument::plainText( html );
   words.remove( QChar::ObjectReplacementCharacter );
   return words.trimmed().isEmpty();
 }

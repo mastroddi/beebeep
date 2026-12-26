@@ -27,12 +27,14 @@
 #include "CircleRefusalWords.h"
 #include "DataFolderPath.h"
 #include "ExecutableFolder.h"
+#include "LogText.h"
 #include "PluginManifestFile.h"
 #include "RcFile.h"
 #include "RcKeys.h"
 
 #include <QDir>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <QUrl>
 
 #include <algorithm>
@@ -53,7 +55,46 @@ QString dataFolderOverride( const QString& rc_file_path, QString* error, const s
   if( raw_data_folder.isEmpty() )
     return QString();
 
+#ifndef Q_OS_WIN
+  static const QRegularExpression windows_path( QStringLiteral( "^(?:[A-Za-z]:|\\\\)" ) ); // "D:\Data", "\\server\share"
+  if( windows_path.match( raw_data_folder ).hasMatch() )
+  {
+    *error = QStringLiteral( "\"%1\" is a path of Windows, not of this system" ).arg( raw_data_folder );
+    return QString();
+  }
+#endif
   return DataFolderPath::resolve( raw_data_folder, error, detect_account_name );
+}
+
+QString relativeDataFolderNotice( const QString& rc_file_path )
+{
+  const QString folder = RcFile::read( rc_file_path ).value( RcKeys::c_dataFolderPath ).toString();
+  if( folder.isEmpty() || QDir::isAbsolutePath( folder ) )
+    return QString();
+  return QStringLiteral( "DataFolder/Path is not a whole path, from the drive, the server or the root: the data folder depends on where BeeBEEP is started from" );
+}
+
+QString misreadDataFolder( const QString& rc_file_path, const std::function<QString()>& detect_account_name )
+{
+  const QString misread = RcFile::readWithEscapedPaths( rc_file_path ).value( RcKeys::c_dataFolderPath ).toString();
+  if( misread.isEmpty() || misread == RcFile::read( rc_file_path ).value( RcKeys::c_dataFolderPath ).toString() )
+    return QString();
+
+  QString error;
+  const QString folder = DataFolderPath::resolve( misread, &error, detect_account_name );
+  // Not QDir::absoluteFilePath(): it leaves "D:ata", relative to that drive's own current folder, as it is.
+  return folder.isEmpty() ? QString() : QDir::cleanPath( QFileInfo( folder ).absoluteFilePath() );
+}
+
+QString misreadDataFolderNotice( const QString& rc_file_path, const QString& data_folder, const std::function<QString()>& detect_account_name )
+{
+  const QString misread = misreadDataFolder( rc_file_path, detect_account_name );
+  if( misread.isEmpty() || data_folder.isEmpty() || !QFileInfo::exists( QDir( misread ).filePath( QStringLiteral( "beebeep.db" ) ) ) )
+    return QString();
+  if( QFileInfo( misread ) == QFileInfo( data_folder ) )
+    return QString(); // two readings, one folder: "a\\b" and "a\b"
+  return QStringLiteral( "DataFolder/Path is %1. There is also data in %2: versions up to 6.0.1 misread the backslashes of this line and used that folder -- nothing is moved, whose data it is only the administrator can say" )
+    .arg( LogText::ownPath( data_folder ), LogText::ownPath( misread ) );
 }
 
 QStringList ownRcFiles()

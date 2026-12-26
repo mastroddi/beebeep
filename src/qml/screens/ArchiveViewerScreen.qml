@@ -245,19 +245,20 @@ Item
         radius: 4
         color: isMatch ? ( index === archive_viewer_screen.currentMatch ? theme.honeySoftColor : theme.accentSoftColor ) : "transparent"
 
-        Text
+        RichWordsText
         {
           id: entry_text
+          objectName: "archiveEntryText"
+          pictures: archivePictures // the import's icons and thumbnails, and nothing else its markup could name
           anchors.left: parent.left
           anchors.right: parent.right
           anchors.verticalCenter: parent.verticalCenter
           anchors.leftMargin: entry_item.isMatch ? 4 : 0
           anchors.rightMargin: entry_item.isMatch ? 4 : 0
-          textFormat: Text.RichText
           wrapMode: Text.Wrap
           color: theme.textPrimaryColor
           linkColor: theme.accentColor
-          text: entry_item.html
+          richWords: entry_item.html
           Accessible.role: Accessible.StaticText
           Accessible.name: entry_item.plainText
           onLinkActivated: function( link ) { archive_viewer_screen.activateLink( link ) }

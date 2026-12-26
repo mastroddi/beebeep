@@ -82,6 +82,13 @@ QString resolve( const QString& raw_data_folder, QString* error, const std::func
 
   QString resolved = raw_data_folder;
 
+  // Before any file call sees it: on Windows QFileInfo::absoluteFilePath() crashes on one (Qt 6.12.1).
+  if( resolved.contains( QChar( QChar::Null ) ) )
+  {
+    *error = QStringLiteral( "the path holds a null character, which no folder can have in its name" );
+    return QString();
+  }
+
   if( resolved.contains( QLatin1String( c_accountPlaceholder ) ) )
   {
     const QString raw_account_name = detect_account_name ? detect_account_name() : QString();

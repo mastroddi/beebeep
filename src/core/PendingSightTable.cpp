@@ -58,6 +58,28 @@ bool PendingSightTable::isRefused( const SightPeer& peer ) const noexcept
   return it != m_entries.cend() && it->state == State::Refused;
 }
 
+void PendingSightTable::noteLinkToCome( const SightPeer& peer )
+{
+  const auto it = m_entries.find( peer );
+  if( it != m_entries.end() )
+    ++it->linksToCome;
+}
+
+void PendingSightTable::noteLinkUp( const SightPeer& peer )
+{
+  const auto it = m_entries.find( peer );
+  if( it != m_entries.end() && it->linksToCome > 0 )
+    --it->linksToCome;
+}
+
+void PendingSightTable::openAgain( const SightPeer& peer, const Entry& gone, qint64 deadline_msecs )
+{
+  if( m_entries.contains( peer ) )
+    return;
+  open( peer, gone.minted, deadline_msecs );
+  m_entries[ peer ].linksToCome = gone.linksToCome;
+}
+
 void PendingSightTable::noteNetworkArrival( const SightPeer& peer, const NetworkArrival& arrival )
 {
   const auto it = m_entries.find( peer );

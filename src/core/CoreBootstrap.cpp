@@ -254,6 +254,11 @@ void CoreBootstrap::logRcFile() const
   qCInfo( lcApp ).noquote() << QStringLiteral( "%1: rc %2:" ).arg( m_executableName, LogText::ownPath( m_rcFilePath ) ) << rc.formWords();
   for( const QString& warning : rc.warnings() )
     qCWarning( lcApp ).noquote() << QStringLiteral( "%1: %2: %3" ).arg( m_executableName, LogText::ownPath( m_rcFilePath ), warning );
+  for( const QString& notice : { RcPolicy::relativeDataFolderNotice( m_rcFilePath ), RcPolicy::misreadDataFolderNotice( m_rcFilePath, dataFolder() ) } )
+  {
+    if( !notice.isEmpty() )
+      qCWarning( lcApp ).noquote() << QStringLiteral( "%1: %2: %3" ).arg( m_executableName, LogText::ownPath( m_rcFilePath ), notice );
+  }
   for( const QString& line : rc.describedLines() )
     qCInfo( lcApp ).noquote() << QStringLiteral( "%1: %2" ).arg( m_executableName, line );
 }

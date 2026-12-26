@@ -77,7 +77,7 @@ Item
       width: parent.width
       horizontalAlignment: Text.AlignHCenter
       wrapMode: Text.WordWrap
-      textFormat: Text.StyledText
+      textFormat: Text.StyledText // styled: our own words, and an icon of ours
       color: theme.textSecondaryColor
       //: %1 is an inline icon (an image tag), not text: keep it exactly.
       text: qsTr( "Use %1 beside a user to see their details." )

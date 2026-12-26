@@ -53,7 +53,8 @@
  * call fails (no daemon answers), that notification goes to the fallback
  * DesktopNotifier -- SystemTrayController's showMessage() -- and its
  * clicked() is relayed as this one's, so nothing upstream needs to know
- * which one showed it.
+ * which one showed it. **Without markup** (TrayText): the tray may hand
+ * its message, as it is, to the very daemon that refused it.
  *
  * **On Wayland a click brings its own permission** (`ActivationToken`,
  * sent just before `ActionInvoked`): without it GNOME refuses the focus to

@@ -48,7 +48,6 @@ Item
   readonly property string language: code_block.fields.language || ""
   readonly property int lineCount: code_block.fields.lineCount || 0
   readonly property int hiddenLineCount: code_block.fields.hiddenLineCount || 0
-  readonly property bool isStyled: ( code_block.fields.previewRichText || "" ).length > 0
   /** The widest the block asks for: the bubble sizes itself by it, up to its cap. */
   readonly property real naturalWidth: Math.max( 240, header_row.implicitWidth, code_text.implicitWidth + 2 * code_frame.padding )
 
@@ -149,13 +148,13 @@ Item
           policy: code_flick.interactive ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
         }
 
-        Text
+        RichWordsText
         {
           id: code_text
           objectName: "codePreviewText"
           // A tab drawn as four spaces, as an editor shows it: a Text has no tab stop of its own. Copy gives the tab.
-          text: code_block.isStyled ? code_block.fields.previewRichText : ( code_block.fields.previewText || "" ).replace( /\t/g, "    " )
-          textFormat: code_block.isStyled ? Text.RichText : Text.PlainText
+          plainWords: ( code_block.fields.previewText || "" ).replace( /\t/g, "    " )
+          richWords: code_block.fields.previewRichText || ""
           wrapMode: Text.NoWrap
           font.family: themeController.fixedFontFamily
           color: theme.textPrimaryColor

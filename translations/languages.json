@@ -3,7 +3,7 @@
   {"locale": "bg", "englishName": "Bulgarian", "nativeName": "Български", "status": "team", "credits": []},
   {"locale": "cs", "englishName": "Czech", "nativeName": "Čeština", "status": "team", "credits": []},
   {"locale": "de", "englishName": "German", "nativeName": "Deutsch", "status": "team", "credits": []},
-  {"locale": "el", "englishName": "Greek", "nativeName": "Ελληνικά", "status": "team", "credits": []},
+  {"locale": "el", "englishName": "Greek", "nativeName": "Ελληνικά", "status": "reviewed", "credits": ["Panagiotis Papazoglou"]},
   {"locale": "en", "englishName": "English", "nativeName": "English", "status": "native", "credits": []},
   {"locale": "es", "englishName": "Spanish (Latin America)", "nativeName": "Español (Latinoamérica)", "status": "team", "credits": []},
   {"locale": "es_ES", "englishName": "Spanish (Spain)", "nativeName": "Español (España)", "status": "team", "credits": []},

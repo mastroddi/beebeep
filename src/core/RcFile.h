@@ -51,6 +51,9 @@
  * lines() keeps what was made of each key written, in the file's order, for
  * the log and the support file.
  *
+ * **A path is read as written**: a backslash in it is a backslash, never
+ * an ini's escape; one or two of them between two folders are the same.
+ *
  * **Deliberately read only**: QSettings is asked for values and never
  * given one, so an administrator's file -- its comments, its line endings,
  * its 5.x keys -- stays as written.
@@ -68,6 +71,12 @@ public:
 
   /** @brief Reads rc_file_path; a missing or empty path is Format::Missing, holding nothing. */
   [[nodiscard]] static RcFile read( const QString& rc_file_path );
+  /**
+   * @brief The same with a path read through the ini's escapes, as versions up to 6.0.1 did: "D:\Data\{account}" as "D:ataaccount}".
+   *
+   * Only to find the folder such a version used (RcPolicy::misreadDataFolder()); nothing else reads the rc this way.
+   */
+  [[nodiscard]] static RcFile readWithEscapedPaths( const QString& rc_file_path );
 
   [[nodiscard]] inline const QString& filePath() const noexcept { return m_filePath; }
   [[nodiscard]] inline Format format() const noexcept { return m_format; }
@@ -112,6 +121,7 @@ public:
   [[nodiscard]] inline const QStringList& warnings() const noexcept { return m_warnings; }
 
 private:
+  [[nodiscard]] static RcFile read( const QString& rc_file_path, bool paths_as_written );
   void translate5x( const QHash<QString, QVariant>& written, QHash<QString, RcFileLine>& legacy_lines );
 
   QString m_filePath;

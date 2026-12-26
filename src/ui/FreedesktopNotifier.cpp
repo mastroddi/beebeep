@@ -25,6 +25,7 @@
 #include "FreedesktopNotifier.h"
 #include "FreedesktopNotificationIcon.h"
 #include "Log.h"
+#include "TrayText.h"
 
 #include <QCoreApplication>
 #include <QStandardPaths>
@@ -80,7 +81,11 @@ FreedesktopNotifier::FreedesktopNotifier( const QDBusConnection& bus, DesktopNot
   // Whether a body's markup is rendered decides how a peer's words are handed over; whether it sounds, whether the
   // system's own sound may be chosen. Asked at start, and again when another daemon takes the name.
   auto* daemon_watcher = new QDBusServiceWatcher( c_service, m_bus, QDBusServiceWatcher::WatchForOwnerChange, this );
-  connect( daemon_watcher, &QDBusServiceWatcher::serviceOwnerChanged, this, [ this ]() { askCapabilities(); } );
+  connect( daemon_watcher, &QDBusServiceWatcher::serviceOwnerChanged, this, [ this ]()
+  {
+    m_daemonReadsMarkup = true; // a new one's answer is not in yet: the safe guess again, never the old one's
+    askCapabilities();
+  } );
   askCapabilities();
 }
 
@@ -185,7 +190,7 @@ void FreedesktopNotifier::onNotified( uint notification_id, VNumber chat_id, con
 void FreedesktopNotifier::onNotifyFailed( const QString& title, const QString& text, VNumber chat_id, const QUuid& message_uuid )
 {
   if( mp_fallback )
-    mp_fallback->show( title, text, chat_id, message_uuid ); // the tray, where no daemon answers
+    mp_fallback->show( TrayText::withoutMarkup( title ), TrayText::withoutMarkup( text ), chat_id, message_uuid ); // the tray, where no daemon answers
 }
 
 void FreedesktopNotifier::withdraw( const QUuid& message_uuid )

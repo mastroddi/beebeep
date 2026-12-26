@@ -62,7 +62,8 @@ namespace DataFolderPath
  *
  * A raw_data_folder without the "{account}" token is returned unchanged
  * (after the length check) -- this is a no-op for every existing
- * --data-folder use, including an empty value (flag not given at all).
+ * --data-folder use, including an empty value (flag not given at all). One
+ * with a null character fails: no system has such a folder.
  *
  * @param raw_data_folder The --data-folder value exactly as given on the command line.
  * @param error Cleared on success; set to a human-readable reason on failure. Must not be null.

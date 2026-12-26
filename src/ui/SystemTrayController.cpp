@@ -24,6 +24,7 @@
 
 #include "SystemTrayController.h"
 #include "TrayBadgeIcon.h"
+#include "TrayText.h"
 #include "Log.h"
 #include "MainThreadStage.h"
 #if defined( Q_OS_WIN )
@@ -96,7 +97,7 @@ void SystemTrayController::setBadge( int count, bool attention )
 void SystemTrayController::setToolTipLine( const QString& line )
 {
   const MainThreadStage stage( "setting the tray icon's tooltip" );
-  m_trayIcon.setToolTip( line.isEmpty() ? QStringLiteral( "BeeBEEP" ) : QStringLiteral( "BeeBEEP\n%1" ).arg( line ) );
+  m_trayIcon.setToolTip( TrayText::toolTip( line ) );
   qCDebug( lcUi ) << qPrintable( objectName() ) << "tooltip:" << m_trayIcon.toolTip();
 }
 

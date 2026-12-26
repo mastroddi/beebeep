@@ -11795,6 +11795,17 @@ private:
    */
   void holdForSight( const SightPeer& peer, const Message& message );
 
+  /**
+   * @brief A held peer's last link is gone: forgotten (forgetUnjudgedPeer()), unless another link of it is still to come up.
+   *
+   * **Two links dialed at once**: the first may end after the second's
+   * identity was resolved to this same id and before it is up. Forgotten
+   * then, the row would go from under the second link, which would stay up
+   * for nobody: no declaration of ours on it, and closed by the peer as
+   * silent. Held afresh instead, for its own wait.
+   */
+  void endHeldPeer( const SightPeer& peer, const PendingSightTable::Entry& entry );
+
   /** @brief A held peer's last link is gone: a row this link made for it goes with it, never shown, unless another key is linked under it; a peer known before stays as it was. */
   void forgetUnjudgedPeer( const SightPeer& peer, const PendingSightTable::Entry& entry );
 
@@ -11827,6 +11838,14 @@ private:
    * @param gone_link The link that went: the address it listens at and the network it was on.
    */
   void rememberOutOfSight( VNumber user_id, const PeerLink& gone_link );
+
+  /**
+   * @brief Forgets where user was to be dialed again (rememberOutOfSight()) once a link of key on a network of ours is up and has declared.
+   *
+   * **Never at the link alone**: one that ends without a declaration, the
+   * peer silent, judged nothing and would leave nothing to dial.
+   */
+  void forgetRedialJudgedAfresh( const User& user, const QByteArray& key );
 
   /**
    * @brief The key of the joined network local_address is ours on: its interface and its fingerprint; empty when on none.

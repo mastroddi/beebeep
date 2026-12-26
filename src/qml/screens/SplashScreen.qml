@@ -408,7 +408,7 @@ Rectangle
       width: Math.min( implicitWidth, splash_screen.textWidth )
       wrapMode: Text.WordWrap
       horizontalAlignment: Text.AlignHCenter
-      textFormat: Text.StyledText
+      textFormat: Text.StyledText // styled: our own words and version
       text: qsTr( "Version %1" ).arg( "<b><font color=\"" + theme.splashHoneyColor + "\">" + Qt.application.version + "</font></b>" )
       font.pointSize: theme.fontSizeCaption
       color: theme.splashMutedTextColor

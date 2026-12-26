@@ -620,6 +620,19 @@ void Core::rememberOutOfSight( VNumber user_id, const PeerLink& gone_link )
                      << qPrintable( gone_link.remoteAddress.toString() ) << "out of sight -- dialed when our circles bring it in";
 }
 
+void Core::forgetRedialJudgedAfresh( const User& user, const QByteArray& key )
+{
+  // Under the key it proves, another key's entry being another peer's. **Only a link on a network of ours**: over
+  // Bluetooth or loopback its end remembers no address to dial, so the one kept would be lost (rememberOutOfSight()).
+  if( !user.isValid() || liveLinkWord( SightPeer{ user.id(), key } ) == nullptr )
+    return;
+  const QList<PeerLink> links = m_peerLinks.links( user.id() );
+  if( std::ranges::none_of( links, [ & ]( const PeerLink& link ) { return !link.isBluetooth() && linkKeyOf( user, link ) == key && !networkKeyOf( link.localAddress ).isEmpty(); } ) )
+    return;
+  m_outOfSightRedials.forget( user.privateUuid(), key );
+  m_networkStats.setOutOfSightRedialsKept( m_outOfSightRedials.size() );
+}
+
 void Core::onPeerRefusedOutOfSight( VNumber user_id )
 {
   if( !m_liveLinkWords.contains( user_id ) )
@@ -1209,6 +1222,7 @@ void Core::onSightDeclarationReceived( const SightPeer& peer, const Message& mes
   word.shared = circlesSharedBy( user, word.declaration, peer.key );
   word.arrival = ++m_sightDeclarationsArrived; // weighed against an Announce by which came later
   m_liveLinkWords[ user_id ].insert( peer.key, word );
+  forgetRedialJudgedAfresh( user, peer.key );
   if( is_person )
     applyLinkDeclaration( user_id );
   qCDebug( lcCore ) << qPrintable( objectName() ) << "user id" << user_id << ( is_person ? "declared class" : "under a key that is not confirmed theirs declared class" )
@@ -1289,6 +1303,22 @@ void Core::holdForSight( const SightPeer& peer, const Message& message )
       break;
   }
   overflow( peer );
+}
+
+void Core::endHeldPeer( const SightPeer& peer, const PendingSightTable::Entry& entry )
+{
+  if( entry.linksToCome == 0 )
+  {
+    forgetUnjudgedPeer( peer, entry );
+    return;
+  }
+  // Two links dialed at once: this one ended between the other's identity and its coming up. The other has our id for
+  // it already, so the row stays, and it is held and judged as a first link.
+  forgetWordsOf( peer );
+  if( !isLinkedPeer( peer.userId ) )
+    m_peerPreferencesOnTheirWay.remove( peer.userId );
+  m_pendingSight.openAgain( peer, entry, m_monotonicClock.elapsed() + m_keepaliveConfig.circlesHoldWaitMsecs );
+  qCDebug( lcCore ) << qPrintable( objectName() ) << "keeps user id" << peer.userId << "held --" << entry.linksToCome << "link(s) of it still to come up";
 }
 
 void Core::forgetUnjudgedPeer( const SightPeer& peer, const PendingSightTable::Entry& entry )

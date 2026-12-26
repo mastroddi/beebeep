@@ -164,7 +164,7 @@ Item
                 objectName: "allTipsText"
                 Layout.fillWidth: true
                 Layout.leftMargin: 26
-                textFormat: Text.StyledText // our words, escaped by TipController, the ** words in bold
+                textFormat: Text.StyledText // styled: our words, escaped by TipController, the ** words in bold
                 text: tip_item.modelData.text
                 wrapMode: Text.WordWrap
                 color: theme.textPrimaryColor

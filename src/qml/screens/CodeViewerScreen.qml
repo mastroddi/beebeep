@@ -226,17 +226,15 @@ Item
               id: line_measure
               model: viewer_screen.lines.length
 
-              Text
+              RichWordsText
               {
                 required property int index
                 objectName: "codeViewerLine" + index
                 // An empty line drawn as one space, so it keeps its row beside its number: an empty Text has no height.
                 readonly property string shownLine: viewer_screen.lines[ index ].length > 0 ? viewer_screen.lines[ index ] : " "
                 width: wrap_switch.checked ? code_column.width : implicitWidth
-                text: viewer_screen.query.trim().length > 0
-                      ? codeViewer.richLine( shownLine, viewer_screen.query, theme.searchMatchColor )
-                      : shownLine.replace( /\t/g, "    " ) // a tab as four spaces: a Text has no tab stop
-                textFormat: viewer_screen.query.trim().length > 0 ? Text.RichText : Text.PlainText
+                plainWords: shownLine.replace( /\t/g, "    " ) // a tab as four spaces: a Text has no tab stop
+                richWords: viewer_screen.query.trim().length > 0 ? codeViewer.richLine( shownLine, viewer_screen.query, theme.searchMatchColor ) : ""
                 wrapMode: wrap_switch.checked ? Text.WrapAnywhere : Text.NoWrap
                 color: theme.textPrimaryColor
                 font.family: themeController.fixedFontFamily

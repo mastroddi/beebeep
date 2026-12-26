@@ -18,6 +18,7 @@ Version=1
 
 [DataFolder]
 ; The data folder of every user, locked. {account} is the user's account name.
+; A whole path, from the drive, the server or the root, with \ or /, and no \ at its end.
 ;Path=\\server\beebeep\{account}
 
 [HostsFile]

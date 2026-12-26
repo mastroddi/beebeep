@@ -112,6 +112,7 @@ public:
     bool bluetooth{ false };                /**< A Bluetooth link of it is up. */
     QList<HeldMessage> held;                /**< What it sent before its declaration, in order, each with how it came. */
     qint64 heldBytes{ 0 };                  /**< The size on the wire of what held keeps. */
+    int linksToCome{ 0 };                   /**< Links whose identity was resolved and that are not up yet: they come up on the row this entry keeps. */
     quint64 openedOrder{ 0 };               /**< Counts up with each open(): the smaller, the longer it has waited. */
   };
 
@@ -154,6 +155,24 @@ public:
 
   /** @brief Whether peer was refused and its links are closing. */
   [[nodiscard]] bool isRefused( const SightPeer& peer ) const noexcept;
+
+  /** @brief A link of peer had its identity resolved: it is to come up (noteLinkUp()), whatever ends meanwhile. A no-op without an entry. */
+  void noteLinkToCome( const SightPeer& peer );
+
+  /** @brief A link noteLinkToCome() told of is up. */
+  void noteLinkUp( const SightPeer& peer );
+
+  /**
+   * @brief Starts afresh, for the links still to come, what entry was when its last link ended.
+   *
+   * **Afresh, never as it stood**: a link that comes up on a refused entry
+   * would be closed without our declaration, and on one that already sent
+   * it would never be given it.
+   * @param peer Whose it was; a no-op when it has an entry.
+   * @param gone What noteTransportGone() returned.
+   * @param deadline_msecs When the wait ends, for a link that never comes too.
+   */
+  void openAgain( const SightPeer& peer, const Entry& gone, qint64 deadline_msecs );
 
   /** @brief A network link of peer is up: what Core runs on admission (the latest arrival replaces an earlier one). */
   void noteNetworkArrival( const SightPeer& peer, const NetworkArrival& arrival );

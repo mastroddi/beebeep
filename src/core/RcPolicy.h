@@ -77,12 +77,45 @@ namespace RcPolicy
  * check) -- an admin's own {account} typo or oversized path is just as
  * much a hard failure as a user's own would be, not silently ignored.
  *
+ * **A path of another system is refused too**: a drive's or a server's,
+ * read on Linux or macOS, would be an odd folder nobody meant. **Never a
+ * relative one**: earlier versions and 5.x took it, and an office that has
+ * one must still start; relativeDataFolderNotice() says what it does.
+ *
  * @param rc_file_path The rc file to read; either form (RcFile), "[DataFolder]" group.
  * @param error Cleared on success (including the "no policy" case); set to a human-readable reason on failure. Must not be null.
  * @param detect_account_name Overridable for tests; defaults to LocalIdentity::detectOsAccount().accountName -- see DataFolderPath::resolve().
  */
 [[nodiscard]] QString dataFolderOverride( const QString& rc_file_path, QString* error,
                                            const std::function<QString()>& detect_account_name = []() { return LocalIdentity::detectOsAccount().accountName; } );
+
+/** @brief The words for the log when "DataFolder/Path" is relative, so that the folder hangs on where BeeBEEP is started from; empty otherwise. */
+[[nodiscard]] QString relativeDataFolderNotice( const QString& rc_file_path );
+
+/**
+ * @brief The data folder versions up to 6.0.1 made of the same "DataFolder/Path", when it is another one; empty otherwise.
+ *
+ * They read a backslash as an ini's escape, "D:\Data\{account}" as
+ * "D:ataaccount}" (RcFile::readWithEscapedPaths()), and an office may have
+ * its data there. **Relative as they used it**: to the folder this program
+ * was started in, so another way of starting it led elsewhere, and only this
+ * start's is looked at. **Empty too for a folder named from "0"**: they read
+ * "\0" as a null character, which DataFolderPath::resolve() refuses, and
+ * did not start with it.
+ */
+[[nodiscard]] QString misreadDataFolder( const QString& rc_file_path,
+                                         const std::function<QString()>& detect_account_name = []() { return LocalIdentity::detectOsAccount().accountName; } );
+
+/**
+ * @brief The words for the log when there is data in misreadDataFolder(), another folder than the one in force: both paths; empty otherwise.
+ *
+ * **Whatever the folder in force holds**: it has a database of its own from
+ * the second start on, and an administrator reads the log days later.
+ * Nothing is moved: that folder may hold the data of several accounts, and
+ * which is whose only the administrator can say.
+ */
+[[nodiscard]] QString misreadDataFolderNotice( const QString& rc_file_path, const QString& data_folder,
+                                               const std::function<QString()>& detect_account_name = []() { return LocalIdentity::detectOsAccount().accountName; } );
 
 /**
  * @brief This version's places for beebeep.rc, highest first; none an ordinary user can write for another.

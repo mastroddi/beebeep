@@ -29,6 +29,7 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <QSettings>
 
 #include <algorithm>
@@ -74,19 +75,70 @@ QString legacyPath( const char* section, const char* key )
   return QString::fromLatin1( section ) + QLatin1Char( '/' ) + QString::fromLatin1( key );
 }
 
+/** @brief The keys whose value is a path: read as an administrator writes one, never through the ini's escapes. */
+bool isPathKey( const QString& lowered_path )
+{
+  static const QStringList path_keys = { lowered( RcKeys::c_dataFolderPath.path() ), QStringLiteral( "beebeep/datafolderpath" ) };
+  return path_keys.contains( lowered_path );
+}
+
 /**
- * @brief Where each key stands in the file's text: lower-case "section/key" -> its index.
+ * @brief A path as an administrator means it after its "=": "\\server\share\{account}", "D:\Data", in quotes or not.
+ *
+ * **The rule**: any run of backslashes is one separator, but two or more
+ * at the very start are the two of a server's name. A path written plain,
+ * with each backslash doubled as an ini asks, or half and half is then one
+ * and the same path.
+ *
+ * **Deliberately not what QSettings makes of it**: an ini takes every
+ * backslash as an escape, so "\\server\beebeep\{account}" comes back as
+ * "\server", a backspace and "eebeepaccount}" -- another folder, the same
+ * one for every account.
+ */
+QString pathAsWritten( const QString& written )
+{
+  QString path = written.trimmed();
+  if( const qsizetype closing = path.startsWith( QLatin1Char( '"' ) ) ? path.indexOf( QLatin1Char( '"' ), 1 ) : -1; closing > 0 )
+    path = path.mid( 1, closing - 1 );
+  else if( const qsizetype comment = path.indexOf( QLatin1Char( ';' ) ); comment >= 0 )
+    path = path.left( comment ).trimmed(); // as QSettings: a comment may follow a value
+
+  static const QRegularExpression runs( QStringLiteral( "\\\\+" ) );
+  const bool names_server = path.startsWith( QLatin1String( "\\\\" ) );
+  path.replace( runs, QStringLiteral( "\\" ) );
+  return names_server ? QLatin1Char( '\\' ) + path : path;
+}
+
+/** @brief Whether the line goes on into the next one for QSettings: its last backslash escapes the line's end, not another backslash. */
+bool joinsTheNextLine( const QString& line )
+{
+  qsizetype backslashes = 0;
+  while( backslashes < line.size() && line.at( line.size() - 1 - backslashes ) == QLatin1Char( '\\' ) )
+    ++backslashes;
+  return backslashes % 2 == 1;
+}
+
+/** @brief What the file's own text says, beside what QSettings makes of it. */
+struct WrittenText
+{
+  QHash<QString, int> order;     // lower-case "section/key" -> its index
+  QHash<QString, QString> paths; // lower-case "section/key" -> the path, for isPathKey()
+  QStringList joinedKeys;        // the keys whose line goes on into the next one
+};
+
+/**
+ * @brief Reads the file's text for what QSettings does not give: the keys' order, the paths as written.
  *
  * QSettings gives the keys sorted; the log follows the file. A key spelled
  * in a way this simple reading misses (an escape) gets no index and comes
- * after the others.
+ * last.
  */
-QHash<QString, int> fileOrder( const QString& rc_file_path )
+WrittenText readText( const QString& rc_file_path )
 {
-  QHash<QString, int> order;
+  WrittenText text;
   QFile file( rc_file_path );
   if( !file.open( QIODevice::ReadOnly ) )
-    return order;
+    return text;
   QString section;
   int index = 0;
   for( const QByteArray& raw_line : file.readAll().split( '\n' ) )
@@ -107,10 +159,14 @@ QHash<QString, int> fileOrder( const QString& rc_file_path )
     QString key = QString::fromUtf8( QByteArray::fromPercentEncoding( line.left( equals ).trimmed().toUtf8() ) );
     key.replace( QLatin1Char( '\\' ), QLatin1Char( '/' ) );
     const QString path = section.isEmpty() ? key : section + QLatin1Char( '/' ) + key;
-    if( !order.contains( lowered( path ) ) )
-      order.insert( lowered( path ), index++ );
+    if( joinsTheNextLine( line ) )
+      text.joinedKeys.append( path );
+    if( isPathKey( lowered( path ) ) )
+      text.paths.insert( lowered( path ), pathAsWritten( line.mid( equals + 1 ) ) ); // the last one written, as QSettings
+    if( !text.order.contains( lowered( path ) ) )
+      text.order.insert( lowered( path ), index++ );
   }
-  return order;
+  return text;
 }
 /** @brief Two 5.x values alike as a 5.x client read them: trimmed, any case, a boolean as true/1 or false/0. */
 bool sameLegacyValue( const QString& written, const QString& default_value )
@@ -130,6 +186,16 @@ bool sameLegacyValue( const QString& written, const QString& default_value )
 
 RcFile RcFile::read( const QString& rc_file_path )
 {
+  return read( rc_file_path, true );
+}
+
+RcFile RcFile::readWithEscapedPaths( const QString& rc_file_path )
+{
+  return read( rc_file_path, false );
+}
+
+RcFile RcFile::read( const QString& rc_file_path, bool paths_as_written )
+{
   RcFile rc;
   rc.m_filePath = rc_file_path;
   if( rc_file_path.isEmpty() || !QFileInfo( rc_file_path ).isFile() )
@@ -141,6 +207,15 @@ RcFile RcFile::read( const QString& rc_file_path )
   QStringList written_paths = settings.allKeys();
   for( const QString& path : std::as_const( written_paths ) )
     written.insert( lowered( path ), settings.value( path ) );
+  const WrittenText text = readText( rc_file_path );
+  for( auto it = text.paths.cbegin(); it != text.paths.cend(); ++it )
+  {
+    if( paths_as_written && written.contains( it.key() ) )
+      written.insert( it.key(), it.value() );
+  }
+  // QSettings joins such a line with the next one, a [Section] too: the keys after it are lost, or read as another section's.
+  for( const QString& path : text.joinedKeys )
+    rc.m_warnings.append( QStringLiteral( "%1 ends with a backslash, which joins it with the line after it -- write it without" ).arg( path ) );
 
   const QString version_path = lowered( RcKeys::c_policyVersion.path() );
   if( written.contains( version_path ) )
@@ -162,8 +237,7 @@ RcFile RcFile::read( const QString& rc_file_path )
   if( rc.m_format == Format::Legacy5x )
     rc.translate5x( written, legacy_lines );
 
-  const QHash<QString, int> order = fileOrder( rc_file_path );
-  std::stable_sort( written_paths.begin(), written_paths.end(), [&order]( const QString& left, const QString& right ) {
+  std::stable_sort( written_paths.begin(), written_paths.end(), [&order = text.order]( const QString& left, const QString& right ) {
     return order.value( lowered( left ), std::numeric_limits<int>::max() ) < order.value( lowered( right ), std::numeric_limits<int>::max() );
   } );
   for( const QString& path : std::as_const( written_paths ) )

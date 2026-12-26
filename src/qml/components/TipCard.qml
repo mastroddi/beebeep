@@ -94,7 +94,7 @@ Item
     id: measure
     visible: false
     width: tip_text.width
-    textFormat: Text.StyledText
+    textFormat: Text.StyledText // styled: our own words, escaped by TipController, the ** words in bold
     text: tip_text.text
     font: tip_text.font
     wrapMode: Text.WordWrap // fits: never shown, it only counts the lines
@@ -168,7 +168,7 @@ Item
             id: tip_text
             objectName: "tipText"
             width: parent.width
-            textFormat: Text.StyledText
+            textFormat: Text.StyledText // styled: our own words, escaped by TipController, the ** words in bold
             text: tipController.currentText
             wrapMode: Text.WordWrap
             // **Not elided**: Qt elides at the full width, under the button; the

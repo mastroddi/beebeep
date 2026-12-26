@@ -2310,6 +2310,8 @@ set(UI_SOURCES
   src/ui/ChatArchiveImageCache.cpp
   src/ui/ChatArchiveImageProvider.h
   src/ui/ChatArchiveImageProvider.cpp
+  src/ui/ArchivePictures.h
+  src/ui/ArchivePictures.cpp
   src/ui/AttachmentThumbnailMaker.h
   src/ui/AttachmentThumbnailMaker.cpp
   src/ui/SafePictureReader.h
@@ -2436,6 +2438,8 @@ set(UI_SOURCES
   src/ui/FileTransferListModel.cpp
   src/ui/ClipboardController.h
   src/ui/ClipboardController.cpp
+  src/ui/InertTextDocument.h
+  src/ui/InertTextDocument.cpp
   src/ui/CodeViewer.h
   src/ui/CodeViewer.cpp
   src/ui/LanguageListModel.h
@@ -2594,6 +2598,8 @@ if(NOT ANDROID AND NOT IOS)
     src/ui/TrayHideNotice.cpp
     src/ui/TrayBadgeIcon.h
     src/ui/TrayBadgeIcon.cpp
+    src/ui/TrayText.h
+    src/ui/TrayText.cpp
     src/ui/AppBadge.h
     src/ui/AppBadge.cpp
     src/ui/DataFolderHeldPrompt.h
@@ -2823,6 +2829,9 @@ set_source_files_properties(src/qml/components/NameListText.js
 set_source_files_properties(src/qml/components/FileSizeText.js
   PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE
 )
+set_source_files_properties(src/qml/components/RichWords.js
+  PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE
+)
 set_source_files_properties(src/qml/components/KeepMessagesText.js
   PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE
 )
@@ -2973,6 +2982,8 @@ qt_add_qml_module(beebeep
     src/qml/components/PlainLabel.qml
     src/qml/components/CheckedLine.qml
     src/qml/components/PlainText.qml
+    src/qml/components/RichWordsEdit.qml
+    src/qml/components/RichWordsText.qml
     src/qml/components/PlainToolTip.qml
     src/qml/components/ButtonFlow.qml
     src/qml/components/NoticeBar.qml
@@ -3086,6 +3097,7 @@ qt_add_qml_module(beebeep
     src/qml/components/PresenceText.js
     src/qml/components/KeepMessagesText.js
     src/qml/components/FileSizeText.js
+    src/qml/components/RichWords.js
     src/qml/components/ArchiveText.js
     src/qml/components/IconSource.js
     src/qml/components/ListKeyboard.js

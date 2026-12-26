@@ -166,7 +166,10 @@ VNumber Core::resolveIncomingPeerIdentity( const QUuid& peer_uuid, bool judged_o
   // whose circles are not judged yet; a second link of a peer already in
   // sight is not held again -- **under the same key**: another key is judged on its own.
   if( judged_on_link && m_holdsPeersUntilJudged && !( isLinkedPeer( user_id ) && judgedKeysOf( user_id ).contains( key ) ) )
+  {
     m_pendingSight.open( SightPeer{ user_id, key }, !was_already_known, m_monotonicClock.elapsed() + m_keepaliveConfig.circlesHoldWaitMsecs );
+    m_pendingSight.noteLinkToCome( SightPeer{ user_id, key } );
+  }
 
   // **Deliberately not User::Online here**: a resolved identity is not a
   // usable link yet -- the connection can still lose a duplicate round or
@@ -2533,17 +2536,11 @@ void Core::onPeerLinkUp( VNumber user_id, const PeerLink& link )
   // it was when judgeProvenKey() ran: the pin may have moved in between.
   PeerLink recorded = link;
   const User linked_user = m_userManager.findUser( user_id );
-  // Linked again: its link judges it afresh -- under the key it proves, another key's entry being another peer's.
-  // **Only a link on a network of ours**: over Bluetooth or loopback its end remembers no address to dial, so the one
-  // kept would be lost (rememberOutOfSight()).
-  if( !link.isBluetooth() && !networkKeyOf( link.localAddress ).isEmpty() )
-  {
-    m_outOfSightRedials.forget( linked_user.privateUuid(), link.staticKey.isEmpty() ? linked_user.e2ePublicKey() : link.staticKey );
-    m_networkStats.setOutOfSightRedialsKept( m_outOfSightRedials.size() );
-  }
   const QByteArray& pinned_key = linked_user.e2ePublicKey();
   recorded.isDisputed = link.provesOtherKeyThan( pinned_key );
   m_peerLinks.addLink( user_id, recorded, preferIPv6() );
+  m_pendingSight.noteLinkUp( SightPeer{ user_id, linkKeyOf( linked_user, link ) } );
+  forgetRedialJudgedAfresh( linked_user, linkKeyOf( linked_user, link ) ); // its declaration may have come before its link was announced
   syncLeaseLinks( user_id );
 #ifdef BEEBEEP_USE_LEGACY_BRIDGE
   notePlaceOfFirstKeyToConfirm( user_id, link );
@@ -3139,7 +3136,7 @@ void Core::onPeerDisconnected( VNumber user_id )
   {
     const SightPeer peer{ user_id, key };
     if( const std::optional<PendingSightTable::Entry> gone = m_pendingSight.noteTransportGone( peer, false ); gone.has_value() )
-      forgetUnjudgedPeer( peer, *gone );
+      endHeldPeer( peer, *gone );
   }
   if( hasLegacyLink( user_id ) )
     return; // a native link under a 5.x contact's uuid ended: theirs is up
@@ -3190,7 +3187,7 @@ void Core::forgetKeyOfGoneLink( VNumber user_id, const PeerLink& gone_link )
   if( !key_on_transport && m_pendingSight.contains( peer ) )
   {
     if( const std::optional<PendingSightTable::Entry> gone = m_pendingSight.noteTransportGone( peer, gone_link.isBluetooth() ); gone.has_value() )
-      forgetUnjudgedPeer( peer, *gone );
+      endHeldPeer( peer, *gone );
   }
   else if( std::ranges::none_of( links, [ & ]( const PeerLink& link ) { return linkKeyOf( user, link ) == peer.key; } ) )
   {
@@ -3230,7 +3227,7 @@ void Core::onBluetoothPeerDisconnected( VNumber user_id )
   {
     const SightPeer peer{ user_id, key };
     if( const std::optional<PendingSightTable::Entry> gone = m_pendingSight.noteTransportGone( peer, true ); gone.has_value() )
-      forgetUnjudgedPeer( peer, *gone );
+      endHeldPeer( peer, *gone );
   }
   if( !held_keys.isEmpty() && !was_reachable )
     return;
@@ -4538,7 +4535,12 @@ void Core::onPeerLinkJoined( VNumber user_id, const NetworkAddress& network_addr
   if( m_pendingSight.contains( peer ) )
   {
     if( m_pendingSight.isRefused( peer ) )
+    {
+      // **Our declaration on this link too, before its Bye**: of two dialed at once the first took it away with it,
+      // and a peer whose row went with that link has nothing else to dial us again by (OutOfSightRedials).
+      sendSightDeclaration( peer );
       awaitSight( peer );
+    }
     return;
   }
 

@@ -51,6 +51,7 @@
 #include "AttachmentThumbnailCache.h"
 #include "ChatArchiveEntryModel.h"
 #include "ChatArchiveImageCache.h"
+#include "ArchivePictures.h"
 #include "ChatArchiveImageProvider.h"
 #include "ChatArchiveListModel.h"
 #include "FileTransferListModel.h"
@@ -1631,6 +1632,8 @@ int runBeeBEEP( int argc, char* argv[] )
   qml_engine.rootContext()->setContextProperty( "fileTransferListModel", &file_transfer_list_model );
   qml_engine.rootContext()->setContextProperty( "chatArchiveListModel", &chat_archive_list_model );
   qml_engine.rootContext()->setContextProperty( "chatArchiveEntryModel", &chat_archive_entry_model );
+  ArchivePictures archive_pictures( qml_engine ); // the only pictures an archived chat's markup may show
+  qml_engine.rootContext()->setContextProperty( "archivePictures", &archive_pictures );
   qml_engine.rootContext()->setContextProperty( "clipboardController", &clipboard_controller );
   qml_engine.rootContext()->setContextProperty( "attachmentOpener", &attachment_opener );
   qml_engine.rootContext()->setContextProperty( "codeViewer", &code_viewer );
