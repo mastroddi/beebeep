@@ -331,10 +331,10 @@ void Core::receiveMeshBeep( const CompactInbox::Fact& fact )
     return;
   }
   // **A stranger's text is plain**: cleaned as a name is, line breaks kept -- no direction override, no control.
-  const QString text = from_stranger ? TextRules::cleanMultiLine( fact.text, TextRules::c_maxDefaultChatUtf8Bytes ) : fact.text;
-  if( text.isEmpty() || !TextRules::isDefaultChatTextWithinLimit( text ) )
+  const QString text = from_stranger ? TextRules::cleanMultiLine( fact.text, TextRules::c_maxMeshBeepUtf8Bytes ) : fact.text;
+  if( text.isEmpty() || !TextRules::isMeshBeepTextWithinLimit( text ) )
   {
-    qCWarning( lcCore ) << qPrintable( objectName() ) << "discarding a mesh beep of" << TextRules::utf8Size( fact.text ) << "bytes from user id" << sender_id << "-- empty or over the room's limit";
+    qCWarning( lcCore ) << qPrintable( objectName() ) << "discarding a mesh beep of" << TextRules::utf8Size( fact.text ) << "bytes from user id" << sender_id << "-- empty or over the mesh's limit";
     return;
   }
   // The room's pace, as for a copy over a Message link: one already waiting for its save is not a new one.
@@ -703,9 +703,16 @@ bool Core::hasAnyoneOnlyOverMesh() const
 
 void Core::floodBeepOverMesh( const ChatMessage& message )
 {
-  if( mp_signingIdentity == nullptr || message.hasAttachment() || message.isPoll() || message.isCode() || message.text().isEmpty()
-      || !TextRules::isDefaultChatTextWithinLimit( message.text() ) )
+  if( mp_signingIdentity == nullptr || message.hasAttachment() || message.isPoll() || message.isCode() || message.text().isEmpty() )
     return;
+  if( !TextRules::isMeshBeepTextWithinLimit( message.text() ) )
+  {
+    // Taken while nothing could go over the mesh. **Never cut**: under one uuid, whoever got the short text first would keep it.
+    if( m_bluetoothAlwaysOn )
+      qCDebug( lcCore ) << qPrintable( objectName() ) << "mesh: a beep of" << TextRules::utf8Size( message.text() ) << "bytes is not flooded, at most" << TextRules::c_maxMeshBeepUtf8Bytes
+                         << "-- it went over the links only";
+    return;
+  }
 
   const SmartMeshBeep::Facts facts = meshBeepFacts();
   if( !SmartMeshBeep::canMatter( facts ) )
@@ -753,7 +760,7 @@ QByteArray Core::publicBeepEnvelope( const QUuid& message_uuid, quint32 written_
 #if !defined( QT_NO_DEBUG )
 QUuid Core::sendDebugCallForHelp( const QString& text )
 {
-  if( text.isEmpty() || !TextRules::isDefaultChatTextWithinLimit( text ) )
+  if( text.isEmpty() || !TextRules::isMeshBeepTextWithinLimit( text ) )
     return QUuid();
   const QUuid uuid = QUuid::createUuid();
   const QByteArray envelope = publicBeepEnvelope( uuid, static_cast<quint32>( m_clockGuard.nowUtc().toSecsSinceEpoch() ), text, true );

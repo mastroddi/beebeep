@@ -1477,7 +1477,7 @@ int runBeeBEEP( int argc, char* argv[] )
     session_probe = std::make_unique<AlwaysActiveSessionProbe>();
 #endif
   }
-  SessionActivityWatcher session_activity_watcher( *session_probe );
+  SessionActivityWatcher session_activity_watcher( *session_probe, SessionActivityWatcher::windowsOn( QGuiApplication::platformName() ) );
   const auto follow_session = [ &new_messages_bar, &notification_controller, &session_activity_watcher ]()
   {
     new_messages_bar.setSessionActive( session_activity_watcher.isSessionActive() );

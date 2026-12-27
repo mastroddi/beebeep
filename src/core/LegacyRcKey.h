@@ -79,6 +79,7 @@ struct LegacyRcKey
   Verdict verdict;          /**< What this version makes of it. */
   Translation translation;  /**< How, for a used key. */
   const char* defaultValue; /**< What a 5.x client wrote for it when nobody chose, as text; nullptr when it hung on the platform. */
+  bool isSecret{ false };   /**< Its value is never said, in the log or in a support file (RcFile::describedLines()). */
 };
 
 #endif // MM_LEGACYRCKEY_H

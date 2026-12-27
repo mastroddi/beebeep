@@ -54,7 +54,7 @@ enum class CommandReplyCode : quint8
   InvalidType,              /**< An argument of the wrong JSON type: a number for a string, a bool for an id. */
   InvalidValue,             /**< An argument of the right type outside its bounds: an enum, a range, a length, a format. */
   DefaultChatTooManyPeople, /**< `send_message` to the room of whoever is online now over its cap. */
-  DefaultChatTooLong,       /**< `send_message` to the room over its 200 bytes of UTF-8. */
+  DefaultChatTooLong,       /**< `send_message` to the room over the bytes it may hold now (Core::maxDefaultChatTextBytes()). */
   DefaultChatTooFast,       /**< `send_message` to the room faster than its pace. */
   DefaultChatNobodyOnline,  /**< `send_message` to the room with nobody in it to receive the message. */
   DefaultChatTextOnly,      /**< `send_message` of code to the room, which takes plain text only. */

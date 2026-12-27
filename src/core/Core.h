@@ -1992,6 +1992,22 @@ public:
   [[nodiscard]] inline int defaultChatOnlineUsersPeak() const noexcept;
 
   /**
+   * @brief How many bytes of UTF-8 a message to the room may hold now: the writer's limit, the only place that says it.
+   *
+   * TextRules::c_maxMeshBeepUtf8Bytes while Bluetooth may carry it,
+   * TextRules::c_maxDefaultChatUtf8Bytes otherwise. **Bluetooth may carry
+   * it** when this BeeBEEP uses Bluetooth and "Bluetooth always on" is
+   * chosen, whatever the radio, the permission or the foreground say now
+   * (each comes back by itself), or a Bluetooth search is under way.
+   *
+   * **The short one also for whoever is linked on the LAN**: one message
+   * has one uuid, and who got a cut text from the air first would keep it.
+   * A change is announced by maxDefaultChatTextBytesChanged(); a send and
+   * an edit are judged by what it says at that instant.
+   */
+  [[nodiscard]] int maxDefaultChatTextBytes() const;
+
+  /**
    * @brief How many people a message to the room would reach this instant: the count of its recipients, 0 while the local user does not take part.
    *
    * **The recipients' own rule, never the online count**: participating,
@@ -2616,7 +2632,7 @@ public:
    * the caller (QML); this method doesn't itself enforce a length cap.
    * **The room of whoever is online now (ID_DEFAULT_CHAT) has four
    * refusals of its own** (admitDefaultChatSend(), recorded in
-   * lastDefaultChatRefusal()): over 200 bytes of UTF-8, nobody in it to
+   * lastDefaultChatRefusal()): over maxDefaultChatTextBytes(), nobody in it to
    * receive the message, over its cap, over our pace. A reply there sends the quoted uuid alone; our own
    * copy keeps the quotation.
    * @param chat_id Target chat: ID_DEFAULT_CHAT, a CustomGroup id, or a peer's userId.
@@ -7057,6 +7073,9 @@ signals:
   /** @brief A new beacon id and presence -- a rotation, or who may recognise this device changed; both empty for nobody. Meant for BluetoothManager::setOwnPresence(), emitted before bluetoothAlwaysOnRequested( true ). */
   void bluetoothOwnPresenceChanged( const QByteArray& beacon_id, const QByteArray& presence );
 
+  /** @brief What this device gives to be read while a search runs and nothing of its own is served: before each bluetoothSearchRequested(), fresh for each. Meant for BluetoothManager::setSearchPresence(). */
+  void bluetoothSearchPresenceChanged( const QByteArray& presence );
+
   /** @brief A contact heard near has messages waiting: dial them over Bluetooth, with their pinned static key for an IK handshake. Meant for BluetoothManager::dialContact(). */
   void bluetoothContactDialRequested( const QUuid& owner, const QByteArray& static_key );
 
@@ -7251,6 +7270,9 @@ signals:
    * @param reason The sentence to show while refused; empty when allowed.
    */
   void defaultChatSendingChanged( bool allowed, int online_users_peak, const QString& reason );
+
+  /** @brief maxDefaultChatTextBytes() changed: the person's Bluetooth choice, or a Bluetooth search beginning or ending. */
+  void maxDefaultChatTextBytesChanged( int max_bytes );
 
   /**
    * @brief defaultChatReachableUsers() changed: somebody arrived in the room or left it, or the local user joined or left it.
@@ -9610,6 +9632,27 @@ private:
   /** @brief A new beacon id and the presence behind it, slots chosen by SmartPresenceSlots among whoever may recognise this device, and a new session key for public beeps; bluetoothOwnPresenceChanged(). */
   void rotateOwnBluetoothPresence();
 
+  /** @brief No beacon id and no presence from now on, on the links open too; bluetoothOwnPresenceChanged() with both empty. */
+  void clearOwnBluetoothPresence();
+
+  /**
+   * @brief Gives the presence a search serves where the always-on air has none; bluetoothSearchPresenceChanged().
+   *
+   * **Always of the same form**: with nobody who may recognise this device
+   * every slot is random, so a stranger who reads it learns nothing of who
+   * is allowed. A beacon id of its own, fresh each time and never advertised.
+   */
+  void renewBluetoothSearchPresence();
+
+  /** @brief Who may recognise this device changed: rotateOwnBluetoothPresence() while on the air, renewBluetoothSearchPresence() for a search under way. */
+  void renewWhoRecognisesMe();
+
+  /** @brief Whom a slot is made for in the presence of m_ownBluetoothPresenceRotation, among candidates. */
+  [[nodiscard]] QList<BluetoothRecognition::Contact> bluetoothPresenceRecipients( const QList<SmartPresenceSlots::Candidate>& candidates ) const;
+
+  /** @brief The presence behind beacon_id for recipients, valid for one rotation. */
+  [[nodiscard]] QByteArray bluetoothPresenceFor( const QByteArray& beacon_id, const QList<BluetoothRecognition::Contact>& recipients );
+
   /** @brief What the compact inbox takes from Public envelopes, from the switches and the rc now. */
   void applyPublicListening();
 
@@ -9742,7 +9785,7 @@ private:
    *
    * **Deliberately whole, never cut**: a piece would hide the kind, the
    * time and the content kind every relay judges a public packet by. The
-   * room's limit and the longest name fit in one envelope a relay carries.
+   * mesh's limit and the longest name fit in one envelope a relay carries.
    */
   void floodBeepOverMesh( const ChatMessage& message );
 
@@ -10004,7 +10047,8 @@ private:
    * reply is first sent to the database for the message it quotes
    * (quotedMessageLookupRequested(), then
    * onQuotedMessageLookupCompleted()), since only its uuid travels. The
-   * limit of 200 bytes is the writer's: a longer text is taken whole.
+   * limit of maxDefaultChatTextBytes() is the writer's; what the room does
+   * not take here goes by SmartDefaultChatPlacement.
    *
    * **Does not itself emit chatMessageAdded() or enqueue a
    * DeliveryAck** -- tracks the message in m_inbox and emits
@@ -10210,6 +10254,9 @@ private:
 
   /** @brief Counts a just-surfaced received message as unread, and as an unread mention of the local user when it is one, announcing each change. */
   void countUnread( const ChatMessage& chat_message );
+
+  /** @brief Announces maxDefaultChatTextBytes() when it is another one: called wherever one of its facts changes. */
+  void noteDefaultChatTextLimit();
 
   /**
    * @brief Counts the room's recipients now and tells SmartDefaultChatCap, announcing a flip (defaultChatSendingChanged()) and a new reach (defaultChatReachChanged()).
@@ -14649,6 +14696,8 @@ private:
   bool m_bluetoothAdapterPowered{ false }; /**< See setBluetoothAdapterPowered(): false until the watch reads a powered adapter. */
   bool m_applicationForeground{ true };
   bool m_bluetoothAlwaysOn{ false };
+  bool m_bluetoothSearchUnderWay{ false }; /**< From startBluetoothSearch() to stopBluetoothSearch(), or to the problem that ended it. */
+  int m_toldDefaultChatTextBytes{ 0 };     /**< What maxDefaultChatTextBytesChanged() last told; 0 before the first. */
   bool m_systemSuspended{ false }; /**< See isSystemSuspended(). */
   /** What this device serves on the air -- see ownBluetoothBeaconId(); renewed every bluetoothBeaconRotateSecs. */
   QByteArray m_ownBluetoothBeaconId;

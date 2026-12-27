@@ -105,6 +105,13 @@ void BluetoothBeaconMap::setStranger( const QByteArray& key )
   it->failures = 0; // read
 }
 
+void BluetoothBeaconMap::readFoundNoService( const QByteArray& key )
+{
+  const auto it = m_entries.find( key );
+  if( it != m_entries.end() )
+    it->failures = std::max( it->failures, 2 );
+}
+
 void BluetoothBeaconMap::readFailed( const QByteArray& key, qint64 now_msecs )
 {
   const auto it = m_entries.find( key );

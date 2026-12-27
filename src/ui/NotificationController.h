@@ -169,6 +169,15 @@ public:
    */
   [[nodiscard]] bool isWindowActive() const noexcept;
   void setWindowActive( bool active );
+
+  /**
+   * @brief Whether what BeeBEEP shows can be looked at: on a phone, the application on the screen; everywhere, the session not locked nor away.
+   *
+   * **The session here, not left to the windows**: on Wayland a locked
+   * session's windows stay where they are, and whether one still counts
+   * as active meanwhile is the compositor's affair. What arrives then is
+   * unread whatever it says.
+   */
   [[nodiscard]] bool isApplicationInFront() const noexcept;
   /**
    * @brief Takes the state the system gives BeeBEEP: on a phone only "active" is in front; on a computer it changes nothing.

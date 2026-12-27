@@ -109,6 +109,8 @@ Name: "czech"; MessagesFile: "compiler:Languages\Czech.isl"
 Name: "dutch"; MessagesFile: "compiler:Languages\Dutch.isl"
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 Name: "german"; MessagesFile: "compiler:Languages\German.isl"
+; Not among the languages Inno Setup ships: ours, beside this script.
+Name: "greek"; MessagesFile: "installer-languages\Greek.isl"
 Name: "hungarian"; MessagesFile: "compiler:Languages\Hungarian.isl"
 Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
 Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"

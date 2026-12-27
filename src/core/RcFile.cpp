@@ -70,6 +70,28 @@ bool bool5x( const QVariant& value )
   return value.toBool();
 }
 
+/**
+ * @brief A line's value as the log and the support file say it.
+ *
+ * **What is secret is marked in the keys' own tables**; the name's own
+ * sound (SupportRedaction) comes after, for a plugin's key. **A key nobody
+ * knows never says its value**: "Pasword" mistyped is one, and its name
+ * alone tells the administrator what to correct. **Nor a line joined with
+ * the one after it**: that one may be the secret's, name and value.
+ */
+QString saidValue( const RcFileLine& line, const QString& path )
+{
+  const LegacyRcKey* legacy_key = LegacyRcKeys::find( line.section, line.key );
+  const std::span<const RcKey> keys = RcKeys::all();
+  const bool is_secret = ( legacy_key != nullptr && legacy_key->isSecret )
+                      || std::any_of( keys.begin(), keys.end(), [ &path ]( const RcKey& key ) { return key.isSecret && key.path().compare( path, Qt::CaseInsensitive ) == 0; } );
+  if( is_secret )
+    return QLatin1String( SupportRedaction::c_removed );
+  if( ( line.verdict == RcFileLine::Verdict::Unknown || line.isJoined ) && SupportRedaction::ruleFor( path ) != SupportRedaction::Rule::Remove )
+    return QLatin1String( line.value.trimmed().isEmpty() ? SupportRedaction::c_empty : SupportRedaction::c_set );
+  return SupportRedaction::shownValue( path, line.value );
+}
+
 QString legacyPath( const char* section, const char* key )
 {
   return QString::fromLatin1( section ) + QLatin1Char( '/' ) + QString::fromLatin1( key );
@@ -255,6 +277,7 @@ RcFile RcFile::read( const QString& rc_file_path, bool paths_as_written )
       line.verdict = legacy.verdict;
       line.otherKey = legacy.otherKey;
     }
+    line.isJoined = text.joinedKeys.contains( path, Qt::CaseInsensitive );
     rc.m_lines.append( line );
   }
   return rc;
@@ -479,7 +502,7 @@ QStringList RcFile::describedLines() const
     described.append( QStringLiteral( "rc %1%2 %3=%4: %5" )
                         .arg( is_5x_key ? QStringLiteral( "(5.x) " ) : QString(),
                               line.section.isEmpty() ? QString() : QLatin1Char( '[' ) + line.section + QLatin1Char( ']' ),
-                              line.key, SupportRedaction::shownValue( path, line.value ), verdict ) );
+                              line.key, saidValue( line, path ), verdict ) );
   }
   return described;
 }

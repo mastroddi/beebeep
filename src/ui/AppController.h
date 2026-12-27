@@ -137,7 +137,7 @@ class AppController : public QObject
   Q_PROPERTY( QString defaultChatTitle READ defaultChatTitle CONSTANT )
   Q_PROPERTY( QString defaultChatTitleWithAudience READ defaultChatTitleWithAudience CONSTANT )
   Q_PROPERTY( int defaultChatReach READ defaultChatReach NOTIFY defaultChatReachChanged )
-  Q_PROPERTY( int maxDefaultChatBytes READ maxDefaultChatBytes CONSTANT )
+  Q_PROPERTY( int maxDefaultChatBytes READ maxDefaultChatBytes NOTIFY maxDefaultChatBytesChanged )
   Q_PROPERTY( QString effortLevel READ effortLevel NOTIFY effortLevelChanged )
   Q_PROPERTY( bool effortLevelManaged READ isEffortLevelManaged NOTIFY effortLevelChanged )
   Q_PROPERTY( int localListenPort READ localListenPort NOTIFY localListenPortChanged )
@@ -520,8 +520,8 @@ public:
   /** @brief How many people a message to the room would reach now -- Core::defaultChatReach(), the recipients' own rule, never the online count. */
   [[nodiscard]] int defaultChatReach() const;
 
-  /** @brief How many bytes of UTF-8 a message to the room may hold -- TextRules::c_maxDefaultChatUtf8Bytes. */
-  [[nodiscard]] static int maxDefaultChatBytes() noexcept;
+  /** @brief How many bytes of UTF-8 a message to the room may hold now -- Core::maxDefaultChatTextBytes(). */
+  [[nodiscard]] int maxDefaultChatBytes() const noexcept;
 
   /**
    * @brief The size of text in bytes of UTF-8 -- TextRules::utf8Size().
@@ -1298,6 +1298,9 @@ signals:
 
   /** @brief isDefaultChatSendingAllowed() flipped (relays Core::defaultChatSendingChanged()). */
   void defaultChatSendingChanged();
+
+  /** @brief maxDefaultChatBytes() changed (relays Core::maxDefaultChatTextBytesChanged()). */
+  void maxDefaultChatBytesChanged();
 
   /** @brief defaultChatReach() changed (relays Core::defaultChatReachChanged()). */
   void defaultChatReachChanged();

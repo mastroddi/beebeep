@@ -378,13 +378,13 @@ bool Core::admitDefaultChatSend( const QString& text )
     return false;
   }
 
-  if( !TextRules::isDefaultChatTextWithinLimit( text ) )
+  if( const int max_bytes = maxDefaultChatTextBytes(); TextRules::utf8Size( text ) > max_bytes )
   {
     m_lastDefaultChatRefusal = DefaultChatRefusal::TooLong;
     m_lastDefaultChatRefusalReason = QStringLiteral( "too long for %1: %2 bytes, at most %3" )
-                                       .arg( DefaultChatName::englishTitle() ).arg( TextRules::utf8Size( text ) ).arg( TextRules::c_maxDefaultChatUtf8Bytes );
+                                       .arg( DefaultChatName::englishTitle() ).arg( TextRules::utf8Size( text ) ).arg( max_bytes );
     qCDebug( lcCore ) << qPrintable( objectName() ) << "refusing to send to the room of whoever is online now --" << TextRules::utf8Size( text )
-                       << "bytes, at most" << TextRules::c_maxDefaultChatUtf8Bytes;
+                       << "bytes, at most" << max_bytes;
     return false;
   }
 
@@ -1296,6 +1296,22 @@ void Core::trackOutgoingChatMessage( const ChatMessage& message, const VNumberSe
     noteInHistory( recipient_id ); // erasing them would leave our copy's receipt naming nobody
 }
 
+int Core::maxDefaultChatTextBytes() const
+{
+  const bool may_go_over_mesh = !isBluetoothTurnedOff() && ( isBluetoothAlwaysOnEnabled() || m_bluetoothSearchUnderWay );
+  return may_go_over_mesh ? TextRules::c_maxMeshBeepUtf8Bytes : TextRules::c_maxDefaultChatUtf8Bytes;
+}
+
+void Core::noteDefaultChatTextLimit()
+{
+  const int max_bytes = maxDefaultChatTextBytes();
+  if( max_bytes == m_toldDefaultChatTextBytes )
+    return;
+  m_toldDefaultChatTextBytes = max_bytes;
+  qCDebug( lcCore ) << qPrintable( objectName() ) << "a message to the room of whoever is online now may hold" << max_bytes << "bytes from now on";
+  emit maxDefaultChatTextBytesChanged( max_bytes );
+}
+
 int Core::defaultChatReach() const
 {
   return m_userManager.localUser().preferences().participatesInDefaultChat() ? m_defaultChatCap.onlineUsers() : 0;
@@ -2114,7 +2130,7 @@ void Core::onQuotedMessageLookupCompleted( const ChatMessage& reply, const QList
   if( quoted_it != messages.cend() && quoted_it->groupId() == ID_DEFAULT_CHAT )
   {
     // The whole text, not an excerpt: the original is a room message
-    // too, short by construction, and the bubble cuts what it shows.
+    // too, within the room's bytes, and the bubble cuts what it shows.
     chat_message.setReplyToSenderId( quoted_it->senderId() );
     chat_message.setReplyToTextExcerpt( quoted_it->text() );
     ChatMessageAttachment quoted_attachment; // only the snapshot fields a quote shows -- see ChatMessage::replyToAttachment()

@@ -97,9 +97,10 @@ public:
   /**
    * @brief Each line as the log and the support file say it: "rc [Section] Key=value: what was made of it", "rc (5.x) ..." for a 5.x key.
    *
-   * A value is shown under SupportRedaction::ruleFor(): a secret
-   * `<removed>`, a path or a personal field `<set>` or `<empty>` -- the log
-   * travels with a request for help as the support file does.
+   * A key marked secret in its table, or one whose name sounds so, says
+   * `<removed>`; a path, a personal field, a key nobody knows (a secret's
+   * name mistyped) and a line joined with the next say `<set>` or `<empty>`
+   * -- the log travels with a request for help as the support file does.
    */
   [[nodiscard]] QStringList describedLines() const;
 

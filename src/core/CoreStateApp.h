@@ -119,6 +119,9 @@ public:
   /** @brief Core::isDefaultChatSendingAllowed(). */
   [[nodiscard]] inline bool isDefaultChatSendingAllowed() const noexcept;
 
+  /** @brief Core::maxDefaultChatTextBytes(). */
+  [[nodiscard]] inline int maxDefaultChatTextBytes() const noexcept;
+
   /** @brief Core::defaultChatReach(). */
   [[nodiscard]] inline int defaultChatReach() const noexcept;
 
@@ -270,6 +273,7 @@ private:
   QDeadlineTimer m_reachablePeerSetQuietAt; /**< Expires when Core's isReachablePeerSetQuiet() turns true, the set unchanged. */
   QSet<QString> m_connectionProblemInterfaces;
   bool m_defaultChatSendingAllowed{ true };
+  int m_maxDefaultChatTextBytes{ 0 };
   int m_defaultChatReach{ 0 };
   DefaultChatConfig m_defaultChatConfig;
   KeepaliveConfig m_keepaliveConfig;
@@ -328,6 +332,7 @@ inline BluetoothSearchProblem CoreStateApp::bluetoothSearchProblem() const noexc
 inline bool CoreStateApp::isReachablePeerSetQuiet() const noexcept { return m_reachablePeerSetQuietAt.hasExpired(); }
 inline const QSet<QString>& CoreStateApp::connectionProblemInterfaces() const noexcept { return m_connectionProblemInterfaces; }
 inline bool CoreStateApp::isDefaultChatSendingAllowed() const noexcept { return m_defaultChatSendingAllowed; }
+inline int CoreStateApp::maxDefaultChatTextBytes() const noexcept { return m_maxDefaultChatTextBytes; }
 inline int CoreStateApp::defaultChatReach() const noexcept { return m_defaultChatReach; }
 inline const DefaultChatConfig& CoreStateApp::defaultChatConfig() const noexcept { return m_defaultChatConfig; }
 inline const KeepaliveConfig& CoreStateApp::keepaliveConfig() const noexcept { return m_keepaliveConfig; }

@@ -81,6 +81,13 @@ public:
    */
   [[nodiscard]] std::optional<Candidate> next( int links_up, qint64 now_msecs );
 
+  /**
+   * @brief A read of key begins now on a link up already, a search's dial on sight: in flight as one next() gave, until its own deadline.
+   *
+   * **Deliberately outside the pace**: it costs no dial. No longer waiting, if it was.
+   */
+  void began( const QByteArray& key, const QString& device_key, qint64 now_msecs, qint64 deadline_msecs );
+
   /** @brief key's read ended, answered or failed: no longer in flight. A no-op for a key not in flight. */
   void finished( const QByteArray& key );
 

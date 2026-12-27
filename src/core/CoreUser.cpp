@@ -687,8 +687,9 @@ void Core::applyOfficeChange( bool circles_applied_before, bool password_applied
   const OfficeSwitches::Facts after = officeFacts();
   if( OfficeSwitches::circlesApply( after ) != circles_applied_before && !circleNames().isEmpty() )
     circlesSightChanged();
-  // **The network restarts only for the password**: its use is read when the services start.
-  if( OfficeSwitches::passwordApplies( after ) != password_applied_before && !networkPassword().isEmpty() )
+  // **The network restarts only for the password**: its use is read when the services start. None kept restarts too:
+  // wanted again, the open network must not go on; no longer wanted, it may start.
+  if( OfficeSwitches::passwordApplies( after ) != password_applied_before )
     restartNetworkServices();
   emit officeChanged();
 }
@@ -3188,8 +3189,8 @@ bool Core::setUserRelationship( VNumber user_id, User::Relationship relationship
                      << relationshipOriginLogText( previous_origin ) << ( was_suspended ? "(key-change suspension lifted)" : "" );
 
   // A slot given or taken now, not at the next rotation.
-  if( m_bluetoothAlwaysOn && ( previous_relationship == User::Contact ) != ( relationship == User::Contact ) )
-    rotateOwnBluetoothPresence();
+  if( ( previous_relationship == User::Contact ) != ( relationship == User::Contact ) )
+    renewWhoRecognisesMe();
   refreshGossipCircleOf( user_id );
   emit userUpdated( user_id );
   return true;

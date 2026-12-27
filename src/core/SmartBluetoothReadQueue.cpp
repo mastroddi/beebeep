@@ -87,6 +87,17 @@ std::optional<SmartBluetoothReadQueue::Candidate> SmartBluetoothReadQueue::next(
   return chosen;
 }
 
+void SmartBluetoothReadQueue::began( const QByteArray& key, const QString& device_key, qint64 now_msecs, qint64 deadline_msecs )
+{
+  remove( key );
+  Candidate candidate;
+  candidate.key = key;
+  candidate.deviceKey = device_key;
+  candidate.lastHeardMsecs = now_msecs;
+  candidate.deadlineMsecs = deadline_msecs;
+  m_inFlight.append( candidate );
+}
+
 void SmartBluetoothReadQueue::finished( const QByteArray& key )
 {
   m_inFlight.removeIf( [ &key ]( const Candidate& candidate ) { return candidate.key == key; } );

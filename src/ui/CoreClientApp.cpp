@@ -62,6 +62,7 @@ void CoreClient::relayApp()
   {
     emit defaultChatSendingChanged( allowed, online_users_peak, reason );
   } );
+  m_relays << m_publisher.relay( c_app, &m_core, &Core::maxDefaultChatTextBytesChanged, [ this ]( int max_bytes ) { emit maxDefaultChatTextBytesChanged( max_bytes ); } );
   m_relays << m_publisher.relay( c_app, &m_core, &Core::keepaliveConfigChanged, [ this ]( const KeepaliveConfig& keepalive_config )
   {
     emit keepaliveConfigChanged( keepalive_config );

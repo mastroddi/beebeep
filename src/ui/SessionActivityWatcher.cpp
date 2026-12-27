@@ -32,9 +32,15 @@
 
 #include <utility>
 
-SessionActivityWatcher::SessionActivityWatcher( SessionActivityProbe& probe, QObject* parent )
+SessionActivityWatcher::Windows SessionActivityWatcher::windowsOn( const QString& platform_name )
+{
+  return platform_name.startsWith( QLatin1String( "wayland" ) ) ? Windows::LeftInPlace : Windows::PutAway;
+}
+
+SessionActivityWatcher::SessionActivityWatcher( SessionActivityProbe& probe, Windows windows, QObject* parent )
  : QObject( parent ),
-   m_probe( probe )
+   m_probe( probe ),
+   m_windows( windows )
 {
   setObjectName( QStringLiteral( "SessionActivityWatcher" ) );
   m_probeSettled = m_probe.isSettled();
@@ -46,7 +52,7 @@ SessionActivityWatcher::SessionActivityWatcher( SessionActivityProbe& probe, QOb
 
 SessionActivityWatcher::~SessionActivityWatcher()
 {
-  if( !m_sessionActive )
+  if( !m_sessionActive && m_windows == Windows::PutAway )
     qApp->removeEventFilter( this );
 }
 
@@ -108,12 +114,20 @@ void SessionActivityWatcher::onProbeActiveChanged()
 
   m_sessionActive = active;
   const QString reason = m_probe.reason();
-  if( m_sessionActive )
-    giveBackWindows();
+  if( m_windows == Windows::LeftInPlace )
+  {
+    qCDebug( lcUi ) << qPrintable( objectName() ) << ( m_sessionActive ? "session active again (" : "session inactive (" ) << qPrintable( reason )
+                    << "): windows left in place, the compositor asks for their frames";
+  }
   else
-    putAwayWindows();
-  qCDebug( lcUi ) << qPrintable( objectName() ) << ( m_sessionActive ? "session active again (" : "session inactive (" ) << qPrintable( reason )
-                  << ( m_sessionActive ? "): windows given back" : "): windows put away, nothing drawn until the return" );
+  {
+    if( m_sessionActive )
+      giveBackWindows();
+    else
+      putAwayWindows();
+    qCDebug( lcUi ) << qPrintable( objectName() ) << ( m_sessionActive ? "session active again (" : "session inactive (" ) << qPrintable( reason )
+                    << ( m_sessionActive ? "): windows given back" : "): windows put away, nothing drawn until the return" );
+  }
   if( m_sessionActive && m_probeSettled )
     runWaitingActs();
   emit sessionActivityChanged( m_sessionActive, reason );

@@ -67,7 +67,7 @@ constexpr LegacyRcKey c_keys[]{
   { "BeeBEEP", "UseClassroomConfiguration", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "BeeBEEP", "UseCompactDataSaving", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "true" },
   { "BeeBEEP", "StartMinimized", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "false" },
-  { "BeeBEEP", "Signature", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "" },
+  { "BeeBEEP", "Signature", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "", true },
   { "BeeBEEP", "UseOnlyTextEmoticons", LegacyRcKey::Verdict::NoMeaning, LegacyRcKey::Translation::None, "false" },
   { "BeeBEEP", "DisablePrivateChats", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "false" },
   { "BeeBEEP", "DisableMulticast", LegacyRcKey::Verdict::NotUsed, LegacyRcKey::Translation::None, "false" },

@@ -39,6 +39,7 @@ struct RcKey
 {
   const char* section; /**< The `[Section]`, "Plugins/<id>" style allowed. */
   const char* key;     /**< The key inside it. */
+  bool isSecret{ false }; /**< Its value is never said, in the log or in a support file (RcFile::describedLines()). */
 
   /** @brief "Section/Key", as QSettings takes it. */
   [[nodiscard]] QString path() const { return QString::fromLatin1( section ) + QLatin1Char( '/' ) + QString::fromLatin1( key ); }

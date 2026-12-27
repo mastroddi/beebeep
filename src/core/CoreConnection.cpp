@@ -3890,11 +3890,16 @@ void Core::startBluetoothSearch( SearchAskedBy asked_by )
     qCDebug( lcCore ) << qPrintable( objectName() ) << "not searching over Bluetooth -- suspended since the Bye, until the resume";
     return;
   }
+  renewBluetoothSearchPresence();
+  m_bluetoothSearchUnderWay = true;
+  noteDefaultChatTextLimit();
   emit bluetoothSearchRequested( asked_by );
 }
 
 void Core::stopBluetoothSearch()
 {
+  m_bluetoothSearchUnderWay = false;
+  noteDefaultChatTextLimit();
   emit bluetoothSearchStopRequested();
 }
 
@@ -4442,8 +4447,7 @@ void Core::blockUser( VNumber user_id, BlockOptions options )
   // own check above is what stops this peer from ever reconnecting again.
   emit disconnectPeerRequested( user_id );
   forgetNearby( user );
-  if( m_bluetoothAlwaysOn )
-    rotateOwnBluetoothPresence(); // their slot goes now, not at the next rotation
+  renewWhoRecognisesMe(); // their slot goes now, not at the next rotation
   if( options.testFlag( BlockOption::EmptyKeptData ) )
     emptyKeptDataOf( user_id );
   emit userBlockedChanged( user_uuid, true );
@@ -5053,6 +5057,8 @@ void Core::turnBluetoothOff( BluetoothSearchProblem why )
   emit bluetoothSearchProblemChanged();
   emit searchMechanismsChanged(); // both read as off from now on
   emit bluetoothAlwaysOnSettingsChanged();
+  m_bluetoothSearchUnderWay = false;
+  noteDefaultChatTextLimit();
 }
 
 bool Core::isBluetoothTurnedOff() const noexcept
@@ -5070,7 +5076,13 @@ void Core::reportBluetoothSearchProblem( BluetoothSearchProblem problem )
   if( isBluetoothTurnedOff() )
     return; // the reason stands: a late word of the thread that went is no news
   if( problem != BluetoothSearchProblem::None )
+  {
+    // The manager is no longer searching. A search begun with
+    // startBluetoothSearch() alone has no window whose end would say so.
+    m_bluetoothSearchUnderWay = false;
+    noteDefaultChatTextLimit();
     applySearchDue( m_searchProgress.endBluetooth() );
+  }
 
   if( m_bluetoothSearchProblem == problem )
     return;

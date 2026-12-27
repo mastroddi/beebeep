@@ -1474,6 +1474,7 @@ void ServiceHost::wireCoreAndBluetoothManager()
   connect( mp_bluetoothManager, &BluetoothManager::searchProblem, mp_bluetoothAdapterWatch, &BluetoothAdapterWatch::setSearchProblem );
   connect( &m_core, &Core::powerSavingChanged, mp_bluetoothManager, &BluetoothManager::setPowerSaving );
   connect( &m_core, &Core::bluetoothOwnPresenceChanged, mp_bluetoothManager, &BluetoothManager::setOwnPresence );
+  connect( &m_core, &Core::bluetoothSearchPresenceChanged, mp_bluetoothManager, &BluetoothManager::setSearchPresence );
   BluetoothAdapterWatch* adapter_watch = mp_bluetoothAdapterWatch;
   connect( &m_core, &Core::bluetoothAlwaysOnRequested, adapter_watch, [ adapter_watch ]( bool always_on )
   {

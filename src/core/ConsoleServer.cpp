@@ -2415,7 +2415,7 @@ void ConsoleServer::registerCommands()
 
   m_commandManager.registerCommand( QStringLiteral( "send_message" ), c_scopeUser, QStringLiteral( "Sends a chat message." ),
     {
-      { "chatId", "The chat's id -- ID_DEFAULT_CHAT (BEEP, the room of whoever is online now: at most 200 bytes of UTF-8, one message every 2 s on average), a group id, or a peer's user id.", true, ArgType::Int },
+      { "chatId", "The chat's id -- ID_DEFAULT_CHAT (BEEP, the room of whoever is online now: at most 1000 bytes of UTF-8, 200 while Bluetooth may carry it, one message every 2 s on average), a group id, or a peer's user id.", true, ArgType::Int },
       { .name = "text", .description = "The message text; must not be empty. In a group, \"@Name\" mentions a member and \"@all\" everyone.", .required = true, .type = ArgType::String, .limits = c_chatText },
       { .name = "mentionHints", .description = "Optional array of user ids: who an \"@Name\" the text spells means when two members share that name; the text decides who is mentioned.", .required = false, .type = ArgType::Array },
       { .name = "kind", .description = "Optional: \"text\" (the default) or \"code\" -- source code, shown as it is in a fixed-width font, its line endings sent as LF, never read for mentions; never to ID_DEFAULT_CHAT (defaultChatTextOnly).", .required = false, .type = ArgType::String, .enumValues = { "text", "code" } },

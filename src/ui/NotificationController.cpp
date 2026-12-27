@@ -194,22 +194,21 @@ void NotificationController::setWindowActive( bool active )
 
 bool NotificationController::isApplicationInFront() const noexcept
 {
-  return m_applicationInFront;
+  return m_applicationInFront && m_sessionActive;
 }
 
 void NotificationController::setApplicationState( Qt::ApplicationState state, bool is_phone )
 {
   const bool in_front = !is_phone || state == Qt::ApplicationActive;
-  if( m_applicationInFront == in_front )
-    return;
-
+  const bool was_in_front = isApplicationInFront();
   m_applicationInFront = in_front;
-  emit applicationInFrontChanged();
+  if( isApplicationInFront() != was_in_front )
+    emit applicationInFrontChanged();
 }
 
 bool NotificationController::isWindowInFront()
 {
-  return m_windowActive && m_applicationInFront && isForegroundOurs();
+  return m_windowActive && isApplicationInFront() && isForegroundOurs();
 }
 
 void NotificationController::setChatWindowActive( bool active ) noexcept
@@ -224,7 +223,7 @@ bool NotificationController::isLookedAt( VNumber chat_id )
 
 bool NotificationController::isAnyWindowInFront()
 {
-  return ( m_windowActive || m_chatWindowActive ) && m_applicationInFront && isForegroundOurs();
+  return ( m_windowActive || m_chatWindowActive ) && isApplicationInFront() && isForegroundOurs();
 }
 
 bool NotificationController::isForegroundOurs()
@@ -404,7 +403,10 @@ void NotificationController::setQuietProbe( SystemQuietProbe* probe ) noexcept
 
 void NotificationController::setSessionActive( bool active )
 {
+  const bool was_in_front = isApplicationInFront();
   m_sessionActive = active;
+  if( isApplicationInFront() != was_in_front )
+    emit applicationInFrontChanged();
   judgeTheReturn();
 }
 

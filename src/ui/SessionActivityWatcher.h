@@ -39,7 +39,8 @@ class SessionActivityProbe;
 
 /**
  * @class SessionActivityWatcher
- * @brief Draws nothing while the desktop session is inactive: every window is put away at the lock and given back at the return.
+ * @brief Draws nothing while the desktop session is inactive: every window is put away at the lock and given back at the return
+ * (**on Wayland they stay where they are**, windowsOn() says why).
  *
  * Only the drawing stops: the network, the deliveries, the relaying for
  * others, a ring's sound and timers go on as before -- a locked screen is
@@ -89,12 +90,32 @@ class SessionActivityWatcher : public QObject
   Q_PROPERTY( bool sessionActive READ isSessionActive NOTIFY sessionActiveChanged )
 
 public:
+  /** @brief What becomes of the windows while the session is inactive. */
+  enum class Windows
+  {
+    PutAway, ///< hidden, and shown again at the return
+    LeftInPlace, ///< not touched: the platform itself asks them for no frame
+  };
+
+  /**
+   * @brief What platform_name (QGuiApplication::platformName()) needs: LeftInPlace on Wayland, PutAway elsewhere.
+   *
+   * **Wayland**: there a hidden window is gone for the compositor, and the
+   * one shown at the return is new to it: it goes where the compositor
+   * likes, on another screen too, and a program cannot ask for its old
+   * place. Nor is hiding needed: Qt draws the next frame only once the
+   * compositor has asked for it, and a compositor whose screen is locked
+   * or switched away asks for none, so nothing waits on the display.
+   */
+  [[nodiscard]] static Windows windowsOn( const QString& platform_name );
+
   /**
    * @brief Follows probe from now on: a session already inactive puts the windows away at once.
    * @param probe The session's state; not owned, must outlive this.
+   * @param windows What becomes of the windows meanwhile; everything else (isSessionActive(), whenActive()) is the same for both.
    * @param parent Optional QObject parent.
    */
-  explicit SessionActivityWatcher( SessionActivityProbe& probe, QObject* parent = nullptr );
+  explicit SessionActivityWatcher( SessionActivityProbe& probe, Windows windows = Windows::PutAway, QObject* parent = nullptr );
   ~SessionActivityWatcher() override;
 
   /** @brief False from the probe's first word of inactivity to its return. */
@@ -156,6 +177,7 @@ private:
   void giveBackWindows();
 
   SessionActivityProbe& m_probe;
+  const Windows m_windows;
   bool m_sessionActive{ true };
   bool m_probeSettled{ true };
   QList<QPointer<QQuickWindow>> m_putAway; ///< in the order they went; a destroyed one turns null

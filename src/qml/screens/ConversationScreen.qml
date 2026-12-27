@@ -5640,7 +5640,7 @@ Item
           anchors.rightMargin: 14
           anchors.bottom: parent.bottom
           anchors.bottomMargin: 8 + message_text_area.topPadding
-          // Wide enough for "-999" in tabular figures: the field's text keeps its place as the number changes.
+          // Wide enough for the number with its sign, in tabular figures: the field's text keeps its place as it changes.
           width: default_chat_counter_metrics.advanceWidth
           horizontalAlignment: Text.AlignRight
           font.pointSize: theme.fontSizeCaption
@@ -5656,7 +5656,7 @@ Item
           {
             id: default_chat_counter_metrics
             font: default_chat_counter.font
-            text: "-999"
+            text: appController.maxDefaultChatBytes < 1000 ? "-999" : "-9999"
           }
 
           Connections

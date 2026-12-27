@@ -501,7 +501,7 @@
     <message>
         <location filename="../src/ui/AppController.cpp" line="1612"/>
         <source>%1 is no longer in your list</source>
-        <translation>Ο/Η %1 δεν είναι πλέον στη λίστα σας</translation>
+        <translation>Το άτομο %1 δεν είναι πλέον στη λίστα σας</translation>
     </message>
     <message>
         <location filename="../src/ui/AppController.cpp" line="470"/>
@@ -2041,7 +2041,7 @@
     <message>
         <location filename="../src/qml/screens/CatalogueScreen.qml" line="115"/>
         <source>Try again</source>
-        <translation>Δοκιμή ξανά</translation>
+        <translation>Δοκιμάστε ξανά</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/CatalogueScreen.qml" line="129"/>
@@ -3029,7 +3029,7 @@
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="51"/>
         <source>When the window is closed</source>
-        <translation>Όταν κλείνει το παράθυρο</translation>
+        <translation>Όταν το παράθυρο είναι κλειστό</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/CloseActionScreen.qml" line="79"/>
@@ -4708,7 +4708,7 @@
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3810"/>
         <source>Try again</source>
-        <translation>Δοκιμή ξανά</translation>
+        <translation>Δοκιμάστε ξανά</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="4267"/>
@@ -4875,13 +4875,13 @@
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3219"/>
         <source>It&apos;s %1</source>
         <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
-        <translation>Είναι η επαφή %1</translation>
+        <translation>Είναι το άτομο %1</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3231"/>
         <source>Not %1</source>
         <extracomment>The person says it is not the colleague: messages keep going to the colleague&apos;s BeeBEEP 5.x; %1 is the colleague&apos;s name.</extracomment>
-        <translation>Δεν είναι η επαφή %1</translation>
+        <translation>Δεν είναι το άτομο %1</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/ConversationScreen.qml" line="3242"/>
@@ -5425,7 +5425,7 @@
     <message>
         <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="323"/>
         <source>Try again</source>
-        <translation>Δοκιμή ξανά</translation>
+        <translation>Δοκιμάστε ξανά</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/DatabaseRecoveryScreen.qml" line="346"/>
@@ -5986,7 +5986,7 @@
     <message>
         <location filename="../src/qml/components/FileDropArea.qml" line="110"/>
         <source>Drop to send to %1</source>
-        <translation>Σύρτε για αποστολή στο %1</translation>
+        <translation>Σύρσιμο για αποστολή στο %1</translation>
     </message>
 </context>
 <context>
@@ -6428,13 +6428,13 @@
         <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="187"/>
         <source>It&apos;s %1</source>
         <extracomment>The person confirms the colleague who moved to the new BeeBEEP is really that colleague; %1 is the colleague&apos;s name.</extracomment>
-        <translation>Είναι η επαφή %1</translation>
+        <translation>Είναι το άτομο %1</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="199"/>
         <source>Not %1</source>
         <extracomment>The person says it is not the colleague: messages keep going to the colleague&apos;s BeeBEEP 5.x; %1 is the colleague&apos;s name.</extracomment>
-        <translation>Δεν είναι η επαφή %1</translation>
+        <translation>Δεν είναι το άτομο %1</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/FirstKeyReviewScreen.qml" line="217"/>
@@ -6657,7 +6657,7 @@
     <message>
         <location filename="../src/qml/screens/GroupDetailScreen.qml" line="258"/>
         <source>Tap to change</source>
-        <translation>Ακουμπήστε για αλλαγή</translation>
+        <translation>Πατήστε για αλλαγή</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/GroupDetailScreen.qml" line="291"/>
@@ -6696,7 +6696,7 @@
         <location filename="../src/qml/screens/GroupDetailScreen.qml" line="364"/>
         <source>Tap to claim it</source>
         <extracomment>&apos;It&apos; is the administrator role of the group.</extracomment>
-        <translation>Ακουμπήστε για να τον αναλάβετε</translation>
+        <translation>Πατήστε για να τον αναλάβετε</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/GroupDetailScreen.qml" line="377"/>
@@ -8164,7 +8164,7 @@
     <message>
         <location filename="../src/qml/components/MessageBubble.qml" line="1454"/>
         <source>Tap to call back</source>
-        <translation>Ακουμπήστε για να καλέσετε ξανά</translation>
+        <translation>Πατήστε για να καλέσετε ξανά</translation>
     </message>
     <message>
         <location filename="../src/qml/components/MessageBubble.qml" line="1454"/>
@@ -8174,7 +8174,7 @@
     <message>
         <location filename="../src/qml/components/MessageBubble.qml" line="1455"/>
         <source>Tap to return</source>
-        <translation>Ακουμπήστε για να επιστρέψετε</translation>
+        <translation>Πατήστε για να επιστρέψετε</translation>
     </message>
     <message>
         <location filename="../src/qml/components/MessageBubble.qml" line="1455"/>
@@ -10439,7 +10439,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     <message>
         <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="254"/>
         <source>Write a text once, then send it again with a tap from the &quot;+&quot; beside the message field.</source>
-        <translation>Γράψτε ένα κείμενο μία φορά και μετά στείλτε το ξανά με ένα άγγιγμα από το «+» δίπλα στο πεδίο μηνύματος.</translation>
+        <translation>Γράψτε ένα κείμενο μία φορά και μετά στείλτε το ξανά με ένα πάτημα από το «+» δίπλα στο πεδίο μηνύματος.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/PresetMessagesScreen.qml" line="571"/>
@@ -12171,7 +12171,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     <message>
         <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="123"/>
         <source>When the window is closed</source>
-        <translation>Όταν κλείνει το παράθυρο</translation>
+        <translation>Όταν το παράθυρο είναι κλειστό</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsGeneralScreen.qml" line="124"/>
@@ -12601,7 +12601,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="62"/>
         <source>New messages show only in the chat list, and the Dock shows no unread count.</source>
-        <translation>Τα νέα μηνύματα εμφανίζονται μόνο στη λίστα συνομιλιών και το Dock δεν εμφανίζει μετρητή μη αναγνωσμένων.</translation>
+        <translation>Τα νέα μηνύματα εμφανίζονται μόνο στη λίστα συνομιλιών και η Γραμμή εφαρμογών δεν εμφανίζει μετρητή μη αναγνωσμένων.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="63"/>
@@ -12621,7 +12621,7 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="95"/>
         <source>Banners, sounds and the unread count on the Dock are chosen there.</source>
-        <translation>Τα αναδυόμενα, οι ήχοι και ο μετρητής μη αναγνωσμένων στο Dock επιλέγονται εκεί.</translation>
+        <translation>Τα αναδυόμενα, οι ήχοι και ο μετρητής μη αναγνωσμένων στη Γραμμή εφαρμογών επιλέγονται εκεί.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="110"/>
@@ -12690,12 +12690,12 @@ Under the question before a Mini App is turned off: its sessions not over end (&
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="178"/>
         <source>Bounce the Dock icon</source>
-        <translation>Αναπήδηση του εικονιδίου στο Dock</translation>
+        <translation>Αναπήδηση του εικονιδίου στη Γραμμή εφαρμογών</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="179"/>
         <source>With each notification, BeeBEEP&apos;s icon in the Dock bounces while BeeBEEP is not in front, until you open it.</source>
-        <translation>Με κάθε ειδοποίηση, το εικονίδιο του BeeBEEP στο Dock αναπηδά όσο το BeeBEEP δεν είναι μπροστά, μέχρι να το ανοίξετε.</translation>
+        <translation>Με κάθε ειδοποίηση, το εικονίδιο του BeeBEEP στη Γραμμή εφαρμογών αναπηδά όσο το BeeBEEP δεν είναι μπροστά, μέχρι να το ανοίξετε.</translation>
     </message>
     <message>
         <location filename="../src/qml/screens/SettingsNotificationsScreen.qml" line="180"/>
@@ -13937,7 +13937,7 @@ The notice&apos;s other button.</extracomment>
         <location filename="../src/ui/SmartForegroundService.cpp" line="162"/>
         <source>BeeBEEP closed - tap to open it again</source>
         <extracomment>A phone&apos;s notification after the system ended BeeBEEP while it ran in the background: nothing runs until the person opens it again.</extracomment>
-        <translation>Το BeeBEEP έκλεισε - ακουμπήστε για να το ανοίξετε ξανά</translation>
+        <translation>Το BeeBEEP έκλεισε - πατήστε για να το ανοίξετε ξανά</translation>
     </message>
 </context>
 <context>
@@ -14006,7 +14006,7 @@ The notice&apos;s other button.</extracomment>
         <location filename="../src/qml/components/StartAtLoginRow.qml" line="42"/>
         <location filename="../src/qml/screens/StartWindowScreen.qml" line="105"/>
         <source>BeeBEEP stays in the Dock and receives your messages.</source>
-        <translation>Το BeeBEEP μένει στο Dock και λαμβάνει τα μηνύματά σας.</translation>
+        <translation>Το BeeBEEP μένει στη Γραμμή εφαρμογών και λαμβάνει τα μηνύματά σας.</translation>
     </message>
     <message>
         <location filename="../src/qml/components/StartAtLoginRow.qml" line="44"/>
@@ -14405,7 +14405,7 @@ Tip tip-chat-read-1, its title on a computer.</extracomment>
         <location filename="../src/ui/TipCatalogue.cpp" line="46"/>
         <source>Right-click the message and choose **Info**. **Message info** lists every recipient with **Sent**, **Delivered** or **Read**, and the time. **Not delivered** means BeeBEEP gave up: the recipient was not reachable for 30 days on which you used BeeBEEP (half a minute in BEEP).</source>
         <extracomment>Tip tip-chat-read-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
-        <translation>Κάντε δεξί πάτημα στο μήνυμα και επιλέξτε **Πληροφορίες**. Το **Πληροφορίες μηνύματος** εμφανίζει κάθε παραλήπτη με **Εστάλη**, **Παραδόθηκε** ή **Αναγνώστηκε**, και την ώρα. Το **Δεν παραδόθηκε** σημαίνει ότι το BeeBEEP τα παράτησε: ο παραλήπτης δεν ήταν προσβάσιμος για 30 ημέρες στις οποίες χρησιμοποιήσατε το BeeBEEP (μισό λεπτό στο BEEP).</translation>
+        <translation>Δεξί πάτημα στο μήνυμα και επιλέξτε **Πληροφορίες**. Το **Πληροφορίες μηνύματος** εμφανίζει κάθε παραλήπτη με **Εστάλη**, **Παραδόθηκε** ή **Αναγνώστηκε**, και την ώρα. Το **Δεν παραδόθηκε** σημαίνει ότι το BeeBEEP τα παράτησε: ο παραλήπτης δεν ήταν προσβάσιμος για 30 ημέρες στις οποίες χρησιμοποιήσατε το BeeBEEP (μισό λεπτό στο BEEP).</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="52"/>
@@ -14426,7 +14426,7 @@ Tip tip-chat-reply-1, its title on a computer.</extracomment>
         <location filename="../src/ui/TipCatalogue.cpp" line="62"/>
         <source>Right-click the message and choose **Reply**. Your answer shows the message it refers to.</source>
         <extracomment>Tip tip-chat-reply-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
-        <translation>Κάντε δεξί πάτημα στο μήνυμα και επιλέξτε **Απάντηση**. Η απάντησή σας δείχνει το μήνυμα στο οποίο αναφέρεται.</translation>
+        <translation>Δεξί πάτημα στο μήνυμα και επιλέξτε **Απάντηση**. Η απάντησή σας δείχνει το μήνυμα στο οποίο αναφέρεται.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="68"/>
@@ -14447,7 +14447,7 @@ Tip tip-chat-edit-1, its title on a computer.</extracomment>
         <location filename="../src/ui/TipCatalogue.cpp" line="78"/>
         <source>Right-click your message and choose **Edit** to correct it, or **More**, **Delete** and **Delete for everyone** to take it back: every copy then shows that the message was deleted. You have 15 minutes to edit and a day to delete for everyone, unless your administrator chose otherwise.</source>
         <extracomment>Tip tip-chat-edit-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
-        <translation>Κάντε δεξί πάτημα στο μήνυμά σας και επιλέξτε **Επεξεργασία** για να το διορθώσετε, ή **Περισσότερα**, **Διαγραφή** και **Διαγραφή για όλους** για να το πάρετε πίσω: κάθε αντίγραφο δείχνει τότε ότι το μήνυμα διαγράφηκε. Έχετε 15 λεπτά για επεξεργασία και μία ημέρα για διαγραφή για όλους, εκτός αν ο διαχειριστής σας έχει επιλέξει διαφορετικά.</translation>
+        <translation>Δεξί πάτημα στο μήνυμά σας και επιλέξτε **Επεξεργασία** για να το διορθώσετε, ή **Περισσότερα**, **Διαγραφή** και **Διαγραφή για όλους** για να το πάρετε πίσω: κάθε αντίγραφο δείχνει τότε ότι το μήνυμα διαγράφηκε. Έχετε 15 λεπτά για επεξεργασία και μία ημέρα για διαγραφή για όλους, εκτός αν ο διαχειριστής σας έχει επιλέξει διαφορετικά.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="84"/>
@@ -14468,7 +14468,7 @@ Tip tip-chat-delete-me-1, its title on a computer.</extracomment>
         <location filename="../src/ui/TipCatalogue.cpp" line="94"/>
         <source>Right-click any message, choose **More**, then **Delete** (on one of your own, **Delete for me**). It goes from your chat only: nobody is told, and everyone else keeps their copy.</source>
         <extracomment>Tip tip-chat-delete-me-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
-        <translation>Κάντε δεξί πάτημα σε οποιοδήποτε μήνυμα, επιλέξτε **Περισσότερα** και μετά **Διαγραφή** (σε δικό σας μήνυμα, **Διαγραφή για μένα**). Φεύγει μόνο από τη δική σας συνομιλία: κανείς δεν ειδοποιείται και όλοι οι άλλοι κρατούν το αντίγραφό τους.</translation>
+        <translation>Δεξί πάτημα σε οποιοδήποτε μήνυμα, επιλέξτε **Περισσότερα** και μετά **Διαγραφή** (σε δικό σας μήνυμα, **Διαγραφή για μένα**). Φεύγει μόνο από τη δική σας συνομιλία: κανείς δεν ειδοποιείται και όλοι οι άλλοι κρατούν το αντίγραφό τους.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="100"/>
@@ -14489,7 +14489,7 @@ Tip tip-chat-changed-1, its title on a computer.</extracomment>
         <location filename="../src/ui/TipCatalogue.cpp" line="110"/>
         <source>Right-click the message and choose **Info**: it shows when the message was written and, if its sender changed it, when it was edited or deleted. The message itself always keeps its place and the time it was written.</source>
         <extracomment>Tip tip-chat-changed-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
-        <translation>Κάντε δεξί πάτημα στο μήνυμα και επιλέξτε **Πληροφορίες**: δείχνει πότε γράφτηκε το μήνυμα και, αν ο αποστολέας του το άλλαξε, πότε επεξεργάστηκε ή διαγράφηκε. Το ίδιο το μήνυμα κρατά πάντα τη θέση του και την ώρα που γράφτηκε.</translation>
+        <translation>Δεξί πάτημα στο μήνυμα και επιλέξτε **Πληροφορίες**: δείχνει πότε γράφτηκε το μήνυμα και, αν ο αποστολέας του το άλλαξε, πότε επεξεργάστηκε ή διαγράφηκε. Το ίδιο το μήνυμα κρατά πάντα τη θέση του και την ώρα που γράφτηκε.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="116"/>
@@ -14504,13 +14504,13 @@ Tip tip-chat-forward-1, its title on a computer.</extracomment>
         <location filename="../src/ui/TipCatalogue.cpp" line="119"/>
         <source>Long-press the message, choose **Forward**, tick every chat to send it to and tap **Send**.</source>
         <extracomment>Tip tip-chat-forward-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
-        <translation>Πατήστε παρατεταμένα το μήνυμα, επιλέξτε **Προώθηση**, τσεκάρετε κάθε συνομιλία που θέλετε και ακουμπήστε **Αποστολή**.</translation>
+        <translation>Πατήστε παρατεταμένα το μήνυμα, επιλέξτε **Προώθηση**, τσεκάρετε κάθε συνομιλία που θέλετε και πατήστε **Αποστολή**.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="126"/>
         <source>Right-click the message, choose **Forward**, tick every chat to send it to and click **Send**.</source>
         <extracomment>Tip tip-chat-forward-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
-        <translation>Κάντε δεξί πάτημα στο μήνυμα, επιλέξτε **Προώθηση**, τσεκάρετε κάθε συνομιλία που θέλετε και πατήστε στην **Αποστολή**.</translation>
+        <translation>Δεξί πάτημα στο μήνυμα, επιλέξτε **Προώθηση**, τσεκάρετε κάθε συνομιλία που θέλετε και πατήστε στην **Αποστολή**.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="132"/>
@@ -14531,19 +14531,19 @@ Tip tip-chat-important-1, its title on a computer.</extracomment>
         <location filename="../src/ui/TipCatalogue.cpp" line="142"/>
         <source>Right-click the message and choose **Important**. To keep it at the top of the chat, choose **More**, then **Pin**.</source>
         <extracomment>Tip tip-chat-important-1, its text on a computer. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
-        <translation>Κάντε δεξί πάτημα στο μήνυμα και επιλέξτε **Σημαντικό**. Για να μένει στην κορυφή της συνομιλίας, επιλέξτε **Περισσότερα** και μετά **Καρφίτσωμα**.</translation>
+        <translation>Δεξί πάτημα στο μήνυμα και επιλέξτε **Σημαντικό**. Για να μένει στην κορυφή της συνομιλίας, επιλέξτε **Περισσότερα** και μετά **Καρφίτσωμα**.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="148"/>
         <source>Send a ready-made text with a tap</source>
         <extracomment>Tip tip-chat-preset-1, its title on a phone or tablet.</extracomment>
-        <translation>Στείλτε ένα έτοιμο κείμενο με ένα άγγιγμα</translation>
+        <translation>Στείλτε ένα έτοιμο κείμενο με ένα πάτημα</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="151"/>
         <source>Tap the **+** beside the message field and choose **Preset messages**: a tap on one sends it, the pencil beside it puts it in the field to change it first. To keep a message of the chat as one, long-press it, choose **More**, then **Save as preset message**.</source>
         <extracomment>Tip tip-chat-preset-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
-        <translation>Ακουμπήστε το **+** δίπλα στο πεδίο μηνύματος και επιλέξτε **Έτοιμα μηνύματα**: με ένα άγγιγμα σε ένα από αυτά στέλνεται, το μολύβι δίπλα του το βάζει στο πεδίο για να το αλλάξετε πρώτα. Για να κρατήσετε ένα μήνυμα της συνομιλίας ως έτοιμο, πατήστε το παρατεταμένα, επιλέξτε **Περισσότερα** και μετά **Αποθήκευση ως έτοιμο μήνυμα**.</translation>
+        <translation>Πατήστε το **+** δίπλα στο πεδίο μηνύματος και επιλέξτε **Έτοιμα μηνύματα**: με ένα πάτημα σε ένα από αυτά στέλνεται, το μολύβι δίπλα του το βάζει στο πεδίο για να το αλλάξετε πρώτα. Για να κρατήσετε ένα μήνυμα της συνομιλίας ως έτοιμο, πατήστε το παρατεταμένα, επιλέξτε **Περισσότερα** και μετά **Αποθήκευση ως έτοιμο μήνυμα**.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="155"/>
@@ -14582,7 +14582,7 @@ Tip tip-search-3, its title on a computer.</extracomment>
         <location filename="../src/ui/TipCatalogue.cpp" line="176"/>
         <source>Open the chat, tap **Chat options**, then **Search**. Type at least three letters: BeeBEEP searches the whole chat, however far back, and the arrows go from one message found to the next.</source>
         <extracomment>Tip tip-search-3, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
-        <translation>Ανοίξτε τη συνομιλία, ακουμπήστε **Επιλογές συνομιλίας** και μετά **Αναζήτηση**. Πληκτρολογήστε τουλάχιστον τρία γράμματα: το BeeBEEP ψάχνει σε ολόκληρη τη συνομιλία, όσο πίσω κι αν πάει, και τα βέλη πηγαίνουν από το ένα μήνυμα που βρέθηκε στο επόμενο.</translation>
+        <translation>Ανοίξτε τη συνομιλία, πατήστε **Επιλογές συνομιλίας** και μετά **Αναζήτηση**. Πληκτρολογήστε τουλάχιστον τρία γράμματα: το BeeBEEP ψάχνει σε ολόκληρη τη συνομιλία, όσο πίσω κι αν πάει, και τα βέλη πηγαίνουν από το ένα μήνυμα που βρέθηκε στο επόμενο.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="182"/>
@@ -14666,7 +14666,7 @@ Tip tip-chat-mute-1, its title on a computer. Keep the tone, not the metaphor.</
         <location filename="../src/ui/TipCatalogue.cpp" line="225"/>
         <source>Open **Chat options**, the button at the right of the header, and tap the entry with the bell: the chat&apos;s messages still count as unread and the chat still moves up the list, but no notification pops up -- except, in a group, for a message that mentions you or replies to you. **Settings** &gt; **Notifications** turns notifications off for every chat, those too.</source>
         <extracomment>Tip tip-chat-mute-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
-        <translation>Ανοίξτε τις **Επιλογές συνομιλίας**, το κουμπί στα δεξιά της επικεφαλίδας, και αγγίξτε την καταχώριση με το καμπανάκι: τα μηνύματα της συνομιλίας εξακολουθούν να μετράνε ως μη αναγνωσμένα και η συνομιλία εξακολουθεί να ανεβαίνει στη λίστα, αλλά δεν εμφανίζεται καμία ειδοποίηση -- εκτός, σε μια ομάδα, από ένα μήνυμα που σας αναφέρει ή σας απαντά. Οι **Ρυθμίσεις** &gt; **Ειδοποιήσεις** απενεργοποιούν τις ειδοποιήσεις για κάθε συνομιλία, κι αυτές επίσης.</translation>
+        <translation>Ανοίξτε τις **Επιλογές συνομιλίας**, το κουμπί στα δεξιά της επικεφαλίδας, και πατήστε την καταχώριση με το καμπανάκι: τα μηνύματα της συνομιλίας εξακολουθούν να μετράνε ως μη αναγνωσμένα και η συνομιλία εξακολουθεί να ανεβαίνει στη λίστα, αλλά δεν εμφανίζεται καμία ειδοποίηση -- εκτός, σε μια ομάδα, από ένα μήνυμα που σας αναφέρει ή σας απαντά. Οι **Ρυθμίσεις** &gt; **Ειδοποιήσεις** απενεργοποιούν τις ειδοποιήσεις για κάθε συνομιλία, κι αυτές επίσης.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="233"/>
@@ -14687,7 +14687,7 @@ Tip tip-users-details-1, its title on a computer.</extracomment>
         <location filename="../src/ui/TipCatalogue.cpp" line="242"/>
         <source>Tapping a user opens your chat with them. To see their details instead, tap the **i** beside the name, or long-press the user and choose **View details**.</source>
         <extracomment>Tip tip-users-details-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
-        <translation>Αν αγγίξετε έναν χρήστη, ανοίγει η συνομιλία σας μαζί του. Για να δείτε αντί γι’ αυτό τα στοιχεία του, αγγίξτε το **i** δίπλα στο όνομα ή πατήστε παρατεταμένα τον χρήστη και επιλέξτε **Προβολή λεπτομερειών**.</translation>
+        <translation>Αν πατήσετε σε έναν χρήστη, ανοίγει η συνομιλία σας μαζί του. Για να δείτε αντί γι’ αυτό τα στοιχεία του, πατήστε το **i** δίπλα στο όνομα ή πατήστε παρατεταμένα τον χρήστη και επιλέξτε **Προβολή λεπτομερειών**.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="249"/>
@@ -14741,7 +14741,7 @@ Tip tip-tabs-root-1, its title on a computer.</extracomment>
         <location filename="../src/ui/TipCatalogue.cpp" line="290"/>
         <source>Each tab remembers where you left it, so you find the same screen when you come back. Tap the tab you are already on to go back to its list.</source>
         <extracomment>Tip tip-tabs-root-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation.</extracomment>
-        <translation>Κάθε καρτέλα θυμάται πού την αφήσατε, ώστε να βρίσκετε την ίδια οθόνη όταν επιστρέφετε. Ακουμπήστε την καρτέλα στην οποία βρίσκεστε ήδη για να γυρίσετε στη λίστα της.</translation>
+        <translation>Κάθε καρτέλα θυμάται πού την αφήσατε, ώστε να βρίσκετε την ίδια οθόνη όταν επιστρέφετε. Πατήστε την καρτέλα στην οποία βρίσκεστε ήδη για να γυρίσετε στη λίστα της.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="296"/>
@@ -14762,7 +14762,7 @@ Tip tip-window-hide-1, its title on Windows and Linux. Keep the tone, not the me
         <location filename="../src/ui/TipCatalogue.cpp" line="305"/>
         <source>Press %1: BeeBEEP hides at once, and its icon in the Dock brings it back.</source>
         <extracomment>Tip tip-window-hide-1, its text on a Mac. Words between ** are shown in bold: keep the ** around their translation. %1 is the key that hides BeeBEEP, e.g. Ctrl+M.</extracomment>
-        <translation>Πατήστε %1: το BeeBEEP κρύβεται αμέσως και το εικονίδιό του στο Dock το φέρνει πίσω.</translation>
+        <translation>Πατήστε %1: το BeeBEEP κρύβεται αμέσως και το εικονίδιό του στη Γραμμή εφαρμογών το φέρνει πίσω.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="319"/>
@@ -14783,7 +14783,7 @@ Tip tip-screen-share-1, its title on a phone or tablet.</extracomment>
         <location filename="../src/ui/TipCatalogue.cpp" line="329"/>
         <source>When a contact shares their screen with you, tap **View** on the card in the chat to watch it.</source>
         <extracomment>Tip tip-screen-share-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
-        <translation>Όταν μια επαφή μοιράζεται την οθόνη της μαζί σας, αγγίξτε **Προβολή** στην κάρτα της συνομιλίας για να την παρακολουθήσετε.</translation>
+        <translation>Όταν μια επαφή μοιράζεται την οθόνη της μαζί σας, πατήστε **Προβολή** στην κάρτα της συνομιλίας για να την παρακολουθήσετε.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="335"/>
@@ -14840,7 +14840,7 @@ Tip tip-plugins-invite-1, its title on a phone or tablet.</extracomment>
         <location filename="../src/ui/TipCatalogue.cpp" line="372"/>
         <source>Open your chat with them and tap **Chat options**: **Mini Apps** and **Tools** list what you both have. The invitation arrives as a card in their chat, and the Mini App opens by itself once everybody has accepted.</source>
         <extracomment>Tip tip-plugins-invite-1, its text on a phone or tablet. Words between ** are shown in bold: keep the ** around their translation. Each **bold** word is a button, tab or setting: use exactly its translation.</extracomment>
-        <translation>Ανοίξτε τη συνομιλία σας μαζί του και αγγίξτε **Επιλογές συνομιλίας**: οι **Μικροεφαρμογές** και τα **Εργαλεία** εμφανίζουν όσα έχετε και οι δύο. Η πρόσκληση φτάνει ως κάρτα στη συνομιλία του και η Μικροεφαρμογή ανοίγει μόνη της μόλις την αποδεχτούν όλοι.</translation>
+        <translation>Ανοίξτε τη συνομιλία σας μαζί του και πατήστε **Επιλογές συνομιλίας**: οι **Μικροεφαρμογές** και τα **Εργαλεία** εμφανίζουν όσα έχετε και οι δύο. Η πρόσκληση φτάνει ως κάρτα στη συνομιλία του και η Μικροεφαρμογή ανοίγει μόνη της μόλις την αποδεχτούν όλοι.</translation>
     </message>
     <message>
         <location filename="../src/ui/TipCatalogue.cpp" line="378"/>

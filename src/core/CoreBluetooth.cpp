@@ -325,6 +325,7 @@ bool Core::setBluetoothUsed( bool used )
   }
   emit bluetoothUseChanged( used );
   reconsiderBluetoothAlwaysOn();
+  noteDefaultChatTextLimit();
   return true;
 }
 
@@ -386,6 +387,7 @@ void Core::setBluetoothAlwaysOnEnabled( bool enabled )
     return; // turned off: the choice kept is not written over
   mp_settings->setValue( QLatin1String( c_bluetoothAlwaysOnSettingsKey ), enabled );
   reconsiderBluetoothAlwaysOn();
+  noteDefaultChatTextLimit();
   emit bluetoothAlwaysOnSettingsChanged();
 }
 
@@ -410,8 +412,7 @@ void Core::setBluetoothRecognisedBy( BluetoothRecognisedBy recognised_by )
     return;
   qCDebug( lcCore ) << qPrintable( objectName() ) << "may be recognised over Bluetooth by:" << qPrintable( BluetoothRecognisedByWords::recognisedByWord( recognised_by ) );
   // At once, not at the next rotation: "nobody" must leave the air now.
-  if( m_bluetoothAlwaysOn )
-    rotateOwnBluetoothPresence();
+  renewWhoRecognisesMe();
   m_bluetoothAnswerableKeysDirty = true;
   publishBluetoothAnswerableKeys();
   emit bluetoothAnswersStrangersChanged( recognised_by == BluetoothRecognisedBy::Everyone );
@@ -589,6 +590,54 @@ void Core::reconsiderBluetoothAlwaysOn()
   if( always_on )
     rotateOwnBluetoothPresence();
   emit bluetoothAlwaysOnRequested( always_on );
+  // **Off the air, nothing left to be recognised by**: kept, a search made later in this run would put the old beacon
+  // id on the air and serve the old presence. After the request: a beacon id changed while still advertising restarts
+  // the advertisement, only to end it.
+  if( !always_on )
+    clearOwnBluetoothPresence();
+}
+
+void Core::clearOwnBluetoothPresence()
+{
+  m_ownBluetoothBeaconId.clear();
+  m_ownBluetoothPresence.clear();
+  m_ownMeshPresenceRecipients.clear();
+  m_ownBluetoothPresenceSlots.clear();
+  m_metWithoutSlot.clear();
+  mp_bluetoothSessionKey.reset(); // as at a rotation: a beep sent from now on is not tied to those before
+  emit bluetoothOwnPresenceChanged( m_ownBluetoothBeaconId, m_ownBluetoothPresence );
+}
+
+QList<BluetoothRecognition::Contact> Core::bluetoothPresenceRecipients( const QList<SmartPresenceSlots::Candidate>& candidates ) const
+{
+  QList<BluetoothRecognition::Contact> recipients;
+  for( const QUuid& uuid : SmartPresenceSlots::choose( candidates, m_ownBluetoothPresenceRotation ) )
+    recipients.append( BluetoothRecognition::Contact{ uuid, m_userManager.findUserByUuid( uuid ).e2ePublicKey() } );
+  return recipients;
+}
+
+QByteArray Core::bluetoothPresenceFor( const QByteArray& beacon_id, const QList<BluetoothRecognition::Contact>& recipients )
+{
+  const quint16 validity_minutes = static_cast<quint16>( std::clamp( ( m_meshConfig.bluetoothBeaconRotateSecs + 59 ) / 60, 1, 0xffff ) );
+  return mp_bluetoothRecognition->presenceFor( beacon_id, CompactTimeSlot::at( m_clockGuard.nowUtc() ), validity_minutes, recipients );
+}
+
+void Core::renewBluetoothSearchPresence()
+{
+  if( !mp_bluetoothRecognition )
+    return; // no identity yet: nobody could recognise it
+  const QList<SmartPresenceSlots::Candidate> candidates = bluetoothPresenceCandidates();
+  ++m_ownBluetoothPresenceRotation; // more contacts than slots take turns, a search at a time
+  const QList<BluetoothRecognition::Contact> recipients = candidates.isEmpty() ? QList<BluetoothRecognition::Contact>() : bluetoothPresenceRecipients( candidates );
+  qCDebug( lcCore ) << qPrintable( objectName() ) << "Bluetooth presence for a search:" << recipients.size() << "slot(s) among" << candidates.size() << "who may recognise this device";
+  emit bluetoothSearchPresenceChanged( bluetoothPresenceFor( BluetoothBeaconId::fresh(), recipients ) );
+}
+
+void Core::renewWhoRecognisesMe()
+{
+  if( m_bluetoothAlwaysOn )
+    rotateOwnBluetoothPresence();
+  renewBluetoothSearchPresence();
 }
 
 void Core::rotateOwnBluetoothPresence()
@@ -610,16 +659,14 @@ void Core::rotateOwnBluetoothPresence()
   m_metWithoutSlot.clear(); // whoever waited for a slot was a candidate of this one
   if( !candidates.isEmpty() )
   {
-    for( const QUuid& uuid : SmartPresenceSlots::choose( candidates, m_ownBluetoothPresenceRotation ) )
+    recipients = bluetoothPresenceRecipients( candidates );
+    for( const BluetoothRecognition::Contact& recipient : std::as_const( recipients ) )
     {
-      const User user = m_userManager.findUserByUuid( uuid );
-      recipients.append( BluetoothRecognition::Contact{ uuid, user.e2ePublicKey() } );
-      if( !isOnlyMet( user ) )
-        mesh_recipients.append( recipients.constLast() );
+      if( !isOnlyMet( m_userManager.findUserByUuid( recipient.user ) ) )
+        mesh_recipients.append( recipient );
     }
-    const quint16 validity_minutes = static_cast<quint16>( std::clamp( ( m_meshConfig.bluetoothBeaconRotateSecs + 59 ) / 60, 1, 0xffff ) );
     m_ownBluetoothBeaconId = BluetoothBeaconId::fresh();
-    m_ownBluetoothPresence = mp_bluetoothRecognition->presenceFor( m_ownBluetoothBeaconId, CompactTimeSlot::at( m_clockGuard.nowUtc() ), validity_minutes, recipients );
+    m_ownBluetoothPresence = bluetoothPresenceFor( m_ownBluetoothBeaconId, recipients );
     if( m_ownBluetoothPresence.isEmpty() )
       m_ownBluetoothBeaconId.clear();
     else

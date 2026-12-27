@@ -49,6 +49,7 @@ struct RcFileLine
   QString key;      /**< As written. */
   QString value;    /**< As written, a list joined by ", ". */
   Verdict verdict{ Verdict::Unknown };
+  bool isJoined{ false }; /**< Its line ends with a backslash, which joins it with the next: `value` may hold that one too. */
   QString otherKey; /**< "Section/Key": the new key for UsedAs and NewKeyWins, the 5.x partner for NotUsedAlone; empty otherwise. */
 };
 

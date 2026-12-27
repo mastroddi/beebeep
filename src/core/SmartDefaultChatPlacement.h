@@ -38,7 +38,7 @@
  * @class SmartDefaultChatPlacement
  * @brief Where a message sent to BEEP that BEEP does not take is kept: whole in the private chat with its sender, a preview of it in the room.
  *
- * BEEP, the room of whoever is online now, is one short line at a time:
+ * BEEP, the room of whoever is online now, is one short text at a time:
  * at most TextRules::c_maxDefaultChatUtf8Bytes, no file, no voice message,
  * no code. Its own writer never sends anything else, but a BeeBEEP 5 does
  * -- its chat with everyone takes long texts, files and source code -- and

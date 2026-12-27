@@ -423,6 +423,7 @@ Version=1
 ;bluetoothReadIntervalMsecs=500
 ;bluetoothReadTimeoutMsecs=8000
 ;bluetoothReadVerdictHoldMsecs=1000
+;bluetoothSearchReadMsecs=2000
 ;bluetoothRidesSharedLinks=1
 ;bluetoothReadQueue=100
 ;bluetoothBeaconMapEntries=1000

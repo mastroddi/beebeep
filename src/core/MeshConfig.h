@@ -64,6 +64,7 @@ struct MeshConfig
   int bluetoothReadTimeoutMsecs{ 8000 }; /**< ...each given up after this long; so are a contact's dial and a start on a kept link nobody answers. */
   int bluetoothRidesSharedLinks{ 1 };   /**< 1: where the platform ends an LE connection once this side's last GATT client on it closes (Android), a central link this side no longer needs rides the same device's link that carries something instead of closing; 0: it closes, as before -- to measure the difference, or to turn it off where a platform misbehaves. */
   int bluetoothReadVerdictHoldMsecs{ 1000 }; /**< A read's link, recognised as a contact's outside a search, is held this long for Core's dial (IK on that link, no second connect); none comes, it closes. Short: on the other side it is an accepted link, which holds that side's own dials. 0 closes it at the verdict. */
+  int bluetoothSearchReadMsecs{ 2000 }; /**< A search reads the presence of a device with no beacon id on the link it dialed, before any handshake, and waits this long for the answer; none comes, it meets the device as a stranger on that link. Short: a search lasts half a minute, and the read of a link that works is a fraction of a second. */
   int bluetoothReadQueue{ 100 };         /**< Devices waiting for that dial, the weakest dropped first. */
   int bluetoothBeaconMapEntries{ 1000 }; /**< Beacon ids remembered (contacts' and strangers'), the least recently heard dropped first. */
   int bluetoothIdleLinkSecs{ 60 };       /**< A Message link opened for traffic closes after this silence. */

@@ -85,14 +85,14 @@ SmartMessageChange::Refusal SmartMessageChange::editRefusal( const ChatMessage& 
 }
 
 SmartMessageChange::Refusal SmartMessageChange::editRefusal( const ChatMessage& message, const QString& new_text, const QDateTime& now, const MessageChangeConfig& config,
-                                                             bool may_have_arrived )
+                                                             bool may_have_arrived, int max_room_text_bytes )
 {
   const Refusal refusal = editRefusal( message, now, config, may_have_arrived );
   if( refusal != Refusal::None )
     return refusal;
   if( new_text.trimmed().isEmpty() )
     return Refusal::EmptyText;
-  if( !TextRules::isChatTextWithinLimit( new_text ) || ( message.groupId() == ID_DEFAULT_CHAT && !TextRules::isDefaultChatTextWithinLimit( new_text ) ) )
+  if( !TextRules::isChatTextWithinLimit( new_text ) || ( message.groupId() == ID_DEFAULT_CHAT && TextRules::utf8Size( new_text ) > max_room_text_bytes ) )
     return Refusal::TooLong;
   if( new_text == message.text() )
     return Refusal::Unchanged;

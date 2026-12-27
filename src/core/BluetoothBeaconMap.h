@@ -127,6 +127,9 @@ public:
   /** @brief key's read matched nobody. A no-op for a key no longer held. */
   void setStranger( const QByteArray& key );
 
+  /** @brief key's device answered with no BeeBEEP service, just before its readFailed(): the pause is at least four times the first one, and doubles from there. */
+  void readFoundNoService( const QByteArray& key );
+
   /** @brief key's read failed (no answer, an empty value): Unread again, tried after the retry pause. */
   void readFailed( const QByteArray& key, qint64 now_msecs );
 

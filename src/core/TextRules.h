@@ -69,16 +69,25 @@ constexpr int c_maxInfoLength = 500;
 /** @brief A chat message's text, in UTF-16 units. */
 constexpr int c_maxChatTextLength = 10000;
 /**
- * @brief A message of the room of whoever is online now, in UTF-8 bytes: what its writer may send.
+ * @brief A message of the room of whoever is online now, in UTF-8 bytes: the longest one the room takes.
  *
- * **A format bound, not a tuning number**: it is what a single datagram
- * to everyone can carry, so it is not a `[Scaling]` parameter. **Bytes,
- * not characters**: the composer's counter counts what the wire carries --
- * about one byte a Latin letter, two an accented one, four an emoji. The
- * writer's limit only: a longer text arriving (from a 5.x peer) is shown
- * whole.
+ * What a reader keeps in the room as it is, and what a writer may send
+ * while nothing of it can go over the Bluetooth mesh
+ * (Core::maxDefaultChatTextBytes()). **A format bound, not a tuning
+ * number**, so it is not a `[Scaling]` parameter. **Bytes, not
+ * characters**: the composer's counter counts what the wire carries --
+ * about one byte a Latin letter, two an accented one, four an emoji. A
+ * longer text arriving (from a 5.x peer) is kept whole in its sender's
+ * private chat, a preview of it in the room.
  */
-constexpr int c_maxDefaultChatUtf8Bytes = 200;
+constexpr int c_maxDefaultChatUtf8Bytes = 1000;
+/**
+ * @brief A beep over the Bluetooth mesh, in UTF-8 bytes: with the longest name and the slots it fits the one packet every phone around carries.
+ *
+ * The writer's limit too while a beep may go that way, and the reader's
+ * for one from the air: every version drops a longer one.
+ */
+constexpr int c_maxMeshBeepUtf8Bytes = 200;
 
 /** @brief A preset message's optional name, in visible characters: a short label, the text says the rest. */
 constexpr int c_maxPresetMessageNameLength = 64;
@@ -256,6 +265,9 @@ enum class NameProblem
 
 /** @brief True if a message to the room of whoever is online now fits c_maxDefaultChatUtf8Bytes. */
 [[nodiscard]] bool isDefaultChatTextWithinLimit( const QString& text );
+
+/** @brief True if a beep fits c_maxMeshBeepUtf8Bytes, what one packet of the Bluetooth mesh carries. */
+[[nodiscard]] bool isMeshBeepTextWithinLimit( const QString& text );
 
 /**
  * @brief A preset message's name as it is kept: one line, cleaned like any label (cleanSingleLine()), never cut.

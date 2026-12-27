@@ -674,6 +674,7 @@ signals:
   void localListenPortChanged();
   void connectionProblemsChanged( const QString& interface_name, bool has_problems );
   void defaultChatSendingChanged( bool allowed, int online_users_peak, const QString& reason );
+  void maxDefaultChatTextBytesChanged( int max_bytes );
   void keepaliveConfigChanged( const KeepaliveConfig& keepalive_config );
   void defaultChatConfigChanged( const DefaultChatConfig& default_chat_config );
   void inactiveUserDaysChanged( int days );

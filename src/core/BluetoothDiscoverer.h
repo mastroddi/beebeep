@@ -95,8 +95,10 @@ public:
   void setMeshConfig( const MeshConfig& config ) override;
   bool dial( const QString& device_key ) override;
   void cancelDial( const QString& device_key ) override;
-  /** @brief True on Android only (see the interface); false on BlueZ, as watched, and on Apple, unverified. */
+  /** @brief True on Android and BlueZ (see the interface); false on Apple, unverified. */
   [[nodiscard]] bool closingEndsSharedConnection() const noexcept override;
+  /** @brief True on BlueZ only (see the interface). */
+  [[nodiscard]] bool waitingDialTakesTheirLink() const noexcept override;
 
   /**
    * @brief Where a link's MTU is asked when its controller does not say it (-1): from the next link on; null asks nowhere.
@@ -182,6 +184,8 @@ private:
 
   /** @brief A dial that never became a link: forgotten, reported with onDialFailed(); its controller goes on a later turn, out of its own signal. */
   void failDial( PeerConnection* peer );
+  /** @brief A dial that is over, or given up: forgotten, its controller retired; nothing is reported. */
+  void forgetDial( PeerConnection* peer );
 
   /** @brief The connection dialed to device_key, nullptr when none. */
   [[nodiscard]] PeerConnection* connectionTo( const QString& device_key ) const;

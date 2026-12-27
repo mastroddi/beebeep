@@ -139,6 +139,7 @@ AppController::AppController( CoreClient& client, const QLocale& language_locale
   connect( &m_client, &CoreClient::localNetworkUnreachableChanged, this, &AppController::localNetworkBarChanged );
   connect( &m_client, &CoreClient::legacyOwnProfileSeen, this, &AppController::legacyOwnProfileSeenChanged );
   connect( &m_client, &CoreClient::defaultChatSendingChanged, this, &AppController::defaultChatSendingChanged );
+  connect( &m_client, &CoreClient::maxDefaultChatTextBytesChanged, this, &AppController::maxDefaultChatBytesChanged );
   connect( &m_client, &CoreClient::defaultChatReachChanged, this, &AppController::defaultChatReachChanged );
   connect( &m_client, &CoreClient::chatMutedChanged, this, &AppController::chatMutedChanged );
   connect( &m_client, &CoreClient::chatArchivedChanged, this, &AppController::chatArchivedChanged );
@@ -167,10 +168,12 @@ AppController::AppController( CoreClient& client, const QLocale& language_locale
     if( user_id == ID_LOCAL_USER )
       emit localIdentityChanged();
   } );
-  // After a hold the profile and reach signals were dropped: the local identity is read again once, the reach if it moved.
+  // After a hold the profile and reach signals were dropped: the local identity is read again once, the room's reach and bytes if they moved.
   connect( &m_client, &CoreClient::pictureApplied, this, [ this ]( const CoreState& previous )
   {
     emit localIdentityChanged();
+    if( previous.app().maxDefaultChatTextBytes() != m_client.state().app().maxDefaultChatTextBytes() )
+      emit maxDefaultChatBytesChanged();
     if( previous.app().defaultChatReach() != m_client.state().app().defaultChatReach() )
       emit defaultChatReachChanged();
   } );
@@ -671,9 +674,9 @@ int AppController::defaultChatReach() const
   return m_client.state().app().defaultChatReach();
 }
 
-int AppController::maxDefaultChatBytes() noexcept
+int AppController::maxDefaultChatBytes() const noexcept
 {
-  return TextRules::c_maxDefaultChatUtf8Bytes;
+  return m_client.state().app().maxDefaultChatTextBytes();
 }
 
 int AppController::utf8Size( const QString& text ) const

@@ -22,31 +22,41 @@
 #
 # ######################################################################
 
-# Signing a plugin's library after every build, on every desktop, when the
-# signing key is on this machine: so that a beebeep run from the build
-# directory loads its own plugins, signed as a package's are. Without the
-# key the library stays unsigned and only [Plugins] AllowUnsigned=true in
-# the rc file loads it (a development rc, never a release's).
+# Signing a plugin's library after every build, with a key somebody names
+# for that build. Without one the library stays unsigned and only [Plugins]
+# AllowUnsigned=true in the rc file loads it (a development rc, never a
+# release's).
 #
-# The key: BEEBEEP_PLUGIN_SIGNING_KEY (a cache path), else the variable of
-# the same name in the environment, else <home>/.config/beebeep/plugin-signing-key.pem
-# -- sdk/sign_plugin.sh's default. **A cached path that does not exist
-# falls back to the other two**: a build directory first configured with
-# no home (an empty HOME) keeps a dead path in its cache for ever otherwise.
+# The key: BEEBEEP_PLUGIN_SIGNING_KEY, a cache path, else the variable of the
+# same name in the environment. **Never BeeBEEP's own key at its usual place**
+# (<home>/.config/beebeep/plugin-signing-key.pem), named or not: a trial build
+# signed by it is a plugin every BeeBEEP in the world accepts. The packaging
+# scripts take that key by themselves and sign the copy they package. A build
+# folder made before holds that path in its cache: it is passed over.
+# **A key named and not there stops the configuration**, never a fallback.
 #
 # Unix signs through sdk/sign_plugin.sh; Windows calls OpenSSL 3's
 # openssl.exe the same way, `pkeyutl -sign -rawin` (Ed25519 over the
 # library's bytes), as scripts/deploy_windows.ps1 signs a package's copy.
 
-set(BEEBEEP_PLUGIN_SIGNING_KEY "${BEEBEEP_USER_HOME}/.config/beebeep/plugin-signing-key.pem" CACHE FILEPATH
-  "The Ed25519 private key plugin libraries are signed with after each build, when the file exists")
+set(BEEBEEP_PLUGIN_SIGNING_KEY "" CACHE FILEPATH
+  "An Ed25519 private key for this build's plugins alone, a throwaway one; empty leaves them unsigned")
 
 set(BEEBEEP_PLUGIN_SIGNING_KEY_IN_USE "")
-foreach(candidate "${BEEBEEP_PLUGIN_SIGNING_KEY}" "$ENV{BEEBEEP_PLUGIN_SIGNING_KEY}" "${BEEBEEP_USER_HOME}/.config/beebeep/plugin-signing-key.pem")
-  if(NOT candidate STREQUAL "" AND EXISTS "${candidate}")
-    set(BEEBEEP_PLUGIN_SIGNING_KEY_IN_USE "${candidate}")
-    break()
+foreach(candidate "${BEEBEEP_PLUGIN_SIGNING_KEY}" "$ENV{BEEBEEP_PLUGIN_SIGNING_KEY}")
+  if(candidate STREQUAL "")
+    continue()
   endif()
+  file(REAL_PATH "${candidate}" beebeep_key_path)
+  if("${candidate};${beebeep_key_path}" MATCHES "[/\\\\]\\.config[/\\\\]beebeep[/\\\\]plugin-signing-key\\.pem(;|$)")
+    message(STATUS "BeeBEEP's own plugin key is not used by a build: only the packaging scripts sign with it")
+    continue()
+  endif()
+  if(NOT EXISTS "${candidate}")
+    message(FATAL_ERROR "BEEBEEP_PLUGIN_SIGNING_KEY names a key that is not there: ${candidate}. Name an existing file")
+  endif()
+  set(BEEBEEP_PLUGIN_SIGNING_KEY_IN_USE "${candidate}")
+  break()
 endforeach()
 
 if(WIN32)
@@ -56,7 +66,7 @@ if(WIN32)
 endif()
 
 if(BEEBEEP_PLUGIN_SIGNING_KEY_IN_USE STREQUAL "")
-  message(STATUS "No plugin signing key (BEEBEEP_PLUGIN_SIGNING_KEY, ~/.config/beebeep/plugin-signing-key.pem): the plugins are built unsigned")
+  message(STATUS "No key named for this build (BEEBEEP_PLUGIN_SIGNING_KEY): the plugins are built unsigned")
 elseif(WIN32 AND NOT BEEBEEP_PLUGIN_SIGNING_OPENSSL)
   message(STATUS "No openssl.exe to sign the plugins with: they are built unsigned")
   set(BEEBEEP_PLUGIN_SIGNING_KEY_IN_USE "")

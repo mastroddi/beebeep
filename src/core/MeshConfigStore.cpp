@@ -71,6 +71,7 @@ constexpr ParameterBinding c_bindings[] = {
   { "bluetoothReadIntervalMsecs", &MeshConfig::bluetoothReadIntervalMsecs, 10, 60000 },
   { "bluetoothReadTimeoutMsecs", &MeshConfig::bluetoothReadTimeoutMsecs, 1000, 60000 },
   { "bluetoothReadVerdictHoldMsecs", &MeshConfig::bluetoothReadVerdictHoldMsecs, 0, 60000 },
+  { "bluetoothSearchReadMsecs", &MeshConfig::bluetoothSearchReadMsecs, 100, 60000 },
   { "bluetoothRidesSharedLinks", &MeshConfig::bluetoothRidesSharedLinks, 0, 1 },
   { "bluetoothReadQueue",        &MeshConfig::bluetoothReadQueue,        1,    1000 },
   { "bluetoothBeaconMapEntries", &MeshConfig::bluetoothBeaconMapEntries, 16,   100000 },

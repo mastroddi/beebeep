@@ -39,6 +39,7 @@ CoreStateApp CoreStateApp::fromCore( const Core& core, const ConsoleServer* cons
   app.m_reachablePeerSetQuietAt = QDeadlineTimer( std::max<qint64>( 0, core.gossipConfig().quietMsecs - core.msecsSinceReachablePeerSetChanged() ) );
   app.m_connectionProblemInterfaces = core.connectionProblemInterfaces();
   app.m_defaultChatSendingAllowed = core.isDefaultChatSendingAllowed();
+  app.m_maxDefaultChatTextBytes = core.maxDefaultChatTextBytes();
   app.m_defaultChatReach = core.defaultChatReach();
   app.m_defaultChatConfig = core.defaultChatConfig();
   app.m_keepaliveConfig = core.keepaliveConfig();

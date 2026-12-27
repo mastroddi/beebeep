@@ -181,6 +181,7 @@ struct BluetoothDiscoverer::PeerConnection
 {
   QBluetoothDeviceInfo device; // as the scan saw it: what a later sighting is compared with
   QLowEnergyController* controller = nullptr;
+  bool isReportedFailed = false; // failed for the observer, held for its device's own link: discoveryFinished
   QLowEnergyService* service = nullptr; // owned by controller
   BluetoothGattWriteQueue* writeQueue = nullptr; // owned by service, through its BluetoothGattService
   BluetoothDiscoverer::Link* link = nullptr; // only once the GATT service is fully discovered and notifications are enabled
@@ -319,7 +320,16 @@ void BluetoothDiscoverer::cancelDial( const QString& device_key )
 
 bool BluetoothDiscoverer::closingEndsSharedConnection() const noexcept
 {
-#ifdef Q_OS_ANDROID
+#if defined( Q_OS_ANDROID ) || defined( Q_OS_LINUX )
+  return true;
+#else
+  return false;
+#endif
+}
+
+bool BluetoothDiscoverer::waitingDialTakesTheirLink() const noexcept
+{
+#if defined( Q_OS_LINUX ) && !defined( Q_OS_ANDROID )
   return true;
 #else
   return false;
@@ -453,8 +463,18 @@ void BluetoothDiscoverer::dialDevice( QBluetoothDeviceInfo info, bool is_on_sigh
   {
     if( peer->service )
       return;
-    qCDebug( lcNetwork ) << qPrintable( objectName() ) << qPrintable( deviceKey( peer->device ) ) << "has no BeeBEEP service";
+    const QString device_key = deviceKey( peer->device );
+    qCDebug( lcNetwork ) << qPrintable( objectName() ) << qPrintable( device_key ) << "has no BeeBEEP service";
+#if defined( Q_OS_LINUX ) && !defined( Q_OS_ANDROID )
+    // BlueZ: hanging up now would end the link that device holds to this side too. Held until that one goes.
+    peer->isReportedFailed = m_observer && m_observer->isCarriedByItsOwnLink( device_key );
+    if( !peer->isReportedFailed )
+      forgetDial( peer );
+    if( m_observer )
+      m_observer->onDialFoundNoService( device_key );
+#else
     failDial( peer );
+#endif
   } );
 
   connect( peer->controller, &QLowEnergyController::serviceDiscovered, this, [ this, peer ]( const QBluetoothUuid& service_uuid )
@@ -654,14 +674,22 @@ void BluetoothDiscoverer::onDiscoveryErrorOccurred( QBluetoothDeviceDiscoveryAge
     m_observer->onSearchProblem( problem );
 }
 
-void BluetoothDiscoverer::failDial( PeerConnection* peer )
+void BluetoothDiscoverer::forgetDial( PeerConnection* peer )
 {
-  const QString device_key = deviceKey( peer->device );
   m_connections.removeOne( peer );
   // Inside the controller's own signal: detached now, deleted a turn later at the soonest.
   detach( peer );
   retireController( peer->controller ); // the service with it
   delete peer;
+}
+
+void BluetoothDiscoverer::failDial( PeerConnection* peer )
+{
+  const QString device_key = deviceKey( peer->device );
+  const bool is_reported = peer->isReportedFailed;
+  forgetDial( peer );
+  if( is_reported )
+    return;
 
   qCDebug( lcNetwork ) << qPrintable( objectName() ) << "the dial to" << qPrintable( device_key ) << "failed";
   if( m_observer )

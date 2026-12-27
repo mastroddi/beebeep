@@ -38,7 +38,7 @@ enum class DefaultChatRefusal
 {
   None,           /**< Not refused for a reason of the room's own (the text may still have been empty, or the chat unknown). */
   TooManyPeople,  /**< Over the cap: too many people online in the room (SmartDefaultChatCap). */
-  TooLong,        /**< Over the room's limit in UTF-8 bytes (TextRules::isDefaultChatTextWithinLimit()). */
+  TooLong,        /**< Over what a message to the room may hold now, in UTF-8 bytes (Core::maxDefaultChatTextBytes()). */
   TooFast,        /**< Over the sender's pace (SmartDefaultChatPace). */
   NobodyOnline,   /**< Nobody in the room to receive it right now (Core::defaultChatReach() is 0). */
   TextOnly,       /**< Not a text the room takes: code, which reads as a block and may go as a file -- the room is one short line at a time. */

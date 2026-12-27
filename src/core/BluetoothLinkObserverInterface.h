@@ -149,6 +149,20 @@ public:
 
   /** @brief A dial never became a link: refused, unanswered, or the peer lacks the BeeBEEP service. device_key as BluetoothCentralBackendInterface::dial() was given it. */
   virtual void onDialFailed( const QString& device_key ) { Q_UNUSED( device_key ); }
+
+  /**
+   * @brief A dial reached the device and found no BeeBEEP service there, on a stack that may have dialed it over classic Bluetooth: BlueZ alone.
+   *
+   * BlueZ picks the transport itself, and a Mac it knows answers on classic
+   * Bluetooth, where nobody serves BeeBEEP; the device's own dial, over Low
+   * Energy, works. Other backends report onDialFailed().
+   */
+  virtual void onDialFoundNoService( const QString& device_key ) { onDialFailed( device_key ); }
+
+  /**
+   * @brief Whether device_key holds a link of its own to this side that carries something: a backend whose disconnect ends the device's every link asks it before letting a failed dial go.
+   */
+  [[nodiscard]] virtual bool isCarriedByItsOwnLink( const QString& device_key ) const { Q_UNUSED( device_key ); return false; }
 };
 
 #endif // MM_BLUETOOTHLINKOBSERVERINTERFACE_H

@@ -207,7 +207,8 @@ void Core::onOwnEditLookupCompleted( const QUuid& message_uuid, const QString& t
   // Its ends trimmed as a new text's, before the rules: only spaces added around it is no change. A code keeps every character.
   const QString text = message.isCode() ? typed_text : TextRules::outgoingChatText( typed_text );
   const bool may_have_arrived = SmartMessageChange::mayHaveArrived( message, m_copiesLeftBeforeStart.value( message_uuid ) );
-  const SmartMessageChange::Refusal refusal = SmartMessageChange::editRefusal( message, text, m_clockGuard.nowUtc(), m_messageChangeConfig, may_have_arrived );
+  const SmartMessageChange::Refusal refusal = SmartMessageChange::editRefusal( message, text, m_clockGuard.nowUtc(), m_messageChangeConfig, may_have_arrived,
+                                                                                         maxDefaultChatTextBytes() );
   if( refusal != SmartMessageChange::Refusal::None )
   {
     qCDebug( lcCore ) << qPrintable( objectName() ) << "refusing to edit message" << qPrintable( message_uuid.toString( QUuid::WithoutBraces ) )

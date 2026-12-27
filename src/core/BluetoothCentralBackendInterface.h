@@ -98,11 +98,24 @@ public:
    * @brief Whether closing this side's last GATT client on an LE connection ends that connection, whatever the other side's client still carries there.
    *
    * **True on Android**: its stack counts only local GATT clients as holding
-   * a link and ends it after an idle timer of 4 s. False on BlueZ, as
-   * watched. **False on Apple, unverified**: CoreBluetooth has not been
+   * a link and ends it after an idle timer of 4 s. **True on BlueZ**: its
+   * disconnect is the device's, every link with that address, about 2 s
+   * later (5.82, watched with a Mac). A phone that dials from an address of
+   * its own, other than the one it is dialed at, is another device there:
+   * no shared link is found for it, and a close goes on as before.
+   * **False on Apple, unverified**: CoreBluetooth has not been
    * seen closing a central under a link the other side holds.
    */
   [[nodiscard]] virtual bool closingEndsSharedConnection() const noexcept { return false; }
+
+  /**
+   * @brief Whether a dial still waiting is reported established when the device dialed makes a link of its own to this side.
+   *
+   * **True on BlueZ** (5.82 with Qt 6.12, watched with a Mac): the device
+   * shows connected, whoever connected it, and the dial's own answer, never
+   * coming, fails that link alone 25 s after it was made.
+   */
+  [[nodiscard]] virtual bool waitingDialTakesTheirLink() const noexcept { return false; }
 };
 
 #endif // MM_BLUETOOTHCENTRALBACKENDINTERFACE_H

@@ -396,6 +396,9 @@ public slots:
   /** @brief What this device puts on the air for the always-on air to read: the beacon id of its scan response, and the presence served behind it; both empty for nobody. */
   void setOwnPresence( const QByteArray& beacon_id, const QByteArray& presence );
 
+  /** @brief What is given to be read while a search runs, wherever setOwnPresence() left nothing: a contact always on that dials the searcher knows whom it met. Gone with the search; never a beacon id, so the advertisement says no more. */
+  void setSearchPresence( const QByteArray& presence );
+
   /** @brief The system's power saving went on or off: the scan rests longer while it is on. */
   void setPowerSaving( bool is_power_saving );
 
@@ -549,8 +552,9 @@ private:
    * sight, a contact who is not searching takes the XX for a stranger's
    * and refuses it. Read, a contact is dialed by IK and a stranger by XX,
    * on the read's own link (startOnSearchReadLink()). Dialed now: a device
-   * with no beacon id, and one read already. Never again in this search:
+   * with no beacon id, read on the link of this dial (readsOnSightLink()), and one read already. Never again in this search:
    * one that refused it (m_readFirst), unless a read since says a contact.
+   * Not before a pause: one whose last dial on sight failed (m_failedOnSight).
    */
   [[nodiscard]] bool answersDialOnSight( const QString& device_key, const QByteArray& beacon_id ) const;
   /** @brief Core's verdict on a presence a search read: the link that read it starts the connection, IK to a contact, XX to a stranger. */
@@ -561,6 +565,26 @@ private:
    */
   void holdOrCloseReadLink( const QByteArray& key, const QByteArray& owner_static_key );
   void handlePresenceRead( BluetoothLinkInterface& link, const QByteArray& value );
+  /**
+   * @brief A search's dial on sight answered: whether the device's presence is now being read on link, before any handshake.
+   *
+   * A device with no beacon id on the air (a Mac, an iPhone, a Linux
+   * desktop) cannot be told apart before the dial. An XX at once, and a
+   * contact who is not searching takes it for a stranger's and refuses it;
+   * so its presence says first which handshake it is. **Never a second
+   * dial**: the same link carries the read and the connection.
+   */
+  [[nodiscard]] bool readsOnSightLink( BluetoothLinkInterface& link, const QString& device_key );
+  /**
+   * @brief A search's read gave nothing, or no answer came: the device is met by XX on link, as a stranger is.
+   *
+   * Whoever only searches has no presence, and who it is comes from the
+   * handshake. **On the link that is up**: closed, it would be dialed again
+   * a moment later.
+   */
+  void meetWithNoPresence( BluetoothLinkInterface& link );
+  /** @brief On BlueZ, whether the device read on link talks meanwhile on a link of its own: link then rides it. **A second connection could win over that one** and end with a dial BlueZ never answered. */
+  [[nodiscard]] bool ridesTheirTalk( BluetoothLinkInterface& link );
   void handleDialFailed( const QString& device_key );
   void handleMeshChunkReceived( BluetoothLinkInterface& link, const QByteArray& chunk );
   void handleMeshSubscribed( BluetoothLinkInterface& link );
@@ -610,8 +634,21 @@ private:
   void onReadTimer();
   /** @brief Ends the read dialed to device_key: answered (non-empty value) or failed; returns its beacon map key, empty for none. */
   QByteArray endRead( const QString& device_key, bool failed );
-  /** @brief Gives up every read and dial for the mesh in flight: their dials cancelled, the reads' links closed. */
-  void abandonDials();
+  /** @brief Gives up every read and dial for the mesh in flight: their dials cancelled, the reads' links closed; with keep_on_sight, not the reads on a search's own dials (m_onSightLinks). */
+  void abandonDials( bool keep_on_sight = false );
+  /** @brief Off the air nothing is dialed: the read timer stops, unless a read on a search's own dial still has its deadline to meet. */
+  void restReadTimer();
+  /** @brief Whether link is a search's: any while one runs, and after it the ones it dialed on sight and is still reading. */
+  [[nodiscard]] bool isSearchDial( BluetoothLinkInterface* link ) const;
+  /**
+   * @brief Whether a link that comes ready now can still be the last search's dial on sight.
+   *
+   * **Whose dial it was decides, not whether the search still runs**: a dial
+   * takes seconds, and one made near the end is ready after it. Bounded by
+   * bluetoothReadTimeoutMsecs from the end: past it the link is closed,
+   * nobody waits for it and an XX would show who we are.
+   */
+  [[nodiscard]] bool isJustAfterSearch() const;
   /** @brief Ends the dial for the mesh to device_key, failed (no link) or answered by its link. */
   void endMeshDial( const QString& device_key, bool failed );
   /** @brief Queues a dial for the mesh to the neighbour of entry, read already, when SmartBluetoothMeshLinks wants it. */
@@ -690,6 +727,30 @@ private:
   [[nodiscard]] bool isClaimed( const QByteArray& key ) const;
   /** @brief Starts a Message handshake on the accepted link a presence of owner's claims; false for none. */
   bool startOnClaimedLink( const QUuid& owner, const QByteArray& static_key );
+  /** @brief startOnClaimedLink() for the search under way, unless a connection to owner stands or is being made. */
+  void meetOnClaimedLink( const QUuid& owner, const QByteArray& static_key );
+  /**
+   * @brief The search meets whoever dialed link: a contact by its claim, a stranger by XX.
+   *
+   * **The central is given bluetoothSearchReadMsecs to say who it is**, from
+   * when it listens: a contact always on writes its presence a moment after
+   * its subscription, and an XX started before is a stranger's, which it
+   * refuses. A stranger's verdict ends the wait at once.
+   *
+   * **A stranger refused leaves the place, with always-on off**: a
+   * peripheral may serve one central at a time, and the next may be the
+   * contact looked for.
+   * @return True when a connection was started, or waits.
+   */
+  bool meetOnAcceptedLink( BluetoothLinkInterface& link );
+  /** @brief Whether whoever dialed link refused this search already: by its device key, or by the presence it wrote where the stack names no central. */
+  [[nodiscard]] bool hasRefusedThisSearch( BluetoothLinkInterface* link ) const;
+  /** @brief The bare accepted link's central listens from now, unless it did already. */
+  void noteListening( BluetoothLinkInterface& link );
+  /** @brief Gives the peripheral what it serves now: m_ownPresence, or m_searchPresence when that is empty and is_searching. */
+  void servePresence( bool is_searching );
+  /** @brief The search is over, or never began: its presence goes. */
+  void dropSearchPresence();
   /** @brief Starts a Message handshake on the link, dialed or accepted, whose last connection proved owner by static_key (m_linkPersons); false for none. */
   bool startOnPersonsLink( const QUuid& owner, const QByteArray& static_key );
   /** @brief linkPersonNearby() for the person of link, at reportNearby()'s pace; nothing while it carries a connection or is out of the mesh. */
@@ -772,6 +833,35 @@ private:
    * carries on it. Elsewhere it closes. A bare link goes through closeBare().
    */
   void releaseCentralLink( BluetoothLinkInterface* link );
+  /**
+   * @brief Gives up a dial not answered in time -- unless its device talks to us on a link of its own and the backend's disconnect would end that too (closingEndsSharedConnection()).
+   *
+   * **Deliberately no timer of its own**: ending such a dial by a timer is
+   * the very disconnect that ends the talk. Its limit is the life of the
+   * link it waits under.
+   *
+   * Left waiting then, in the backend, which holds one dial per device: it
+   * ends by itself, or at the end of the link it waits under
+   * (endDialsLeftWaiting()), or with every link (abandonDials()).
+   */
+  void giveUpDial( const QString& device_key );
+  /** @brief The dials left waiting (giveUpDial()) whose device talks to us no more are given up. */
+  void endDialsLeftWaiting();
+  void handleDialFoundNoService( const QString& device_key );
+  /** @brief A silent link device_key holds to this side, nullptr when none: one that speaks is carryingLinkFrom()'s. */
+  [[nodiscard]] BluetoothLinkInterface* acceptedLinkFrom( const QString& device_key ) const;
+  /**
+   * @brief Whether device_key holds a link to this side, silent or not: a dial of ours to it that found no service is held, not hung up.
+   *
+   * **The silent one too**: a contact that has just dialed says nothing until
+   * it has read who we are, and BlueZ's hang-up of our own dial ends every
+   * link with that device, a moment later.
+   */
+  [[nodiscard]] bool holdsItsOwnLink( const QString& device_key ) const;
+  /** @brief A link this side dialed came up while its device talks to us on carrier: kept unused under it, whatever it was dialed for. */
+  void rideDialUnder( BluetoothLinkInterface& link, BluetoothLinkInterface& carrier );
+  /** @brief Starts the connection a link dialed for traffic, or by a search, is for. */
+  void startDialedLink( BluetoothLinkInterface& link );
   /** @brief Keeps link open and unused until carrier goes: the two ride one LE connection, and closing link would end carrier's too. */
   void rideLink( BluetoothLinkInterface& link, BluetoothLinkInterface& carrier );
   /** @brief carrier went: the links riding it are closed. */
@@ -795,6 +885,7 @@ private:
   QList<std::function<void()>> m_airChanges; /**< The changes of the air not run yet, in their order: see changeAir(). */
   bool m_isChangingAir = false; /**< A change of the air is running, perhaps with the event loop turning inside it. */
   bool m_isSearching = false;
+  qint64 m_searchEndedMsecs = -1; /**< When the last search ended, on m_clock; -1 before the first end. */
   bool m_dialsHeld = false; /**< dialQueued() holds the dials for an accepted link not claimed yet: logged at the hold and the release. */
   BluetoothSearchProblem m_searchProblem = BluetoothSearchProblem::None;
   QList<BluetoothConnection*> m_connections;
@@ -840,6 +931,7 @@ private:
     bool holdsDials{ false };   /**< A new accepted link: no dial until it is claimed, at most bluetoothReadTimeoutMsecs after acceptedMsecs. */
     qint64 acceptedMsecs{ 0 };  /**< When the link came up, whatever connections it carried since: its lifetime counts from there. */
     qint64 lastFreshMsecs{ 0 }; /**< An accepted link's last frame the router took as new; acceptedMsecs before any. */
+    qint64 listensSinceMsecs{ -1 }; /**< An accepted link's: when its central was first known to listen; -1 before, and after a connection ended on it. */
   };
   QHash<BluetoothLinkInterface*, BareLink> m_bareLinks;
   /** @brief A start on an accepted bare link waiting for its central's subscription to the Message pair. **Deliberately bare camelCase fields**: a plain data holder. */
@@ -847,11 +939,24 @@ private:
   {
     QUuid contact; // whom dialContact() dials; null for a search's start
     QByteArray staticKey;
+    bool isTimed{ false }; // a search's: the wait for the central's presence is running (meetOnAcceptedLink())
   };
   QHash<BluetoothLinkInterface*, PendingStart> m_pendingStarts; /**< Bare accepted links whose start waits: dropped when the central starts first, at the link's bare deadline, or when it goes. */
   QHash<BluetoothLinkInterface*, QByteArray> m_searchReadLinks; /**< Links a search read a presence on, waiting for Core's verdict, with the beacon map key read. */
+  QSet<BluetoothLinkInterface*> m_onSightLinks; /**< Links a search dialed on sight, from their read's start to their connection's: the search's also once it ended. */
   QHash<BluetoothLinkInterface*, QByteArray> m_verdictReadLinks; /**< Links the always-on air read a presence on, held for Core's verdict and a contact's dial, with the beacon map key read. */
+  QSet<QByteArray> m_refusedClaims; /**< Beacon ids claimed on accepted links whose central answered this search NotAnswered: not asked again in it. */
   QSet<QString> m_readFirst; /**< Device keys that answered this search NotAnswered: never dialed on sight again in it. */
+  /** @brief A device whose dials on sight failed in this search. **Deliberately bare camelCase fields**: a plain data holder. */
+  struct FailedOnSight
+  {
+    int failures = 0; // in a row: each doubles the pause, as a failed read's (BluetoothBeaconMap::retryPauseMsecs())
+    qint64 notBeforeMsecs = 0;
+  };
+  QHash<QString, FailedOnSight> m_failedOnSight; /**< By device key, for this search alone. */
+  QSet<QString> m_leftToTheirDial; /**< Device keys that answered this search's dial with no BeeBEEP service on BlueZ: not dialed on sight again in it, they dial us. */
+  QSet<QString> m_dialsLeftWaiting; /**< Device keys whose dial was not given up, their device talking on its own link: see giveUpDial(). */
+  QSet<BluetoothLinkInterface*> m_waitingForTheirs; /**< Links this side dialed, up while their device holds a silent link to us: started if it stays silent. */
   QSet<BluetoothLinkInterface*> m_messageSubscribed; /**< Accepted links whose central the stack said subscribed to the Message pair. */
   quint64 m_lastBareSerial = 0;
   int m_forcedMeshOrder = 0; /**< forceMeshOrder(): -1 below, 1 above, 0 by the beacon ids. */
@@ -859,11 +964,15 @@ private:
   QHash<BluetoothLinkInterface*, QByteArray> m_linkKeys; /**< The links this side dialed, with the beacon map key of what they were dialed to, when known. */
   QByteArray m_ownBeaconId;
   QByteArray m_ownPresence; /**< What the presence characteristic serves, written on the links this side keeps for the mesh too. */
+  QByteArray m_searchPresence; /**< What it serves while a search runs and m_ownPresence is empty; gone with the search, never written on a link. */
+  QByteArray m_servedPresence; /**< What the peripheral was last given. */
   /** @brief What a central's presence on an accepted link says: a hint of whose the link may be, never proof. **Deliberately bare camelCase fields**: a plain data holder. */
   struct LinkClaim
   {
-    QByteArray key; /**< The beacon id inside the presence. */
-    QUuid owner;    /**< The contact it was recognised as; null until then, or for a stranger's. */
+    QByteArray key;            /**< The beacon id inside the presence. */
+    QUuid owner;               /**< The contact it was recognised as; null until then, or for a stranger's. */
+    QByteArray ownerStaticKey; /**< The owner's pinned static key, for a search's IK start on the link. */
+    bool isStranger{ false };  /**< Core's verdict came: nobody of ours. */
   };
   QHash<BluetoothLinkInterface*, LinkClaim> m_linkClaims; /**< Accepted links whose central wrote its presence. */
   QHash<QByteArray, qint64> m_failedClaims; /**< Beacon ids whose claim a handshake disproved, until when they are not believed again. */

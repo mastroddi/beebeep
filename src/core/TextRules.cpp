@@ -320,6 +320,11 @@ bool isDefaultChatTextWithinLimit( const QString& text )
   return utf8Size( text ) <= c_maxDefaultChatUtf8Bytes;
 }
 
+bool isMeshBeepTextWithinLimit( const QString& text )
+{
+  return utf8Size( text ) <= c_maxMeshBeepUtf8Bytes;
+}
+
 QString cleanPresetMessageName( const QString& name )
 {
   return cleanSingleLine( name, std::numeric_limits<int>::max() );

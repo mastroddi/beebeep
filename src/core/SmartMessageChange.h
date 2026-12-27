@@ -114,8 +114,10 @@ public:
    * @param now The sender's clock now.
    * @param config The windows.
    * @param may_have_arrived mayHaveArrived()'s answer for message.
+   * @param max_room_text_bytes What a message to the room may hold now: Core::maxDefaultChatTextBytes().
    */
-  [[nodiscard]] static Refusal editRefusal( const ChatMessage& message, const QString& new_text, const QDateTime& now, const MessageChangeConfig& config, bool may_have_arrived );
+  [[nodiscard]] static Refusal editRefusal( const ChatMessage& message, const QString& new_text, const QDateTime& now, const MessageChangeConfig& config, bool may_have_arrived,
+                                            int max_room_text_bytes );
 
   /** @brief The edit's own checks without a text yet: what the interface asks before it offers Edit. */
   [[nodiscard]] static Refusal editRefusal( const ChatMessage& message, const QDateTime& now, const MessageChangeConfig& config, bool may_have_arrived );
