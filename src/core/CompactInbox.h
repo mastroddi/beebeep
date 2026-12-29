@@ -37,6 +37,7 @@
 
 #include <optional>
 
+class CompactBeepPayload;
 class CompactPairKeysCache;
 class CompactPublicPayload;
 class CompactSealedPayload;
@@ -68,6 +69,11 @@ class CompactTaggedPayload;
  *   hearsSos, whatever hearsStrangers says. A venue's announcement only while hearsVenues, and only
  *   when BeeBEEP's announcer key authorised the key that signed it. Each
  *   is dropped before any signature is checked when nothing would take it.
+ * * **Blocked** people (setBlocked()) are nobody's contact here: their
+ *   Sealed, Signed and Tagged envelopes open with no key. Their keys are
+ *   kept for one thing, to know their slot in a Public beep and drop it: it
+ *   would otherwise be a stranger's, shown under the name it carries. A
+ *   call for help of theirs is heard as a stranger's.
  *
  * **Nobody is minted from the air**: a fact names a contact given to
  * setContact(), so the caller maps it to a user it already has, or, from a
@@ -94,6 +100,13 @@ public:
     QUuid user;
     QByteArray identityKey; // X25519, 32 bytes: Sealed and Tagged
     QByteArray signingKey;  // Ed25519, 32 bytes: Signed, and a beep's derived uuid
+  };
+
+  /** @brief A person blocked on this installation: only their public beep's slot is looked for. */
+  struct Blocked
+  {
+    QUuid user;
+    QByteArray identityKey; // X25519, 32 bytes
   };
 
   /** @brief What an envelope said, and who said it. */
@@ -172,6 +185,13 @@ public:
    */
   int replaceContacts( const QList<Contact>& contacts );
 
+  /**
+   * @brief Makes blocked the whole list of the people whose public beeps are dropped; one with a null uuid or a key that is not 32 bytes is left out.
+   *
+   * Called after replaceContacts() with the same moment's list: whoever is a contact too counts as a contact.
+   */
+  void setBlocked( const QList<Blocked>& blocked );
+
   [[nodiscard]] inline qsizetype contactCount() const noexcept;
 
   /** @brief Sets what Public envelopes this device takes; nothing but its contacts' beeps until called. */
@@ -203,6 +223,8 @@ private:
   [[nodiscard]] std::optional<Fact> receiveTagged( const CompactTaggedPayload& tagged, int hops_left );
   [[nodiscard]] std::optional<Fact> receivePublic( const CompactPublicPayload& public_payload, int hops_left );
   [[nodiscard]] std::optional<Fact> receivePublicBeep( const CompactPublicPayload& public_payload, int hops_left );
+  /** True when one of the blocked wrote beep, signed by sender_key. */
+  [[nodiscard]] bool isFromBlocked( const CompactBeepPayload& beep, const QByteArray& sender_key );
   [[nodiscard]] std::optional<Fact> receiveAnnouncement( const CompactPublicPayload& public_payload, int hops_left );
   [[nodiscard]] std::optional<Fact> factOf( const Contact& contact, quint8 content_kind, const QByteArray& content, int hops_left );
 
@@ -210,6 +232,7 @@ private:
   CompactShortId m_localId;
   CompactReassembler m_reassembler;
   QHash<QUuid, Contact> m_contacts;
+  QHash<QUuid, Blocked> m_blocked; // never a user of m_contacts
   QHash<CompactShortId, QList<QUuid>> m_usersBySigningId; // a list: two keys may share a short id
   QHash<QUuid, quint64> m_lastPresenceSlot;
   PublicListening m_publicListening;

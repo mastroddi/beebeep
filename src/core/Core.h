@@ -9708,9 +9708,9 @@ private:
   /** @brief Forgets user_uuid's compact message counter: the user row was erased. */
   void forgetCompactMessageId( const QUuid& user_uuid );
 
-  /** @brief Makes the mesh inbox's contacts every pinned, unblocked user again, when a user, a key or a block changed since the last envelope. */
   /** @brief Emits bluetoothAnswerableKeysChanged() when a user, a key, a block or the recognition setting changed since the last time. */
   void publishBluetoothAnswerableKeys();
+  /** @brief Makes the mesh inbox's contacts every pinned, unblocked user again, and its blocked list the others, when a user, a key or a block changed since the last envelope. */
   void syncCompactInboxContacts();
 
   /** @brief A contact's text from the mesh: a row of their private chat, by the LAN's own path. */

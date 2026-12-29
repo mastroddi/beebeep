@@ -25,6 +25,7 @@
 
 #include "HostToContact.h"
 #include "NetworkDefaults.h"
+#include "WrittenAddress.h"
 
 #include <QHostAddress>
 #include <QStringList>
@@ -48,7 +49,7 @@ bool namesSubnet( const QString& host )
 {
   if( host.contains( QLatin1Char( '/' ) ) )
     return true;
-  const QHostAddress address( withoutIPv4Port( host ) );
+  const QHostAddress address = WrittenAddress::read( withoutIPv4Port( host ) );
   return address.protocol() == QAbstractSocket::IPv4Protocol && ( address.toIPv4Address() & 0xFF ) == 0xFF;
 }
 
@@ -69,15 +70,15 @@ QString parseSubnet( const QString& given_text, HostToContact& host )
 
   QHostAddress address;
   int prefix_length = c_legacySubnetPrefixLength;
-  if( text.contains( QLatin1Char( '/' ) ) )
+  if( const qsizetype slash = text.indexOf( QLatin1Char( '/' ) ); slash >= 0 )
   {
-    const QPair<QHostAddress, int> subnet = QHostAddress::parseSubnet( text );
+    const QPair<QHostAddress, int> subnet = QHostAddress::parseSubnet( WrittenAddress::withoutLeadingZeros( QStringView( text ).left( slash ) ) + text.mid( slash ) );
     address = subnet.first;
     prefix_length = subnet.second;
   }
   else
   {
-    address = QHostAddress( text );
+    address = WrittenAddress::read( text );
   }
   if( address.isNull() )
     return QStringLiteral( "is not a subnet (a.b.c.d/n, or a.b.c.255 for a /24)" );

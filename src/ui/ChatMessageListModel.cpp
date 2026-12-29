@@ -4078,6 +4078,10 @@ bool ChatMessageListModel::canCallBack( const QString& plugin_id, const QString&
   const std::optional<PluginManifest> manifest = m_client.state().plugins().findManifest( plugin_id );
   if( !manifest || manifest->mode( mode_id ).id.isEmpty() || !other.isValid() )
     return false;
+  // **Only a mode that rings, and never one that captures the screen**: the sender names the mode, and calling back in a
+  // screen share would offer our own screen to them.
+  if( !manifest->mode( mode_id ).rings || manifest->mode( mode_id ).capturesScreen )
+    return false;
   const auto of_mode = m_callBackVerdicts.constFind( { plugin_id, mode_id } );
   if( of_mode == m_callBackVerdicts.cend() )
     return false; // not answered yet: no Call back until Core says

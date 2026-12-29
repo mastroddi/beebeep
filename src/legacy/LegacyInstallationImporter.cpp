@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "LegacyInstallationImporter.h"
+#include "WrittenAddress.h"
 #include "CircleName.h"
 #include "LegacyCodec.h"
 #include "LegacyDirectory.h"
@@ -477,7 +478,7 @@ std::optional<LegacyInstallationUser> LegacyInstallationImporter::parseUserRecor
 
   // Old loadUserRecord(): every field after the address is optional, in this order.
   auto take = [ &fields ]() { return fields.isEmpty() ? QString() : fields.takeFirst(); };
-  const QHostAddress host_address( take() );
+  const QHostAddress host_address = WrittenAddress::read( take() );
   bool port_ok = false;
   const int port = take().toInt( &port_ok );
   if( host_address.isNull() || !port_ok || port < 1 || port > 65535 )

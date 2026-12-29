@@ -109,6 +109,7 @@
 #include "TextMenuPalette.h"
 #include "TextRules.h"
 #include "ThirdPartyComponents.h"
+#include "WindowDrawing.h"
 #include "PortableMode.h"
 #include "RcFile.h"
 #include "RcPolicy.h"
@@ -591,6 +592,8 @@ int runBeeBEEP( int argc, char* argv[] )
   if( !no_gui && ToastShortcut::anyCarries( toast_shortcut_paths, ToastShortcut::appUserModelId() ) )
     ToastShortcut::setProcessAppUserModelId( ToastShortcut::appUserModelId() );
 #endif
+
+  WindowDrawing::paceRedrawsByTimer(); // read by Qt once, at the first window's device
 
   // Qt WebView must be initialised before the application object, and only where a backend exists: with none, creating a view
   // aborts the process. A headless run (--no-gui) has no window to put one in.
@@ -1718,6 +1721,11 @@ int runBeeBEEP( int argc, char* argv[] )
   {
     const MainThreadStage stage( "loading the main window" ); // its first GL and window-system requests
     qml_engine.load( url );
+    for( QObject* root_object : qml_engine.rootObjects() )
+    {
+      if( auto* window = qobject_cast<QQuickWindow*>( root_object ) )
+        WindowDrawing::logGraphicsOf( *window );
+    }
 #if defined( Q_OS_WIN )
     // The window whose taskbar button the system's own flash takes: Main.qml's.
     for( QObject* root_object : qml_engine.rootObjects() )

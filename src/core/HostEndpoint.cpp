@@ -24,6 +24,7 @@
 
 
 #include "HostEndpoint.h"
+#include "WrittenAddress.h"
 
 #include <QHostAddress>
 #include <QUrl>
@@ -48,7 +49,7 @@ quint16 parsePort( QStringView text )
 /** @brief True when host is a literal IPv4/IPv6 address (with its scope, if any). */
 bool isAddress( QStringView host )
 {
-  return !QHostAddress( host.toString() ).isNull();
+  return !WrittenAddress::read( host ).isNull();
 }
 } // namespace
 
@@ -123,7 +124,7 @@ HostEndpoint HostEndpoint::fromString( QStringView text, bool* ok )
   }
 
   HostEndpoint endpoint;
-  endpoint.host = host_view.toString();
+  endpoint.host = WrittenAddress::withoutLeadingZeros( host_view ); // whoever reads it again reads the same address
   endpoint.port = port;
   if( ok != nullptr )
     *ok = true;

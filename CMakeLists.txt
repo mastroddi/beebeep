@@ -942,6 +942,8 @@ set(CORE_SOURCES
   src/core/KeepMessagesStore.h
   src/core/KeepMessagesStore.cpp
   src/core/CoreMessageRetention.cpp
+  src/core/WrittenAddress.h
+  src/core/WrittenAddress.cpp
   src/core/HostEndpoint.h
   src/core/HostEndpoint.cpp
   src/core/AddedAddresses.h
@@ -2349,6 +2351,8 @@ set(UI_SOURCES
   src/ui/DesktopNotifier.h
   src/ui/UserAvatarImageProvider.h
   src/ui/UserAvatarImageProvider.cpp
+  src/ui/WindowDrawing.h
+  src/ui/WindowDrawing.cpp
   src/ui/UserListModel.h
   src/ui/UserListModel.cpp
   src/ui/ShownPresence.h

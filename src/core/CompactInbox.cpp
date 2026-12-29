@@ -95,6 +95,23 @@ int CompactInbox::replaceContacts( const QList<Contact>& contacts )
   return refused;
 }
 
+void CompactInbox::setBlocked( const QList<Blocked>& blocked )
+{
+  QHash<QUuid, Blocked> wanted;
+  for( const Blocked& person : blocked )
+  {
+    if( !person.user.isNull() && person.identityKey.size() == c_keySize && !m_contacts.contains( person.user ) )
+      wanted.insert( person.user, person );
+  }
+
+  for( auto it = m_blocked.cbegin(); it != m_blocked.cend(); ++it )
+  {
+    if( !wanted.contains( it.key() ) && !m_contacts.contains( it.key() ) )
+      m_keys.forget( it.key() );
+  }
+  m_blocked = wanted;
+}
+
 void CompactInbox::setPublicListening( const PublicListening& listening )
 {
   m_publicListening = listening;
@@ -269,6 +286,9 @@ std::optional<CompactInbox::Fact> CompactInbox::receivePublicBeep( const Compact
       break;
     }
   }
+  // Before anything of a stranger's: a blocked person's beep is nobody's to show. Their call for help stays, as a stranger's.
+  if( writer.isNull() && !public_payload.isUrgent() && isFromBlocked( beep, public_payload.publicKey() ) )
+    return std::nullopt;
   // A stranger's call for help is heard whatever hearsStrangers says: only an administrator's hearsSos stops it.
   if( writer.isNull() && !( public_payload.isUrgent() ? m_publicListening.hearsSos : m_publicListening.hearsStrangers ) )
     return std::nullopt;
@@ -286,6 +306,17 @@ std::optional<CompactInbox::Fact> CompactInbox::receivePublicBeep( const Compact
   fact.senderKey = public_payload.publicKey();
   fact.senderName = beep.name();
   return fact;
+}
+
+bool CompactInbox::isFromBlocked( const CompactBeepPayload& beep, const QByteArray& sender_key )
+{
+  for( const Blocked& person : std::as_const( m_blocked ) )
+  {
+    const CompactPairKeys* keys = m_keys.keysFor( person.user, person.identityKey );
+    if( keys != nullptr && beep.isFromPeer( *keys, sender_key ) )
+      return true;
+  }
+  return false;
 }
 
 std::optional<CompactInbox::Fact> CompactInbox::receiveAnnouncement( const CompactPublicPayload& public_payload, int hops_left )

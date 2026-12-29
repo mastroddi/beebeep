@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "NetworkAddress.h"
+#include "WrittenAddress.h"
 
 
 NetworkAddress::NetworkAddress()
@@ -41,7 +42,7 @@ NetworkAddress::NetworkAddress( const QHostAddress& ha, quint16 hp )
 }
 
 NetworkAddress::NetworkAddress( const QString& ha, quint16 hp )
- : m_hostAddress( normalizedHostAddress( QHostAddress( ha ) ) ), m_hostPort( hp )
+ : m_hostAddress( normalizedHostAddress( WrittenAddress::read( ha ) ) ), m_hostPort( hp )
 {
 }
 
@@ -168,7 +169,7 @@ bool NetworkAddress::fromString( const QString& address_string )
       host_address_view = str_view;
   }
 
-  QHostAddress host_address( host_address_view.toString() );
+  const QHostAddress host_address = WrittenAddress::read( host_address_view );
   if( host_address.isNull() )
     return false;
 

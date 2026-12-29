@@ -456,6 +456,12 @@ void RingController::call( const QString& plugin_id, const QString& mode_id, VNu
   const std::optional<PluginManifest> manifest = m_client.state().plugins().findManifest( plugin_id );
   if( !manifest || manifest->mode( mode_id ).id.isEmpty() )
     return;
+  // The inviter of such a mode is the one whose screen is seen: it starts from its own question alone.
+  if( manifest->mode( mode_id ).capturesScreen )
+  {
+    qCWarning( lcUi ) << qPrintable( objectName() ) << "refuses to call in a mode that captures the screen:" << mode_id;
+    return;
+  }
   // The one place a ring starts: the header's button, Call back, the console and a shortcut all meet the rule here.
   if( manifest->mode( mode_id ).needsMicrophone && m_microphoneMissing )
   {

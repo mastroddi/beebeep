@@ -259,11 +259,21 @@ void Core::syncCompactInboxContacts()
   // verifies a Signed one. Everything the inbox opens follows this one list
   // -- a text, an ack, a contact's beep, a presence, a public beep's
   // contact slot. What it leaves out is dropped unread here, and a relay
-  // still carries it on.
+  // still carries it on. **The blocked go in a list of their own**, whoever
+  // they were to us: a public beep of theirs carries the slot they wrote for
+  // us, and without their key it would pass for a stranger's.
   QList<CompactInbox::Contact> contacts;
+  QList<CompactInbox::Blocked> blocked;
   for( const User& user : m_userManager.remoteUsers() )
   {
-    if( user.isLocal() || user.e2ePublicKey().isEmpty() || user.signingPublicKey().isEmpty() || isUserBlocked( user.privateUuid() ) )
+    if( user.isLocal() || user.e2ePublicKey().isEmpty() )
+      continue;
+    if( isUserBlocked( user.privateUuid() ) )
+    {
+      blocked.append( CompactInbox::Blocked{ user.privateUuid(), user.e2ePublicKey() } );
+      continue;
+    }
+    if( user.signingPublicKey().isEmpty() )
       continue;
     const bool is_contact = user.relationship() == User::Contact && !user.isContactSuspendedByKeyChange();
     const bool shares_a_group = std::ranges::any_of( m_groupManager.customGroups(), [ &user ]( const Group& group )
@@ -275,6 +285,7 @@ void Core::syncCompactInboxContacts()
     contacts.append( CompactInbox::Contact{ user.privateUuid(), user.e2ePublicKey(), user.signingPublicKey() } );
   }
   const int refused = mp_compactInbox->replaceContacts( contacts );
+  mp_compactInbox->setBlocked( blocked );
   if( refused > 0 )
     qCDebug( lcCore ) << qPrintable( objectName() ) << "mesh:" << refused << "user(s) with a key of the wrong size left out of the inbox";
 }

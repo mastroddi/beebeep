@@ -26,6 +26,7 @@
 #include "AddressFieldReader.h"
 #include "NetworkDefaults.h"
 #include "SmartUnicastAnnounce.h"
+#include "WrittenAddress.h"
 
 #include <QHostAddress>
 
@@ -78,7 +79,7 @@ AddressFieldReader::Reading AddressFieldReader::readNetwork( const QString& text
   int prefix_length = c_networkOfAnAddressPrefixLength;
   if( const qsizetype slash = written.indexOf( QLatin1Char( '/' ) ); slash >= 0 )
   {
-    address = QHostAddress( written.left( slash ) );
+    address = WrittenAddress::read( QStringView( written ).left( slash ) );
     if( address.protocol() == QAbstractSocket::IPv6Protocol )
       return refused( Refusal::IPv6Network );
     bool is_number = false;

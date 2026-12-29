@@ -23,6 +23,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "ConsoleServer.h"
+#include "WrittenAddress.h"
 #include "ConsoleGuiAnswerRoute.h"
 #include "BirthDateRules.h"
 #include "BluetoothBeaconMap.h"
@@ -6041,7 +6042,7 @@ QJsonObject ConsoleServer::handleBlockAddress( const QJsonObject& request )
 {
   // "host" presence already validated by ConsoleCommandManager::dispatch() before this handler ever runs.
   const QString host_string = request.value( "host" ).toString();
-  const QHostAddress host_address( host_string );
+  const QHostAddress host_address = WrittenAddress::read( host_string );
 
   if( host_address.isNull() )
     return makeError( QStringLiteral( "host is not a valid address" ), CommandReplyCode::InvalidValue );
@@ -6061,7 +6062,7 @@ QJsonObject ConsoleServer::handleUnblockAddress( const QJsonObject& request )
 {
   // "host" presence already validated by ConsoleCommandManager::dispatch() before this handler ever runs.
   const QString host_string = request.value( "host" ).toString();
-  const QHostAddress host_address( host_string );
+  const QHostAddress host_address = WrittenAddress::read( host_string );
 
   if( host_address.isNull() )
     return makeError( QStringLiteral( "host is not a valid address" ), CommandReplyCode::InvalidValue );
